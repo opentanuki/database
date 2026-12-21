@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI benchmark",
+  "description": "Measurements of speed or numerical accuracy for implementations of one map. Group experiments that share a computing environment and arithmetic conventions. Give each experiment its own inputs, method, and measurements.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "map", "domain", "comparison", "implementations", "environment", "arithmetic", "experiments"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/benchmarkId" },
+    "name": { "$ref": "common.schema.json#/$defs/text", "description": "Short title identifying the computation and the setting, such as ‘fastCD multiplication in real dimension 32’." },
+    "summary": { "$ref": "common.schema.json#/$defs/text", "description": "Briefly state the question studied and the main observations under the tested conditions." },
+    "map": { "$ref": "common.schema.json#/$defs/mapId", "description": "Map evaluated by every participating implementation. Each implementation identifies its algorithm, which must compute this map." },
+    "domain": { "$ref": "common.schema.json#/$defs/domainId", "description": "Mathematical scalar domain of the computation, such as the real numbers. Specify the numerical representation in arithmetic." },
+    "parameters": { "$ref": "common.schema.json#/$defs/parameterValues", "description": "Map parameters fixed across the study. Give values that vary, such as a matrix dimension, in the individual experiments." },
+    "assumptions": { "$ref": "common.schema.json#/$defs/assumptions", "description": "Additional mathematical hypotheses shared by the experiments, such as a restriction to invertible inputs." },
+    "comparison": {
+      "description": "Use matched when the implementations receive the same inputs under deliberately aligned conditions. Use as-shipped to compare ordinary or recommended configurations, documenting differences for each implementation. Use standalone for one implementation running alone.",
+      "enum": ["matched", "as-shipped", "standalone"]
+    },
+    "implementations": {
+      "description": "Give each tested configuration a local name, such as direct or quasilinear. Use these names in measurements and ratios. Different configurations of the same implementation can have separate names.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/participant" }
+    },
+    "environment": { "$ref": "#/$defs/environment", "description": "Hardware and software shared by the experiments. Identify the CPU, GPU, or both. Use a separate benchmark for a different machine." },
+    "arithmetic": { "$ref": "#/$defs/arithmetic", "description": "Representations and rounding conventions used by the implementations. Describe the reference computation separately in each accuracy experiment." },
+    "experiments": {
+      "description": "Experiments indexed by local names, such as single_product or dense_accuracy. Separate experiments whenever the inputs or measurement procedures differ.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/experiment" }
+    },
+    "authors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations responsible for the study." },
+    "replay": {
+      "description": "How to repeat the experiments, including any steps needed to obtain the inputs and prepare the builds.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commands"],
+      "properties": {
+        "source": { "$ref": "common.schema.json#/$defs/locatedCitation", "description": "Location of the benchmark program and the revision used to run it." },
+        "setup": { "$ref": "verification.schema.json#/$defs/commands", "description": "Commands to install dependencies, build the programs, or prepare the inputs, in execution order." },
+        "commands": { "$ref": "verification.schema.json#/$defs/commands", "description": "Commands to run the experiments in order. Include the options that select the workloads and implementations." },
+        "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Starting directory, environment variables, output locations, or other details needed to reproduce the study." }
+      }
+    },
+    "artifacts": {
+      "description": "Supporting files, such as input datasets, raw observations, build logs, and manifests. Use input for a dataset, output for recorded measurements, and other for an executable. Identify the corresponding experiment in the file notes when needed.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "verification.schema.json#/$defs/artifact" }
+    },
+    "verifications": {
+      "description": "Identifiers of checks used to establish correctness of the implementations or their outputs, such as comparisons against an independent reference.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/verificationId" }
+    },
+    "references": { "$ref": "common.schema.json#/$defs/references", "description": "Additional sources describing the study, datasets, or measurement methods." },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Limitations or other circumstances that affect how the measurements should be compared." }
+  },
+  "if": { "properties": { "comparison": { "const": "standalone" } } },
+  "then": {
+    "properties": {
+      "implementations": { "maxProperties": 1 },
+      "experiments": {
+        "additionalProperties": { "properties": { "measurements": { "maxProperties": 1 }, "ratios": false } }
+      }
+    }
+  },
+  "else": { "properties": { "implementations": { "minProperties": 2 } } },
+  "$defs": {
+    "participant": {
+      "description": "One configuration of an implementation. Its catalogue record identifies the algorithm and, when available, the circuit.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/implementationId", "description": "Identifier of the software implementation that was measured." },
+        "revision": { "$ref": "common.schema.json#/$defs/text", "description": "Exact revision of the measured code, such as a full Git commit ID. Omit when the implementation record already fixes that revision." },
+        "options": { "$ref": "common.schema.json#/$defs/parameterValues", "description": "Values of configurable options used for this run, such as the recursion cutoff." },
+        "entry_point": { "$ref": "common.schema.json#/$defs/text", "description": "Function or command used for this implementation when participants expose different interfaces." },
+        "compiler": { "$ref": "common.schema.json#/$defs/text", "description": "Compiler and version when they differ from the shared build settings." },
+        "flags": { "$ref": "#/$defs/flags", "description": "Complete compiler options for this implementation when they differ from the shared flags." },
+        "instruction_sets": { "$ref": "common.schema.json#/$defs/textList", "minItems": 1, "description": "Instruction set extensions used by this implementation when they differ from the shared setting." },
+        "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Other configuration details, including any library defaults that affect the comparison." }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/text" }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "threads"],
+      "anyOf": [{ "required": ["cpu"] }, { "required": ["gpu"] }],
+      "properties": {
+        "cpu": { "$ref": "common.schema.json#/$defs/text", "description": "Processor model used for CPU computation or to drive the GPU." },
+        "gpu": { "$ref": "common.schema.json#/$defs/text", "description": "Graphics processor model used for GPU computation." },
+        "os": { "$ref": "common.schema.json#/$defs/text", "description": "Operating system and version on the benchmark machine." },
+        "threads": { "type": "integer", "minimum": 1, "description": "Number of host threads used for the computation. For GPU workloads, describe device parallelism in the workload notes." },
+        "architecture": { "$ref": "common.schema.json#/$defs/text", "description": "Processor architecture, such as x86-64 or AArch64." },
+        "instruction_sets": { "$ref": "common.schema.json#/$defs/textList", "minItems": 1, "description": "Instruction set extensions used in the measured code, such as AVX2 or NEON." },
+        "compiler": { "$ref": "common.schema.json#/$defs/text", "description": "Compiler and version used to build the measured implementations." },
+        "flags": { "$ref": "#/$defs/flags", "description": "Compiler options in command-line order. Use an empty list when no extra flags were passed." },
+        "memory_gib": { "type": "number", "exclusiveMinimum": 0, "description": "Available system memory in gibibytes." },
+        "frequency": { "$ref": "common.schema.json#/$defs/text", "description": "Clock frequency and settings that affect it, including any dynamic frequency scaling or boost policy." },
+        "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Other conditions affecting the measurements, such as competing work on the host, virtualization, or driver versions." }
+      }
+    },
+    "arithmetic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "intermediate", "output"],
+      "properties": {
+        "input": { "$ref": "common.schema.json#/$defs/text", "description": "Representation of input coefficients, such as binary64 or integers reduced modulo 17." },
+        "intermediate": { "$ref": "common.schema.json#/$defs/text", "description": "Representation used during computation. For mixed precision, explain which operations use each precision." },
+        "output": { "$ref": "common.schema.json#/$defs/text", "description": "Representation of the returned coefficients after any final rounding or conversion." },
+        "rounding": { "$ref": "common.schema.json#/$defs/text", "description": "Rounding rule used for inexact operations, such as nearest with ties to even." },
+        "fma_contraction": { "type": "boolean", "description": "True if the compiler may combine a multiplication and an addition into a fused operation with a single rounding step." },
+        "subnormal_handling": { "$ref": "common.schema.json#/$defs/text", "description": "How values below the smallest normal magnitude are handled, such as preserving subnormal values or replacing them with zero." },
+        "overflow_handling": { "$ref": "common.schema.json#/$defs/text", "description": "What happens when a computed value exceeds the range of its representation." },
+        "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Additional arithmetic conventions, such as explicit fused operations or treatment of exceptional inputs." }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "workload", "measurements"],
+      "anyOf": [{ "required": ["timing"] }, { "required": ["accuracy"] }],
+      "properties": {
+        "origin": {
+          "description": "Use author-reported for measurements taken from the authors' report and imported for other existing measurements. Cite the sources in either case. Use independent for a new run by another party and opentanuki for a run by Open TANUKI. Give the date for new runs.",
+          "enum": ["author-reported", "imported", "independent", "opentanuki"]
+        },
+        "date": { "$ref": "common.schema.json#/$defs/date", "description": "Date of the measurement. Quote the date in YAML, for example '2026-12-20'. Omit for imported data when the run date is unknown." },
+        "sources": {
+          "description": "Identify the original tables, files, or reports containing these observations. A report may be stored at a later revision than the measured code.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/locatedCitation" }
+        },
+        "parameters": { "$ref": "common.schema.json#/$defs/parameterValues", "description": "Values of map parameters left open by the benchmark, such as the dimension tested in this experiment." },
+        "cpu_affinity": {
+          "description": "Logical CPU numbers on which the experiment was allowed to execute, starting at zero.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "workload": { "$ref": "#/$defs/workload", "description": "Inputs and call pattern shared by the participants. Describe the input distribution, name the generator, or cite the dataset used." },
+        "timing": { "$ref": "#/$defs/timing", "description": "How elapsed time or throughput was measured. Include this section whenever reporting timing statistics." },
+        "accuracy": { "$ref": "#/$defs/accuracy", "description": "Reference computation and error measures. Include this section whenever reporting numerical accuracy." },
+        "measurements": {
+          "description": "Key each row by its name in implementations. For timing alone, give statistics directly. For accuracy alone, group statistics by metric name. When both are measured on the same inputs, put both groups under timing and accuracy in each row. Omit unavailable values.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" }
+        },
+        "ratios": {
+          "description": "Reported ratios between participants. Preserve the original calculation method because averaging paired ratios can give a different value from dividing two averages.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ratio" }
+        },
+        "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Qualifications specific to this experiment, such as excluded inputs, precision of the published figures, or departures from the protocol." }
+      },
+      "dependentSchemas": {
+        "ratios": { "properties": { "measurements": { "minProperties": 2 } } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "origin": { "enum": ["author-reported", "imported"] } } },
+          "then": { "required": ["sources"] },
+          "else": { "required": ["date"] }
+        },
+        {
+          "if": { "required": ["timing", "accuracy"] },
+          "then": { "properties": { "measurements": { "additionalProperties": { "$ref": "#/$defs/combinedMeasurement" } } } },
+          "else": {
+            "if": { "required": ["timing"] },
+            "then": {
+              "properties": {
+                "measurements": { "additionalProperties": { "$ref": "#/$defs/statistics" } },
+                "ratios": { "items": { "properties": { "metric": false } } }
+              }
+            },
+            "else": {
+              "properties": {
+                "measurements": { "additionalProperties": { "$ref": "#/$defs/accuracyMeasurement" } },
+                "ratios": { "items": { "required": ["metric"] } }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "sample_count"],
+      "anyOf": [{ "required": ["distribution"] }, { "required": ["dataset"] }, { "required": ["generator"] }],
+      "properties": {
+        "mode": { "$ref": "common.schema.json#/$defs/slug", "description": "How inputs are submitted. Use single for one evaluation per call, batch for a call that accepts a group of inputs, or a descriptive name such as fused-sum for a different workload." },
+        "batch_size": { "type": "integer", "minimum": 1, "description": "Number of evaluations in one call. Required for batch mode. For single mode, omit or use 1." },
+        "entry_point": { "$ref": "common.schema.json#/$defs/text", "description": "Function or command used by all participants. If the interfaces differ, give each entry point under implementations." },
+        "sample_count": { "type": "integer", "minimum": 1, "description": "Number of input examples in the workload before any repeated passes. For multiplication, count operand pairs." },
+        "distribution": { "$ref": "common.schema.json#/$defs/text", "description": "How the input values were chosen and scaled. Describe any special cases such as sparse inputs or cancellation." },
+        "generator": { "$ref": "common.schema.json#/$defs/text", "description": "Program or random number generator that produced the inputs, such as NumPy PCG64." },
+        "seed": { "oneOf": [{ "type": "integer" }, { "$ref": "common.schema.json#/$defs/text" }], "description": "Initial seed used to generate the inputs. Use text for seeds that need a particular encoding." },
+        "generator_details": { "$ref": "common.schema.json#/$defs/text", "description": "How to reproduce the input sequence, including any rule for deriving individual seeds." },
+        "dataset": { "$ref": "common.schema.json#/$defs/locatedCitation", "description": "Source of a fixed input dataset, including the file or subset used." },
+        "input_sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$", "description": "SHA-256 checksum of the exact input file, written as 64 hexadecimal digits. Describe its encoding in layout." },
+        "layout": { "$ref": "common.schema.json#/$defs/text", "description": "How inputs and outputs are arranged in memory, including coordinate order and strides." },
+        "alignment": { "type": "integer", "minimum": 1, "description": "Alignment of the data buffers in bytes." },
+        "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Additional workload details, such as preprocessing, data transfers, or device parallelism." }
+      },
+      "if": { "properties": { "mode": { "const": "batch" } } },
+      "then": { "required": ["batch_size"] },
+      "else": {
+        "if": { "properties": { "mode": { "const": "single" } } },
+        "then": { "properties": { "batch_size": { "const": 1 } } }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "region", "aggregation"],
+      "properties": {
+        "unit": { "$ref": "common.schema.json#/$defs/text", "description": "Unit of time or throughput, including what is counted, such as ns/product or products/s." },
+        "region": { "$ref": "common.schema.json#/$defs/text", "description": "Which work falls inside the timer. Specify whether allocation, conversion, data transfer, synchronization, and validation are included." },
+        "warmup_passes": { "type": "integer", "minimum": 0, "description": "Number of untimed passes over the inputs before measurement. Use zero when there was no warmup." },
+        "blocks": { "type": "integer", "minimum": 1, "description": "Number of groups of observations. A paired comparison measures each participant in the same group before starting the next." },
+        "repetitions": { "type": "integer", "minimum": 1, "description": "Number of times the measured work is repeated per observation when fixed in advance." },
+        "minimum_observation_ms": { "type": "number", "exclusiveMinimum": 0, "description": "Target minimum elapsed time in milliseconds when the runner adjusts the number of repetitions." },
+        "order": { "$ref": "common.schema.json#/$defs/text", "description": "Order in which the participants were timed and how it varied between observations." },
+        "aggregation": { "$ref": "common.schema.json#/$defs/text", "description": "How observations were combined to obtain the reported timing, such as the arithmetic mean of the times per product across blocks." },
+        "interval": { "$ref": "#/$defs/confidence", "description": "Method and confidence level for reported timing intervals and paired timing ratios." }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "level"],
+      "properties": {
+        "method": { "$ref": "common.schema.json#/$defs/text", "description": "Method used to estimate the confidence interval, such as Student's t or bootstrap resampling." },
+        "level": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "Confidence level as a fraction, such as 0.95 for a 95% interval." }
+      }
+    },
+    "accuracy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "error_evaluation", "metrics"],
+      "properties": {
+        "reference": { "$ref": "common.schema.json#/$defs/text", "description": "How the reference output was computed and at what precision. Identify any approximation used in place of the exact result." },
+        "error_evaluation": { "$ref": "common.schema.json#/$defs/text", "description": "Arithmetic and precision used to evaluate errors against the reference, such as MPFR at 256 bits." },
+        "metrics": {
+          "description": "Define each accuracy measure by a formula, a written definition, or both. Use the same local name for the metric and its measurements.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+          "additionalProperties": { "$ref": "#/$defs/metric" }
+        },
+        "statistics": {
+          "description": "Statistics computed across the input examples, such as median, p99, or maximum. The maximum is the largest observed value in the sample.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/statisticName" }
+        },
+        "interval": { "$ref": "#/$defs/confidence", "description": "Method and confidence level for intervals on accuracy statistics." },
+        "nonfinite_handling": { "$ref": "common.schema.json#/$defs/text", "description": "How the analysis treats infinities, undefined outputs, and overflows when forming summaries." }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "unit", "direction"],
+      "anyOf": [{ "required": ["formula"] }, { "required": ["definition"] }],
+      "properties": {
+        "name": { "$ref": "common.schema.json#/$defs/text", "description": "Readable name for this measure, such as normwise relative error." },
+        "formula": { "$ref": "common.schema.json#/$defs/text", "description": "Expression for the measure on one input. Identify the computed and reference quantities and any normalization factors." },
+        "definition": { "$ref": "common.schema.json#/$defs/text", "description": "Explain how to compute the measure, including conventions needed to interpret the formula. A complete description can replace a formula." },
+        "unit": { "$ref": "common.schema.json#/$defs/text", "description": "Unit of the measured value. Use dimensionless when the units cancel." },
+        "direction": { "enum": ["minimize", "maximize"], "description": "Use minimize when smaller values are better, as for error, and maximize when larger values are better, as for the fraction of correct outputs." },
+        "zero_denominator": { "$ref": "common.schema.json#/$defs/text", "description": "For a quotient, explain how cases with zero denominator are counted and whether an alternative measure is reported for them." }
+      }
+    },
+    "statisticName": {
+      "description": "Use value for a single reported figure or name the summary statistic. Percentiles use p followed by a number from 0 to 100, such as p95 or p99.",
+      "anyOf": [
+        { "enum": ["value", "mean", "geometric_mean", "median", "standard_deviation", "minimum", "maximum"] },
+        { "type": "string", "pattern": "^p(100|[1-9]?[0-9])$" }
+      ]
+    },
+    "statistics": {
+      "description": "Nonnegative observations indexed by statistic, such as mean, median, standard_deviation, p99, or maximum. Use zero only for a measured zero.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "anyOf": [{ "$ref": "#/$defs/statisticName" }, { "const": "interval" }] },
+      "properties": {
+        "interval": { "$ref": "#/$defs/interval", "description": "Confidence interval for the reported estimate. Specify the method and level in the experiment." }
+      },
+      "additionalProperties": { "type": "number", "minimum": 0 },
+      "dependentSchemas": { "interval": { "minProperties": 2 } }
+    },
+    "interval": {
+      "description": "Lower and upper endpoints in that order, in the same units as the estimate.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number" }
+    },
+    "accuracyMeasurement": {
+      "description": "Statistics for one implementation, grouped under the names defined in accuracy.metrics.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/statistics" }
+    },
+    "combinedMeasurement": {
+      "description": "Timing and accuracy statistics for one implementation on the same workload.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timing", "accuracy"],
+      "properties": {
+        "timing": { "$ref": "#/$defs/statistics", "description": "Time or throughput in the unit given by the timing protocol." },
+        "accuracy": { "$ref": "#/$defs/accuracyMeasurement", "description": "Statistics for each accuracy metric measured on these inputs." }
+      }
+    },
+    "ratio": {
+      "description": "A quotient of measurements for two participants. For time per product, a ratio above one means the denominator was faster. For throughput, it means the numerator was faster.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator", "aggregation", "value"],
+      "properties": {
+        "numerator": { "$ref": "common.schema.json#/$defs/identifier", "description": "Local name of the participant whose measurement is divided by the other." },
+        "denominator": { "$ref": "common.schema.json#/$defs/identifier", "description": "Local name of the participant whose measurement is the divisor." },
+        "metric": { "$ref": "common.schema.json#/$defs/identifier", "description": "Name from accuracy.metrics for a ratio of accuracy measurements. Omit for timing ratios." },
+        "aggregation": { "$ref": "common.schema.json#/$defs/text", "description": "How the ratio was calculated, such as the geometric mean of within-block ratios or the quotient of two medians." },
+        "value": { "type": "number", "minimum": 0, "description": "Reported ratio as a factor. Omit the ratio when the denominator is zero." },
+        "interval": { "$ref": "#/$defs/interval", "description": "Confidence interval for the ratio itself, expressed as factors." }
+      }
+    }
+  }
+}
