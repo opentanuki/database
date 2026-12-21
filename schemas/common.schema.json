@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI common definitions",
+  "description": "Reusable definitions for Open TANUKI catalogue records.",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text containing at least one character other than whitespace."
+    },
+    "textList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"},
+      "description": "Distinct, nonempty text entries."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Lowercase letters and digits, with single hyphens between words."
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "description": "A name beginning with a letter and containing only letters, digits, and underscores."
+    },
+    "objectId": {
+      "type": "string",
+      "pattern": "^O[0-9]{6,}$",
+      "description": "Permanent identifier for a mathematical object, such as O000001."
+    },
+    "mapId": {
+      "type": "string",
+      "pattern": "^M[0-9]{6,}$",
+      "description": "Permanent identifier for a map, such as M000001."
+    },
+    "domainId": {
+      "type": "string",
+      "pattern": "^D[0-9]{6,}$",
+      "description": "Permanent identifier for a scalar domain, such as D000001."
+    },
+    "referenceId": {
+      "type": "string",
+      "pattern": "^P[0-9]{6,}$",
+      "description": "Permanent identifier for a source, such as P000001."
+    },
+    "resultId": {
+      "type": "string",
+      "pattern": "^R[0-9]{6,}$",
+      "description": "Permanent identifier for a mathematical result, such as R000001."
+    },
+    "algorithmId": {
+      "type": "string",
+      "pattern": "^A[0-9]{6,}$",
+      "description": "Permanent identifier for an algorithm, such as A000001."
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/slug"},
+      "description": "Distinct keywords classifying the entry by subject, mathematical structure, or application."
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Each key names a parameter. Its value describes the permitted choices and any conditions they must satisfy.",
+      "propertyNames": {"$ref": "#/$defs/identifier"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "$ref": "#/$defs/slug",
+            "description": "Kind of value the parameter accepts, such as commutative-unital-ring, field, or positive-integer."
+          },
+          "description": {"$ref": "#/$defs/text", "description": "Meaning of the parameter in this construction."},
+          "constraints": {
+            "$ref": "#/$defs/textList",
+            "description": "Additional conditions on admissible values. All listed conditions must hold together."
+          }
+        }
+      }
+    },
+    "dimension": {
+      "description": "Number of basis elements, given as a positive integer or a symbolic expression in the parameters.",
+      "oneOf": [{"type": "integer", "minimum": 1}, {"type": "string", "pattern": "[A-Za-z]"}]
+    },
+    "basis": {
+      "$ref": "#/$defs/textList",
+      "minItems": 1,
+      "description": "Ordered list of distinct basis labels, one for each coordinate."
+    },
+    "assumptions": {
+      "description": "Specifies the mathematical hypotheses under which the assertion holds. All listed conditions must be satisfied simultaneously. If this field is omitted, the assertion is understood to hold for every admissible choice of parameters in the enclosing record. Conditions are interpreted as mathematical descriptions unless explicitly supported by an automated inference rule.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/identifier"},
+      "additionalProperties": {
+        "oneOf": [
+          {"$ref": "#/$defs/text"},
+          {"type": "boolean"},
+          {"type": "integer"},
+          {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "integer"}]}
+          }
+        ]
+      }
+    },
+    "properties": {
+      "description": "Mathematical properties and the conditions under which they hold.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "description": "An assertion that a named property holds or fails.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["property", "value"],
+        "properties": {
+          "property": {"$ref": "#/$defs/slug", "description": "Name of the property, such as symmetric."},
+          "value": {
+            "type": "boolean",
+            "description": "True if the property holds under the stated assumptions, false if it fails."
+          },
+          "assumptions": {"$ref": "#/$defs/assumptions"},
+          "justification": {"$ref": "#/$defs/text", "description": "Argument supporting the assertion."},
+          "references": {"$ref": "#/$defs/references", "description": "Sources supporting the assertion."}
+        }
+      }
+    },
+    "relativePath": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$",
+      "description": "Path relative to the directory containing the record. Use forward slashes between directories."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://[^\\s/]+",
+      "description": "An HTTP or HTTPS address."
+    },
+    "links": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/text"},
+      "additionalProperties": {"$ref": "#/$defs/url"},
+      "description": "External resources indexed by descriptive labels."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Calendar date in YYYY-MM-DD format, such as 2026-12-21."
+    },
+    "references": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/referenceId"},
+      "description": "Identifiers of distinct sources cited by this record."
+    },
+    "citation": {
+      "description": "Identifies a source and, when specified, the particular passage, file, or formal declaration cited.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference"],
+      "properties": {
+        "reference": {"$ref": "#/$defs/referenceId", "description": "Identifier of the source being cited."},
+        "locator": {
+          "$ref": "#/$defs/text",
+          "description": "Location within the source, such as Theorem 3.2, Appendix A, or pages 41–43."
+        },
+        "revision": {
+          "$ref": "#/$defs/text",
+          "description": "Exact revision of the cited work, such as a full Git commit ID."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?=.*\\S)[^/\\r\\n]+(?:/[^/\\r\\n]+)*$",
+          "description": "Path to the cited file from the root of the repository or archive. Use forward slashes."
+        },
+        "declaration": {
+          "$ref": "#/$defs/text",
+          "description": "Fully qualified name of a theorem, definition, or other formal declaration, including its namespace."
+        },
+        "lines": {
+          "description": "First and last lines of the cited passage, inclusive, counted from 1. For one line, repeat its number.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "url": {"$ref": "#/$defs/url", "description": "Direct link to the cited material."},
+        "notes": {
+          "$ref": "#/$defs/text",
+          "description": "Explanation of how the cited material supports the statement."
+        }
+      }
+    }
+  }
+}

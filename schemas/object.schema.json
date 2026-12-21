@@ -6,64 +6,47 @@
   "additionalProperties": false,
   "required": ["id", "name", "slug", "summary", "tags", "construction", "parameters"],
   "properties": {
-    "id": { "$ref": "#/$defs/objectId" },
-    "name": { "$ref": "#/$defs/text" },
-    "slug": { "$ref": "#/$defs/slug" },
-    "summary": { "$ref": "#/$defs/text" },
-    "symbol": { "$ref": "#/$defs/text", "description": "LaTeX without math delimiters." },
-    "aliases": { "$ref": "#/$defs/textList" },
-    "tags": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+    "id": {"$ref": "common.schema.json#/$defs/objectId"},
+    "name": {"$ref": "common.schema.json#/$defs/text", "description": "Canonical name of the mathematical object."},
+    "slug": {"$ref": "common.schema.json#/$defs/slug", "description": "Name used in the URL of the object page."},
+    "summary": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Brief mathematical description of the object."
+    },
+    "symbol": {"$ref": "common.schema.json#/$defs/text", "description": "LaTeX without math delimiters."},
+    "aliases": {"$ref": "common.schema.json#/$defs/textList", "description": "Other names for this object."},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
     "construction": {
       "type": "object",
       "additionalProperties": false,
       "required": ["type"],
-      "anyOf": [{ "required": ["definition"] }, { "required": ["file"] }],
+      "anyOf": [{"required": ["definition"]}, {"required": ["file"]}],
       "properties": {
-        "type": { "$ref": "#/$defs/slug" },
-        "definition": { "$ref": "#/$defs/text", "description": "Mathematical rule and conventions, optionally in Markdown with LaTeX." },
-        "file": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$", "description": "Definition file relative to this object's directory, including article.md if appropriate." },
-        "coefficient_ring": { "$ref": "#/$defs/text", "description": "Ring of defining coefficients, e.g. Z for the integers." }
+        "type": {
+          "$ref": "common.schema.json#/$defs/slug",
+          "description": "Method used to define the object, such as generators-and-relations."
+        },
+        "definition": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Mathematical rule and conventions, optionally in Markdown with LaTeX."
+        },
+        "file": {
+          "$ref": "common.schema.json#/$defs/relativePath",
+          "description": "Path from the object directory to the file defining the construction, such as article.md."
+        },
+        "coefficient_ring": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Ring of defining coefficients, e.g. Z for the integers."
+        }
       }
     },
     "parameters": {
-      "type": "object",
-      "description": "Use an empty mapping for a construction with no free parameters.",
-      "propertyNames": { "$ref": "#/$defs/identifier" },
-      "additionalProperties": {
-        "type": "object",
-        "required": ["type"],
-        "additionalProperties": false,
-        "properties": {
-          "type": { "$ref": "#/$defs/slug" },
-          "description": { "$ref": "#/$defs/text" },
-          "constraints": { "$ref": "#/$defs/textList" }
-        }
-      }
+      "$ref": "common.schema.json#/$defs/parameters",
+      "description": "Parameters specifying the construction. Use an empty mapping if the construction has no free parameters."
     },
-    "dimension": {
-      "description": "A positive integer or symbolic expression in the parameters.",
-      "oneOf": [
-        { "type": "integer", "minimum": 1 },
-        { "type": "string", "pattern": "[A-Za-z]" }
-      ]
-    },
-    "basis": { "$ref": "#/$defs/textList", "minItems": 1, "description": "Ordered basis labels. Check length against fixed dimension during catalogue validation." },
-    "properties": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["property", "value"],
-        "properties": {
-          "property": { "$ref": "#/$defs/slug" },
-          "value": { "type": "boolean" },
-          "assumptions": { "$ref": "#/$defs/assumptions" },
-          "justification": { "$ref": "#/$defs/text" },
-          "references": { "$ref": "#/$defs/references" }
-        }
-      }
-    },
+    "dimension": {"$ref": "common.schema.json#/$defs/dimension"},
+    "basis": {"$ref": "common.schema.json#/$defs/basis"},
+    "properties": {"$ref": "common.schema.json#/$defs/properties"},
     "relationships": {
       "type": "array",
       "uniqueItems": true,
@@ -72,47 +55,28 @@
         "additionalProperties": false,
         "required": ["type", "object"],
         "properties": {
-          "type": { "$ref": "#/$defs/slug" },
-          "object": { "$ref": "#/$defs/objectId" },
-          "assumptions": { "$ref": "#/$defs/assumptions" },
-          "description": { "$ref": "#/$defs/text" },
-          "references": { "$ref": "#/$defs/references" }
+          "type": {
+            "$ref": "common.schema.json#/$defs/slug",
+            "description": "Relation from this object to the target, such as subalgebra-of."
+          },
+          "object": {"$ref": "common.schema.json#/$defs/objectId", "description": "Identifier of the target object."},
+          "assumptions": {"$ref": "common.schema.json#/$defs/assumptions"},
+          "description": {
+            "$ref": "common.schema.json#/$defs/text",
+            "description": "How the two objects are related, including any choices of parameters."
+          },
+          "references": {"$ref": "common.schema.json#/$defs/references"}
         }
-      }
+      },
+      "description": "Mathematical relationships from this object to other objects."
     },
-    "references": { "$ref": "#/$defs/references" },
-    "links": {
-      "type": "object",
-      "propertyNames": { "$ref": "#/$defs/text" },
-      "additionalProperties": { "type": "string", "format": "uri", "pattern": "^https?://[^\\s/]+" }
-    },
+    "references": {"$ref": "common.schema.json#/$defs/references"},
+    "links": {"$ref": "common.schema.json#/$defs/links"},
     "featured_maps": {
       "type": "array",
       "description": "Ordered selection of map IDs for the overview. Other maps can link to this object independently.",
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^M[0-9]{6,}$" }
-    }
-  },
-  "$defs": {
-    "text": { "type": "string", "pattern": "\\S" },
-    "textList": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
-    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-    "identifier": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
-    "objectId": { "type": "string", "pattern": "^O[0-9]{6,}$" },
-    "references": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^P[0-9]{6,}$" } },
-    "assumptions": {
-      "description": "Specifies the mathematical hypotheses under which the assertion holds. All listed conditions must be satisfied simultaneously. If this field is omitted, the assertion is understood to hold for every admissible choice of parameters in the object's definition. Conditions are interpreted as mathematical descriptions unless explicitly supported by an automated inference rule.",
-      "type": "object",
-      "minProperties": 1,
-      "propertyNames": { "$ref": "#/$defs/identifier" },
-      "additionalProperties": {
-        "oneOf": [
-          { "$ref": "#/$defs/text" },
-          { "type": "boolean" },
-          { "type": "integer" },
-          { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "integer" }] } }
-        ]
-      }
+      "items": {"$ref": "common.schema.json#/$defs/mapId"}
     }
   }
 }

@@ -4,104 +4,51 @@
   "description": "A multilinear operation on ordered input spaces over a common scalar ring or field.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "id",
-    "name",
-    "slug",
-    "summary",
-    "tags",
-    "parameters",
-    "base_ring",
-    "inputs",
-    "output",
-    "definition"
-  ],
+  "required": ["id", "name", "slug", "summary", "tags", "parameters", "base_ring", "inputs", "output", "definition"],
   "properties": {
     "id": {
-      "$ref": "#/$defs/mapId",
+      "$ref": "common.schema.json#/$defs/mapId",
       "description": "Permanent identifier for the map, such as M000001."
     },
-    "name": {
-      "$ref": "#/$defs/text",
-      "description": "Canonical name of the map."
-    },
+    "name": {"$ref": "common.schema.json#/$defs/text", "description": "Canonical name of the map."},
     "slug": {
-      "$ref": "#/$defs/slug",
+      "$ref": "common.schema.json#/$defs/slug",
       "description": "Lowercase name used in the map’s URL, with words separated by hyphens."
     },
-    "summary": {
-      "$ref": "#/$defs/text",
-      "description": "Brief description of what the map computes."
-    },
+    "summary": {"$ref": "common.schema.json#/$defs/text", "description": "Brief description of what the map computes."},
     "symbol": {
-      "$ref": "#/$defs/text",
+      "$ref": "common.schema.json#/$defs/text",
       "description": "LaTeX notation for the map without math delimiters."
     },
-    "aliases": {
-      "$ref": "#/$defs/textList",
-      "description": "Other names for this map."
-    },
+    "aliases": {"$ref": "common.schema.json#/$defs/textList", "description": "Other names for this map."},
     "tags": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": {
-        "$ref": "#/$defs/slug"
-      },
+      "$ref": "common.schema.json#/$defs/tags",
       "description": "Keywords describing the mathematical subjects, structures, or applications associated with this map."
     },
     "objects": {
       "description": "Additional objects associated with this map. Objects referenced in the spaces or definition are already associated.",
       "type": "array",
       "uniqueItems": true,
-      "items": {
-        "$ref": "#/$defs/objectId"
-      }
+      "items": {"$ref": "common.schema.json#/$defs/objectId"}
     },
     "operation": {
-      "$ref": "#/$defs/slug",
+      "$ref": "common.schema.json#/$defs/slug",
       "description": "Operation used to group related maps, such as conjugation or convolution. For object operations, specify this once in definition.operation."
     },
     "parameters": {
-      "type": "object",
+      "$ref": "common.schema.json#/$defs/parameters",
       "description": "Named parameters fixed before evaluating the map. Include the scalar ring or field named by base_ring.",
-      "propertyNames": {
-        "$ref": "#/$defs/identifier"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "$ref": "#/$defs/slug",
-            "description": "Kind of value the parameter accepts, such as commutative-unital-ring, field, or positive-integer."
-          },
-          "description": {
-            "$ref": "#/$defs/text",
-            "description": "Meaning of the parameter in this construction."
-          },
-          "constraints": {
-            "$ref": "#/$defs/textList",
-            "description": "Additional conditions on admissible values. All listed conditions must hold together."
-          }
-        }
-      },
       "minProperties": 1
     },
     "base_ring": {
-      "$ref": "#/$defs/identifier",
+      "$ref": "common.schema.json#/$defs/identifier",
       "description": "Name of the parameter specifying the common scalar ring or field over which the map is multilinear."
     },
     "inputs": {
       "description": "Ordered input spaces, one per independent argument. The number of entries is the arity. Repeated spaces are allowed.",
       "type": "array",
       "minItems": 1,
-      "items": {
-        "$ref": "#/$defs/space"
-      }
+      "items": {"$ref": "#/$defs/space"}
     },
     "output": {
       "$ref": "#/$defs/space",
@@ -111,179 +58,58 @@
       "description": "Rule determining the output for every admissible tuple of inputs.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "type"
-      ],
+      "required": ["type"],
       "properties": {
         "type": {
           "type": "string",
-          "enum": [
-            "object-operation",
-            "formula",
-            "matrix",
-            "tensor",
-            "multiplication-table",
-            "recurrence",
-            "generator"
-          ],
+          "enum": ["object-operation", "formula", "matrix", "tensor", "multiplication-table", "recurrence", "generator"],
           "description": "Use object-operation for a rule defined by an existing object. Give a formula inline, a recurrence inline or in a file, and a matrix, tensor, multiplication table, or generator in a file."
         },
         "object": {
-          "$ref": "#/$defs/objectId",
+          "$ref": "common.schema.json#/$defs/objectId",
           "description": "Identifier of the object whose construction defines the operation."
         },
         "operation": {
-          "$ref": "#/$defs/slug",
+          "$ref": "common.schema.json#/$defs/slug",
           "description": "Name of the operation in that construction, such as multiplication. This also supplies the operation classification for the map."
         },
         "coefficient_ring": {
-          "$ref": "#/$defs/text",
+          "$ref": "common.schema.json#/$defs/text",
           "description": "Ring in which the defining coefficients are written before interpretation in the base ring. For an object operation, this defaults to the coefficient ring of the construction."
         },
         "expression": {
-          "$ref": "#/$defs/text",
+          "$ref": "common.schema.json#/$defs/text",
           "description": "LaTeX expression without math delimiters. For an object operation, this may simply show how the arguments enter the operation."
         },
         "description": {
-          "$ref": "#/$defs/text",
+          "$ref": "common.schema.json#/$defs/text",
           "description": "Additional conventions needed to interpret the rule, such as normalization or the ordering of tensor indices."
         },
         "file": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$",
-          "description": "Path relative to the map directory to the defining data, recurrence, or program generating the exact map."
+          "$ref": "common.schema.json#/$defs/relativePath",
+          "description": "Path from the map directory to the defining data, recurrence, or generator."
         }
       },
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "type": {
-                "enum": [
-                  "object-operation"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "object",
-              "operation"
-            ]
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "object"
-                  ]
-                },
-                {
-                  "required": [
-                    "operation"
-                  ]
-                }
-              ]
-            }
-          }
+          "if": {"properties": {"type": {"enum": ["object-operation"]}}},
+          "then": {"required": ["object", "operation"]},
+          "else": {"not": {"anyOf": [{"required": ["object"]}, {"required": ["operation"]}]}}
+        },
+        {"if": {"properties": {"type": {"enum": ["formula"]}}}, "then": {"required": ["expression"]}},
+        {
+          "if": {"properties": {"type": {"enum": ["recurrence"]}}},
+          "then": {"anyOf": [{"required": ["expression"]}, {"required": ["file"]}]}
         },
         {
-          "if": {
-            "properties": {
-              "type": {
-                "enum": [
-                  "formula"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "expression"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "enum": [
-                  "recurrence"
-                ]
-              }
-            }
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "expression"
-                ]
-              },
-              {
-                "required": [
-                  "file"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "enum": [
-                  "matrix",
-                  "tensor",
-                  "multiplication-table",
-                  "generator"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "file"
-            ]
-          }
+          "if": {"properties": {"type": {"enum": ["matrix", "tensor", "multiplication-table", "generator"]}}},
+          "then": {"required": ["file"]}
         }
       ]
     },
     "properties": {
-      "description": "Mathematical assertions about this operation and the conditions under which they hold.",
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "description": "One assertion about the map.",
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "property",
-          "value"
-        ],
-        "properties": {
-          "property": {
-            "$ref": "#/$defs/slug",
-            "description": "Name of the property, such as symmetric."
-          },
-          "value": {
-            "type": "boolean",
-            "description": "True if the property holds under the stated assumptions, false if it fails."
-          },
-          "assumptions": {
-            "$ref": "#/$defs/assumptions"
-          },
-          "justification": {
-            "$ref": "#/$defs/text",
-            "description": "Argument supporting the assertion."
-          },
-          "references": {
-            "$ref": "#/$defs/references",
-            "description": "Sources supporting the assertion."
-          }
-        }
-      }
+      "$ref": "common.schema.json#/$defs/properties",
+      "description": "Mathematical assertions about this operation and the conditions under which they hold."
     },
     "relationships": {
       "description": "Directed mathematical relationships from this map to other maps.",
@@ -293,248 +119,82 @@
         "description": "One relationship to another map.",
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "type",
-          "map"
-        ],
+        "required": ["type", "map"],
         "properties": {
           "type": {
-            "$ref": "#/$defs/slug",
+            "$ref": "common.schema.json#/$defs/slug",
             "description": "Relation read from this map to the target, such as restriction-of."
           },
-          "map": {
-            "$ref": "#/$defs/mapId",
-            "description": "Identifier of the target map."
-          },
+          "map": {"$ref": "common.schema.json#/$defs/mapId", "description": "Identifier of the target map."},
           "description": {
-            "$ref": "#/$defs/text",
+            "$ref": "common.schema.json#/$defs/text",
             "description": "How the maps are related, including any parameter substitutions or coordinate changes."
           },
-          "assumptions": {
-            "$ref": "#/$defs/assumptions"
-          },
+          "assumptions": {"$ref": "common.schema.json#/$defs/assumptions"},
           "references": {
-            "$ref": "#/$defs/references",
+            "$ref": "common.schema.json#/$defs/references",
             "description": "Sources establishing the relationship."
           }
         }
       }
     },
     "references": {
-      "$ref": "#/$defs/references",
+      "$ref": "common.schema.json#/$defs/references",
       "description": "Bibliographic identifiers for sources describing the map."
     },
     "links": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/text"
-      },
-      "additionalProperties": {
-        "type": "string",
-        "format": "uri",
-        "pattern": "^https?://[^\\s/]+"
-      },
+      "$ref": "common.schema.json#/$defs/links",
       "description": "External resources indexed by descriptive labels."
     },
     "featured_algorithms": {
       "description": "Algorithm identifiers in the order in which they should appear on the map’s overview.",
       "type": "array",
       "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "pattern": "^A[0-9]{6,}$"
-      }
+      "items": {"$ref": "common.schema.json#/$defs/algorithmId"}
     }
   },
   "allOf": [
     {
-      "if": {
-        "properties": {
-          "definition": {
-            "properties": {
-              "type": {
-                "enum": [
-                  "matrix"
-                ]
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "inputs": {
-            "maxItems": 1
-          }
-        }
-      }
+      "if": {"properties": {"definition": {"properties": {"type": {"enum": ["matrix"]}}}}},
+      "then": {"properties": {"inputs": {"maxItems": 1}}}
     },
     {
-      "if": {
-        "properties": {
-          "definition": {
-            "properties": {
-              "type": {
-                "enum": [
-                  "multiplication-table"
-                ]
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "inputs": {
-            "minItems": 2,
-            "maxItems": 2
-          }
-        }
-      }
+      "if": {"properties": {"definition": {"properties": {"type": {"enum": ["multiplication-table"]}}}}},
+      "then": {"properties": {"inputs": {"minItems": 2, "maxItems": 2}}}
     },
     {
-      "if": {
-        "properties": {
-          "definition": {
-            "properties": {
-              "type": {
-                "enum": [
-                  "object-operation"
-                ]
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "operation"
-          ]
-        }
-      }
+      "if": {"properties": {"definition": {"properties": {"type": {"enum": ["object-operation"]}}}}},
+      "then": {"not": {"required": ["operation"]}}
     }
   ],
   "$defs": {
-    "text": {
-      "type": "string",
-      "pattern": "\\S"
-    },
-    "textList": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "$ref": "#/$defs/text"
-      }
-    },
-    "slug": {
-      "type": "string",
-      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-    },
-    "identifier": {
-      "type": "string",
-      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-    },
-    "objectId": {
-      "type": "string",
-      "pattern": "^O[0-9]{6,}$"
-    },
-    "references": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "pattern": "^P[0-9]{6,}$"
-      }
-    },
-    "assumptions": {
-      "description": "Specifies the mathematical hypotheses under which the assertion holds. All listed conditions must be satisfied simultaneously. If this field is omitted, the assertion is understood to hold for every admissible choice of parameters in the map's definition. Conditions are interpreted as mathematical descriptions unless explicitly supported by an automated inference rule.",
-      "type": "object",
-      "minProperties": 1,
-      "propertyNames": {
-        "$ref": "#/$defs/identifier"
-      },
-      "additionalProperties": {
-        "oneOf": [
-          {
-            "$ref": "#/$defs/text"
-          },
-          {
-            "type": "boolean"
-          },
-          {
-            "type": "integer"
-          },
-          {
-            "type": "array",
-            "minItems": 1,
-            "uniqueItems": true,
-            "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/text"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "mapId": {
-      "type": "string",
-      "pattern": "^M[0-9]{6,}$"
-    },
     "space": {
       "description": "A finite free module over the base ring. Specify its dimension directly or obtain it from a mathematical object.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "symbol": {
-          "$ref": "#/$defs/text",
+          "$ref": "common.schema.json#/$defs/text",
           "description": "LaTeX symbol for an element of this space in the defining expression, without math delimiters."
         },
         "object": {
-          "$ref": "#/$defs/objectId",
+          "$ref": "common.schema.json#/$defs/objectId",
           "description": "Identifier of the object whose underlying module supplies this space. Use the same values for shared parameters. Omitted dimensions and ordered bases come from the object."
         },
         "dimension": {
-          "description": "Number of basis elements, given as a positive integer or an expression in the parameters. If an object is also specified, the dimensions must agree.",
-          "oneOf": [
-            {
-              "type": "integer",
-              "minimum": 1
-            },
-            {
-              "type": "string",
-              "pattern": "[A-Za-z]"
-            }
-          ]
+          "$ref": "common.schema.json#/$defs/dimension",
+          "description": "Number of basis elements, given as a positive integer or an expression in the parameters. If an object is also specified, the dimensions must agree."
         },
         "basis": {
-          "$ref": "#/$defs/textList",
-          "description": "Ordered labels for the basis used to interpret coordinates. Supply one label per dimension. An explicit basis takes precedence over the object’s default basis.",
-          "minItems": 1
+          "$ref": "common.schema.json#/$defs/basis",
+          "description": "Ordered labels for the basis used to interpret coordinates. Supply one label per dimension. An explicit basis takes precedence over the object’s default basis."
         },
         "description": {
-          "$ref": "#/$defs/text",
+          "$ref": "common.schema.json#/$defs/text",
           "description": "Mathematical interpretation of the space, including any conventions needed to interpret its coordinates."
         }
       },
-      "anyOf": [
-        {
-          "required": [
-            "dimension"
-          ]
-        },
-        {
-          "required": [
-            "object"
-          ]
-        }
-      ]
+      "anyOf": [{"required": ["dimension"]}, {"required": ["object"]}]
     }
   }
 }
