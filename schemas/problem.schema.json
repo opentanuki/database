@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/problem.schema.json",
   "title": "Open TANUKI computational problem",
-  "description": "One question about the complexity of a map under specified rules. A problem can be recorded before any results are known. Store bounds, exact values, and their proofs in result records.",
+  "description": "One question about the complexity of a map under specified rules, identified by a name, a statement, or both, which can be recorded before any results are known; bounds, exact values, and proofs belong in result records.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "map", "model", "measure", "objective"],
@@ -17,7 +17,7 @@
     "id": { "$ref": "common.schema.json#/$defs/problemId" },
     "name": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "Short title for the question, such as ‘Minimum additions for quaternion multiplication with at most eight multiplications’."
+      "description": "Short title for the question, such as 'Minimum additions for quaternion multiplication with at most eight multiplications'."
     },
     "map": {
       "$ref": "common.schema.json#/$defs/mapId",
@@ -25,30 +25,30 @@
     },
     "domain": {
       "$ref": "common.schema.json#/$defs/domainId",
-      "description": "Identifier of the ring, field, family, or class of scalars under consideration. If omitted, the question covers every scalar domain allowed by the map, model, measure, and other stated conditions."
+      "description": "Ring, field, family, or class of scalars under consideration, covering every scalar domain allowed by the map, model, measure, and other stated conditions when omitted."
     },
     "parameters": {
       "$ref": "common.schema.json#/$defs/parameterValues",
-      "description": "Values fixed for parameters of the map, such as a matrix size or truncation order. Unspecified parameters range over all choices consistent with the question."
+      "description": "Values fixed for parameters of the map, such as a matrix size or truncation order, with unspecified parameters ranging over every choice consistent with the question."
     },
     "assumptions": {
       "$ref": "common.schema.json#/$defs/assumptions",
-      "description": "Additional mathematical hypotheses, such as invertibility of 2 in the base ring. All listed hypotheses must hold together."
+      "description": "Additional mathematical hypotheses, such as invertibility of 2 in the base ring."
     },
     "model": {
       "$ref": "common.schema.json#/$defs/modelReference",
-      "description": "The computational model and the version of its rules that specify which computations are allowed and what counts as a correct answer."
+      "description": "Computational model, in a stated version, whose rules specify which computations are allowed and what counts as a correct answer."
     },
     "measure": {
       "$ref": "common.schema.json#/$defs/measureReference",
-      "description": "Quantity being studied and the version of its definition. For a Pareto frontier, choose a measure with named components that are evaluated on the same computation."
+      "description": "Quantity studied and the version of its definition, which for a Pareto frontier must have named components evaluated on the same computation."
     },
     "objective": {
-      "description": "Use exact-value to find the optimum, asymptotic-order to determine its growth up to positive constant factors, or asymptotic-equivalence to find a function for which the optimum divided by that function tends to one. Use complete-frontier to find every attainable cost vector for which improving one component requires worsening another. Use feasibility to ask whether any computation meets all the stated conditions.",
+      "description": "What the problem asks: exact-value for the optimum, asymptotic-order for its growth up to positive constant factors, asymptotic-equivalence for a function whose ratio to the optimum tends to one, complete-frontier for every attainable cost vector in which improving one component requires worsening another, and feasibility for whether any computation meets all the stated conditions.",
       "enum": ["exact-value", "asymptotic-order", "asymptotic-equivalence", "complete-frontier", "feasibility"]
     },
     "constraints": {
-      "description": "Cost limits that a single computation must meet together. For example, to minimize additions with a budget of eight multiplications, set the measure to the multiplication count, the relation to at-most, and the value to 8.",
+      "description": "Cost limits that a single computation must meet together; for example, a budget of eight multiplications while minimizing additions is a constraint whose measure counts multiplications, with relation at-most and value 8.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -56,33 +56,33 @@
     },
     "asymptotic": {
       "$ref": "common.schema.json#/$defs/asymptotic",
-      "description": "Required for asymptotic-order and asymptotic-equivalence. Specify which parameters vary, the limits they approach, and any restrictions on how they vary together. Omit for other objectives."
+      "description": "Limit in which an asymptotic objective is posed, giving the parameters that vary, the limits they approach, and how they may vary together, required for asymptotic-order and asymptotic-equivalence and omitted otherwise."
     },
     "statement": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "Give a name or a statement for every problem. For feasibility without explicit cost constraints, use this statement to explain what the computation must achieve. For a family, explain whether one construction must work for every member or each member may use a different construction. Markdown and LaTeX are supported."
+      "description": "Full statement of the question in Markdown and LaTeX, explaining, for a family, whether one construction must work for every member or each member may use its own, and, for a feasibility question without cost constraints, what the computation must achieve."
     },
     "assessment": {
-      "description": "Dated editorial judgment of progress on an unresolved question. Omission means no judgment has been recorded. Two statuses are derived from results instead. ‘Solved’ means accepted, established results settle the question. ‘Nothing known’ means the catalogue contains no applicable result that is both established and accepted.",
+      "description": "Dated editorial judgment of progress on an unresolved problem. Two further statuses are derived from results rather than recorded here: solved, when accepted, established results settle the question, and nothing known, when no applicable result is both established and accepted.",
       "type": "object",
       "additionalProperties": false,
       "required": ["status", "date", "justification", "based_on"],
       "properties": {
         "status": {
-          "description": "Use strong-bounds when the results substantially narrow the possible answers. Use little-known when only elementary bounds are available or substantial uncertainty remains.",
+          "description": "Level of progress: strong-bounds when the results substantially narrow the possible answers, and little-known when only elementary bounds are available or substantial uncertainty remains.",
           "enum": ["strong-bounds", "little-known"]
         },
         "date": {
           "$ref": "common.schema.json#/$defs/date",
-          "description": "Date the evidence was assessed. Quote the date in YAML, for example '2026-12-21'."
+          "description": "Date the evidence was assessed."
         },
         "justification": {
           "$ref": "common.schema.json#/$defs/text",
-          "description": "Explain what the cited results settle, what remains unresolved, and why that amounts to the selected level of progress for this problem."
+          "description": "Explanation of what the cited results settle, what remains unresolved, and why that amounts to the selected level of progress."
         },
         "based_on": {
           "$ref": "common.schema.json#/$defs/resultIds",
-          "description": "Identifiers of the results considered on the assessment date. Later results may change the current bounds without changing which evidence supported this judgment."
+          "description": "Results considered on the assessment date, recorded so that the judgment can be read against the evidence available at that time."
         }
       }
     },
@@ -95,10 +95,9 @@
       "$ref": "common.schema.json#/$defs/text",
       "description": "Historical context, connections with related questions, or other remarks about the problem."
     },
-    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
     "lifecycle": {
       "$ref": "common.schema.json#/$defs/lifecycle",
-      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/problemId"} }
     }
   },

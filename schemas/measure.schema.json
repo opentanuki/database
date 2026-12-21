@@ -17,15 +17,15 @@
     },
     "definition": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "Mathematical rule assigning a value to a computation and defining the complexity of the map. Specify any limits, choices of scalars, or other conventions that affect the value."
+      "description": "Mathematical rule assigning a value to a computation and defining the complexity of the map, including any limits, choices of scalars, or other conventions that affect the value."
     },
     "objective": {
       "enum": ["minimize", "maximize", "pareto-minimize", "pareto-maximize", "pareto", "other"],
-      "description": "Use minimize or maximize for one cost. For several costs, use pareto-minimize or pareto-maximize for one direction throughout, or pareto for mixed directions. Explain any other comparison in objective_description."
+      "description": "How to compare costs: minimize or maximize for one cost, pareto-minimize or pareto-maximize for several costs with one direction throughout, pareto for mixed directions, and other for a rule explained in objective_description."
     },
     "objective_description": { "$ref": "common.schema.json#/$defs/text", "description": "How to compare two costs when objective is other." },
     "components": {
-      "description": "For a Pareto objective, name at least two quantities measured on the same computation. Use these names as keys in each cost vector. One vector dominates another if it is at least as good in every component and strictly better in at least one.",
+      "description": "At least two named scalar measures making up a vector measure for a Pareto objective, all evaluated on the same computation, whose names are the keys of each cost vector; one vector dominates another when it is at least as good in every component and strictly better in one.",
       "type": "object",
       "minProperties": 2,
       "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
@@ -39,7 +39,7 @@
             "description": "Scalar measure defining this component, such as the number of additions."
           },
           "direction": {
-            "description": "Use minimize when a smaller value is better and maximize when a larger value is better. The direction must agree with any direction specified for the whole vector.",
+            "description": "Whether smaller (minimize) or larger (maximize) values of this component are better, which must match the objective when it is pareto-minimize or pareto-maximize.",
             "enum": ["minimize", "maximize"]
           }
         }
@@ -56,7 +56,7 @@
       "description": "Choices that determine how to evaluate the measure, such as the relative costs of arithmetic operations."
     },
     "models": {
-      "description": "Versions of computational models for which the measure is defined. Omission leaves compatibility to the mathematical definition and the remaining restrictions.",
+      "description": "Versions of computational models for which the measure is defined, with compatibility otherwise left to the definition and the remaining restrictions.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -65,7 +65,7 @@
     "domains": { "$ref": "common.schema.json#/$defs/domains" },
     "map_kinds": { "$ref": "common.schema.json#/$defs/mapKinds" },
     "polynomial_equalities": {
-      "description": "Permitted ways to compare outputs on polynomial maps. Omit when both formal and pointwise equality are supported.",
+      "description": "Permitted ways of comparing outputs of polynomial maps, omitted when both formal and pointwise equality are allowed.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -78,7 +78,7 @@
       "description": "Unit in which a value is reported, such as terms, gates, or bits."
     },
     "costs": {
-      "description": "Cost of one use of each named operation in the model, as a nonnegative number or expression. Zero means free. An omitted cost is unspecified. Give the rule for combining costs in aggregation.",
+      "description": "Cost of one use of each operation, keyed by the operation names of the compatible models, as a nonnegative number or an expression, where zero means free and an omitted operation has unspecified cost, with aggregation stating how the costs combine.",
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "common.schema.json#/$defs/slug" },
@@ -86,18 +86,17 @@
     },
     "aggregation_rule": {
       "enum": ["weighted-sum"],
-      "description": "Use weighted-sum to check the cost of an explicit circuit by summing the listed operation costs over every gate. Give a weight for each operation used, including zero for a free operation. Omit for other aggregation rules."
+      "description": "Machine-readable form of the aggregation, where weighted-sum means that the cost of an explicit circuit is the sum of the operation costs over all its gates, which requires a weight for every operation used."
     },
     "aggregation": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "How contributions combine into one value for a computation. For example, sum the costs of all gates or take the largest sum along any input-to-output path."
+      "description": "How contributions combine into one value for a computation, such as the sum of the costs of all gates or the largest sum along any input-to-output path."
     },
     "references": { "$ref": "common.schema.json#/$defs/references" },
     "links": { "$ref": "common.schema.json#/$defs/links" },
-    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
     "lifecycle": {
       "$ref": "common.schema.json#/$defs/lifecycle",
-      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/measureId"} }
     }
   },

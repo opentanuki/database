@@ -2,16 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/verification.schema.json",
   "title": "Open TANUKI verification",
-  "description": "A replayable check of one or more catalogue records. Share the checker and replay instructions. State the scope and record the outcome separately for each target.",
+  "description": "A replayable check of one or more catalogue records, sharing one source, checker, and set of replay instructions, with a scope and outcome recorded for each target.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "name", "method", "source", "checker", "replay"],
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/verificationId" },
-    "name": { "$ref": "common.schema.json#/$defs/text", "description": "Short title identifying the check, such as ‘Lean proof of split octonion tensor rank in characteristic two’." },
-    "summary": { "$ref": "common.schema.json#/$defs/text", "description": "Briefly explain how the procedure works, including any steps needed to prepare the evidence for the checker." },
+    "name": { "$ref": "common.schema.json#/$defs/text", "description": "Short title identifying the check, such as 'Lean proof of split octonion tensor rank in characteristic two'." },
+    "summary": { "$ref": "common.schema.json#/$defs/text", "description": "Brief explanation of how the procedure works, including any steps needed to prepare the evidence for the checker." },
     "target": {
-      "description": "Single record being checked. Give its scope at the top level. For a shared procedure use targets instead.",
+      "description": "Single record checked by the procedure, whose scope is given in scope; a procedure that checks several records uses targets instead.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -28,49 +28,49 @@
       "minItems": 2,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/target" },
-      "description": "Distinct records checked together by one procedure. Identify one record per entry and give its own scope. Use target and scope for a single record."
+      "description": "At least two records checked together by one procedure, each with its own scope."
     },
     "method": {
-      "description": "Choose the technique used to check the claim. Use sat-certificate for a proof that a Boolean formula has no satisfying assignment, smt-certificate for a proof involving a theory such as integer arithmetic, and certificate for other kinds of certificates. If no listed method fits, choose other and describe the technique in summary or scope.",
+      "description": "Technique used for the check: proof-assistant for a formal proof, sat-certificate for a proof that a Boolean formula has no satisfying assignment, smt-certificate for a proof in a theory such as integer arithmetic, certificate for any other checkable certificate, exact-identity for an exact check of an algebraic identity, symbolic-computation for computer algebra, exhaustive-search for a complete enumeration of cases, randomized-test or numerical-test for tests on selected inputs, and other for anything else, described in summary or scope.",
       "enum": ["proof-assistant", "sat-certificate", "smt-certificate", "exact-identity", "symbolic-computation", "exhaustive-search", "certificate", "randomized-test", "numerical-test", "other"]
     },
     "scope": { "$ref": "#/$defs/scope", "description": "Property checked by the single-target procedure and how it supports the record." },
-    "source": { "$ref": "common.schema.json#/$defs/citation", "description": "Source of the procedure and the exact revision when known. For one target identify a location here. For several targets give the shared source here and any individual file and declaration under each target." },
-    "checker": { "$ref": "#/$defs/tool", "description": "Software that decides whether the evidence passes the check. For a SAT proof, give the proof checker here and the solver that produced the proof in sat.solver." },
+    "source": { "$ref": "common.schema.json#/$defs/citation", "description": "Source of the procedure, with its exact revision when known, locating the check for one target or giving the shared source for several targets, whose individual files and declarations appear on each target." },
+    "checker": { "$ref": "#/$defs/tool", "description": "Software that decides whether the evidence passes the check, which for a SAT proof is the proof checker, with the solver that produced the proof given in sat.solver." },
     "replay": {
-      "description": "Instructions for repeating the check from the root of the cited repository or archive. Specify a different starting directory in setup if necessary.",
+      "description": "Instructions for repeating the check from the root of the cited repository or archive, with any other starting directory set in setup.",
       "type": "object",
       "additionalProperties": false,
       "required": ["commands", "success"],
       "properties": {
-        "setup": { "$ref": "common.schema.json#/$defs/commands", "description": "Commands to prepare the environment in order, such as fetching dependencies or building the checker." },
-        "commands": { "$ref": "common.schema.json#/$defs/commands", "description": "Commands to run the check in order. Include any arguments that determine which cases or declarations are checked." },
-        "success": { "$ref": "common.schema.json#/$defs/text", "description": "Explain how to recognize a successful run, including any required output, exit status, or checks on the report." }
+        "setup": { "$ref": "common.schema.json#/$defs/commands", "description": "Commands that prepare the environment, such as fetching dependencies or building the checker." },
+        "commands": { "$ref": "common.schema.json#/$defs/commands", "description": "Commands that run the check, including any arguments that select which cases or declarations are checked." },
+        "success": { "$ref": "common.schema.json#/$defs/text", "description": "How to recognize a successful run, including any required output, exit status, or checks on the report." }
       }
     },
     "artifacts": {
-      "description": "Files used or produced by the procedure. For a large collection, a manifest can list the files, their checksums, and the correspondence between each input and its proof.",
+      "description": "Files used or produced by the procedure, where a manifest can list a large collection with checksums and the correspondence between each input and its proof.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "common.schema.json#/$defs/artifact" }
     },
-    "formalization": { "$ref": "#/$defs/formalization", "description": "Proof assistant details. For one target give the formal statement here. For several targets supply any shared libraries or axiom policy here and each formal statement on its target." },
-    "sat": { "$ref": "#/$defs/sat", "description": "Required for sat-certificate. Identify the input formula in artifacts, list it in a manifest, or specify how to generate it in encoding. Omit this section for all other methods." },
+    "formalization": { "$ref": "#/$defs/formalization", "description": "Proof-assistant details, giving for one target the formal statement, libraries, and axiom policy, and for several targets only the shared libraries and axiom policy, with each formal statement on its target." },
+    "sat": { "$ref": "#/$defs/sat", "description": "Details of a SAT certificate check, required for the method sat-certificate and omitted otherwise, including where the input formula comes from: artifacts, a manifest, or the generator in encoding." },
     "dependencies": {
-      "description": "Other verifications whose conclusions this check uses. For example, a search may rely on previously verified bounds to exclude cases.",
+      "description": "Other verifications whose conclusions this check uses, such as previously verified bounds that a search relies on to exclude cases.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "common.schema.json#/$defs/verificationId" }
     },
     "requirements": {
-      "description": "Software and computing resources needed to repeat the procedure. Include estimates when exact requirements are unknown.",
+      "description": "Software and computing resources needed to repeat the procedure, estimated when exact requirements are unknown.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
       "properties": {
-        "software": { "$ref": "common.schema.json#/$defs/textList", "minItems": 1, "description": "Required programs, libraries, or operating systems and any version restrictions." },
+        "software": { "$ref": "common.schema.json#/$defs/textList", "minItems": 1, "description": "Required programs, libraries, or operating systems, with any version restrictions." },
         "memory_gib": { "type": "number", "exclusiveMinimum": 0, "description": "Total memory needed for the specified replay, in gibibytes." },
         "memory_per_worker_gib": { "type": "number", "exclusiveMinimum": 0, "description": "Memory needed by each parallel worker, in gibibytes." },
         "storage_gib": { "type": "number", "exclusiveMinimum": 0, "description": "Free disk space needed for the replay, including temporary files, in gibibytes." },
@@ -78,7 +78,7 @@
       }
     },
     "runs": {
-      "description": "Recorded executions. A successful check applies only to the stated scope. Omission means no run has been recorded.",
+      "description": "Recorded executions of the procedure, each supporting only the stated scope, where omission means that no run has been recorded.",
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/run" }
@@ -87,10 +87,9 @@
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
     "links": { "$ref": "common.schema.json#/$defs/links" },
     "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Further details that help a reader reproduce the check or interpret its outcome." },
-    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
     "lifecycle": {
       "$ref": "common.schema.json#/$defs/lifecycle",
-      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/verificationId"} }
     }
   },
@@ -186,14 +185,14 @@
   ],
   "$defs": {
     "tool": {
-      "description": "Give the name of the program or library and its version, source revision, or both.",
+      "description": "Program or library used in a check, identified by name together with its version, source revision, or both.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name"],
       "anyOf": [{ "required": ["version"] }, { "required": ["revision"] }],
       "properties": {
         "name": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the program or library, such as Lean or lrat-check." },
-        "version": { "$ref": "common.schema.json#/$defs/text", "description": "Release used for this check. Quote version numbers in YAML to preserve their spelling." },
+        "version": { "$ref": "common.schema.json#/$defs/text", "description": "Release used for this check, quoted in YAML to preserve its spelling." },
         "repository": { "$ref": "common.schema.json#/$defs/url", "description": "Web address of the repository containing the source code." },
         "revision": { "$ref": "common.schema.json#/$defs/text", "description": "Exact source revision used, such as the full Git commit ID." }
       }
@@ -202,7 +201,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "statement": { "$ref": "common.schema.json#/$defs/text", "description": "Exact statement in the proof assistant's language, including the hypotheses. Use source.declaration for the fully qualified name when the theorem has one." },
+        "statement": { "$ref": "common.schema.json#/$defs/text", "description": "Exact statement in the proof assistant's language, including the hypotheses, with the fully qualified theorem name given in source.declaration." },
         "dependencies": {
           "description": "Libraries and versions needed to check the formal proof, such as Mathlib for a Lean theorem.",
           "type": "array",
@@ -210,15 +209,15 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/tool" }
         },
-        "correspondence": { "$ref": "common.schema.json#/$defs/locatedCitation", "description": "Where to find a detailed explanation of how the formal definitions and theorem match the catalogue claim." },
+        "correspondence": { "$ref": "common.schema.json#/$defs/locatedCitation", "description": "Location of a detailed explanation of how the formal definitions and theorem match the catalogue claim." },
         "axiom_audit": {
-          "description": "Rules for checking which axioms the theorem depends on. Record the axioms actually reported by each run in observed_axioms.",
+          "description": "Rules for checking which axioms the theorem depends on, with the axioms reported by each run recorded in observed_axioms.",
           "type": "object",
           "additionalProperties": false,
           "required": ["allowed_axioms"],
           "properties": {
             "path": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path from the source repository or archive root to the file that requests the axiom report." },
-            "allowed_axioms": { "$ref": "common.schema.json#/$defs/textList", "description": "Names of the axioms permitted by this check. An empty list requires the theorem to depend on no axioms." }
+            "allowed_axioms": { "$ref": "common.schema.json#/$defs/textList", "description": "Names of the axioms the check permits, where an empty list requires the theorem to use no axioms." }
           }
         }
       },
@@ -231,45 +230,45 @@
       "properties": {
         "format": { "$ref": "common.schema.json#/$defs/slug", "description": "Format of the proof supplied to the checker, such as drat or lrat." },
         "delivery": {
-          "description": "Use stored for an existing proof supplied as a certificate artifact or listed in a manifest. Use generated when a solver creates a proof file during replay, and streamed when it sends the proof directly to the checker. Specify the solver for generated and streamed proofs.",
+          "description": "How the proof reaches the checker: stored for a precomputed proof supplied as a certificate artifact or listed in a manifest, generated for a proof file that a solver writes during replay, and streamed for a proof that a solver sends directly to the checker, with the solver given in solver for generated and streamed proofs.",
           "enum": ["stored", "generated", "streamed"]
         },
-        "expected_result": { "const": "unsat", "default": "unsat", "description": "Omission means unsat. The certificate must establish that no assignment of truth values satisfies the Boolean formula. The outcome of a particular execution belongs in runs." },
-        "solver": { "$ref": "#/$defs/tool", "description": "Program that produces the proof. For a stored proof, include it when the original solver is known." },
+        "expected_result": { "const": "unsat", "default": "unsat", "description": "Result the certificate must establish, always unsat, meaning that no assignment of truth values satisfies the Boolean formula, which is also the value when the field is omitted." },
+        "solver": { "$ref": "#/$defs/tool", "description": "Program that produced the proof, included for a stored proof when the original solver is known." },
         "encoding": {
-          "description": "How the mathematical conditions are expressed as a Boolean formula. Supply a generator here when the formula is neither a separate artifact nor listed in a manifest.",
+          "description": "How the mathematical conditions are expressed as a Boolean formula, including a generator when the formula is neither an artifact nor listed in a manifest.",
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
           "properties": {
             "format": { "$ref": "common.schema.json#/$defs/slug", "description": "Format of the input formula, such as dimacs-cnf for a list of clauses in DIMACS format." },
-            "generator": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path from the source repository or archive root to the program that constructs the formula. Include the command that runs it in replay." },
-            "description": { "$ref": "common.schema.json#/$defs/text", "description": "Explain what the Boolean variables represent and which constraints the formula imposes." }
+            "generator": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path from the root of the source repository or archive to the program that constructs the formula, whose command belongs in replay." },
+            "description": { "$ref": "common.schema.json#/$defs/text", "description": "Explanation of what the Boolean variables represent and which constraints the formula imposes." }
           }
         },
         "case_split": {
-          "description": "How the search is divided into cases. Explain in scope.correspondence why the cases cover all possibilities needed for the claim.",
+          "description": "How the search is divided into cases, with scope.correspondence explaining why the cases cover every possibility the claim needs.",
           "type": "object",
           "additionalProperties": false,
           "required": ["method"],
           "properties": {
             "method": { "$ref": "common.schema.json#/$defs/text", "description": "Rule for dividing the search, such as choosing one representative from each class of equivalent cases." },
-            "adaptive": { "type": "boolean", "description": "True if the cases can change during a run, for example when a timeout triggers a further split. Record the actual case counts in the run statistics." },
-            "log": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path from the replay directory to the file where the procedure records the cases and their outcomes." }
+            "adaptive": { "type": "boolean", "description": "True if the cases can change during a run, as when a timeout triggers a further split, in which case the run statistics record the actual case counts." },
+            "log": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path from the replay directory, by default the root of the cited source, to the file in which the procedure records the cases and their outcomes." }
           }
         }
       }
     },
     "run": {
-      "description": "One execution of this procedure. Record what happened even if the check could not finish.",
+      "description": "One execution of the procedure, recorded even when the check could not finish.",
       "type": "object",
       "additionalProperties": false,
       "required": ["date", "origin"],
       "properties": {
-        "date": { "$ref": "common.schema.json#/$defs/date", "description": "Date the check was run. Quote the date in YAML, for example '2026-12-08'." },
+        "date": { "$ref": "common.schema.json#/$defs/date", "description": "Date the check was run." },
         "outcome": { "$ref": "#/$defs/outcome" },
         "outcomes": {
-          "description": "Outcomes of a shared run keyed by target ID. Include each target once. Use inconclusive with a reason for an unchecked target. A successful check of one target provides no evidence about the others.",
+          "description": "Outcome of a shared run for each target, keyed by target ID and including every target once, with inconclusive and a reason for a target that was not checked.",
           "type": "object",
           "minProperties": 2,
           "propertyNames": {
@@ -283,7 +282,7 @@
           "additionalProperties": { "$ref": "#/$defs/report" }
         },
         "origin": {
-          "description": "Use author-reported for a run reported by the authors, independent for a replay by another party, and opentanuki for a run performed by Open TANUKI.",
+          "description": "Source of the run: author-reported for a run reported by the authors, independent for a replay by another party, and opentanuki for a run performed by Open TANUKI.",
           "enum": ["author-reported", "independent", "opentanuki"]
         },
         "performed_by": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations that performed this run." },
@@ -293,9 +292,9 @@
           "description": "Path from the directory containing this record to the saved run log, or a direct URL for the log.",
           "oneOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "$ref": "common.schema.json#/$defs/url" }]
         },
-        "observed_axioms": { "$ref": "common.schema.json#/$defs/textList", "description": "Axioms reported for the formal statement in this run. Use an empty list when the report lists no axioms. Omit the field when no report is available." },
+        "observed_axioms": { "$ref": "common.schema.json#/$defs/textList", "description": "Axioms reported for the formal statement in this run, as an empty list when the report names none and omitted when no report is available." },
         "statistics": {
-          "description": "Measurements from this run, keyed by descriptive names such as files_checked or cases_closed. Include units in the name where needed.",
+          "description": "Measurements from this run keyed by descriptive names, such as files_checked or cases_closed, with units in the name where needed.",
           "type": "object",
           "minProperties": 1,
           "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
@@ -311,12 +310,12 @@
       "required": ["coverage", "statement", "correspondence"],
       "properties": {
         "coverage": {
-          "description": "Use full for the entire claim, partial for one part or a restricted case, and sampled for tests on selected inputs. Randomized tests require sampled. For an exact minimum, checking a construction alone gives partial coverage because it establishes only an upper bound.",
+          "description": "How much of the target the check covers: full for the entire claim or construction, partial for one part or a restricted case, such as checking only the construction behind an exact minimum, and sampled for tests on selected inputs, which randomized tests always use.",
           "enum": ["full", "partial", "sampled"]
         },
-        "statement": { "$ref": "common.schema.json#/$defs/text", "description": "State the precise property checked, including the domain, input restrictions, and any error tolerance." },
-        "correspondence": { "$ref": "common.schema.json#/$defs/text", "description": "Explain why the checked property supports the target. For a computational lower bound, explain why every cheaper admissible algorithm would yield a solution to the encoded problem." },
-        "limitations": { "$ref": "common.schema.json#/$defs/text", "description": "Identify any cases or steps that still need justification, such as whether a reduction by symmetry covers every possible solution." }
+        "statement": { "$ref": "common.schema.json#/$defs/text", "description": "Precise property checked, including the domain, input restrictions, and any error tolerance." },
+        "correspondence": { "$ref": "common.schema.json#/$defs/text", "description": "Explanation of why the checked property supports the target, which for a computational lower bound shows that every cheaper admissible algorithm would yield a solution to the encoded problem." },
+        "limitations": { "$ref": "common.schema.json#/$defs/text", "description": "Cases or steps that still need justification, such as whether a reduction by symmetry covers every possible solution." }
       }
     },
     "target": {
@@ -329,7 +328,7 @@
         "circuit": { "$ref": "common.schema.json#/$defs/circuitId", "description": "Circuit whose operations, outputs, or costs are being checked." },
         "implementation": { "$ref": "common.schema.json#/$defs/implementationId", "description": "Software implementation being tested or formally verified." },
         "scope": { "$ref": "#/$defs/scope", "description": "What this check establishes for this target, including any limitations." },
-        "path": { "$ref": "common.schema.json#/$defs/relativePath", "description": "File for this target relative to the shared source root." },
+        "path": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path to this target's file from the root of the shared source." },
         "declaration": { "$ref": "common.schema.json#/$defs/text", "description": "Fully qualified name of the formal declaration checked for this target." },
         "formal_statement": { "$ref": "common.schema.json#/$defs/text", "description": "Exact statement checked by the proof assistant, including the hypotheses for this target." }
       },
@@ -346,12 +345,12 @@
       "required": ["outcome"],
       "properties": {
         "outcome": { "$ref": "#/$defs/outcome" },
-        "observed_axioms": { "$ref": "common.schema.json#/$defs/textList", "description": "Axioms reported for the formal statement in this run. Use an empty list when the report lists no axioms. Omit the field when no report is available." },
+        "observed_axioms": { "$ref": "common.schema.json#/$defs/textList", "description": "Axioms reported for the formal statement in this run, as an empty list when the report names none and omitted when no report is available." },
         "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Details specific to this target, such as a failed declaration or a timeout." }
       }
     },
     "outcome": {
-      "description": "Use passed when the success criteria were met and failed when the checker rejected the evidence. Use error for a technical problem, timeout for an exceeded time limit, and inconclusive when the check finished without a definite answer.",
+      "description": "Outcome of a run: passed when the success criteria were met, failed when the checker rejected the evidence, error for a technical problem, timeout when a time limit was exceeded, and inconclusive when the check finished without a definite answer.",
       "enum": ["passed", "failed", "error", "timeout", "inconclusive"]
     }
   }

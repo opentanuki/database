@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/implementation.schema.json",
   "title": "Open TANUKI software implementation",
-  "description": "One software realization of an algorithm. Separate implementations can share a source repository while targeting different processors, interfaces, or numerical representations.",
+  "description": "One software realization of an algorithm, where separate implementations can share a source repository while targeting different processors, interfaces, or numerical representations.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "name", "slug", "summary", "algorithm", "language", "source"],
@@ -10,15 +10,15 @@
     "id": { "$ref": "common.schema.json#/$defs/implementationId" },
     "name": { "$ref": "common.schema.json#/$defs/text", "description": "Canonical name of this implementation." },
     "slug": { "$ref": "common.schema.json#/$defs/slug", "description": "Name used in the URL of the implementation page." },
-    "summary": { "$ref": "common.schema.json#/$defs/text", "description": "Briefly describe the code and what distinguishes it, such as the hardware it targets or how it processes batches." },
+    "summary": { "$ref": "common.schema.json#/$defs/text", "description": "Brief description of the code and what distinguishes it, such as the hardware it targets or how it processes batches." },
     "algorithm": {
       "$ref": "common.schema.json#/$defs/algorithmId",
-      "description": "Identifier of the mathematical algorithm realized by this code. This field links the implementation to its algorithm even when the algorithm page does not feature it."
+      "description": "Identifier of the mathematical algorithm realized by this code."
     },
-    "circuit": { "$ref": "common.schema.json#/$defs/circuitId", "description": "Identifier of the particular arithmetic circuit followed by the code, when specified." },
+    "circuit": { "$ref": "common.schema.json#/$defs/circuitId", "description": "Identifier of the arithmetic circuit that the code follows." },
     "language": { "$ref": "common.schema.json#/$defs/text", "description": "Primary language in which the computation is implemented, such as C++, Julia, or Python." },
     "source": {
-      "description": "Use file for source code stored with this record. For code in a separate repository or archive, use reference and identify the revision and path when available.",
+      "description": "Location of the source code: file for code stored with this record, or reference, with the revision and path when available, for code in a separate repository or archive.",
       "type": "object",
       "additionalProperties": false,
       "oneOf": [{ "required": ["file"] }, { "required": ["reference"] }],
@@ -29,15 +29,15 @@
       "properties": {
         "file": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path from the implementation directory to the local source file, such as implementation.cpp." },
         "reference": { "$ref": "common.schema.json#/$defs/referenceId", "description": "Identifier of the reference record for the repository, archive, or software release containing the code." },
-        "revision": { "$ref": "common.schema.json#/$defs/text", "description": "Revision of the external source used here. Prefer the full commit ID when available. Omit if the reference already identifies the intended revision." },
-        "path": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path to the implementation from the root of the referenced repository or archive. Omit when the reference already identifies the code." }
+        "revision": { "$ref": "common.schema.json#/$defs/text", "description": "Revision of the external source used here, preferably a full commit ID, omitted when the reference already identifies it." },
+        "path": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path to the implementation from the root of the referenced repository or archive, omitted when the reference already identifies the code." }
       }
     },
-    "version": { "$ref": "common.schema.json#/$defs/text", "description": "Release label of the implementation, such as v1.6.0. Use source.revision to identify the precise source revision." },
+    "version": { "$ref": "common.schema.json#/$defs/text", "description": "Release label of the implementation, such as v1.6.0, with the precise source revision given in source.revision." },
     "authors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited with writing the code, in the order given by the project." },
-    "license": { "$ref": "common.schema.json#/$defs/text", "description": "License covering this implementation. Use an SPDX license identifier or expression when available." },
+    "license": { "$ref": "common.schema.json#/$defs/text", "description": "License covering this implementation, as an SPDX license identifier or expression when available." },
     "entry_points": {
-      "description": "Functions or commands through which the implementation can be used. Describe each interface separately, including any bindings in other languages.",
+      "description": "Functions or commands through which the implementation can be used, with each interface, including bindings in other languages, described separately.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -45,57 +45,56 @@
     },
     "bindings": {
       "$ref": "common.schema.json#/$defs/textList",
-      "description": "Languages with interfaces to the underlying implementation. For example, a C++ library may provide Python and Julia bindings."
+      "description": "Languages with interfaces to the underlying implementation, such as Python and Julia bindings for a C++ library."
     },
     "platforms": { "$ref": "common.schema.json#/$defs/textList", "description": "Supported operating systems or execution environments, such as Linux or macOS." },
     "architectures": { "$ref": "common.schema.json#/$defs/textList", "description": "Processor architectures on which the code can run, such as x86-64 or AArch64." },
     "instruction_sets": {
       "$ref": "common.schema.json#/$defs/textList",
-      "description": "Instruction set extensions required to run this implementation. The processor must support all listed extensions."
+      "description": "Instruction set extensions that the processor must support to run this implementation."
     },
     "optional_instruction_sets": {
       "$ref": "common.schema.json#/$defs/textList",
       "description": "Extensions the code can use when available, such as AVX2 in a library that also provides a scalar fallback."
     },
     "data_types": { "$ref": "common.schema.json#/$defs/textList", "description": "Numerical representations supported by the implementation, such as float32 and float64." },
-    "dependencies": { "$ref": "common.schema.json#/$defs/textList", "description": "Libraries, packages, or other software needed to build or run the code. Include version requirements when relevant." },
+    "dependencies": { "$ref": "common.schema.json#/$defs/textList", "description": "Libraries, packages, or other software needed to build or run the code, with version requirements when relevant." },
     "parameters": { "$ref": "common.schema.json#/$defs/parameterValues", "description": "Values fixed by this implementation for parameters of the map, such as a particular matrix size." },
     "options": {
       "$ref": "common.schema.json#/$defs/parameterValues",
       "description": "Values fixed by this implementation for options declared by the algorithm, such as the recursion cutoff."
     },
     "configurable_options": {
-      "description": "Names of algorithm options that callers can set. Describe any restrictions on the available choices in the usage instructions.",
+      "description": "Names of algorithm options that callers can set, with any restrictions on the choices described in usage.",
       "type": "array",
       "uniqueItems": true,
       "items": { "$ref": "common.schema.json#/$defs/identifier" }
     },
     "assumptions": { "$ref": "common.schema.json#/$defs/assumptions", "description": "Additional mathematical restrictions on the inputs or parameters for which this code implements the algorithm correctly." },
-    "installation": { "$ref": "common.schema.json#/$defs/text", "description": "Instructions for obtaining, building, and installing the implementation. Markdown is supported." },
-    "usage": { "$ref": "common.schema.json#/$defs/text", "description": "Example showing how to call the implementation, including how to supply inputs and interpret the output. Markdown is supported." },
+    "installation": { "$ref": "common.schema.json#/$defs/text", "description": "Instructions in Markdown for obtaining, building, and installing the implementation." },
+    "usage": { "$ref": "common.schema.json#/$defs/text", "description": "Example in Markdown of calling the implementation, showing how to supply inputs and interpret the output." },
     "references": { "$ref": "common.schema.json#/$defs/references", "description": "Additional sources documenting the implementation and its numerical methods." },
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
     "links": { "$ref": "common.schema.json#/$defs/links" },
     "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Other details, such as limitations on input sizes, memory layout, or numerical precision." },
-    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
     "lifecycle": {
       "$ref": "common.schema.json#/$defs/lifecycle",
-      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/implementationId"} }
     }
   },
   "$defs": {
     "entryPoint": {
-      "description": "One way to call the implementation. Identify either a function or a command.",
+      "description": "One way to call the implementation, identified by either a function or a command.",
       "type": "object",
       "additionalProperties": false,
       "oneOf": [{ "required": ["function"] }, { "required": ["command"] }],
       "properties": {
-        "language": { "$ref": "common.schema.json#/$defs/text", "description": "Language used to call this interface. Omission means the primary implementation language." },
+        "language": { "$ref": "common.schema.json#/$defs/text", "description": "Language used to call this interface, by default the primary implementation language." },
         "package": { "$ref": "common.schema.json#/$defs/text", "description": "Distribution or package providing this interface." },
         "module": { "$ref": "common.schema.json#/$defs/text", "description": "Module or namespace that exposes the function." },
         "function": { "$ref": "common.schema.json#/$defs/text", "description": "Callable name as it appears in the interface, such as multiply." },
-        "command": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the executable or subcommand. Give a full invocation example in usage." },
+        "command": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the executable or subcommand, with a full invocation example given in usage." },
         "inputs": {
           "$ref": "common.schema.json#/$defs/textList",
           "minItems": 1,
@@ -103,7 +102,7 @@
         },
         "output": { "$ref": "common.schema.json#/$defs/text", "description": "Name or description of the returned value, output buffer, or other destination of the result." },
         "data_types": { "$ref": "common.schema.json#/$defs/textList", "minItems": 1, "description": "Numerical representations accepted by this entry point, if more specific than the implementation as a whole." },
-        "batching": { "type": "boolean", "description": "True if one call can evaluate a batch of independent inputs. Omit when support for batching is unknown." }
+        "batching": { "type": "boolean", "description": "True if one call can evaluate a batch of independent inputs, omitted when batching support is unknown." }
       }
     }
   }

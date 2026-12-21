@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/straight-line-program.schema.json",
   "title": "Open TANUKI straight-line program",
-  "description": "A straight-line program evaluates a fixed sequence of scalar operations. Each operation, called a gate, assigns a new name to its result. Inputs, constants, and gate results must all have distinct names.",
+  "description": "A fixed sequence of scalar operations, called gates, each assigning a new name to its result, where inputs, constants, and gate results all have distinct names.",
   "type": "object",
   "additionalProperties": false,
   "required": ["inputs", "gates", "outputs"],
@@ -14,7 +14,7 @@
   },
   "$defs": {
     "inputs": {
-      "description": "One list of coordinate names for each argument of the map, in argument order. Within each list, follow the chosen basis order. Give every input coordinate a distinct name, even when two arguments use the same basis.",
+      "description": "Names of the input coordinates as one list per map argument, in argument order and basis order, with every coordinate named distinctly even when two arguments share a basis.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -26,22 +26,22 @@
       }
     },
     "constants": {
-      "description": "Named scalars available before the first gate. Use an integer, an exact fraction, or a symbolic expression for each value. Refer to the constant by name in gate arguments and outputs.",
+      "description": "Named scalars available before the first gate, each an integer, an exact fraction, or a symbolic expression, and referred to by name in gate arguments and outputs.",
       "type": "object",
       "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
       "additionalProperties": { "$ref": "#/$defs/constant" }
     },
     "constant": {
       "oneOf": [
-        { "type": "integer", "description": "Integer interpreted in the base ring. For example, -1 denotes the additive inverse of the multiplicative identity." },
+        { "type": "integer", "description": "Integer interpreted in the base ring, so that -1 denotes the additive inverse of the identity." },
         {
-          "description": "Exact fraction interpreted by multiplying the numerator by the inverse of the denominator. The denominator must be invertible in the base ring.",
+          "description": "Exact fraction, interpreted as the numerator times the inverse of the denominator, which must be invertible in the base ring.",
           "type": "object",
           "additionalProperties": false,
           "required": ["numerator", "denominator"],
           "properties": {
             "numerator": { "type": "integer", "description": "Signed integer numerator." },
-            "denominator": { "type": "integer", "minimum": 1, "description": "Positive integer denominator. Put any minus sign in the numerator." }
+            "denominator": { "type": "integer", "minimum": 1, "description": "Positive denominator, with any minus sign placed in the numerator." }
           }
         },
         {
@@ -52,33 +52,33 @@
           "properties": {
             "expression": {
               "$ref": "common.schema.json#/$defs/text",
-              "description": "Exact expression independent of the input coordinates. Define its symbols and any choices of roots in the circuit or algorithm. Treat the expression as mathematical notation."
+              "description": "Exact expression for the constant, independent of the input coordinates and written as display notation rather than in the catalogue expression language, with its symbols and any choice of roots defined in the circuit or algorithm."
             }
           }
         }
       ]
     },
     "gates": {
-      "description": "Operations in evaluation order. A gate may use any input, constant, or earlier gate result. Use an empty list when every output is already an input or constant.",
+      "description": "Gates in evaluation order, each using inputs, constants, or earlier gate results, or an empty list when every output is already an input or constant.",
       "type": "array",
       "items": { "$ref": "#/$defs/gate" }
     },
     "gate": {
-      "description": "One scalar operation. Its result can be reused by any number of later gates and outputs.",
+      "description": "One scalar operation, whose result any number of later gates and outputs can reuse.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "op", "args"],
       "properties": {
         "id": {
           "$ref": "common.schema.json#/$defs/identifier",
-          "description": "Name assigned to the result. It must differ from every input name, constant name, and earlier gate ID."
+          "description": "Name assigned to the result, distinct from every input, constant, and earlier gate name."
         },
         "op": {
-          "description": "For one argument x, negate gives -x and inverse gives 1/x. For two arguments x and y, subtract gives x - y and divide gives x/y. Division and inversion require an invertible denominator. The fused multiply-add gate fma computes x*y + z in one operation.",
+          "description": "Operation of the gate: add and multiply as usual, subtract for x - y, divide for x/y, negate for -x, inverse for 1/x, and fma for the fused x*y + z, where division and inversion require an invertible denominator. Every product, including a product with a constant, uses multiply, which a model may count as scalar-multiply when one operand does not depend on the inputs.",
           "enum": ["add", "subtract", "multiply", "divide", "negate", "inverse", "fma"]
         },
         "args": {
-          "description": "Ordered names of operands. Repeated names are allowed, so multiplying a value by itself uses the same name twice. Use multiply for every product. A model can classify a product with an input-independent operand as scalar-multiply when counting its cost.",
+          "description": "Names of the operands in order, where a name may repeat, as when a value is multiplied by itself.",
           "type": "array",
           "items": { "$ref": "common.schema.json#/$defs/identifier" }
         }
@@ -92,7 +92,7 @@
       }
     },
     "outputs": {
-      "description": "One name for each output coordinate in basis order. A name may refer to an input, constant, or gate result. Several coordinates may use the same value. A scalar output is a list of length one.",
+      "description": "Names giving the value of each output coordinate, in basis order, each referring to an input, constant, or gate result, where names may repeat and a scalar output is a list of one name.",
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "common.schema.json#/$defs/identifier" }

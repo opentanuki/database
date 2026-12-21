@@ -12,13 +12,13 @@
     "slug": { "$ref": "common.schema.json#/$defs/slug", "description": "Name used in the URL of the domain page." },
     "summary": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "Brief description of the scalars covered by this entry."
+      "description": "Brief description of the scalars covered by this domain."
     },
     "kind": {
-      "description": "Use individual for a single ring or field, family when parameters select a member, and class when the definition gives conditions for membership.",
+      "description": "Kind of domain: individual for a single ring or field, family when parameters select a member, and class when the definition gives conditions for membership.",
       "enum": ["individual", "family", "class"]
     },
-    "type": { "$ref": "common.schema.json#/$defs/scalarType", "description": "Kind of ring or field described by this domain." },
+    "type": { "$ref": "common.schema.json#/$defs/scalarType", "description": "Kind of ring or field described by this domain, which for a family or class is the kind of every member." },
     "definition": {
       "$ref": "common.schema.json#/$defs/text",
       "description": "Mathematical definition of the structure, the rule constructing a member from the parameters, or the conditions a structure must satisfy to belong to the class."
@@ -30,17 +30,17 @@
     "aliases": { "$ref": "common.schema.json#/$defs/textList", "description": "Other names for the domain." },
     "parameters": {
       "$ref": "common.schema.json#/$defs/parameters",
-      "description": "A family must specify at least one parameter that selects a member. For example, a finite field of order p^n can be specified by a prime p and a positive integer n. Leave this field empty or omit it for individuals and classes."
+      "description": "Parameters that select a member of a family, such as a prime p and a positive integer n for the finite field of order p^n, where a family needs at least one and individuals and classes have none."
     },
     "characteristic": {
-      "description": "The least positive integer c for which c copies of the multiplicative identity sum to zero, or 0 if none exists. A family may give an expression in its parameters. Omit when no common value or rule is specified.",
+      "description": "Least positive integer c for which the sum of c copies of the identity is zero, or 0 if there is none, where a family may give an expression in its parameters, and omitted when no common value or rule is known.",
       "oneOf": [
         { "type": "integer", "minimum": 0 },
         { "$ref": "#/$defs/expression" }
       ]
     },
     "cardinality": {
-      "description": "Number of elements. Give a positive integer, a numerical expression for a finite family, or an infinite cardinal such as {infinite: continuum}.",
+      "description": "Number of elements: a positive integer, an expression for a finite family, or an infinite cardinal such as {infinite: continuum}.",
       "oneOf": [
         { "type": "integer", "minimum": 1 },
         { "$ref": "#/$defs/expression" },
@@ -50,7 +50,7 @@
           "required": ["infinite"],
           "properties": {
             "infinite": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the infinite cardinal, such as countably-infinite or continuum." },
-            "latex": { "$ref": "common.schema.json#/$defs/text", "description": "Optional LaTeX for the infinite cardinal." }
+            "latex": { "$ref": "common.schema.json#/$defs/text", "description": "LaTeX notation for the infinite cardinal." }
           }
         }
       ]
@@ -58,7 +58,7 @@
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
     "properties": { "$ref": "common.schema.json#/$defs/properties" },
     "relationships": {
-      "description": "Relations from this domain to others. Distinguish an embedding of scalar rings from membership in a class of rings.",
+      "description": "Directed relations from this domain to other domains, such as being a subfield of another field.",
       "type": "array",
       "uniqueItems": true,
       "items": {
@@ -68,7 +68,7 @@
         "properties": {
           "type": {
             "$ref": "common.schema.json#/$defs/slug",
-            "description": "Relation read from this entry to the target, such as subfield-of, extension-of, or member-of."
+            "description": "Relation read from this domain to the target, such as subfield-of or isomorphic-to."
           },
           "domain": {
             "$ref": "common.schema.json#/$defs/domainId",
@@ -86,10 +86,9 @@
     },
     "references": { "$ref": "common.schema.json#/$defs/references" },
     "links": { "$ref": "common.schema.json#/$defs/links" },
-    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
     "lifecycle": {
       "$ref": "common.schema.json#/$defs/lifecycle",
-      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/domainId"} }
     }
   },

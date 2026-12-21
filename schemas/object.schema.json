@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/object.schema.json",
   "title": "Open TANUKI mathematical object",
-  "description": "One distinguished construction, with its admissible parameters.",
+  "description": "A named mathematical construction, such as the quaternions, together with the parameters it admits.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "name", "slug", "summary", "tags", "construction", "parameters"],
@@ -14,11 +14,11 @@
       "$ref": "common.schema.json#/$defs/text",
       "description": "Brief mathematical description of the object."
     },
-    "symbol": {"$ref": "common.schema.json#/$defs/text", "description": "LaTeX without math delimiters."},
+    "symbol": {"$ref": "common.schema.json#/$defs/text", "description": "Conventional notation for the object in LaTeX without math delimiters."},
     "aliases": {"$ref": "common.schema.json#/$defs/textList", "description": "Other names for this object."},
     "tags": {"$ref": "common.schema.json#/$defs/tags"},
     "construction": {
-      "description": "How to construct the object for each permitted choice of parameters. Give the rule here, in a separate file, or both.",
+      "description": "How to construct the object for each permitted choice of parameters, given here, in a separate file, or both.",
       "type": "object",
       "additionalProperties": false,
       "required": ["type"],
@@ -36,14 +36,14 @@
           "$ref": "common.schema.json#/$defs/relativePath",
           "description": "Path from the object directory to the file defining the construction, such as article.md."
         },
-        "coefficient_ring": { "$ref": "common.schema.json#/$defs/domainId", "description": "Domain containing the coefficients as written, before they are interpreted in the base ring. For integer structure constants use the domain ID of the integers." }
+        "coefficient_ring": { "$ref": "common.schema.json#/$defs/domainId", "description": "Domain containing the coefficients as written, before they are interpreted in the base ring, such as the integers for integer structure constants." }
       }
     },
     "parameters": {
       "$ref": "common.schema.json#/$defs/parameters",
-      "description": "Parameters specifying the construction. Use an empty mapping if the construction has no free parameters."
+      "description": "Parameters specifying the construction, as an empty mapping when the construction has none."
     },
-    "base_ring": { "$ref": "common.schema.json#/$defs/identifier", "description": "Name of the declared scalar parameter over which this object is defined. A featured specialization with a domain fixes this parameter. Omit for objects without a distinguished scalar parameter." },
+    "base_ring": { "$ref": "common.schema.json#/$defs/identifier", "description": "Name of the declared scalar parameter over which the object is defined, required when any parameter has a scalar type, and fixed by a featured specialization that gives a domain." },
     "dimension": {"$ref": "common.schema.json#/$defs/dimension"},
     "basis": {"$ref": "common.schema.json#/$defs/basis"},
     "properties": {"$ref": "common.schema.json#/$defs/properties"},
@@ -75,23 +75,22 @@
     "links": {"$ref": "common.schema.json#/$defs/links"},
     "complexity_assessment": {
       "$ref": "common.schema.json#/$defs/complexityAssessment",
-      "description": "Overview judgment for this page. Display any scope restrictions alongside the status. Omit until the available evidence has been assessed."
+      "description": "Overall judgment of progress on the object's complexity questions, shown on its overview page with any scope restriction, and omitted until the evidence has been assessed."
     },
     "specialized_assessments": { "$ref": "common.schema.json#/$defs/specializedAssessments" },
     "featured_specializations": {
       "$ref": "common.schema.json#/$defs/featuredSpecializations",
-      "description": "Special cases to highlight on the object page, in display order. For example, fixing n = 3 in R[x]/(x^n) selects R[x]/(x^3) over every admissible base ring R."
+      "description": "Special cases to highlight on the object page, in display order, such as fixing n = 3 in R[x]/(x^n) to select R[x]/(x^3) over every admissible base ring R."
     },
     "featured_maps": {
       "type": "array",
-      "description": "Ordered selection of map IDs for the overview. Other maps can link to this object independently.",
+      "description": "Maps to list on the object's overview page, in display order, chosen from the maps that use this object.",
       "uniqueItems": true,
       "items": {"$ref": "common.schema.json#/$defs/mapId"}
     },
-    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
     "lifecycle": {
       "$ref": "common.schema.json#/$defs/lifecycle",
-      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/objectId"} }
     }
   },

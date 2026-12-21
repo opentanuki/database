@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/reference.schema.json",
   "title": "Open TANUKI reference",
-  "description": "A source of mathematical or computational work. Choose the type according to the work being cited. For a Lean development hosted on GitHub, use formalization and give its location under repository.",
+  "description": "A cited source of mathematical or computational work.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "type", "title"],
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/referenceId" },
     "type": {
-      "description": "Kind of work cited. Use repository when citing a repository as a whole. Any type can include a repository containing the work or its supporting files.",
+      "description": "Kind of work cited, such as a journal article, preprint, or formalization, where repository cites a repository as a whole, proof a standalone written proof, certificate checkable data such as a SAT proof, and unpublished a work that is not publicly available. Any type may give a repository containing the work or its supporting files, so a Lean development hosted on GitHub is a formalization with its location under repository.",
       "type": "string",
       "enum": [
         "journal-article", "conference-paper", "preprint", "book", "book-chapter",
@@ -20,7 +20,7 @@
     },
     "title": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "Title of the work. For an untitled resource, use its project name or a short descriptive title."
+      "description": "Title of the work, or for an untitled resource its project name or a short descriptive title."
     },
     "authors": {
       "$ref": "#/$defs/contributors",
@@ -32,18 +32,18 @@
     },
     "year": {
       "type": "integer",
-      "description": "Year the cited version appeared. When the full date is known, date alone is sufficient."
+      "description": "Year the cited version appeared, unnecessary when date gives the full date."
     },
     "date": {
       "$ref": "common.schema.json#/$defs/date",
-      "description": "Publication or release date of the cited version. Quote dates in YAML, for example '2026-11-23'."
+      "description": "Publication or release date of the cited version."
     },
     "version": {
       "$ref": "common.schema.json#/$defs/text",
       "description": "Edition, release, or revision label assigned to the work, such as v5 for the fifth arXiv version."
     },
     "publication": {
-      "description": "Where the work appeared. For a chapter or article, give the containing book or journal here.",
+      "description": "Where the work appeared, giving the containing book or journal for a chapter or article.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -58,7 +58,7 @@
       }
     },
     "identifiers": {
-      "description": "External identifiers keyed by system, such as doi, arxiv, isbn, or zbmath. Quote each value to preserve punctuation and leading zeros.",
+      "description": "External identifiers keyed by system, such as doi, arxiv, isbn, or zbmath, each quoted to preserve punctuation and leading zeros.",
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "common.schema.json#/$defs/slug" },
@@ -66,22 +66,22 @@
     },
     "url": {
       "$ref": "common.schema.json#/$defs/url",
-      "description": "Primary web address for the cited work. Prefer a link to the cited version when available."
+      "description": "Primary web address for the cited work, preferably a link to the cited version."
     },
     "repository": {
-      "description": "Version-controlled project containing the work. A revision identifies the exact state of the files used.",
+      "description": "Version-controlled project containing the work.",
       "type": "object",
       "required": ["url"],
       "additionalProperties": false,
       "properties": {
         "url": { "$ref": "common.schema.json#/$defs/url", "description": "Web address of the repository root." },
         "vcs": { "$ref": "common.schema.json#/$defs/slug", "description": "Version control system used by the project, such as git or mercurial." },
-        "revision": { "$ref": "common.schema.json#/$defs/text", "description": "Exact revision of the repository. For Git, use the full commit ID." },
-        "path": { "$ref": "common.schema.json#/$defs/text", "description": "File or directory containing the work, relative to the repository root. Omit when citing the entire project." }
+        "revision": { "$ref": "common.schema.json#/$defs/text", "description": "Exact revision of the repository identifying the state of the files used, such as a full Git commit ID." },
+        "path": { "$ref": "common.schema.json#/$defs/text", "description": "File or directory containing the work, relative to the repository root, omitted when citing the entire project." }
       }
     },
     "formalization": {
-      "description": "Proof assistant used to express the formal mathematics. Cite individual theorems by their fully qualified declaration names in the records that use them.",
+      "description": "Proof assistant used to express the formal mathematics.",
       "type": "object",
       "additionalProperties": false,
       "required": ["assistant"],
@@ -107,12 +107,11 @@
     },
     "links": { "$ref": "common.schema.json#/$defs/links", "description": "Additional resources labeled by purpose, such as a PDF or proof documentation." },
     "accessed": { "$ref": "common.schema.json#/$defs/date", "description": "Date on which the online material was consulted." },
-    "license": { "$ref": "common.schema.json#/$defs/text", "description": "License stated by the source. Use an SPDX identifier when available." },
+    "license": { "$ref": "common.schema.json#/$defs/text", "description": "License stated by the source, as an SPDX identifier when available." },
     "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Additional details needed to identify the work or explain its relevance." },
-    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
     "lifecycle": {
       "$ref": "common.schema.json#/$defs/lifecycle",
-      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/referenceId"} }
     }
   },
