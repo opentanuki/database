@@ -92,6 +92,33 @@
         }
       }
     },
+    "parameterValues": {
+      "description": "Each key names a parameter in the referenced definition. Give its chosen value as a number, a boolean, or text such as a symbolic expression.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/identifier"},
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "number"},
+          {"type": "boolean"},
+          {"$ref": "#/$defs/text"}
+        ]
+      }
+    },
+    "measureReference": {
+      "description": "Identifies a measure, the version of its definition, and any parameter values fixed for this use.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"$ref": "#/$defs/measureId"},
+        "version": {"$ref": "#/$defs/definitionVersion"},
+        "parameters": {
+          "$ref": "#/$defs/parameterValues",
+          "description": "Values fixed for parameters of the measure, such as the cost assigned to a multiplication."
+        }
+      }
+    },
     "dimension": {
       "description": "Number of basis elements, given as a positive integer or a symbolic expression in the parameters.",
       "oneOf": [{"type": "integer", "minimum": 1}, {"type": "string", "pattern": "[A-Za-z]"}]

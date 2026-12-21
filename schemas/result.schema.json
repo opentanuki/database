@@ -19,7 +19,7 @@
       "description": "Restricts the base scalars to one ring, field, family, or class. If omitted, the claim covers every scalar domain allowed by the map, model, measure, and remaining hypotheses."
     },
     "parameters": {
-      "$ref": "#/$defs/parameterValues",
+      "$ref": "common.schema.json#/$defs/parameterValues",
       "description": "Values fixed for parameters of the map, such as a matrix size. The claim applies to every admissible choice of the remaining parameters under the stated assumptions."
     },
     "assumptions": {
@@ -35,46 +35,36 @@
         "id": { "$ref": "common.schema.json#/$defs/modelId" },
         "version": { "$ref": "common.schema.json#/$defs/definitionVersion" },
         "parameters": {
-          "$ref": "#/$defs/parameterValues",
+          "$ref": "common.schema.json#/$defs/parameterValues",
           "description": "Values fixed for parameters of the model, such as the maximum number of inputs to a gate."
         }
       }
     },
     "measure": {
-      "description": "Quantity being bounded and the version of the rule used to evaluate it.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "version"],
-      "properties": {
-        "id": { "$ref": "common.schema.json#/$defs/measureId" },
-        "version": { "$ref": "common.schema.json#/$defs/definitionVersion" },
-        "parameters": {
-          "$ref": "#/$defs/parameterValues",
-          "description": "Values fixed for parameters of the measure, such as the cost assigned to a multiplication."
-        }
-      }
+      "$ref": "common.schema.json#/$defs/measureReference",
+      "description": "Measure whose value is the subject of the claim. Use a scalar measure for numerical and asymptotic bounds and a measure with named components for points and frontiers."
+    },
+    "constraints": {
+      "description": "Cost limits that every admissible computation must satisfy together. For example, minimize additions among computations using at most eight multiplications. Conditions on how parameters approach a limit belong in asymptotic.constraints.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/costConstraint" }
     },
     "relation": {
-      "description": "Use lower-bound if the complexity is at least the given value, upper-bound if it is at most the value, and exact if the claim is an equality.",
-      "enum": ["lower-bound", "upper-bound", "exact"]
+      "description": "Use lower-bound when the complexity is at least the given value, upper-bound when it is at most the value, and exact for equality. Asymptotic relations compare growth in a specified limit. For several costs, distinguish an attainable point, an undominated attainable point, and the complete Pareto frontier.",
+      "enum": [
+        "lower-bound", "upper-bound", "exact",
+        "big-o", "big-omega", "big-theta", "little-o", "little-omega", "asymptotic-equivalence",
+        "attainable-point", "pareto-optimal", "complete-frontier"
+      ]
     },
     "value": {
-      "description": "Value compared with the complexity of the map. Use a nonnegative integer for a fixed count or an expression for a bound that depends on parameters.",
-      "oneOf": [
-        { "type": "integer", "minimum": 0 },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["expression"],
-          "properties": {
-            "expression": {
-              "type": "string",
-              "pattern": "[A-Za-z]",
-              "description": "Formula in LaTeX without math delimiters, such as 2n - 1. Define each variable and its range in the statement or in the referenced definitions."
-            }
-          }
-        }
-      ]
+      "description": "Give a nonnegative integer or a formula for a scalar claim. For attainable-point and pareto-optimal, give one point with named costs. For complete-frontier, give all points in the frontier."
+    },
+    "asymptotic": {
+      "$ref": "#/$defs/asymptotic",
+      "description": "Include this field exactly when the relation is asymptotic. Give an eventually positive comparison function in value. Big-O and big-Omega give upper and lower bounds up to positive constant factors. Big-Theta gives both. The ratio of the cost to the comparison function tends to zero for little-o, to positive infinity for little-omega, and to one for asymptotic-equivalence."
     },
     "statement": {
       "$ref": "common.schema.json#/$defs/text",
@@ -96,11 +86,8 @@
       "items": { "$ref": "#/$defs/evidenceItem" }
     },
     "algorithms": {
-      "description": "Identifiers of algorithms witnessing the upper bound or attaining the exact value under the stated conditions.",
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": { "$ref": "common.schema.json#/$defs/algorithmId" }
+      "$ref": "#/$defs/algorithmIds",
+      "description": "Algorithms that witness the upper bound, attain the exact value, or establish the upper bound in a two-sided asymptotic claim. For a cost vector, list algorithms within the point they attain."
     },
     "dependencies": {
       "$ref": "#/$defs/resultIds",
@@ -118,21 +105,198 @@
     "links": { "$ref": "common.schema.json#/$defs/links" }
   },
   "dependentSchemas": {
-    "algorithms": { "properties": { "relation": { "enum": ["upper-bound", "exact"] } } }
-  },
-  "$defs": {
-    "parameterValues": {
-      "description": "Each key is a parameter name from the referenced definition. Give the chosen value as a number, a boolean, or text such as a symbolic expression.",
-      "type": "object",
-      "minProperties": 1,
-      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
-      "additionalProperties": {
-        "oneOf": [
-          { "type": "number" },
-          { "type": "boolean" },
-          { "$ref": "common.schema.json#/$defs/text" }
-        ]
+    "algorithms": {
+      "properties": {
+        "relation": { "enum": ["upper-bound", "exact", "big-o", "big-theta", "little-o", "asymptotic-equivalence"] }
       }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "relation": { "enum": ["big-o", "big-omega", "big-theta", "little-o", "little-omega", "asymptotic-equivalence"] }
+        }
+      },
+      "then": {
+        "required": ["asymptotic"],
+        "properties": { "value": { "not": { "const": 0 } } }
+      },
+      "else": { "properties": { "asymptotic": false } }
+    },
+    {
+      "if": { "properties": { "relation": { "enum": ["attainable-point", "pareto-optimal"] } } },
+      "then": { "properties": { "value": { "$ref": "#/$defs/point" } } },
+      "else": {
+        "if": { "properties": { "relation": { "const": "complete-frontier" } } },
+        "then": { "properties": { "value": { "$ref": "#/$defs/frontier" } } },
+        "else": { "properties": { "value": { "$ref": "#/$defs/scalarValue" } } }
+      }
+    }
+  ],
+  "$defs": {
+    "scalarValue": {
+      "description": "A nonnegative integer for a fixed count or a formula for a value that depends on parameters.",
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expression"],
+          "properties": {
+            "expression": {
+              "type": "string",
+              "pattern": "[A-Za-z]",
+              "description": "Formula in LaTeX without math delimiters, such as 2n - 1. For an asymptotic claim, give the comparison function alone. The relation supplies the asymptotic notation."
+            }
+          }
+        }
+      ]
+    },
+    "asymptotic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variables"],
+      "properties": {
+        "variables": {
+          "description": "Parameters that vary in the limit, each paired with the value it approaches. For a joint limit, describe any restrictions on how the parameters vary together in asymptotic.constraints.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tends_to"],
+            "properties": {
+              "tends_to": {
+                "description": "Limit of this variable. Use a number for a finite numerical limit, infinity for growth without bound, or text for another limit such as zero from above.",
+                "oneOf": [{ "type": "number" }, { "$ref": "common.schema.json#/$defs/text" }]
+              }
+            }
+          }
+        },
+        "definitions": {
+          "description": "Auxiliary quantities used in the claim. Each key names a quantity and its value gives the defining formula. For example, define the dimension N by 2^n when n is the number of doublings.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/text" }
+        },
+        "quantifiers": {
+          "description": "List quantified parameters from outermost to innermost. For example, putting for-all epsilon before exists C allows the choice of C to depend on epsilon. Reversing the order requires one C that works for every permitted epsilon.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["parameter", "quantifier"],
+            "properties": {
+              "parameter": { "$ref": "common.schema.json#/$defs/identifier", "description": "Name of the parameter being quantified, such as epsilon." },
+              "quantifier": {
+                "description": "Use for-all when the claim holds for every permitted value and exists when at least one permitted value suffices.",
+                "enum": ["for-all", "exists"]
+              },
+              "condition": { "$ref": "common.schema.json#/$defs/text", "description": "Restriction on the quantified parameter, such as epsilon > 0." },
+              "fixed": {
+                "type": "boolean",
+                "description": "True if the parameter is held fixed while the limit is taken. If false, explain in the statement how the parameter may vary."
+              }
+            }
+          }
+        },
+        "constraints": {
+          "$ref": "common.schema.json#/$defs/textList",
+          "minItems": 1,
+          "description": "Conditions on the limiting variables, such as B >= N when the batch size B and dimension N both grow. All conditions apply together."
+        },
+        "constants": {
+          "description": "Which parameters the implicit constants and the threshold for the bound may depend on. Omission leaves any dependence on auxiliary parameters unspecified.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "may_depend_on": {
+              "description": "Parameters whose values may affect the constants or threshold. For example, a different constant may be needed for each fixed epsilon. An empty list means that no such dependence is allowed.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "common.schema.json#/$defs/identifier" }
+            },
+            "independent_of": {
+              "description": "Parameters for which the same constants and threshold work across all permitted values.",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "common.schema.json#/$defs/identifier" }
+            }
+          }
+        },
+        "uniformity": {
+          "description": "Use uniform when one procedure must construct the computation for every input size. Use nonuniform when a separate computation may be chosen for each size. Specify any resource limits on the construction procedure in the model.",
+          "enum": ["uniform", "nonuniform"]
+        },
+        "normalization": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "How the reported cost is scaled, such as total work for a batch or total work divided by the number of products."
+        }
+      }
+    },
+    "costConstraint": {
+      "description": "A condition on one cost of a computation under the same model as the main claim.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measure", "relation", "value"],
+      "properties": {
+        "measure": {
+          "$ref": "common.schema.json#/$defs/measureReference",
+          "description": "Scalar measure used to decide whether a computation meets this condition."
+        },
+        "relation": {
+          "description": "Compare the measured cost with the threshold. Use at-most or at-least for inclusive bounds, less-than or greater-than for strict bounds, and exactly for equality.",
+          "enum": ["at-most", "at-least", "exactly", "less-than", "greater-than"]
+        },
+        "value": { "$ref": "#/$defs/scalarValue", "description": "Threshold for this cost, such as 8 for a budget of eight multiplications." }
+      }
+    },
+    "point": {
+      "description": "An attainable point gives costs achieved together by one computation. A Pareto-optimal point also requires that no admissible computation is at least as good in every component and strictly better in one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["costs"],
+      "properties": {
+        "costs": {
+          "description": "Give one value for each named component of the measure. All values must come from the same computation.",
+          "type": "object",
+          "minProperties": 2,
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+          "additionalProperties": { "$ref": "#/$defs/scalarValue" }
+        },
+        "algorithms": {
+          "$ref": "#/$defs/algorithmIds",
+          "description": "Algorithms known to attain this entire cost vector under the stated conditions."
+        }
+      }
+    },
+    "frontier": {
+      "description": "The complete set of Pareto-optimal cost vectors among all admissible computations under the stated constraints.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["points"],
+      "properties": {
+        "points": {
+          "description": "List each attainable, undominated vector once. To establish completeness, show that for every admissible computation at least one listed point is as good or better in every component.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/point" }
+        }
+      }
+    },
+    "algorithmIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/algorithmId" }
     },
     "resultIds": {
       "type": "array",

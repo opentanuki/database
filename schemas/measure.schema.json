@@ -20,7 +20,28 @@
     },
     "objective": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "How to decide which values are preferable. Use minimize or maximize for a single ordered quantity. For several quantities, explain how to compare tuples and when two are incomparable."
+      "description": "How to compare costs. Use minimize or maximize for a single quantity. Use pareto-minimize when smaller values are preferable in every component, pareto-maximize when larger values are preferable in every component, and pareto to specify the direction separately for each component. Describe any other comparison rule in words."
+    },
+    "components": {
+      "description": "For a Pareto objective, name at least two quantities measured on the same computation. Use these names as keys in each cost vector. One vector dominates another if it is at least as good in every component and strictly better in at least one.",
+      "type": "object",
+      "minProperties": 2,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["measure", "direction"],
+        "properties": {
+          "measure": {
+            "$ref": "common.schema.json#/$defs/measureReference",
+            "description": "Scalar measure defining this component, such as the number of additions."
+          },
+          "direction": {
+            "description": "Use minimize when a smaller value is better and maximize when a larger value is better. The direction must agree with any direction specified for the whole vector.",
+            "enum": ["minimize", "maximize"]
+          }
+        }
+      }
     },
     "symbol": {
       "$ref": "common.schema.json#/$defs/text",
@@ -65,5 +86,28 @@
     "references": { "$ref": "common.schema.json#/$defs/references" },
     "links": { "$ref": "common.schema.json#/$defs/links" }
   },
-  "dependentRequired": { "costs": ["aggregation"] }
+  "dependentRequired": { "costs": ["aggregation"] },
+  "allOf": [
+    {
+      "if": { "properties": { "objective": { "enum": ["pareto", "pareto-minimize", "pareto-maximize"] } } },
+      "then": { "required": ["components"] },
+      "else": { "properties": { "components": false } }
+    },
+    {
+      "if": { "properties": { "objective": { "const": "pareto-minimize" } } },
+      "then": {
+        "properties": {
+          "components": { "additionalProperties": { "properties": { "direction": { "const": "minimize" } } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "objective": { "const": "pareto-maximize" } } },
+      "then": {
+        "properties": {
+          "components": { "additionalProperties": { "properties": { "direction": { "const": "maximize" } } } }
+        }
+      }
+    }
+  ]
 }
