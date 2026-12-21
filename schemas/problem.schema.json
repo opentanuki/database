@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI computational problem",
+  "description": "One question about the complexity of a map under specified rules. A problem can be recorded before any results are known. Store bounds, exact values, and their proofs in result records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "map", "model", "measure", "objective"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/problemId" },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Short title for the question, such as ‘Minimum additions for quaternion multiplication with at most eight multiplications’."
+    },
+    "map": {
+      "$ref": "common.schema.json#/$defs/mapId",
+      "description": "Identifier of the map to be computed."
+    },
+    "domain": {
+      "$ref": "common.schema.json#/$defs/domainId",
+      "description": "Identifier of the ring, field, family, or class of scalars under consideration. If omitted, the question covers every scalar domain allowed by the map, model, measure, and other stated conditions."
+    },
+    "parameters": {
+      "$ref": "common.schema.json#/$defs/parameterValues",
+      "description": "Values fixed for parameters of the map, such as a matrix size or truncation order. Unspecified parameters range over all choices consistent with the question."
+    },
+    "assumptions": {
+      "$ref": "common.schema.json#/$defs/assumptions",
+      "description": "Additional mathematical hypotheses, such as invertibility of 2 in the base ring. All listed hypotheses must hold together."
+    },
+    "model": {
+      "$ref": "common.schema.json#/$defs/modelReference",
+      "description": "The computational model and the version of its rules that specify which computations are allowed and what counts as a correct answer."
+    },
+    "measure": {
+      "$ref": "common.schema.json#/$defs/measureReference",
+      "description": "Quantity being studied and the version of its definition. For a Pareto frontier, choose a measure with named components that are evaluated on the same computation."
+    },
+    "objective": {
+      "description": "Use exact-value to find the optimum, asymptotic-order to determine its growth up to positive constant factors, or asymptotic-equivalence to find a function for which the optimum divided by that function tends to one. Use complete-frontier to find every attainable cost vector for which improving one component requires worsening another. Use feasibility to ask whether any computation meets all the stated conditions.",
+      "enum": ["exact-value", "asymptotic-order", "asymptotic-equivalence", "complete-frontier", "feasibility"]
+    },
+    "constraints": {
+      "description": "Cost limits that a single computation must meet together. For example, to minimize additions with a budget of eight multiplications, set the measure to the multiplication count, the relation to at-most, and the value to 8.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "result.schema.json#/$defs/costConstraint" }
+    },
+    "asymptotic": {
+      "$ref": "common.schema.json#/$defs/asymptotic",
+      "description": "Required for asymptotic-order and asymptotic-equivalence. Specify which parameters vary, the limits they approach, and any restrictions on how they vary together. Omit for other objectives."
+    },
+    "statement": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "State the question in full, including any conventions needed to interpret it. For a family, explain whether one construction must work for every member or each member may use a different construction. Markdown and LaTeX are supported."
+    },
+    "assessment": {
+      "description": "Dated editorial judgment of progress on an unresolved question. Omission means no judgment has been recorded. Two statuses are derived from results instead. ‘Solved’ means accepted, established results settle the question. ‘Nothing known’ means the catalogue contains no applicable result that is both established and accepted.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "date", "justification", "based_on"],
+      "properties": {
+        "status": {
+          "description": "Use strong-bounds when the results substantially narrow the possible answers. Use little-known when only elementary bounds are available or substantial uncertainty remains.",
+          "enum": ["strong-bounds", "little-known"]
+        },
+        "date": {
+          "$ref": "common.schema.json#/$defs/date",
+          "description": "Date the evidence was assessed. Quote the date in YAML, for example '2026-12-21'."
+        },
+        "justification": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Explain what the cited results settle, what remains unresolved, and why that amounts to the selected level of progress for this problem."
+        },
+        "based_on": {
+          "$ref": "common.schema.json#/$defs/resultIds",
+          "description": "Identifiers of the results considered on the assessment date. Later results may change the current bounds without changing which evidence supported this judgment."
+        }
+      }
+    },
+    "references": {
+      "$ref": "common.schema.json#/$defs/references",
+      "description": "Sources that pose the question, discuss its history, or document its open status."
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "notes": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Historical context, connections with related questions, or other remarks about the problem."
+    }
+  },
+  "if": { "properties": { "objective": { "enum": ["asymptotic-order", "asymptotic-equivalence"] } } },
+  "then": { "required": ["asymptotic"] },
+  "else": { "properties": { "asymptotic": false } }
+}
