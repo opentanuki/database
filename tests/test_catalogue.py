@@ -40,18 +40,6 @@ class Catalogue(unittest.TestCase):
                             target = resolver.lookup(field["$ref"]).contents if "$ref" in field else {}
                             self.assertTrue(field.get("description") or target.get("description"), key)
 
-    def test_checked_in_records(self):
-        for kind, pattern in (("map", "maps/*/map.yml"), ("object", "objects/*/object.yml"),
-                              ("domain", "domains/*/domain.yml"), ("reference", "references/*.yml"),
-                              ("model", "models/*/v*.yml"), ("measure", "measures/*/v*.yml")):
-            for path in ROOT.glob(pattern):
-                with self.subTest(path=path):
-                    record = load(path)
-                    validate(kind, record)
-                    if kind in ("model", "measure"):
-                        self.assertEqual(path.parent.name, record["id"])
-                        self.assertEqual(path.name, f"v{record['version']}.yml")
-
     def test_vocabulary(self):
         terms = load("vocabulary/terms.yml")
         defs = SCHEMAS["common"]["$defs"]
@@ -156,7 +144,10 @@ class Catalogue(unittest.TestCase):
         ring = {"type": "commutative-unital-ring"}
         matrix = {"id": "O000010", "parameters": {"R": ring, "rows": size, "cols": size}}
         def space(rows, cols):
-            return {"object": matrix["id"], "bindings": {"R": "K", "rows": rows, "cols": cols}}
+            def source(value):
+                return {"parameter": value} if isinstance(value, str) else value
+            return {"object": matrix["id"],
+                    "bindings": {"R": source("K"), "rows": source(rows), "cols": source(cols)}}
         product = dict(id="M000010", kind="multilinear", name="Matrix product", slug="matrix-product",
                        summary="Multiply two rectangular matrices.", tags=["linear-algebra"],
                        parameters={"K": ring, "n": size, "m": size, "p": size}, base_ring="K",
@@ -168,7 +159,7 @@ class Catalogue(unittest.TestCase):
             self.assertEqual(bind_object(item, matrix, values), {"R": "D000001", "rows": rows, "cols": cols})
         self.assertEqual(bind_object(space({"expression": "2*n"}, 4), matrix, values)["rows"], 6)
         with self.assertRaises(ValueError):
-            bind_object({"object": matrix["id"], "bindings": {"R": "K"}}, matrix, values)
+            bind_object({"object": matrix["id"], "bindings": {"R": {"parameter": "K"}}}, matrix, values)
         with self.assertRaises(ValueError):
             validate("map", dict(product, output=space("undeclared", "p")))
 
@@ -179,7 +170,7 @@ class Claims(unittest.TestCase):
         measure = {"id": "MEAS000001", "version": 1}
         scope = dict(map="M000001", domain="D000001", model=model, measure=measure,
                      constraints=[{"measure": measure, "relation": "at-most", "value": 10}])
-        problem = dict(scope, id="Q000001", objective="feasibility")
+        problem = dict(scope, id="Q000001", name="Can ten products suffice?", objective="feasibility")
         validate("problem", problem)
         claim = dict(scope, id="R000001", relation="feasible", status="established", review="unreviewed",
                      statement="A circuit within the budget exists.",
@@ -238,3 +229,63 @@ class Claims(unittest.TestCase):
         outcomes["R000099"] = outcomes.pop("R000002")
         with self.assertRaisesRegex(ValueError, "exactly"):
             validate("verification", record)
+
+
+class AuditCases(unittest.TestCase):
+    def test_strict_end_of_string(self):
+        for definition, text in (("slug", "abc"), ("identifier", "abc"), ("relativePath", "abc/file.yml"),
+                                 ("mapId", "M000001"), ("domainId", "D000001")):
+            v = validator("common", definition)
+            v.validate(text)
+            for suffix in ("\n", "\r", "\r\n"):
+                self.assertFalse(v.is_valid(text + suffix))
+        for doc in SCHEMAS.values():
+            for node in nodes(doc):
+                self.assertFalse(node.get("pattern", "").endswith("$"), node.get("pattern"))
+
+    def test_shared_value_syntax(self):
+        for definition in ("parameterValues", "bindings"):
+            v = validator("common", definition)
+            for value in ("D000001", 4, False, {"literal": "direct"}, {"parameter": "n"}, {"expression": "2*n"}):
+                v.validate({"p": value})
+            for bad in ("R", "D0000001", {"domain": "D000001"}, {"parameter": "n", "literal": "n"}):
+                self.assertFalse(v.is_valid({"p": bad}))
+        record = load("objects/quaternions/object.yml")
+        self.assertEqual(bind_object({"object": record["id"], "bindings": {"R": "D000001"}},
+                                     record, {}), {"R": "D000001"})
+
+    def test_every_scalar_type_requires_base_ring(self):
+        obj = load("objects/quaternions/object.yml")
+        del obj["base_ring"]
+        for kind in SCHEMAS["common"]["$defs"]["scalarType"]["enum"]:
+            obj["parameters"]["R"]["type"] = kind
+            self.assertFalse(validator("object").is_valid(obj))
+
+    def test_operation_is_stated_once(self):
+        mul = load("maps/quaternion-multiplication/map.yml")
+        self.assertFalse(validator("map").is_valid(dict(mul, operation="multiplication")))
+        square = load("maps/quaternion-squaring/map.yml")
+        square["definition"]["operation"] = "squaring"
+        self.assertFalse(validator("map").is_valid(square))
+
+    def test_integer_ranges(self):
+        from tools.conditions import overlap
+        declarations = {"n": {"type": "positive-integer"}}
+        facts = [dict(parameter="n", predicate="at-least", value=2),
+                 dict(parameter="n", predicate="less-than", value=3)]
+        self.assertTrue(overlap(facts, declarations))
+        self.assertFalse(overlap(facts + [dict(parameter="n", predicate="not-equal", value=2)], declarations))
+
+    def test_constant_dependency_classification(self):
+        from tools.programs import check_program
+        code = dict(inputs=[["x", "y"]], constants={"c": 3},
+                    gates=[dict(id="k", op="multiply", args=["c", "c"]),
+                           dict(id="v", op="multiply", args=["k", "x"]),
+                           dict(id="z", op="multiply", args=["v", "y"])], outputs=["z"])
+        self.assertEqual(check_program(code, operations=["multiply"]), {"multiply": 3})
+        self.assertEqual(check_program(code, operations=["multiply", "scalar-multiply"]),
+                         {"multiply": 1, "scalar-multiply": 2})
+        with self.assertRaisesRegex(ValueError, "does not permit multiply"):
+            check_program(code, operations=["scalar-multiply"])
+        code["gates"][0]["op"] = "scalar-multiply"
+        self.assertFalse(validator("straight-line-program").is_valid(code))

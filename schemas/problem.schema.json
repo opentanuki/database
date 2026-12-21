@@ -6,6 +6,13 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "map", "model", "measure", "objective"],
+  "anyOf": [{ "required": ["name"] }, { "required": ["statement"] }],
+  "allOf": [
+    {
+      "if": { "properties": { "objective": { "const": "feasibility" } } },
+      "then": { "anyOf": [{ "required": ["constraints"] }, { "required": ["statement"] }] }
+    }
+  ],
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/problemId" },
     "name": {
@@ -53,7 +60,7 @@
     },
     "statement": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "State the question in full, including any conventions needed to interpret it. For a family, explain whether one construction must work for every member or each member may use a different construction. Markdown and LaTeX are supported."
+      "description": "Give a name or a statement for every problem. For feasibility without explicit cost constraints, use this statement to explain what the computation must achieve. For a family, explain whether one construction must work for every member or each member may use a different construction. Markdown and LaTeX are supported."
     },
     "assessment": {
       "description": "Dated editorial judgment of progress on an unresolved question. Omission means no judgment has been recorded. Two statuses are derived from results instead. ‘Solved’ means accepted, established results settle the question. ‘Nothing known’ means the catalogue contains no applicable result that is both established and accepted.",

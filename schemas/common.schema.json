@@ -17,12 +17,12 @@
     },
     "slug": {
       "type": "string",
-      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$(?![\\s\\S])",
       "description": "Lowercase letters and digits, with single hyphens between words."
     },
     "identifier": {
       "type": "string",
-      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$(?![\\s\\S])",
       "description": "A name beginning with a letter and containing only letters, digits, and underscores."
     },
     "objectId": {
@@ -114,20 +114,30 @@
         "then": { "required": ["description"] }
       }
     },
+    "parameterValue": {
+      "description": "Use a number or boolean directly, D000001 for a fixed domain, {parameter: n} for an existing parameter, {expression: '2*n'} for a computed value, or {literal: normalized} for text.",
+      "oneOf": [
+        { "type": "number" },
+        { "type": "boolean" },
+        { "$ref": "#/$defs/domainId" },
+        { "$ref": "#/$defs/literal" },
+        { "$ref": "#/$defs/expression" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["parameter"],
+          "properties": {
+            "parameter": { "$ref": "#/$defs/identifier", "description": "Name of a parameter in the enclosing context whose value is supplied here." }
+          }
+        }
+      ]
+    },
     "parameterValues": {
-      "description": "Values for the named parameters. For scalar domains use a domain ID. Use an expression object for a computed value and {literal: name} for a text option.",
+      "description": "Values assigned to selected parameters. As in bindings, D000001 denotes a fixed scalar domain and {parameter: R} passes through the value of R.",
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "#/$defs/identifier" },
-      "additionalProperties": {
-        "oneOf": [
-          {"type": "number"},
-          {"type": "boolean"},
-          { "$ref": "#/$defs/domainId" },
-          { "$ref": "#/$defs/literal" },
-          { "$ref": "#/$defs/expression" }
-        ]
-      }
+      "additionalProperties": { "$ref": "#/$defs/parameterValue" }
     },
     "featuredSpecializations": {
       "description": "Specializations to highlight on the overview page, in display order. Each entry restricts the scalar domain, fixes one or more parameters, or does both. Other admissible choices remain available.",
@@ -291,7 +301,7 @@
     },
     "relativePath": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$(?![\\s\\S])",
       "description": "Path relative to the directory containing the record. Use forward slashes between directories."
     },
     "url": {
@@ -309,7 +319,7 @@
     "date": {
       "type": "string",
       "format": "date",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$(?![\\s\\S])",
       "description": "Calendar date in YYYY-MM-DD format, such as 2026-12-21."
     },
     "contributors": {
@@ -334,7 +344,7 @@
         "name": { "$ref": "#/$defs/text", "description": "Organization name or personal name recorded as a single unit." },
         "handle": { "$ref": "#/$defs/text", "description": "Public username or pseudonym, such as algebraity." },
         "github": { "$ref": "#/$defs/text", "description": "GitHub username without the leading @ sign." },
-        "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$", "description": "Hyphenated ORCID identifier without the URL prefix." },
+        "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$(?![\\s\\S])", "description": "Hyphenated ORCID identifier without the URL prefix." },
         "url": { "$ref": "#/$defs/url", "description": "Web page identifying the contributor." },
         "affiliation": { "$ref": "#/$defs/text", "description": "Affiliation credited by the work." }
       }
@@ -523,7 +533,7 @@
         },
         "path": {
           "type": "string",
-          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?=.*\\S)[^/\\r\\n]+(?:/[^/\\r\\n]+)*$",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?=.*\\S)[^/\\r\\n]+(?:/[^/\\r\\n]+)*$(?![\\s\\S])",
           "description": "Path to the cited file from the root of the repository or archive. Use forward slashes."
         },
         "declaration": {
@@ -607,7 +617,7 @@
         },
         "sha256": {
           "type": "string",
-          "pattern": "^[A-Fa-f0-9]{64}$",
+          "pattern": "^[A-Fa-f0-9]{64}$(?![\\s\\S])",
           "description": "SHA-256 checksum of the file before decompression or extraction, written as 64 hexadecimal digits."
         },
         "license": { "$ref": "#/$defs/text", "description": "License covering this file. Use an SPDX license identifier or expression when available." },
@@ -706,22 +716,8 @@
     "bindings": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/identifier" },
-      "description": "Each key is a parameter of the referenced construction. An identifier on the right names a parameter of the enclosing record. Use a number or boolean for a constant, {domain: D000001} for fixed scalars, {literal: name} for text, or {expression: \"2*n\"} for a computed value. Use {} for an object without parameters.",
-      "additionalProperties": {
-        "oneOf": [
-          { "$ref": "#/$defs/identifier", "not": {"pattern": "^D[0-9]+$"} },
-          {"type": "number"},
-          {"type": "boolean"},
-          { "$ref": "#/$defs/expression" },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["domain"],
-            "properties": { "domain": {"$ref": "#/$defs/domainId", "description": "The chosen ring or field."} }
-          },
-          { "$ref": "#/$defs/literal" }
-        ]
-      }
+      "description": "Bind each parameter of the referenced construction once. As in parameter values, use D000001 for a fixed scalar domain and {parameter: R} for the enclosing parameter R. Use {} when the construction has no parameters.",
+      "additionalProperties": { "$ref": "#/$defs/parameterValue" }
     },
     "assumption": {
       "type": "object",

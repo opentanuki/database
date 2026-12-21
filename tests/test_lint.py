@@ -38,7 +38,7 @@ class CatalogueGraph(unittest.TestCase):
         self.data["models/MOD000001/v1.yml"] = self.model
         self.data["measures/MEAS000001/v1.yml"] = self.measure
         scope = dict(map="M000002", domain="D000001", model=model.copy(), measure=measure)
-        self.problem = dict(deepcopy(scope), id="Q000001", objective="exact-value")
+        self.problem = dict(deepcopy(scope), id="Q000001", name="Minimum product count", objective="exact-value")
         self.result = dict(scope, id="R000001", relation="upper-bound", value=7,
                            problems=[dict(problem="Q000001", role="upper-bound")],
                            statement="Seven products suffice.", status="established", review="accepted",
@@ -242,10 +242,139 @@ class CatalogueGraph(unittest.TestCase):
     def test_bindings_and_duplicates(self):
         self.square["inputs"][0]["bindings"] = {}
         self.check("must name exactly")
-        self.square["inputs"][0]["bindings"] = {"R": "R"}
+        self.square["inputs"][0]["bindings"] = {"R": {"parameter": "R"}}
         self.data["maps/duplicate.yml"] = self.square
         self.check("Duplicate record")
         self.data["maps/duplicate.yml"] = "id: M000001\nid: M000002\n"
         self.check("Duplicate key")
         self.data["maps/duplicate.yml"] = dict(self.square, id="M000009", slug="other", references=["P000099"])
         self.check("missing record P000099")
+
+    def test_inventory_catches_misplaced_files(self):
+        self.check()
+        for path in ("results/subdir/bad.yml", "typo/one.yml", "maps/quaternion-squaring/unused.json",
+                     "misspelled/record.yaml", "results/bad.yml", "problems/foo/problem.yml"):
+            with self.subTest(file=path):
+                dest = self.root / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text("{}", encoding="utf-8")
+                self.assertIn(path, "\n".join(lint(self.root)[1]))
+                dest.unlink()
+        self.assertEqual(lint(self.root)[1], [])
+
+    def test_filename_and_directory_identity(self):
+        self.check()
+        for path, other in (("results/R000001.yml", "results/R999999.yml"),
+                            ("objects/quaternions/object.yml", "objects/typo/object.yml"),
+                            ("references/P000002.yml", "references/other.yml")):
+            with self.subTest(file=path):
+                dst = self.root / other
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                (self.root / path).rename(dst)
+                self.assertIn("must match", "\n".join(lint(self.root)[1]))
+                dst.rename(self.root / path)
+
+    def test_bound_objects_and_claims(self):
+        first = self.square["inputs"][0]
+        first["bindings"]["rows"] = 4
+        self.check("must name exactly")
+        first["bindings"] = {"R": "D999999"}
+        self.check("missing record D999999")
+        first["bindings"] = {"R": "D000001"}
+        self.check()
+        first["object"] = "O999999"
+        self.check("missing record O999999")
+        first["object"] = "O000004"
+        self.result["problems"][0]["role"] = "lower-bound"
+        self.check("Relation cannot serve as lower-bound")
+
+    def test_discovered_program_checks(self):
+        code = self.data["circuits/square/code.yml"]
+        for patch, text in (({"args": ["aa", "b"]}, "before it is defined"),
+                            ({"id": "a"}, "Repeated input")):
+            old = code["gates"][0]
+            code["gates"][0] = dict(old, **patch)
+            self.check(text)
+            code["gates"][0] = old
+        code["outputs"][0] = "missing"
+        self.check("Undefined output")
+
+    def test_review_and_sat_defaults(self):
+        self.verification.update(method="sat-certificate", sat={"format": "drat", "delivery": "stored"},
+                                 artifacts=[{"role": "formula", "path": "example.cnf"},
+                                            {"role": "certificate", "path": "example.drat"}])
+        self.result["references"] = ["P000002"]
+        records = self.check()
+        for key in ("A000001", "C000001"):
+            self.assertEqual(records[key]["review"], "unreviewed")
+        self.assertEqual(records["V000001"]["sat"]["expected_result"], "unsat")
+        self.assertNotIn("runs", records["V000001"])
+        self.verification["sat"]["expected_result"] = "sat"
+        self.check("unsat")
+        del self.verification["sat"]["expected_result"]
+        del self.result["review"]
+        self.check("'review' is a required property")
+        self.result["review"] = "accepted"
+        del self.result["evidence"]
+        self.check("'evidence' is a required property")
+
+    def test_feasibility_needs_a_question_and_a_condition(self):
+        from tools.catalogue import validator
+        v = validator("problem")
+        question = dict(self.problem)
+        del question["name"]
+        self.assertFalse(v.is_valid(question))
+        question["statement"] = "What is the minimum product count?"
+        v.validate(question)
+        question = dict(self.problem, objective="feasibility")
+        self.assertFalse(v.is_valid(question))
+        v.validate(dict(question, statement="Can the map be computed with the model's allowed constants?"))
+        v.validate(dict(question, constraints=[dict(measure=question["measure"], relation="at-most", value=7)]))
+
+    def test_properties_and_scope(self):
+        def assertion(value, *facts):
+            item = dict(property="associative", value=value)
+            if facts:
+                item["assumptions"] = [dict(parameter="R", **fact) for fact in facts]
+            return item
+
+        real = dict(predicate="equals-domain", domain="D000001")
+        char_zero = dict(predicate="characteristic-equal", value=0)
+        char_two = dict(predicate="characteristic-equal", value=2)
+        nonzero = dict(predicate="nonzero-ring")
+        for a, b in ((assertion(True), assertion(False, real)),
+                     (assertion(True, real), assertion(False, char_zero)),
+                     (assertion(True, nonzero), assertion(False, nonzero, char_two))):
+            self.obj["properties"] = [a, b]
+            self.check("Conflicting values for associative")
+        self.obj["properties"] = [assertion(True, real), assertion(False, char_two)]
+        self.check()
+        self.obj["properties"] = [assertion(True, char_zero),
+                                  assertion(False, dict(predicate="custom", condition="A chosen base change."))]
+        (self.root / "objects/quaternions/object.yml").write_text(json.dumps(self.obj), encoding="utf-8")
+        _, errors, warnings = lint(self.root)
+        self.assertEqual(errors, [])
+        self.assertIn("possibly overlapping", " ".join(warnings))
+
+    def test_circuit_cost_under_scalar_classification(self):
+        self.model["operations"].append("scalar-multiply")
+        code = self.data["circuits/square/code.yml"]
+        code["constants"] = {"one": 1}
+        code["gates"][7:8] = [dict(id="two", op="add", args=["one", "one"]),
+                               dict(id="twice_a", op="multiply", args=["two", "a"])]
+        self.measure.update(aggregation_rule="weighted-sum",
+                            costs={"multiply": 1, "scalar-multiply": 0, "add": 0, "subtract": 0})
+        cost = dict(model=self.result["model"], measure=self.result["measure"],
+                    relation="exact", value=7, derivation="Seven products of input-dependent values.")
+        self.circuit["costs"] = [cost]
+        self.check()
+        self.measure["costs"]["scalar-multiply"] = {"expression": "1/2"}
+        self.check("Weighted gate cost 15/2")
+        cost["value"] = {"expression": "15/2"}
+        self.check()
+        del self.measure["costs"]["scalar-multiply"]
+        self.check("Missing weight for scalar-multiply")
+        self.model["operations"].remove("scalar-multiply")
+        cost["value"] = 8
+        self.check()
+

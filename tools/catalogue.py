@@ -8,7 +8,9 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 from .assessments import assessments, occurrences
-from .expressions import evaluate, parse
+from .conditions import property_conflicts
+from .expressions import parse
+from .values import bind_parameters, parameter_name
 from .programs import check_program
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,7 +86,10 @@ def _check_parameters(kind, record):
                 raise ValueError(f"Unknown specialization parameter {name}")
             if name == base and "domain" in choice:
                 raise ValueError("Specify the base ring only once per specialization")
-            if parameters[name]["type"] in scalar_types:
+            source = parameter_name(value)
+            if source and source not in parameters:
+                raise ValueError(f"Undeclared parameter {source}")
+            if parameters[name]["type"] in scalar_types and source is None:
                 validator("common", "domainId").validate(value)
     spaces = [record] if kind == "object" else [*record["inputs"], record["output"]]
     for space in spaces:
@@ -94,8 +99,9 @@ def _check_parameters(kind, record):
     if kind == "map":
         for occurrence in occurrences(record):
             for value in occurrence.get("bindings", {}).values():
-                if isinstance(value, str) and value not in parameters:
-                    raise ValueError(f"Undeclared map parameter {value}")
+                source = parameter_name(value)
+                if source is not None and source not in parameters:
+                    raise ValueError(f"Undeclared map parameter {source}")
         polynomial = record.get("polynomial", {})
         degrees = polynomial.get("multidegree")
         degree = polynomial.get("degree")
@@ -127,14 +133,7 @@ def validate(kind, record):
         if "polynomial" not in record.get("map_kinds", ["polynomial"]):
             raise ValueError("Polynomial equality requires support for polynomial maps")
     if kind in ("object", "map", "domain"):
-        seen = {}
-        for item in record.get("properties", []):
-            conditions = tuple(sorted(
-                json.dumps(fact, sort_keys=True) for fact in item.get("assumptions", [])
-            ))
-            key = (item["property"], conditions)
-            if seen.setdefault(key, item["value"]) != item["value"]:
-                raise ValueError(f"Conflicting values for {key[0]} under identical conditions")
+        property_conflicts(record)
     if kind == "verification":
         targets = list(_target_ids(record))
         if len(set(targets)) != len(targets):
@@ -146,26 +145,12 @@ def validate(kind, record):
 
 def bind_object(occurrence, construction, parameters):
     """Instantiate one validated object occurrence with concrete parameter values."""
-    if occurrence["object"] != construction["id"]:
-        raise ValueError("Wrong object for this occurrence")
-    bindings = occurrence["bindings"]
-    if bindings.keys() != construction["parameters"].keys():
-        raise ValueError("Bind exactly the parameters declared by the referenced object")
-    result = {}
+    validator("common", "bindings").validate(occurrence["bindings"])
+    result = bind_parameters(occurrence, construction, parameters)
     scalar_types = SCHEMAS["common"]["$defs"]["scalarType"]["enum"]
-    for name, value in bindings.items():
-        if isinstance(value, str):
-            if value not in parameters:
-                raise ValueError(f"Missing value for parameter {value}")
-            value = parameters[value]
-        elif isinstance(value, dict):
-            if "expression" in value:
-                value = evaluate(value["expression"], parameters)
-            elif "domain" in value:
-                value = value["domain"]
-            else:
-                value = value["literal"]
+    for name, value in result.items():
         if construction["parameters"][name]["type"] in scalar_types:
             validator("common", "domainId").validate(value)
-        result[name] = value
+        elif isinstance(value, dict) and "literal" in value:
+            result[name] = value["literal"]
     return result

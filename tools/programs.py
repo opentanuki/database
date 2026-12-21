@@ -1,11 +1,15 @@
 """Structural checks and bounded exact comparison of division-free straight-line programs."""
 
+from collections import Counter
 from fractions import Fraction
 from math import isqrt
 
 
+OPERATION_CLASSES = {"scalar-multiply"}
+
+
 def check_program(program, dimensions=None, *, division_free=False, operations=None):
-    """Check a schema-valid program in evaluation order. Unknown dimensions are None."""
+    """Validate gate order and return model-specific operation counts in one pass."""
     inputs, outputs = program["inputs"], program["outputs"]
     if dimensions is not None:
         sizes = [len(group) for group in inputs] + [len(outputs)]
@@ -23,21 +27,31 @@ def check_program(program, dimensions=None, *, division_free=False, operations=N
     for group in inputs:
         for name in group:
             declare(name)
-    for name in program.get("constants", {}):
+    constants = set(program.get("constants", {}))
+    for name in constants:
         declare(name)
+    counts = Counter()
+    distinguish_scalars = operations is not None and "scalar-multiply" in operations
     for gate in program["gates"]:
         label, op = gate["id"], gate["op"]
         if division_free and op in ("divide", "inverse"):
             raise ValueError(f"Division-free program cannot use {op} at gate {label}")
-        if operations is not None and op not in operations:
-            raise ValueError(f"Model does not permit {op} at gate {label}")
         for argument in gate["args"]:
             if argument not in names:
                 raise ValueError(f"Gate {label} uses {argument} before it is defined")
+        # Follow data dependencies, even if algebraic cancellation would remove an input.
+        if all(name in constants for name in gate["args"]):
+            constants.add(label)
+        if op == "multiply" and distinguish_scalars and any(name in constants for name in gate["args"]):
+            op = "scalar-multiply"
+        if operations is not None and op not in operations:
+            raise ValueError(f"Model does not permit {op} at gate {label}")
+        counts[op] += 1
         declare(label)
     for name in outputs:
         if name not in names:
             raise ValueError(f"Undefined output {name}")
+    return counts
 
 
 class UnsupportedProgram(ValueError):

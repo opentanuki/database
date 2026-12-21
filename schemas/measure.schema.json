@@ -84,6 +84,10 @@
       "propertyNames": { "$ref": "common.schema.json#/$defs/slug" },
       "additionalProperties": { "oneOf": [{"type": "number", "minimum": 0}, {"$ref": "common.schema.json#/$defs/expression"}] }
     },
+    "aggregation_rule": {
+      "enum": ["weighted-sum"],
+      "description": "Use weighted-sum to check the cost of an explicit circuit by summing the listed operation costs over every gate. Give a weight for each operation used, including zero for a free operation. Omit for other aggregation rules."
+    },
     "aggregation": {
       "$ref": "common.schema.json#/$defs/text",
       "description": "How contributions combine into one value for a computation. For example, sum the costs of all gates or take the largest sum along any input-to-output path."
@@ -97,7 +101,7 @@
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/measureId"} }
     }
   },
-  "dependentRequired": { "costs": ["aggregation"] },
+  "dependentRequired": { "costs": ["aggregation"], "aggregation_rule": ["costs"] },
   "allOf": [
     {
       "if": { "properties": { "objective": { "enum": ["pareto", "pareto-minimize", "pareto-maximize"] } } },

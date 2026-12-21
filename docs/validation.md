@@ -40,6 +40,22 @@ operations: [add, subtract, multiply, negate]
 
 The same multiplication map can therefore be studied under several models. A lower bound tied to one model cannot automatically resolve a problem posed in another. The linter checks the model of the circuit and the models attached to each of its costs. The polynomial circuit format currently excludes `divide` and `inverse` gates. A constant fraction is admissible only when the model permits it and its denominator is a unit, meaning it has a multiplicative inverse in the scalar ring. General rational maps are outside this version.
 
+### Counting scalar products in a circuit
+
+Use the `multiply` gate for all products. A model listing only `multiply` counts every product together. Include `scalar-multiply` in the model's operations to distinguish multiplication with at least one input-independent operand. For example, if `c` and `d` are constants and `x` is an input, the gate for `(c+d)*x` counts as a scalar multiplication. When both operands depend on inputs the model must allow `multiply`.
+
+The checker tracks dependencies through earlier gates. It treats an expression formed solely from constants as input-independent, including a product of two constants. It does not simplify input-dependent expressions such as `x-x`. A fused multiply-add remains a single `fma` gate.
+
+For a scalar measure, the following example charges one unit for each product of two input-dependent quantities. The model must list each of these operations.
+
+```yaml
+costs: {multiply: 1, scalar-multiply: 0, add: 0, subtract: 0}
+aggregation: Sum the weights of all gates in the program.
+aggregation_rule: weighted-sum
+```
+
+Use `aggregation_rule: weighted-sum` for automatic checks of exact costs and finite bounds on an explicit straight-line program. Include a nonnegative weight for every operation used. The checker counts all gates, including unused gates, and requires exact numeric weights and a concrete claim after parameter substitution. Omit this optional rule for descriptive measures, asymptotic formulas or other aggregation procedures such as depth.
+
 ### Optional exact comparison
 
 The comparison helper accepts two straight-line program documents with the same ordered input dimensions. It expands polynomials in independent coordinates and compares the ordered outputs. Run the following from the repository root.
@@ -101,12 +117,17 @@ Install the [validation dependencies](catalogue.md#offline-checks) and run from 
 ```sh
 python -m tools.lint --status
 python -m tools.lint --strict
-python -m unittest discover -s tests -v
+python -m unittest -v
 ```
 
-An optional directory argument selects a data checkout. By default the linter uses the repository containing the tools. Errors give a nonzero exit status. Warnings identify new vocabulary and possible missing problem links with identical scope. Strict mode also fails on warnings. A suggested link never changes a record.
+An optional directory argument selects a data checkout. By default the linter uses the repository containing the tools. Errors give a nonzero exit status. Warnings identify new vocabulary, possible missing problem links with identical scope and unresolved overlaps between property assertions. Strict mode also fails on warnings. A suggested link never changes a record.
 
-For each record type, use its plural directory. For example, `objects/quaternions/object.yml`, `results/R000001.yml` and `circuits/square/circuit.yml` are record paths. A file directly inside the plural directory is treated as a record. Inside subdirectories use the singular type name or an uppercase ID as the filename stem. Give auxiliary programs other names, such as `square.yml`, and refer to them by a relative file path. The supported extensions are `.yml`, `.yaml` and `.json`. Models and measures use the [versioned directory layout](catalogue.md#identifiers-attribution-and-revisions).
+The linter inventories YAML and JSON files throughout the checkout. The following rules account for each data file.
+
+- Use the plural directory for each record type. A flat record filename must match its ID or slug, as in `references/P000001.yml`. A nested record named after its type must have its ID or slug as the immediate parent directory, as in `maps/quaternion-squaring/map.yml`. A nested ID filename must match the ID in the file.
+- Models and measures use the [versioned directory layout](catalogue.md#identifiers-attribution-and-revisions).
+- Place local attachments inside the owning record's directory. Give them a distinct filename such as `square.yml` and reference it explicitly. The linter validates referenced straight-line programs and reports unclaimed data files, including files in misspelled directories.
+- Known schemas, `vocabulary/terms.yml` and GitHub workflow configurations are separate from catalogue records. The inventory skips Git metadata, Python caches, `.venv` and `node_modules`.
 
 Checks include the following.
 
@@ -115,5 +136,7 @@ Checks include the following.
 - Permitted map kinds, arities, model operations, cost keys, Pareto components, constraint measures, problem links, verification targets and assessment evidence.
 - Straight-line program inputs, constants, gate order, outputs and allowed operations, including programs in separate files.
 - Links among maps, algorithms, circuits and implementations, benchmark participant names, accuracy metrics, ratios and interval endpoints.
+
+Opposite assertions for the same property conflict if their hypotheses apply in a common case. The checker recognizes identical conditions, elementary integer intervals, fixed domains with known characteristics and a limited set of ring conditions. Disjoint cases can coexist. If a custom predicate or another unsupported condition makes overlap uncertain, the linter asks for review. Keep the hypotheses explicit so that readers can distinguish the cases.
 
 Fix the first reported issue in each record and rerun. A missing or invalid record can cause further errors wherever it is referenced. Some checks need mathematical review, especially equality of different symbolic formulas, implicit domain inclusions, admissibility of constants and proofs of optimality.

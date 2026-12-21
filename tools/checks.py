@@ -5,6 +5,7 @@ from math import gcd
 
 from .catalogue import SCHEMAS, validator
 from .expressions import UnsupportedValue, evaluate, parse
+from .values import bind_parameters, parameter_name, substitute, variables
 
 SCALARS = SCHEMAS["common"]["$defs"]["scalarType"]["enum"]
 INTEGERS = {"integer", "positive-integer", "nonnegative-integer", "dimension",
@@ -18,14 +19,6 @@ def require(condition, message):
 
 def pin(reference):
     return reference["id"], reference["version"]
-
-
-def variables(node):
-    if node[0] == "variable":
-        yield node[1]
-    for child in node[1:]:
-        if isinstance(child, tuple):
-            yield from variables(child)
 
 
 def number(value, names, fixed=None):
@@ -51,6 +44,15 @@ def number(value, names, fixed=None):
 
 def check_value(name, declaration, value, records, names):
     kind = declaration["type"]
+    source = parameter_name(value)
+    if source is not None:
+        require(source in names, f"Undeclared parameter {source}")
+        if isinstance(names, dict):
+            actual = names[source]["type"]
+            require((actual in SCALARS) == (kind in SCALARS), f"Incompatible binding of {source} to {name}")
+            if kind in INTEGERS:
+                require(actual in INTEGERS, f"Expected an integer parameter for {name}")
+        return
     if kind in SCALARS:
         validator("common", "domainId").validate(value)
         domain = records[value]
@@ -77,6 +79,8 @@ def check_value(name, declaration, value, records, names):
 def choices(values, declarations, records, names=None):
     for name, value in values.items():
         require(name in declarations, f"Undeclared parameter or option {name}")
+        if isinstance(value, str):
+            require(value in records, f"Unknown scalar domain {value}")
         check_value(name, declarations[name], value, records, names if names is not None else declarations)
 
 
@@ -119,6 +123,8 @@ def assumptions(facts, declarations, fixed, records):
     for name, domain in fixed.items():
         if name not in declarations or declarations[name]["type"] not in SCALARS:
             continue
+        if parameter_name(domain) is not None:
+            continue
         characteristic = records[domain].get("characteristic")
         if isinstance(characteristic, int):
             for value, same in constraints.get(name, {}).items():
@@ -131,29 +137,13 @@ def assumptions(facts, declarations, fixed, records):
 
 
 def bindings(item, target, declarations, records, fixed=None):
-    substitutions = item["bindings"]
+    values = bind_parameters(item, target, fixed or {}, partial=True)
     expected = target.get("parameters", {})
-    require(substitutions.keys() == expected.keys(),
-            f"Bindings for {target['id']} must name exactly {sorted(expected)}")
-    values = {}
-    for key, value in substitutions.items():
-        kind = expected[key]["type"]
-        if isinstance(value, str):
-            require(value in declarations, f"Undeclared binding {value}")
-            actual = declarations[value]["type"]
-            require((actual in SCALARS) == (kind in SCALARS),
-                    f"Incompatible binding of {value} to {key}")
-            if kind in INTEGERS:
-                require(actual in INTEGERS, f"Expected an integer parameter for {key}")
-            if fixed and value in fixed:
-                values[key] = fixed[value]
-        elif isinstance(value, dict) and "expression" in value:
-            require(kind not in SCALARS, f"Expected a scalar domain for {key}")
-            n = number(value, declarations, fixed)
-            if n is not None:
-                values[key] = n.numerator if n.denominator == 1 else n
-        else:
-            values[key] = value["domain"] if isinstance(value, dict) and "domain" in value else value
+    for key, value in item["bindings"].items():
+        if isinstance(value, dict) and "expression" in value:
+            require(expected[key]["type"] not in SCALARS, f"Expected a scalar domain for {key}")
+            number(value, declarations, fixed)
+    choices(item["bindings"], expected, records, declarations)
     choices(values, expected, records, declarations)
     return values
 
@@ -203,6 +193,8 @@ def compatible(rule, mapping, domain, records):
     if "polynomial" in mapping and "polynomial_equalities" in rule:
         require(mapping["polynomial"]["equality"] in rule["polynomial_equalities"],
                 f"Incompatible polynomial equality for {rule['id']}")
+    if parameter_name(domain) is not None:
+        domain = None
     domains = rule.get("domains", [])
     if domain and domains and all(records[d]["kind"] == "individual" for d in [domain, *domains]):
         require(domain in domains, f"Domain {domain} excluded by {rule['id']}")
@@ -261,6 +253,26 @@ def cost(record, mapping, records, fixed, names):
                 require(n >= 0, "Negative cost")
 
 
+def circuit_cost(entry, counts, records, fixed, options):
+    """Recompute opt-in scalar weighted sums for a concrete straight-line program."""
+    measure = records[pin(entry["measure"])]
+    if measure.get("aggregation_rule") != "weighted-sum" or "asymptotic" in entry:
+        return
+    parameters = combine(fixed, substitute(combine(options, entry.get("options", {})), fixed))
+    for ref in ("model", "measure"):
+        parameters = combine(parameters, substitute(entry[ref].get("parameters", {}), parameters))
+    total = Fraction(0)
+    for operation, count in counts.items():
+        require(operation in measure["costs"], f"Missing weight for {operation}")
+        weight = number(measure["costs"][operation], parameters, parameters)
+        require(weight is not None and weight >= 0, f"Expected an exact nonnegative weight for {operation}")
+        total += count * weight
+    claimed = number(entry["value"], parameters, parameters)
+    require(claimed is not None, "Expected a concrete cost for a weighted-sum check")
+    matches = {"exact": total == claimed, "lower-bound": total >= claimed, "upper-bound": total <= claimed}
+    require(matches[entry["relation"]], f"Weighted gate cost {total} conflicts with {entry['relation']} {claimed}")
+
+
 def result_link(result, link, question, records):
     require(result["map"] == question["map"], "Problem refers to a different map")
     role = link["role"]
@@ -302,7 +314,8 @@ def benchmark(study, records, mapping, fixed):
         impl = records[participant["id"]]
         alg = records[impl["algorithm"]]
         require(alg["map"] == mapping["id"], f"Benchmark participant {name} computes a different map")
-        choices(participant.get("options", {}), alg.get("options", {}), records)
+        choices(participant.get("options", {}), alg.get("options", {}), records,
+                mapping["parameters"] | alg.get("options", {}))
         combine(impl.get("options", {}), participant.get("options", {}))
     for name, experiment in study["experiments"].items():
         values = combine(fixed, scope(experiment, mapping, records))

@@ -41,9 +41,9 @@ A parameter declaration specifies what kind of value is admissible. For example,
 
 Set `base_ring` to the name of the distinguished scalar parameter. A featured specialization's `domain` selects its value. Use `parameters` for other choices. Give a text option as `{literal: normalized}`, a scalar domain as its ID, and a numerical formula as an expression object.
 
-Supply `bindings` on every map space that refers to an object and on every `object-operation` definition. A binding tells how to fill one parameter of the referenced object at this occurrence. Even matching names need an explicit binding such as `{R: R}`. Use `{}` for a construction with no parameters.
+Supply `bindings` on every map space that refers to an object and on every `object-operation` definition. A binding tells how to fill one parameter of the referenced object at this occurrence. Even matching names need an explicit binding such as `{R: {parameter: R}}`. Use `{}` for a construction with no parameters.
 
-For rectangular matrix multiplication, suppose `O000010` declares `R`, `rows` and `cols`. Each key on the left belongs to the matrix construction. An identifier on the right names a parameter of the enclosing map.
+For rectangular matrix multiplication, suppose `O000010` declares `R`, `rows` and `cols`. Each key on the left belongs to the matrix construction. On the right, `{parameter: K}` uses the field declared by the enclosing map.
 
 ```yaml
 kind: multilinear
@@ -54,15 +54,27 @@ parameters:
   p: {type: positive-integer}
 base_ring: K
 inputs:
-  - {object: O000010, bindings: {R: K, rows: n, cols: m}}
-  - {object: O000010, bindings: {R: K, rows: m, cols: p}}
+  - {object: O000010, bindings: {R: {parameter: K}, rows: {parameter: n}, cols: {parameter: m}}}
+  - {object: O000010, bindings: {R: {parameter: K}, rows: {parameter: m}, cols: {parameter: p}}}
 output:
   object: O000010
-  bindings: {R: K, rows: n, cols: p}
+  bindings: {R: {parameter: K}, rows: {parameter: n}, cols: {parameter: p}}
 definition: {type: formula, expression: 'XY'}
 ```
 
-A binding may also use a number, a boolean, `{domain: D000001}`, `{literal: normalized}` or `{expression: "2*n"}`. The helper `bind_object(occurrence, construction, parameters)` checks that every object parameter is bound exactly once and computes the substitution for concrete map parameters.
+Bindings and parameter assignments now share one value format.
+
+| Meaning | YAML value |
+|---|---|
+| Existing parameter | `{parameter: R}` |
+| Fixed scalar domain | `D000001` |
+| Computed quantity | `{expression: "2*n"}` |
+| Literal text | `{literal: normalized}` |
+| Number or boolean | `4` or `true` |
+
+When migrating older binding records, wrap a bare parameter name in `{parameter: …}` and remove the `domain` wrapper from fixed domain IDs. This change only affects values inside bindings and parameter assignments. A field such as `base_ring: R` still names a declaration directly.
+
+The helper `bind_object(occurrence, construction, parameters)` checks that every object parameter is bound exactly once and computes the substitution for concrete map parameters.
 
 Each assumption names its subject. All entries in a list must hold. Omission means the assertion covers every case allowed by the rest of the definition.
 
@@ -94,6 +106,8 @@ For an asymptotic result, put the comparison function in `value`, the kind of bo
 
 ## Problems, results and evidence
 
+Give each problem a `name`, a `statement`, or both. For a feasibility problem, give explicit cost constraints or state the condition that an admissible computation must satisfy. A restriction such as requiring all gates to be additions can be meaningful without a numerical budget.
+
 Store links from a result to the questions it addresses. The inverse list on a problem page can be built from these links. Explain any substitution or restriction that matters to the inference.
 
 ```yaml
@@ -109,6 +123,8 @@ evidence:
 Use `resolves` only for a complete answer, `lower-bound` or `upper-bound` for an applicable bound, and `partial-progress` for other contributions. A restricted result cannot by itself settle the general problem. Check the domain, parameter choices, assumptions, versions, constraints and limit before transferring a conclusion. An established, accepted result may settle a problem, either on its own or together with matching bounds. A link alone does not establish that implication.
 
 For a feasibility question, an answer of `feasible` or `infeasible` concerns the existence of a computation satisfying all constraints. Omit `value` for both answers. Only the positive answer can cite a witnessing algorithm.
+
+Use the optional result field `references` for background reading. The proof, derivation or verification supporting the claim belongs in the required `evidence` list. Results always specify `review`. The catalogue loader assigns `unreviewed` to algorithms and circuits when it is omitted.
 
 Each evidence item contains one citation, derivation or verification ID. A verification specifies how to run a check. Only recorded runs describe its outcome. For one target retain `target`, `scope` and `runs[].outcome`. For several targets, share the source, checker and replay instructions. Give each target its own scope. A proof assistant also needs each declaration and formal statement. The following fragment illustrates two checks performed together.
 
@@ -132,6 +148,8 @@ runs:
       R000002: {outcome: inconclusive, notes: The term count was not checked.}
 ```
 
+For a SAT certificate, `sat.expected_result` defaults to `unsat`, meaning the Boolean formula has no satisfying assignment. This describes the goal of the check. A successful run still requires an explicit outcome.
+
 Record an outcome for each target in every shared run. A successful run only supports the part of the target identified by its scope.
 
 ## Offline checks
@@ -141,7 +159,7 @@ Run these commands from the repository root in a Python 3.11 or newer environmen
 ```sh
 python -m pip install 'jsonschema[format]>=4.22,<5' 'referencing>=0.35,<1' 'PyYAML>=6,<7'
 python -m tools.lint --status
-python -m unittest discover -s tests -v
+python -m unittest -v
 python -m tools.expressions '3*n/2' n=5
 ```
 

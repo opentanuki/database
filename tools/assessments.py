@@ -2,6 +2,8 @@
 
 from math import gcd
 
+from .values import substitute
+
 COLORS = {
     "nothing-known": "white",
     "little-known": "red",
@@ -50,19 +52,7 @@ def _compatible(record, requested, mapping, subject, records):
         for space in occurrences(mapping):
             if space.get("object") != subject["id"]:
                 continue
-            values = {}
-            for name, binding in space["bindings"].items():
-                if isinstance(binding, str):
-                    if binding in fixed:
-                        values[name] = fixed[binding]
-                elif isinstance(binding, dict):
-                    if "domain" in binding:
-                        values[name] = binding["domain"]
-                    elif "literal" in binding:
-                        values[name] = {"literal": binding["literal"]}
-                else:
-                    values[name] = binding
-            choices.append(values)
+            choices.append(substitute(space["bindings"], fixed, partial=True))
         if not choices:
             choices.append({subject["base_ring"]: fixed[base]}
                            if base in fixed and "base_ring" in subject else {})
