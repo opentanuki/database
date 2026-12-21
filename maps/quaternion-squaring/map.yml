@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000002
+kind: polynomial
+name: Quaternion squaring
+slug: quaternion-squaring
+symbol: 'q \mapsto q^2'
+summary: >-
+  Square one quaternion by multiplying it by itself.
+  The four output coordinates are homogeneous quadratic polynomials.
+tags: [algebra, hypercomplex, quaternion-algebra, polynomial, squaring]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+base_ring: R
+
+inputs:
+  - symbol: q
+    object: O000004
+    bindings: {R: R}
+output:
+  object: O000004
+  bindings: {R: R}
+
+polynomial:
+  equality: formal
+  degree: 2
+  multidegree: [2]
+  homogeneous: true
+
+operation: squaring
+definition:
+  type: straight-line-program
+  file: square.yml
+  coefficient_ring: D000002
+  expression: '(a,b,c,d) \mapsto (a^2-b^2-c^2-d^2,2ab,2ac,2ad)'
+  description: >-
+    Write q = a + bi + cj + dk in the ordered Hamilton basis.
+    The mixed terms among i, j and k cancel in pairs.
+    The formula uses no division and also applies in characteristic two.
+
+relationships:
+  - type: diagonal-of
+    map: M000001
+    bindings: {R: R}
+    description: Substitute the same quaternion for both inputs of multiplication.

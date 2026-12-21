@@ -7,7 +7,9 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
+from .assessments import assessments, occurrences
 from .expressions import evaluate, parse
+from .programs import check_program
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = {
@@ -65,7 +67,18 @@ def _check_parameters(kind, record):
     base = record.get("base_ring")
     if base and parameters.get(base, {}).get("type") not in scalar_types:
         raise ValueError(f"Declare {base} as a scalar domain parameter")
-    for choice in record.get("featured_specializations", []):
+    scopes = set()
+    reviews = list(assessments(record))
+    for review in reviews:
+        scope = (review.get("domain"), json.dumps(review.get("parameters"), sort_keys=True))
+        if scope in scopes:
+            raise ValueError("Duplicate complexity assessment scope")
+        scopes.add(scope)
+        if "domain" in review and not base:
+            raise ValueError("An assessment with a domain requires a base ring")
+        if base in review.get("parameters", {}):
+            raise ValueError("Use domain for the assessed base ring")
+    for choice in [*record.get("featured_specializations", []), *reviews]:
         for name, value in choice.get("parameters", {}).items():
             if name not in parameters:
                 raise ValueError(f"Unknown specialization parameter {name}")
@@ -79,10 +92,19 @@ def _check_parameters(kind, record):
             if len(space["basis"]) != space["dimension"]:
                 raise ValueError("Basis length differs from the dimension")
     if kind == "map":
-        for occurrence in [*spaces, record["definition"]]:
+        for occurrence in occurrences(record):
             for value in occurrence.get("bindings", {}).values():
                 if isinstance(value, str) and value not in parameters:
                     raise ValueError(f"Undeclared map parameter {value}")
+        polynomial = record.get("polynomial", {})
+        degrees = polynomial.get("multidegree")
+        degree = polynomial.get("degree")
+        if degrees:
+            if len(degrees) != len(record["inputs"]):
+                raise ValueError("Supply one multidegree per input")
+            if all(isinstance(n, (int, float)) for n in [degree, *degrees]):
+                if not max(degrees) <= degree <= sum(degrees):
+                    raise ValueError("Total degree is incompatible with the input degrees")
     for item in record.get("properties", []):
         for fact in item.get("assumptions", []):
             if fact["parameter"] not in parameters:
@@ -96,6 +118,14 @@ def validate(kind, record):
         raise ValueError("A record cannot replace itself")
     if kind in ("object", "map"):
         _check_parameters(kind, record)
+    if kind == "straight-line-program" or (kind == "circuit" and "gates" in record):
+        check_program(record)
+    if kind == "model" and record.get("division_free"):
+        if set(record.get("operations", [])) & {"divide", "inverse"}:
+            raise ValueError("A division-free model cannot permit divide or inverse")
+    if kind in ("model", "measure") and "polynomial_equalities" in record:
+        if "polynomial" not in record.get("map_kinds", ["polynomial"]):
+            raise ValueError("Polynomial equality requires support for polynomial maps")
     if kind in ("object", "map", "domain"):
         seen = {}
         for item in record.get("properties", []):

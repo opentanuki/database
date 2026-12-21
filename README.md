@@ -6,6 +6,8 @@ This repository contains the schemas, articles, and mathematical records for [Op
 
 The [catalogue guide](docs/catalogue.md) explains how to bind parameters, write numerical formulas, preserve older definitions, and link claims to problems and verifications. It includes migration examples and the commands for running the offline tests.
 
+See [polynomial maps, progress indicators and validation](docs/validation.md) for the map classification, assessment rules and linter. After installing the validation dependencies, run `python -m tools.lint --status` to check the catalogue and display its overview ratings.
+
 ## Licensing
 
 Open TANUKI uses two licenses.

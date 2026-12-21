@@ -198,8 +198,59 @@
       "uniqueItems": true,
       "items": {"$ref": "#/$defs/domainId"}
     },
+    "mapKinds": {
+      "description": "Kinds of maps to which these rules apply. Use [multilinear] for ordinary tensor rank. A polynomial circuit model can allow both kinds.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/mapKind" }
+    },
+    "mapKind": {
+      "enum": ["multilinear", "polynomial"],
+      "description": "Choose multilinear when the output is linear in each independent input with the others fixed. This includes linear maps with one input. Choose polynomial for other maps given by polynomials in the input coordinates."
+    },
+    "polynomialEquality": {
+      "enum": ["formal", "pointwise"],
+      "description": "Formal equality compares coefficients in the scalar ring. Pointwise equality compares outputs at every admissible input. Over the two-element field, x^2 and x agree pointwise but have different coefficients."
+    },
+    "complexityAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "date", "core_problems", "based_on", "justification"],
+      "description": "Dated assessment of progress on the most important complexity questions for a map or an object. An assessment summarizes the cited evidence within its stated scope. Individual problems retain their own status.",
+      "properties": {
+        "status": {
+          "enum": ["little-known", "significant-progress", "well-understood"],
+          "description": "Choose little-known for preliminary or elementary bounds, significant-progress for substantial improvements with major questions open, and well-understood when the principal questions are largely settled. The site derives nothing-known when no accepted, established results are recorded."
+        },
+        "date": { "$ref": "#/$defs/date", "description": "Date of this assessment. Quote dates in YAML, for example '2026-12-21'." },
+        "domain": { "$ref": "#/$defs/domainId", "description": "Scalar domain covered by this assessment. A judgment about one field leaves other fields open." },
+        "parameters": { "$ref": "#/$defs/parameterValues", "description": "Values fixed for parameters of the assessed map or object. Use domain for the base ring." },
+        "core_problems": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/problemId" },
+          "description": "Questions that determine how well this entry is understood. Include important open questions even when no result addresses them yet."
+        },
+        "based_on": { "$ref": "#/$defs/resultIds", "description": "Accepted, established results that support the assessment. Each must address a listed core problem." },
+        "justification": { "$ref": "#/$defs/text", "description": "Explain why these questions matter and how much the cited results establish under the stated models." },
+        "remaining_questions": { "$ref": "#/$defs/text", "description": "What remains unresolved, including limitations on the domains, operations or models covered." },
+        "reviewers": { "$ref": "#/$defs/contributors", "description": "People or groups who evaluated the evidence for this assessment." }
+      }
+    },
+    "specializedAssessments": {
+      "description": "Assessments limited to particular choices of domain or parameters. Give at most one judgment per distinct choice.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/complexityAssessment",
+        "anyOf": [{ "required": ["domain"] }, { "required": ["parameters"] }]
+      }
+    },
     "arities": {
-      "description": "Allowed numbers of independent inputs to the map. For example, [1, 2] allows linear and bilinear maps. Omitting this field adds no restriction on the number of inputs.",
+      "description": "Allowed numbers of independent inputs to the map. For example, [1, 2] allows unary and binary maps. Omitting this field adds no restriction on the number of inputs.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,

@@ -157,7 +157,7 @@ class Catalogue(unittest.TestCase):
         matrix = {"id": "O000010", "parameters": {"R": ring, "rows": size, "cols": size}}
         def space(rows, cols):
             return {"object": matrix["id"], "bindings": {"R": "K", "rows": rows, "cols": cols}}
-        product = dict(id="M000010", name="Matrix product", slug="matrix-product",
+        product = dict(id="M000010", kind="multilinear", name="Matrix product", slug="matrix-product",
                        summary="Multiply two rectangular matrices.", tags=["linear-algebra"],
                        parameters={"K": ring, "n": size, "m": size, "p": size}, base_ring="K",
                        inputs=[space("n", "m"), space("m", "p")], output=space("n", "p"),

@@ -4,6 +4,8 @@ An object describes a construction. A map describes an operation with specified 
 
 The [quaternions](../objects/quaternions/object.yml) and [quaternion multiplication](../maps/quaternion-multiplication/map.yml) are complete examples. The other identifiers in the examples below illustrate the format and need not refer to published records.
 
+The [validation guide](validation.md) covers map kinds, polynomial equality, page assessments and cross-record checks.
+
 ## Identifiers, attribution and revisions
 
 Give each record a permanent identifier. Write the number with exactly six digits up to 999999, then use its ordinary decimal spelling. For example, `O000004` and `O1000000` are valid. `O0000004` is an alias and is rejected. A slug is the human-readable part of a page URL and can change.
@@ -44,6 +46,7 @@ Supply `bindings` on every map space that refers to an object and on every `obje
 For rectangular matrix multiplication, suppose `O000010` declares `R`, `rows` and `cols`. Each key on the left belongs to the matrix construction. An identifier on the right names a parameter of the enclosing map.
 
 ```yaml
+kind: multilinear
 parameters:
   K: {type: field}
   n: {type: positive-integer}
@@ -137,6 +140,7 @@ Run these commands from the repository root in a Python 3.11 or newer environmen
 
 ```sh
 python -m pip install 'jsonschema[format]>=4.22,<5' 'referencing>=0.35,<1' 'PyYAML>=6,<7'
+python -m tools.lint --status
 python -m unittest discover -s tests -v
 python -m tools.expressions '3*n/2' n=5
 ```

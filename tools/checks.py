@@ -1,0 +1,336 @@
+"""Consistency rules that require the definitions referenced by a catalogue record."""
+
+from fractions import Fraction
+from math import gcd
+
+from .catalogue import SCHEMAS, validator
+from .expressions import UnsupportedValue, evaluate, parse
+
+SCALARS = SCHEMAS["common"]["$defs"]["scalarType"]["enum"]
+INTEGERS = {"integer", "positive-integer", "nonnegative-integer", "dimension",
+            "prime", "prime-power", "odd-prime"}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def pin(reference):
+    return reference["id"], reference["version"]
+
+
+def variables(node):
+    if node[0] == "variable":
+        yield node[1]
+    for child in node[1:]:
+        if isinstance(child, tuple):
+            yield from variables(child)
+
+
+def number(value, names, fixed=None):
+    """Evaluate only when the necessary parameters are known exactly."""
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return Fraction(str(value))
+    if not isinstance(value, dict) or "expression" not in value:
+        return None
+    source = value["expression"]
+    used = set(variables(parse(source)))
+    missing = used.difference(names)
+    require(not missing, f"Undeclared variables {sorted(missing)} in {source}")
+    values = {k: v for k, v in (fixed or {}).items() if type(v) in (int, Fraction)}
+    if used <= values.keys():
+        try:
+            return evaluate(source, values)
+        except UnsupportedValue:
+            pass
+    return None
+
+
+def check_value(name, declaration, value, records, names):
+    kind = declaration["type"]
+    if kind in SCALARS:
+        validator("common", "domainId").validate(value)
+        domain = records[value]
+        if kind in ("field", "finite-field", "integral-domain") and domain["kind"] == "individual":
+            require(domain.get("characteristic") != 1, f"{name} cannot be the zero ring")
+            if kind == "finite-field":
+                require(not isinstance(domain.get("cardinality"), dict)
+                        or "infinite" not in domain["cardinality"], f"{name} must be finite")
+    elif kind == "boolean":
+        require(isinstance(value, bool), f"{name} must be boolean")
+    elif kind == "string":
+        require(isinstance(value, dict) and "literal" in value, f"{name} requires a text literal")
+    elif kind in INTEGERS:
+        n = number(value, names)
+        if n is None and isinstance(value, dict) and "expression" in value:
+            return
+        require(n is not None and n.denominator == 1, f"{name} requires an integer")
+        if kind != "integer":
+            require(n >= (0 if kind == "nonnegative-integer" else 1), f"Invalid {kind} for {name}")
+        if kind in ("prime", "prime-power", "odd-prime"):
+            require(n > 1 and (kind != "odd-prime" or n % 2), f"Invalid {kind} for {name}")
+
+
+def choices(values, declarations, records, names=None):
+    for name, value in values.items():
+        require(name in declarations, f"Undeclared parameter or option {name}")
+        check_value(name, declarations[name], value, records, names if names is not None else declarations)
+
+
+def combine(*assignments):
+    fixed = {}
+    for values in assignments:
+        for key, value in values.items():
+            require(key not in fixed or fixed[key] == value, f"Conflicting values for {key}")
+            fixed[key] = value
+    return fixed
+
+
+def scope(record, mapping, records):
+    fixed = record.get("parameters", {})
+    choices(fixed, mapping["parameters"], records)
+    if "domain" in record:
+        fixed = combine(fixed, {mapping["base_ring"]: record["domain"]})
+    return fixed
+
+
+def assumptions(facts, declarations, fixed, records):
+    constraints = {}
+    for fact in facts:
+        name, predicate = fact["parameter"], fact["predicate"]
+        require(name in declarations, f"Undeclared assumption parameter {name}")
+        if predicate in ("equals-domain", "in-domain", "characteristic-equal",
+                         "characteristic-not-equal", "invertible", "square", "nonzero-ring",
+                         "field", "algebraically-closed", "integral-domain"):
+            require(declarations[name]["type"] in SCALARS, f"{predicate} requires a scalar domain")
+        if predicate == "equals-domain":
+            fixed = combine(fixed, {name: fact["domain"]})
+        if predicate.startswith("characteristic-"):
+            same = predicate == "characteristic-equal"
+            rules = constraints.setdefault(name, {})
+            require(rules.setdefault(fact["value"], same) == same,
+                    f"Conflicting characteristic conditions on {name}")
+            require(sum(rules.values()) <= 1, f"Several characteristics required for {name}")
+        if "value" in fact:
+            number(fact["value"], declarations, fixed)
+    for name, domain in fixed.items():
+        if name not in declarations or declarations[name]["type"] not in SCALARS:
+            continue
+        characteristic = records[domain].get("characteristic")
+        if isinstance(characteristic, int):
+            for value, same in constraints.get(name, {}).items():
+                require((characteristic == value) == same, f"Characteristic conflict for {name}")
+            for fact in facts:
+                if (fact["parameter"] == name and fact["predicate"] == "invertible"
+                        and characteristic > 0 and isinstance(fact["value"], int)):
+                    require(gcd(fact["value"], characteristic) == 1,
+                            f"{fact['value']} is not invertible in {domain}")
+
+
+def bindings(item, target, declarations, records, fixed=None):
+    substitutions = item["bindings"]
+    expected = target.get("parameters", {})
+    require(substitutions.keys() == expected.keys(),
+            f"Bindings for {target['id']} must name exactly {sorted(expected)}")
+    values = {}
+    for key, value in substitutions.items():
+        kind = expected[key]["type"]
+        if isinstance(value, str):
+            require(value in declarations, f"Undeclared binding {value}")
+            actual = declarations[value]["type"]
+            require((actual in SCALARS) == (kind in SCALARS),
+                    f"Incompatible binding of {value} to {key}")
+            if kind in INTEGERS:
+                require(actual in INTEGERS, f"Expected an integer parameter for {key}")
+            if fixed and value in fixed:
+                values[key] = fixed[value]
+        elif isinstance(value, dict) and "expression" in value:
+            require(kind not in SCALARS, f"Expected a scalar domain for {key}")
+            n = number(value, declarations, fixed)
+            if n is not None:
+                values[key] = n.numerator if n.denominator == 1 else n
+        else:
+            values[key] = value["domain"] if isinstance(value, dict) and "domain" in value else value
+    choices(values, expected, records, declarations)
+    return values
+
+
+def dimension(space, names, fixed=None):
+    size = number(space.get("dimension"), names, fixed)
+    if size is not None:
+        require(size > 0 and size.denominator == 1, "Dimension must be a positive integer")
+        if "basis" in space:
+            require(len(space["basis"]) == size, "Basis length disagrees with dimension")
+        return int(size)
+    if "basis" in space:
+        return len(space["basis"])
+
+
+def dimensions(mapping, records, fixed=None):
+    declarations = mapping["parameters"]
+    sizes = []
+    for space in [*mapping["inputs"], mapping["output"]]:
+        size = dimension(space, declarations, fixed)
+        if "object" in space:
+            obj = records[space["object"]]
+            values = bindings(space, obj, declarations, records, fixed)
+            inherited = dimension(obj, obj["parameters"], values)
+            if inherited is not None:
+                require(size is None or size == inherited, f"Space disagrees with {obj['id']} dimension")
+                size = inherited
+        sizes.append(size)
+    return sizes
+
+
+def constants(program, domain):
+    characteristic = domain.get("characteristic")
+    for name, value in program.get("constants", {}).items():
+        if isinstance(value, dict) and "denominator" in value:
+            denominator = int(value["denominator"])
+            if isinstance(characteristic, int) and characteristic > 0:
+                require(gcd(characteristic, denominator) == 1,
+                        f"Noninvertible denominator in constant {name}")
+
+
+def compatible(rule, mapping, domain, records):
+    if "arities" in rule:
+        require(len(mapping["inputs"]) in rule["arities"], f"Incorrect arity for {rule['id']}")
+    if "map_kinds" in rule:
+        require(mapping["kind"] in rule["map_kinds"], f"Incompatible map kind for {rule['id']}")
+    if "polynomial" in mapping and "polynomial_equalities" in rule:
+        require(mapping["polynomial"]["equality"] in rule["polynomial_equalities"],
+                f"Incompatible polynomial equality for {rule['id']}")
+    domains = rule.get("domains", [])
+    if domain and domains and all(records[d]["kind"] == "individual" for d in [domain, *domains]):
+        require(domain in domains, f"Domain {domain} excluded by {rule['id']}")
+    fixed = {mapping["base_ring"]: domain} if domain else {}
+    assumptions(rule.get("assumptions", []), mapping["parameters"] | rule.get("parameters", {}), fixed, records)
+
+
+def cost_rules(measure, model, model_ref):
+    if "models" in measure:
+        require(any(pin(ref) == pin(model_ref) and
+                    all(model_ref.get("parameters", {}).get(k) == v
+                        for k, v in ref.get("parameters", {}).items())
+                    for ref in measure["models"]), f"Model is incompatible with {measure['id']}")
+    if "operations" in model:
+        unknown = set(measure.get("costs", {})).difference(model["operations"])
+        require(not unknown, f"Operations absent from {model['id']}: {sorted(unknown)}")
+
+
+def cost(record, mapping, records, fixed, names):
+    model_ref = record["model"]
+    model = records[pin(model_ref)]
+    measure = records[pin(record["measure"])]
+    domain = fixed.get(mapping["base_ring"])
+    compatible(model, mapping, domain, records)
+    for rule in [measure, *(records[pin(c["measure"])] for c in record.get("constraints", [])),
+                 *(records[pin(c["measure"])] for c in measure.get("components", {}).values())]:
+        cost_rules(rule, model, model_ref)
+        compatible(rule, mapping, domain, records)
+        if rule is not measure:
+            require("components" not in rule, "Constraints and components require scalar measures")
+    for constraint in record.get("constraints", []):
+        require("components" not in records[pin(constraint["measure"])], "Constraint requires a scalar measure")
+    asym = record.get("asymptotic", {})
+    names = set(names) | set(asym.get("variables", {})) | set(asym.get("definitions", {}))
+    names.update(q["parameter"] for q in asym.get("quantifiers", []))
+    names.update(model.get("parameters", {}))
+    names.update(measure.get("parameters", {}))
+    for expression in asym.get("definitions", {}).values():
+        number(expression, names, fixed)
+    for constraint in record.get("constraints", []):
+        number(constraint["value"], names, fixed)
+    vector = "components" in measure
+    if "objective" in record and record["objective"] != "feasibility":
+        require(vector == (record["objective"] == "complete-frontier"), "Wrong measure for problem objective")
+    if "value" not in record:
+        return
+    value = record["value"]
+    points = value.get("points", [value]) if isinstance(value, dict) else [value]
+    for point in points:
+        require(vector == (isinstance(point, dict) and "costs" in point), "Wrong scalar or vector cost")
+        if vector:
+            require(point["costs"].keys() == measure["components"].keys(), "Cost vector components disagree")
+        for v in point["costs"].values() if vector else [point]:
+            n = number(v, names, fixed)
+            if n is not None and not asym:
+                require(n >= 0, "Negative cost")
+
+
+def result_link(result, link, question, records):
+    require(result["map"] == question["map"], "Problem refers to a different map")
+    role = link["role"]
+    if role == "partial-progress":
+        return
+    for key in ("measure", "model"):
+        require(result[key] == question[key], f"Different {key} in linked problem")
+    if role == "special-case":
+        if all("domain" in entry and records[entry["domain"]]["kind"] == "individual"
+               for entry in (result, question)):
+            require(result["domain"] == question["domain"], "Special case has a different scalar domain")
+        combine(result.get("parameters", {}), question.get("parameters", {}))
+        return
+    for key in ("domain", "parameters"):
+        if key in result and result[key] != question.get(key):
+            if key == "parameters" and all(question.get(key, {}).get(k) == v for k, v in result[key].items()):
+                continue
+            raise ValueError(f"Result restricts {key} beyond linked problem")
+    require(all(f in question.get("assumptions", []) for f in result.get("assumptions", [])),
+            "Result has additional assumptions beyond linked problem")
+    for key in ("constraints", "asymptotic"):
+        left, right = result.get(key, []), question.get(key, [])
+        if key == "constraints":
+            require(len(left) == len(right) and all(c in right for c in left), "Problem constraints differ")
+        else:
+            require(left == right, "Asymptotic limits differ")
+    answers = {"exact-value": {"exact"}, "complete-frontier": {"complete-frontier"},
+               "asymptotic-order": {"big-theta", "asymptotic-equivalence"},
+               "asymptotic-equivalence": {"asymptotic-equivalence"},
+               "feasibility": {"feasible", "infeasible"}}
+    allowed = {"resolves": answers[question["objective"]],
+               "lower-bound": {"exact", "lower-bound", "big-omega", "little-omega", "big-theta", "asymptotic-equivalence"},
+               "upper-bound": {"exact", "upper-bound", "big-o", "little-o", "big-theta", "asymptotic-equivalence"}}
+    require(result["relation"] in allowed[role], f"Relation cannot serve as {role} for {question['objective']}")
+
+
+def benchmark(study, records, mapping, fixed):
+    for name, participant in study["implementations"].items():
+        impl = records[participant["id"]]
+        alg = records[impl["algorithm"]]
+        require(alg["map"] == mapping["id"], f"Benchmark participant {name} computes a different map")
+        choices(participant.get("options", {}), alg.get("options", {}), records)
+        combine(impl.get("options", {}), participant.get("options", {}))
+    for name, experiment in study["experiments"].items():
+        values = combine(fixed, scope(experiment, mapping, records))
+        rows = experiment["measurements"]
+        metrics = experiment.get("accuracy", {}).get("metrics", {})
+        measured = {}
+        for alias, row in rows.items():
+            require(alias in study["implementations"], f"Unknown participant {alias} in {name}")
+            impl = records[study["implementations"][alias]["id"]]
+            alg = records[impl["algorithm"]]
+            combine(values, scope(impl, mapping, records), scope(alg, mapping, records))
+            both = "accuracy" in experiment and "timing" in experiment
+            accuracy = (row["accuracy"] if both else row) if metrics else {}
+            measured[alias] = accuracy
+            require(accuracy.keys() <= metrics.keys(), f"Unknown accuracy metric in {name}")
+            stats = list(accuracy.values())
+            if "timing" in experiment:
+                stats.append(row["timing"] if both else row)
+            for item in stats:
+                interval = item.get("interval")
+                require(not interval or interval[0] <= interval[1], f"Reversed interval in {name}")
+                if "minimum" in item and "maximum" in item:
+                    require(item["minimum"] <= item["maximum"], f"Reversed range in {name}")
+        for ratio in experiment.get("ratios", []):
+            a, b = ratio["numerator"], ratio["denominator"]
+            require(a != b and a in rows and b in rows, f"Invalid ratio participants in {name}")
+            if "metric" in ratio:
+                require(ratio["metric"] in measured[a] and ratio["metric"] in measured[b],
+                        f"Ratio of unmeasured metric in {name}")
+            interval = ratio.get("interval")
+            require(not interval or interval[0] <= interval[1], f"Reversed ratio interval in {name}")

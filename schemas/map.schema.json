@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/map.schema.json",
-  "title": "Open TANUKI multilinear map",
-  "description": "A multilinear operation on ordered input spaces over a common scalar ring or field.",
+  "title": "Open TANUKI map",
+  "description": "A multilinear or polynomial operation on ordered input spaces over a common scalar ring or field.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "slug", "summary", "tags", "parameters", "base_ring", "inputs", "output", "definition"],
+  "required": ["id", "name", "slug", "summary", "tags", "kind", "parameters", "base_ring", "inputs", "output", "definition"],
   "properties": {
     "id": {
       "$ref": "common.schema.json#/$defs/mapId",
@@ -26,6 +26,24 @@
       "$ref": "common.schema.json#/$defs/tags",
       "description": "Keywords describing the mathematical subjects, structures, or applications associated with this map."
     },
+    "kind": { "$ref": "common.schema.json#/$defs/mapKind" },
+    "polynomial": {
+      "description": "How to interpret the coordinate polynomials in the definition. Degree information describes the given formulas before any pointwise simplification. Omit degrees that depend on an unspecified specialization.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equality"],
+      "properties": {
+        "equality": { "$ref": "common.schema.json#/$defs/polynomialEquality" },
+        "degree": { "$ref": "#/$defs/degree", "description": "Largest sum of exponents in any nonzero monomial of any output coordinate. Omit for the zero polynomial." },
+        "multidegree": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/degree" },
+          "description": "One degree per independent input, in input order. For each input, take the largest sum of exponents of that input’s coordinates in any monomial."
+        },
+        "homogeneous": { "type": "boolean", "description": "True if every nonzero monomial across all output coordinates has the same total degree." }
+      }
+    },
     "objects": {
       "description": "Additional objects associated with this map. Objects referenced in the spaces or definition are already associated.",
       "type": "array",
@@ -43,7 +61,7 @@
     },
     "base_ring": {
       "$ref": "common.schema.json#/$defs/identifier",
-      "description": "Name of the parameter specifying the common scalar ring or field over which the map is multilinear."
+      "description": "Name of the parameter specifying the common scalar ring or field used for the input and output coordinates."
     },
     "inputs": {
       "description": "Ordered input spaces, one per independent argument. The number of entries is the arity. Repeated spaces are allowed.",
@@ -63,8 +81,8 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["object-operation", "formula", "matrix", "tensor", "multiplication-table", "recurrence", "generator"],
-          "description": "Use object-operation for a rule defined by an existing object. Give a formula inline, a recurrence inline or in a file, and a matrix, tensor, multiplication table, or generator in a file."
+          "enum": ["object-operation", "formula", "matrix", "tensor", "multiplication-table", "recurrence", "generator", "straight-line-program"],
+          "description": "Use object-operation for a rule defined by an existing object. Give a formula inline, a recurrence inline or in a file, and a matrix, tensor, multiplication table, or generator in a file. For a polynomial map, straight-line-program gives the coordinate polynomials by a division-free program in a separate YAML or JSON file."
         },
         "object": {
           "$ref": "common.schema.json#/$defs/objectId",
@@ -101,7 +119,7 @@
           "then": {"anyOf": [{"required": ["expression"]}, {"required": ["file"]}]}
         },
         {
-          "if": {"properties": {"type": {"enum": ["matrix", "tensor", "multiplication-table", "generator"]}}},
+          "if": {"properties": {"type": {"enum": ["matrix", "tensor", "multiplication-table", "generator", "straight-line-program"]}}},
           "then": {"required": ["file"]}
         }
       ],
@@ -147,6 +165,11 @@
       "$ref": "common.schema.json#/$defs/links",
       "description": "External resources indexed by descriptive labels."
     },
+    "complexity_assessment": {
+      "$ref": "common.schema.json#/$defs/complexityAssessment",
+      "description": "Overview judgment for this page. Display any scope restrictions alongside the status. Omit until the available evidence has been assessed."
+    },
+    "specialized_assessments": { "$ref": "common.schema.json#/$defs/specializedAssessments" },
     "featured_specializations": {
       "$ref": "common.schema.json#/$defs/featuredSpecializations",
       "description": "Special cases to highlight on the map page, in display order. For example, feature multiplication modulo x^n for a particular value of n, a particular scalar domain, or both."
@@ -166,6 +189,16 @@
   },
   "allOf": [
     {
+      "if": { "properties": { "kind": { "const": "polynomial" } } },
+      "then": {
+        "required": ["polynomial"],
+        "properties": { "definition": { "properties": { "type": { "not": { "enum": ["matrix", "tensor", "multiplication-table"] } } } } }
+      },
+      "else": {
+        "properties": { "polynomial": false, "definition": { "properties": { "type": { "not": { "const": "straight-line-program" } } } } }
+      }
+    },
+    {
       "if": {"properties": {"definition": {"properties": {"type": {"enum": ["matrix"]}}}}},
       "then": {"properties": {"inputs": {"maxItems": 1}}}
     },
@@ -179,6 +212,10 @@
     }
   ],
   "$defs": {
+    "degree": {
+      "description": "A nonnegative integer or a formula for one in the map parameters.",
+      "oneOf": [{ "type": "integer", "minimum": 0 }, { "$ref": "common.schema.json#/$defs/expression" }]
+    },
     "space": {
       "description": "A finite free module over the base ring. Specify its dimension directly or obtain it from a mathematical object.",
       "type": "object",

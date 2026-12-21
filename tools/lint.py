@@ -1,0 +1,418 @@
+"""Check a complete Open TANUKI catalogue offline with python -m tools.lint."""
+
+import argparse
+import json
+import re
+import sys
+from graphlib import CycleError, TopologicalSorter
+from pathlib import Path
+
+import yaml
+from jsonschema import ValidationError
+
+from . import checks
+from .assessments import COLORS, accepted, assessments, associated, check_assessment, status_for
+from .catalogue import ROOT, SCHEMAS, _target_ids, validate
+from .checks import combine, pin, require
+from .programs import check_program
+
+KINDS = sorted(SCHEMAS.keys() - {"common", "straight-line-program"})
+VERSIONED = {"model", "measure"}
+
+
+class Loader(yaml.SafeLoader):
+    """Reject duplicate keys before later values can overwrite earlier assertions."""
+
+    def construct_mapping(self, node, deep=False):
+        result = {}
+        for k, v in node.value:
+            key = self.construct_object(k, deep=True)
+            require(isinstance(key, str), f"Expected a string key at line {k.start_mark.line + 1}")
+            require(key not in result, f"Duplicate key {key} at line {k.start_mark.line + 1}")
+            result[key] = self.construct_object(v, deep=deep)
+        return result
+
+
+def load(path):
+    raw = path.read_text(encoding="utf-8")
+    if path.suffix == ".json":
+        def unique(pairs):
+            result = dict(pairs)
+            require(len(result) == len(pairs), "Duplicate JSON key")
+            return result
+        data = json.loads(raw, object_pairs_hook=unique)
+    else:
+        data = yaml.load(raw, Loader=Loader)
+    # Reject cyclic aliases, non-finite numbers, dates without quotes and non-JSON scalars.
+    json.dumps(data, allow_nan=False)
+    return data
+
+
+def files(root):
+    for kind in KINDS:
+        folder = root / (kind + "s")
+        for path in sorted(folder.rglob("*")):
+            if not path.is_file() or path.suffix not in {".yml", ".yaml", ".json"}:
+                continue
+            # Named record files, flat records and ID files. Sidecars are read via their owner.
+            if (path.parent == folder or path.stem == kind or kind in VERSIONED
+                    or re.fullmatch(r"[A-Z]+[0-9]+", path.stem)):
+                yield kind, path
+
+
+def references(schema, value, doc, path=""):
+    """Follow typed references. Plain text containing an identifier is never a link."""
+    if "$ref" in schema:
+        file, name = schema["$ref"].split("#/$defs/")
+        target = SCHEMAS[file.removesuffix(".schema.json")] if file else doc
+        if name in ("modelReference", "measureReference"):
+            yield path, pin(value), value.get("parameters", {})
+            return
+        if name.endswith("Id"):
+            if path != "id" and isinstance(value, str):
+                yield path, value, None
+            return
+        yield from references(target["$defs"][name], value, target, path)
+    if isinstance(value, dict):
+        for key, child in value.items():
+            field = schema.get("properties", {}).get(key, schema.get("additionalProperties"))
+            if isinstance(field, dict):
+                yield from references(field, child, doc, f"{path}.{key}" if path else key)
+    if isinstance(value, list) and "items" in schema:
+        for i, item in enumerate(value):
+            yield from references(schema["items"], item, doc, f"{path}[{i}]")
+    for branch in schema.get("oneOf", []) + schema.get("anyOf", []):
+        if branch.get("$ref", "").endswith("domainId") and not (
+                isinstance(value, str) and value.startswith("D")):
+            continue
+        yield from references(branch, value, doc, path)
+
+
+def check_links(kind, record, records):
+    schema = SCHEMAS[kind]
+    for path, key, parameters in references(schema, record, schema):
+        if path == "lifecycle.replaced_by" and kind in VERSIONED:
+            require(any(isinstance(k, tuple) and k[0] == key for k in records), f"{path} missing {key}")
+        else:
+            require(key in records, f"{path} refers to missing record {key}")
+        if parameters is not None:
+            checks.choices(parameters, records[key].get("parameters", {}), records)
+    for item in record.get("evidence", []):
+        if "verification" in item:
+            target = records[item["verification"]]
+            require(record["id"] in set(_target_ids(target)),
+                    f"{target['id']} does not verify {record['id']}")
+
+
+def local_file(path, relative):
+    file = (path.parent / relative).resolve()
+    require(file.is_relative_to(path.parent.resolve()) and file.is_file(), f"Missing or unsafe file {relative}")
+    return file
+
+
+def check_files(record, path):
+    for entry in (record, record.get("definition", {}), record.get("construction", {}),
+                  record.get("source", {})):
+        if isinstance(entry, dict) and "file" in entry:
+            local_file(path, entry["file"])
+    for spec in record.get("featured_specializations", []):
+        if "article" in spec:
+            local_file(path, spec["article"])
+
+
+def program(entry, path):
+    if "file" not in entry:
+        return entry
+    if entry.get("format", "straight-line-program") != "straight-line-program":
+        return None
+    code = load(local_file(path, entry["file"]))
+    validate("straight-line-program", code)
+    return code
+
+
+def check_page(kind, record, records, path):
+    params = record.get("parameters", {})
+    for fact in record.get("properties", []):
+        checks.assumptions(fact.get("assumptions", []), params, {}, records)
+    for item in record.get("relationships", []):
+        if "bindings" in item:
+            checks.bindings(item, records[item[kind]], params, records)
+        checks.assumptions(item.get("assumptions", []), params, {}, records)
+    if kind == "domain":
+        for field in ("cardinality", "characteristic"):
+            n = checks.number(record.get(field), params)
+            if n is not None:
+                require(n.denominator == 1 and n >= int(field == "cardinality"), f"Invalid {field}")
+        return
+    for spec in [*record.get("featured_specializations", []), *assessments(record)]:
+        checks.choices(spec.get("parameters", {}), params, records)
+    for review in assessments(record):
+        check_assessment(record, review, records)
+    if kind == "object":
+        checks.dimension(record, params)
+        for key in record.get("featured_maps", []):
+            require(associated(record, records[key]), f"Unrelated featured map {key}")
+        return
+    sizes = checks.dimensions(record, records)
+    definition = record["definition"]
+    if "object" in definition:
+        checks.bindings(definition, records[definition["object"]], params, records)
+    for key in record.get("featured_algorithms", []):
+        require(records[key]["map"] == record["id"], f"Unrelated featured algorithm {key}")
+    poly = record.get("polynomial", {})
+    for value in [poly.get("degree"), *poly.get("multidegree", [])]:
+        n = checks.number(value, params)
+        require(n is None or n >= 0 and n.denominator == 1, "Degree must be a nonnegative integer")
+    if definition["type"] == "straight-line-program":
+        check_program(program(definition, path), sizes, division_free=True)
+
+
+def check_definition(kind, record, records):
+    # Conditions on the map's parameters can be checked only at a use of this rule.
+    declarations = record.get("parameters", {})
+    facts = [f for f in record.get("assumptions", []) if f["parameter"] in declarations]
+    checks.assumptions(facts, declarations, {}, records)
+    if kind == "measure":
+        for model in record.get("models", []):
+            checks.cost_rules(record, records[pin(model)], model)
+        for item in record.get("components", {}).values():
+            component = records[pin(item["measure"])]
+            require("components" not in component, "A Pareto component must be scalar")
+        for cost in record.get("costs", {}).values():
+            n = checks.number(cost, record.get("parameters", {}))
+            require(n is None or n >= 0, "Negative operation cost")
+
+
+def check_claim(kind, record, mapping, fixed, records):
+    checks.cost(record, mapping, records, fixed, mapping["parameters"])
+    if kind == "problem":
+        for key in record.get("assessment", {}).get("based_on", []):
+            result = records[key]
+            require(accepted(result) and any(link["problem"] == record["id"] for link in result.get("problems", [])),
+                    f"{key} is not accepted evidence for {record['id']}")
+        return
+    seen = set()
+    for link in record.get("problems", []):
+        key = link["problem"]
+        require(key not in seen, f"Repeated problem link {key}")
+        seen.add(key)
+        checks.result_link(record, link, records[key], records)
+    value = record.get("value")
+    points = value.get("points", [value]) if isinstance(value, dict) else []
+    for source in [record, *points]:
+        for key in source.get("algorithms", []):
+            require(key in records, f"Missing algorithm {key}")
+            algorithm = records[key]
+            require(algorithm["map"] == mapping["id"], f"{key} computes a different map")
+            combine(fixed, checks.scope(algorithm, mapping, records))
+
+
+def check_realization(kind, record, algorithm, mapping, fixed, records, path):
+    options = algorithm.get("options", {})
+    if kind != "algorithm":
+        checks.choices(record.get("options", {}), options, records)
+    if kind == "implementation":
+        configurable = set(record.get("configurable_options", []))
+        require(configurable <= options.keys(), "Undeclared configurable option")
+        require(not configurable.intersection(record.get("options", {})), "Option is both fixed and configurable")
+        if "circuit" in record:
+            circuit = records[record["circuit"]]
+            require(circuit["algorithm"] == algorithm["id"], "Implementation and circuit use different algorithms")
+            combine(fixed, checks.scope(circuit, mapping, records))
+            combine(record.get("options", {}), circuit.get("options", {}))
+        return
+    sizes = checks.dimensions(mapping, records, fixed)
+    if kind == "algorithm":
+        basis = algorithm.get("basis", {})
+        if "inputs" in basis:
+            require(len(basis["inputs"]) == len(sizes) - 1, "Incorrect number of input bases")
+            for labels, size in zip(basis["inputs"], sizes):
+                require(size is None or len(labels) == size, "Input basis has wrong length")
+        if "output" in basis:
+            require(sizes[-1] is None or len(basis["output"]) == sizes[-1], "Output basis has wrong length")
+        for key in algorithm.get("featured_implementations", []):
+            require(records[key]["algorithm"] == algorithm["id"], f"Unrelated implementation {key}")
+        for link in algorithm.get("relationships", []):
+            checks.assumptions(link.get("assumptions", []), mapping["parameters"] | options, fixed, records)
+            if "bindings" in link:
+                target = records[records[link["algorithm"]]["map"]]
+                checks.bindings(link, target, mapping["parameters"], records)
+    names = mapping["parameters"] | options
+    for entry in record.get("costs", []):
+        selected = combine(fixed, checks.scope(entry, mapping, records))
+        checks.choices(entry.get("options", {}), options, records)
+        if kind == "circuit":
+            combine(record.get("options", {}), entry.get("options", {}))
+        checks.assumptions(entry.get("assumptions", []), names, selected, records)
+        checks.cost(entry, mapping, records, selected, names)
+    if kind != "circuit":
+        return
+    code = program(record, path)
+    if code is not None:
+        check_program(code, sizes, division_free=mapping["kind"] == "polynomial")
+        domain = records.get(fixed.get(mapping["base_ring"]), {})
+        checks.constants(code, domain)
+    for entry in [record, *record.get("costs", [])]:
+        if "model" in entry:
+            model = records[pin(entry["model"])]
+            current = combine(fixed, checks.scope(entry, mapping, records))
+            checks.compatible(model, mapping, current.get(mapping["base_ring"]), records)
+            if code is not None:
+                check_program(code, checks.dimensions(mapping, records, current),
+                              operations=model.get("operations"), division_free=model.get("division_free", False))
+
+
+def check_record(kind, record, records, path):
+    check_links(kind, record, records)
+    check_files(record, path)
+    if kind in ("map", "object", "domain"):
+        check_page(kind, record, records, path)
+    elif kind in VERSIONED:
+        check_definition(kind, record, records)
+    elif kind in ("problem", "result", "benchmark", "algorithm", "implementation", "circuit"):
+        algorithm = records[record["algorithm"]] if "algorithm" in record else record
+        mapping = records[algorithm["map"]]
+        fixed = combine(checks.scope(algorithm, mapping, records), checks.scope(record, mapping, records))
+        params = mapping["parameters"]
+        if kind in ("implementation", "circuit", "algorithm"):
+            params = params | algorithm.get("options", {})
+        for name in ("model", "measure"):
+            if name in record:
+                params = params | records[pin(record[name])].get("parameters", {})
+        facts = list(record.get("assumptions", []))
+        if algorithm is not record:
+            facts.extend(algorithm.get("assumptions", []))
+        checks.assumptions(facts, params, fixed, records)
+        if kind in ("problem", "result"):
+            check_claim(kind, record, mapping, fixed, records)
+        elif kind == "benchmark":
+            checks.benchmark(record, records, mapping, fixed)
+        else:
+            check_realization(kind, record, algorithm, mapping, fixed, records, path)
+
+
+def vocabulary(kind, record, terms):
+    for field, values in (
+        ("tags", record.get("tags", [])),
+        ("properties", [p["property"] for p in record.get("properties", [])]),
+        ("relationships", [r["type"] for r in record.get("relationships", [])]),
+        ("construction_types", [record["construction"]["type"]] if kind == "object" else []),
+        ("operations", record.get("operations", [])),
+        ("identifier_types", record.get("identifiers", {})),
+    ):
+        known = set(terms[field])
+        if field == "relationships":
+            known.update(terms[field].values())
+        for term in sorted(set(values) - known):
+            yield f"Unregistered {field} term {term}"
+
+
+def problem_scope(record):
+    fields = ("map", "domain", "parameters", "model", "measure", "constraints", "assumptions", "asymptotic")
+    return json.dumps({k: record[k] for k in fields if k in record}, sort_keys=True)
+
+
+def error_text(error):
+    if isinstance(error, ValidationError):
+        return f"{error.json_path} {error.message}"
+    if isinstance(error, KeyError):
+        return f"Missing reference or field {error}"
+    return str(error)
+
+
+ERRORS = (ValidationError, ValueError, KeyError, TypeError, OSError, yaml.YAMLError, RecursionError)
+
+
+def lint(root=ROOT):
+    """Return the record index, errors and vocabulary warnings for a checkout."""
+    root = Path(root).resolve()
+    records, sources, slugs = {}, {}, {}
+    errors, warnings = [], []
+    for kind, path in files(root):
+        relative = path.relative_to(root)
+        try:
+            require(path.resolve().is_relative_to(root), "Record points outside the catalogue")
+            record = load(path)
+            validate(kind, record)
+            key = record["id"]
+            if kind in VERSIONED:
+                require(type(record["version"]) is int, "Use an integer version")
+                require(relative == Path(kind + "s", key, f"v{record['version']}.yml"),
+                        "Expected a versioned file under the definition ID")
+                key = pin(record)
+            require(key not in records, f"Duplicate record {key}")
+            if "slug" in record:
+                slug = (kind, record["slug"])
+                require(slugs.setdefault(slug, record["id"]) == record["id"], f"Duplicate slug {slug[1]}")
+            records[key], sources[key] = record, (kind, path)
+        except ERRORS as error:
+            errors.append(f"{relative} — {error_text(error)}")
+    if not records:
+        errors.append("No catalogue records found")
+    graphs = {"dependencies": {}, "supersedes": {}, "replacements": {}, "components": {}}
+    questions = {}
+    for key, item in records.items():
+        if sources[key][0] == "problem" and item.get("lifecycle", {}).get("status", "active") == "active":
+            questions.setdefault(problem_scope(item), set()).add(key)
+    try:
+        terms = load((root if (root / "vocabulary/terms.yml").is_file() else ROOT) / "vocabulary/terms.yml")
+        for name, definition in (("parameter_types", "parameterType"), ("scalar_types", "scalarType")):
+            require(terms[name] == SCHEMAS["common"]["$defs"][definition]["enum"], f"Outdated {name}")
+        predicates = SCHEMAS["common"]["$defs"]["assumption"]["properties"]["predicate"]["enum"]
+        require(terms["predicates"] == predicates, "Outdated predicates")
+    except ERRORS as error:
+        errors.append(f"vocabulary/terms.yml — {error_text(error)}")
+        terms = None
+    for key, record in records.items():
+        kind, path = sources[key]
+        relative = path.relative_to(root)
+        try:
+            if kind in ("result", "verification"):
+                graphs["dependencies"][key] = record.get("dependencies", [])
+            if kind == "result":
+                graphs["supersedes"][key] = record.get("supersedes", [])
+                possible = questions.get(problem_scope(record), set())
+                linked = {link["problem"] for link in record.get("problems", [])}
+                for candidate in sorted(possible - linked):
+                    warnings.append(f"{relative} — Review possible link to {candidate} with identical scope")
+            if kind == "measure":
+                graphs["components"][key] = [pin(v["measure"]) for v in record.get("components", {}).values()]
+            if "replaced_by" in record.get("lifecycle", {}):
+                graphs["replacements"].setdefault(record["id"], set()).add(record["lifecycle"]["replaced_by"])
+            if terms:
+                warnings.extend(f"{relative} — {msg}" for msg in vocabulary(kind, record, terms))
+            check_record(kind, record, records, path)
+        except ERRORS as error:
+            errors.append(f"{relative} — {error_text(error)}")
+    for name, graph in graphs.items():
+        try:
+            TopologicalSorter(graph).prepare()
+        except CycleError as error:
+            errors.append(f"Cycle in {name} — {error.args[1]}")
+    return records, errors, warnings
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", type=Path, default=ROOT)
+    parser.add_argument("--strict", action="store_true", help="Fail on warnings as well as errors.")
+    parser.add_argument("--status", action="store_true", help="Show object and map overview colors after validation.")
+    args = parser.parse_args()
+    records, errors, warnings = lint(args.root)
+    for label, messages in [("error", errors), ("warning", warnings)]:
+        for msg in messages:
+            print(f"{label}: {msg}", file=sys.stderr)
+    print(f"{len(records)} records, {len(errors)} errors, {len(warnings)} warnings")
+    if args.status and not errors:
+        for key, item in records.items():
+            if isinstance(key, str) and key[0] in ("M", "O"):
+                status = status_for(item, records)
+                scope = item.get("complexity_assessment", {})
+                limits = {k: scope[k] for k in ("domain", "parameters") if k in scope}
+                suffix = f" {json.dumps(limits)}" if limits else ""
+                print(f"{key} {item['name']} — {COLORS[status] or 'unrated'} ({status}){suffix}")
+    return int(bool(errors or (args.strict and warnings)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
