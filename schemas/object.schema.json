@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI mathematical object",
+  "description": "One distinguished construction, with its admissible parameters. Complexity claims belong to the associated maps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "slug", "summary", "tags", "construction", "parameters"],
+  "properties": {
+    "id": { "$ref": "#/$defs/objectId" },
+    "name": { "$ref": "#/$defs/text" },
+    "slug": { "$ref": "#/$defs/slug" },
+    "summary": { "$ref": "#/$defs/text" },
+    "symbol": { "$ref": "#/$defs/text", "description": "LaTeX without math delimiters." },
+    "aliases": { "$ref": "#/$defs/textList" },
+    "tags": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+    "construction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "anyOf": [{ "required": ["definition"] }, { "required": ["file"] }],
+      "properties": {
+        "type": { "$ref": "#/$defs/slug" },
+        "definition": { "$ref": "#/$defs/text", "description": "Mathematical rule and conventions, optionally in Markdown with LaTeX." },
+        "file": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$", "description": "Definition file relative to this object's directory, including article.md if appropriate." },
+        "coefficient_ring": { "$ref": "#/$defs/text", "description": "Ring of defining coefficients, e.g. Z for the integers." }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Use an empty mapping for a construction with no free parameters.",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "$ref": "#/$defs/slug" },
+          "description": { "$ref": "#/$defs/text" },
+          "constraints": { "$ref": "#/$defs/textList" }
+        }
+      }
+    },
+    "dimension": {
+      "description": "A positive integer or symbolic expression in the parameters.",
+      "oneOf": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "string", "pattern": "[A-Za-z]" }
+      ]
+    },
+    "basis": { "$ref": "#/$defs/textList", "minItems": 1, "description": "Ordered basis labels. Check length against fixed dimension during catalogue validation." },
+    "properties": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["property", "value"],
+        "properties": {
+          "property": { "$ref": "#/$defs/slug" },
+          "value": { "type": "boolean" },
+          "assumptions": { "$ref": "#/$defs/assumptions" },
+          "justification": { "$ref": "#/$defs/text" },
+          "references": { "$ref": "#/$defs/references" }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "object"],
+        "properties": {
+          "type": { "$ref": "#/$defs/slug" },
+          "object": { "$ref": "#/$defs/objectId" },
+          "assumptions": { "$ref": "#/$defs/assumptions" },
+          "description": { "$ref": "#/$defs/text" },
+          "references": { "$ref": "#/$defs/references" }
+        }
+      }
+    },
+    "references": { "$ref": "#/$defs/references" },
+    "links": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/text" },
+      "additionalProperties": { "type": "string", "format": "uri", "pattern": "^https?://[^\\s/]+" }
+    },
+    "featured_maps": {
+      "type": "array",
+      "description": "Ordered selection of map IDs for the overview. Other maps can link to this object independently.",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^M[0-9]{6,}$" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "textList": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "identifier": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+    "objectId": { "type": "string", "pattern": "^O[0-9]{6,}$" },
+    "references": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^P[0-9]{6,}$" } },
+    "assumptions": {
+      "description": "All conditions must hold. Omission means the assertion applies to every admissible realization. Treat expressions as descriptive until an inference rule is available.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/text" },
+          { "type": "boolean" },
+          { "type": "integer" },
+          { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "integer" }] } }
+        ]
+      }
+    }
+  }
+}
