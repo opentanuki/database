@@ -154,12 +154,14 @@ Record an outcome for each target in every shared run. A successful run only sup
 
 ## Offline checks
 
-Run these commands from the repository root in a Python 3.11 or newer environment.
+GitHub Actions runs [catalogue validation](../.github/workflows/validate.yml) on every push and pull request. Both the strict linter and the test suite must pass for a successful run. The tests still run when linting fails.
+
+To reproduce the checks locally, run these commands from the repository root. Use Python 3.12 to match the workflow. The tools support Python 3.11 or newer.
 
 ```sh
-python -m pip install 'jsonschema[format]>=4.22,<5' 'referencing>=0.35,<1' 'PyYAML>=6,<7'
-python -m tools.lint --status
-python -m unittest -v
+python -m pip install -r requirements.txt
+python -m tools.lint --strict --status
+python -m unittest discover -s tests -v
 python -m tools.expressions '3*n/2' n=5
 ```
 
