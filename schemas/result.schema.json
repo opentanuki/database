@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI complexity result",
+  "description": "One claim about the complexity of a map under a specified model and measure. Record independent lower and upper bounds separately so each retains its own hypotheses and evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "map", "model", "measure", "relation", "value",
+    "statement", "status", "review", "evidence"
+  ],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/resultId" },
+    "map": {
+      "$ref": "common.schema.json#/$defs/mapId",
+      "description": "Identifier of the map whose complexity is being studied."
+    },
+    "domain": {
+      "$ref": "common.schema.json#/$defs/domainId",
+      "description": "Restricts the base scalars to one ring, field, family, or class. If omitted, the claim covers every scalar domain allowed by the map, model, measure, and remaining hypotheses."
+    },
+    "parameters": {
+      "$ref": "#/$defs/parameterValues",
+      "description": "Values fixed for parameters of the map, such as a matrix size. The claim applies to every admissible choice of the remaining parameters under the stated assumptions."
+    },
+    "assumptions": {
+      "$ref": "common.schema.json#/$defs/assumptions",
+      "description": "Additional hypotheses required for the claim, such as invertibility of 2 in the base ring. All must hold together with the restrictions on the map, domain, model, and measure."
+    },
+    "model": {
+      "description": "Computational rules under which the claim holds. Specify the version used in the proof or conjecture.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/modelId" },
+        "version": { "$ref": "common.schema.json#/$defs/definitionVersion" },
+        "parameters": {
+          "$ref": "#/$defs/parameterValues",
+          "description": "Values fixed for parameters of the model, such as the maximum number of inputs to a gate."
+        }
+      }
+    },
+    "measure": {
+      "description": "Quantity being bounded and the version of the rule used to evaluate it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/measureId" },
+        "version": { "$ref": "common.schema.json#/$defs/definitionVersion" },
+        "parameters": {
+          "$ref": "#/$defs/parameterValues",
+          "description": "Values fixed for parameters of the measure, such as the cost assigned to a multiplication."
+        }
+      }
+    },
+    "relation": {
+      "description": "Use lower-bound if the complexity is at least the given value, upper-bound if it is at most the value, and exact if the claim is an equality.",
+      "enum": ["lower-bound", "upper-bound", "exact"]
+    },
+    "value": {
+      "description": "Value compared with the complexity of the map. Use a nonnegative integer for a fixed count or an expression for a bound that depends on parameters.",
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expression"],
+          "properties": {
+            "expression": {
+              "type": "string",
+              "pattern": "[A-Za-z]",
+              "description": "Formula in LaTeX without math delimiters, such as 2n - 1. Define each variable and its range in the statement or in the referenced definitions."
+            }
+          }
+        }
+      ]
+    },
+    "statement": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "State the mathematical claim in full, including the map, the quantity being bounded, and the hypotheses. For a family, specify whether one construction works for all members or each member may use a different construction. Markdown and LaTeX are supported."
+    },
+    "status": {
+      "description": "Use established when a proof or derivation is supplied or cited. Use conjectured when the claim remains unproved. Catalogue review is recorded separately.",
+      "enum": ["established", "conjectured"]
+    },
+    "review": {
+      "description": "Catalogue review of the claim and its evidence. Use unreviewed before assessment, accepted after approval, disputed while an objection is unresolved, rejected when the evidence is insufficient or incorrect, and withdrawn when the claim has been retracted. Only accepted, established claims contribute to the best known bounds.",
+      "enum": ["unreviewed", "accepted", "disputed", "rejected", "withdrawn"]
+    },
+    "evidence": {
+      "description": "Sources and arguments supporting the claim. Give each item a role and either a citation or a derivation. Separate entries can document independent proofs or different parts of the same proof.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidenceItem" }
+    },
+    "algorithms": {
+      "description": "Identifiers of algorithms witnessing the upper bound or attaining the exact value under the stated conditions.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/algorithmId" }
+    },
+    "dependencies": {
+      "$ref": "#/$defs/resultIds",
+      "description": "Identifiers of results used as premises in the argument. A source cited only for context belongs in the evidence or notes."
+    },
+    "supersedes": {
+      "$ref": "#/$defs/resultIds",
+      "description": "Results that this claim explicitly corrects or replaces. A stronger bound alone leaves the earlier result valid."
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "notes": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Historical context, qualifications, or details of a correction or dispute."
+    },
+    "links": { "$ref": "common.schema.json#/$defs/links" }
+  },
+  "dependentSchemas": {
+    "algorithms": { "properties": { "relation": { "enum": ["upper-bound", "exact"] } } }
+  },
+  "$defs": {
+    "parameterValues": {
+      "description": "Each key is a parameter name from the referenced definition. Give the chosen value as a number, a boolean, or text such as a symbolic expression.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "number" },
+          { "type": "boolean" },
+          { "$ref": "common.schema.json#/$defs/text" }
+        ]
+      }
+    },
+    "resultIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/resultId" }
+    },
+    "evidenceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role"],
+      "oneOf": [{ "required": ["citation"] }, { "required": ["derivation"] }],
+      "properties": {
+        "role": {
+          "description": "How this item supports the claim. An original source introduces it, a proof establishes it, and a construction shows that a cost is attainable. A certificate supplies data for a checker, a formalization expresses the mathematics in a proof assistant, and a verification reports what was checked.",
+          "enum": ["original-source", "proof", "construction", "certificate", "formalization", "verification"]
+        },
+        "citation": {
+          "$ref": "common.schema.json#/$defs/citation",
+          "description": "Identify the source and where to find the evidence. Give a theorem or page in locator, a repository file in path, a named theorem in declaration, or a direct link in url.",
+          "anyOf": [
+            { "required": ["locator"] },
+            { "required": ["path"] },
+            { "required": ["declaration"] },
+            { "required": ["url"] }
+          ]
+        },
+        "derivation": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Argument supplied directly in this record. Explain how the claim follows under the stated hypotheses and identify any steps that depend on other results. Markdown and LaTeX are supported."
+        }
+      }
+    }
+  }
+}
