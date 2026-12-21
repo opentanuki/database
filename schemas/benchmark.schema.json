@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/benchmark.schema.json",
   "title": "Open TANUKI benchmark",
   "description": "Measurements of speed or numerical accuracy for implementations of one map. Group experiments that share a computing environment and arithmetic conventions. Give each experiment its own inputs, method, and measurements.",
   "type": "object",
@@ -41,17 +42,17 @@
       "required": ["commands"],
       "properties": {
         "source": { "$ref": "common.schema.json#/$defs/locatedCitation", "description": "Location of the benchmark program and the revision used to run it." },
-        "setup": { "$ref": "verification.schema.json#/$defs/commands", "description": "Commands to install dependencies, build the programs, or prepare the inputs, in execution order." },
-        "commands": { "$ref": "verification.schema.json#/$defs/commands", "description": "Commands to run the experiments in order. Include the options that select the workloads and implementations." },
+        "setup": { "$ref": "common.schema.json#/$defs/commands", "description": "Commands to install dependencies, build the programs, or prepare the inputs, in execution order." },
+        "commands": { "$ref": "common.schema.json#/$defs/commands", "description": "Commands to run the experiments in order. Include the options that select the workloads and implementations." },
         "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Starting directory, environment variables, output locations, or other details needed to reproduce the study." }
       }
     },
     "artifacts": {
-      "description": "Supporting files, such as input datasets, raw observations, build logs, and manifests. Use input for a dataset, output for recorded measurements, and other for an executable. Identify the corresponding experiment in the file notes when needed.",
+      "description": "Supporting files, such as datasets, raw measurements, executables, build logs, and manifests. Identify the experiment in the file notes when needed.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "$ref": "verification.schema.json#/$defs/artifact" }
+      "items": { "$ref": "common.schema.json#/$defs/artifact" }
     },
     "verifications": {
       "description": "Identifiers of checks used to establish correctness of the implementations or their outputs, such as comparisons against an independent reference.",
@@ -63,7 +64,13 @@
     "references": { "$ref": "common.schema.json#/$defs/references", "description": "Additional sources describing the study, datasets, or measurement methods." },
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
     "links": { "$ref": "common.schema.json#/$defs/links" },
-    "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Limitations or other circumstances that affect how the measurements should be compared." }
+    "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Limitations or other circumstances that affect how the measurements should be compared." },
+    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
+      "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/benchmarkId"} }
+    }
   },
   "if": { "properties": { "comparison": { "const": "standalone" } } },
   "then": {

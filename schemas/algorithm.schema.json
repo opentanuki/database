@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/algorithm.schema.json",
   "title": "Open TANUKI algorithm",
   "description": "A mathematical procedure for evaluating one map. Several circuits and software implementations can realize the same procedure.",
   "type": "object",
@@ -67,10 +68,7 @@
         "expression": { "$ref": "common.schema.json#/$defs/text", "description": "Mathematical formula in LaTeX without math delimiters." },
         "file": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path from the algorithm directory to a file specifying the construction, such as a tensor decomposition or generator." },
         "format": { "$ref": "common.schema.json#/$defs/text", "description": "Format of the referenced file, including a version if needed to interpret its contents." },
-        "coefficient_ring": {
-          "$ref": "common.schema.json#/$defs/text",
-          "description": "Ring in which the coefficients are written before they are interpreted in the base ring. For integer coefficients use Z."
-        }
+        "coefficient_ring": { "$ref": "common.schema.json#/$defs/domainId", "description": "Domain containing the coefficients as written, before they are interpreted in the base ring. For integer structure constants use the domain ID of the integers." }
       }
     },
     "costs": {
@@ -78,11 +76,11 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "$ref": "#/$defs/cost" }
+      "items": { "$ref": "common.schema.json#/$defs/cost" }
     },
     "evidence": {
       "$ref": "common.schema.json#/$defs/evidence",
-      "description": "Sources introducing the construction and arguments for its correctness. Give each item a role and either a citation identifying the relevant material or a derivation in this record."
+      "description": "Sources introducing the construction and arguments for its correctness. Give each item a role and one of a located citation, a derivation, or a verification ID."
     },
     "review": {
       "$ref": "common.schema.json#/$defs/reviewStatus",
@@ -100,6 +98,7 @@
         "properties": {
           "type": { "$ref": "common.schema.json#/$defs/slug", "description": "Relation read from this algorithm to the target, such as uses, derived-from, or specialization-of." },
           "algorithm": { "$ref": "common.schema.json#/$defs/algorithmId", "description": "Identifier of the target algorithm." },
+          "bindings": { "$ref": "common.schema.json#/$defs/bindings", "description": "Substitution for the parameters of the related record, expressed in terms of this record." },
           "description": { "$ref": "common.schema.json#/$defs/text", "description": "How the algorithms are related, including any substitutions or changes to the procedure." },
           "assumptions": { "$ref": "common.schema.json#/$defs/assumptions" },
           "references": { "$ref": "common.schema.json#/$defs/references" }
@@ -115,52 +114,13 @@
       "type": "array",
       "uniqueItems": true,
       "items": { "$ref": "common.schema.json#/$defs/implementationId" }
+    },
+    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
+      "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/algorithmId"} }
     }
   },
-  "$defs": {
-    "cost": {
-      "description": "One evaluation of the algorithm. Explain the cost here, cite its derivation, or provide both.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["model", "measure", "relation", "value"],
-      "anyOf": [{ "required": ["derivation"] }, { "required": ["citation"] }],
-      "properties": {
-        "model": { "$ref": "common.schema.json#/$defs/modelReference" },
-        "measure": { "$ref": "common.schema.json#/$defs/measureReference", "description": "Versioned counting rule for this cost or group of simultaneous costs." },
-        "relation": {
-          "description": "Use exact for the cost incurred, lower-bound for a value the cost must reach, and upper-bound for a value it cannot exceed. An asymptotic relation compares the cost with a function in a specified limit.",
-          "enum": ["exact", "lower-bound", "upper-bound", "big-o", "big-omega", "big-theta", "little-o", "little-omega", "asymptotic-equivalence"]
-        },
-        "value": {
-          "description": "Give a nonnegative integer for a fixed count or a formula in expression. For an exact vector, list the component names and values in costs. All components must describe the same computation.",
-          "oneOf": [
-            { "$ref": "common.schema.json#/$defs/scalarValue" },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["costs"],
-              "properties": { "costs": { "$ref": "common.schema.json#/$defs/costVector" } }
-            }
-          ]
-        },
-        "asymptotic": {
-          "$ref": "common.schema.json#/$defs/asymptotic",
-          "description": "Include this field exactly when the cost is asymptotic. Specify the limit and any dependence of implicit constants. Give the eventually positive comparison function in value."
-        },
-        "domain": { "$ref": "common.schema.json#/$defs/domainId", "description": "Additional restriction on the base scalars for this cost alone." },
-        "parameters": { "$ref": "common.schema.json#/$defs/parameterValues", "description": "Values of map parameters for which this cost is reported." },
-        "options": { "$ref": "common.schema.json#/$defs/parameterValues", "description": "Values chosen for the algorithm's options when deriving this cost." },
-        "assumptions": { "$ref": "common.schema.json#/$defs/assumptions", "description": "Additional hypotheses needed for this cost to hold." },
-        "derivation": { "$ref": "common.schema.json#/$defs/text", "description": "Explain how the count or bound follows from the steps of the algorithm under the stated rules." },
-        "citation": { "$ref": "common.schema.json#/$defs/locatedCitation" }
-      },
-      "allOf": [
-        { "$ref": "common.schema.json#/$defs/asymptoticRule" },
-        {
-          "if": { "properties": { "relation": { "const": "exact" } } },
-          "else": { "properties": { "value": { "$ref": "common.schema.json#/$defs/scalarValue" } } }
-        }
-      ]
-    }
-  }
+  "$defs": {}
 }

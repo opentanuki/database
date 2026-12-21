@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/domain.schema.json",
   "title": "Open TANUKI scalar domain",
   "description": "A ring or field of scalars, a parameterized family, or a class defined by mathematical conditions.",
   "type": "object",
@@ -17,10 +18,7 @@
       "description": "Use individual for a single ring or field, family when parameters select a member, and class when the definition gives conditions for membership.",
       "enum": ["individual", "family", "class"]
     },
-    "type": {
-      "$ref": "common.schema.json#/$defs/slug",
-      "description": "Type of ring or field described by the entry, such as field or commutative-unital-ring. For a family or class, the type must apply to every member."
-    },
+    "type": { "$ref": "common.schema.json#/$defs/scalarType", "description": "Kind of ring or field described by this domain." },
     "definition": {
       "$ref": "common.schema.json#/$defs/text",
       "description": "Mathematical definition of the structure, the rule constructing a member from the parameters, or the conditions a structure must satisfy to belong to the class."
@@ -42,10 +40,19 @@
       ]
     },
     "cardinality": {
-      "description": "Number of elements in each scalar structure, given as a positive integer, an expression such as p^n, or an infinite cardinal in LaTeX. Omit when the size varies without a specified rule.",
+      "description": "Number of elements. Give a positive integer, a numerical expression for a finite family, or an infinite cardinal such as {infinite: continuum}.",
       "oneOf": [
         { "type": "integer", "minimum": 1 },
-        { "$ref": "#/$defs/expression" }
+        { "$ref": "#/$defs/expression" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["infinite"],
+          "properties": {
+            "infinite": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the infinite cardinal, such as countably-infinite or continuum." },
+            "latex": { "$ref": "common.schema.json#/$defs/text", "description": "Optional LaTeX for the infinite cardinal." }
+          }
+        }
       ]
     },
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
@@ -67,6 +74,7 @@
             "$ref": "common.schema.json#/$defs/domainId",
             "description": "Identifier of the target domain."
           },
+          "bindings": { "$ref": "common.schema.json#/$defs/bindings", "description": "Substitution for the parameters of the related record, expressed in terms of this record." },
           "description": {
             "$ref": "common.schema.json#/$defs/text",
             "description": "How the structures are related, including any chosen embedding or correspondence between parameters."
@@ -77,7 +85,13 @@
       }
     },
     "references": { "$ref": "common.schema.json#/$defs/references" },
-    "links": { "$ref": "common.schema.json#/$defs/links" }
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
+      "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/domainId"} }
+    }
   },
   "allOf": [
     {
@@ -86,15 +100,18 @@
       "else": { "properties": { "parameters": { "maxProperties": 0 }, "characteristic": { "type": "integer" } } }
     },
     {
-      "if": { "properties": { "type": { "const": "field" } } },
+      "if": { "properties": {"type": {"enum": ["field", "finite-field"]}}, "required": ["type"] },
       "then": { "properties": { "characteristic": { "not": { "const": 1 } }, "cardinality": { "not": { "const": 1 } } } }
+    },
+    {
+      "if": { "properties": {"type": {"enum": ["finite-field"]}}, "required": ["type"] },
+      "then": {
+        "properties": {
+          "characteristic": { "not": {"const": 0} },
+          "cardinality": { "not": {"type": "object", "required": ["infinite"]} }
+        }
+      }
     }
   ],
-  "$defs": {
-    "expression": {
-      "type": "string",
-      "pattern": "[A-Za-z]",
-      "description": "A symbolic expression containing a parameter name or LaTeX command. Use an unquoted integer for a fixed finite value."
-    }
-  }
+  "$defs": { "expression": {"$ref": "common.schema.json#/$defs/expression"} }
 }

@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/common.schema.json",
   "title": "Open TANUKI common definitions",
   "description": "Reusable definitions for Open TANUKI catalogue records.",
   "$defs": {
@@ -26,67 +27,67 @@
     },
     "objectId": {
       "type": "string",
-      "pattern": "^O[0-9]{6,}$",
+      "pattern": "^O(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a mathematical object, such as O000001."
     },
     "mapId": {
       "type": "string",
-      "pattern": "^M[0-9]{6,}$",
+      "pattern": "^M(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a map, such as M000001."
     },
     "domainId": {
       "type": "string",
-      "pattern": "^D[0-9]{6,}$",
+      "pattern": "^D(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a scalar domain, such as D000001."
     },
     "modelId": {
       "type": "string",
-      "pattern": "^MOD[0-9]{6,}$",
+      "pattern": "^MOD(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a computational model, such as MOD000001."
     },
     "measureId": {
       "type": "string",
-      "pattern": "^MEAS[0-9]{6,}$",
+      "pattern": "^MEAS(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a complexity measure, such as MEAS000001."
     },
     "referenceId": {
       "type": "string",
-      "pattern": "^P[0-9]{6,}$",
+      "pattern": "^P(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a source, such as P000001."
     },
     "problemId": {
       "type": "string",
-      "pattern": "^Q[0-9]{6,}$",
+      "pattern": "^Q(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a computational problem, such as Q000001."
     },
     "resultId": {
       "type": "string",
-      "pattern": "^R[0-9]{6,}$",
+      "pattern": "^R(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a mathematical result, such as R000001."
     },
     "algorithmId": {
       "type": "string",
-      "pattern": "^A[0-9]{6,}$",
+      "pattern": "^A(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for an algorithm, such as A000001."
     },
     "implementationId": {
       "type": "string",
-      "pattern": "^I[0-9]{6,}$",
+      "pattern": "^I(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a software implementation, such as I000001."
     },
     "circuitId": {
       "type": "string",
-      "pattern": "^C[0-9]{6,}$",
+      "pattern": "^C(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for an arithmetic circuit, such as C000001."
     },
     "verificationId": {
       "type": "string",
-      "pattern": "^V[0-9]{6,}$",
+      "pattern": "^V(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a verification procedure, such as V000001."
     },
     "benchmarkId": {
       "type": "string",
-      "pattern": "^B[0-9]{6,}$",
+      "pattern": "^B(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
       "description": "Permanent identifier for a benchmark, such as B000001."
     },
     "tags": {
@@ -99,34 +100,32 @@
     "parameters": {
       "type": "object",
       "description": "Each key names a parameter. Its value describes the permitted choices and any conditions they must satisfy.",
-      "propertyNames": {"$ref": "#/$defs/identifier"},
+      "propertyNames": { "$ref": "#/$defs/identifier" },
       "additionalProperties": {
         "type": "object",
         "required": ["type"],
         "additionalProperties": false,
         "properties": {
-          "type": {
-            "$ref": "#/$defs/slug",
-            "description": "Kind of value the parameter accepts, such as commutative-unital-ring, field, or positive-integer."
-          },
+          "type": { "$ref": "#/$defs/parameterType" },
           "description": {"$ref": "#/$defs/text", "description": "Meaning of the parameter in this construction."},
-          "constraints": {
-            "$ref": "#/$defs/textList",
-            "description": "Additional conditions on admissible values. All listed conditions must hold together."
-          }
-        }
+          "constraints": { "$ref": "#/$defs/textList", "description": "Additional restrictions written for readers. Use structured assumptions for conditions needed by automated matching." }
+        },
+        "if": { "properties": {"type": {"enum": ["other"]}}, "required": ["type"] },
+        "then": { "required": ["description"] }
       }
     },
     "parameterValues": {
-      "description": "Each key names a parameter in the referenced definition. Give its chosen value as a number, a boolean, or text such as a symbolic expression.",
+      "description": "Values for the named parameters. For scalar domains use a domain ID. Use an expression object for a computed value and {literal: name} for a text option.",
       "type": "object",
       "minProperties": 1,
-      "propertyNames": {"$ref": "#/$defs/identifier"},
+      "propertyNames": { "$ref": "#/$defs/identifier" },
       "additionalProperties": {
         "oneOf": [
           {"type": "number"},
           {"type": "boolean"},
-          {"$ref": "#/$defs/text"}
+          { "$ref": "#/$defs/domainId" },
+          { "$ref": "#/$defs/literal" },
+          { "$ref": "#/$defs/expression" }
         ]
       }
     },
@@ -139,10 +138,7 @@
         "additionalProperties": false,
         "anyOf": [{"required": ["domain"]}, {"required": ["parameters"]}],
         "properties": {
-          "domain": {
-            "$ref": "#/$defs/domainId",
-            "description": "Identifier of a ring, field, family, or class of scalars. If omitted, the specialization includes every scalar domain allowed by the original definition and the selected parameter values."
-          },
+          "domain": { "$ref": "#/$defs/domainId", "description": "Domain assigned to the base_ring parameter. Additional parameter choices belong in parameters." },
           "parameters": {
             "$ref": "#/$defs/parameterValues",
             "description": "Values to fix for parameters declared by the object or map. Each remaining parameter may take any value compatible with the definition and the choices made here."
@@ -188,13 +184,12 @@
     },
     "dimension": {
       "description": "Number of basis elements, given as a positive integer or a symbolic expression in the parameters.",
-      "oneOf": [{"type": "integer", "minimum": 1}, {"type": "string", "pattern": "[A-Za-z]"}]
+      "oneOf": [{"type": "integer", "minimum": 1}, {"$ref": "#/$defs/expression"}]
     },
     "definitionVersion": {
       "type": "integer",
       "minimum": 1,
-      "default": 1,
-      "description": "Version of the mathematical definition, starting at 1. Increase it when a change could affect which computations are allowed or how they are evaluated. Wording corrections leave the version unchanged."
+      "description": "Positive version number of a model or measure. Publish a separate record for each change of meaning and retain previous versions. Editorial corrections keep the same number."
     },
     "domains": {
       "description": "The base ring or field must belong to at least one of the listed scalar domains. If omitted, only the definition and other stated conditions restrict the scalars.",
@@ -216,23 +211,11 @@
       "description": "Ordered list of distinct basis labels, one for each coordinate."
     },
     "assumptions": {
-      "description": "Specifies the mathematical hypotheses under which the assertion holds. All listed conditions must be satisfied simultaneously. If this field is omitted, the assertion is understood to hold for every admissible choice of parameters in the enclosing record. Conditions are interpreted as mathematical descriptions unless explicitly supported by an automated inference rule.",
-      "type": "object",
-      "minProperties": 1,
-      "propertyNames": {"$ref": "#/$defs/identifier"},
-      "additionalProperties": {
-        "oneOf": [
-          {"$ref": "#/$defs/text"},
-          {"type": "boolean"},
-          {"type": "integer"},
-          {
-            "type": "array",
-            "minItems": 1,
-            "uniqueItems": true,
-            "items": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "integer"}]}
-          }
-        ]
-      }
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/assumption" },
+      "description": "All listed hypotheses must hold together. Omission means the assertion applies to every admissible realization. A condition whose truth is unknown remains unresolved."
     },
     "properties": {
       "description": "Mathematical properties and the conditions under which they hold.",
@@ -312,21 +295,10 @@
       "description": "Identifiers of distinct sources cited by this record."
     },
     "scalarValue": {
-      "description": "A nonnegative integer for a fixed count or a formula for a value that depends on parameters.",
+      "description": "A nonnegative integer or a formula for a cost. Give an exact fraction such as 3/2 in expression. The value must be nonnegative wherever the claim applies.",
       "oneOf": [
         { "type": "integer", "minimum": 0 },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["expression"],
-          "properties": {
-            "expression": {
-              "type": "string",
-              "pattern": "[A-Za-z]",
-              "description": "Formula in LaTeX without math delimiters, such as 2n - 1. For an asymptotic claim, give the comparison function alone. The relation supplies the asymptotic notation."
-            }
-          }
-        }
+        { "$ref": "#/$defs/expression", "description": "For asymptotic bounds give only the comparison function. The relation specifies the kind of bound." }
       ]
     },
     "costVector": {
@@ -359,11 +331,11 @@
           }
         },
         "definitions": {
-          "description": "Auxiliary quantities used in the claim. Each key names a quantity and its value gives the defining formula. For example, define the dimension N by 2^n when n is the number of doublings.",
+          "description": "Auxiliary quantities defined in terms of the variables, such as N given by {expression: \"2^n\"}.",
           "type": "object",
           "minProperties": 1,
           "propertyNames": { "$ref": "#/$defs/identifier" },
-          "additionalProperties": { "$ref": "#/$defs/text" }
+          "additionalProperties": { "$ref": "#/$defs/expression" }
         },
         "quantifiers": {
           "description": "List quantified parameters from outermost to innermost. For example, putting for-all epsilon before exists C allows the choice of C to depend on epsilon. Reversing the order requires one C that works for every permitted epsilon.",
@@ -458,7 +430,7 @@
       "enum": ["unreviewed", "accepted", "disputed", "rejected", "withdrawn"]
     },
     "evidence": {
-      "description": "Sources and arguments supporting a mathematical result or algorithm. Give each item a role and either a citation or a derivation. Separate entries can document independent proofs or different parts of the same proof.",
+      "description": "Evidence for a mathematical claim or construction. Each entry gives its role and one source, argument, or verification.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -468,18 +440,20 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["role"],
-      "oneOf": [{ "required": ["citation"] }, { "required": ["derivation"] }],
+      "oneOf": [{"required": ["citation"]}, {"required": ["derivation"]}, {"required": ["verification"]}],
       "properties": {
         "role": {
-          "description": "How this item supports a result or algorithm. An original source introduces it, a proof establishes it, and a construction shows that a cost is attainable. A certificate supplies data for a checker, a formalization expresses the mathematics in a proof assistant, and a verification reports what was checked.",
+          "description": "How this item supports the record. Cite the original source, proof, construction, certificate, or formalization. For a verification, cite the report or link to its procedure by ID.",
           "enum": ["original-source", "proof", "construction", "certificate", "formalization", "verification"]
         },
         "citation": { "$ref": "#/$defs/locatedCitation" },
         "derivation": {
           "$ref": "#/$defs/text",
           "description": "Give the argument under the stated hypotheses and identify any steps that depend on other results. Markdown and LaTeX are supported."
-        }
-      }
+        },
+        "verification": { "$ref": "#/$defs/verificationId", "description": "Verification covering this record. Use with role verification. A recorded procedure alone says nothing about its execution." }
+      },
+      "dependentSchemas": { "verification": {"properties": {"role": {"const": "verification"}}} }
     },
     "citation": {
       "description": "Identifies a source and, when specified, the particular passage, file, or formal declaration cited.",
@@ -518,6 +492,241 @@
           "description": "Explanation of how the cited material supports the statement."
         }
       }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["active", "deprecated", "merged"],
+          "description": "Use deprecated for a retired record and merged for a duplicate consolidated into another record. Both keep their original identifiers."
+        },
+        "reason": { "$ref": "#/$defs/text", "description": "Explain why the record was retired or merged and how earlier citations should be interpreted." },
+        "replaced_by": {
+          "description": "Permanent identifier of the successor or the canonical record for a duplicate.",
+          "oneOf": [
+            { "$ref": "#/$defs/objectId" },
+            { "$ref": "#/$defs/mapId" },
+            { "$ref": "#/$defs/domainId" },
+            { "$ref": "#/$defs/modelId" },
+            { "$ref": "#/$defs/measureId" },
+            { "$ref": "#/$defs/referenceId" },
+            { "$ref": "#/$defs/problemId" },
+            { "$ref": "#/$defs/resultId" },
+            { "$ref": "#/$defs/algorithmId" },
+            { "$ref": "#/$defs/implementationId" },
+            { "$ref": "#/$defs/circuitId" },
+            { "$ref": "#/$defs/verificationId" },
+            { "$ref": "#/$defs/benchmarkId" }
+          ]
+        },
+        "date": { "$ref": "#/$defs/date", "description": "Date the status took effect." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": {"status": {"enum": ["active"]}}, "required": ["status"] },
+          "then": { "properties": {"replaced_by": false} },
+          "else": { "required": ["reason"] }
+        },
+        {
+          "if": { "properties": {"status": {"enum": ["merged"]}}, "required": ["status"] },
+          "then": { "required": ["replaced_by"] }
+        }
+      ]
+    },
+    "artifact": {
+      "description": "Identify a file by its path in the cited source, a direct download URL, or both. For a file stored elsewhere, include its size, checksum, and license when available.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role"],
+      "anyOf": [{"required": ["path"]}, {"required": ["url"]}],
+      "properties": {
+        "role": {
+          "description": "Purpose of the file. Use formula for a Boolean input, certificate for checked evidence, hint for search guidance, and manifest for a list of related files. Use raw-data for individual observations before aggregation.",
+          "enum": ["input", "formula", "certificate", "decomposition", "hint", "manifest", "output", "log", "other", "dataset", "raw-data", "executable"]
+        },
+        "path": { "$ref": "#/$defs/relativePath", "description": "Path to the file from the root of the cited repository or archive." },
+        "url": { "$ref": "#/$defs/url", "description": "Direct link to the file. Prefer a permanent address for the exact version used." },
+        "format": { "$ref": "#/$defs/text", "description": "File format, including any compression, such as a gzip-compressed DRAT proof." },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the file in bytes before decompression or extraction."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$",
+          "description": "SHA-256 checksum of the file before decompression or extraction, written as 64 hexadecimal digits."
+        },
+        "license": { "$ref": "#/$defs/text", "description": "License covering this file. Use an SPDX license identifier or expression when available." },
+        "notes": { "$ref": "#/$defs/text", "description": "Instructions for interpreting or preparing the file, such as which entry to extract from an archive." }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/text" },
+      "description": "Commands in execution order. Preserve repeated steps when they are part of the procedure."
+    },
+    "cost": {
+      "description": "Cost of an algorithm or circuit under one model and measure. Explain the cost here, cite its derivation, or provide both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "measure", "relation", "value"],
+      "anyOf": [{"required": ["derivation"]}, {"required": ["citation"]}],
+      "properties": {
+        "model": { "$ref": "#/$defs/modelReference" },
+        "measure": { "$ref": "#/$defs/measureReference", "description": "Versioned counting rule for this cost or group of simultaneous costs." },
+        "relation": {
+          "description": "Use exact for the cost incurred, lower-bound for a value the cost must reach, and upper-bound for a value it cannot exceed. An asymptotic relation compares the cost with a function in a specified limit.",
+          "enum": ["exact", "lower-bound", "upper-bound", "big-o", "big-omega", "big-theta", "little-o", "little-omega", "asymptotic-equivalence"]
+        },
+        "value": {
+          "description": "Give a nonnegative integer for a fixed count or a formula in expression. For an exact vector, list the component names and values in costs. All components must describe the same computation.",
+          "oneOf": [
+            { "$ref": "#/$defs/scalarValue" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["costs"],
+              "properties": { "costs": {"$ref": "#/$defs/costVector"} }
+            }
+          ]
+        },
+        "asymptotic": { "$ref": "#/$defs/asymptotic", "description": "Include this field exactly when the cost is asymptotic. Specify the limit and any dependence of implicit constants. Give the eventually positive comparison function in value." },
+        "domain": { "$ref": "#/$defs/domainId", "description": "Additional restriction on the base scalars for this cost alone." },
+        "parameters": { "$ref": "#/$defs/parameterValues", "description": "Values of map parameters for which this cost is reported." },
+        "options": { "$ref": "#/$defs/parameterValues", "description": "Values chosen for the algorithm's options when deriving this cost." },
+        "assumptions": { "$ref": "#/$defs/assumptions", "description": "Additional hypotheses needed for this cost to hold." },
+        "derivation": { "$ref": "#/$defs/text", "description": "Explain how the count or bound follows from the steps of the algorithm under the stated rules." },
+        "citation": { "$ref": "#/$defs/locatedCitation" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/asymptoticRule" },
+        {
+          "if": { "properties": {"relation": {"const": "exact"}} },
+          "else": { "properties": {"value": {"$ref": "#/$defs/scalarValue"}} }
+        }
+      ]
+    },
+    "costConstraint": {
+      "description": "A condition on one cost of a computation under the same model as the main claim.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measure", "relation", "value"],
+      "properties": {
+        "measure": { "$ref": "#/$defs/measureReference", "description": "Scalar measure used to decide whether a computation meets this condition." },
+        "relation": {
+          "description": "Compare the measured cost with the threshold. Use at-most or at-least for inclusive bounds, less-than or greater-than for strict bounds, and exactly for equality.",
+          "enum": ["at-most", "at-least", "exactly", "less-than", "greater-than"]
+        },
+        "value": { "$ref": "#/$defs/scalarValue", "description": "Threshold for this cost, such as 8 for a budget of eight multiplications." }
+      }
+    },
+    "expression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expression"],
+      "properties": {
+        "expression": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(?=.*[A-Za-z0-9])[A-Za-z0-9_ +*/^(),.-]+$(?![\\s\\S])",
+          "description": "Formula in the catalogue expression language. Write products explicitly and use ^ for powers. For example, 3*n/2 is an exact rational expression. The parser checks the syntax before evaluation.",
+          "format": "tanuki-expression"
+        },
+        "latex": { "$ref": "#/$defs/text", "description": "Optional LaTeX for display without math delimiters. Calculation uses expression." }
+      },
+      "description": "A numerical expression in declared parameters. See docs/catalogue.md for the grammar and exact evaluation rules."
+    },
+    "parameterType": {
+      "enum": ["commutative-unital-ring", "field", "ring", "integral-domain", "finite-field", "positive-integer", "nonnegative-integer", "integer", "prime", "prime-power", "odd-prime", "rational", "real", "scalar", "boolean", "string", "matrix", "dimension", "tuple", "element", "vector", "other"],
+      "description": "Kind of value accepted by the parameter. Use a type for a class of admissible scalars and a domain ID for a particular choice. Describe the admitted values when using other."
+    },
+    "literal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["literal"],
+      "properties": {
+        "literal": { "$ref": "#/$defs/text", "description": "A fixed text value, such as a choice of normalization." }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "description": "Each key is a parameter of the referenced construction. An identifier on the right names a parameter of the enclosing record. Use a number or boolean for a constant, {domain: D000001} for fixed scalars, {literal: name} for text, or {expression: \"2*n\"} for a computed value. Use {} for an object without parameters.",
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/identifier", "not": {"pattern": "^D[0-9]+$"} },
+          {"type": "number"},
+          {"type": "boolean"},
+          { "$ref": "#/$defs/expression" },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["domain"],
+            "properties": { "domain": {"$ref": "#/$defs/domainId", "description": "The chosen ring or field."} }
+          },
+          { "$ref": "#/$defs/literal" }
+        ]
+      }
+    },
+    "assumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameter", "predicate"],
+      "properties": {
+        "parameter": { "$ref": "#/$defs/identifier", "description": "Parameter to which the condition applies. For a claim about a map, use the name declared by the map." },
+        "predicate": {
+          "enum": ["equals-domain", "in-domain", "characteristic-equal", "characteristic-not-equal", "invertible", "square", "nonzero-ring", "field", "integral-domain", "algebraically-closed", "prime", "nonzero", "positive", "equal", "not-equal", "less-than", "at-most", "greater-than", "at-least", "custom"],
+          "description": "Property required of the named parameter. Use equals-domain for one ring or field and in-domain for membership in a family or class. Use custom for a condition requiring human interpretation."
+        },
+        "domain": { "$ref": "#/$defs/domainId", "description": "Domain or class named by the predicate." },
+        "value": {
+          "description": "Characteristic, ring element, or numerical threshold being tested. Use an expression for a quantity depending on other parameters.",
+          "oneOf": [{"type": "integer"}, {"$ref": "#/$defs/expression"}]
+        },
+        "condition": { "$ref": "#/$defs/text", "description": "State the complete additional hypothesis in words or mathematical notation. A custom condition requires review before it can be used to transfer a claim." }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "predicate": {"enum": ["equals-domain", "in-domain"]} },
+            "required": ["predicate"]
+          },
+          "then": { "required": ["domain"] },
+          "else": { "properties": {"domain": false} }
+        },
+        {
+          "if": {
+            "properties": {
+              "predicate": {
+                "enum": ["characteristic-equal", "characteristic-not-equal", "invertible", "square", "equal", "not-equal", "less-than", "at-most", "greater-than", "at-least"]
+              }
+            },
+            "required": ["predicate"]
+          },
+          "then": { "required": ["value"] },
+          "else": { "properties": {"value": false} }
+        },
+        {
+          "if": {
+            "properties": { "predicate": {"enum": ["characteristic-equal", "characteristic-not-equal"]} },
+            "required": ["predicate"]
+          },
+          "then": { "properties": {"value": {"type": "integer", "minimum": 0}} }
+        },
+        {
+          "if": { "properties": {"predicate": {"enum": ["custom"]}}, "required": ["predicate"] },
+          "then": { "required": ["condition"] },
+          "else": { "properties": {"condition": false} }
+        }
+      ]
+    },
+    "scalarType": {
+      "enum": ["commutative-unital-ring", "field", "ring", "integral-domain", "finite-field"],
+      "description": "A class of scalar structures. Each member of a family or class must have this type."
     }
   }
 }

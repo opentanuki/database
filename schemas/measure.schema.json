@@ -1,10 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/measure.schema.json",
   "title": "Open TANUKI complexity measure",
   "description": "A rule for assigning costs to computations of a map and comparing those costs.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "slug", "summary", "definition", "objective"],
+  "required": ["id", "version", "name", "slug", "summary", "definition", "objective"],
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/measureId" },
     "version": { "$ref": "common.schema.json#/$defs/definitionVersion" },
@@ -19,9 +20,10 @@
       "description": "Mathematical rule assigning a value to a computation and defining the complexity of the map. Specify any limits, choices of scalars, or other conventions that affect the value."
     },
     "objective": {
-      "$ref": "common.schema.json#/$defs/text",
-      "description": "How to compare costs. Use minimize or maximize for a single quantity. Use pareto-minimize when smaller values are preferable in every component, pareto-maximize when larger values are preferable in every component, and pareto to specify the direction separately for each component. Describe any other comparison rule in words."
+      "enum": ["minimize", "maximize", "pareto-minimize", "pareto-maximize", "pareto", "other"],
+      "description": "Use minimize or maximize for one cost. For several costs, use pareto-minimize or pareto-maximize for one direction throughout, or pareto for mixed directions. Explain any other comparison in objective_description."
     },
+    "objective_description": { "$ref": "common.schema.json#/$defs/text", "description": "How to compare two costs when objective is other." },
     "components": {
       "description": "For a Pareto objective, name at least two quantities measured on the same computation. Use these names as keys in each cost vector. One vector dominates another if it is at least as good in every component and strictly better in at least one.",
       "type": "object",
@@ -54,11 +56,11 @@
       "description": "Choices that determine how to evaluate the measure, such as the relative costs of arithmetic operations."
     },
     "models": {
-      "description": "Identifiers of the computational models to which this measure is restricted. Any one of the listed models may be used. If omitted, the definition determines which models are compatible.",
+      "description": "Versions of computational models for which the measure is defined. Omission leaves compatibility to the mathematical definition and the remaining restrictions.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "$ref": "common.schema.json#/$defs/modelId" }
+      "items": { "$ref": "common.schema.json#/$defs/modelReference" }
     },
     "domains": { "$ref": "common.schema.json#/$defs/domains" },
     "arities": { "$ref": "common.schema.json#/$defs/arities" },
@@ -68,23 +70,24 @@
       "description": "Unit in which a value is reported, such as terms, gates, or bits."
     },
     "costs": {
-      "description": "Cost of one use of each listed operation. Use the operation names from the model and give a nonnegative number or an expression in the parameters. Zero means free. An omitted cost is unspecified. When supplying costs, specify how to combine them in aggregation.",
+      "description": "Cost of one use of each named operation in the model, as a nonnegative number or expression. Zero means free. An omitted cost is unspecified. Give the rule for combining costs in aggregation.",
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "common.schema.json#/$defs/slug" },
-      "additionalProperties": {
-        "oneOf": [
-          { "type": "number", "minimum": 0 },
-          { "type": "string", "pattern": "[A-Za-z]" }
-        ]
-      }
+      "additionalProperties": { "oneOf": [{"type": "number", "minimum": 0}, {"$ref": "common.schema.json#/$defs/expression"}] }
     },
     "aggregation": {
       "$ref": "common.schema.json#/$defs/text",
       "description": "How contributions combine into one value for a computation. For example, sum the costs of all gates or take the largest sum along any input-to-output path."
     },
     "references": { "$ref": "common.schema.json#/$defs/references" },
-    "links": { "$ref": "common.schema.json#/$defs/links" }
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
+      "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/measureId"} }
+    }
   },
   "dependentRequired": { "costs": ["aggregation"] },
   "allOf": [
@@ -108,6 +111,11 @@
           "components": { "additionalProperties": { "properties": { "direction": { "const": "maximize" } } } }
         }
       }
+    },
+    {
+      "if": { "properties": {"objective": {"enum": ["other"]}}, "required": ["objective"] },
+      "then": { "required": ["objective_description"] },
+      "else": { "properties": {"objective_description": false} }
     }
   ]
 }

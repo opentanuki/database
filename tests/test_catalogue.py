@@ -1,0 +1,240 @@
+"""Synthetic fixtures exercise the formats without adding claims to the catalogue."""
+
+import tempfile
+import unittest
+from copy import deepcopy
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator, ValidationError
+
+from tools.catalogue import REGISTRY, ROOT, SCHEMAS, bind_object, read_definition, validate, validator
+
+
+def load(path):
+    return yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
+
+
+def nodes(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from nodes(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from nodes(child)
+
+
+class Catalogue(unittest.TestCase):
+    def test_schemas_and_offline_resolution(self):
+        for name, doc in SCHEMAS.items():
+            with self.subTest(schema=name):
+                self.assertEqual(doc["$id"], f"https://opentanuki.com/schemas/v1/{name}.schema.json")
+                Draft202012Validator.check_schema(doc)
+                resolver = REGISTRY.resolver(base_uri=doc["$id"])
+                for node in nodes(doc):
+                    if "$ref" in node:
+                        resolver.lookup(node["$ref"])
+                    if node.get("type") == "object":
+                        for key, field in node.get("properties", {}).items():
+                            target = resolver.lookup(field["$ref"]).contents if "$ref" in field else {}
+                            self.assertTrue(field.get("description") or target.get("description"), key)
+
+    def test_checked_in_records(self):
+        for kind, pattern in (("map", "maps/*/map.yml"), ("object", "objects/*/object.yml"),
+                              ("domain", "domains/*/domain.yml"), ("reference", "references/*.yml"),
+                              ("model", "models/*/v*.yml"), ("measure", "measures/*/v*.yml")):
+            for path in ROOT.glob(pattern):
+                with self.subTest(path=path):
+                    record = load(path)
+                    validate(kind, record)
+                    if kind in ("model", "measure"):
+                        self.assertEqual(path.parent.name, record["id"])
+                        self.assertEqual(path.name, f"v{record['version']}.yml")
+
+    def test_vocabulary(self):
+        terms = load("vocabulary/terms.yml")
+        defs = SCHEMAS["common"]["$defs"]
+        self.assertEqual(terms["parameter_types"], defs["parameterType"]["enum"])
+        self.assertEqual(terms["scalar_types"], defs["scalarType"]["enum"])
+        self.assertEqual(terms["predicates"], defs["assumption"]["properties"]["predicate"]["enum"])
+        self.assertLessEqual(set(terms["scalar_types"]), set(terms["parameter_types"]))
+
+    def test_identifiers_and_lifecycle(self):
+        v = validator("common", "objectId")
+        for key in ("O000004", "O999999", "O1000000"):
+            v.validate(key)
+        for key in ("O0000004", "O00004", "O000004\n", "M000004", "o000004"):
+            self.assertFalse(v.is_valid(key))
+        obj = load("objects/quaternions/object.yml")
+        obj["contributors"] = [{"given": "A", "family": "B", "handle": "ab"}]
+        retirement = {"status": "merged", "reason": "Duplicate construction."}
+        for target in (None, "M000001", obj["id"]):
+            with self.subTest(target=target), self.assertRaises((ValueError, ValidationError)):
+                lifecycle = dict(retirement, replaced_by=target) if target else retirement
+                validate("object", dict(obj, lifecycle=lifecycle))
+        validate("object", dict(obj, lifecycle=dict(retirement, replaced_by="O000009")))
+
+    def test_version_pins(self):
+        model = dict(id="MOD000001", name="Circuits", slug="circuits", summary="Arithmetic gates.",
+                     definition="Allow two inputs per gate.", correctness="Outputs agree on all inputs.")
+        measure = dict(id="MEAS000001", name="Gates", slug="gates", summary="Circuit size.",
+                       definition="Count every gate.", objective="minimize")
+        with tempfile.TemporaryDirectory() as directory:
+            for kind, data in (("model", model), ("measure", measure)):
+                parent = Path(directory, kind + "s", data["id"])
+                parent.mkdir(parents=True)
+                ref = {"id": data["id"], "version": 1}
+                for n in (1, 2):
+                    doc = dict(data, version=n, definition=f"Definition number {n}.")
+                    (parent / f"v{n}.yml").write_text(yaml.safe_dump(doc), encoding="utf-8")
+                self.assertEqual(read_definition(kind, ref, directory)["definition"], "Definition number 1.")
+                with self.assertRaises(FileNotFoundError):
+                    read_definition(kind, dict(ref, version=3), directory)
+                (parent / "v1.yml").write_text(yaml.safe_dump(doc), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    read_definition(kind, ref, directory)
+                self.assertFalse(validator(kind).is_valid(data))
+                self.assertFalse(validator("common", kind + "Reference").is_valid({"id": data["id"]}))
+
+    def test_measure_objectives_and_costs(self):
+        measure = dict(id="MEAS000001", version=1, name="Work", slug="work", summary="Gate costs.",
+                       definition="Sum the costs.", objective="minimize", aggregation="Sum.",
+                       costs={"multiply": {"expression": "3*n/2"}, "add": 1},
+                       models=[{"id": "MOD000001", "version": 1}])
+        validate("measure", measure)
+        for objective in ("Minimize", "pareto minimize", "pareto-minimize", "other"):
+            self.assertFalse(validator("measure").is_valid(dict(measure, objective=objective)))
+        validate("measure", dict(measure, objective="other", objective_description="Compare costs by priority."))
+        components = {
+            name: {"measure": {"id": key, "version": 1}, "direction": "minimize"}
+            for name, key in (("adds", "MEAS000002"), ("muls", "MEAS000003"))
+        }
+        validate("measure", dict(measure, objective="pareto-minimize", components=components))
+        self.assertFalse(validator("measure").is_valid(dict(measure, models=["MOD000001"])))
+
+    def test_domain_and_assumption_syntax(self):
+        family = dict(id="D000010", name="Finite fields", slug="finite-fields", kind="family",
+                      type="finite-field", summary="Fields of prime-power cardinality.",
+                      definition="Finite fields up to isomorphism.", characteristic={"expression": "p"},
+                      cardinality={"expression": "p^n", "latex": "p^n"},
+                      parameters={"p": {"type": "prime"}, "n": {"type": "positive-integer"}})
+        validate("domain", family)
+        for cardinality in ("p^n", {"expression": "p**n"}, {"infinite": "continuum"}):
+            self.assertFalse(validator("domain").is_valid(dict(family, cardinality=cardinality)))
+        v = validator("common", "assumptions")
+        v.validate([{"parameter": "R", "predicate": "characteristic-equal", "value": 2},
+                    {"parameter": "S", "predicate": "equals-domain", "domain": "D000001"}])
+        for bad in ({"characteristic": 2}, [{"predicate": "nonzero-ring"}],
+                    [{"parameter": "R", "predicate": "characteristic-equal", "value": -1}],
+                    [{"parameter": "R", "predicate": "equals-domain", "domain": "real-numbers"}],
+                    [{"parameter": "R", "predicate": "nonzero-ring", "value": 2}],
+                    [{"parameter": "R", "predicate": "custom"}]):
+            self.assertFalse(v.is_valid(bad))
+        self.assertFalse(validator("common", "parameterValues").is_valid({"R": "real-numbers"}))
+
+    def test_local_inconsistencies(self):
+        obj = load("objects/quaternions/object.yml")
+        validate("object", dict(obj, featured_specializations=[{"domain": "D000001"}]))
+        without_base = obj.copy()
+        del without_base["base_ring"]
+        self.assertFalse(validator("object").is_valid(without_base))
+        for patch in ({"dimension": 7}, {"base_ring": "S"},
+                      {"featured_specializations": [{"domain": "D000001", "parameters": {"R": "D000002"}}]},
+                      {"properties": obj["properties"] + [{"property": "unital", "value": False}]}):
+            with self.assertRaises(ValueError):
+                validate("object", dict(obj, **patch))
+        multiplication = load("maps/quaternion-multiplication/map.yml")
+        for place in (*multiplication["inputs"], multiplication["output"], multiplication["definition"]):
+            self.assertEqual(bind_object(place, obj, {"R": "D000001"}), {"R": "D000001"})
+            bindings = place.pop("bindings")
+            self.assertFalse(validator("map").is_valid(multiplication))
+            place["bindings"] = bindings
+
+    def test_rectangular_matrices(self):
+        size = {"type": "positive-integer"}
+        ring = {"type": "commutative-unital-ring"}
+        matrix = {"id": "O000010", "parameters": {"R": ring, "rows": size, "cols": size}}
+        def space(rows, cols):
+            return {"object": matrix["id"], "bindings": {"R": "K", "rows": rows, "cols": cols}}
+        product = dict(id="M000010", name="Matrix product", slug="matrix-product",
+                       summary="Multiply two rectangular matrices.", tags=["linear-algebra"],
+                       parameters={"K": ring, "n": size, "m": size, "p": size}, base_ring="K",
+                       inputs=[space("n", "m"), space("m", "p")], output=space("n", "p"),
+                       definition={"type": "formula", "expression": "XY"})
+        validate("map", product)
+        values = {"K": "D000001", "n": 3, "m": 4, "p": 5}
+        for item, rows, cols in zip([*product["inputs"], product["output"]], (3, 4, 3), (4, 5, 5)):
+            self.assertEqual(bind_object(item, matrix, values), {"R": "D000001", "rows": rows, "cols": cols})
+        self.assertEqual(bind_object(space({"expression": "2*n"}, 4), matrix, values)["rows"], 6)
+        with self.assertRaises(ValueError):
+            bind_object({"object": matrix["id"], "bindings": {"R": "K"}}, matrix, values)
+        with self.assertRaises(ValueError):
+            validate("map", dict(product, output=space("undeclared", "p")))
+
+
+class Claims(unittest.TestCase):
+    def test_result_links_and_feasibility(self):
+        model = {"id": "MOD000001", "version": 1}
+        measure = {"id": "MEAS000001", "version": 1}
+        scope = dict(map="M000001", domain="D000001", model=model, measure=measure,
+                     constraints=[{"measure": measure, "relation": "at-most", "value": 10}])
+        problem = dict(scope, id="Q000001", objective="feasibility")
+        validate("problem", problem)
+        claim = dict(scope, id="R000001", relation="feasible", status="established", review="unreviewed",
+                     statement="A circuit within the budget exists.",
+                     problems=[{"problem": problem["id"], "role": "resolves"}],
+                     evidence=[{"role": "verification", "verification": "V000001"}])
+        validate("result", dict(claim, algorithms=["A000001"]))
+        validate("result", dict(claim, relation="infeasible", statement="No circuit meets the budget."))
+        for patch in ({"relation": "exact"}, {"value": 1}, {"relation": "infeasible", "algorithms": ["A000001"]},
+                      {"problems": ["Q000001"]}, {"problems": [{"problem": "R000001", "role": "resolves"}]},
+                      {"evidence": [{"role": "proof", "verification": "V000001"}]},
+                      {"evidence": [{"role": "verification", "verification": "V000001", "derivation": "Text."}]}):
+            with self.subTest(patch=patch):
+                self.assertFalse(validator("result").is_valid(dict(claim, **patch)))
+        validate("result", dict(claim, relation="upper-bound", value={"expression": "2*n-1"},
+                                problems=[{"problem": "Q000002", "role": "upper-bound"},
+                                          {"problem": "Q000003", "role": "special-case"}]))
+
+    def setUp(self):
+        self.shared = dict(id="V000001", name="Two declarations", method="proof-assistant",
+                           source={"reference": "P000002"}, checker={"name": "Lean", "version": "4"},
+                           replay={"commands": ["lake build"], "success": "Both declarations compile."})
+        self.scope = dict(coverage="full", statement="The expression equals zero.",
+                          correspondence="This is the equality in the stated result.")
+
+    def test_single_target(self):
+        record = dict(self.shared, target={"result": "R000001"}, scope=self.scope,
+                      source={"reference": "P000002", "path": "Example.lean"},
+                      formalization={"statement": "theorem example_zero : (0 : Nat) = 0"},
+                      runs=[{"date": "2026-12-21", "origin": "independent", "outcome": "passed"}])
+        validate("verification", record)
+        self.assertFalse(validator("verification").is_valid(dict(record, formalization={})))
+
+    def test_shared_verification(self):
+        targets = [
+            dict(result=key, scope=self.scope, path="Example.lean", declaration=name,
+                 formal_statement=f"theorem {name} : (0 : Nat) = 0")
+            for key, name in (("R000001", "first_zero"), ("R000002", "second_zero"))
+        ]
+        outcomes = {"R000001": {"outcome": "passed", "observed_axioms": []},
+                    "R000002": {"outcome": "failed", "notes": "Declaration rejected."}}
+        run = dict(date="2026-12-21", origin="independent", outcomes=outcomes)
+        record = dict(self.shared, targets=targets, runs=[run])
+        validate("verification", record)
+        for patch in ({"target": {"result": "R000001"}}, {"scope": self.scope},
+                      {"targets": targets[:1]}, {"runs": [dict(run, outcome="passed")]},
+                      {"runs": [dict(run, outcomes={"R000001": {"outcome": "passed"}})]}):
+            self.assertFalse(validator("verification").is_valid(dict(record, **patch)))
+        for key in ("formal_statement", "declaration", "scope"):
+            broken = deepcopy(record)
+            del broken["targets"][0][key]
+            self.assertFalse(validator("verification").is_valid(broken))
+        broken = deepcopy(record)
+        broken["targets"][1]["result"] = "R000001"
+        with self.assertRaisesRegex(ValueError, "Repeated"):
+            validate("verification", broken)
+        outcomes["R000099"] = outcomes.pop("R000002")
+        with self.assertRaisesRegex(ValueError, "exactly"):
+            validate("verification", record)

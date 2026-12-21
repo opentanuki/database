@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/map.schema.json",
   "title": "Open TANUKI multilinear map",
   "description": "A multilinear operation on ordered input spaces over a common scalar ring or field.",
   "type": "object",
@@ -69,14 +70,12 @@
           "$ref": "common.schema.json#/$defs/objectId",
           "description": "Identifier of the object whose construction defines the operation."
         },
+        "bindings": { "$ref": "common.schema.json#/$defs/bindings", "description": "Bind each parameter of the referenced object for this occurrence. For example, {R: R, rows: m, cols: p} describes an m by p matrix over R. Use {} for a parameterless object." },
         "operation": {
           "$ref": "common.schema.json#/$defs/slug",
           "description": "Name of the operation in that construction, such as multiplication. This also supplies the operation classification for the map."
         },
-        "coefficient_ring": {
-          "$ref": "common.schema.json#/$defs/text",
-          "description": "Ring in which the defining coefficients are written before interpretation in the base ring. For an object operation, this defaults to the coefficient ring of the construction."
-        },
+        "coefficient_ring": { "$ref": "common.schema.json#/$defs/domainId", "description": "Domain containing the coefficients as written, before they are interpreted in the base ring. For integer structure constants use the domain ID of the integers." },
         "expression": {
           "$ref": "common.schema.json#/$defs/text",
           "description": "LaTeX expression without math delimiters. For an object operation, this may simply show how the arguments enter the operation."
@@ -105,7 +104,8 @@
           "if": {"properties": {"type": {"enum": ["matrix", "tensor", "multiplication-table", "generator"]}}},
           "then": {"required": ["file"]}
         }
-      ]
+      ],
+      "dependentRequired": { "object": ["bindings"], "bindings": ["object"] }
     },
     "properties": {
       "$ref": "common.schema.json#/$defs/properties",
@@ -126,6 +126,7 @@
             "description": "Relation read from this map to the target, such as restriction-of."
           },
           "map": {"$ref": "common.schema.json#/$defs/mapId", "description": "Identifier of the target map."},
+          "bindings": { "$ref": "common.schema.json#/$defs/bindings", "description": "Substitution for the parameters of the related record, expressed in terms of this record." },
           "description": {
             "$ref": "common.schema.json#/$defs/text",
             "description": "How the maps are related, including any parameter substitutions or coordinate changes."
@@ -155,6 +156,12 @@
       "type": "array",
       "uniqueItems": true,
       "items": {"$ref": "common.schema.json#/$defs/algorithmId"}
+    },
+    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
+      "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/mapId"} }
     }
   },
   "allOf": [
@@ -181,10 +188,8 @@
           "$ref": "common.schema.json#/$defs/text",
           "description": "LaTeX symbol for an element of this space in the defining expression, without math delimiters."
         },
-        "object": {
-          "$ref": "common.schema.json#/$defs/objectId",
-          "description": "Identifier of the object whose underlying module supplies this space. Use the same values for shared parameters. Omitted dimensions and ordered bases come from the object."
-        },
+        "object": { "$ref": "common.schema.json#/$defs/objectId", "description": "Object supplying this module. Apply its bindings before inheriting the dimension and ordered basis." },
+        "bindings": { "$ref": "common.schema.json#/$defs/bindings", "description": "Bind each parameter of the referenced object for this occurrence. For example, {R: R, rows: m, cols: p} describes an m by p matrix over R. Use {} for a parameterless object." },
         "dimension": {
           "$ref": "common.schema.json#/$defs/dimension",
           "description": "Number of basis elements, given as a positive integer or an expression in the parameters. If an object is also specified, the dimensions must agree."
@@ -198,7 +203,8 @@
           "description": "Mathematical interpretation of the space, including any conventions needed to interpret its coordinates."
         }
       },
-      "anyOf": [{"required": ["dimension"]}, {"required": ["object"]}]
+      "anyOf": [{"required": ["dimension"]}, {"required": ["object"]}],
+      "dependentRequired": { "object": ["bindings"], "bindings": ["object"] }
     }
   }
 }

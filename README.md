@@ -2,6 +2,10 @@
 
 This repository contains the schemas, articles, and mathematical records for [Open TANUKI](https://opentanuki.com/).
 
+## Preparing records
+
+The [catalogue guide](docs/catalogue.md) explains how to bind parameters, write numerical formulas, preserve older definitions, and link claims to problems and verifications. It includes migration examples and the commands for running the offline tests.
+
 ## Licensing
 
 Open TANUKI uses two licenses.

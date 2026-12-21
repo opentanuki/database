@@ -1,18 +1,35 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/result.schema.json",
   "title": "Open TANUKI complexity result",
   "description": "One claim about the complexity of a map under a specified model and measure. Record independent lower and upper bounds separately so each retains its own hypotheses and evidence.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "id", "map", "model", "measure", "relation", "value",
-    "statement", "status", "review", "evidence"
-  ],
+  "required": ["id", "map", "model", "measure", "relation", "statement", "status", "review", "evidence"],
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/resultId" },
     "map": {
       "$ref": "common.schema.json#/$defs/mapId",
       "description": "Identifier of the map whose complexity is being studied."
+    },
+    "problems": {
+      "description": "Questions this claim addresses. Each link describes the contribution under the stated hypotheses. An accepted special case alone leaves the general question open.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["problem", "role"],
+        "properties": {
+          "problem": { "$ref": "common.schema.json#/$defs/problemId", "description": "Question addressed by the claim." },
+          "role": {
+            "enum": ["resolves", "lower-bound", "upper-bound", "special-case", "partial-progress"],
+            "description": "Use resolves only when the claim answers the entire question. Use lower-bound or upper-bound for applicable bounds, special-case for a restriction, and partial-progress for other advances."
+          },
+          "justification": { "$ref": "common.schema.json#/$defs/text", "description": "Explain the implication, including any parameter substitution or difference in hypotheses." }
+        }
+      }
     },
     "domain": {
       "$ref": "common.schema.json#/$defs/domainId",
@@ -39,18 +56,14 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "$ref": "#/$defs/costConstraint" }
+      "items": { "$ref": "common.schema.json#/$defs/costConstraint" }
     },
     "relation": {
-      "description": "Use lower-bound when the complexity is at least the given value, upper-bound when it is at most the value, and exact for equality. Asymptotic relations compare growth in a specified limit. For several costs, distinguish an attainable point, an undominated attainable point, and the complete Pareto frontier.",
-      "enum": [
-        "lower-bound", "upper-bound", "exact",
-        "big-o", "big-omega", "big-theta", "little-o", "little-omega", "asymptotic-equivalence",
-        "attainable-point", "pareto-optimal", "complete-frontier"
-      ]
+      "description": "Use lower-bound when the complexity is at least the given value, upper-bound when it is at most the value, and exact for equality. Asymptotic relations compare growth in a specified limit. For several costs, distinguish an attainable point, an undominated attainable point, and the complete Pareto frontier. Use feasible when at least one computation satisfies all the stated conditions and infeasible when none does.",
+      "enum": ["lower-bound", "upper-bound", "exact", "big-o", "big-omega", "big-theta", "little-o", "little-omega", "asymptotic-equivalence", "attainable-point", "pareto-optimal", "complete-frontier", "feasible", "infeasible"]
     },
     "value": {
-      "description": "Give a nonnegative integer or a formula for a scalar claim. For attainable-point and pareto-optimal, give one point with named costs. For complete-frontier, give all points in the frontier."
+      "description": "An integer or expression for a scalar claim, a cost vector for one point, or the full list of points for a complete frontier. Omit for feasible and infeasible."
     },
     "asymptotic": {
       "$ref": "#/$defs/asymptotic",
@@ -68,14 +81,8 @@
       "$ref": "common.schema.json#/$defs/reviewStatus",
       "description": "Catalogue review of the claim and its evidence. Use unreviewed before assessment, accepted after approval, disputed while an objection is unresolved, rejected when the evidence is insufficient or incorrect, and withdrawn when the claim has been retracted. Only accepted, established claims contribute to the best known bounds."
     },
-    "evidence": {
-      "$ref": "common.schema.json#/$defs/evidence",
-      "description": "Sources and arguments supporting the claim. Give each item a role and either a citation or a derivation. Separate entries can document independent proofs or different parts of the same proof."
-    },
-    "algorithms": {
-      "$ref": "#/$defs/algorithmIds",
-      "description": "Algorithms that witness the upper bound, attain the exact value, or establish the upper bound in a two-sided asymptotic claim. For a cost vector, list algorithms within the point they attain."
-    },
+    "evidence": { "$ref": "common.schema.json#/$defs/evidence", "description": "Support each claim with a located citation, a derivation, or the ID of a verification covering this result. Separate entries can support different parts of an argument." },
+    "algorithms": { "$ref": "#/$defs/algorithmIds", "description": "Algorithms witnessing feasibility, an upper bound, or the attainable part of an equality or two-sided bound. For cost vectors, cite algorithms within each point." },
     "dependencies": {
       "$ref": "#/$defs/resultIds",
       "description": "Identifiers of results used as premises in the argument. A source cited only for context belongs in the evidence or notes."
@@ -89,47 +96,43 @@
       "$ref": "common.schema.json#/$defs/text",
       "description": "Historical context, qualifications, or details of a correction or dispute."
     },
-    "links": { "$ref": "common.schema.json#/$defs/links" }
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
+      "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/resultId"} }
+    }
   },
   "dependentSchemas": {
     "algorithms": {
       "properties": {
-        "relation": { "enum": ["upper-bound", "exact", "big-o", "big-theta", "little-o", "asymptotic-equivalence"] }
+        "relation": {
+          "enum": ["upper-bound", "exact", "big-o", "big-theta", "little-o", "asymptotic-equivalence", "feasible"]
+        }
       }
     }
   },
   "allOf": [
     { "$ref": "common.schema.json#/$defs/asymptoticRule" },
     {
-      "if": { "properties": { "relation": { "enum": ["attainable-point", "pareto-optimal"] } } },
-      "then": { "properties": { "value": { "$ref": "#/$defs/point" } } },
+      "if": { "properties": {"relation": {"enum": ["feasible", "infeasible"]}}, "required": ["relation"] },
+      "then": { "properties": {"value": false} },
       "else": {
-        "if": { "properties": { "relation": { "const": "complete-frontier" } } },
-        "then": { "properties": { "value": { "$ref": "#/$defs/frontier" } } },
-        "else": { "properties": { "value": { "$ref": "#/$defs/scalarValue" } } }
+        "required": ["value"],
+        "if": { "properties": {"relation": {"enum": ["attainable-point", "pareto-optimal"]}} },
+        "then": { "properties": {"value": {"$ref": "#/$defs/point"}} },
+        "else": {
+          "if": { "properties": {"relation": {"const": "complete-frontier"}} },
+          "then": { "properties": {"value": {"$ref": "#/$defs/frontier"}} },
+          "else": { "properties": {"value": {"$ref": "#/$defs/scalarValue"}} }
+        }
       }
     }
   ],
   "$defs": {
     "scalarValue": { "$ref": "common.schema.json#/$defs/scalarValue" },
     "asymptotic": { "$ref": "common.schema.json#/$defs/asymptotic" },
-    "costConstraint": {
-      "description": "A condition on one cost of a computation under the same model as the main claim.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["measure", "relation", "value"],
-      "properties": {
-        "measure": {
-          "$ref": "common.schema.json#/$defs/measureReference",
-          "description": "Scalar measure used to decide whether a computation meets this condition."
-        },
-        "relation": {
-          "description": "Compare the measured cost with the threshold. Use at-most or at-least for inclusive bounds, less-than or greater-than for strict bounds, and exactly for equality.",
-          "enum": ["at-most", "at-least", "exactly", "less-than", "greater-than"]
-        },
-        "value": { "$ref": "#/$defs/scalarValue", "description": "Threshold for this cost, such as 8 for a budget of eight multiplications." }
-      }
-    },
     "point": {
       "description": "An attainable point gives costs achieved together by one computation. A Pareto-optimal point also requires that no admissible computation is at least as good in every component and strictly better in one.",
       "type": "object",

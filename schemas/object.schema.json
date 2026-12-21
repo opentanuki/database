@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/object.schema.json",
   "title": "Open TANUKI mathematical object",
   "description": "One distinguished construction, with its admissible parameters.",
   "type": "object",
@@ -17,6 +18,7 @@
     "aliases": {"$ref": "common.schema.json#/$defs/textList", "description": "Other names for this object."},
     "tags": {"$ref": "common.schema.json#/$defs/tags"},
     "construction": {
+      "description": "How to construct the object for each permitted choice of parameters. Give the rule here, in a separate file, or both.",
       "type": "object",
       "additionalProperties": false,
       "required": ["type"],
@@ -34,16 +36,14 @@
           "$ref": "common.schema.json#/$defs/relativePath",
           "description": "Path from the object directory to the file defining the construction, such as article.md."
         },
-        "coefficient_ring": {
-          "$ref": "common.schema.json#/$defs/text",
-          "description": "Ring of defining coefficients, e.g. Z for the integers."
-        }
+        "coefficient_ring": { "$ref": "common.schema.json#/$defs/domainId", "description": "Domain containing the coefficients as written, before they are interpreted in the base ring. For integer structure constants use the domain ID of the integers." }
       }
     },
     "parameters": {
       "$ref": "common.schema.json#/$defs/parameters",
       "description": "Parameters specifying the construction. Use an empty mapping if the construction has no free parameters."
     },
+    "base_ring": { "$ref": "common.schema.json#/$defs/identifier", "description": "Name of the declared scalar parameter over which this object is defined. A featured specialization with a domain fixes this parameter. Omit for objects without a distinguished scalar parameter." },
     "dimension": {"$ref": "common.schema.json#/$defs/dimension"},
     "basis": {"$ref": "common.schema.json#/$defs/basis"},
     "properties": {"$ref": "common.schema.json#/$defs/properties"},
@@ -60,12 +60,13 @@
             "description": "Relation from this object to the target, such as subalgebra-of."
           },
           "object": {"$ref": "common.schema.json#/$defs/objectId", "description": "Identifier of the target object."},
+          "bindings": { "$ref": "common.schema.json#/$defs/bindings", "description": "Substitution for the parameters of the related record, expressed in terms of this record." },
           "assumptions": {"$ref": "common.schema.json#/$defs/assumptions"},
           "description": {
             "$ref": "common.schema.json#/$defs/text",
             "description": "How the two objects are related, including any choices of parameters."
           },
-          "references": {"$ref": "common.schema.json#/$defs/references"}
+          "references": { "$ref": "common.schema.json#/$defs/references" }
         }
       },
       "description": "Mathematical relationships from this object to other objects."
@@ -81,6 +82,44 @@
       "description": "Ordered selection of map IDs for the overview. Other maps can link to this object independently.",
       "uniqueItems": true,
       "items": {"$ref": "common.schema.json#/$defs/mapId"}
+    },
+    "contributors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited for preparing or maintaining this catalogue entry. Credit the creators of the underlying work separately." },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "description": "Publication status of this record. Omission means active. A replacement must have the same record type.",
+      "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/objectId"} }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["featured_specializations"],
+        "properties": { "featured_specializations": {"contains": {"required": ["domain"]}} }
+      },
+      "then": { "required": ["base_ring"] }
+    },
+    {
+      "if": { "required": ["base_ring"] },
+      "then": { "properties": {"parameters": {"minProperties": 1}} }
+    },
+    {
+      "if": {
+        "properties": {
+          "parameters": {
+            "not": {
+              "additionalProperties": {
+                "not": {
+                  "properties": {
+                    "type": { "enum": ["commutative-unital-ring", "field", "ring", "integral-domain", "finite-field"] }
+                  },
+                  "required": ["type"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": { "required": ["base_ring"] }
+    }
+  ]
 }
