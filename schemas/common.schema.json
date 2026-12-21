@@ -39,6 +39,16 @@
       "pattern": "^D[0-9]{6,}$",
       "description": "Permanent identifier for a scalar domain, such as D000001."
     },
+    "modelId": {
+      "type": "string",
+      "pattern": "^MOD[0-9]{6,}$",
+      "description": "Permanent identifier for a computational model, such as MOD000001."
+    },
+    "measureId": {
+      "type": "string",
+      "pattern": "^MEAS[0-9]{6,}$",
+      "description": "Permanent identifier for a complexity measure, such as MEAS000001."
+    },
     "referenceId": {
       "type": "string",
       "pattern": "^P[0-9]{6,}$",
@@ -85,6 +95,26 @@
     "dimension": {
       "description": "Number of basis elements, given as a positive integer or a symbolic expression in the parameters.",
       "oneOf": [{"type": "integer", "minimum": 1}, {"type": "string", "pattern": "[A-Za-z]"}]
+    },
+    "definitionVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Version of the mathematical definition, starting at 1. Increase it when a change could affect which computations are allowed or how they are evaluated. Wording corrections leave the version unchanged."
+    },
+    "domains": {
+      "description": "The base ring or field must belong to at least one of the listed scalar domains. If omitted, only the definition and other stated conditions restrict the scalars.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/domainId"}
+    },
+    "arities": {
+      "description": "Allowed numbers of independent inputs to the map. For example, [1, 2] allows linear and bilinear maps. Omitting this field adds no restriction on the number of inputs.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "integer", "minimum": 1}
     },
     "basis": {
       "$ref": "#/$defs/textList",

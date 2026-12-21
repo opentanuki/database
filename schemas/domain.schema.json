@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI scalar domain",
+  "description": "A ring or field of scalars, a parameterized family, or a class defined by mathematical conditions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "slug", "summary", "kind", "type", "definition"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/domainId" },
+    "name": { "$ref": "common.schema.json#/$defs/text", "description": "Canonical name of the scalar domain." },
+    "slug": { "$ref": "common.schema.json#/$defs/slug", "description": "Name used in the URL of the domain page." },
+    "summary": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Brief description of the scalars covered by this entry."
+    },
+    "kind": {
+      "description": "Use individual for a single ring or field, family when parameters select a member, and class when the definition gives conditions for membership.",
+      "enum": ["individual", "family", "class"]
+    },
+    "type": {
+      "$ref": "common.schema.json#/$defs/slug",
+      "description": "Type of ring or field described by the entry, such as field or commutative-unital-ring. For a family or class, the type must apply to every member."
+    },
+    "definition": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Mathematical definition of the structure, the rule constructing a member from the parameters, or the conditions a structure must satisfy to belong to the class."
+    },
+    "symbol": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Conventional notation for the domain in LaTeX without math delimiters."
+    },
+    "aliases": { "$ref": "common.schema.json#/$defs/textList", "description": "Other names for the domain." },
+    "parameters": {
+      "$ref": "common.schema.json#/$defs/parameters",
+      "description": "A family must specify at least one parameter that selects a member. For example, a finite field of order p^n can be specified by a prime p and a positive integer n. Leave this field empty or omit it for individuals and classes."
+    },
+    "characteristic": {
+      "description": "The least positive integer c for which c copies of the multiplicative identity sum to zero, or 0 if none exists. A family may give an expression in its parameters. Omit when no common value or rule is specified.",
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        { "$ref": "#/$defs/expression" }
+      ]
+    },
+    "cardinality": {
+      "description": "Number of elements in each scalar structure, given as a positive integer, an expression such as p^n, or an infinite cardinal in LaTeX. Omit when the size varies without a specified rule.",
+      "oneOf": [
+        { "type": "integer", "minimum": 1 },
+        { "$ref": "#/$defs/expression" }
+      ]
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "properties": { "$ref": "common.schema.json#/$defs/properties" },
+    "relationships": {
+      "description": "Relations from this domain to others. Distinguish an embedding of scalar rings from membership in a class of rings.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "domain"],
+        "properties": {
+          "type": {
+            "$ref": "common.schema.json#/$defs/slug",
+            "description": "Relation read from this entry to the target, such as subfield-of, extension-of, or member-of."
+          },
+          "domain": {
+            "$ref": "common.schema.json#/$defs/domainId",
+            "description": "Identifier of the target domain."
+          },
+          "description": {
+            "$ref": "common.schema.json#/$defs/text",
+            "description": "How the structures are related, including any chosen embedding or correspondence between parameters."
+          },
+          "assumptions": { "$ref": "common.schema.json#/$defs/assumptions" },
+          "references": { "$ref": "common.schema.json#/$defs/references" }
+        }
+      }
+    },
+    "references": { "$ref": "common.schema.json#/$defs/references" },
+    "links": { "$ref": "common.schema.json#/$defs/links" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "family" } } },
+      "then": { "required": ["parameters"], "properties": { "parameters": { "minProperties": 1 } } },
+      "else": { "properties": { "parameters": { "maxProperties": 0 }, "characteristic": { "type": "integer" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "field" } } },
+      "then": { "properties": { "characteristic": { "not": { "const": 1 } }, "cardinality": { "not": { "const": 1 } } } }
+    }
+  ],
+  "$defs": {
+    "expression": {
+      "type": "string",
+      "pattern": "[A-Za-z]",
+      "description": "A symbolic expression containing a parameter name or LaTeX command. Use an unquoted integer for a fixed finite value."
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI complexity measure",
+  "description": "A rule for assigning costs to computations of a map and comparing those costs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "slug", "summary", "definition", "objective"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/measureId" },
+    "version": { "$ref": "common.schema.json#/$defs/definitionVersion" },
+    "name": { "$ref": "common.schema.json#/$defs/text", "description": "Canonical name of the complexity measure." },
+    "slug": { "$ref": "common.schema.json#/$defs/slug", "description": "Name used in the URL of the measure page." },
+    "summary": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Brief description of the quantity being measured."
+    },
+    "definition": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Mathematical rule assigning a value to a computation and defining the complexity of the map. Specify any limits, choices of scalars, or other conventions that affect the value."
+    },
+    "objective": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "How to decide which values are preferable. Use minimize or maximize for a single ordered quantity. For several quantities, explain how to compare tuples and when two are incomparable."
+    },
+    "symbol": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Conventional notation for the measure in LaTeX without math delimiters."
+    },
+    "aliases": { "$ref": "common.schema.json#/$defs/textList", "description": "Other names for the measure." },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "parameters": {
+      "$ref": "common.schema.json#/$defs/parameters",
+      "description": "Choices that determine how to evaluate the measure, such as the relative costs of arithmetic operations."
+    },
+    "models": {
+      "description": "Identifiers of the computational models to which this measure is restricted. Any one of the listed models may be used. If omitted, the definition determines which models are compatible.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/modelId" }
+    },
+    "domains": { "$ref": "common.schema.json#/$defs/domains" },
+    "arities": { "$ref": "common.schema.json#/$defs/arities" },
+    "assumptions": { "$ref": "common.schema.json#/$defs/assumptions" },
+    "unit": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Unit in which a value is reported, such as terms, gates, or bits."
+    },
+    "costs": {
+      "description": "Cost of one use of each listed operation. Use the operation names from the model and give a nonnegative number or an expression in the parameters. Zero means free. An omitted cost is unspecified. When supplying costs, specify how to combine them in aggregation.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/slug" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "number", "minimum": 0 },
+          { "type": "string", "pattern": "[A-Za-z]" }
+        ]
+      }
+    },
+    "aggregation": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "How contributions combine into one value for a computation. For example, sum the costs of all gates or take the largest sum along any input-to-output path."
+    },
+    "references": { "$ref": "common.schema.json#/$defs/references" },
+    "links": { "$ref": "common.schema.json#/$defs/links" }
+  },
+  "dependentRequired": { "costs": ["aggregation"] }
+}
