@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI straight-line program",
+  "description": "A straight-line program evaluates a fixed sequence of scalar operations. Each operation, called a gate, assigns a new name to its result. Inputs, constants, and gate results must all have distinct names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["inputs", "gates", "outputs"],
+  "properties": {
+    "inputs": { "$ref": "#/$defs/inputs" },
+    "constants": { "$ref": "#/$defs/constants" },
+    "gates": { "$ref": "#/$defs/gates" },
+    "outputs": { "$ref": "#/$defs/outputs" }
+  },
+  "$defs": {
+    "inputs": {
+      "description": "One list of coordinate names for each argument of the map, in argument order. Within each list, follow the chosen basis order. Give every input coordinate a distinct name, even when two arguments use the same basis.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "$ref": "common.schema.json#/$defs/identifier" }
+      }
+    },
+    "constants": {
+      "description": "Named scalars available before the first gate. Use an integer, an exact fraction, or a symbolic expression for each value. Refer to the constant by name in gate arguments and outputs.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/constant" }
+    },
+    "constant": {
+      "oneOf": [
+        { "type": "integer", "description": "Integer interpreted in the base ring. For example, -1 denotes the additive inverse of the multiplicative identity." },
+        {
+          "description": "Exact fraction interpreted by multiplying the numerator by the inverse of the denominator. The denominator must be invertible in the base ring.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["numerator", "denominator"],
+          "properties": {
+            "numerator": { "type": "integer", "description": "Signed integer numerator." },
+            "denominator": { "type": "integer", "minimum": 1, "description": "Positive integer denominator. Put any minus sign in the numerator." }
+          }
+        },
+        {
+          "description": "A scalar specified symbolically, such as a chosen root of unity.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expression"],
+          "properties": {
+            "expression": {
+              "$ref": "common.schema.json#/$defs/text",
+              "description": "Exact expression independent of the input coordinates. Define its symbols and any choices of roots in the circuit or algorithm. Treat the expression as mathematical notation."
+            }
+          }
+        }
+      ]
+    },
+    "gates": {
+      "description": "Operations in evaluation order. A gate may use any input, constant, or earlier gate result. Use an empty list when every output is already an input or constant.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/gate" }
+    },
+    "gate": {
+      "description": "One scalar operation. Its result can be reused by any number of later gates and outputs.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "op", "args"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/identifier",
+          "description": "Name assigned to the result. It must differ from every input name, constant name, and earlier gate ID."
+        },
+        "op": {
+          "description": "For one argument x, negate gives -x and inverse gives 1/x. For two arguments x and y, subtract gives x - y and divide gives x/y. Division and inversion require an invertible denominator. The fused multiply-add gate fma computes x*y + z in one operation.",
+          "enum": ["add", "subtract", "multiply", "divide", "negate", "inverse", "fma"]
+        },
+        "args": {
+          "description": "Ordered names of operands. Repeated names are allowed, so multiplying a value by itself uses the same name twice. To multiply by a constant, use multiply with the name of that constant.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/identifier" }
+        }
+      },
+      "if": { "properties": { "op": { "enum": ["negate", "inverse"] } } },
+      "then": { "properties": { "args": { "minItems": 1, "maxItems": 1 } } },
+      "else": {
+        "if": { "properties": { "op": { "const": "fma" } } },
+        "then": { "properties": { "args": { "minItems": 3, "maxItems": 3 } } },
+        "else": { "properties": { "args": { "minItems": 2, "maxItems": 2 } } }
+      }
+    },
+    "outputs": {
+      "description": "One name for each output coordinate in basis order. A name may refer to an input, constant, or gate result. Several coordinates may use the same value. A scalar output is a list of length one.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common.schema.json#/$defs/identifier" }
+    }
+  }
+}

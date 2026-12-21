@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open TANUKI arithmetic circuit",
+  "description": "A particular realization of an algorithm that fixes the arithmetic operations and their dependencies. Give the straight-line program here or identify a separate file containing the circuit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "slug", "algorithm"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/circuitId" },
+    "name": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the circuit, including a distinguishing feature when several circuits realize the same algorithm." },
+    "slug": { "$ref": "common.schema.json#/$defs/slug", "description": "Name used in the URL of the circuit page." },
+    "summary": { "$ref": "common.schema.json#/$defs/text", "description": "Briefly explain the choice of operations, such as reusing a partial sum or grouping additions to reduce depth." },
+    "algorithm": {
+      "$ref": "common.schema.json#/$defs/algorithmId",
+      "description": "Identifier of the algorithm realized by the circuit. The algorithm identifies the map and specifies the coordinate conventions used to interpret the inputs and outputs."
+    },
+    "domain": {
+      "$ref": "common.schema.json#/$defs/domainId",
+      "description": "Additional restriction on the base ring or field for this circuit. Omit when the circuit works over every scalar domain allowed by the algorithm and the remaining hypotheses."
+    },
+    "parameters": {
+      "$ref": "common.schema.json#/$defs/parameterValues",
+      "description": "Values fixed for parameters of the map, such as the matrix dimensions for which this circuit was constructed."
+    },
+    "options": {
+      "$ref": "common.schema.json#/$defs/parameterValues",
+      "description": "Choices made for options of the algorithm, such as the size at which a recursive construction switches to direct multiplication."
+    },
+    "assumptions": {
+      "$ref": "common.schema.json#/$defs/assumptions",
+      "description": "Additional conditions needed for this circuit to evaluate the map correctly. Include any conditions needed to interpret constants and make divisions valid on every admissible input."
+    },
+    "inputs": { "$ref": "straight-line-program.schema.json#/$defs/inputs" },
+    "constants": { "$ref": "straight-line-program.schema.json#/$defs/constants" },
+    "gates": { "$ref": "straight-line-program.schema.json#/$defs/gates" },
+    "outputs": { "$ref": "straight-line-program.schema.json#/$defs/outputs" },
+    "file": {
+      "$ref": "common.schema.json#/$defs/relativePath",
+      "description": "Path from the circuit directory to a file containing the entire circuit. When using a file, put the inputs, constants, gates, and outputs in that file and omit them here."
+    },
+    "format": {
+      "$ref": "common.schema.json#/$defs/slug",
+      "description": "Format of the separate circuit file. The default, straight-line-program, identifies a YAML or JSON document conforming to straight-line-program.schema.json. Give the format name explicitly for other encodings."
+    },
+    "costs": {
+      "description": "Costs of this particular circuit under specified models and measures. Two circuits with the same operation counts can differ in depth. When each gate takes one step, depth is the number of gates on the longest path to an output.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "algorithm.schema.json#/$defs/cost" }
+    },
+    "authors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited with constructing this circuit." },
+    "evidence": {
+      "$ref": "common.schema.json#/$defs/evidence",
+      "description": "Sources and arguments for this circuit, such as a proof that its output coordinates agree with the map or a citation to a formal verification."
+    },
+    "review": {
+      "$ref": "common.schema.json#/$defs/reviewStatus",
+      "default": "unreviewed",
+      "description": "Catalogue assessment of the circuit and its evidence. If omitted, the circuit is unreviewed."
+    },
+    "dependencies": { "$ref": "common.schema.json#/$defs/resultIds", "description": "Mathematical results used to construct the circuit or establish its correctness." },
+    "references": { "$ref": "common.schema.json#/$defs/references", "description": "Additional sources describing this circuit." },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Further conventions, such as the interpretation of symbolic constants or choices made when generating the circuit." }
+  },
+  "if": { "required": ["file"] },
+  "then": {
+    "properties": {
+      "format": { "default": "straight-line-program" },
+      "inputs": false, "constants": false, "gates": false, "outputs": false
+    }
+  },
+  "else": {
+    "required": ["inputs", "gates", "outputs"],
+    "properties": { "format": false }
+  }
+}
