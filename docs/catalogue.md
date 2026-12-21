@@ -1,16 +1,101 @@
-# Preparing catalogue records
+# Writing catalogue records
 
-An object describes a construction. A map describes an operation with specified input and output spaces. A problem asks one question about that map under particular computational rules. A result states a claim, with evidence, that may contribute to several problems.
+Open TANUKI records what is known about computing multilinear and polynomial
+maps. Each record is a YAML file that states one precise piece of that
+knowledge, such as the definition of a map, the rules under which the cost of
+computing it is counted, or a bound on that cost, and that refers to the other
+records it depends on by their permanent identifiers. A JSON schema for each
+record type, in `schemas/`, fixes the fields that a record may contain, and the
+description of each field in the schema is the reference for its exact meaning.
 
-The [quaternions](../objects/quaternions/object.yml) and [quaternion multiplication](../maps/quaternion-multiplication/map.yml) are complete examples. The other identifiers in the examples below illustrate the format and need not refer to published records.
+This guide explains how to write records that say exactly what is intended,
+and it is best read through once before writing a first record and consulted
+section by section afterwards. It begins with how the record types fit together
+and how records are identified and revised, then covers the parameters and
+formulas that most records share, and goes on through maps, the rules for
+counting costs, and the problems, results, and verifications built on them,
+ending with the progress assessments shown on overview pages. The
+[quaternions](../objects/quaternions/object.yml) and [quaternion
+multiplication](../maps/quaternion-multiplication/map.yml) are complete records
+that are worth reading alongside the guide, while the identifiers in its other
+examples illustrate the format and do not refer to published records. Once
+records are written, [Checking the catalogue](validation.md) explains how to
+check them.
 
-The [validation guide](validation.md) covers map kinds, polynomial equality, page assessments and cross-record checks.
+## How the records fit together
 
-## Identifiers, attribution and revisions
+The catalogue separates mathematical things from the rules for computing them
+and from claims about those computations, so that each can be cited and revised
+on its own. Every record has a permanent identifier whose prefix names its type,
+and it lives in the directory named after that type:
 
-Give each record a permanent identifier. Write the number with exactly six digits up to 999999, then use its ordinary decimal spelling. For example, `O000004` and `O1000000` are valid. `O0000004` is an alias and is rejected. A slug is the human-readable part of a page URL and can change.
+| Record | Prefix | Directory | Describes |
+|---|---|---|---|
+| Domain | `D` | `domains/` | A ring or field of scalars, or a family or class of them |
+| Object | `O` | `objects/` | A construction, such as the quaternions over a ring `R` |
+| Map | `M` | `maps/` | An operation on objects, such as quaternion multiplication |
+| Model | `MOD` | `models/` | Which computations are allowed and when one is correct |
+| Measure | `MEAS` | `measures/` | What a computation costs and how costs are compared |
+| Problem | `Q` | `problems/` | One question about the cost of computing a map |
+| Result | `R` | `results/` | One claim about that cost, with its evidence |
+| Algorithm | `A` | `algorithms/` | A procedure for computing a map |
+| Circuit | `C` | `circuits/` | A fixed sequence of arithmetic operations realizing an algorithm |
+| Implementation | `I` | `implementations/` | Software realizing an algorithm |
+| Verification | `V` | `verifications/` | A replayable check of other records |
+| Benchmark | `B` | `benchmarks/` | Measurements of the speed or accuracy of implementations |
+| Reference | `P` | `references/` | A cited source |
 
-Record the people who prepared the entry in `contributors`. Use the authors and reference fields to credit the underlying research. A record without `lifecycle` is active. Preserve previous identifiers when merging a duplicate.
+References between records point from the more specific record to the more
+general one: a map names the objects that supply its spaces, an algorithm names
+the map it computes, a circuit or an implementation names its algorithm, and a
+result names its map, model, and measure, together with the problems that it
+addresses. Lists in the other direction, such as every algorithm for a map, are
+built by following these references backwards, and the featured lists on
+overview pages only choose and order entries from them.
+
+## Identifiers and revisions
+
+An identifier consists of the type prefix and a number, written with exactly
+six digits up to 999999, as in `O000004`, and in ordinary decimal notation
+beyond that, as in `O1000000`, so that every number has a single spelling and
+`O0000004` is rejected. Identifiers are permanent, unlike the `slug`, the
+readable part of a page URL such as `quaternion-multiplication`, which can
+change.
+
+A record keeps its identifier through editorial changes, such as a spelling
+correction or a clearer explanation, but a change in mathematical meaning needs
+a new record. A new object, map, domain, algorithm, problem, or result therefore
+receives a new identifier, while the earlier record stays in the catalogue so
+that citations of it can still be interpreted, and a result that corrects an
+earlier one lists it in `supersedes`.
+
+Models and measures are revised differently, because every claim depends on the
+exact rules under which it was proved. Each model and measure has a positive
+`version` and keeps each version in its own file, such as
+`models/MOD000001/v1.yml`, so that a change of rules adds `v2.yml` beside the
+earlier file. Every use of a model or measure pins the version it means,
+including the compatible models listed by a measure and the components of a
+measure with several costs:
+
+```yaml
+model: {id: MOD000001, version: 1}
+measure: {id: MEAS000001, version: 1}
+```
+
+The helper `read_definition("model", reference)` in
+[tools/catalogue.py](../tools/catalogue.py) loads exactly the requested version
+and checks that the file carries the same identifier and version. The `v1` in
+the `$id` of each schema versions the file format and is unrelated to these
+versions.
+
+Two fields describe the history of a record rather than its mathematics. The
+people who prepared or maintain a record are credited in `contributors`,
+separately from the authors of the underlying work, who are credited in its
+references. A record that is no longer current stays in the catalogue with a
+`lifecycle` entry, which marks it `deprecated` when it is retired or `merged`
+when it duplicates another record, gives the reason, and, for a merge, names the
+record of the same type that replaces it, while a record without `lifecycle` is
+active:
 
 ```yaml
 contributors:
@@ -22,28 +107,51 @@ lifecycle:
   replaced_by: O000004
 ```
 
-For a discontinued record use `deprecated` and give a reason. A replacement, if present, must have the same record type. Retain the earlier record so old citations can still be interpreted.
+Dates such as `'2026-12-21'` are quoted, since YAML would otherwise read them as
+dates rather than as the text that the schemas expect.
 
-A spelling correction or clearer explanation keeps the identifier. For a change in mathematical meaning, create a new object, map, domain or algorithm ID and keep the old definition. Apply the same rule to a new problem or a materially different claim. A later result can cite the earlier result in `supersedes`.
+## Parameters and their values
 
-Models and measures have an explicit positive `version`. Store each definition separately, for example `models/MOD000001/v1.yml` and `measures/MEAS000001/v1.yml`. When the rules change, add `v2.yml` and retain `v1.yml`. Pin the exact version everywhere the rules are used, including a measure's list of compatible models and its component measures.
+Most records describe a family of cases rather than a single one, such as
+quaternion multiplication over every commutative ring with identity, and they
+do so through named parameters. A parameter declaration gives the kind of value
+that the parameter accepts, chosen from the parameter types in the
+[vocabulary](../vocabulary/terms.yml), such as
+`R: {type: commutative-unital-ring}` for an arbitrary commutative ring with
+identity or `n: {type: positive-integer}`. An object or map whose parameters
+include a ring or field names the one over which it is defined in `base_ring`.
 
-```yaml
-model: {id: MOD000001, version: 1}
-measure: {id: MEAS000001, version: 1}
-```
+Wherever a value is assigned to a parameter, whether to fix it in a result or a
+featured specialization or to fill it in a binding, the value takes one of the
+following forms:
 
-The helper `read_definition("model", reference)` in [tools/catalogue.py](../tools/catalogue.py) resolves the requested file and checks its identity. A missing version is an error. The `v1` in a schema's `$id` identifies the file format independently of any model or measure version.
+| Value | YAML |
+|---|---|
+| Another declared parameter | `{parameter: R}` |
+| A fixed scalar domain, by its identifier | `D000001` |
+| A computed number | `{expression: '2*n'}` |
+| A text option | `{literal: normalized}` |
+| A number or boolean | `4` or `true` |
 
-## Parameters and scalar domains
+A choice of scalars always uses the identifier of a domain record. The catalogue
+records the real numbers as `D000001` and the integers as `D000002`, and these
+identifiers serve both as values, such as the base ring of a specialization to
+the real numbers, and as the `coefficient_ring` of a definition, the ring in
+which its coefficients are written. The quaternion construction, for example,
+gives `D000002` as its coefficient ring, because its multiplication table has
+integer entries, even when the quaternions are taken over the real numbers.
 
-A parameter declaration specifies what kind of value is admissible. For example, `R: {type: commutative-unital-ring}` permits an arbitrary commutative ring with identity. A choice of scalars uses a domain ID. `D000001` denotes the real numbers and `D000002` the integers. The latter is the `coefficient_ring` for the integer structure constants in the quaternion table, even when working over the real numbers.
+### Bindings
 
-Set `base_ring` to the name of the distinguished scalar parameter. A featured specialization's `domain` selects its value. Use `parameters` for other choices. Give a text option as `{literal: normalized}`, a scalar domain as its ID, and a numerical formula as an expression object.
-
-Supply `bindings` on every map space that refers to an object and on every `object-operation` definition. A binding tells how to fill one parameter of the referenced object at this occurrence. Even matching names need an explicit binding such as `{R: {parameter: R}}`. Use `{}` for a construction with no parameters.
-
-For rectangular matrix multiplication, suppose `O000010` declares `R`, `rows` and `cols`. Each key on the left belongs to the matrix construction. On the right, `{parameter: K}` uses the field declared by the enclosing map.
+A map takes its input and output spaces from objects, and a binding says which
+member of the object's family each occurrence uses. The `bindings` of a space,
+or of a definition of type `object-operation`, give a value for every parameter
+of the referenced object, keyed by the object's parameter names, even when the
+names match, as in `{R: {parameter: R}}`, and they are `{}` for an object
+without parameters. For rectangular matrix multiplication, suppose that the
+matrix object `O000010` declares `R`, `rows`, and `cols`. The two inputs and the
+output then bind these to the parameters of the map, and the three bindings
+differ only in their dimensions:
 
 ```yaml
 kind: multilinear
@@ -62,21 +170,21 @@ output:
 definition: {type: formula, expression: 'XY'}
 ```
 
-Bindings and parameter assignments now share one value format.
+A field that names a declaration rather than assigning a value, such as
+`base_ring: K`, takes the bare name. The helper
+`bind_object(occurrence, construction, parameters)` in
+[tools/catalogue.py](../tools/catalogue.py) checks that a binding names exactly
+the parameters of the object and computes their values from concrete values of
+the map's parameters.
 
-| Meaning | YAML value |
-|---|---|
-| Existing parameter | `{parameter: R}` |
-| Fixed scalar domain | `D000001` |
-| Computed quantity | `{expression: "2*n"}` |
-| Literal text | `{literal: normalized}` |
-| Number or boolean | `4` or `true` |
+### Assumptions
 
-When migrating older binding records, wrap a bare parameter name in `{parameter: …}` and remove the `domain` wrapper from fixed domain IDs. This change only affects values inside bindings and parameter assignments. A field such as `base_ring: R` still names a declaration directly.
-
-The helper `bind_object(occurrence, construction, parameters)` checks that every object parameter is bound exactly once and computes the substitution for concrete map parameters.
-
-Each assumption names its subject. All entries in a list must hold. Omission means the assertion covers every case allowed by the rest of the definition.
+A claim often holds only under further hypotheses, such as invertibility of 2
+in the base ring, and each hypothesis is written as an assumption that names the
+parameter it constrains, a predicate from the vocabulary, and the value or
+domain that the predicate needs. All the assumptions in a list must hold
+together, and a record without assumptions covers every case that its
+parameters allow:
 
 ```yaml
 assumptions:
@@ -84,13 +192,20 @@ assumptions:
   - {parameter: S, predicate: equals-domain, domain: D000001}
 ```
 
-The first condition says that 2 has a multiplicative inverse in `R`. Merely excluding characteristic two would allow the integers, where 2 has no inverse. Use `in-domain` for membership in a class or family. A `custom` predicate requires a written `condition` and human review before applying a result to another case.
-
-The [vocabulary](../vocabulary/terms.yml) lists the accepted parameter types, scalar types and predicates. The other lists are suggested terms. Tests check the closed lists against the shared schema.
+The first assumption states that 2 has a multiplicative inverse in `R`, which is
+stronger than excluding characteristic 2, since the integers have
+characteristic 0 and 2 has no inverse there. The predicate `in-domain` states
+membership in a family or class of domains, and `custom` covers any other
+condition, which is then stated in words in `condition` and must be checked by a
+reviewer before a claim is applied to another case.
 
 ## Numerical formulas
 
-Use a plain integer for a fixed count. For a formula in a dimension, finite cardinality, characteristic, cost, bound or auxiliary variable, supply `expression` and optionally `latex` for display.
+Dimensions, cardinalities, characteristics, costs, bounds, and the auxiliary
+quantities of asymptotic claims often depend on parameters, so the catalogue
+writes them in a small expression language that the tools can evaluate exactly.
+A fixed count is a plain integer, and any other value is an object with the
+formula in `expression` and, optionally, LaTeX for display in `latex`:
 
 ```yaml
 value:
@@ -98,17 +213,168 @@ value:
   latex: '\frac{3}{2}n'
 ```
 
-Write products explicitly. Variable names start with an ASCII letter and continue with letters, digits or underscores. The parser accepts spaces, integers, decimals such as `0.25`, parentheses, unary signs and the binary operators `+ - * / ^`. Powers associate to the right and bind more tightly than unary signs. Thus `-2^2` evaluates to −4. The supported functions are `min(x,y)`, `max(x,y)`, `floor(x)`, `ceil(x)`, `sqrt(x)`, `log2(x)` and `log(x,base)`.
+The formulas that define maps and algorithms, such as `z = xy`, are a different
+kind of formula, written in LaTeX for display and never evaluated.
 
-Evaluation uses exact rational numbers. Integer and half-integer powers require a rational result. A logarithm requires an integer base greater than one and an integral result. Missing variables and undefined operations raise errors. Unsupported values such as `sqrt(2)` remain valid symbolic expressions and cannot be ranked by the exact evaluator. The parser limits input to 2048 characters, 512 tokens and nesting depth 64. Numerators and denominators have a limit of 8192 bits.
+**Syntax.** A formula consists of integers, decimals such as `0.25`, variable
+names, parentheses, the unary signs `+` and `-`, the binary operators `+`, `-`,
+`*`, `/`, and `^`, and the functions `min(x,y)`, `max(x,y)`, `floor(x)`,
+`ceil(x)`, `sqrt(x)`, `log2(x)`, and `log(x,base)`, with spaces allowed
+anywhere between them. A variable name starts with an ASCII letter and continues
+with letters, digits, or underscores, and every product is written with `*`, so
+`2*n` is valid while `2n` is not. Powers associate to the right and bind more
+tightly than unary signs, so that `2^3^2` is 512 and `-2^2` is -4.
 
-For an asymptotic result, put the comparison function in `value`, the kind of bound in `relation` and the limit in `asymptotic`. An evaluation at a particular value of `n` establishes no general ordering between two bounds. The mathematical formulas describing maps and algorithms remain display text.
+**Evaluation.** Formulas are evaluated in exact rational arithmetic, so that
+`0.1+0.2` is exactly 3/10. A power needs an integer or half-integer exponent
+and a rational result, and a logarithm needs an integer base greater than 1 and
+an integral result, while a variable without a value, a division by zero, or
+another undefined operation is an error. A formula outside the range of the
+evaluator, such as `sqrt(2)`, remains valid and can be displayed, but it cannot
+be evaluated and so cannot be compared with other values. The parser accepts at
+most 2048 characters, 512 tokens, and a nesting depth of 64, and evaluation also
+fails when a numerator or denominator would exceed 8192 bits.
 
-## Problems, results and evidence
+**Asymptotic bounds.** An asymptotic claim gives its comparison function in
+`value`, the kind of bound in `relation`, and the limit in `asymptotic`.
+Comparing two such bounds is a mathematical question that evaluating them at a
+particular value of `n` cannot settle, so the tools never order asymptotic
+bounds by evaluation.
 
-Give each problem a `name`, a `statement`, or both. For a feasibility problem, give explicit cost constraints or state the condition that an admissible computation must satisfy. A restriction such as requiring all gates to be additions can be meaningful without a numerical budget.
+## Maps
 
-Store links from a result to the questions it addresses. The inverse list on a problem page can be built from these links. Explain any substitution or restriction that matters to the inference.
+A map is an operation with specified input and output spaces over a common
+scalar ring, and its `kind` places it in one of two classes, which determine the
+computational rules that apply to it and how its definition is read. A
+multilinear map is linear in each independent input while the others are fixed,
+which includes linear maps with a single input, and a polynomial map gives each
+output coordinate as an arbitrary polynomial in the input coordinates. The
+entries in `inputs` count independent arguments, so squaring has one input even
+though the input occurs twice in its formula:
+
+| Map | Independent inputs | Kind |
+|---|---:|---|
+| Quaternion conjugation | 1 | `multilinear` |
+| [Quaternion multiplication](../maps/quaternion-multiplication/map.yml) | 2 | `multilinear` |
+| [Quaternion squaring](../maps/quaternion-squaring/map.yml) | 1 | `polynomial` |
+
+The more specific kind applies whenever it is true, so multiplication is
+`multilinear` even though its output coordinates are also polynomials in its
+inputs.
+
+A polynomial map states under `polynomial` which equality defines it, since two
+polynomials can agree as functions without being equal. Formal equality
+compares coefficients after collecting monomials in the scalar ring, while
+pointwise equality compares values at every input, and the two differ over
+finite fields: over the field with two elements, `x^2` and `x` take the same
+value at every input but are different polynomials.
+
+The same section can also give the degrees of the polynomials as written, before
+any pointwise simplification. The total degree is the largest sum of exponents
+in any monomial, the multidegree gives this largest sum separately for each
+input, and the map is homogeneous when all its nonzero monomials have the same
+total degree, so that `x^2 + y^2`, with `x` and `y` from different inputs, has
+total degree 2 and multidegree `[2, 2]`. A degree that depends on the
+parameters can be given as a formula, and an unknown degree is omitted. The
+squaring map records all four fields:
+
+```yaml
+kind: polynomial
+polynomial:
+  equality: formal
+  degree: 2
+  multidegree: [2]
+  homogeneous: true
+```
+
+A polynomial map can be defined by a formula, an object operation, a
+recurrence, a generator, or a division-free straight-line program in a separate
+file, such as the [squaring program](../maps/quaternion-squaring/square.yml),
+which specifies the map without making any claim about the cost of computing it.
+A multilinear map can also be defined by a matrix, a tensor, or a
+multiplication table, but not by a straight-line program.
+
+## Models and measures
+
+The cost of computing a map depends both on what counts as a computation and on
+what is counted, so the catalogue records these separately: a model states which
+computations are allowed and when a computation is correct, and a measure states
+how much a computation costs and how costs are compared. The same map can be
+studied under several models, and a result that resolves or bounds a problem
+must name the same model and measure as the problem.
+
+Models and measures can restrict the maps they apply to through `map_kinds`,
+`arities`, and `polynomial_equalities`. Ordinary tensor rank applies only to
+multilinear maps, for example, so a model or measure for it lists
+`map_kinds: [multilinear]`, and a model of bilinear decompositions also
+requires `arities: [2]`. A model of division-free circuits for both kinds of
+map might list the following:
+
+```yaml
+map_kinds: [multilinear, polynomial]
+polynomial_equalities: [formal, pointwise]
+division_free: true
+operations: [add, subtract, multiply, negate]
+```
+
+A division-free model excludes the `divide` and `inverse` gates, and a constant
+fraction such as one half is then admissible only when the model's constants
+allow it and its denominator is a unit, that is, invertible in the scalar ring.
+Maps whose coordinates are rational functions rather than polynomials are
+outside the scope of the catalogue's format.
+
+### Counting products
+
+Many measures count multiplications, and some of them count a product by a
+constant, a scalar multiplication, separately from a product of two quantities
+that both depend on the inputs. A circuit writes every product with the
+`multiply` gate, and the model decides how products are counted: when its
+`operations` list `multiply` alone, every product counts as `multiply`, and when
+its operations also include `scalar-multiply`, a product with an operand that
+depends only on constants counts as `scalar-multiply` instead. For example, if
+`c` and `d` are constants and `x` is an input, the gate computing `(c+d)*x`
+counts as a scalar multiplication. The checker follows dependencies through
+earlier gates, so a gate whose operands are all constants, including a product
+of two constants, is itself treated as a constant, while it never simplifies
+expressions, so `x-x` still depends on `x`. A fused multiply-add is a single
+`fma` gate.
+
+A measure can also state how its costs combine in a form that the linter can
+check. With `aggregation_rule: weighted-sum`, the cost of an explicit
+straight-line program is the sum, over all its gates, including gates whose
+results are never used, of the weight that `costs` assigns to the gate's
+operation, and the linter recomputes every exact cost and finite bound stated
+for a circuit under such a measure. Each operation that a circuit uses then
+needs an exact nonnegative weight, each claimed cost must become a concrete
+number once the parameters are substituted, and the model must permit every
+operation that `costs` names. The following measure counts only products of two
+input-dependent quantities:
+
+```yaml
+costs: {multiply: 1, scalar-multiply: 0, add: 0, subtract: 0}
+aggregation: Sum the weights of all gates in the program.
+aggregation_rule: weighted-sum
+```
+
+A measure with asymptotic formulas or with another rule, such as circuit depth,
+omits `aggregation_rule` and states its rule in `aggregation` alone.
+
+## Problems and results
+
+A problem asks one question about the cost of computing a map under one model
+and measure, such as the minimum number of additions for quaternion
+multiplication with at most eight multiplications, and it can be recorded before
+anything is known about the answer. Each problem has a `name`, a `statement`, or
+both. A feasibility problem asks whether any computation meets its conditions,
+which are either explicit cost constraints or a condition stated in words, such
+as requiring every gate to be an addition, which is meaningful without a
+numerical budget.
+
+A result states one claim, such as a lower bound or an exact value, and names
+the problems that it contributes to, which is the only place where results and
+problems are linked, so that the list of results on a problem page is built from
+these names. Each link gives the result's role, with a justification that
+explains any substitution or restriction behind it:
 
 ```yaml
 problems:
@@ -116,17 +382,47 @@ problems:
   - problem: Q000002
     role: special-case
     justification: The proof covers real scalars only.
-evidence:
-  - {role: verification, verification: V000001}
 ```
 
-Use `resolves` only for a complete answer, `lower-bound` or `upper-bound` for an applicable bound, and `partial-progress` for other contributions. A restricted result cannot by itself settle the general problem. Check the domain, parameter choices, assumptions, versions, constraints and limit before transferring a conclusion. An established, accepted result may settle a problem, either on its own or together with matching bounds. A link alone does not establish that implication.
+The role `resolves` is for a complete answer to the question as posed, the
+roles `lower-bound` and `upper-bound` are for a bound on that answer,
+`special-case` is for an answer under a restriction, such as a single scalar
+domain, and `partial-progress` is for any other contribution. A link records an
+editorial reading of the result, so before adding one the editor checks the
+result's domain, parameters, assumptions, constraints, and limit against the
+problem, and the linter rejects a link that resolves or bounds a problem whose
+model, measure, or scope differs from that of the result. A problem counts as
+solved only through accepted, established results, either one result that
+resolves it or matching bounds.
 
-For a feasibility question, an answer of `feasible` or `infeasible` concerns the existence of a computation satisfying all constraints. Omit `value` for both answers. Only the positive answer can cite a witnessing algorithm.
+A feasibility question is answered by a result with relation `feasible` or
+`infeasible`, which states whether a computation satisfying all the constraints
+exists and has no `value`, and only a feasible result can name a witnessing
+algorithm in `algorithms`.
 
-Use the optional result field `references` for background reading. The proof, derivation or verification supporting the claim belongs in the required `evidence` list. Results always specify `review`. The catalogue loader assigns `unreviewed` to algorithms and circuits when it is omitted.
+Every result supports its claim in `evidence`, a list whose entries each give a
+role and a single source of support: a located citation, a derivation written in
+the record, or the identifier of a verification. Sources consulted only for
+background go in `references` instead. A result also records its `status`,
+which is `established` when a proof or derivation is supplied or cited and
+`conjectured` otherwise, and the catalogue's `review` of the claim, and only
+accepted, established results contribute to the best known bounds. Algorithms
+and circuits carry a review status as well, which is `unreviewed` when omitted.
 
-Each evidence item contains one citation, derivation or verification ID. A verification specifies how to run a check. Only recorded runs describe its outcome. For one target retain `target`, `scope` and `runs[].outcome`. For several targets, share the source, checker and replay instructions. Give each target its own scope. A proof assistant also needs each declaration and formal statement. The following fragment illustrates two checks performed together.
+## Verifications
+
+A verification records a check that anyone can repeat, such as a Lean proof or
+a SAT certificate, by naming its source, the program that decides whether the
+evidence passes, and the commands that run it. What a successful check
+establishes is stated for each checked record as its scope, while whether the
+check passed is recorded only in the verification's runs, each of which gives an
+outcome.
+
+A check of one record names that record in `target`, with its scope in `scope`
+and the outcome of each run in `runs[].outcome`. A check of several records
+shares the source, checker, and replay instructions, lists each record with its
+own scope in `targets`, and gives every run an outcome for each target, as in
+this fragment, where one decomposition is checked for two results:
 
 ```yaml
 targets:
@@ -148,21 +444,61 @@ runs:
       R000002: {outcome: inconclusive, notes: The term count was not checked.}
 ```
 
-For a SAT certificate, `sat.expected_result` defaults to `unsat`, meaning the Boolean formula has no satisfying assignment. This describes the goal of the check. A successful run still requires an explicit outcome.
+A passed run supports only the part of each target that its scope describes,
+such as the upper bound alone for the second target above. Two methods need
+further details: a proof-assistant check gives, for each target, the
+declaration that was checked and its formal statement, and a SAT-certificate
+check must establish `unsat`, meaning that no assignment of truth values
+satisfies its Boolean formula, which `sat.expected_result` records and assumes
+when omitted.
 
-Record an outcome for each target in every shared run. A successful run only supports the part of the target identified by its scope.
+## Assessing progress
 
-## Offline checks
+Objects and maps carry a dated editorial judgment of how well their most
+important complexity questions are understood, which the overview page shows as
+a color. The judgment for the whole page is `complexity_assessment`, while
+`specialized_assessments` adds judgments limited to a scalar domain, to a
+choice of parameters, or to both, each fixing at least one value. Three
+statuses are recorded by editors, and two more are derived from the results in
+the catalogue:
 
-GitHub Actions runs [catalogue validation](../.github/workflows/validate.yml) on every push and pull request. Both the strict linter and the test suite must pass for a successful run. The tests still run when linting fails.
+| Display | Status | Source | Meaning |
+|---|---|---|---|
+| White | `nothing-known` | Derived | No applicable accepted, established result is recorded. |
+| Red | `little-known` | Recorded | Only preliminary results, elementary bounds, or direct constructions are known. |
+| Yellow | `significant-progress` | Recorded | Substantial improvements are known, with important problems still open. |
+| Green | `well-understood` | Recorded | The principal questions are mostly or fully settled within the stated scope. |
+| Unrated | `unassessed` | Derived | Accepted, established results exist, but no judgment has been recorded. |
 
-To reproduce the checks locally, run these commands from the repository root. Use Python 3.12 to match the workflow. The tools support Python 3.11 or newer.
+An assessment lists the core problems that determine how well its subject is
+understood, chosen for their mathematical significance and including important
+open problems, together with the results it is based on, each of which must be
+active, established, and accepted, and linked to at least one core problem.
+Since the assessment is a dated judgment rather than a computed one, a newly
+recorded open problem never lowers it automatically, and a green page can still
+contain open problems. A map's assessment covers that map, while an object's can
+also cover the maps that use the object in their spaces, their definition, or
+their list of associated objects, and an overview judgment limited to a domain
+or to parameters is shown with its scope beside the color:
 
-```sh
-python -m pip install -r requirements.txt
-python -m tools.lint --strict --status
-python -m unittest discover -s tests -v
-python -m tools.expressions '3*n/2' n=5
+```yaml
+complexity_assessment:
+  status: significant-progress
+  domain: D000001
+  date: '2026-12-21'
+  core_problems: [Q000001, Q000002]
+  based_on: [R000001]
+  justification: >-
+    The construction substantially improves the direct multiplication count,
+    while the minimum total number of gates remains open.
+  remaining_questions: Whether the bound is optimal.
 ```
 
-The last command prints `15/2`. The Python validator registers every schema locally under its canonical `$id`. It also checks the custom `tanuki-expression` format, which a generic editor may ignore. `validate(kind, record)` adds local checks such as basis length, contradictory properties under identical assumptions and coverage of run targets. These checks do not establish the truth of claims or resolve every cross-record dependency. No replay commands are executed by the validator.
+The linter checks these links and reports explicit conflicts of scope, while
+applicability under custom assumptions, membership in classes of domains, and
+implications between different conditions are left to reviewers. The function
+`status_for(subject, records)` in
+[tools/assessments.py](../tools/assessments.py) returns the overview status of a
+validated catalogue, or, given `domain=` and `parameters=`, the status of the
+specialization with exactly that scope, and `COLORS` in the same module maps
+each status to its display color.

@@ -1,64 +1,128 @@
-# Polynomial maps, progress indicators and validation
+# Checking the catalogue
 
-## Classifying a map
+Two layers of checks keep the catalogue consistent. The JSON schemas in
+`schemas/` check each record on its own, rejecting a misspelled field, a
+missing value, or a value of the wrong form. The Python tools apply these
+schemas offline, registering every schema under its `$id`, and they also check
+the syntax of formulas through the custom `tanuki-expression` format, which
+generic schema validators ignore. The linter in `tools/` then checks the
+catalogue as a whole, including the links between records, the parameter
+values they substitute, and the costs that can be recomputed, none of which a
+schema can express.
 
-Every map now requires `kind`. Mark existing linear and multilinear entries `multilinear`. The number of entries in `inputs` counts independent arguments. A single input can occur many times in the formula.
+This guide explains how to run both layers, where files must be placed for the
+linter to find them, what the linter checks, how to compare two straight-line
+programs exactly, and what the checks leave to reviewers. It assumes
+familiarity with [Writing catalogue records](catalogue.md), which defines the
+records being checked.
 
-| Map | Independent inputs | Kind |
-|---|---:|---|
-| Quaternion conjugation | 1 | `multilinear` |
-| [Quaternion multiplication](../maps/quaternion-multiplication/map.yml) | 2 | `multilinear` |
-| [Quaternion squaring](../maps/quaternion-squaring/map.yml) | 1 | `polynomial` |
+## Running the checks
 
-A polynomial map gives each output coordinate by a polynomial in the input coordinates. Use the more specific `multilinear` classification when the map is linear in each argument separately. For a polynomial map, specify equality and include known degree information.
+The tools need Python 3.11 or newer, and the continuous integration runs on
+Python 3.12. To install the dependencies and run the linter and the tests,
+run the following commands from the repository root:
 
-```yaml
-kind: polynomial
-polynomial:
-  equality: formal
-  degree: 2
-  multidegree: [2]
-  homogeneous: true
+```sh
+python -m pip install -r requirements.txt
+python -m tools.lint --strict --status
+python -m unittest discover -s tests -v
 ```
 
-**Formal equality** requires identical coefficients after collecting monomials in the chosen scalar ring. **Pointwise equality** requires the same value at every input. Over the field with two elements, squaring and the identity agree pointwise. Their formal polynomials differ. State the comparison in the map definition so a result always has a specified meaning.
+The linter prints one line for each error and warning, followed by a count, and
+exits with a nonzero status when it finds an error. Its warnings report a term
+outside the suggested vocabulary lists, a result that has the same scope as a
+problem without linking to it, and two property assertions whose hypotheses
+might overlap, and `--strict` makes warnings fail as well. With `--status`, the
+linter also prints the overview color of every object and map when there are no
+errors, and an optional directory argument checks another checkout in place of
+the repository that contains the tools.
 
-Total degree is the largest sum of exponents in a monomial. Multidegree gives the maximum for each input group separately. For example, `x^2 + y^2` has total degree 2 and multidegree `[2, 2]`. Homogeneous means that all nonzero monomials have the same total degree. Degree metadata describes the given polynomials before pointwise simplification. Omit unknown or variable degrees or supply a parameter expression when available.
+A missing or invalid record causes further errors wherever it is referenced, so
+the quickest way through a long report is to fix the first error in each record
+and rerun the linter.
 
-A polynomial definition may use a formula, an object operation, a recurrence, a generator or a division-free straight-line program. The [squaring program](../maps/quaternion-squaring/square.yml) is one way to specify the map. Its gate count makes no claim about optimality. A circuit being evaluated for cost belongs to an algorithm and can have its own `model` reference.
+GitHub Actions runs the strict linter and the tests on every push and pull
+request, and a run succeeds only when both pass, with the tests running even
+after the linter fails, so that both sets of failures are reported together.
 
-## Specifying the computational rules
+The expression evaluator can also be run on its own, which is a quick way to
+check a formula before writing it into a record. Given the formula and values
+for its variables, it prints the exact result, which is `15/2` for this
+example:
 
-A model describes the computations allowed for the problem. A measure describes what to count. Both can restrict `map_kinds`, `arities` and `polynomial_equalities`. For ordinary tensor rank, use `map_kinds: [multilinear]`. A bilinear decomposition model can additionally require `arities: [2]`. An unrestricted division-free circuit model might include these fields.
-
-```yaml
-map_kinds: [multilinear, polynomial]
-polynomial_equalities: [formal, pointwise]
-division_free: true
-operations: [add, subtract, multiply, negate]
+```sh
+python -m tools.expressions '3*n/2' n=5
 ```
 
-The same multiplication map can therefore be studied under several models. A lower bound tied to one model cannot automatically resolve a problem posed in another. The linter checks the model of the circuit and the models attached to each of its costs. The polynomial circuit format currently excludes `divide` and `inverse` gates. A constant fraction is admissible only when the model permits it and its denominator is a unit, meaning it has a multiplicative inverse in the scalar ring. General rational maps are outside this version.
+## Where files go
 
-### Counting scalar products in a circuit
+The linter finds records by their location, so every YAML or JSON file in the
+repository must be a record, a file that a record refers to, or one of the
+files that define the catalogue itself:
 
-Use the `multiply` gate for all products. A model listing only `multiply` counts every product together. Include `scalar-multiply` in the model's operations to distinguish multiplication with at least one input-independent operand. For example, if `c` and `d` are constants and `x` is an input, the gate for `(c+d)*x` counts as a scalar multiplication. When both operands depend on inputs the model must allow `multiply`.
+- A record lives in the directory named by the plural of its type, either as a
+  file named by its identifier or slug, such as `references/P000001.yml`, or as
+  a file named after its type inside a directory named by its identifier or
+  slug, such as `maps/quaternion-squaring/map.yml`. A file named by an
+  identifier must contain the record with that identifier.
+- A model or measure has one directory per identifier and one file per version,
+  such as `models/MOD000001/v1.yml`, as described in [Identifiers and
+  revisions](catalogue.md#identifiers-and-revisions).
+- A file that a record refers to, such as a straight-line program or an
+  article, lies inside the record's directory under its own name, such as
+  `square.yml`, and the linter validates every straight-line program that a
+  record refers to.
+- The schemas, `vocabulary/terms.yml`, and the GitHub workflow files define
+  the catalogue rather than belonging to it, and the linter skips Git metadata,
+  Python caches, `.venv`, and `node_modules`.
 
-The checker tracks dependencies through earlier gates. It treats an expression formed solely from constants as input-independent, including a product of two constants. It does not simplify input-dependent expressions such as `x-x`. A fused multiply-add remains a single `fma` gate.
+Any other data file, including a record in a misspelled directory, is reported
+as an error, so that a misplaced record cannot pass unchecked.
 
-For a scalar measure, the following example charges one unit for each product of two input-dependent quantities. The model must list each of these operations.
+## What the linter checks
 
-```yaml
-costs: {multiply: 1, scalar-multiply: 0, add: 0, subtract: 0}
-aggregation: Sum the weights of all gates in the program.
-aggregation_rule: weighted-sum
-```
+Beyond the schemas, the linter checks that the records agree with each other
+and with the files they refer to:
 
-Use `aggregation_rule: weighted-sum` for automatic checks of exact costs and finite bounds on an explicit straight-line program. Include a nonnegative weight for every operation used. The checker counts all gates, including unused gates, and requires exact numeric weights and a concrete claim after parameter substitution. Omit this optional rule for descriptive measures, asymptotic formulas or other aggregation procedures such as depth.
+- **Files and identities.** Duplicate keys, identifiers, and slugs, the
+  location of each file, unquoted dates, references to missing records or to
+  records of the wrong type, exact model and measure versions, and cycles among
+  dependencies, replacements, and measure components.
+- **Parameters.** Parameter declarations and the values substituted for them,
+  including bindings, concrete dimensions and bases, and conflicts between
+  assumptions and fixed scalar domains.
+- **Rules and claims.** Whether a model or measure admits the kind and arity of
+  a map, cost keys against the operations of the model, Pareto components,
+  constraint measures, links between results and problems, verification
+  targets, and the evidence cited by assessments.
+- **Straight-line programs.** Inputs, constants, gate order, outputs, and
+  permitted operations, both in records and in separate files, and the costs
+  stated for circuits under a weighted-sum measure.
+- **Realizations and benchmarks.** The links among maps, algorithms, circuits,
+  and implementations, and the participant names, accuracy metrics, ratios,
+  and interval endpoints of benchmarks.
 
-### Optional exact comparison
+The linter also compares assertions of the same property with opposite values,
+which contradict each other when some case satisfies both sets of hypotheses.
+It recognizes identical conditions, integer intervals, fixed domains with known
+characteristics, and a limited set of ring conditions, so it accepts assertions
+about disjoint cases, such as the quaternions being commutative in
+characteristic 2 and noncommutative over every other nonzero ring, while
+rejecting assertions that overlap. When a custom predicate or another condition
+that it cannot evaluate leaves the overlap uncertain, it reports a warning and
+leaves the decision to a reviewer.
 
-The comparison helper accepts two straight-line program documents with the same ordered input dimensions. It expands polynomials in independent coordinates and compares the ordered outputs. Run the following from the repository root.
+## Comparing straight-line programs exactly
+
+Two straight-line programs can compute the same polynomials by different
+sequences of gates, and the helper `equivalent` in
+[tools/programs.py](../tools/programs.py) decides whether they do by expanding
+both into polynomials and comparing their outputs in order. It accepts two
+division-free programs whose inputs have the same numbers of coordinates, and
+the test suite uses it to check the [quaternion squaring
+program](../maps/quaternion-squaring/square.yml) against the multiplication
+table. The following example, run from the repository root, compares squaring
+with the identity:
 
 ```python
 from tools.programs import equivalent
@@ -73,70 +137,26 @@ assert equivalent(x, square, equality="pointwise", prime=2)
 assert not equivalent(x, square, equality="formal", prime=2)
 ```
 
-For formal comparison, omit `prime` to use rational coefficients or give a prime up to 2^31 − 1 to compute over that prime field. For pointwise comparison, supply a prime. Over a field of order p, reducing every positive exponent e to 1 + ((e − 1) mod (p − 1)) preserves evaluations, including at zero. The resulting polynomials have degree below p in every variable, so they agree everywhere precisely when their coefficients agree.
+Formal comparison works over the rational numbers when `prime` is omitted and
+over the field with `prime` elements otherwise, for any prime up to 2^31 - 1,
+while pointwise comparison always needs a prime. Pointwise comparison is exact
+because, over a field of order p, reducing every positive exponent e to
+1 + ((e - 1) mod (p - 1)) changes no value of a polynomial, including at zero,
+and two reduced polynomials, whose degree in every variable is below p, agree
+everywhere exactly when their coefficients agree.
 
-The helper raises `UnsupportedProgram` for symbolic constants or expansions beyond its limits. A limit is inconclusive. This optional check covers neither general coefficient rings nor arbitrary field extensions. The catalogue linter checks structure and compatibility. It does not expand arbitrary circuits, execute contributor commands, or certify lower bounds.
+The helper raises `UnsupportedProgram` for a program with symbolic constants or
+for an expansion beyond its limits on inputs, gates, terms, degrees, or
+coefficient sizes, and such an answer is inconclusive rather than negative.
+Comparison over a general coefficient ring or over an extension field is outside
+its range.
 
-## Assessing progress
+## What remains for review
 
-Use `complexity_assessment` for the judgment displayed on the overview page. Use `specialized_assessments` for additional domains or parameter choices. Each specialization must fix at least one value. A scoped overview must display its scope beside the color. The same fields are available on objects and maps.
-
-| Display | Status | Meaning |
-|---|---|---|
-| White | `nothing-known` | No applicable accepted, established result is recorded. |
-| Red | `little-known` | Only preliminary results, elementary bounds or direct constructions are known. |
-| Yellow | `significant-progress` | Substantial improvements are known, with important problems still open. |
-| Green | `well-understood` | The principal questions are mostly or fully settled in the stated scope. |
-| Unrated | `unassessed` | There is evidence to review and no applicable editorial judgment yet. |
-
-Store only the three editorial judgments. White and unrated are derived. A green overview does not settle every individual problem. Choose the core questions for their mathematical significance and include important open problems. An assessment is a dated judgment, so adding a niche open problem never automatically lowers the rating.
-
-The following fragment illustrates a possible record with synthetic question and result IDs.
-
-```yaml
-complexity_assessment:
-  status: significant-progress
-  domain: D000001
-  date: '2026-12-21'
-  core_problems: [Q000001, Q000002]
-  based_on: [R000001]
-  justification: >-
-    The construction substantially improves the direct multiplication count.
-    The minimum total number of gates remains open.
-  remaining_questions: Determine whether the bound is optimal.
-```
-
-Each cited result must be active, established, accepted and explicitly linked to at least one listed core problem. A map assessment refers to that map. An object assessment may cover multiple maps using the object in their spaces, definition or associated objects. The linter checks these links and identifies explicit scope conflicts. Reviewers must still check applicability under custom assumptions, class membership and implications between different mathematical conditions.
-
-Use `status_for(subject, records)` from `tools.assessments` for a validated overview, or pass `domain=` and `parameters=` to request a specific assessment. A specialization receives its own rating only on an exact scope match. `COLORS` translates status names for display. Public pages should also show the text label, evidence, assessment date and any remaining questions.
-
-## Running the catalogue linter
-
-Install the [validation dependencies](catalogue.md#offline-checks) and run from the root of a checkout.
-
-```sh
-python -m tools.lint --status
-python -m tools.lint --strict
-python -m unittest -v
-```
-
-An optional directory argument selects a data checkout. By default the linter uses the repository containing the tools. Errors give a nonzero exit status. Warnings identify new vocabulary, possible missing problem links with identical scope and unresolved overlaps between property assertions. Strict mode also fails on warnings. A suggested link never changes a record.
-
-The linter inventories YAML and JSON files throughout the checkout. The following rules account for each data file.
-
-- Use the plural directory for each record type. A flat record filename must match its ID or slug, as in `references/P000001.yml`. A nested record named after its type must have its ID or slug as the immediate parent directory, as in `maps/quaternion-squaring/map.yml`. A nested ID filename must match the ID in the file.
-- Models and measures use the [versioned directory layout](catalogue.md#identifiers-attribution-and-revisions).
-- Place local attachments inside the owning record's directory. Give them a distinct filename such as `square.yml` and reference it explicitly. The linter validates referenced straight-line programs and reports unclaimed data files, including files in misspelled directories.
-- Known schemas, `vocabulary/terms.yml` and GitHub workflow configurations are separate from catalogue records. The inventory skips Git metadata, Python caches, `.venv` and `node_modules`.
-
-Checks include the following.
-
-- Duplicate keys, IDs and slugs, schema validity, typed record links, local files, exact definition versions and cycles in dependency, replacement and component graphs.
-- Parameter declarations and substitutions, concrete dimensions and bases, known conflicts between assumptions and scalar domains, and consistency of repeated property assertions.
-- Permitted map kinds, arities, model operations, cost keys, Pareto components, constraint measures, problem links, verification targets and assessment evidence.
-- Straight-line program inputs, constants, gate order, outputs and allowed operations, including programs in separate files.
-- Links among maps, algorithms, circuits and implementations, benchmark participant names, accuracy metrics, ratios and interval endpoints.
-
-Opposite assertions for the same property conflict if their hypotheses apply in a common case. The checker recognizes identical conditions, elementary integer intervals, fixed domains with known characteristics and a limited set of ring conditions. Disjoint cases can coexist. If a custom predicate or another unsupported condition makes overlap uncertain, the linter asks for review. Keep the hypotheses explicit so that readers can distinguish the cases.
-
-Fix the first reported issue in each record and rerun. A missing or invalid record can cause further errors wherever it is referenced. Some checks need mathematical review, especially equality of different symbolic formulas, implicit domain inclusions, admissibility of constants and proofs of optimality.
+The checks establish that the records are well formed and consistent with each
+other, not that their claims are true. The linter does not expand arbitrary
+circuits, run the replay commands of verifications or benchmarks, or check
+proofs, so reviewers decide whether a claim is correct, whether two different
+symbolic formulas are equal, whether one domain is contained in another without
+a recorded relationship, whether a constant is admissible, and whether a
+condition stated in words is satisfied.

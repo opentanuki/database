@@ -1,12 +1,37 @@
 # Open TANUKI Database
 
-This repository contains the schemas, articles, and mathematical records for [Open TANUKI](https://opentanuki.com/).
+[Open TANUKI](https://opentanuki.com/) is a catalogue of what is known about
+the theoretical complexity and practical efficiency of 
+computing multilinear and polynomial maps, such as quaternion multiplication. It
+records the maps and the objects they act on, the rules for counting the cost
+of a computation, the proved and conjectured bounds on that cost, and the
+algorithms, circuits, software, checks, and benchmarks behind those bounds. This
+repository holds the records that the website displays, together with the JSON
+schemas that define their format and the tools that check them.
 
-## Preparing records
+## Repository layout
 
-The [catalogue guide](docs/catalogue.md) explains how to bind parameters, write numerical formulas, preserve older definitions, and link claims to problems and verifications. It includes migration examples and the commands for running the offline tests.
+Each type of record has its own directory, named by the plural of the type, such
+as `maps/` for maps and `references/` for cited sources, while the remaining
+directories define and check those records:
 
-See [polynomial maps, progress indicators and validation](docs/validation.md) for the map classification, assessment rules and linter. After installing the validation dependencies, run `python -m tools.lint --status` to check the catalogue and display its overview ratings.
+- `schemas/` holds a JSON schema for each record type, together with
+  `common.schema.json` for the definitions that they share.
+- `vocabulary/terms.yml` lists the accepted terms for parameter types, scalar
+  types, and assumptions, and suggests terms for tags, properties, and
+  relationships.
+- `docs/` holds the guides for writing and checking records.
+- `tools/` holds the offline linter and its helpers, and `tests/` holds the
+  test suite.
+
+## Writing and checking records
+
+New contributors should start with [Writing catalogue
+records](docs/catalogue.md), which explains how the record types fit together
+and how to write each one, with the quaternion records in `objects/` and `maps/`
+as worked examples. [Checking the catalogue](docs/validation.md) then explains
+how to run the linter and the tests, which also run on every push and pull
+request, and what their checks leave to review.
 
 ## Licensing
 
