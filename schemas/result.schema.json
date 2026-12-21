@@ -27,18 +27,8 @@
       "description": "Additional hypotheses required for the claim, such as invertibility of 2 in the base ring. All must hold together with the restrictions on the map, domain, model, and measure."
     },
     "model": {
-      "description": "Computational rules under which the claim holds. Specify the version used in the proof or conjecture.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "version"],
-      "properties": {
-        "id": { "$ref": "common.schema.json#/$defs/modelId" },
-        "version": { "$ref": "common.schema.json#/$defs/definitionVersion" },
-        "parameters": {
-          "$ref": "common.schema.json#/$defs/parameterValues",
-          "description": "Values fixed for parameters of the model, such as the maximum number of inputs to a gate."
-        }
-      }
+      "$ref": "common.schema.json#/$defs/modelReference",
+      "description": "Computational rules under which the claim holds. Specify the version used in the proof or conjecture."
     },
     "measure": {
       "$ref": "common.schema.json#/$defs/measureReference",
@@ -75,15 +65,12 @@
       "enum": ["established", "conjectured"]
     },
     "review": {
-      "description": "Catalogue review of the claim and its evidence. Use unreviewed before assessment, accepted after approval, disputed while an objection is unresolved, rejected when the evidence is insufficient or incorrect, and withdrawn when the claim has been retracted. Only accepted, established claims contribute to the best known bounds.",
-      "enum": ["unreviewed", "accepted", "disputed", "rejected", "withdrawn"]
+      "$ref": "common.schema.json#/$defs/reviewStatus",
+      "description": "Catalogue review of the claim and its evidence. Use unreviewed before assessment, accepted after approval, disputed while an objection is unresolved, rejected when the evidence is insufficient or incorrect, and withdrawn when the claim has been retracted. Only accepted, established claims contribute to the best known bounds."
     },
     "evidence": {
-      "description": "Sources and arguments supporting the claim. Give each item a role and either a citation or a derivation. Separate entries can document independent proofs or different parts of the same proof.",
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": { "$ref": "#/$defs/evidenceItem" }
+      "$ref": "common.schema.json#/$defs/evidence",
+      "description": "Sources and arguments supporting the claim. Give each item a role and either a citation or a derivation. Separate entries can document independent proofs or different parts of the same proof."
     },
     "algorithms": {
       "$ref": "#/$defs/algorithmIds",
@@ -112,18 +99,7 @@
     }
   },
   "allOf": [
-    {
-      "if": {
-        "properties": {
-          "relation": { "enum": ["big-o", "big-omega", "big-theta", "little-o", "little-omega", "asymptotic-equivalence"] }
-        }
-      },
-      "then": {
-        "required": ["asymptotic"],
-        "properties": { "value": { "not": { "const": 0 } } }
-      },
-      "else": { "properties": { "asymptotic": false } }
-    },
+    { "$ref": "common.schema.json#/$defs/asymptoticRule" },
     {
       "if": { "properties": { "relation": { "enum": ["attainable-point", "pareto-optimal"] } } },
       "then": { "properties": { "value": { "$ref": "#/$defs/point" } } },
@@ -135,112 +111,8 @@
     }
   ],
   "$defs": {
-    "scalarValue": {
-      "description": "A nonnegative integer for a fixed count or a formula for a value that depends on parameters.",
-      "oneOf": [
-        { "type": "integer", "minimum": 0 },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["expression"],
-          "properties": {
-            "expression": {
-              "type": "string",
-              "pattern": "[A-Za-z]",
-              "description": "Formula in LaTeX without math delimiters, such as 2n - 1. For an asymptotic claim, give the comparison function alone. The relation supplies the asymptotic notation."
-            }
-          }
-        }
-      ]
-    },
-    "asymptotic": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["variables"],
-      "properties": {
-        "variables": {
-          "description": "Parameters that vary in the limit, each paired with the value it approaches. For a joint limit, describe any restrictions on how the parameters vary together in asymptotic.constraints.",
-          "type": "object",
-          "minProperties": 1,
-          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
-          "additionalProperties": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["tends_to"],
-            "properties": {
-              "tends_to": {
-                "description": "Limit of this variable. Use a number for a finite numerical limit, infinity for growth without bound, or text for another limit such as zero from above.",
-                "oneOf": [{ "type": "number" }, { "$ref": "common.schema.json#/$defs/text" }]
-              }
-            }
-          }
-        },
-        "definitions": {
-          "description": "Auxiliary quantities used in the claim. Each key names a quantity and its value gives the defining formula. For example, define the dimension N by 2^n when n is the number of doublings.",
-          "type": "object",
-          "minProperties": 1,
-          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
-          "additionalProperties": { "$ref": "common.schema.json#/$defs/text" }
-        },
-        "quantifiers": {
-          "description": "List quantified parameters from outermost to innermost. For example, putting for-all epsilon before exists C allows the choice of C to depend on epsilon. Reversing the order requires one C that works for every permitted epsilon.",
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["parameter", "quantifier"],
-            "properties": {
-              "parameter": { "$ref": "common.schema.json#/$defs/identifier", "description": "Name of the parameter being quantified, such as epsilon." },
-              "quantifier": {
-                "description": "Use for-all when the claim holds for every permitted value and exists when at least one permitted value suffices.",
-                "enum": ["for-all", "exists"]
-              },
-              "condition": { "$ref": "common.schema.json#/$defs/text", "description": "Restriction on the quantified parameter, such as epsilon > 0." },
-              "fixed": {
-                "type": "boolean",
-                "description": "True if the parameter is held fixed while the limit is taken. If false, explain in the statement how the parameter may vary."
-              }
-            }
-          }
-        },
-        "constraints": {
-          "$ref": "common.schema.json#/$defs/textList",
-          "minItems": 1,
-          "description": "Conditions on the limiting variables, such as B >= N when the batch size B and dimension N both grow. All conditions apply together."
-        },
-        "constants": {
-          "description": "Which parameters the implicit constants and the threshold for the bound may depend on. Omission leaves any dependence on auxiliary parameters unspecified.",
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": false,
-          "properties": {
-            "may_depend_on": {
-              "description": "Parameters whose values may affect the constants or threshold. For example, a different constant may be needed for each fixed epsilon. An empty list means that no such dependence is allowed.",
-              "type": "array",
-              "uniqueItems": true,
-              "items": { "$ref": "common.schema.json#/$defs/identifier" }
-            },
-            "independent_of": {
-              "description": "Parameters for which the same constants and threshold work across all permitted values.",
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": { "$ref": "common.schema.json#/$defs/identifier" }
-            }
-          }
-        },
-        "uniformity": {
-          "description": "Use uniform when one procedure must construct the computation for every input size. Use nonuniform when a separate computation may be chosen for each size. Specify any resource limits on the construction procedure in the model.",
-          "enum": ["uniform", "nonuniform"]
-        },
-        "normalization": {
-          "$ref": "common.schema.json#/$defs/text",
-          "description": "How the reported cost is scaled, such as total work for a batch or total work divided by the number of products."
-        }
-      }
-    },
+    "scalarValue": { "$ref": "common.schema.json#/$defs/scalarValue" },
+    "asymptotic": { "$ref": "common.schema.json#/$defs/asymptotic" },
     "costConstraint": {
       "description": "A condition on one cost of a computation under the same model as the main claim.",
       "type": "object",
@@ -264,13 +136,7 @@
       "additionalProperties": false,
       "required": ["costs"],
       "properties": {
-        "costs": {
-          "description": "Give one value for each named component of the measure. All values must come from the same computation.",
-          "type": "object",
-          "minProperties": 2,
-          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
-          "additionalProperties": { "$ref": "#/$defs/scalarValue" }
-        },
+        "costs": { "$ref": "common.schema.json#/$defs/costVector" },
         "algorithms": {
           "$ref": "#/$defs/algorithmIds",
           "description": "Algorithms known to attain this entire cost vector under the stated conditions."
@@ -298,37 +164,7 @@
       "uniqueItems": true,
       "items": { "$ref": "common.schema.json#/$defs/algorithmId" }
     },
-    "resultIds": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": { "$ref": "common.schema.json#/$defs/resultId" }
-    },
-    "evidenceItem": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["role"],
-      "oneOf": [{ "required": ["citation"] }, { "required": ["derivation"] }],
-      "properties": {
-        "role": {
-          "description": "How this item supports the claim. An original source introduces it, a proof establishes it, and a construction shows that a cost is attainable. A certificate supplies data for a checker, a formalization expresses the mathematics in a proof assistant, and a verification reports what was checked.",
-          "enum": ["original-source", "proof", "construction", "certificate", "formalization", "verification"]
-        },
-        "citation": {
-          "$ref": "common.schema.json#/$defs/citation",
-          "description": "Identify the source and where to find the evidence. Give a theorem or page in locator, a repository file in path, a named theorem in declaration, or a direct link in url.",
-          "anyOf": [
-            { "required": ["locator"] },
-            { "required": ["path"] },
-            { "required": ["declaration"] },
-            { "required": ["url"] }
-          ]
-        },
-        "derivation": {
-          "$ref": "common.schema.json#/$defs/text",
-          "description": "Argument supplied directly in this record. Explain how the claim follows under the stated hypotheses and identify any steps that depend on other results. Markdown and LaTeX are supported."
-        }
-      }
-    }
+    "resultIds": { "$ref": "common.schema.json#/$defs/resultIds" },
+    "evidenceItem": { "$ref": "common.schema.json#/$defs/evidenceItem" }
   }
 }

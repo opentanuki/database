@@ -64,6 +64,16 @@
       "pattern": "^A[0-9]{6,}$",
       "description": "Permanent identifier for an algorithm, such as A000001."
     },
+    "implementationId": {
+      "type": "string",
+      "pattern": "^I[0-9]{6,}$",
+      "description": "Permanent identifier for a software implementation, such as I000001."
+    },
+    "circuitId": {
+      "type": "string",
+      "pattern": "^C[0-9]{6,}$",
+      "description": "Permanent identifier for an arithmetic circuit, such as C000001."
+    },
     "tags": {
       "type": "array",
       "minItems": 1,
@@ -130,6 +140,20 @@
             "$ref": "#/$defs/relativePath",
             "description": "Path to an article about this specialization, relative to the directory containing the object or map record."
           }
+        }
+      }
+    },
+    "modelReference": {
+      "description": "Identifies the computational model, the version of its rules, and any parameter values fixed for this use.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/modelId" },
+        "version": { "$ref": "#/$defs/definitionVersion" },
+        "parameters": {
+          "$ref": "#/$defs/parameterValues",
+          "description": "Values fixed for parameters of the model, such as the maximum number of inputs to a gate."
         }
       }
     },
@@ -239,11 +263,208 @@
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
       "description": "Calendar date in YYYY-MM-DD format, such as 2026-12-21."
     },
+    "contributors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/contributor" }
+    },
+    "contributor": {
+      "description": "Give a personal name in parts or use name for an organization or undivided name. A handle can accompany either form or stand alone.",
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["given"] },
+        { "required": ["family"] },
+        { "required": ["name"] },
+        { "required": ["handle"] }
+      ],
+      "not": { "required": ["name"], "anyOf": [{ "required": ["given"] }, { "required": ["family"] }] },
+      "properties": {
+        "given": { "$ref": "#/$defs/text", "description": "Given names or initials as credited." },
+        "family": { "$ref": "#/$defs/text", "description": "Family name, including any particles." },
+        "name": { "$ref": "#/$defs/text", "description": "Organization name or personal name recorded as a single unit." },
+        "handle": { "$ref": "#/$defs/text", "description": "Public username or pseudonym, such as algebraity." },
+        "github": { "$ref": "#/$defs/text", "description": "GitHub username without the leading @ sign." },
+        "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$", "description": "Hyphenated ORCID identifier without the URL prefix." },
+        "url": { "$ref": "#/$defs/url", "description": "Web page identifying the contributor." },
+        "affiliation": { "$ref": "#/$defs/text", "description": "Affiliation credited by the work." }
+      }
+    },
     "references": {
       "type": "array",
       "uniqueItems": true,
       "items": {"$ref": "#/$defs/referenceId"},
       "description": "Identifiers of distinct sources cited by this record."
+    },
+    "scalarValue": {
+      "description": "A nonnegative integer for a fixed count or a formula for a value that depends on parameters.",
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expression"],
+          "properties": {
+            "expression": {
+              "type": "string",
+              "pattern": "[A-Za-z]",
+              "description": "Formula in LaTeX without math delimiters, such as 2n - 1. For an asymptotic claim, give the comparison function alone. The relation supplies the asymptotic notation."
+            }
+          }
+        }
+      ]
+    },
+    "costVector": {
+      "description": "Give one value for each named component of the measure. All values must come from the same computation.",
+      "type": "object",
+      "minProperties": 2,
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/scalarValue" }
+    },
+    "asymptotic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variables"],
+      "properties": {
+        "variables": {
+          "description": "Parameters that vary in the limit, each paired with the value it approaches. For a joint limit, describe any restrictions on how the parameters vary together in asymptotic.constraints.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/identifier" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tends_to"],
+            "properties": {
+              "tends_to": {
+                "description": "Limit of this variable. Use a number for a finite numerical limit, infinity for growth without bound, or text for another limit such as zero from above.",
+                "oneOf": [{ "type": "number" }, { "$ref": "#/$defs/text" }]
+              }
+            }
+          }
+        },
+        "definitions": {
+          "description": "Auxiliary quantities used in the claim. Each key names a quantity and its value gives the defining formula. For example, define the dimension N by 2^n when n is the number of doublings.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/identifier" },
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "quantifiers": {
+          "description": "List quantified parameters from outermost to innermost. For example, putting for-all epsilon before exists C allows the choice of C to depend on epsilon. Reversing the order requires one C that works for every permitted epsilon.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["parameter", "quantifier"],
+            "properties": {
+              "parameter": { "$ref": "#/$defs/identifier", "description": "Name of the parameter being quantified, such as epsilon." },
+              "quantifier": {
+                "description": "Use for-all when the claim holds for every permitted value and exists when at least one permitted value suffices.",
+                "enum": ["for-all", "exists"]
+              },
+              "condition": { "$ref": "#/$defs/text", "description": "Restriction on the quantified parameter, such as epsilon > 0." },
+              "fixed": {
+                "type": "boolean",
+                "description": "True if the parameter is held fixed while the limit is taken. If false, explain in the statement how the parameter may vary."
+              }
+            }
+          }
+        },
+        "constraints": {
+          "$ref": "#/$defs/textList",
+          "minItems": 1,
+          "description": "Conditions on the limiting variables, such as B >= N when the batch size B and dimension N both grow. All conditions apply together."
+        },
+        "constants": {
+          "description": "Which parameters the implicit constants and the threshold for the bound may depend on. Omission leaves any dependence on auxiliary parameters unspecified.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "may_depend_on": {
+              "description": "Parameters whose values may affect the constants or threshold. For example, a different constant may be needed for each fixed epsilon. An empty list means that no such dependence is allowed.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/identifier" }
+            },
+            "independent_of": {
+              "description": "Parameters for which the same constants and threshold work across all permitted values.",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/identifier" }
+            }
+          }
+        },
+        "uniformity": {
+          "description": "Use uniform when one procedure must construct the computation for every input size. Use nonuniform when a separate computation may be chosen for each size. Specify any resource limits on the construction procedure in the model.",
+          "enum": ["uniform", "nonuniform"]
+        },
+        "normalization": {
+          "$ref": "#/$defs/text",
+          "description": "How the reported cost is scaled, such as total work for a batch or total work divided by the number of products."
+        }
+      }
+    },
+    "resultIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/resultId" }
+    },
+    "asymptoticRule": {
+      "description": "An asymptotic comparison requires a limit and a positive comparison value when the comparison function is constant. Omit the limit for finite bounds and exact values.",
+      "if": {
+        "properties": {
+          "relation": { "enum": ["big-o", "big-omega", "big-theta", "little-o", "little-omega", "asymptotic-equivalence"] }
+        }
+      },
+      "then": {
+        "required": ["asymptotic"],
+        "properties": { "value": { "not": { "const": 0 } } }
+      },
+      "else": { "properties": { "asymptotic": false } }
+    },
+    "locatedCitation": {
+      "$ref": "#/$defs/citation",
+      "description": "Identify the source and where to find the evidence. Give a theorem or page in locator, a repository file in path, a named theorem in declaration, or a direct link in url.",
+      "anyOf": [
+        { "required": ["locator"] },
+        { "required": ["path"] },
+        { "required": ["declaration"] },
+        { "required": ["url"] }
+      ]
+    },
+    "reviewStatus": {
+      "description": "Catalogue review of the mathematics and supporting evidence. Use unreviewed before assessment, accepted after approval, disputed while an objection is unresolved, rejected when the evidence is insufficient or incorrect, and withdrawn after retraction.",
+      "enum": ["unreviewed", "accepted", "disputed", "rejected", "withdrawn"]
+    },
+    "evidence": {
+      "description": "Sources and arguments supporting a mathematical result or algorithm. Give each item a role and either a citation or a derivation. Separate entries can document independent proofs or different parts of the same proof.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidenceItem" }
+    },
+    "evidenceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role"],
+      "oneOf": [{ "required": ["citation"] }, { "required": ["derivation"] }],
+      "properties": {
+        "role": {
+          "description": "How this item supports a result or algorithm. An original source introduces it, a proof establishes it, and a construction shows that a cost is attainable. A certificate supplies data for a checker, a formalization expresses the mathematics in a proof assistant, and a verification reports what was checked.",
+          "enum": ["original-source", "proof", "construction", "certificate", "formalization", "verification"]
+        },
+        "citation": { "$ref": "#/$defs/locatedCitation" },
+        "derivation": {
+          "$ref": "#/$defs/text",
+          "description": "Give the argument under the stated hypotheses and identify any steps that depend on other results. Markdown and LaTeX are supported."
+        }
+      }
     },
     "citation": {
       "description": "Identifies a source and, when specified, the particular passage, file, or formal declaration cited.",
