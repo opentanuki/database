@@ -380,7 +380,12 @@ meanings, and a map that fits one of them uses it:
 | `frobenius`, `field-trace`, `field-norm` | The Frobenius map $x \mapsto x^q$, the trace, and the norm of a finite field extension of $\mathbb{F}_q$ | multilinear, multilinear, polynomial |
 | `reversion`, `grade-involution`, `clifford-conjugation` | The three standard involutions of a Clifford algebra | multilinear |
 | `group-involution` | The linear extension of $g \mapsto g^{-1}$ on a group algebra | multilinear |
-| `fourier-transform` | The isomorphism of a split semisimple group algebra onto a product of matrix algebras | multilinear |
+| `fourier-transform` | An isomorphism of a split semisimple algebra onto a product of matrix algebras, such as the Fourier transform of a group algebra, the zeta transform of a semilattice algebra, or the diagonalization of a fusion algebra | multilinear |
+| `anti-involution` | A standard anti-involution other than those above, such as the flip of a diagram algebra, $T_w \mapsto T_{w^{-1}}$ on a Hecke algebra, or $s \mapsto s^{-1}$ on the algebra of an inverse monoid | multilinear |
+| `hadamard-product` | The entrywise product of an algebra of matrices closed under it, such as a Bose–Mesner algebra | multilinear |
+| `p-map` | The map $x \mapsto x^{[p]}$ of a restricted Lie algebra | polynomial |
+| `weight` | The weight homomorphism to the base ring of a baric algebra | multilinear |
+| `evolution-operator` | The linear map $e_i \mapsto e_i^2$ of an evolution algebra in its natural basis | multilinear |
 | `comultiplication`, `antipode` | The comultiplication $\Delta$ and the antipode $S$ of a Hopf algebra | multilinear |
 | `killing-form` | $(x, y) \mapsto \operatorname{tr}(\operatorname{ad}_x \operatorname{ad}_y)$ on a Lie algebra | multilinear |
 | `quadratic-representation`, `jordan-triple-product` | $(x, y) \mapsto 2x(xy) - x^2y$ and $(x, y, z) \mapsto (xy)z + x(yz) - (xz)y$ on a Jordan algebra | polynomial, multilinear |

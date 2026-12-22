@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000909
+kind: multilinear
+name: Hamming Bose-Mesner algebra Fourier transform
+slug: hamming-bose-mesner-fourier-transform
+symbol: 'x \mapsto \hat{x}'
+
+aliases:
+  - Krawtchouk transform
+
+summary: >-
+  The isomorphism of the Bose-Mesner algebra $\mathcal{A}(H(n, q))$ of a Hamming
+  scheme onto $F^{n+1}$ given by the Krawtchouk eigenvalues, defined when the
+  characteristic of $F$ does not divide $q$.
+
+tags: [algebra, associative-algebra, combinatorial-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the words.
+  q:
+    type: positive-integer
+    description: The size of the alphabet.
+    constraints:
+    - The alphabet size q is at least 2.
+  F:
+    type: field
+    description: The base field.
+    constraints:
+    - The characteristic of F does not divide q.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000283
+    bindings: {n: {parameter: n}, q: {parameter: q}, F: {parameter: F}}
+output:
+  dimension: {expression: 'n+1', latex: 'n + 1'}
+  description: >-
+    The product $F^{n+1}$ of $n + 1$ copies of $F$, with coordinates indexed by
+    $j = 0, \ldots, n$.
+
+definition:
+  type: object-operation
+  object: O000283
+  bindings: {n: {parameter: n}, q: {parameter: q}, F: {parameter: F}}
+  operation: fourier-transform
+  description: >-
+    Write $x = \sum_i x_i A_i$, and for $0 \leq i, j \leq n$ let $K_i(j)
+    \coloneqq \sum_{s=0}^{i} (-1)^s (q - 1)^{i - s} \binom{j}{s} \binom{n - j}{i
+    - s}$ be the Krawtchouk polynomials. Over the complex numbers the characters
+    of $(\mathbb{Z}/q)^n$ diagonalize every $A_i$, which acts on the characters
+    of weight $j$ by the integer $K_i(j)$ (Gijswijt, (4.10)), so each $j$ gives
+    an algebra homomorphism $A_i \mapsto K_i(j)$ to $F$ over every field. The
+    eigenmatrix $P$ with entries $P_{j,i} \coloneqq K_i(j)$ satisfies $P^2 = q^n
+    I$, because the Hamming scheme is self-dual, so that its second eigenmatrix
+    equals $P$ and Gijswijt's identity (2.77) reads $P^2 = |X| I$. Hence these
+    $n + 1$ homomorphisms together form an isomorphism onto $F^{n+1}$ exactly
+    when $q$ is invertible in $F$. The transform is
+  expression: >-
+    \hat{x}_j \coloneqq \sum_{i=0}^{n} K_i(j)\, x_i\,, \qquad 0 \leq j \leq n\,.
+
+references: [P000281]

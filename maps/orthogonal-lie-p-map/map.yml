@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000951
+kind: polynomial
+name: Orthogonal Lie algebra p-map
+slug: orthogonal-lie-p-map
+symbol: 'x \mapsto x^{[p]}'
+
+summary: >-
+  The $p$-map of the orthogonal Lie algebra over a field of odd characteristic
+  $p$, which sends a skew-symmetric matrix to its $p$-th matrix power.
+
+tags: [algebra, lie-algebra, matrix-algebra, polynomial]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+    constraints: [The size n is at least 2.]
+  p:
+    type: odd-prime
+    description: The characteristic of the base field.
+  F:
+    type: field
+    description: A field of characteristic p.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000201
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  object: O000201
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+
+polynomial:
+  equality: formal
+  degree: {expression: 'p'}
+  multidegree: [{expression: 'p'}]
+  homogeneous: true
+
+definition:
+  type: object-operation
+  object: O000201
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: p-map
+  description: >-
+    Let $F$ have odd characteristic $p$. For a skew-symmetric $n \times n$
+    matrix $x$ over $F$, the matrix power $x^p$ is again skew-symmetric, because
+    $(x^p)^{\mathsf T} = (-x)^p = -x^p$ for odd $p$. The $p$-map of
+    $\mathfrak{so}_n(F)$ sends $x$ to this power:
+  expression: >-
+    x^{[p]} \coloneqq x^p\,.

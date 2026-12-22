@@ -415,9 +415,119 @@ targets:
         Lean checks that the product of two pure quaternions has tensor rank 6 over every field in which -1 is not a sum of two squares.
       correspondence: >-
         `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. The theorem states that the rank is 6 exactly when 2 = 0 or no u and v in F satisfy u^2 + v^2 = -1, and the result uses the second alternative.
+  - result: R000057
+    path: lean/QuaternionComplexity/Split/Front.lean
+    declaration: QuaternionComplexity.hamilton_tensorRank_complex
+    formal_statement: >-
+      theorem QuaternionComplexity.hamilton_tensorRank_complex : HasTensorRank ℂ (fun x y => x * y) 7
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that quaternion multiplication over the complex numbers has tensor rank 7.
+      correspondence: >-
+        `HasTensorRank F f r` states that r is the least number of terms in a decomposition of the bilinear map f as a sum of products of a linear form in each input times a fixed output vector.
+  - result: R000058
+    path: lean/QuaternionComplexity/Split/Matrix.lean
+    declaration: QuaternionComplexity.hamilton_tensorRank_of_sum_sq
+    formal_statement: >-
+      theorem QuaternionComplexity.hamilton_tensorRank_of_sum_sq : ∀ {F : Type u_1} [inst : Field F], 2 ≠ 0 → (∃ u v, u ^ 2 + v ^ 2 = -1) → HasTensorRank F (fun x y => x * y) 7
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that quaternion multiplication has tensor rank 7 over every field in which 2 is nonzero and -1 is a sum of two squares.
+      correspondence: >-
+        `HasTensorRank F f r` states that r is the least number of terms in a decomposition of the bilinear map f as a sum of products of a linear form in each input times a fixed output vector.
+  - result: R000059
+    path: lean/QuaternionComplexity/Split/Division.lean
+    declaration: QuaternionComplexity.hamilton_tensorRank_of_not_sum_sq
+    formal_statement: >-
+      theorem QuaternionComplexity.hamilton_tensorRank_of_not_sum_sq : ∀ {F : Type u_1} [inst : Field F], (¬∃ u v, u ^ 2 + v ^ 2 = -1) → HasTensorRank F (fun x y => x * y) 8
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that quaternion multiplication has tensor rank 8 over every field in which -1 is not a sum of two squares.
+      correspondence: >-
+        `HasTensorRank F f r` states that r is the least number of terms in a decomposition of the bilinear map f as a sum of products of a linear form in each input times a fixed output vector.
+  - result: R000060
+    path: lean/QuaternionComplexity/Inner/Bounds.lean
+    declaration: QuaternionComplexity.quaternionInner_tensorRank_ordered
+    formal_statement: >-
+      theorem QuaternionComplexity.quaternionInner_tensorRank_ordered : ∀ {F : Type u_1} [inst : Field F] [inst_1 : LinearOrder F] [IsStrictOrderedRing F] (n : ℕ), ∃ k, HasTensorRank F (quaternionInner n) k ∧ 7 * n ≤ k ∧ k ≤ 8 * n
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the quaternionic inner product of n pairs has tensor rank between 7n and 8n over every ordered field; this result records the lower bound.
+      correspondence: >-
+        `HasTensorRank F f r` states that r is the least number of terms in a decomposition of the bilinear map f as a sum of products of a linear form in each input times a fixed output vector.
+  - result: R000066
+    path: lean/QuaternionComplexity/Inner/Bounds.lean
+    declaration: QuaternionComplexity.quaternionInner_tensorRank_ordered
+    formal_statement: >-
+      theorem QuaternionComplexity.quaternionInner_tensorRank_ordered : ∀ {F : Type u_1} [inst : Field F] [inst_1 : LinearOrder F] [IsStrictOrderedRing F] (n : ℕ), ∃ k, HasTensorRank F (quaternionInner n) k ∧ 7 * n ≤ k ∧ k ≤ 8 * n
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the quaternionic inner product of n pairs has tensor rank between 7n and 8n over every ordered field; this result records the upper bound.
+      correspondence: >-
+        `HasTensorRank F f r` states that r is the least number of terms in a decomposition of the bilinear map f as a sum of products of a linear form in each input times a fixed output vector.
+  - result: R000061
+    path: lean/QuaternionComplexity/Inner/Basic.lean
+    declaration: QuaternionComplexity.quaternionInner_decomposition
+    formal_statement: >-
+      theorem QuaternionComplexity.quaternionInner_decomposition : ∀ {F : Type u_1} [inst : Field F] [CharZero F] (n : ℕ), HasTensorDecomposition F (quaternionInner n) (8 * n)
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the quaternionic inner product of n pairs has a decomposition with 8n terms over every field of characteristic 0.
+      correspondence: >-
+        `HasTensorDecomposition F f r` states that the bilinear map f is a sum of r products of a linear form in each input times a fixed output vector.
+  - result: R000062
+    path: lean/QuaternionComplexity/Division/Inverse.lean
+    declaration: QuaternionComplexity.inverse_11
+    formal_statement: >-
+      theorem QuaternionComplexity.inverse_11 : OptimalDivTotal (DivisionAt inverse) 11
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the quaternion inverse in this model is 11.
+      correspondence: >-
+        `DivisionAt f p g D` states that a dyadic straight-line program with divisions computes f as rational functions with p products, g gates, and D divisions, every divisor being a nonzero rational function. `OptimalDivTotal A k` states that some attainable triple has p + g + D = k and that every attainable triple has p + g + D at least k.
+  - result: R000063
+    path: lean/QuaternionComplexity/Division/Sandwich.lean
+    declaration: QuaternionComplexity.sandwich_total
+    formal_statement: >-
+      theorem QuaternionComplexity.sandwich_total : (∀ (p g D : ℕ), DivisionAt sandwich p g D → 9 ≤ p + g + D) ∧ ∃ p g D, DivisionAt sandwich p g D ∧ p + g + D = 36
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that every program for the sandwich product in this model costs at least 9; this result records the lower bound.
+      correspondence: >-
+        `DivisionAt f p g D` states that a dyadic straight-line program with divisions computes f as rational functions with p products, g gates, and D divisions, every divisor being a nonzero rational function.
+  - result: R000064
+    path: lean/QuaternionComplexity/Division/Sandwich.lean
+    declaration: QuaternionComplexity.sandwich_total
+    formal_statement: >-
+      theorem QuaternionComplexity.sandwich_total : (∀ (p g D : ℕ), DivisionAt sandwich p g D → 9 ≤ p + g + D) ∧ ∃ p g D, DivisionAt sandwich p g D ∧ p + g + D = 36
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the sandwich product has a program of total cost 36 in this model; this result records the upper bound.
+      correspondence: >-
+        `DivisionAt f p g D` states that a dyadic straight-line program with divisions computes f as rational functions with p products, g gates, and D divisions, every divisor being a nonzero rational function.
+  - result: R000065
+    path: lean/QuaternionComplexity/Split/Strassen.lean
+    declaration: QuaternionComplexity.matrix_two_tensorRank
+    formal_statement: >-
+      theorem QuaternionComplexity.matrix_two_tensorRank : ∀ (F : Type u_1) [inst : Field F], HasTensorRank F (fun X Y => X * Y) 7
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that 2 by 2 matrix multiplication has tensor rank 7 over every field.
+      correspondence: >-
+        `HasTensorRank F f r` states that r is the least number of terms in a decomposition of the bilinear map f as a sum of products of a linear form in each input times a fixed output vector.
 source:
   reference: P000004
-  revision: c82357f134cfd28e3053e1c490ede854b3a6d906
+  revision: 9605b4cb77dc06f4a57336fec5ab8e7316fd1ee6
 checker:
   name: Lean
   version: 4.35.0
@@ -440,10 +550,10 @@ replay:
 runs:
   - date: '2026-12-22'
     origin: opentanuki
-    duration_seconds: 2862
+    duration_seconds: 1667
     environment: >-
       Lean 4.35.0 with one worker thread. Lake rebuilt the modules that differ from an earlier compiled
-      revision, the audit then covered all 291 library modules, and leanchecker replayed the library.
+      revision, the audit then covered all 307 library modules, and leanchecker replayed the library.
     outcomes:
       R000003: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
       R000004: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
@@ -482,3 +592,13 @@ runs:
       R000039: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
       R000040: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
       R000041: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000057: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000058: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000059: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000060: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000061: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000062: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000063: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000064: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000065: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000066: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}

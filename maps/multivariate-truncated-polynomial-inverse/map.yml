@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000043
+kind: rational
+name: Multivariate truncated polynomial inverse
+slug: multivariate-truncated-polynomial-inverse
+symbol: 'u \mapsto u^{-1}'
+aliases:
+  - Rectangular truncated power series inversion
+
+summary: >-
+  The inverse of a power series in r variables truncated beyond the powers
+  x_i^(n_i) whose constant coefficient is invertible.
+
+tags:
+  - algebra
+  - associative-algebra
+  - polynomial-quotient
+  - local-algebra
+
+parameters:
+  r:
+    type: positive-integer
+    description: The number of variables.
+  exponents:
+    type: tuple
+    description: The truncation lengths $(n_1, \ldots, n_r)$, which are positive integers.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    object: O000112
+    bindings: {r: {parameter: r}, exponents: {parameter: exponents}, R: {parameter: R}}
+output:
+  symbol: 'u^{-1}'
+  object: O000112
+  bindings: {r: {parameter: r}, exponents: {parameter: exponents}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000112
+  bindings: {r: {parameter: r}, exponents: {parameter: exponents}, R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Write an element $u$ of $R[x_1, \ldots, x_r]/(x_1^{n_1}, \ldots, x_r^{n_r})$
+    as $u = u_0 + w$ with $u_0 \in R$ invertible and $w$ in the ideal generated
+    by the variables, and let $D \coloneqq (n_1 - 1) + \cdots + (n_r - 1)$ be
+    the largest total degree of a basis monomial. Since $w^{D+1} = 0$, the
+    geometric series for $u^{-1}$ terminates, and the inverse of $u$ is
+  expression: >-
+    u^{-1} \coloneqq \sum_{j=0}^{D} (-1)^j\,u_0^{-j-1}\,w^j\,.

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000850
+kind: multilinear
+name: Taft algebra comultiplication
+slug: taft-comultiplication
+symbol: '\Delta'
+
+summary: >-
+  The comultiplication of the Taft Hopf algebra $T_n(\zeta)$, in which $g$ is
+  group-like and $x$ is skew-primitive.
+
+tags: [algebra, associative-algebra, hopf-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The order of the group-like generator.
+    constraints:
+    - The order n is at least 2.
+  zeta:
+    type: scalar
+    description: A primitive n-th root of unity in F.
+  F:
+    type: field
+    description: A field containing a primitive n-th root of unity.
+
+base_ring: F
+
+inputs:
+  - symbol: u
+    object: O000278
+    bindings: {n: {parameter: n}, zeta: {parameter: zeta}, F: {parameter: F}}
+output:
+  dimension: {expression: 'n^4', latex: 'n^4'}
+  description: >-
+    The tensor product $T_n(\zeta) \otimes T_n(\zeta)$, with the basis of the
+    tensor products of two basis elements, ordered lexicographically by the pair
+    of factors.
+
+definition:
+  type: object-operation
+  object: O000278
+  bindings: {n: {parameter: n}, zeta: {parameter: zeta}, F: {parameter: F}}
+  operation: comultiplication
+  description: >-
+    As in Iyer and Kassel, Section 2.1, the comultiplication is the algebra
+    homomorphism $\Delta \colon T_n(\zeta) \to T_n(\zeta) \otimes T_n(\zeta)$
+    with $\Delta(g) = g \otimes g$ and $\Delta(x) = 1 \otimes x + x \otimes g$,
+    and the counit is given by $\varepsilon(g) = 1$ and $\varepsilon(x) = 0$.
+    For $0 \leq j < n$ let $[j]_\zeta \coloneqq 1 + \zeta + \cdots +
+    \zeta^{j-1}$, which is nonzero for $j > 0$ because $\zeta$ is a primitive
+    $n$-th root of unity, let $[j]_\zeta! \coloneqq [1]_\zeta [2]_\zeta \cdots
+    [j]_\zeta$, and for $0 \leq r \leq j$ let $\binom{j}{r}_\zeta \coloneqq
+    [j]_\zeta! / ([r]_\zeta!\, [j - r]_\zeta!)$. Since $(1 \otimes x)(x \otimes
+    g) = \zeta\, (x \otimes g)(1 \otimes x)$, the $\zeta$-binomial theorem gives
+    their formula (2.2), with exponents of $g$ taken modulo $n$,
+  expression: >-
+    \Delta(g^i x^j) \coloneqq \sum_{r=0}^{j} \binom{j}{r}_{\zeta}\, g^i x^r
+    \otimes g^{i+r} x^{j-r}\,.
+
+references: [P000013]

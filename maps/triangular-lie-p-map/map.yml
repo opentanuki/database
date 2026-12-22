@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000952
+kind: polynomial
+name: Upper triangular Lie algebra p-map
+slug: triangular-lie-p-map
+symbol: 'x \mapsto x^{[p]}'
+
+summary: >-
+  The $p$-map of the Lie algebras of strictly upper triangular and of trace-zero
+  upper triangular matrices over a field of characteristic $p$, which is the
+  $p$-th matrix power and vanishes identically on strictly upper triangular
+  matrices when $n \leq p$.
+
+tags: [algebra, lie-algebra, matrix-algebra, polynomial]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+    constraints: [The size n is at least 2.]
+  strict:
+    type: boolean
+    description: True for strictly upper triangular matrices and false for trace-zero upper triangular matrices.
+  p:
+    type: prime
+    description: The characteristic of the base field.
+  F:
+    type: field
+    description: A field of characteristic p.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000212
+    bindings: {n: {parameter: n}, strict: {parameter: strict}, F: {parameter: F}}
+output:
+  object: O000212
+  bindings: {n: {parameter: n}, strict: {parameter: strict}, F: {parameter: F}}
+
+polynomial:
+  equality: formal
+  degree: {expression: 'p'}
+  multidegree: [{expression: 'p'}]
+  homogeneous: true
+
+definition:
+  type: object-operation
+  object: O000212
+  bindings: {n: {parameter: n}, strict: {parameter: strict}, F: {parameter: F}}
+  operation: p-map
+  description: >-
+    Let $F$ have characteristic $p$. For a matrix $x$ in $\mathfrak n_n(F)$ or
+    $\mathfrak b_n(F)$, the matrix power $x^p$ lies in the same algebra, because
+    it is strictly upper triangular when $x$ is, and otherwise upper triangular
+    with trace equal to the $p$-th power of the trace of $x$. The $p$-map sends
+    $x$ to this power:
+  expression: >-
+    x^{[p]} \coloneqq x^p\,.
