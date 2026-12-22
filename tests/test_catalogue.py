@@ -127,6 +127,11 @@ class Catalogue(unittest.TestCase):
         without_base = obj.copy()
         del without_base["base_ring"]
         self.assertFalse(validator("object").is_valid(without_base))
+        # a search limited to a domain needs a base ring, even when no parameter is scalar
+        search = {"date": "2026-12-21", "outcome": "no-results", "references": ["P000002"]}
+        fixed = dict(without_base, parameters={"n": {"type": "positive-integer"}})
+        self.assertTrue(validator("object").is_valid(dict(fixed, literature_searches=[search])))
+        self.assertFalse(validator("object").is_valid(dict(fixed, literature_searches=[dict(search, domain="D000001")])))
         for patch in ({"dimension": 7}, {"base_ring": "S"},
                       {"featured_specializations": [{"domain": "D000001", "parameters": {"R": "D000002"}}]},
                       {"properties": obj["properties"] + [{"property": "unital", "value": False}]}):

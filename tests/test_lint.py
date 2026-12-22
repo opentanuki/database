@@ -19,7 +19,8 @@ class CatalogueGraph(unittest.TestCase):
         self.data = {}
         for path in ["maps/quaternion-multiplication/map.yml", "maps/quaternion-squaring/map.yml",
                      "objects/quaternions/object.yml", "domains/real-numbers/domain.yml",
-                     "domains/integers/domain.yml", "references/P000002.yml"]:
+                     "domains/integers/domain.yml", "references/P000002.yml",
+                     "families/hypercomplex-algebras/family.yml", "families/cayley-dickson-algebras/family.yml"]:
             self.data[path] = load(ROOT / path)
         self.square = self.data["maps/quaternion-squaring/map.yml"]
         self.obj = self.data["objects/quaternions/object.yml"]
@@ -80,12 +81,17 @@ class CatalogueGraph(unittest.TestCase):
                           arithmetic=dict(input="double", intermediate="double", output="double"),
                           experiments={"single": self.run})
         self.data["benchmarks/B000001.yml"] = self.bench
+        self.search = dict(date="2026-12-21", outcome="no-results", references=["P000002"],
+                           links={"zbMATH Open": "https://zbmath.org/"})
 
     def check(self, error=None):
         for path, item in self.data.items():
             dest = self.root / path
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(json.dumps(item) if isinstance(item, dict) else item, encoding="utf-8")
+            if isinstance(item, bytes):
+                dest.write_bytes(item)
+            else:
+                dest.write_text(json.dumps(item) if isinstance(item, dict) else item, encoding="utf-8")
         records, errors, warnings = lint(self.root)
         if error:
             self.assertIn(error, "\n".join(errors))
@@ -102,8 +108,8 @@ class CatalogueGraph(unittest.TestCase):
     def test_page_status(self):
         index = self.check()
         self.assertEqual(status_for(self.obj, index), "unassessed")
-        self.assertEqual(status_for(self.obj, index, domain="D000002"), "nothing-known")
-        self.assertEqual(status_for(index["M000001"], index), "nothing-known")
+        self.assertEqual(status_for(self.obj, index, domain="D000002"), "unassessed")
+        self.assertEqual(status_for(index["M000001"], index), "unassessed")
         self.assertEqual(status_for(self.obj, index, domain="D000001"), "little-known")
         for status, color in [("little-known", "red"), ("significant-progress", "yellow"),
                               ("well-understood", "green")]:
@@ -144,11 +150,78 @@ class CatalogueGraph(unittest.TestCase):
         for claim in (self.problem, self.result):
             del claim["domain"]
             claim["assumptions"] = [{"parameter": "R", "predicate": "characteristic-equal", "value": 2}]
+        self.obj["literature_searches"] = [self.search]
         records = self.check()
         self.assertEqual(status_for(self.obj, records), "unassessed")
         self.assertEqual(status_for(self.obj, records, domain="D000001"), "nothing-known")
         self.result["review"] = "unreviewed"
         self.assertEqual(status_for(self.obj, self.check()), "nothing-known")
+
+    def add_census(self):
+        """The census of two-dimensional algebras over F_2, with its parent family and field."""
+        family = load(ROOT / "families/two-dimensional-algebras/family.yml")
+        family["censuses"] = family["censuses"][:1]
+        self.data["families/two-dimensional-algebras/family.yml"] = family
+        for name in ("census-2d-f2.csv.gz", "census-2d.c"):
+            self.data[f"families/two-dimensional-algebras/{name}"] = (ROOT / "families/two-dimensional-algebras" / name).read_bytes()
+        self.data["families/small-finite-field-algebras/family.yml"] = load(ROOT / "families/small-finite-field-algebras/family.yml")
+        for q in (2, 3):
+            self.data[f"domains/finite-field-{q}/domain.yml"] = load(ROOT / f"domains/finite-field-{q}/domain.yml")
+        return family, family["censuses"][0]
+
+    def test_census_tables(self):
+        family, census = self.add_census()
+        records = self.check()
+        self.assertEqual(records["F000002"]["dimension"], 2)
+        census["members"] = 53
+        self.check("has 52 rows, not 53")
+        census["members"] = 52
+        census["domain"] = "D000004"
+        self.check("names a domain with 3 elements")
+        census["domain"] = "D000003"
+        census["sha256"] = "0" * 64
+        self.check("does not match its sha256")
+        census["sha256"] = load(ROOT / "families/two-dimensional-algebras/family.yml")["censuses"][0]["sha256"]
+        del census["columns"]["orbit_size"]
+        self.check("has columns code, tr, br, orbit_size")
+        census["columns"]["orbit_size"] = {"description": "Size of the class."}
+        family["censuses"].append(dict(census, checks="A second table for the same field."))
+        self.check("at most one census for each field")
+        del family["censuses"][1]
+        del family["dimension"]
+        self.check("dimension")
+        family["dimension"] = 2
+        self.data["families/small-finite-field-algebras/family.yml"]["parent"] = "F000002"
+        self.check("Cycle in parents")
+
+    def test_literature_searches(self):
+        # nothing known is shown only after a search that covered every measure found nothing
+        mult = self.data["maps/quaternion-multiplication/map.yml"]
+        self.assertEqual(status_for(mult, self.check()), "unassessed")
+        mult["literature_searches"] = [self.search]
+        self.assertEqual(status_for(mult, self.check()), "nothing-known")
+        limited = dict(self.search, measures=[{"id": "MEAS000001", "version": 1}])
+        mult["literature_searches"] = [limited]
+        self.assertEqual(status_for(mult, self.check()), "unassessed")
+        mult["literature_searches"] = [dict(self.search, outcome="results-found")]
+        self.assertEqual(status_for(mult, self.check()), "unassessed")
+        # a search limited to one domain supports nothing known for that domain only
+        mult["literature_searches"] = [dict(self.search, domain="D000002")]
+        records = self.check()
+        self.assertEqual(status_for(mult, records), "unassessed")
+        self.assertEqual(status_for(mult, records, domain="D000002"), "nothing-known")
+        self.assertEqual(status_for(mult, records, domain="D000001"), "unassessed")
+        # accepted results take precedence over an earlier search that found nothing
+        del self.square["complexity_assessment"]
+        self.square["literature_searches"] = [self.search]
+        self.assertEqual(status_for(self.square, self.check()), "unassessed")
+        # a search names what it searched and refers only to recorded measures and references
+        mult["literature_searches"] = [{"date": "2026-12-21", "outcome": "no-results"}]
+        self.check("literature_searches")
+        mult["literature_searches"] = [dict(self.search, references=["P000009"])]
+        self.check("P000009")
+        mult["literature_searches"] = [dict(limited, measures=[{"id": "MEAS000002", "version": 1}])]
+        self.check("MEAS000002")
 
     def test_model_and_dimensions(self):
         self.model["operations"].remove("subtract")

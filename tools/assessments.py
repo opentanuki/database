@@ -85,6 +85,13 @@ def assessments(subject):
     yield from subject.get("specialized_assessments", [])
 
 
+def searched_without_results(subject, domain=None):
+    """True when a recorded search covering every measure, and the requested domain, found nothing."""
+    return any(search["outcome"] == "no-results" and "measures" not in search
+               and search.get("domain") in (None, domain)
+               for search in subject.get("literature_searches", []))
+
+
 def check_assessment(subject, assessment, records):
     """Check the editorial evidence against an ID-indexed catalogue."""
     problems = set(assessment["core_problems"])
@@ -106,7 +113,10 @@ def check_assessment(subject, assessment, records):
 
 
 def status_for(subject, records, *, domain=None, parameters=None):
-    """Return the overview or one exact specialization from a validated catalogue."""
+    """Return the overview or one exact specialization from a validated catalogue.
+
+    Without a recorded judgment, applicable accepted results give unassessed. Without those either,
+    the page shows nothing-known only after a recorded search found nothing, and unassessed before."""
     scope = {k: v for k, v in (("domain", domain), ("parameters", parameters)) if v is not None}
     if scope:
         review = next((a for a in assessments(subject)
@@ -121,4 +131,4 @@ def status_for(subject, records, *, domain=None, parameters=None):
             mapping = records.get(entry["map"])
             if associated(subject, mapping) and _compatible(entry, scope, mapping, subject, records):
                 return "unassessed"
-    return "nothing-known"
+    return "nothing-known" if searched_without_results(subject, domain) else "unassessed"

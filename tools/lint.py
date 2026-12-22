@@ -1,6 +1,9 @@
 """Check a complete Open TANUKI catalogue offline with python -m tools.lint."""
 
 import argparse
+import csv
+import gzip
+import hashlib
 import json
 import os
 import re
@@ -70,9 +73,13 @@ def data_files(root):
             yield path
 
 
+# the directory of each record type is its plural
+DIRECTORIES = {kind: "families" if kind == "family" else kind + "s" for kind in KINDS}
+
+
 def record_type(relative):
-    kind = relative.parts[0].removesuffix("s")
-    if kind not in KINDS or relative.parts[0] != kind + "s":
+    kind = next((k for k, directory in DIRECTORIES.items() if directory == relative.parts[0]), None)
+    if kind is None:
         return None
     if (kind in VERSIONED or relative.stem == kind or len(relative.parts) == 2
             or re.fullmatch(r"[A-Z]+[0-9]+", relative.stem)):
@@ -312,8 +319,37 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path):
                     checks.circuit_cost(entry, counts, records, current, record.get("options", {}))
 
 
+def check_census(census, records, path):
+    """Match a census table to its record: digest, header, row count, and distinct codes."""
+    domain = records[census["domain"]]
+    require(domain.get("cardinality") == census["field"],
+            f"Census over F_{census['field']} names a domain with {domain.get('cardinality')} elements")
+    local_file(path, census["generator"])
+    table = local_file(path, census["table"])
+    require(hashlib.sha256(table.read_bytes()).hexdigest() == census["sha256"], f"{census['table']} does not match its sha256")
+    require(census["key"] in census["columns"], f"Key column {census['key']} is not described")
+    with gzip.open(table, "rt", encoding="utf-8", newline="") as handle:
+        reader = csv.reader(handle)
+        header = next(reader, [])
+        require(sorted(header) == sorted(census["columns"]), f"{census['table']} has columns {', '.join(header)}")
+        position = header.index(census["key"])
+        codes, count = set(), 0
+        for row in reader:
+            require(len(row) == len(header), f"{census['table']} has a malformed row {count + 2}")
+            codes.add(row[position])
+            count += 1
+    require(count == census["members"], f"{census['table']} has {count} rows, not {census['members']}")
+    require(len(codes) == count, f"{census['table']} repeats a code")
+
+
 def check_record(kind, record, records, path):
     check_links(kind, record, records)
+    if kind == "family":
+        fields = [census["field"] for census in record.get("censuses", [])]
+        require(len(fields) == len(set(fields)), "A family has at most one census for each field")
+        for census in record.get("censuses", []):
+            check_census(census, records, path)
+        return
     if kind in ("map", "object", "domain"):
         check_page(kind, record, records, path)
     elif kind in VERSIONED:
@@ -411,7 +447,7 @@ def lint(root=ROOT):
             errors.append(f"{path.relative_to(root)} — Unrecognized data file or unreferenced attachment")
     if not records:
         errors.append("No catalogue records found")
-    graphs = {"dependencies": {}, "supersedes": {}, "replacements": {}, "components": {}}
+    graphs = {"dependencies": {}, "supersedes": {}, "replacements": {}, "components": {}, "parents": {}}
     questions = {}
     for key, item in records.items():
         if sources[key][0] == "problem" and item.get("lifecycle", {}).get("status", "active") == "active":
@@ -440,6 +476,8 @@ def lint(root=ROOT):
                 linked = {link["problem"] for link in record.get("problems", [])}
                 for candidate in sorted(possible - linked):
                     warnings.append(f"{relative} — Review possible link to {candidate} with identical scope")
+            if kind == "family" and "parent" in record:
+                graphs["parents"][key] = [record["parent"]]
             if kind == "measure":
                 graphs["components"][key] = [pin(v["measure"]) for v in record.get("components", {}).values()]
             if "replaced_by" in record.get("lifecycle", {}):

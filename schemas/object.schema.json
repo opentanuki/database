@@ -17,6 +17,13 @@
     "symbol": {"$ref": "common.schema.json#/$defs/text", "description": "Conventional notation for the object in LaTeX without math delimiters."},
     "aliases": {"$ref": "common.schema.json#/$defs/textList", "description": "Other names for this object."},
     "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "families": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "common.schema.json#/$defs/familyId"},
+      "description": "Families the object belongs to, naming the most specific ones, since membership in a family implies membership in its parent families."
+    },
     "construction": {
       "description": "How to construct the object for each permitted choice of parameters, given here, in a separate file, or both.",
       "type": "object",
@@ -78,6 +85,10 @@
       "description": "Overall judgment of progress on the object's complexity questions, shown on its overview page with any scope restriction, and omitted until the evidence has been assessed."
     },
     "specialized_assessments": { "$ref": "common.schema.json#/$defs/specializedAssessments" },
+    "literature_searches": {
+      "$ref": "common.schema.json#/$defs/literatureSearches",
+      "description": "Searches for complexity results about the object. Without accepted results, a search with no restriction to particular measures that found nothing makes the object show as nothing known."
+    },
     "featured_specializations": {
       "$ref": "common.schema.json#/$defs/featuredSpecializations",
       "description": "Special cases to highlight on the object page, in display order, such as fixing n = 3 in R[x]/(x^n) to select R[x]/(x^3) over every admissible base ring R."
@@ -99,6 +110,13 @@
       "if": {
         "required": ["featured_specializations"],
         "properties": { "featured_specializations": {"contains": {"required": ["domain"]}} }
+      },
+      "then": { "required": ["base_ring"] }
+    },
+    {
+      "if": {
+        "required": ["literature_searches"],
+        "properties": { "literature_searches": {"contains": {"required": ["domain"]}} }
       },
       "then": { "required": ["base_ring"] }
     },

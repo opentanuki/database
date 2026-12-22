@@ -25,6 +25,11 @@
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$(?![\\s\\S])",
       "description": "A name beginning with a letter and containing only letters, digits, and underscores."
     },
+    "familyId": {
+      "type": "string",
+      "pattern": "^F(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
+      "description": "Permanent identifier for a family of mathematical objects, such as F000001."
+    },
     "objectId": {
       "type": "string",
       "pattern": "^O(?:[0-9]{6}|[1-9][0-9]{6,})$(?![\\s\\S])",
@@ -248,6 +253,39 @@
         "remaining_questions": { "$ref": "#/$defs/text", "description": "Questions that remain unresolved, including limitations on the domains, operations, or models covered." },
         "reviewers": { "$ref": "#/$defs/contributors", "description": "People or groups who evaluated the evidence for this assessment." }
       }
+    },
+    "literatureSearch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "outcome"],
+      "anyOf": [{ "required": ["references"] }, { "required": ["links"] }],
+      "description": "Dated record of a search of the literature and other sources for complexity results about a map or object. A search that found no results lets a page without results say that nothing is known, instead of that nothing has been assessed.",
+      "properties": {
+        "date": { "$ref": "#/$defs/date", "description": "Date the search was completed." },
+        "domain": { "$ref": "#/$defs/domainId", "description": "Scalar domain to which the search was limited, omitted for a search covering every admissible domain." },
+        "measures": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/measureReference" },
+          "description": "Measures whose results the search looked for, omitted for a search for results under any measure. A search limited to some measures is shown on the page but does not support the nothing-known status."
+        },
+        "outcome": {
+          "enum": ["no-results", "results-found"],
+          "description": "What the search found: no-results when no complexity result about the subject was found within the stated scope, and results-found when results exist in the sources searched, whether or not they are recorded yet."
+        },
+        "references": { "$ref": "#/$defs/references", "description": "Catalogued sources that were searched, such as surveys and books." },
+        "links": { "$ref": "#/$defs/links", "description": "Other sources that were searched, such as bibliographic databases and search engines, indexed by descriptive labels." },
+        "notes": { "$ref": "#/$defs/text", "description": "How the search was carried out, including the queries used and any results found but not yet recorded." },
+        "searchers": { "$ref": "#/$defs/contributors", "description": "People or groups who carried out the search." }
+      }
+    },
+    "literatureSearches": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/literatureSearch" },
+      "description": "Searches for complexity results about the record, oldest first."
     },
     "specializedAssessments": {
       "description": "Assessments limited to particular choices of domain or parameters, with at most one judgment for each choice.",

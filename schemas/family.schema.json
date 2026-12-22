@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/family.schema.json",
+  "title": "Open TANUKI family",
+  "description": "A family of mathematical objects grouped on one page, such as the Cayley-Dickson algebras. Objects name the families they belong to. A family may instead enumerate its members in census tables, one row for each isomorphism class, when the members are too many for individual records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "slug",
+    "summary",
+    "tags"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/familyId"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Name of the family."
+    },
+    "slug": {
+      "$ref": "common.schema.json#/$defs/slug",
+      "description": "Name used in the URL of the family page."
+    },
+    "symbol": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Conventional notation for a member of the family in LaTeX without math delimiters."
+    },
+    "aliases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/text"
+      },
+      "description": "Other names for the family."
+    },
+    "summary": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "One-sentence description of the family."
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "What the members have in common and how the family is organized, in a few paragraphs."
+    },
+    "tags": {
+      "$ref": "common.schema.json#/$defs/tags"
+    },
+    "parent": {
+      "$ref": "common.schema.json#/$defs/familyId",
+      "description": "The family that contains this one, omitted for a top-level family."
+    },
+    "dimension": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Dimension shared by every member, required for a family with census tables."
+    },
+    "censuses": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/census"
+      },
+      "description": "Tables enumerating the members up to isomorphism, one for each field of scalars."
+    },
+    "references": {
+      "$ref": "common.schema.json#/$defs/references"
+    },
+    "links": {
+      "$ref": "common.schema.json#/$defs/links"
+    },
+    "contributors": {
+      "$ref": "common.schema.json#/$defs/catalogueContributors"
+    },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "properties": {
+        "replaced_by": {
+          "$ref": "common.schema.json#/$defs/familyId"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "censuses"
+        ]
+      },
+      "then": {
+        "required": [
+          "dimension"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "census": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "domain",
+        "table",
+        "sha256",
+        "members",
+        "key",
+        "columns",
+        "generator"
+      ],
+      "description": "One table listing every member over one finite field up to isomorphism, in which each row is the least code of an isomorphism class, as defined in tools/census.py. A column may record a complexity value of each member's product, which makes the table itself the evidence for those values.",
+      "properties": {
+        "field": {
+          "enum": [
+            2,
+            3,
+            4,
+            5,
+            7,
+            8,
+            9
+          ],
+          "description": "Order of the field of scalars, whose elements are encoded as in tools/census.py."
+        },
+        "domain": {
+          "$ref": "common.schema.json#/$defs/domainId",
+          "description": "The field of scalars as a catalogue domain, which must have the same number of elements."
+        },
+        "table": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*\\.csv\\.gz$(?![\\s\\S])",
+          "description": "Gzip-compressed CSV file in the family's directory, with a header row and one row for each isomorphism class."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])",
+          "description": "SHA-256 digest of the compressed table, which pins the table that the family's claims refer to."
+        },
+        "members": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of isomorphism classes, equal to the number of rows."
+        },
+        "key": {
+          "$ref": "common.schema.json#/$defs/identifier",
+          "description": "Column holding the canonical code of each class."
+        },
+        "columns": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/column"
+          },
+          "description": "Every column of the table, including the key, with its meaning."
+        },
+        "generator": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*$(?![\\s\\S])",
+          "description": "Source file in the family's directory of the program that produced the table."
+        },
+        "checks": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Independent checks of the table, such as published class counts and rank distributions that it reproduces."
+        },
+        "references": {
+          "$ref": "common.schema.json#/$defs/references",
+          "description": "Sources for the classification and the values in the table."
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Meaning of the column's values."
+        },
+        "quantity": {
+          "enum": [
+            "tensor-rank",
+            "border-rank",
+            "border-rank-lower-bound",
+            "border-rank-upper-bound",
+            "orbit-size",
+            "tensor-class"
+          ],
+          "description": "What a complexity column records about each member's product: its tensor rank over the census field, its geometric border rank, or a bound on it. orbit-size counts the laws in the class and tensor-class names the class under independent basis changes."
+        }
+      }
+    }
+  }
+}

@@ -33,6 +33,7 @@ and it lives in the directory named after that type:
 |---|---|---|---|
 | Domain | `D` | `domains/` | A ring or field of scalars, or a family or class of them |
 | Object | `O` | `objects/` | A construction, such as the quaternions over a ring `R` |
+| Family | `F` | `families/` | A group of objects, such as the Cayley-Dickson algebras, or a census of small algebras |
 | Map | `M` | `maps/` | An operation on objects, such as quaternion multiplication |
 | Model | `MOD` | `models/` | Which computations are allowed and when one is correct |
 | Measure | `MEAS` | `measures/` | What a computation costs and how costs are compared |
@@ -240,6 +241,55 @@ fails when a numerator or denominator would exceed 8192 bits.
 Comparing two such bounds is a mathematical question that evaluating them at a
 particular value of `n` cannot settle, so the tools never order asymptotic
 bounds by evaluation.
+
+## Families and censuses
+
+A family groups objects on one page. An object names the most specific families
+it belongs to in `families`, and a family names the family containing it in
+`parent`, so the Cayley-Dickson algebras lie inside the hypercomplex algebras
+and the quaternions need only name the first.
+
+Some families have too many members for a record each. Such a family lists its
+members in census tables instead, one table for each field of scalars, with one
+row for each isomorphism class. Two laws of dimension `d` over the field with
+`q` elements are isomorphic when a simultaneous change of basis in both inputs
+and the output carries one to the other, and each row holds the least code in
+its class, as defined in [tools/census.py](../tools/census.py). A census names
+its field, the matching domain, a gzip-compressed CSV table and its SHA-256
+digest, the number of rows, the key column, every column with its meaning, and
+the program that produced the table:
+
+```yaml
+censuses:
+  - field: 2
+    domain: D000003
+    table: census-2d-f2.csv.gz
+    sha256: 24f3375d82d2985b5e856576aba32a49b5529de4240f36fab7dd2968501f0fe1
+    members: 52
+    key: code
+    columns:
+      code:
+        description: Least code of the class.
+      tr:
+        quantity: tensor-rank
+        description: Tensor rank of the product over the census field.
+    generator: census-2d.c
+```
+
+A column with a `quantity` records a complexity value of every member's
+product, so that the table is the evidence for each member's value. The linter
+checks the digest, the columns, the row count, and that no code repeats. The
+census tool finds the class of any law and replays the whole table:
+
+```sh
+python -m tools.census lookup F000002 --field 7 1,0,0,0,0,0,0,0
+python -m tools.census verify F000003
+```
+
+The first command accepts a census code or the coefficients in code order, and
+the second needs numpy. Censuses cover dimension two over the fields with at
+most nine elements and dimension three over the field with two elements.
+Larger cases are recorded only through bounds on whole families.
 
 ## Maps
 
@@ -459,16 +509,20 @@ important complexity questions are understood, which the overview page shows as
 a color. The judgment for the whole page is `complexity_assessment`, while
 `specialized_assessments` adds judgments limited to a scalar domain, to a
 choice of parameters, or to both, each fixing at least one value. Three
-statuses are recorded by editors, and two more are derived from the results in
-the catalogue:
+statuses are recorded by editors, and two more are derived from the results and
+literature searches in the catalogue:
 
 | Display | Status | Source | Meaning |
 |---|---|---|---|
-| White | `nothing-known` | Derived | No applicable accepted, established result is recorded. |
+| White | `nothing-known` | Derived | A recorded search found no result, and no applicable accepted, established result is recorded. |
 | Red | `little-known` | Recorded | Only preliminary results, elementary bounds, or direct constructions are known. |
 | Yellow | `significant-progress` | Recorded | Substantial improvements are known, with important problems still open. |
 | Green | `well-understood` | Recorded | The principal questions are mostly or fully settled within the stated scope. |
-| Unrated | `unassessed` | Derived | Accepted, established results exist, but no judgment has been recorded. |
+| Unrated | `unassessed` | Derived | No judgment is recorded, and either accepted, established results exist or no search has found that nothing is known. |
+
+A page without results is therefore unrated until someone records a search, so
+that the catalogue can list a map before anyone has looked for its complexity
+without claiming that nothing is known about it.
 
 An assessment lists the core problems that determine how well its subject is
 understood, chosen for their mathematical significance and including important
@@ -502,3 +556,33 @@ implications between different conditions are left to reviewers. The function
 validated catalogue, or, given `domain=` and `parameters=`, the status of the
 specialization with exactly that scope, and `COLORS` in the same module maps
 each status to its display color.
+
+### Literature searches
+
+A map or object records each search for results about its complexity in
+`literature_searches`, oldest first. A search gives its date, the sources it
+covered as catalogue references or as labeled links, and its outcome:
+`no-results` when nothing about the subject was found within the stated scope,
+and `results-found` when the sources contain results, whether or not they are
+recorded yet. A search can be limited to one scalar domain with `domain`, which
+requires a base ring, and to particular measures with `measures`:
+
+```yaml
+literature_searches:
+  - date: '2026-12-21'
+    outcome: no-results
+    references: [P000001]
+    links:
+      zbMATH Open: https://zbmath.org/
+      arXiv: https://arxiv.org/
+    notes: Searched for the map's name and its aliases with tensor rank, border rank, and arithmetic complexity.
+    searchers:
+      - name: Open TANUKI
+```
+
+Without a recorded judgment and without applicable accepted results, the page is
+white when some search with outcome `no-results` covered every measure and
+either every domain or the requested one. A search limited to some measures is
+listed on the page but leaves it unrated, since results under other measures
+may exist. Accepted results always take precedence over an earlier search, so a
+page with results is never white.
