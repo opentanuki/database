@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000220
+kind: multilinear
+name: Outer product and an independent inner product
+slug: outer-product-and-independent-inner-product
+symbol: '((x, u), (y, v)) \mapsto (xy^{\mathsf{T}}, u \cdot v)'
+
+aliases:
+  - Schönhage's direct sum
+
+summary: >-
+  The direct sum of the outer product of vectors of lengths a and c and the inner product
+  of two further vectors of length d, in which the two products share no variables.
+  Schönhage uses the case d = (a - 1)(c - 1) to show that border rank is not additive.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - border-rank
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  a:
+    type: positive-integer
+  c:
+    type: positive-integer
+  d:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: (x, u)
+    dimension: {expression: 'a+d', latex: 'a+d'}
+    description: >-
+      The coordinates of a vector x of length a followed by those of a vector u of
+      length d.
+  - symbol: (y, v)
+    dimension: {expression: 'c+d', latex: 'c+d'}
+    description: >-
+      The coordinates of a vector y of length c followed by those of a vector v of
+      length d.
+
+output:
+  dimension: {expression: 'a*c+1', latex: 'ac+1'}
+  description: >-
+    The entries of the a by c outer product of x and y in row-major order, followed by
+    the inner product of u and v.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $a, c, d \ge 1$, and write $x = (x_1, \dots, x_a)$, $u = (u_1, \dots, u_d)$,
+    $y = (y_1, \dots, y_c)$, and $v = (v_1, \dots, v_d)$. The map sends the two inputs
+    to the outer product of $x$ and $y$ together with the inner product of $u$ and $v$:
+  expression: >-
+    (xy^{\mathsf{T}})_{ik} \coloneqq x_i\, y_k\,, \quad 1 \le i \le a,\ 1 \le k \le c\,, \qquad u \cdot v \coloneqq \sum_{j=1}^{d} u_j\, v_j\,.
+
+featured_specializations:
+  - name: Schönhage's example
+    parameters: {d: {expression: '(a-1)*(c-1)'}}
+
+references: [P000151]
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {expression: 'a+1'}, n: {expression: 'd+1'}, p: {expression: 'c+1'}}
+    description: >-
+      Restrict the factors of the product of an $(a+1) \times (d+1)$ matrix and a
+      $(d+1) \times (c+1)$ matrix to the block-diagonal matrices
+      $\begin{pmatrix} x & 0 \\ 0 & u^{\mathsf{T}} \end{pmatrix}$ and
+      $\begin{pmatrix} y^{\mathsf{T}} & 0 \\ 0 & v \end{pmatrix}$, with $x$, $y$, $u$,
+      and $v$ as columns. Their product is block diagonal with the blocks
+      $xy^{\mathsf{T}}$ and $u \cdot v$, so the map is this restriction followed by
+      the projection onto the two diagonal blocks.

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000663
+kind: polynomial
+name: Constacyclic convolution squaring
+slug: constacyclic-convolution-squaring
+symbol: 'u \mapsto u^2'
+
+summary: >-
+  The square of an element of the quotient of R[x] by x^n - c for a unit c, the
+  constacyclic convolution of a vector with itself.
+
+tags:
+  - algebra
+  - associative-algebra
+  - polynomial
+  - polynomial-quotient
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length, which is the dimension of the algebra.
+  c:
+    type: scalar
+    description: A unit of R.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    object: O000111
+    bindings: {n: {parameter: n}, c: {parameter: c}, R: {parameter: R}}
+output:
+  symbol: w
+  object: O000111
+  bindings: {n: {parameter: n}, c: {parameter: c}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000111
+  bindings: {n: {parameter: n}, c: {parameter: c}, R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $u = \sum_{i<n} u_ix^i$. Since $x^n = c$ in the quotient, the
+    coefficients of the square of $u$ are, for $0 \le k < n$,
+  expression: >-
+    w_k \coloneqq \sum_{i=0}^{k} u_i\,u_{k-i} + c\sum_{i=k+1}^{n-1} u_i\,u_{n+k-i}\,.
+
+relationships:
+  - type: derived-from
+    map: M000311
+    bindings: {n: {parameter: n}, c: {parameter: c}, R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.

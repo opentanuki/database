@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000127
+name: Clifford algebras
+slug: clifford-algebras
+symbol: 'Cl_{p,q}(R)'
+aliases:
+  - Geometric algebras
+  - Clifford algebras of diagonal quadratic forms
+summary: >-
+  The Clifford algebras of the diagonal quadratic forms with p squares equal to
+  1 and q squares equal to -1, of dimension 2^(p+q), in the basis of blades.
+tags:
+  - algebra
+  - associative-algebra
+  - clifford-algebra
+
+families: [F000145]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: generators-and-relations
+  coefficient_ring: D000002
+  definition: |
+    Let $m \coloneqq p + q$, let $\varepsilon_i \coloneqq 1$ for
+    $1 \le i \le p$ and $\varepsilon_i \coloneqq -1$ for $p < i \le m$, and for
+    a subset $A$ of $\{1, \ldots, m\}$ let
+    $\varepsilon(A) \coloneqq \prod_{i \in A}\varepsilon_i$. For subsets $S$
+    and $T$, let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with
+    $s > t$, and write $S \mathbin{\triangle} T$ for their symmetric
+    difference. The Clifford algebra $Cl_{p,q}(R)$ is the free $R$-module with
+    basis $e_S$ for $S \subseteq \{1, \ldots, m\}$, ordered by the integer
+    $\sum_{s \in S} 2^{s-1}$, and with the product
+
+    $$e_Se_T \coloneqq (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,e_{S \mathbin{\triangle} T}\,.$$
+
+    The generators $e_i \coloneqq e_{\{i\}}$ satisfy $e_i^2 = \varepsilon_i$ and
+    $e_ie_j = -e_je_i$ for $i \neq j$, and the blade $e_S$ is the product of
+    the $e_s$ for $s \in S$ in increasing order, so that $Cl_{p,q}(R)$ is the
+    Clifford algebra of the quadratic form
+    $x_1^2 + \cdots + x_p^2 - x_{p+1}^2 - \cdots - x_m^2$.
+
+dimension: {expression: '2^(p+q)'}
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $e_\emptyset$ is the identity.
+  - property: associative
+    value: true
+    justification: >-
+      Modulo 2, $N(S, T)$ is additive in each argument under symmetric
+      difference, and $\varepsilon$ is multiplicative under symmetric
+      difference, so both bracketings of $e_Se_Te_U$ equal
+      $(-1)^{N(S,T) + N(S,U) + N(T,U)}\varepsilon(S \cap T)\varepsilon(S \cap U)\varepsilon(T \cap U)\,e_{S \triangle T \triangle U}$.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two every sign in the product is $1$, so $e_Se_T = e_Te_S$.
+  - property: commutative
+    value: false
+    assumptions:
+      - parameter: p
+        predicate: custom
+        condition: p + q is at least 2.
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $e_1e_2 = e_{\{1,2\}}$ differs from $e_2e_1 = -e_{\{1,2\}}$.
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: p, predicate: equal, value: {expression: 'q'}}
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      Sending $e_1$ and $e_2$ to $\left(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\right)$
+      and $\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$ gives
+      $Cl_{1,1}(R) \cong M_2(R)$ when 2 is invertible. Sending the old
+      generators $e_i$ to $e_i \otimes f_1f_2$ and the two new ones to
+      $1 \otimes f_1$ and $1 \otimes f_2$, where $f_1$ and $f_2$ generate
+      $Cl_{1,1}(R)$, gives
+      $Cl_{p+1,q+1}(R) \cong Cl_{p,q}(R) \otimes Cl_{1,1}(R)$, so that
+      $Cl_{p,p}(R) \cong M_{2^p}(R)$, which is simple over a field.
+
+relationships:
+  - type: isomorphic-to
+    object: O000100
+    bindings: {n: {expression: '2^p'}, R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: {expression: 'q'}}
+      - {parameter: R, predicate: invertible, value: 2}
+    description: >-
+      The neutral Clifford algebra $Cl_{p,p}(R)$ is isomorphic to the matrix
+      algebra $M_{2^p}(R)$ when 2 is invertible in $R$, through its spinor
+      representation.
+  - type: has-specialization
+    object: O000004
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 0}
+      - {parameter: q, predicate: equal, value: 2}
+    description: >-
+      The algebra $Cl_{0,2}(R)$ is the quaternion algebra, with $i = e_1$,
+      $j = e_2$, and $k = e_{\{1,2\}}$.

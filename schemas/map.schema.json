@@ -95,11 +95,11 @@
         "coefficient_ring": { "$ref": "common.schema.json#/$defs/domainId", "description": "Domain containing the coefficients as written, before they are interpreted in the base ring, such as the integers for integer structure constants." },
         "expression": {
           "$ref": "common.schema.json#/$defs/text",
-          "description": "LaTeX formula without math delimiters, which states the rule for a formula or an inline recurrence and otherwise illustrates it, for example by showing how the arguments enter an object operation."
+          "description": "LaTeX formula without math delimiters, which states the rule for a formula or an inline recurrence and otherwise illustrates it, for example by showing how the arguments enter an object operation, writing the defined quantity with \\coloneqq, as in z \\coloneqq xy."
         },
         "description": {
           "$ref": "common.schema.json#/$defs/text",
-          "description": "Additional conventions needed to interpret the rule, such as normalization or the ordering of tensor indices."
+          "description": "Introduction to the rule, read before the expression: the variables and conventions it uses, such as coordinates, normalization, or the ordering of tensor indices."
         },
         "file": {
           "$ref": "common.schema.json#/$defs/relativePath",
@@ -191,8 +191,15 @@
   "allOf": [
     {
       "if": { "properties": { "kind": { "const": "polynomial" } } },
+      "then": { "required": ["polynomial"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "rational" } } },
+      "then": { "properties": { "polynomial": false } }
+    },
+    {
+      "if": { "properties": { "kind": { "enum": ["polynomial", "rational"] } } },
       "then": {
-        "required": ["polynomial"],
         "properties": { "definition": { "properties": { "type": { "not": { "enum": ["matrix", "tensor", "multiplication-table"] } } } } }
       },
       "else": {

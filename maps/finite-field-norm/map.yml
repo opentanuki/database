@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000675
+kind: polynomial
+name: Finite field norm
+slug: finite-field-norm
+symbol: 'a \mapsto N(a)'
+
+summary: >-
+  The norm of the field with q^n elements over its subfield with q elements, a
+  homogeneous polynomial of degree n in the coordinates.
+
+tags:
+  - algebra
+  - finite-field
+  - field-extension
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of the extension.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree n over K.
+  K:
+    type: finite-field
+    description: The base field, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000118
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The norm, as an element of $K$.
+
+definition:
+  type: object-operation
+  object: O000118
+  bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+  operation: field-norm
+  description: >-
+    Let $q$ be the number of elements of $K$. For an element $a$ of $K[y]/(g)$,
+    let $M_a$ be the $n \times n$ matrix over $K$ of multiplication by $a$ in
+    the basis $1, y, \ldots, y^{n-1}$, whose entries are linear in the
+    coordinates of $a$. The norm of $a$, which at every $a$ takes the value
+    $a\,a^q \cdots a^{q^{n-1}}$ of the product of its conjugates, is the
+    polynomial
+  expression: >-
+    N(a) \coloneqq \det(M_a)\,.

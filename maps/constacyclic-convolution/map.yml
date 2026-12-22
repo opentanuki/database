@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000311
+kind: multilinear
+name: Constacyclic convolution
+slug: constacyclic-convolution
+symbol: 'u \ast_c v'
+
+aliases:
+  - Cyclic convolution
+  - Negacyclic convolution
+  - Multiplication modulo xⁿ - c
+
+summary: >-
+  The product of two polynomials of length n modulo xⁿ - c, which is the cyclic
+  convolution for c = 1 and the negacyclic convolution for c = -1.
+
+tags:
+  - algebra
+  - multiplication
+  - polynomial
+  - polynomial-quotient
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length, which is the dimension of the algebra.
+  c:
+    type: scalar
+    description: A unit of R.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    object: O000111
+    bindings: {n: {parameter: n}, c: {parameter: c}, R: {parameter: R}}
+  - symbol: v
+    object: O000111
+    bindings: {n: {parameter: n}, c: {parameter: c}, R: {parameter: R}}
+output:
+  symbol: w
+  object: O000111
+  bindings: {n: {parameter: n}, c: {parameter: c}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000111
+  bindings: {n: {parameter: n}, c: {parameter: c}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $u = \sum_{i<n} u_ix^i$ and $v = \sum_{i<n} v_ix^i$. Since $x^n = c$
+    in the quotient, the coefficients of their product are, for $0 \le k < n$,
+  expression: >-
+    w_k \coloneqq \sum_{i=0}^{k} u_i\,v_{k-i} + c\sum_{i=k+1}^{n-1} u_i\,v_{n+k-i}\,.
+
+featured_specializations:
+  - parameters: {c: 1}
+    name: Cyclic convolution
+  - parameters: {c: -1}
+    name: Negacyclic convolution

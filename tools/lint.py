@@ -216,7 +216,8 @@ def check_page(kind, record, records, path):
         n = checks.number(value, params)
         require(n is None or n >= 0 and n.denominator == 1, "Degree must be a nonnegative integer")
     if definition["type"] == "straight-line-program":
-        check_program(program(definition, path), sizes, division_free=True)
+        # only a rational map may be defined by a program that divides
+        check_program(program(definition, path), sizes, division_free=record["kind"] != "rational")
 
 
 def check_definition(kind, record, records):

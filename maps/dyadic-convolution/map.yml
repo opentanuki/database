@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000015
+kind: multilinear
+name: Dyadic convolution
+slug: dyadic-convolution
+symbol: 'x \ast y'
+aliases:
+  - XOR convolution
+  - Multiplication in the group algebra of C_2^n
+
+summary: >-
+  The multiplication of the group algebra of the elementary abelian group of
+  order 2ⁿ, which convolves coefficient vectors over the bitwise exclusive or.
+
+tags:
+  - algebra
+  - group-algebra
+
+parameters:
+  n:
+    type: nonnegative-integer
+  R:
+    type: commutative-unital-ring
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000009
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000009
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000009
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000009
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $x = \sum_g x_g e_g$ and $y = \sum_g y_g e_g$, with sums over
+    $g \in \mathbb{F}_2^n$. Their product is the dyadic convolution
+  expression: >-
+    z \coloneqq xy = \sum_{h \in \mathbb{F}_2^n} \Bigl(\sum_{g \in \mathbb{F}_2^n} x_g\, y_{g \oplus h}\Bigr) e_h\,.
+
+relationships:
+  - type: uses
+    map: M000016
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Walsh-Hadamard transform turns dyadic convolution into the
+      coordinatewise product, $\widehat{xy}_h = \hat{x}_h \hat{y}_h$. When $2$ is
+      invertible, a product therefore costs three transforms and $2^n$
+      coordinate products.

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000653
+kind: polynomial
+name: Matrix determinant over field extensions
+slug: matrix-determinant-over-field-extensions
+symbol: 'X \mapsto \det(X)'
+
+summary: >-
+  The determinant of an n by n matrix with entries in a field extension L of
+  degree d of K, computed with coefficients in K.
+
+tags:
+  - algebra
+  - matrix-algebra
+  - associative-algebra
+  - field-extension
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  d:
+    type: positive-integer
+    description: The degree of the field extension.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree d over K, which defines the extension.
+  K:
+    type: field
+    description: The base field.
+
+base_ring: K
+
+inputs:
+  - symbol: X
+    object: O000105
+    bindings: {n: {parameter: n}, d: {parameter: d}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: D
+  dimension: {expression: 'd'}
+  description: >-
+    The determinant, as an element of $L$ in the basis $1, y, \ldots, y^{d-1}$.
+
+definition:
+  type: object-operation
+  object: O000105
+  bindings: {n: {parameter: n}, d: {parameter: d}, g: {parameter: g}, K: {parameter: K}}
+  operation: determinant
+  description: >-
+    Let $L \coloneqq K[y]/(g)$, write $x_{ij} \in L$ for the entry of $X$ in row
+    $i$ and column $j$, and write $S_n$ for the group of permutations of $\{1,
+    \ldots, n\}$. The determinant of $X$ is the element of $L$
+  expression: >-
+    \det(X) \coloneqq \sum_{\pi \in S_n} \operatorname{sgn}(\pi) \prod_{i=1}^{n} x_{i\pi(i)}\,.

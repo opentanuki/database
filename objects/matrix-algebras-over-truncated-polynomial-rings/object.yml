@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000104
+name: Matrix algebras over truncated polynomial rings
+slug: matrix-algebras-over-truncated-polynomial-rings
+symbol: 'M_n(R[t]/(t^d))'
+aliases:
+  - Matrix algebras over the dual numbers
+summary: >-
+  The algebras of n by n matrices whose entries are truncated polynomials of
+  length d, viewed as algebras of dimension n²d over the coefficient ring R.
+tags:
+  - algebra
+  - associative-algebra
+  - matrix-algebra
+  - local-algebra
+
+families: [F000141]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  d:
+    type: positive-integer
+    description: The length of the truncated polynomial coefficients.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $E_{ij}$ be the matrix units of $M_n(R)$, write $\delta_{jk}$ for $1$
+    when $j = k$ and for $0$ otherwise, and read $t^m$ as $0$ when $m \ge d$.
+    The algebra $M_n(R[t]/(t^d))$ consists of the $n \times n$ matrices with
+    entries in $R[t]/(t^d)$, viewed as an algebra over $R$. Its basis consists
+    of the elements $t^kE_{ij}$ with $0 \le k < d$ and $1 \le i, j \le n$,
+    ordered first by $k$ and then by rows, and its product is
+
+    $$(t^kE_{ij})(t^lE_{rs}) \coloneqq \delta_{jr}\,t^{k+l}E_{is}\,.$$
+
+    For $d = 2$ the coefficient ring is the ring of dual numbers.
+
+dimension: {expression: 'n^2*d'}
+
+properties:
+  - property: unital
+    value: true
+    justification: The identity matrix $E_{11} + \cdots + E_{nn}$ is the identity.
+  - property: associative
+    value: true
+    justification: Matrix multiplication over a commutative ring is associative.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: The algebra is the commutative ring $R[t]/(t^d)$ when $n = 1$.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $E_{12}E_{21} = E_{11}$ differs from $E_{21}E_{12} = E_{22}$.
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: d, predicate: at-least, value: 2}
+      - {parameter: R, predicate: field}
+    justification: >-
+      The matrices with every entry in the ideal $(t)$ form a nonzero two-sided
+      ideal whose $d$th power is zero, and such an ideal lies in the Jacobson
+      radical.
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+      - {parameter: R, predicate: field}
+    justification: >-
+      For $n = 1$ the algebra is $R[t]/(t^d)$, in which the ideal $(t)$ is
+      nilpotent with quotient the field $R$.
+  - property: local
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: field}
+    justification: >-
+      The matrix $E_{11}$ is an idempotent other than $0$ and $1$, while a local
+      ring has no such idempotents.
+
+relationships:
+  - type: has-subalgebra
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: The matrices with constant entries form a subalgebra isomorphic to $M_n(R)$.

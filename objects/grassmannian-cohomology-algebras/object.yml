@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000121
+name: Grassmannian cohomology algebras
+slug: grassmannian-cohomology-algebras
+symbol: 'H^*(\mathrm{Gr}(k, n); R)'
+aliases:
+  - Schubert calculus algebras
+summary: >-
+  The cohomology rings of the Grassmannians of k-dimensional subspaces of an
+  n-dimensional complex space, in the basis of Schubert classes, whose
+  structure constants are Littlewood-Richardson coefficients.
+tags:
+  - algebra
+  - associative-algebra
+  - local-algebra
+
+families: [F000143]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The dimension of the subspaces.
+    constraints:
+      - k is at most n.
+  n:
+    type: positive-integer
+    description: The dimension of the ambient space.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $c^\nu_{\lambda\mu}$ be the Littlewood-Richardson coefficients, defined
+    by $s_\lambda s_\mu = \sum_\nu c^\nu_{\lambda\mu}s_\nu$ for the Schur
+    functions $s_\lambda$, and let $P(k, n)$ be the set of partitions with at
+    most $k$ parts, each at most $n - k$, whose Young diagrams fit in a
+    $k \times (n - k)$ rectangle. The algebra is the free $R$-module with basis
+    $\sigma_\lambda$ for $\lambda \in P(k, n)$, ordered by the size
+    $|\lambda|$ and then in reverse lexicographic order, and with the product
+
+    $$\sigma_\lambda\sigma_\mu \coloneqq \sum_{\nu \in P(k, n)} c^\nu_{\lambda\mu}\,\sigma_\nu\,.$$
+
+    It is the quotient of the ring of symmetric functions by the span of the
+    $s_\nu$ with $\nu \notin P(k, n)$, which is an ideal because
+    $c^\nu_{\lambda\mu} \neq 0$ implies that $\lambda$ and $\mu$ are contained
+    in $\nu$. By the Schubert calculus, it is isomorphic to the cohomology ring
+    of the Grassmannian $\mathrm{Gr}(k, \mathbb{C}^n)$ with coefficients in
+    $R$, with $\sigma_\lambda$ the Schubert classes, and its dimension is
+    $\binom{n}{k}$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The class $\sigma_\emptyset$ of the empty partition is the identity.
+  - property: associative
+    value: true
+    justification: The algebra is a quotient of the associative ring of symmetric functions.
+  - property: commutative
+    value: true
+    justification: The algebra is a quotient of the commutative ring of symmetric functions.
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      Since $c^\nu_{\lambda\mu} \neq 0$ requires $|\nu| = |\lambda| + |\mu|$,
+      the $\sigma_\lambda$ with $\lambda$ nonempty span an ideal whose
+      $(k(n - k) + 1)$st power is zero, and its quotient is the field $R$.

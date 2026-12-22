@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000213
+kind: polynomial
+name: Gram product of a dense matrix
+slug: gram-product-of-a-dense-matrix
+symbol: 'A \mapsto AA^{\mathsf{T}}'
+
+summary: >-
+  The quadratic map sending a dense n by p matrix A to the entries of the symmetric
+  matrix A times its transpose on and above the diagonal, which BLAS computes as a
+  symmetric rank-k update.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - polynomial
+
+polynomial:
+  equality: formal
+  degree: 2
+  multidegree: [2]
+  homogeneous: true
+operation: gram-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+  p:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: A
+    dimension: {expression: 'n*p', latex: 'np'}
+    description: >-
+      A dense n by p matrix, given by its entries in row-major order.
+output:
+  symbol: C
+  dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+  description: >-
+    The entries of the symmetric n by n matrix A times its transpose on and above the
+    diagonal, in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: |-
+    Let $n \ge 1$ and $p \ge 1$, and let the input have the coordinates $a_{ik}$ with
+    $1 \le i \le n$ and $1 \le k \le p$. Write $A$ for the $n \times p$ matrix with
+    $A_{ik} = a_{ik}$.
+
+    The product $AA^{\mathsf{T}}$ is symmetric, so the map records its entries on and
+    above the diagonal, in row-major order:
+  expression: >-
+    C_{ij} \coloneqq (AA^{\mathsf{T}})_{ij} = \sum_{k=1}^{p} A_{ik}\, A_{jk}\,, \qquad 1 \le i \le j \le n\,.
+
+references: [P000150]

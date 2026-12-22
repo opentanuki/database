@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000214
+name: Kaplansky type-four Lie algebras
+slug: kaplansky-type-four-lie-algebras
+symbol: '\mathrm{Kap}_{4,a}(2m)'
+summary: >-
+  The Lie algebras in characteristic two with one basis element for each vector
+  on which a nondegenerate binary quadratic form takes the value one, with
+  brackets given by the polar form.
+tags: [algebra, lie-algebra, characteristic-two]
+families: [F000163]
+
+parameters:
+  m:
+    type: positive-integer
+    description: Half the dimension of the quadratic space.
+  a:
+    type: nonnegative-integer
+    description: The Arf invariant of the quadratic form, 0 or 1.
+    constraints: [The Arf invariant a is 0 or 1.]
+  F:
+    type: field
+    domain: D000010
+    description: The base field, of characteristic two.
+
+base_ring: F
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000003
+  definition: |
+    Let $Q$ be a nondegenerate quadratic form on $V \coloneqq \mathbb F_2^{2m}$
+    with Arf invariant $a$, let
+    $B(u, v) \coloneqq Q(u + v) + Q(u) + Q(v)$ be its alternating polar form,
+    and let $\Gamma \coloneqq \{u \in V : Q(u) = 1\}$. The algebra has basis
+    $e_u$ for $u \in \Gamma$, and the bracket of basis elements is
+
+    $$[e_u, e_v] \coloneqq B(u, v)\, e_{u+v}\,,$$
+
+    read as zero when $B(u, v) = 0$. When $B(u, v) = 1$ the element $e_{u+v}$
+    exists, because $Q(u + v) = Q(u) + Q(v) + B(u, v) = 1$. The dimension is
+    $|\Gamma| = 2^{2m-1} - (-1)^a 2^{m-1}$. Bouarroudj, Lebedev, Leites, and
+    Shchepochkina use the name $\mathrm{Kap}_{4,a}(2m)$ for $m \geq 3$.
+
+dimension:
+  expression: '2^(2*m-1)-(-1)^a*2^(m-1)'
+  latex: '2^{2m-1} - (-1)^a 2^{m-1}'
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      The bracket is alternating, because $B(u, u) = 0$ and the alternating
+      form $B$ is symmetric in characteristic two. In the Jacobi sum for
+      $e_u, e_v, e_w$, the coefficient of $e_{u+v+w}$ is
+      $B(u,v)(B(u,w) + B(v,w)) + B(v,w)(B(v,u) + B(w,u)) + B(w,u)(B(w,v) + B(u,v))$,
+      in which every product of two values of $B$ occurs twice, so it vanishes
+      in characteristic two.
+  - property: anticommutative
+    value: true
+    justification: >-
+      Fix a total order on $\Gamma$ and let $x \coloneqq \sum_u c_u e_u$.
+      Since $B(u, u) = 0$, the square $[x, x]$ is
+      $\sum_{u < v} c_u c_v (B(u, v) + B(v, u))\, e_{u+v}$, which vanishes
+      because $B$ is symmetric in characteristic two.
+references: [P000257]

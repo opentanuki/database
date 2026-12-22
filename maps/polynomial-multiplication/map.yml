@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000020
+kind: multilinear
+name: Polynomial multiplication
+slug: polynomial-multiplication
+symbol: '\mu_{m,n}'
+
+aliases:
+  - Full polynomial product
+  - Linear convolution
+
+summary: >-
+  The product of a polynomial with m coefficients and a polynomial with n coefficients, which has
+  m + n - 1 coefficients.
+
+tags:
+  - multiplication
+  - polynomial
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of coefficients of the first factor.
+  n:
+    type: positive-integer
+    description: The number of coefficients of the second factor.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'm'}
+    description: The coefficients $u_0, \ldots, u_{m-1}$ of a polynomial of degree less than $m$.
+  - symbol: v
+    dimension: {expression: 'n'}
+    description: The coefficients $v_0, \ldots, v_{n-1}$ of a polynomial of degree less than $n$.
+output:
+  symbol: w
+  dimension: {expression: 'm + n - 1'}
+  description: The coefficients $w_0, \ldots, w_{m+n-2}$ of the product.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $u = \sum_{i<m} u_ix^i$ and $v = \sum_{j<n} v_jx^j$. The coefficients of their product
+    are, for $0 \le k \le m + n - 2$, the sums over the pairs with $0 \le i < m$ and $0 \le j < n$
+  expression: >-
+    w_k \coloneqq \sum_{i+j=k} u_i\,v_j\,.

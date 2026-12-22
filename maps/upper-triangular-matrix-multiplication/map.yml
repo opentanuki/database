@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000300
+kind: multilinear
+name: Upper triangular matrix multiplication
+slug: upper-triangular-matrix-multiplication
+symbol: '\mu_{T_n}'
+
+aliases:
+  - Multiplication in the upper triangular matrix algebra
+
+summary: >-
+  The product of two upper triangular n by n matrices over a commutative ring,
+  which is again upper triangular.
+
+tags:
+  - algebra
+  - multiplication
+  - matrix-algebra
+  - associative-algebra
+  - structured-matrix
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000101
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000101
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000101
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000101
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i \le j} x_{ij}E_{ij}$ and $y = \sum_{i \le j}
+    y_{ij}E_{ij}$ for two upper triangular matrices. Their product $z$ has, for
+    $1 \le i \le k \le n$, the entries
+  expression: >-
+    z_{ik} \coloneqq \sum_{j=i}^{k} x_{ij}\,y_{jk}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: n}}
+    description: >-
+      The map is the square matrix product $\langle n,n,n \rangle$ restricted
+      in both inputs to the upper triangular matrices, whose products are
+      again upper triangular.

@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000101
+kind: multilinear
+name: Simultaneous square matrix multiplication
+slug: simultaneous-matrix-multiplication
+symbol: '\langle q,q,q \rangle^{\oplus p}'
+
+aliases:
+  - Independent square matrix products
+  - Direct sum of matrix multiplications
+
+summary: >-
+  The bilinear map that multiplies p independent pairs of q by q matrices over a
+  commutative ring, whose structure tensor is the direct sum of p copies of the
+  tensor of q by q matrix multiplication.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - bilinear-complexity
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  p:
+    type: positive-integer
+    description: Number of independent products.
+  q:
+    type: positive-integer
+    description: Side length of every matrix.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: 'p*q^2', latex: 'pq^2'}
+    description: >-
+      A tuple $(X_1, \dots, X_p)$ of $q \times q$ matrices over $R$, with the
+      entries of each matrix in row-major order.
+  - symbol: Y
+    dimension: {expression: 'p*q^2', latex: 'pq^2'}
+    description: >-
+      A tuple $(Y_1, \dots, Y_p)$ of $q \times q$ matrices over $R$, with the
+      entries of each matrix in row-major order.
+output:
+  symbol: Z
+  dimension: {expression: 'p*q^2', latex: 'pq^2'}
+  description: A tuple $(Z_1, \dots, Z_p)$ of $q \times q$ matrices over $R$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $X = (X_1, \dots, X_p)$ and $Y = (Y_1, \dots, Y_p)$ for two
+    $p$-tuples of $q \times q$ matrices over $R$. The map multiplies the
+    matrices with the same index, so that
+  expression: >-
+    Z \coloneqq (X_1 Y_1, \dots, X_p Y_p)\,.
+
+relationships:
+  - type: derived-from
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: q}, n: {parameter: q}, p: {parameter: q}}
+    description: >-
+      Each component $X_l Y_l$ is the product $\langle q,q,q \rangle$ of two
+      $q \times q$ matrices, so the structure tensor of this map is the direct
+      sum of $p$ copies of the tensor of $\langle q,q,q \rangle$.
+
+references: [P000101]

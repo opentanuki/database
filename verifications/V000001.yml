@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../schemas/verification.schema.json
+
+id: V000001
+name: Lean proofs of the tensor rank and border rank of split octonion multiplication in characteristic 2
+summary: >-
+  The replay compiles every module of the Lean library one at a time from an
+  empty build directory and then prints the axioms of the main declarations.
+method: proof-assistant
+targets:
+  - result: R000001
+    path: lean/OctonionRank/Results/UnconditionalExactRank.lean
+    declaration: OctonionRank.rank_eq_19_characteristicTwo
+    formal_statement: >-
+      theorem OctonionRank.rank_eq_19_characteristicTwo {K : Type*} [Field K] [CharP K 2] :
+      tensorRank (zornTensor : Tensor 8 8 8 K) = 19
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the tensor rank of Zorn's multiplication tensor over every
+        field of characteristic 2 is 19.
+      correspondence: >-
+        `zornTensor` is the multiplication tensor of the split octonions in the basis
+        of the object record, and `tensorRank` is the least length of a decomposition,
+        so the theorem is the claimed exact value.
+  - result: R000002
+    path: lean/OctonionRank/BorderRank/Exact.lean
+    declaration: OctonionRank.borderRank_eq_16_characteristicTwo
+    formal_statement: >-
+      theorem OctonionRank.borderRank_eq_16_characteristicTwo {F : Type*} [Field F] [CharP F 2] :
+      borderRank (zornTensor : Tensor 8 8 8 F) = 16
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the border rank of Zorn's multiplication tensor over every
+        field of characteristic 2 is 16.
+      correspondence: >-
+        `borderRank` is the least r for which the tensor lies in the Zariski closure,
+        over the algebraic closure of the field, of the tensors of rank at most r, so
+        the theorem is the claimed exact value.
+source:
+  reference: P000002
+  revision: 7dcc0eadbc03b2aa7ff27030ff7079984898ae89
+checker:
+  name: Lean
+  version: 4.35.0
+formalization:
+  dependencies:
+    - name: Mathlib
+      version: v4.35.0
+      repository: https://github.com/leanprover-community/mathlib4
+      revision: 56a005855ea17e0b0958f73ec801ae140b0a1679
+  axiom_audit:
+    path: lean/Audit.lean
+    allowed_axioms: [propext, Classical.choice, Quot.sound]
+replay:
+  commands:
+    - lake exe cache get
+    - bash code/replay_lean.sh
+  success: >-
+    Every module compiles, and the audit reports only propext,
+    Classical.choice, and Quot.sound for each main declaration.
+runs:
+  - date: '2026-12-08'
+    origin: author-reported
+    duration_seconds: 5400
+    outcomes:
+      R000001: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000002: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}

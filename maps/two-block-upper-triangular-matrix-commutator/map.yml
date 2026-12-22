@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000646
+kind: multilinear
+name: Two-block upper triangular matrix commutator
+slug: two-block-upper-triangular-matrix-commutator
+symbol: '[X, Y]'
+
+summary: >-
+  The commutator of two block upper triangular matrices with diagonal blocks of
+  sizes a and b.
+
+tags:
+  - algebra
+  - matrix-algebra
+  - associative-algebra
+  - structured-matrix
+
+parameters:
+  a:
+    type: positive-integer
+    description: The size of the first diagonal block.
+  b:
+    type: positive-integer
+    description: The size of the second diagonal block.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000103
+    bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+  - symbol: Y
+    object: O000103
+    bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+output:
+  symbol: Z
+  object: O000103
+  bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000103
+  bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+  operation: commutator
+  description: >-
+    Write $X$ in block form with diagonal blocks $A$ and $C$ and upper right
+    block $B$, and $Y$ likewise with blocks $A'$, $C'$, and $B'$. Their
+    commutator is
+  expression: >-
+    Z \coloneqq XY - YX = \begin{pmatrix} AA' - A'A & AB' + BC' - A'B - B'C \\ 0 & CC' - C'C \end{pmatrix}\,.
+
+relationships:
+  - type: derived-from
+    map: M000302
+    bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+    description: >-
+      It is the difference of the products of the two factors in both orders.
+  - type: restriction-of
+    map: M000635
+    bindings: {n: {expression: 'a+b'}, R: {parameter: R}}
+    description: >-
+      It is the commutator of matrices of size $a + b$ restricted to the
+      matrices whose lower left $b \times a$ block is zero.

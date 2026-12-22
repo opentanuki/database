@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000645
+kind: polynomial
+name: Two-block upper triangular matrix squaring
+slug: two-block-upper-triangular-matrix-squaring
+symbol: 'X \mapsto X^2'
+
+summary: >-
+  The square of a block upper triangular matrix with diagonal blocks of sizes a
+  and b.
+
+tags:
+  - algebra
+  - matrix-algebra
+  - associative-algebra
+  - structured-matrix
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  a:
+    type: positive-integer
+    description: The size of the first diagonal block.
+  b:
+    type: positive-integer
+    description: The size of the second diagonal block.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000103
+    bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+output:
+  symbol: Z
+  object: O000103
+  bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000103
+  bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $X$ in block form with diagonal blocks $A$ and $C$ and upper right
+    block $B$. The square of $X$ is
+  expression: >-
+    Z \coloneqq XX = \begin{pmatrix} A^2 & AB + BC \\ 0 & C^2 \end{pmatrix}\,.
+
+relationships:
+  - type: derived-from
+    map: M000302
+    bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+  - type: restriction-of
+    map: M000634
+    bindings: {n: {expression: 'a+b'}, R: {parameter: R}}
+    description: >-
+      It is the square of a matrix of size $a + b$ restricted to the matrices
+      whose lower left $b \times a$ block is zero.

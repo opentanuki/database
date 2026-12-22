@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000688
+kind: multilinear
+name: Group algebra Fourier transform
+slug: group-algebra-fourier-transform
+symbol: 'x \mapsto \hat{x}'
+aliases:
+  - Generalized discrete Fourier transform
+
+summary: >-
+  The isomorphism of a split semisimple group algebra onto a product of matrix
+  algebras, given by a complete list of irreducible representations.
+
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+  - transform
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  R:
+    type: field
+    description: The base field.
+    constraints:
+      - >-
+        The characteristic of R does not divide the order of G, and every
+        irreducible representation of G over R is absolutely irreducible, so that
+        R[G] is split semisimple.
+  k:
+    type: positive-integer
+    description: >-
+      The number of irreducible representations of $G$ over $R$, up to
+      isomorphism.
+  sizes:
+    type: tuple
+    description: The degrees $(n_1, \ldots, n_k)$ of these representations.
+  rho:
+    type: other
+    description: >-
+      A list $\rho_1, \ldots, \rho_k$ of pairwise nonisomorphic irreducible
+      matrix representations of $G$ over $R$, in which $\rho_l$ has degree $n_l$.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000124
+    bindings: {G: {parameter: G}, R: {parameter: R}}
+output:
+  symbol: '\hat{x}'
+  object: O000106
+  bindings: {k: {parameter: k}, sizes: {parameter: sizes}, R: {parameter: R}}
+  description: >-
+    The tuple $(\rho_1(x), \ldots, \rho_k(x))$ of matrices, in the basis of
+    matrix units of the factors.
+
+definition:
+  type: object-operation
+  object: O000124
+  bindings: {G: {parameter: G}, R: {parameter: R}}
+  operation: fourier-transform
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$, and for $1 \le l \le k$ let $\rho_l(x)
+    \coloneqq \sum_{g \in G} x_g\,\rho_l(g)$, an $n_l \times n_l$ matrix over
+    $R$. Since $R[G]$ is split semisimple, the transform is an algebra
+    isomorphism onto $M_{n_1}(R) \times \cdots \times M_{n_k}(R)$. It depends on
+    the choice of the representations $\rho_l$, and a cost of the Fourier
+    transform of $G$ stated without such a choice is the least cost over all
+    choices. The transform of $x$ is
+  expression: >-
+    \hat{x} \coloneqq \bigl(\rho_1(x), \ldots, \rho_k(x)\bigr)\,.

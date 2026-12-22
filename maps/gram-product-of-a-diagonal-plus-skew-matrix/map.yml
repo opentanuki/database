@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000217
+kind: polynomial
+name: Gram product of a diagonal-plus-skew matrix
+slug: gram-product-of-a-diagonal-plus-skew-matrix
+symbol: 'W \mapsto WW^{\mathsf{T}}'
+
+summary: >-
+  The quadratic map sending a diagonal-plus-skew n by n matrix, given by its independent
+  entries, to the entries of its product with its transpose on and above the diagonal.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - polynomial
+  - structured-matrix
+
+polynomial:
+  equality: formal
+  degree: 2
+  multidegree: [2]
+  homogeneous: true
+operation: gram-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: W
+    dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+    description: >-
+      The sum of a diagonal matrix and a zero-diagonal skew-symmetric n by n matrix,
+      given by its entries on and above the diagonal in row-major order.
+output:
+  symbol: C
+  dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+  description: >-
+    The entries of the symmetric n by n matrix W times its transpose on and above the
+    diagonal, in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: |-
+    Let $n \ge 1$, and let the input have the coordinates $w_{ij}$ with
+    $1 \le i \le j \le n$. Write $W$ for the matrix with $W_{ii} = w_{ii}$, and with
+    $W_{ij} = w_{ij}$ and $W_{ji} = -w_{ij}$ for $i < j$.
+
+    When $2 = 0$ in $R$, the matrix $W$ is an arbitrary symmetric matrix in the same
+    coordinates, so the map then coincides with the gram product of a symmetric matrix.
+
+    The product $WW^{\mathsf{T}}$ is symmetric, so the map records its entries on and
+    above the diagonal, in row-major order:
+  expression: >-
+    C_{ij} \coloneqq (WW^{\mathsf{T}})_{ij} = \sum_{k=1}^{n} W_{ik}\, W_{jk}\,, \qquad 1 \le i \le j \le n\,.
+
+references: [P000150]
+
+relationships:
+  - type: isomorphic-to
+    map: M000215
+    bindings: {R: {parameter: R}, n: {parameter: n}}
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    description: >-
+      In characteristic 2 a diagonal-plus-skew matrix is a symmetric matrix written in
+      the same coordinates, so the two maps coincide.

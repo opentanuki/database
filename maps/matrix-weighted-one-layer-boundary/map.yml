@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000103
+kind: multilinear
+name: Matrix-weighted one-layer boundary of matrix multiplication
+slug: matrix-weighted-one-layer-boundary
+symbol: 'S_{D,\lambda}'
+
+summary: >-
+  The one-layer boundary of matrix multiplication with the three groups of
+  terms that use exactly two new indices weighted by square matrices of sizes
+  a, b, and c.
+
+tags:
+  - matrix-multiplication
+  - bilinear-complexity
+
+operation: partial-matrix-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  a:
+    type: positive-integer
+    description: Number of rows of the removed core.
+  b:
+    type: positive-integer
+    description: Inner dimension of the removed core.
+  c:
+    type: positive-integer
+    description: Number of columns of the removed core.
+  D_a:
+    type: matrix
+    description: An $a \times a$ matrix over $R$ weighting the terms whose inner and column indices are new.
+  D_b:
+    type: matrix
+    description: A $b \times b$ matrix over $R$ weighting the terms whose row and column indices are new.
+  D_c:
+    type: matrix
+    description: A $c \times c$ matrix over $R$ weighting the terms whose row and inner indices are new.
+  lambda:
+    type: scalar
+    description: Coefficient of the corner term, in which all three indices are new.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: '(a+1)*(b+1)', latex: '(a+1)(b+1)'}
+    description: An $(a+1) \times (b+1)$ matrix over $R$, with its entries in row-major order.
+  - symbol: Y
+    dimension: {expression: '(b+1)*(c+1)', latex: '(b+1)(c+1)'}
+    description: A $(b+1) \times (c+1)$ matrix over $R$, with its entries in row-major order.
+output:
+  symbol: Z
+  dimension: {expression: '(a+1)*(c+1)', latex: '(a+1)(c+1)'}
+  description: An $(a+1) \times (c+1)$ matrix over $R$, with its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs in block form as
+    $X = \begin{pmatrix} X_0 & x \\ u^{\mathsf T} & \alpha \end{pmatrix}$ and
+    $Y = \begin{pmatrix} Y_0 & w \\ v^{\mathsf T} & \beta \end{pmatrix}$, where
+    $X_0$ is an $a \times b$ matrix, $Y_0$ is a $b \times c$ matrix,
+    $x \in R^a$, $u, w \in R^b$, $v \in R^c$, and $\alpha, \beta \in R$. The
+    map keeps the terms of the one-layer boundary that use exactly one new
+    index, inserts $D_a$, $D_b$, and $D_c$ into the three groups of terms that
+    use exactly two new indices, and scales the corner term by $\lambda$:
+  expression: >-
+    Z \coloneqq \begin{pmatrix} x v^{\mathsf T} & X_0 w + \beta D_a^{\mathsf T} x \\
+    u^{\mathsf T} Y_0 + \alpha (D_c v)^{\mathsf T} & w^{\mathsf T} D_b u + \lambda \alpha\beta \end{pmatrix}\,.
+
+references: [P000100]

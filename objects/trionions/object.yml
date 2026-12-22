@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000014
+name: Trionions
+slug: trionions
+symbol: '\mathbb{T}^{3}_R'
+summary: >-
+  The three-dimensional subalgebra of the pentarnions spanned by 1, I + J + K, and L, an integral
+  form of the canonical three-dimensional normal form of Poshtkohi and Pumplün.
+tags:
+  - algebra
+  - hypercomplex
+  - nonassociative-algebra
+
+families: [F000004]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, including rings in which 2 or 3 is not invertible.
+
+base_ring: R
+
+construction:
+  type: formula
+  coefficient_ring: D000002
+  definition: |
+    The trionions $\mathbb{T}^3_R$ form the free $R$-module with basis $1, U, V$, where $1$ is the
+    identity and
+
+    $$U^2 \coloneqq -6\,, \qquad V^2 \coloneqq -2\,, \qquad UV \coloneqq -2U\,, \qquad VU \coloneqq 2U\,,$$
+
+    extended bilinearly. In coordinates,
+    $(a + bU + cV)(d + eU + fV) = (ad - 6be - 2cf) + (ae + bd - 2bf + 2ce)U + (af + cd)V$.
+
+    With $U \coloneqq I + J + K$ and $V \coloneqq L$ this is the subalgebra of the pentarnions fixed
+    by the cyclic permutation $I \mapsto J \mapsto K \mapsto I$. Over the real numbers the rescaled
+    units $U/\sqrt{6}$ and $V/\sqrt{2}$ satisfy the relations of the canonical three-dimensional
+    normal form in equation (36) of the first reference.
+
+dimension: 3
+basis: ['1', 'U', 'V']
+
+references: [P000007]
+
+relationships:
+  - type: subalgebra-of
+    object: O000013
+    bindings: {R: {parameter: R}}
+    description: It is the span of $1$, $I + J + K$, and $L$ in the pentarnions.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+  - property: power-associative
+    value: true
+    justification: >-
+      The conjugation $a + bU + cV \mapsto a - bU - cV$ satisfies $x + \bar{x} = 2a$ and
+      $x\bar{x} = \bar{x}x = a^2 + 6b^2 + 2c^2$, so every element $x$ generates a subalgebra spanned
+      by $1$ and $x$, which is commutative and associative.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: The only nonzero commutator of basis elements is $UV - VU = -4U$, which vanishes when $2 = 0$.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: The commutator $UV - VU = -4U$ is nonzero.
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: >-
+      Expanding in coordinates shows that every coefficient of the associator $(xy)z - x(yz)$ is a
+      multiple of $6$, so it vanishes when $2 = 0$.
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 3}
+    justification: >-
+      Every coefficient of the associator $(xy)z - x(yz)$ is a multiple of $6$, so it vanishes when
+      $3 = 0$.
+  - property: alternative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: characteristic-not-equal, value: 3}
+    justification: The left associator $(UU)V - U(UV)$ equals $-12 - 6V$, which is nonzero.
+  - property: flexible
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: characteristic-not-equal, value: 3}
+    justification: The difference $(UV)U - U(VU)$ equals $24$, which is nonzero.
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      By Hopf's theorem the dimension of a finite-dimensional real division algebra is a power of
+      $2$, and $3$ is not.

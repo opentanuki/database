@@ -194,6 +194,12 @@ class CatalogueGraph(unittest.TestCase):
         self.data["families/small-finite-field-algebras/family.yml"]["parent"] = "F000002"
         self.check("Cycle in parents")
 
+    def test_parameter_domain(self):
+        self.obj["parameters"]["R"]["domain"] = "D000001"
+        self.check()
+        self.obj["parameters"]["R"]["domain"] = "D000099"
+        self.check("refers to missing record D000099")
+
     def test_literature_searches(self):
         # nothing known is shown only after a search that covered every measure found nothing
         mult = self.data["maps/quaternion-multiplication/map.yml"]

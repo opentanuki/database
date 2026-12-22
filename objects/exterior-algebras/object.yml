@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000126
+name: Exterior algebras
+slug: exterior-algebras
+symbol: '\Lambda(R^n)'
+aliases:
+  - Grassmann algebras
+summary: >-
+  The exterior algebras of a free module of rank n over a commutative ring R,
+  of dimension 2ⁿ, whose basis is indexed by subsets and whose product is a
+  signed disjoint union.
+tags:
+  - algebra
+  - associative-algebra
+  - clifford-algebra
+  - local-algebra
+
+families: [F000145, F000143]
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The number of generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: generators-and-relations
+  coefficient_ring: D000002
+  definition: |
+    For subsets $S$ and $T$ of $\{1, \ldots, n\}$, let $N(S, T)$ be the number
+    of pairs $(s, t) \in S \times T$ with $s > t$. The exterior algebra
+    $\Lambda(R^n)$ is the free $R$-module with basis $e_S$ for
+    $S \subseteq \{1, \ldots, n\}$, ordered by the integer
+    $\sum_{s \in S} 2^{s-1}$, and with the product
+
+    $$e_Se_T \coloneqq (-1)^{N(S, T)}\,e_{S \cup T}$$
+
+    when $S$ and $T$ are disjoint, while $e_Se_T \coloneqq 0$ otherwise. The
+    generators $e_i \coloneqq e_{\{i\}}$ satisfy $e_i^2 = 0$ and
+    $e_ie_j = -e_je_i$, and $e_S$ is the product of the $e_s$ for $s \in S$ in
+    increasing order.
+
+dimension: {expression: '2^n'}
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $e_\emptyset$ is the identity.
+  - property: associative
+    value: true
+    justification: >-
+      Both bracketings of $e_Se_Te_U$ vanish unless $S$, $T$, and $U$ are
+      pairwise disjoint, and then both equal
+      $(-1)^{N(S,T) + N(S,U) + N(T,U)}e_{S \cup T \cup U}$, since $N$ is
+      additive over disjoint unions in each argument.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: For $n \le 1$ the algebra is spanned by $e_\emptyset$ and at most one $e_1$.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two every sign in the product is $1$, so $e_Se_T = e_Te_S$.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $e_1e_2 = e_{\{1,2\}}$ differs from $e_2e_1 = -e_{\{1,2\}}$.
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The $e_S$ with $S$ nonempty span a two-sided ideal whose $(n+1)$st power is
+      zero and whose quotient is the field $R$, so this ideal is the Jacobson
+      radical and the quotient by the radical is a field.
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_{\{1, \ldots, n\}}$ pairs
+      $e_S$ with $e_T$ to $\pm 1$ when $T$ is the complement of $S$ and to $0$
+      otherwise, which is nondegenerate.

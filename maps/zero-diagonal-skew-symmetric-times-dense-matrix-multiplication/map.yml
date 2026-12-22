@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000202
+kind: multilinear
+name: Zero-diagonal skew-symmetric times dense matrix multiplication
+slug: zero-diagonal-skew-symmetric-times-dense-matrix-multiplication
+symbol: '(K, B) \mapsto KB'
+
+summary: >-
+  The product of a zero-diagonal skew-symmetric n by n matrix, given by its independent
+  entries, with a dense n by p matrix. It is the restriction of rectangular matrix
+  multiplication to zero-diagonal skew-symmetric left factors.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+    constraints:
+      - At least 2, so that the zero-diagonal skew-symmetric matrices form a nonzero space.
+  p:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: K
+    dimension: {expression: 'n*(n-1)/2', latex: '\tfrac{n(n-1)}{2}'}
+    description: >-
+      A skew-symmetric n by n matrix with zero diagonal, given by its entries above the
+      diagonal in row-major order.
+  - symbol: B
+    dimension: {expression: 'n*p', latex: 'np'}
+    description: >-
+      A dense n by p matrix, given by its entries in row-major order.
+
+output:
+  symbol: C
+  dimension: {expression: 'n*p', latex: 'np'}
+  description: >-
+    The product, an n by p matrix given by all its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: |-
+    Let $n \ge 2$ and $p \ge 1$, and let the two inputs have the coordinates
+    $\kappa_{ij}$ with $1 \le i < j \le n$ and $b_{jk}$ with $1 \le j \le n$ and
+    $1 \le k \le p$. Write $K$ for the matrix with zero diagonal and with
+    $K_{ij} = \kappa_{ij}$ and $K_{ji} = -\kappa_{ij}$ for $i < j$, and $B$ for the
+    $n \times p$ matrix with $B_{jk} = b_{jk}$.
+
+    When $2 = 0$ in $R$, every symmetric matrix equals the negative of its transpose,
+    while $K$ ranges only over the symmetric matrices with zero diagonal, the
+    alternating matrices.
+
+    The product is the matrix $C$ with the entries
+  expression: >-
+    C \coloneqq KB\,, \qquad C_{ik} = \sum_{j=1}^{n} K_{ij}\, B_{jk}\,, \quad 1 \le i \le n,\ 1 \le k \le p\,.
+
+references: [P000150]
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: p}}
+    description: >-
+      Restrict the first factor of the product of an n by n matrix and an n by p matrix
+      to zero-diagonal skew-symmetric matrices, written in their independent entries.

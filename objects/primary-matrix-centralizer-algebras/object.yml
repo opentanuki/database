@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000107
+name: Centralizer algebras of primary matrices
+slug: primary-matrix-centralizer-algebras
+symbol: 'C(X)'
+aliases:
+  - Centralizers of nilpotent matrices
+  - Matrix centralizer algebras
+summary: >-
+  The algebras of matrices commuting with a fixed matrix whose characteristic
+  polynomial is a power of one irreducible polynomial, including the
+  centralizers of nilpotent matrices.
+tags:
+  - algebra
+  - associative-algebra
+  - matrix-algebra
+
+families: [F000141]
+
+parameters:
+  K:
+    type: field
+    description: The base field.
+  g:
+    type: element
+    description: A monic irreducible separable polynomial of degree d over K.
+  d:
+    type: positive-integer
+    description: The degree of g.
+  r:
+    type: positive-integer
+    description: The number of elementary divisors.
+  parts:
+    type: tuple
+    description: >-
+      The exponents $\lambda_1 \ge \cdots \ge \lambda_r \ge 1$ of the
+      elementary divisors $g^{\lambda_1}, \ldots, g^{\lambda_r}$.
+
+base_ring: K
+
+construction:
+  type: formula
+  definition: |
+    Let $L \coloneqq K[y]/(g)$, let $M \coloneqq \bigoplus_{i=1}^r L[t]/(t^{\lambda_i})$,
+    and let $1_i$ be the generator of the $i$th summand. For $1 \le i, j \le r$
+    and $\max(0, \lambda_i - \lambda_j) \le k < \lambda_i$, let
+    $\varphi^k_{ij}$ be the $L[t]$-linear endomorphism of $M$ that sends $1_j$
+    to $t^k1_i$ and every other generator to $0$. The algebra $A$ is
+    $\operatorname{End}_{L[t]}(M)$, viewed over $K$, with basis the elements
+    $y^a\varphi^k_{ij}$ for $0 \le a < d$, ordered by $a$, then by $(i, j)$,
+    and then by $k$. Write $\delta_{js}$ for $1$ when $j = s$ and for $0$
+    otherwise, and read $\varphi^m_{it}$ as $0$ when $m \ge \lambda_i$. The
+    product is composition,
+
+    $$(y^a\varphi^k_{ij})(y^b\varphi^l_{st}) \coloneqq \delta_{js}\,y^{a+b}\varphi^{k+l}_{it}\,,$$
+
+    in which $y^{a+b}$ is reduced modulo $g$, and the dimension of $A$ is
+    $d\sum_{i,j}\min(\lambda_i, \lambda_j)$.
+
+    Let $X$ be a square matrix over $K$ with elementary divisors
+    $g^{\lambda_1}, \ldots, g^{\lambda_r}$. Its centralizer, the algebra of
+    matrices commuting with $X$, is the endomorphism algebra of
+    $\bigoplus_i K[x]/(g^{\lambda_i})$ as a module over $K[x]$, and since $g$ is
+    separable, each $K[x]/(g^s)$ is isomorphic to $L[t]/(t^s)$ with $t$
+    corresponding to $g$. The centralizer of $X$ is therefore isomorphic to
+    $A$. For $g = x$ the matrix $X$ is nilpotent with Jordan blocks of sizes
+    $\lambda_1, \ldots, \lambda_r$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The sum $\varphi^0_{11} + \cdots + \varphi^0_{rr}$ is the identity of $M$.
+  - property: associative
+    value: true
+    justification: Composition of endomorphisms is associative.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: r, predicate: at-most, value: 1}
+    justification: For $r = 1$ the algebra is the commutative ring $L[t]/(t^{\lambda_1})$.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: r, predicate: at-least, value: 2}
+    justification: >-
+      With $k \coloneqq \max(0, \lambda_1 - \lambda_2)$, the product
+      $\varphi^0_{11}\varphi^k_{12} = \varphi^k_{12}$ differs from
+      $\varphi^k_{12}\varphi^0_{11} = 0$.
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: r, predicate: at-most, value: 1}
+    justification: >-
+      For $r = 1$ the algebra is $L[t]/(t^{\lambda_1})$, in which the ideal
+      $(t)$ is nilpotent with quotient the field $L$.
+  - property: local
+    value: false
+    assumptions:
+      - {parameter: r, predicate: at-least, value: 2}
+    justification: >-
+      The endomorphism $\varphi^0_{11}$ is an idempotent other than $0$ and
+      $1$, while a local ring has no such idempotents.

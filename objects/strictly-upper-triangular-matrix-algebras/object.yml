@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000102
+name: Strictly upper triangular matrix algebras
+slug: strictly-upper-triangular-matrix-algebras
+symbol: 'N_n(R)'
+aliases:
+  - Nonunital triangular matrix algebras
+summary: >-
+  The nilpotent algebras of strictly upper triangular n by n matrices over a
+  commutative ring R, which have dimension n(n - 1)/2.
+tags:
+  - algebra
+  - associative-algebra
+  - matrix-algebra
+
+families: [F000141]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+    constraints:
+      - n is at least 2, so that the algebra is nonzero.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $E_{ij}$ be the matrix units of $M_n(R)$, and write $\delta_{jk}$ for
+    $1$ when $j = k$ and for $0$ otherwise. The algebra $N_n(R)$ is the
+    subalgebra of $M_n(R)$ spanned by the matrix units $E_{ij}$ with
+    $1 \le i < j \le n$, ordered by rows, so that it consists of the strictly
+    upper triangular matrices. Its product is the matrix product
+
+    $$E_{ij}E_{kl} \coloneqq \delta_{jk}E_{il}\,,$$
+
+    which stays strictly upper triangular, since a nonzero product has
+    $i < j = k < l$.
+
+dimension: {expression: 'n*(n-1)/2'}
+
+properties:
+  - property: associative
+    value: true
+    justification: Matrix multiplication is associative.
+  - property: nilpotent
+    value: true
+    justification: >-
+      A product of $k$ strictly upper triangular matrices vanishes in every
+      entry $(i, j)$ with $j - i < k$, so every product of $n$ elements is zero.
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      An identity $e$ of a nilpotent algebra would satisfy $e = e^n = 0$, which
+      is impossible because $N_n(R)$ is nonzero for $n \ge 2$.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: The algebra $N_2(R)$ is spanned by $E_{12}$, whose square is zero.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $E_{12}E_{23} = E_{13}$ differs from $E_{23}E_{12} = 0$.
+
+relationships:
+  - type: subalgebra-of
+    object: O000101
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The strictly upper triangular matrices form a two-sided ideal of the upper
+      triangular matrices $T_n(R)$.

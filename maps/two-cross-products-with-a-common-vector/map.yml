@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000219
+kind: multilinear
+name: Two cross products with a common vector
+slug: two-cross-products-with-a-common-vector
+symbol: '(u, (v, w)) \mapsto (u \times v, u \times w)'
+
+aliases:
+  - Batched cross product with a common vector
+
+summary: >-
+  The bilinear map sending a vector u in three-dimensional space and a pair of vectors
+  v and w to the two cross products of u with v and with w.
+
+tags:
+  - linear-algebra
+  - structured-matrix
+
+operation: cross-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    dimension: 3
+    description: >-
+      A vector, given by its three coordinates.
+  - symbol: (v, w)
+    dimension: 6
+    description: >-
+      Two vectors, given by the three coordinates of v followed by the three
+      coordinates of w, that is, the 3 by 2 matrix with columns v and w.
+
+output:
+  dimension: 6
+  description: >-
+    The coordinates of the cross product of u with v followed by those of the cross
+    product of u with w.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: |-
+    Write $u = (u_1, u_2, u_3)$, $v = (v_1, v_2, v_3)$, and $w = (w_1, w_2, w_3)$, and
+    let the cross product of two vectors $x$ and $y$ be
+    $x \times y \coloneqq (x_2 y_3 - x_3 y_2,\ x_3 y_1 - x_1 y_3,\ x_1 y_2 - x_2 y_1)$.
+    The map sends $u$ and the pair $(v, w)$ to the pair
+  expression: >-
+    (u \times v,\ u \times w) = [u]_\times \begin{pmatrix} v & w \end{pmatrix}\,, \qquad [u]_\times \coloneqq \begin{pmatrix} 0 & -u_3 & u_2 \\ u_3 & 0 & -u_1 \\ -u_2 & u_1 & 0 \end{pmatrix}\,.
+
+references: [P000153]
+
+relationships:
+  - type: isomorphic-to
+    map: M000202
+    bindings: {R: {parameter: R}, n: 3, p: 2}
+    description: >-
+      The matrix $[u]_\times$ is zero-diagonal skew-symmetric with the entries $-u_3$,
+      $u_2$, and $-u_1$ above the diagonal in row-major order. The map is therefore the
+      product of a zero-diagonal skew-symmetric 3 by 3 matrix with a dense 3 by 2 matrix,
+      after changing the signs of two coordinates of $u$ and reordering the coordinates
+      of the second input and of the output.

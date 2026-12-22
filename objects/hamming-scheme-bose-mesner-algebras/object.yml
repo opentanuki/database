@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000283
+name: Bose-Mesner algebras of the Hamming schemes
+slug: hamming-scheme-bose-mesner-algebras
+symbol: '\mathcal{A}(H(n, q))'
+summary: >-
+  The commutative algebra spanned by the distance matrices of the Hamming
+  scheme of words of length n over an alphabet of size q, written in the basis
+  of these matrices.
+tags: [algebra, associative-algebra, combinatorial-algebra]
+families: [F000176]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the words.
+  q:
+    type: positive-integer
+    description: The size of the alphabet.
+    constraints: [The alphabet size q is at least 2.]
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $X$ be the set of words of length $n$ over an alphabet of size $q$,
+    and for $0 \leq i \leq n$ let $A_i$ be the $X \times X$ matrix with
+    entry $1$ at $(x, y)$ when $x$ and $y$ differ in exactly $i$ positions and
+    $0$ otherwise. The algebra is the span of $A_0, \ldots, A_n$ under matrix
+    multiplication, with this basis, so its dimension is $n + 1$. The products
+    are
+
+    $$A_i A_j = \sum_{k=0}^{n} p^k_{ij} A_k\,,$$
+
+    where $p^k_{ij}$ is the number of words at distance $i$ from $x$ and
+    distance $j$ from $y$ for any fixed $x$ and $y$ at distance $k$.
+
+dimension:
+  expression: 'n+1'
+  latex: 'n + 1'
+
+properties:
+  - property: associative
+    value: true
+    justification: The products are matrix products.
+  - property: commutative
+    value: true
+    justification: >-
+      The matrices $A_i$ are symmetric and their products lie in their span,
+      so $A_i A_j = (A_i A_j)^T = A_j A_i$.
+  - property: unital
+    value: true
+    justification: The matrix $A_0$ is the identity matrix.
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: F, predicate: characteristic-equal, value: 0}
+    justification: >-
+      Over the rationals the algebra is a commutative algebra of symmetric
+      matrices, which has no nonzero nilpotent elements, so it is a product of
+      fields of characteristic zero, and this persists under extension of
+      scalars.

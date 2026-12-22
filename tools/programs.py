@@ -1,4 +1,4 @@
-"""Structural checks and bounded exact comparison of division-free straight-line programs."""
+"""Structural checks and bounded exact comparison of straight-line programs, with or without divisions."""
 
 from collections import Counter
 from fractions import Fraction
@@ -105,24 +105,54 @@ def _expand(program, prime, pointwise):
             value = a * pow(b, -1, prime) if prime else Fraction(a, b)
         env[name] = {}
         add_term(env[name], zero, value if isinstance(value, Fraction) else int(value))
+    # each value is a fraction (numerator, denominator) of polynomials; division-free programs keep denominator one
+    one = {zero: 1}
+    fractions = {name: (poly, one) for name, poly in env.items()}
+
+    def scale(poly, factor):
+        return poly if factor is one else product(poly, factor)
+
+    def total(terms):
+        # the sum of signed fractions over the product of their distinct denominators
+        dens = []
+        for _, (_, den) in terms:
+            if den is not one and all(den != d for d in dens):
+                dens.append(den)
+        common = one
+        for den in dens:
+            common = product(common, den)
+        out = {}
+        for sign, (num, den) in terms:
+            factor = one
+            for other in dens:
+                if other != den:
+                    factor = product(factor, other)
+            for powers, coefficient in scale(num, factor).items():
+                add_term(out, powers, sign * coefficient)
+        return out, common
+
     for gate in program["gates"]:
         op = gate["op"]
-        args = [env[name] for name in gate["args"]]
-        if op in ("multiply", "fma"):
-            out = product(*args[:2])
-            terms = args[2:]
+        args = [fractions[name] for name in gate["args"]]
+        if op in ("divide", "inverse"):
+            num, den = (one, one) if op == "inverse" else args[0]
+            divisor = args[-1]
+            if not divisor[0]:
+                raise ValueError(f"Gate {gate['id']} divides by the zero polynomial")
+            out = (scale(num, divisor[1]), scale(den, divisor[0]))
+        elif op in ("multiply", "fma"):
+            (n1, d1), (n2, d2) = args[:2]
+            head = (product(n1, n2), d1 if d2 is one else d2 if d1 is one else product(d1, d2))
+            out = total([(1, head)] + [(1, term) for term in args[2:]]) if op == "fma" else head
         else:
-            out, terms = {}, args
-        for index, term in enumerate(terms):
-            sign = -1 if op == "negate" or (op == "subtract" and index == 1) else 1
-            for powers, coefficient in term.items():
-                add_term(out, powers, sign * coefficient)
-        env[gate["id"]] = out
-    return [env[name] for name in program["outputs"]]
+            out = total([(-1 if op == "negate" or (op == "subtract" and index == 1) else 1, term)
+                         for index, term in enumerate(args)])
+        fractions[gate["id"]] = out
+    return [fractions[name] for name in program["outputs"]]
 
 
 def equivalent(left, right, *, equality, prime=None):
-    """Compare formal polynomials over Q or F_p, or functions on all of F_p^n."""
+    """Compare formal polynomials or rational functions over Q or F_p, or division-free programs as functions on F_p^n."""
     from .catalogue import validator
 
     if equality not in ("formal", "pointwise") or (equality == "pointwise" and prime is None):
@@ -132,7 +162,35 @@ def equivalent(left, right, *, equality, prime=None):
         raise ValueError("Expected a prime at most 2^31 - 1")
     for program in (left, right):
         validator("straight-line-program").validate(program)
-        check_program(program, division_free=True)
+        # rational functions are compared only formally, since their values depend on where they are defined
+        check_program(program, division_free=equality == "pointwise")
     if list(map(len, left["inputs"])) != list(map(len, right["inputs"])):
         raise ValueError("Programs have different input spaces")
-    return _expand(left, prime, equality == "pointwise") == _expand(right, prime, equality == "pointwise")
+    pointwise = equality == "pointwise"
+    outputs = zip(_expand(left, prime, pointwise), _expand(right, prime, pointwise), strict=True) \
+        if len(left["outputs"]) == len(right["outputs"]) else None
+    if outputs is None:
+        return False
+    for (n1, d1), (n2, d2) in outputs:
+        if d1 == d2:
+            if n1 != n2:
+                return False
+        elif _cross(n1, d2, prime) != _cross(n2, d1, prime):
+            return False
+    return True
+
+
+def _cross(numerator, denominator, prime):
+    """The product of two polynomials, for comparing fractions by cross-multiplication."""
+    out = {}
+    for x, a in numerator.items():
+        for y, b in denominator.items():
+            powers = tuple(i + j for i, j in zip(x, y))
+            c = out.get(powers, 0) + a * b
+            if prime:
+                c %= prime
+            if c:
+                out[powers] = c
+            else:
+                out.pop(powers, None)
+    return out

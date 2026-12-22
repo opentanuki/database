@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000100
+kind: multilinear
+name: Matrix multiplication
+slug: matrix-multiplication
+symbol: '\langle m,n,p \rangle'
+
+aliases:
+  - Rectangular matrix multiplication
+  - Matrix product
+
+summary: >-
+  The bilinear map that multiplies an m by n matrix by an n by p matrix over a
+  commutative ring, giving an m by p matrix.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - bilinear-complexity
+
+operation: multiplication
+objects: [O000100]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  m:
+    type: positive-integer
+    description: Number of rows of the first factor and of the product.
+  n:
+    type: positive-integer
+    description: Number of columns of the first factor and of rows of the second factor.
+  p:
+    type: positive-integer
+    description: Number of columns of the second factor and of the product.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: 'm*n', latex: 'mn'}
+    description: An $m \times n$ matrix over $R$, with its entries $x_{ij}$ in row-major order.
+  - symbol: Y
+    dimension: {expression: 'n*p', latex: 'np'}
+    description: An $n \times p$ matrix over $R$, with its entries $y_{jk}$ in row-major order.
+output:
+  symbol: Z
+  dimension: {expression: 'm*p', latex: 'mp'}
+  description: An $m \times p$ matrix over $R$, with its entries $z_{ik}$ in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Index rows and columns from 1. The product of $X$ and $Y$ is the
+    $m \times p$ matrix $Z = XY$ with entries
+  expression: >-
+    z_{ik} \coloneqq \sum_{j=1}^{n} x_{ij}\, y_{jk}\,, \qquad 1 \le i \le m,\ 1 \le k \le p\,.
+
+references: [P000105, P000003]

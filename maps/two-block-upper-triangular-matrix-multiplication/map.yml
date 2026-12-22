@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000302
+kind: multilinear
+name: Two-block upper triangular matrix multiplication
+slug: two-block-upper-triangular-matrix-multiplication
+symbol: '\mu_{T_{a,b}}'
+
+aliases:
+  - Block upper triangular matrix multiplication
+
+summary: >-
+  The product of two block upper triangular matrices with diagonal blocks of
+  sizes a and b, which combines three square and two rectangular matrix
+  products.
+
+tags:
+  - algebra
+  - multiplication
+  - matrix-algebra
+  - associative-algebra
+  - structured-matrix
+
+parameters:
+  a:
+    type: positive-integer
+    description: The size of the first diagonal block.
+  b:
+    type: positive-integer
+    description: The size of the second diagonal block.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000103
+    bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+  - symbol: y
+    object: O000103
+    bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000103
+  bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000103
+  bindings: {a: {parameter: a}, b: {parameter: b}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x$ in block form with diagonal blocks $A$ and $C$ and upper right
+    block $B$, and $y$ likewise with blocks $A'$, $C'$, and $B'$. Their product
+    is
+  expression: >-
+    z \coloneqq \begin{pmatrix} AA' & AB' + BC' \\ 0 & CC' \end{pmatrix}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {expression: 'a+b'}, n: {expression: 'a+b'}, p: {expression: 'a+b'}}
+    description: >-
+      The map is the square matrix product of size $a + b$ restricted in both
+      inputs to the matrices whose lower left $b \times a$ block is zero.

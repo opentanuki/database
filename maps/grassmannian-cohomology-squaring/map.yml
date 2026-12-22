@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000680
+kind: polynomial
+name: Grassmannian cohomology squaring
+slug: grassmannian-cohomology-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of a cohomology class of a Grassmannian, written in the basis of
+  Schubert classes.
+
+tags:
+  - algebra
+  - associative-algebra
+  - local-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  k:
+    type: positive-integer
+    description: The dimension of the subspaces.
+    constraints:
+      - k is at most n.
+  n:
+    type: positive-integer
+    description: The dimension of the ambient space.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000121
+    bindings: {k: {parameter: k}, n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000121
+  bindings: {k: {parameter: k}, n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000121
+  bindings: {k: {parameter: k}, n: {parameter: n}, R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_\lambda x_\lambda\sigma_\lambda$ in the basis of Schubert
+    classes, indexed by the set $P(k, n)$ of partitions whose Young diagrams fit
+    in a $k \times (n - k)$ rectangle, and let $c^\nu_{\lambda\mu}$ be the
+    Littlewood-Richardson coefficients. The coefficients of the square of $x$
+    are, for $\nu \in P(k, n)$,
+  expression: >-
+    z_\nu \coloneqq \sum_{\lambda, \mu \in P(k, n)} c^\nu_{\lambda\mu}\,x_\lambda\,x_\mu\,.
+
+relationships:
+  - type: derived-from
+    map: M000321
+    bindings: {k: {parameter: k}, n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.

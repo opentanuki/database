@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000200
+kind: multilinear
+name: Upper triangular times dense matrix multiplication
+slug: upper-triangular-times-dense-matrix-multiplication
+symbol: '(U, B) \mapsto UB'
+
+summary: >-
+  The product of an upper triangular n by n matrix, given by its independent entries,
+  with a dense n by p matrix. It is the restriction of rectangular matrix multiplication
+  to upper triangular left factors.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+  p:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: U
+    dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+    description: >-
+      An upper triangular n by n matrix, given by its entries on and above the diagonal
+      in row-major order.
+  - symbol: B
+    dimension: {expression: 'n*p', latex: 'np'}
+    description: >-
+      A dense n by p matrix, given by its entries in row-major order.
+
+output:
+  symbol: C
+  dimension: {expression: 'n*p', latex: 'np'}
+  description: >-
+    The product, an n by p matrix given by all its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: |-
+    Let $n \ge 1$ and $p \ge 1$, and let the two inputs have the coordinates $u_{ij}$
+    with $1 \le i \le j \le n$ and $b_{jk}$ with $1 \le j \le n$ and $1 \le k \le p$.
+    Write $U$ for the upper triangular matrix with $U_{ij} = u_{ij}$ for $i \le j$ and
+    $U_{ij} = 0$ for $i > j$, and $B$ for the $n \times p$ matrix with
+    $B_{jk} = b_{jk}$.
+
+    The product is the matrix $C$ with the entries
+  expression: >-
+    C \coloneqq UB\,, \qquad C_{ik} = \sum_{j=1}^{n} U_{ij}\, B_{jk}\,, \quad 1 \le i \le n,\ 1 \le k \le p\,.
+
+references: [P000150]
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: p}}
+    description: >-
+      Restrict the first factor of the product of an n by n matrix and an n by p matrix
+      to upper triangular matrices, written in their independent entries.

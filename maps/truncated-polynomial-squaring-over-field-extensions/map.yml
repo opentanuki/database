@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000677
+kind: polynomial
+name: Truncated polynomial squaring over field extensions
+slug: truncated-polynomial-squaring-over-field-extensions
+symbol: 'u \mapsto u^2'
+
+summary: >-
+  The square of a truncated polynomial of length l with coefficients in a field
+  extension L of degree r of K, computed with coefficients in K.
+
+tags:
+  - algebra
+  - associative-algebra
+  - polynomial-quotient
+  - local-algebra
+  - field-extension
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  r:
+    type: positive-integer
+    description: The degree of the field extension.
+  l:
+    type: positive-integer
+    description: The truncation length.
+  g:
+    type: element
+    description: A monic irreducible separable polynomial of degree r over K.
+  K:
+    type: field
+    description: The base field.
+
+base_ring: K
+
+inputs:
+  - symbol: u
+    object: O000119
+    bindings: {r: {parameter: r}, l: {parameter: l}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: w
+  object: O000119
+  bindings: {r: {parameter: r}, l: {parameter: l}, g: {parameter: g}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000119
+  bindings: {r: {parameter: r}, l: {parameter: l}, g: {parameter: g}, K: {parameter: K}}
+  operation: squaring
+  description: >-
+    Write $u = \sum_{i<l} u_it^i$ with coefficients in $L = K[y]/(g)$, each
+    written in the basis $1, y, \ldots, y^{r-1}$. The coefficients of the square
+    of $u$ are, for $0 \le k < l$, the elements of $L$
+  expression: >-
+    w_k \coloneqq \sum_{i=0}^{k} u_i\,u_{k-i}\,.
+
+relationships:
+  - type: derived-from
+    map: M000319
+    bindings: {r: {parameter: r}, l: {parameter: l}, g: {parameter: g}, K: {parameter: K}}
+    description: >-
+      It is the multiplication applied to two equal factors.

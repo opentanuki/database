@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000013
+name: Pentarnions
+slug: pentarnions
+symbol: '\mathbb{P}_R'
+summary: >-
+  The five-dimensional nonassociative algebra of Poshtkohi and Pumplün, whose four imaginary units
+  square to a scalar and anticommute, in an integral form defined over every commutative ring.
+tags:
+  - algebra
+  - hypercomplex
+  - nonassociative-algebra
+
+families: [F000004]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, including rings in which 2 is not invertible.
+
+base_ring: R
+
+construction:
+  type: formula
+  coefficient_ring: D000002
+  definition: |
+    Let $V$ be the free $R$-module with basis $I, J, K, L$, and write an element of
+    $\mathbb{P}_R \coloneqq R \oplus V$ as $(a, u)$ with $a \in R$ and $u = u_1I + u_2J + u_3K + u_4L$.
+    For $u, v \in V$ set $u \cdot v \coloneqq \sum_r u_rv_r$ and $w_{rs} \coloneqq u_rv_s - u_sv_r$.
+    The product is
+
+    $$(a, u)(b, v) \coloneqq (ab - 2\,u \cdot v,\ av + bu + u \times v)\,,$$
+
+    where $u \times v$ has the coordinates $w_{23} - w_{24} - w_{34}$, $-w_{13} - w_{14} - w_{34}$,
+    $w_{12} - w_{14} - w_{24}$, and $w_{12} - w_{13} + w_{23}$ in the basis $I, J, K, L$. Thus each
+    imaginary unit squares to $-2$, distinct units anticommute, and
+    $IJ = K + L$, $JK = I + L$, $KI = J + L$, $LI = J + K$, $LJ = K + I$, and $LK = I + J$.
+
+    Over a ring containing a unit $s$ with $s^2 = 2$, the elements $I/s$, $J/s$, $K/s$, and $L/s$
+    square to $-1$, and they give the real pentarnions of Poshtkohi and Pumplün (Lemma 3.10 of the
+    first reference).
+
+dimension: 5
+basis: ['1', 'I', 'J', 'K', 'L']
+
+references: [P000007, P000008, P000009, P000010, P000011]
+
+properties:
+  - property: unital
+    value: true
+    justification: The element $(1, 0)$ is the identity.
+  - property: power-associative
+    value: true
+    justification: >-
+      The conjugation $\overline{(a, u)} \coloneqq (a, -u)$ satisfies $x + \bar{x} = 2a$ and
+      $x\bar{x} = \bar{x}x = a^2 + 2\,u \cdot u$, so that $x^2 = 2ax - (a^2 + 2\,u \cdot u)$. Hence $x$
+      generates a subalgebra spanned by $1$ and $x$, which is commutative and associative.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: The commutator is $xy - yx = (0, 2\,u \times v)$, which vanishes when $2 = 0$.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The commutator $IJ - JI = 2K + 2L$ is nonzero.
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The associator $(IJ)K - I(JK)$ equals $I + 2J + K$, whose coefficient of $I$ is $1$, so it is
+      nonzero over every nonzero ring.
+  - property: alternative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The left associator $(II)J - I(IJ)$ equals $K + L$, which is nonzero over every nonzero ring.
+  - property: flexible
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: >-
+      Expanding the product in coordinates shows that every coefficient of $(xy)x - x(yx)$ is a
+      multiple of $8$, so the identity holds when $2 = 0$.
+  - property: flexible
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: For $x = I + K$ and $y = L$ the difference $(xy)x - x(yx)$ equals $8$, which is nonzero.
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      By Hopf's theorem the dimension of a finite-dimensional real division algebra is a power of
+      $2$, and $5$ is not.

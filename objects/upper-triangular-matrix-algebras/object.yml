@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000101
+name: Upper triangular matrix algebras
+slug: upper-triangular-matrix-algebras
+symbol: 'T_n(R)'
+aliases:
+  - Triangular matrix algebras
+summary: >-
+  The algebras of upper triangular n by n matrices over a commutative ring R,
+  which form a subalgebra of dimension n(n + 1)/2 of the full matrix algebra.
+tags:
+  - algebra
+  - associative-algebra
+  - matrix-algebra
+
+families: [F000141]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $E_{ij}$ be the matrix units of $M_n(R)$, and write $\delta_{jk}$ for
+    $1$ when $j = k$ and for $0$ otherwise. The algebra $T_n(R)$ is the
+    subalgebra of $M_n(R)$ spanned by the matrix units $E_{ij}$ with
+    $1 \le i \le j \le n$, ordered by rows, so that it consists of the upper
+    triangular matrices. Its product is the matrix product
+
+    $$E_{ij}E_{kl} \coloneqq \delta_{jk}E_{il}\,,$$
+
+    which stays upper triangular, since a nonzero product has
+    $i \le j = k \le l$.
+
+dimension: {expression: 'n*(n+1)/2'}
+
+properties:
+  - property: unital
+    value: true
+    justification: The identity matrix is upper triangular and is the identity.
+  - property: associative
+    value: true
+    justification: Matrix multiplication is associative.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: The algebra $T_1(R)$ is the ring $R$ itself.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $E_{11}E_{12} = E_{12}$ differs from $E_{12}E_{11} = 0$.
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: field}
+    justification: >-
+      The strictly upper triangular matrices form a nonzero two-sided ideal whose
+      $n$th power is zero, and such an ideal lies in the Jacobson radical.
+  - property: local
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: field}
+    justification: >-
+      The matrix $E_{11}$ is an idempotent other than $0$ and $1$, while a local
+      ring has no such idempotents.
+
+relationships:
+  - type: subalgebra-of
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: The upper triangular matrices form a unital subalgebra of $M_n(R)$.
+
+featured_specializations:
+  - parameters: {n: 3}
+    name: Upper triangular three by three matrices

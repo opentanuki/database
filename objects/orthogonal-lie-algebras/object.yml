@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000201
+name: Orthogonal Lie algebras
+slug: orthogonal-lie-algebras
+symbol: '\mathfrak{so}_n(F)'
+summary: >-
+  The Lie algebra of skew-symmetric n by n matrices over a field F, whose
+  bracket is the commutator of matrices.
+tags: [algebra, lie-algebra, matrix-algebra]
+families: [F000162]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+    constraints: [The size n is at least 2.]
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 2$, and let $E_{ij}$ be the $n \times n$ matrix unit with a
+    $1$ in row $i$ and column $j$. The algebra $\mathfrak{so}_n(F)$ is the
+    space of matrices $X$ over $F$ with $X^{\mathsf T} = -X$, and the bracket
+    of two such matrices $X$ and $Y$ is
+
+    $$[X, Y] \coloneqq XY - YX\,.$$
+
+    The basis consists of the matrices $A_{ij} \coloneqq E_{ij} - E_{ji}$ for
+    $1 \leq i < j \leq n$, in lexicographic order of $(i, j)$, so the dimension
+    is $n(n-1)/2$. For $n = 3$ the matrices $-A_{23}$, $A_{13}$, and $-A_{12}$
+    bracket like the standard basis of $F^3$ under the cross product.
+
+dimension:
+  expression: 'n*(n-1)/2'
+  latex: '\binom{n}{2}'
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      The commutator of two skew-symmetric matrices is skew-symmetric, and the
+      commutator of matrices is alternating and satisfies the Jacobi identity.
+  - property: anticommutative
+    value: true
+    justification: Every matrix commutes with itself, so $[X, X] = 0$.
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: F, predicate: characteristic-equal, value: 0}
+    justification: >-
+      The Killing form is $(n-2)\operatorname{tr}(XY)$, which is nondegenerate
+      on skew-symmetric matrices when $n \geq 3$ in characteristic zero, so
+      Cartan's criterion applies.
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: equal, value: 4}
+      - {parameter: F, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      Identify $\mathfrak{so}_4(F)$ with $\Lambda^2 F^4$. The Hodge star
+      commutes with the action of $\mathfrak{so}_4(F)$, so its eigenspaces for
+      $1$ and $-1$, spanned by $A_{12} \pm A_{34}$, $A_{13} \mp A_{24}$, and
+      $A_{14} \pm A_{23}$, are two three-dimensional ideals.

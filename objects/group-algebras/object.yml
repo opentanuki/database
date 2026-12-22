@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000124
+name: Group algebras
+slug: group-algebras
+symbol: 'R[G]'
+aliases:
+  - Group rings of finite groups
+summary: >-
+  The group algebras of finite groups over a commutative ring R, whose
+  multiplication is convolution over the group.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+
+families: [F000144]
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $G$ be a finite group, with its elements listed in a fixed order. The
+    group algebra $R[G]$ is the free $R$-module with basis $e_g$ for $g \in G$,
+    in that order, and with the product
+
+    $$e_ge_h \coloneqq e_{gh}\,,$$
+
+    extended bilinearly, so that its dimension is the order of $G$ and the
+    product of $\sum_g x_ge_g$ and $\sum_h y_he_h$ is the convolution
+    $\sum_h \bigl(\sum_g x_gy_{g^{-1}h}\bigr)e_h$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $e_1$ of the identity of $G$ is the identity.
+  - property: associative
+    value: true
+    justification: Multiplication in $G$ is associative.
+  - property: commutative
+    value: true
+    assumptions:
+      - parameter: G
+        predicate: custom
+        condition: G is abelian.
+    justification: The product $e_ge_h = e_{gh}$ is symmetric when $G$ is abelian.
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - parameter: R
+        predicate: custom
+        condition: The characteristic of R does not divide the order of G.
+    justification: >-
+      This is Maschke's theorem: if $W$ is a submodule of a module $V$ and $\pi$
+      is a linear projection of $V$ onto $W$, then the average
+      $|G|^{-1}\sum_g g\pi g^{-1}$ is a module projection onto $W$, whose
+      kernel is a complement of $W$.
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_1$ pairs $e_g$ with $e_h$ to
+      $1$ when $h = g^{-1}$ and to $0$ otherwise, which is nondegenerate.

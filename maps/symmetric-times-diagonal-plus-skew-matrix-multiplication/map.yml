@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000210
+kind: multilinear
+name: Symmetric times diagonal-plus-skew matrix multiplication
+slug: symmetric-times-diagonal-plus-skew-matrix-multiplication
+symbol: '(S, W) \mapsto SW'
+
+summary: >-
+  The product of a symmetric n by n matrix and a diagonal-plus-skew n by n matrix, each
+  given by its independent entries. It is the restriction of square matrix
+  multiplication to these two kinds of factors.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: S
+    dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+    description: >-
+      A symmetric n by n matrix, given by its entries on and above the diagonal in
+      row-major order.
+  - symbol: W
+    dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+    description: >-
+      The sum of a diagonal matrix and a zero-diagonal skew-symmetric n by n matrix,
+      given by its entries on and above the diagonal in row-major order.
+
+output:
+  symbol: C
+  dimension: {expression: 'n^2', latex: 'n^2'}
+  description: >-
+    The product, an n by n matrix given by all its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: |-
+    Let $n \ge 1$, and let the two inputs have the coordinates $s_{ij}$ with
+    $1 \le i \le j \le n$ and $w_{ij}$ with $1 \le i \le j \le n$. Write $S$ for the
+    symmetric matrix with $S_{ij} = S_{ji} = s_{ij}$ for $i \le j$, and $W$ for the
+    matrix with $W_{ii} = w_{ii}$, and with $W_{ij} = w_{ij}$ and $W_{ji} = -w_{ij}$ for
+    $i < j$.
+
+    When $2 = 0$ in $R$, the matrix $W$ is an arbitrary symmetric matrix in the same
+    coordinates, so the map then coincides with the product of two symmetric matrices.
+
+    The product is the matrix $C$ with the entries
+  expression: >-
+    C \coloneqq SW\,, \qquad C_{ik} = \sum_{j=1}^{n} S_{ij}\, W_{jk}\,, \quad 1 \le i \le n,\ 1 \le k \le n\,.
+
+references: [P000150]
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: n}}
+    description: >-
+      Restrict the first factor of the product of two n by n matrices to symmetric
+      matrices and the second factor to diagonal-plus-skew matrices, both written in
+      their independent entries.
+  - type: isomorphic-to
+    map: M000208
+    bindings: {R: {parameter: R}, n: {parameter: n}}
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    description: >-
+      In characteristic 2 a diagonal-plus-skew matrix is a symmetric matrix written in
+      the same coordinates, so the two maps coincide.

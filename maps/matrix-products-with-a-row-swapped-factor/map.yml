@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000221
+kind: multilinear
+name: Matrix products with a row-swapped second factor
+slug: matrix-products-with-a-row-swapped-factor
+symbol: '(A, B) \mapsto (AB, AB'')'
+
+summary: >-
+  The pair of products of a 2 by 2 matrix A with a 2 by m matrix B and with the matrix
+  obtained from B by exchanging its two rows, which shares the first factor between the
+  two products.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  m:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: A
+    dimension: 4
+    description: >-
+      A 2 by 2 matrix, given by its entries in row-major order.
+  - symbol: B
+    dimension: {expression: '2*m', latex: '2m'}
+    description: >-
+      A 2 by m matrix, given by its entries in row-major order.
+
+output:
+  dimension: {expression: '4*m', latex: '4m'}
+  description: >-
+    The entries of AB in row-major order, followed by those of AB' in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $m \ge 1$, write $A = (a_{ij})$ for a $2 \times 2$ matrix and $B = (b_{jk})$ for
+    a $2 \times m$ matrix, and let $B'$ be the matrix obtained from $B$ by exchanging
+    its two rows. The map sends $A$ and $B$ to the two products
+  expression: >-
+    (AB, AB')\,, \qquad B' \coloneqq \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} B\,, \qquad (AB)_{ik} = \sum_{j=1}^{2} a_{ij}\, b_{jk}\,, \quad (AB')_{ik} = \sum_{j=1}^{2} a_{ij}\, b_{3-j,k}\,.
+
+references: [P000102]
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: 2, n: 2, p: {expression: '2*m'}}
+    description: >-
+      Restrict the second factor of the product of a 2 by 2 matrix and a 2 by 2m matrix
+      to the matrices $\begin{pmatrix} B & B' \end{pmatrix}$, whose product with $A$ is
+      $\begin{pmatrix} AB & AB' \end{pmatrix}$, and reorder the output coordinates.

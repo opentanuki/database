@@ -1,0 +1,484 @@
+# yaml-language-server: $schema=../schemas/verification.schema.json
+
+id: V000002
+name: Lean proofs of the tensor rank and the operation counts of quaternion operations
+summary: >-
+  The check builds the Lean library with Lake, requires it to import every
+  module, audits the axioms of every declaration, and replays the compiled
+  library in Lean's kernel checker from an empty environment.
+method: proof-assistant
+targets:
+  - result: R000003
+    path: lean/QuaternionComplexity/TensorRank.lean
+    declaration: QuaternionComplexity.tensorRank_real
+    formal_statement: >-
+      theorem QuaternionComplexity.tensorRank_real : IsLeast {n | HasDecomposition ℝ n} 8
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the tensor rank of quaternion multiplication over the real numbers is 8.
+      correspondence: >-
+        `HasDecomposition F n` states that the product of Mathlib's quaternions over F is a sum of n products of a linear form in each factor times a fixed quaternion, and `IsLeast` states that 8 is the least such n.
+  - result: R000004
+    path: lean/QuaternionComplexity/TensorRank.lean
+    declaration: QuaternionComplexity.tensorRank_ordered
+    formal_statement: >-
+      theorem QuaternionComplexity.tensorRank_ordered : ∀ (F : Type u_1) [inst : Field F] [inst_1 : LinearOrder F] [IsStrictOrderedRing F], IsLeast {n | HasDecomposition F n} 8
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the tensor rank of quaternion multiplication over every ordered field is 8.
+      correspondence: >-
+        `HasDecomposition F n` states that the product of Mathlib's quaternions over F is a sum of n products of a linear form in each factor times a fixed quaternion, and `IsLeast` states that 8 is the least such n.
+  - result: R000005
+    path: lean/QuaternionComplexity/Hamilton/Front.lean
+    declaration: QuaternionComplexity.hamilton_front
+    formal_statement: >-
+      theorem QuaternionComplexity.hamilton_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (BilinearAt hamilton) [(8, 25), (9, 23), (10, 21), (11, 19), (12, 16), (15, 15), (16, 12)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of multiplication of two quaternions in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000006
+    path: lean/QuaternionComplexity/High/Optimal.lean
+    declaration: QuaternionComplexity.hamilton_28
+    formal_statement: >-
+      theorem QuaternionComplexity.hamilton_28 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (BilinearAt hamilton) 28
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of multiplication of two quaternions in this model is 28.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000007
+    path: lean/QuaternionComplexity/Square/Front.lean
+    declaration: QuaternionComplexity.square_front
+    formal_statement: >-
+      theorem QuaternionComplexity.square_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (GeneralAt square) [(6, 5), (7, 4)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the square of a quaternion in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000008
+    path: lean/QuaternionComplexity/Totals.lean
+    declaration: QuaternionComplexity.square_11
+    formal_statement: >-
+      theorem QuaternionComplexity.square_11 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (GeneralAt square) 11
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the square of a quaternion in this model is 11.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000009
+    path: lean/QuaternionComplexity/Addition.lean
+    declaration: QuaternionComplexity.conjugation_front
+    formal_statement: >-
+      theorem QuaternionComplexity.conjugation_front : ∀ (F : Type u_1) [inst : Field F], IsFront (GeneralAt conjQ) [(0, 0)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the conjugate of a quaternion in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000010
+    path: lean/QuaternionComplexity/Totals.lean
+    declaration: QuaternionComplexity.conjugation_0
+    formal_statement: >-
+      theorem QuaternionComplexity.conjugation_0 : ∀ (F : Type u_1) [inst : Field F], OptimalTotal (GeneralAt conjQ) 0
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the conjugate of a quaternion in this model is 0.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000011
+    path: lean/QuaternionComplexity/Addition.lean
+    declaration: QuaternionComplexity.addition_front
+    formal_statement: >-
+      theorem QuaternionComplexity.addition_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (GeneralAt add) [(0, 4)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the sum of two quaternions in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000012
+    path: lean/QuaternionComplexity/Totals.lean
+    declaration: QuaternionComplexity.addition_4
+    formal_statement: >-
+      theorem QuaternionComplexity.addition_4 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (GeneralAt add) 4
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the sum of two quaternions in this model is 4.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000013
+    path: lean/QuaternionComplexity/Norm.lean
+    declaration: QuaternionComplexity.normSq_front
+    formal_statement: >-
+      theorem QuaternionComplexity.normSq_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (GeneralAt normSq) [(4, 3)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the squared norm of a quaternion in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000014
+    path: lean/QuaternionComplexity/Totals.lean
+    declaration: QuaternionComplexity.normSq_7
+    formal_statement: >-
+      theorem QuaternionComplexity.normSq_7 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (GeneralAt normSq) 7
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the squared norm of a quaternion in this model is 7.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000015
+    path: lean/QuaternionComplexity/Dot.lean
+    declaration: QuaternionComplexity.dot4_front
+    formal_statement: >-
+      theorem QuaternionComplexity.dot4_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (BilinearAt dot) [(4, 3)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the dot product of two quaternions in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000016
+    path: lean/QuaternionComplexity/Totals.lean
+    declaration: QuaternionComplexity.dot4_7
+    formal_statement: >-
+      theorem QuaternionComplexity.dot4_7 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (BilinearAt dot) 7
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the dot product of two quaternions in this model is 7.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000017
+    path: lean/QuaternionComplexity/Dot.lean
+    declaration: QuaternionComplexity.dot3_front
+    formal_statement: >-
+      theorem QuaternionComplexity.dot3_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (BilinearAt dot) [(3, 2)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the dot product of two pure quaternions in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000018
+    path: lean/QuaternionComplexity/Totals.lean
+    declaration: QuaternionComplexity.dot3_5
+    formal_statement: >-
+      theorem QuaternionComplexity.dot3_5 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (BilinearAt dot) 5
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the dot product of two pure quaternions in this model is 5.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000019
+    path: lean/QuaternionComplexity/Cross/Front.lean
+    declaration: QuaternionComplexity.cross_front
+    formal_statement: >-
+      theorem QuaternionComplexity.cross_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (BilinearAt cross) [(5, 8), (6, 3)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the cross product of two pure quaternions in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000020
+    path: lean/QuaternionComplexity/Totals.lean
+    declaration: QuaternionComplexity.cross_9
+    formal_statement: >-
+      theorem QuaternionComplexity.cross_9 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (BilinearAt cross) 9
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the cross product of two pure quaternions in this model is 9.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000021
+    path: lean/QuaternionComplexity/Cross/Front.lean
+    declaration: QuaternionComplexity.commutator_front
+    formal_statement: >-
+      theorem QuaternionComplexity.commutator_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (BilinearAt QuaternionComplexity.commutator) [(5, 8), (6, 3)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the commutator of two quaternions in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000022
+    path: lean/QuaternionComplexity/Totals.lean
+    declaration: QuaternionComplexity.commutator_9
+    formal_statement: >-
+      theorem QuaternionComplexity.commutator_9 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (BilinearAt QuaternionComplexity.commutator) 9
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the commutator of two quaternions in this model is 9.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000023
+    path: lean/QuaternionComplexity/Imag/Front.lean
+    declaration: QuaternionComplexity.imagProduct_front
+    formal_statement: >-
+      theorem QuaternionComplexity.imagProduct_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (BilinearAt imagProduct) [(6, 13), (7, 11), (8, 8), (9, 5)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the product of two pure quaternions in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000025
+    path: lean/QuaternionComplexity/Hom/Front.lean
+    declaration: QuaternionComplexity.rotation_front
+    formal_statement: >-
+      theorem QuaternionComplexity.rotation_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (GeneralAt rotation) [(9, 15), (10, 12)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the rotation matrix of a quaternion in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000026
+    path: lean/QuaternionComplexity/Hom/Front.lean
+    declaration: QuaternionComplexity.rotation_22
+    formal_statement: >-
+      theorem QuaternionComplexity.rotation_22 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (GeneralAt rotation) 22
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the rotation matrix of a quaternion in this model is 22.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000027
+    path: lean/QuaternionComplexity/Hom/Front.lean
+    declaration: QuaternionComplexity.homRotation_front
+    formal_statement: >-
+      theorem QuaternionComplexity.homRotation_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (HomRotationAt F) [(9, 15), (10, 12)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the rotation matrix of a quaternion in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000028
+    path: lean/QuaternionComplexity/Hom/Front.lean
+    declaration: QuaternionComplexity.homRotation_22
+    formal_statement: >-
+      theorem QuaternionComplexity.homRotation_22 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (HomRotationAt F) 22
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the rotation matrix of a quaternion in this model is 22.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000029
+    path: lean/QuaternionComplexity/Rot/Front.lean
+    declaration: QuaternionComplexity.unitRotation_front
+    formal_statement: >-
+      theorem QuaternionComplexity.unitRotation_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (UnitRotationAt F) [(9, 11), (10, 10)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the rotation matrix of a unit quaternion in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000031
+    path: lean/QuaternionComplexity/Rot/Quadratic.lean
+    declaration: QuaternionComplexity.unitQuadratic_front
+    formal_statement: >-
+      theorem QuaternionComplexity.unitQuadratic_front : ∀ (F : Type u_1) [inst : Field F] [CharZero F], IsFront (UnitQuadraticAt F) [(9, 11), (10, 10)]
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the Pareto front of the rotation matrix of a unit quaternion in this model.
+      correspondence: >-
+        `IsFront` states that every listed pair is attained, that every attainable pair is at least one listed pair in both entries, and that no listed pair is at least another, which is the claimed complete frontier.
+  - result: R000032
+    path: lean/QuaternionComplexity/Rot/Quadratic.lean
+    declaration: QuaternionComplexity.unitQuadratic_20
+    formal_statement: >-
+      theorem QuaternionComplexity.unitQuadratic_20 : ∀ (F : Type u_1) [inst : Field F] [CharZero F], OptimalTotal (UnitQuadraticAt F) 20
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the least total cost of the rotation matrix of a unit quaternion in this model is 20.
+      correspondence: >-
+        `OptimalTotal A n` states that some attainable pair has p + g = n and that every attainable pair has p + g at least n, which is the claimed exact value.
+  - result: R000033
+    path: lean/QuaternionComplexity/TensorRank/Quaternion.lean
+    declaration: QuaternionComplexity.pureCross_tensorRank
+    formal_statement: >-
+      theorem QuaternionComplexity.pureCross_tensorRank : ∀ (F : Type u_1) [inst : Field F], HasTensorRank F pureCross 5
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the cross product of two pure quaternions has tensor rank 5 over every field.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. `pureCross` is the imaginary part of the product of two elements of the kernel of the real part in Mathlib's quaternions.
+  - result: R000034
+    path: lean/QuaternionComplexity/TensorRank/Quaternion.lean
+    declaration: QuaternionComplexity.pureDot_tensorRank
+    formal_statement: >-
+      theorem QuaternionComplexity.pureDot_tensorRank : ∀ (F : Type u_1) [inst : Field F], HasTensorRank F pureDot 3
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the dot product of two pure quaternions has tensor rank 3 over every field.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. `pureDot` is the real part of the conjugate of the first pure quaternion times the second.
+  - result: R000035
+    path: lean/QuaternionComplexity/TensorRank/Quaternion.lean
+    declaration: QuaternionComplexity.quaternionDot_tensorRank
+    formal_statement: >-
+      theorem QuaternionComplexity.quaternionDot_tensorRank : ∀ (F : Type u_1) [inst : Field F], HasTensorRank F quaternionDot 4
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the dot product of two quaternions has tensor rank 4 over every field.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. `quaternionDot x y` is the real part of the conjugate of x times y in Mathlib's quaternions.
+  - result: R000036
+    path: lean/QuaternionComplexity/TensorRank/Coordinates.lean
+    declaration: QuaternionComplexity.commutator_tensorRank
+    formal_statement: >-
+      theorem QuaternionComplexity.commutator_tensorRank : ∀ (F : Type u_1) [inst : Field F] [NeZero 2], HasTensorRank F QuaternionComplexity.commutator 5
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the quaternion commutator has tensor rank 5 over every field in which 2 is nonzero.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. `commutator x y` is the vector of the three imaginary coordinates of xy - yx, and `NeZero (2 : F)` states that 2 is nonzero in F.
+  - result: R000037
+    path: lean/QuaternionComplexity/TensorRank/Coordinates.lean
+    declaration: QuaternionComplexity.commutator_tensorRank_charTwo
+    formal_statement: >-
+      theorem QuaternionComplexity.commutator_tensorRank_charTwo : ∀ (F : Type u_1) [inst : Field F] [CharP F 2], HasTensorRank F QuaternionComplexity.commutator 0
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the quaternion commutator has tensor rank 0 over every field of characteristic 2.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. `commutator x y` is the vector of the three imaginary coordinates of xy - yx.
+  - result: R000038
+    path: lean/QuaternionComplexity/TensorRank/Quaternion.lean
+    declaration: QuaternionComplexity.pureProduct_tensorRank
+    formal_statement: >-
+      theorem QuaternionComplexity.pureProduct_tensorRank : ∀ (F : Type u_1) [inst : Field F] [inst_1 : LinearOrder F] [IsStrictOrderedRing F], HasTensorRank F pureProduct 6
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the product of two pure quaternions has tensor rank 6 over every ordered field.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. `pureProduct` is the full product in Mathlib's quaternions of two elements of the kernel of the real part.
+  - result: R000039
+    path: lean/QuaternionComplexity/TensorRank/Quaternion.lean
+    declaration: QuaternionComplexity.pureProduct_tensorRank_of_sum_sq
+    formal_statement: >-
+      theorem QuaternionComplexity.pureProduct_tensorRank_of_sum_sq : ∀ (F : Type u_1) [inst : Field F] [NeZero 2], (∃ u v, u ^ 2 + v ^ 2 = -1) → HasTensorRank F pureProduct 5
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the product of two pure quaternions has tensor rank 5 over every field in which 2 is nonzero and -1 is a sum of two squares.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. `pureProduct` is the full product in Mathlib's quaternions of two elements of the kernel of the real part, and the hypothesis states that u^2 + v^2 = -1 for some u and v in F.
+  - result: R000040
+    path: lean/QuaternionComplexity/TensorRank/Quaternion.lean
+    declaration: QuaternionComplexity.pureProduct_tensorRank_charTwo
+    formal_statement: >-
+      theorem QuaternionComplexity.pureProduct_tensorRank_charTwo : ∀ (F : Type u_1) [inst : Field F] [CharP F 2], HasTensorRank F pureProduct 6
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the product of two pure quaternions has tensor rank 6 over every field of characteristic 2.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. `pureProduct` is the full product in Mathlib's quaternions of two elements of the kernel of the real part.
+  - result: R000041
+    path: lean/QuaternionComplexity/TensorRank/Quaternion.lean
+    declaration: QuaternionComplexity.pureProduct_tensorRank_six_iff
+    formal_statement: >-
+      theorem QuaternionComplexity.pureProduct_tensorRank_six_iff : ∀ (F : Type u_1) [inst : Field F], HasTensorRank F pureProduct 6 ↔ 2 = 0 ∨ ¬∃ u v, u ^ 2 + v ^ 2 = -1
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the product of two pure quaternions has tensor rank 6 over every field in which -1 is not a sum of two squares.
+      correspondence: >-
+        `HasTensorRank F f r` states that `r` is the least number of terms in a decomposition of the bilinear map `f` as a sum of products of a linear form in each input times a fixed output vector. The theorem states that the rank is 6 exactly when 2 = 0 or no u and v in F satisfy u^2 + v^2 = -1, and the result uses the second alternative.
+source:
+  reference: P000004
+  revision: c82357f134cfd28e3053e1c490ede854b3a6d906
+checker:
+  name: Lean
+  version: 4.35.0
+formalization:
+  dependencies:
+    - name: Mathlib
+      version: v4.35.0
+      repository: https://github.com/leanprover-community/mathlib4
+      revision: 56a005855ea17e0b0958f73ec801ae140b0a1679
+  axiom_audit:
+    path: lean/Audit.lean
+    allowed_axioms: [propext, Classical.choice, Quot.sound]
+replay:
+  commands:
+    - lake exe cache get
+    - python3 code/check_lean.py --replay
+  success: >-
+    Every module builds, the audit covers every module and finds only
+    propext, Classical.choice, and Quot.sound, and the kernel replay succeeds.
+runs:
+  - date: '2026-12-22'
+    origin: opentanuki
+    duration_seconds: 2862
+    environment: >-
+      Lean 4.35.0 with one worker thread. Lake rebuilt the modules that differ from an earlier compiled
+      revision, the audit then covered all 291 library modules, and leanchecker replayed the library.
+    outcomes:
+      R000003: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000004: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000005: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000006: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000007: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000008: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000009: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000010: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000011: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000012: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000013: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000014: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000015: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000016: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000017: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000018: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000019: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000020: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000021: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000022: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000023: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000025: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000026: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000027: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000028: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000029: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000031: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000032: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000033: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000034: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000035: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000036: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000037: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000038: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000039: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000040: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000041: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}

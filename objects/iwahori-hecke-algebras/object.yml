@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000261
+name: Iwahori-Hecke algebras of finite Coxeter groups
+slug: iwahori-hecke-algebras
+symbol: 'H_q(W)'
+summary: >-
+  The deformation of the group algebra of a finite Coxeter group in which each
+  simple reflection satisfies the quadratic relation (T - q)(T + 1) = 0,
+  including the type A Hecke algebras and, at q = 0, the 0-Hecke algebras.
+tags: [algebra, associative-algebra, hecke-algebra]
+families: [F000172]
+
+parameters:
+  W:
+    type: other
+    description: A finite Coxeter system (W, S), such as the symmetric group with its adjacent transpositions.
+  q:
+    type: scalar
+    description: The Hecke parameter, an element of F.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+construction:
+  type: formula
+  coefficient_ring: D000002
+  definition: |
+    Let $\ell$ be the length function of $(W, S)$ and $q \in F$. The algebra
+    $H_q(W)$ has basis $T_w$ for $w \in W$, so its dimension is $|W|$, and its
+    multiplication is determined by $T_1 \coloneqq 1$, by
+    $T_x T_y \coloneqq T_{xy}$ when $\ell(xy) = \ell(x) + \ell(y)$, and by
+
+    $$T_s T_w \coloneqq (q - 1)\, T_w + q\, T_{sw} \qquad \text{when } \ell(sw) < \ell(w)\,,$$
+
+    for $s \in S$, so that $(T_s - q)(T_s + 1) = 0$. For $W$ the symmetric group
+    $S_n$ this is the type A Hecke algebra $H_n(q)$, for $q = 1$ it is the
+    group algebra $F[W]$, and for $q = 0$ it is the 0-Hecke algebra, in which
+    $\pi_s \coloneqq -T_s$ satisfies $\pi_s^2 = \pi_s$.
+
+properties:
+  - property: associative
+    value: true
+    references: [P000272]
+    justification: >-
+      The rule defines an associative algebra for every value of the parameter,
+      which is Iwahori's construction; Niemeyer, Pfeiffer, and Praeger recall it
+      for the symmetric groups.
+  - property: unital
+    value: true
+    justification: The basis element $T_1$ is the identity.
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: q, predicate: nonzero}
+    justification: >-
+      Let $\tau(T_w) \coloneqq \delta_{w,1}$. Then
+      $\tau(T_x T_y) = q^{\ell(x)} \delta_{y, x^{-1}}$, by induction on
+      $\ell(x)$: write $T_x = T_{x'} T_s$ with $\ell(x') = \ell(x) - 1$ and
+      expand $T_s T_y$ by the multiplication rule. If $\ell(sy) > \ell(y)$,
+      then $T_s T_y = T_{sy}$, and $sy = x'^{-1}$ would force $y = x^{-1}$
+      and $\ell(sy) < \ell(y)$, so both sides vanish. If $\ell(sy) < \ell(y)$,
+      then $T_s T_y = (q - 1) T_y + q T_{sy}$; the first term contributes
+      nothing, since $y = x'^{-1}$ would give $\ell(sy) > \ell(y)$, and the
+      second contributes $q \cdot q^{\ell(x')} \delta_{sy, x'^{-1}} =
+      q^{\ell(x)} \delta_{y, x^{-1}}$. Hence the Gram matrix of the
+      bilinear form $\tau(ab)$ in the basis $T_w$ is a permutation matrix
+      scaled by powers of $q$, which is invertible when $q \neq 0$.
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: q, predicate: equal, value: 1}
+      - {parameter: F, predicate: characteristic-equal, value: 0}
+    justification: For $q = 1$ the algebra is the group algebra of a finite group, which is semisimple in characteristic zero by Maschke's theorem.
+references: [P000272]

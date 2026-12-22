@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000222
+kind: multilinear
+name: Matrix multiplication with fixed sparsity patterns
+slug: matrix-multiplication-with-fixed-sparsity-patterns
+symbol: '(X, Y) \mapsto XY'
+
+aliases:
+  - Sparse matrix multiplication with fixed supports
+
+summary: >-
+  The product of an a by b matrix and a b by c matrix whose nonzero entries are confined
+  to fixed sets of positions P and Q, which are part of the map, with only the entries
+  of the product that can be nonzero as output.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  a:
+    type: positive-integer
+  b:
+    type: positive-integer
+  c:
+    type: positive-integer
+  P:
+    type: other
+    description: >-
+      The allowed positions of the first factor, a nonempty set of pairs (i, j) with
+      1 <= i <= a and 1 <= j <= b.
+  Q:
+    type: other
+    description: >-
+      The allowed positions of the second factor, a nonempty set of pairs (j, k) with
+      1 <= j <= b and 1 <= k <= c.
+  s:
+    type: positive-integer
+    description: The number of positions in P.
+  t:
+    type: positive-integer
+    description: The number of positions in Q.
+  r:
+    type: positive-integer
+    description: >-
+      The number of positions (i, k) in the output support of P and Q, the set of pairs
+      for which some j has (i, j) in P and (j, k) in Q.
+    constraints:
+      - The patterns P and Q are such that the output support is nonempty.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: 's', latex: 's'}
+    description: >-
+      An a by b matrix that vanishes outside P, given by its entries at the positions of
+      P in row-major order.
+  - symbol: Y
+    dimension: {expression: 't', latex: 't'}
+    description: >-
+      A b by c matrix that vanishes outside Q, given by its entries at the positions of Q
+      in row-major order.
+
+output:
+  symbol: Z
+  dimension: {expression: 'r', latex: 'r'}
+  description: >-
+    The entries of the product at the positions of the output support, in row-major
+    order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $X = (x_{ij})$ be an $a \times b$ matrix with $x_{ij} = 0$ for $(i, j) \notin P$,
+    and let $Y = (y_{jk})$ be a $b \times c$ matrix with $y_{jk} = 0$ for
+    $(j, k) \notin Q$, so that the inputs are the entries at the positions of $P$ and
+    of $Q$. The output support is the set
+    $S \coloneqq \{(i, k) : (i, j) \in P \text{ and } (j, k) \in Q \text{ for some } j\}$,
+    outside of which the product vanishes, and the map records the entries
+  expression: >-
+    Z_{ik} \coloneqq \sum_{j \,:\, (i, j) \in P,\ (j, k) \in Q} x_{ij}\, y_{jk}\,, \qquad (i, k) \in S\,.
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: a}, n: {parameter: b}, p: {parameter: c}}
+    description: >-
+      Restrict the factors of the product of an a by b matrix and a b by c matrix to the
+      matrices supported on P and on Q, and keep only the output entries in the output
+      support, since all others vanish.

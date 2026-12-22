@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000341
+kind: multilinear
+name: Skew little Coppersmith-Winograd tensors
+slug: skew-little-coppersmith-winograd-tensors
+symbol: 'T_{skewcw,q}^{\boxtimes N}'
+
+aliases:
+  - Skew-symmetric Coppersmith-Winograd tensors
+  - Kronecker powers of the skew little Coppersmith-Winograd tensor
+
+summary: >-
+  The bilinear maps whose coefficient tensors are the Kronecker powers of the
+  skew-symmetric version of the little Coppersmith-Winograd tensor, which
+  Conner, Gesmundo, Landsberg, and Ventura introduce for the laser method.
+
+tags:
+  - bilinear-complexity
+  - tensor-rank
+  - border-rank
+  - matrix-multiplication
+  - nonassociative-algebra
+
+parameters:
+  q:
+    type: positive-integer
+    description: The number of coordinates besides the distinguished coordinate 0.
+    constraints:
+      - q is even.
+  N:
+    type: positive-integer
+    description: The Kronecker power.
+  R:
+    type: commutative-unital-ring
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    dimension: {expression: '(q+1)^N'}
+    description: >-
+      The tensor power $(R^{q+1})^{\otimes N}$, with coordinates indexed by the
+      tuples in $\{0, \ldots, q\}^N$ in lexicographic order.
+  - symbol: y
+    dimension: {expression: '(q+1)^N'}
+    description: The same space as the first input.
+output:
+  symbol: z
+  dimension: {expression: '(q+1)^N'}
+  description: The same space as the inputs.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Index the coordinates of $R^{q+1}$ by $0, 1, \ldots, q$, and let
+    $h \coloneqq q/2$. The skew little Coppersmith-Winograd product is the
+    bilinear map $\varphi \colon R^{q+1} \times R^{q+1} \to R^{q+1}$ with
+    $\varphi(x, y)_0 \coloneqq \sum_{i=1}^{h} (x_iy_{i+h} - x_{i+h}y_i)$ and
+    $\varphi(x, y)_i \coloneqq x_0y_i + x_iy_0$ for $1 \le i \le q$, whose
+    coefficient tensor is the tensor $T_{skewcw,q}$ of Conner, Gesmundo,
+    Landsberg, and Ventura, whose Lemma 2.4 identifies its Kronecker square for
+    $q = 2$ with the $3 \times 3$ determinant regarded as a tensor. Let $\tau_{ijk}$ be the coefficient of
+    $a_i \otimes b_j \otimes c_k$ in $T_{skewcw,q}$, so that
+    $\varphi(x, y)_k = \sum_{i,j}\tau_{ijk}x_iy_j$. The $N$th Kronecker power
+    acts on tuples of indices $i = (i_1, \ldots, i_N)$, $j$, and $k$ in
+    $\{0, \ldots, q\}^N$, and its value is
+  expression: >-
+    z_k \coloneqq \sum_{i, j \in \{0, \ldots, q\}^N} \Bigl(\prod_{t=1}^{N} \tau_{i_tj_tk_t}\Bigr) x_i\,y_j\,.
+
+references: [P000104]
+
+featured_specializations:
+  - parameters: {N: 1}
+    name: Skew little Coppersmith-Winograd tensor
+  - parameters: {q: 2, N: 2}
+    name: Kronecker square for q = 2

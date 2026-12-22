@@ -119,8 +119,12 @@ do so through named parameters. A parameter declaration gives the kind of value
 that the parameter accepts, chosen from the parameter types in the
 [vocabulary](../vocabulary/terms.yml), such as
 `R: {type: commutative-unital-ring}` for an arbitrary commutative ring with
-identity or `n: {type: positive-integer}`. An object or map whose parameters
-include a ring or field names the one over which it is defined in `base_ring`.
+identity or `n: {type: positive-integer}`. When the admissible scalars form a
+narrower class, the declaration also names the domain record of that class, as
+in `F: {type: field, domain: D000010}` for the fields of characteristic 2, and a
+result that depends on the restriction still states it in its assumptions. An
+object or map whose parameters include a ring or field names the one over which
+it is defined in `base_ring`.
 
 Wherever a value is assigned to a parameter, whether to fix it in a result or a
 featured specialization or to fill it in a binding, the value takes one of the
@@ -214,8 +218,8 @@ value:
   latex: '\frac{3}{2}n'
 ```
 
-The formulas that define maps and algorithms, such as `z = xy`, are a different
-kind of formula, written in LaTeX for display and never evaluated.
+The formulas that define maps and algorithms, such as `z \coloneqq xy`, are a
+different kind of formula, written in LaTeX for display and never evaluated.
 
 **Syntax.** A formula consists of integers, decimals such as `0.25`, variable
 names, parentheses, the unary signs `+` and `-`, the binary operators `+`, `-`,
@@ -294,11 +298,14 @@ Larger cases are recorded only through bounds on whole families.
 ## Maps
 
 A map is an operation with specified input and output spaces over a common
-scalar ring, and its `kind` places it in one of two classes, which determine the
+scalar ring, and its `kind` places it in one of three classes, which determine the
 computational rules that apply to it and how its definition is read. A
 multilinear map is linear in each independent input while the others are fixed,
-which includes linear maps with a single input, and a polynomial map gives each
-output coordinate as an arbitrary polynomial in the input coordinates. The
+which includes linear maps with a single input, a polynomial map gives each
+output coordinate as an arbitrary polynomial in the input coordinates, and a
+rational map gives each output coordinate as a quotient of polynomials, defined
+at the inputs where its denominators are invertible, such as the inverse of a
+quaternion. The
 entries in `inputs` count independent arguments, so squaring has one input even
 though the input occurs twice in its formula:
 
@@ -343,6 +350,40 @@ file, such as the [squaring program](../maps/quaternion-squaring/square.yml),
 which specifies the map without making any claim about the cost of computing it.
 A multilinear map can also be defined by a matrix, a tensor, or a
 multiplication table, but not by a straight-line program.
+
+A rational map is defined like a polynomial map, except that a straight-line
+program defining it may also divide. Its coordinates are compared as rational
+functions, that is, as elements of the field of fractions of the polynomial ring
+in the input coordinates, so that two rational maps are equal when their
+coordinates have equal reduced fractions. It is defined at every input where the
+denominators of its coordinates are invertible, and its record has no
+`polynomial` section.
+
+### Standard operations
+
+The operation of a map, given by `definition.operation` for an object operation
+and by `operation` otherwise, classifies it across objects, so that the
+commutators of all algebras form one class. The following names have fixed
+meanings, and a map that fits one of them uses it:
+
+| Operation | Map | Kind |
+|---|---|---|
+| `multiplication` | The product $(x, y) \mapsto xy$ of an algebra | multilinear |
+| `bracket` | The bracket $(x, y) \mapsto [x, y]$ of a Lie algebra or Lie superalgebra | multilinear |
+| `squaring` | $x \mapsto x^2 \coloneqq xx$ | polynomial |
+| `commutator` | $(x, y) \mapsto xy - yx$ | multilinear |
+| `associator` | $(x, y, z) \mapsto (xy)z - x(yz)$ | multilinear |
+| `conjugation` | The standard involution $x \mapsto \bar{x}$ of an algebra with $x + \bar{x}$ and $x\bar{x}$ scalar | multilinear |
+| `norm` | $x \mapsto x\bar{x}$ for such an algebra | polynomial |
+| `inverse` | $x \mapsto x^{-1}$ where it exists | rational |
+| `transpose`, `trace`, `determinant` | The transpose, trace, and determinant of a square matrix | multilinear, multilinear, polynomial |
+| `frobenius`, `field-trace`, `field-norm` | The Frobenius map $x \mapsto x^q$, the trace, and the norm of a finite field extension of $\mathbb{F}_q$ | multilinear, multilinear, polynomial |
+| `reversion`, `grade-involution`, `clifford-conjugation` | The three standard involutions of a Clifford algebra | multilinear |
+| `group-involution` | The linear extension of $g \mapsto g^{-1}$ on a group algebra | multilinear |
+| `fourier-transform` | The isomorphism of a split semisimple group algebra onto a product of matrix algebras | multilinear |
+| `comultiplication`, `antipode` | The comultiplication $\Delta$ and the antipode $S$ of a Hopf algebra | multilinear |
+| `killing-form` | $(x, y) \mapsto \operatorname{tr}(\operatorname{ad}_x \operatorname{ad}_y)$ on a Lie algebra | multilinear |
+| `quadratic-representation`, `jordan-triple-product` | $(x, y) \mapsto 2x(xy) - x^2y$ and $(x, y, z) \mapsto (xy)z + x(yz) - (xz)y$ on a Jordan algebra | polynomial, multilinear |
 
 ## Models and measures
 

@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000212
+name: Lie algebras of upper triangular matrices
+slug: triangular-lie-algebras
+symbol: '\mathfrak{t}_n(F)'
+summary: >-
+  The Lie algebras of strictly upper triangular n by n matrices and of
+  trace-zero upper triangular n by n matrices, the latter being the standard
+  Borel subalgebra of the special linear Lie algebra.
+tags: [algebra, lie-algebra, matrix-algebra]
+families: [F000160]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+    constraints: [The size n is at least 2.]
+  strict:
+    type: boolean
+    description: True for strictly upper triangular matrices and false for trace-zero upper triangular matrices.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 2$ and let $E_{ij}$ be the $n \times n$ matrix units. When
+    $\mathit{strict}$ is true, the algebra $\mathfrak n_n(F)$ consists of the
+    strictly upper triangular matrices, with basis $E_{ij}$ for $i < j$ and
+    dimension $n(n-1)/2$. When $\mathit{strict}$ is false, the algebra
+    $\mathfrak b_n(F)$ consists of the trace-zero upper triangular matrices,
+    with the same basis followed by $E_{ii} - E_{i+1,i+1}$ for
+    $1 \leq i \leq n-1$, and dimension $n(n+1)/2 - 1$. In both cases the
+    bracket of two matrices $X$ and $Y$ is
+
+    $$[X, Y] \coloneqq XY - YX\,.$$
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      Both spaces are closed under the commutator, which is alternating and
+      satisfies the Jacobi identity.
+  - property: nilpotent
+    value: true
+    assumptions:
+      - {parameter: strict, predicate: custom, condition: The parameter strict is true.}
+    justification: A product of $n$ strictly upper triangular matrices vanishes, and so does every bracket of $n$ of them.

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000649
+kind: polynomial
+name: Matrix determinant over truncated polynomial rings
+slug: matrix-determinant-over-truncated-polynomials
+symbol: 'X \mapsto \det(X)'
+
+summary: >-
+  The determinant of an n by n matrix whose entries are truncated polynomials of
+  length d, which is again a truncated polynomial of length d.
+
+tags:
+  - algebra
+  - matrix-algebra
+  - associative-algebra
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  d:
+    type: positive-integer
+    description: The length of the truncated polynomial coefficients.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000104
+    bindings: {n: {parameter: n}, d: {parameter: d}, R: {parameter: R}}
+output:
+  symbol: D
+  object: O000110
+  bindings: {n: {parameter: d}, R: {parameter: R}}
+  description: >-
+    The determinant, as an element of $R[t]/(t^d)$ in the basis $1, t, \ldots,
+    t^{d-1}$.
+
+definition:
+  type: object-operation
+  object: O000104
+  bindings: {n: {parameter: n}, d: {parameter: d}, R: {parameter: R}}
+  operation: determinant
+  description: >-
+    Write $x_{ij} \in R[t]/(t^d)$ for the entry of $X$ in row $i$ and column
+    $j$, and $S_n$ for the group of permutations of $\{1, \ldots, n\}$. The
+    determinant of $X$ is the element of $R[t]/(t^d)$
+  expression: >-
+    \det(X) \coloneqq \sum_{\pi \in S_n} \operatorname{sgn}(\pi) \prod_{i=1}^{n} x_{i\pi(i)}\,.

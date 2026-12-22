@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000110
+kind: polynomial
+name: Vandermonde matrix-vector product
+slug: vandermonde-matrix-vector-product
+symbol: 'V(x)\,v'
+
+aliases:
+  - Multipoint polynomial evaluation
+
+summary: >-
+  The polynomial map that multiplies a vector by the Vandermonde matrix of n
+  variable nodes, which evaluates the polynomial with the vector as its
+  coefficients at every node.
+
+tags:
+  - linear-algebra
+  - structured-matrix
+  - polynomial
+
+operation: matrix-vector-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+    description: Number of nodes and length of the vector.
+
+base_ring: R
+
+polynomial:
+  equality: formal
+  degree: {expression: 'n'}
+  multidegree:
+    - {expression: 'n-1', latex: 'n-1'}
+    - 1
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: The nodes $x_1, \dots, x_n$ in $R$.
+  - symbol: v
+    dimension: {expression: 'n'}
+    description: A vector in $R^n$.
+output:
+  symbol: w
+  dimension: {expression: 'n'}
+  description: A vector in $R^n$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $x = (x_1, \dots, x_n)$ be a vector of nodes and $v \in R^n$, and let
+    $V(x)$ be the $n \times n$ Vandermonde matrix with entries $x_i^{j-1}$,
+    where $x_i^0 = 1$. The product $w = V(x)\,v$ has entries
+  expression: >-
+    w_i \coloneqq \sum_{j=1}^{n} x_i^{\,j-1} v_j\,, \qquad 1 \le i \le n\,.

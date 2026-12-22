@@ -71,10 +71,44 @@ class Polynomial(unittest.TestCase):
         with self.assertRaises(UnsupportedProgram):
             equivalent(x, code, equality="formal")
 
+    def test_rational_programs(self):
+        def gate(label, op, *args):
+            return dict(id=label, op=op, args=list(args))
+        x = dict(inputs=[["x"]], gates=[], outputs=["x"])
+        cancel = dict(inputs=[["u"]], gates=[gate("s", "multiply", "u", "u"), gate("q", "divide", "s", "u")],
+                      outputs=["q"])
+        self.assertTrue(equivalent(x, cancel, equality="formal"))
+        self.assertTrue(equivalent(x, cancel, equality="formal", prime=3))
+        # 1/x computed by a reciprocal and by a quotient
+        reciprocal = dict(inputs=[["x"]], gates=[gate("r", "inverse", "x")], outputs=["r"])
+        quotient = dict(inputs=[["x"]], constants={"one": 1}, gates=[gate("r", "divide", "one", "x")],
+                        outputs=["r"])
+        self.assertTrue(equivalent(reciprocal, quotient, equality="formal"))
+        self.assertFalse(equivalent(reciprocal, x, equality="formal"))
+        # x/y + y/x = (x^2 + y^2)/(xy)
+        both = [["x", "y"]]
+        sum_of_ratios = dict(inputs=both, gates=[gate("a", "divide", "x", "y"), gate("b", "divide", "y", "x"),
+                                                 gate("c", "add", "a", "b")], outputs=["c"])
+        combined = dict(inputs=both, gates=[gate("xx", "multiply", "x", "x"), gate("yy", "multiply", "y", "y"),
+                                            gate("n", "add", "xx", "yy"), gate("d", "multiply", "x", "y"),
+                                            gate("c", "divide", "n", "d")], outputs=["c"])
+        self.assertTrue(equivalent(sum_of_ratios, combined, equality="formal"))
+        swapped = dict(inputs=both, gates=[gate("a", "divide", "y", "x")], outputs=["a"])
+        ratio = dict(inputs=both, gates=[gate("a", "divide", "x", "y")], outputs=["a"])
+        self.assertFalse(equivalent(ratio, swapped, equality="formal"))
+        zero = dict(inputs=[["x"]], gates=[gate("z", "subtract", "x", "x"), gate("q", "divide", "x", "z")],
+                    outputs=["q"])
+        with self.assertRaises(ValueError):
+            equivalent(zero, x, equality="formal")
+        with self.assertRaises(ValueError):
+            equivalent(cancel, x, equality="pointwise", prime=5)
+
     def test_classification(self):
         m = self.mapping
         validate("map", m)
         self.assertFalse(validator("map").is_valid(dict(m, kind="rational")))
+        rational = {key: value for key, value in m.items() if key != "polynomial"}
+        self.assertTrue(validator("map").is_valid(dict(rational, kind="rational")))
         self.assertFalse(validator("map").is_valid(dict(m, kind="multilinear")))
         self.assertFalse(validator("map").is_valid(dict(m, polynomial={})))
         for patch in ({"degree": 1}, {"multidegree": [2, 0]}):

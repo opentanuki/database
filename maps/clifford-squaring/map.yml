@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000691
+kind: polynomial
+name: Clifford squaring
+slug: clifford-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the Clifford algebra of a diagonal quadratic form
+  with p squares equal to 1 and q squares equal to -1.
+
+tags:
+  - algebra
+  - associative-algebra
+  - clifford-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000127
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000127
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets of $\{1, \ldots, p + q\}$, let
+    $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$, and
+    let $\varepsilon(A)$ be $-1$ raised to the number of elements of $A$ greater
+    than $p$. The coefficients of the square of $x$ are, for $U \subseteq \{1,
+    \ldots, p + q\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,x_T\,.
+
+relationships:
+  - type: derived-from
+    map: M000327
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.

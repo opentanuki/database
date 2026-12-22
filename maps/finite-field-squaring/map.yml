@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000672
+kind: polynomial
+name: Finite field squaring
+slug: finite-field-squaring
+symbol: 'a \mapsto a^2'
+
+summary: >-
+  The square of an element of the field with q^n elements, written in a
+  polynomial basis over its subfield with q elements.
+
+tags:
+  - algebra
+  - finite-field
+  - field-extension
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of the extension.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree n over K.
+  K:
+    type: finite-field
+    description: The base field, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000118
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: c
+  object: O000118
+  bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000118
+  bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+  operation: squaring
+  description: >-
+    Write $a = \sum_{i<n} a_iy^i$ with coefficients in $K$. The square of $a$ is
+    the remainder on division by $g$ of the polynomial square,
+  expression: >-
+    c \coloneqq \Bigl(\sum_{i,j=0}^{n-1} a_i\,a_j\,y^{i+j}\Bigr) \bmod g\,.
+
+relationships:
+  - type: derived-from
+    map: M000318
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+    description: >-
+      It is the multiplication applied to two equal factors.

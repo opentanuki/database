@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000100
+name: Matrix algebras
+slug: matrix-algebras
+symbol: 'M_n(R)'
+aliases:
+  - Full matrix algebras
+  - Square matrix algebras
+summary: >-
+  The algebras of n by n matrices over a commutative ring R, whose
+  multiplication is the product of square matrices.
+tags:
+  - algebra
+  - associative-algebra
+  - matrix-algebra
+  - matrix-multiplication
+
+families: [F000141]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    For $1 \le i, j \le n$, let $E_{ij}$ be the $n \times n$ matrix whose entry
+    in row $i$ and column $j$ is $1$ and whose other entries are $0$, and write
+    $\delta_{jk}$ for $1$ when $j = k$ and for $0$ otherwise. The algebra
+    $M_n(R)$ is the free $R$-module with basis $E_{11}, E_{12}, \ldots, E_{nn}$,
+    ordered by rows, and with the product
+
+    $$E_{ij}E_{kl} \coloneqq \delta_{jk}E_{il}\,,$$
+
+    extended bilinearly, which is the ordinary product of matrices with entries
+    in $R$.
+
+dimension: {expression: 'n^2'}
+
+properties:
+  - property: unital
+    value: true
+    justification: The identity matrix $E_{11} + \cdots + E_{nn}$ is the identity.
+  - property: associative
+    value: true
+    justification: >-
+      Both $(E_{ij}E_{kl})E_{rs}$ and $E_{ij}(E_{kl}E_{rs})$ equal
+      $\delta_{jk}\delta_{lr}E_{is}$.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: The algebra $M_1(R)$ is the ring $R$ itself.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $E_{12}E_{21} = E_{11}$ differs from $E_{21}E_{12} = E_{22}$.
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      If a two-sided ideal contains a matrix $X$ with a nonzero entry $x_{kl}$,
+      then it contains $x_{kl}^{-1}E_{ik}XE_{lj} = E_{ij}$ for all $i$ and $j$,
+      and thus every matrix.
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As a left module over itself, $M_n(R)$ is the direct sum of its $n$
+      columns, and each column is a simple module isomorphic to $R^n$, since a
+      matrix carries any nonzero vector to any other vector.
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The trace form $(X, Y) \mapsto \operatorname{tr}(XY)$ satisfies
+      $\operatorname{tr}((XY)Z) = \operatorname{tr}(X(YZ))$, and it is
+      nondegenerate, because $\operatorname{tr}(E_{ij}E_{kl})$ is $1$ when
+      $k = j$ and $l = i$ and is $0$ otherwise.
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+      - {parameter: R, predicate: field}
+    justification: The algebra $M_1(R)$ is the field $R$.
+  - property: local
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: field}
+    justification: >-
+      The matrix $E_{11}$ is an idempotent other than $0$ and $1$, while a local
+      ring has no such idempotents.
+
+featured_specializations:
+  - parameters: {n: 2}
+    name: Two by two matrices
+  - parameters: {n: 3}
+    name: Three by three matrices

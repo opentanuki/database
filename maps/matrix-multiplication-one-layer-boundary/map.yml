@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000102
+kind: multilinear
+name: One-layer boundary of matrix multiplication
+slug: matrix-multiplication-one-layer-boundary
+symbol: 'S_\lambda'
+
+summary: >-
+  The bilinear map that keeps the terms of the product of an (a+1) by (b+1)
+  matrix and a (b+1) by (c+1) matrix that use the last row, the last inner
+  index, or the last column, with the corner term scaled by a constant.
+
+tags:
+  - matrix-multiplication
+  - bilinear-complexity
+
+operation: partial-matrix-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  a:
+    type: positive-integer
+    description: Number of rows of the removed core.
+  b:
+    type: positive-integer
+    description: Inner dimension of the removed core.
+  c:
+    type: positive-integer
+    description: Number of columns of the removed core.
+  lambda:
+    type: scalar
+    description: Coefficient of the corner term, in which all three indices are new.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: '(a+1)*(b+1)', latex: '(a+1)(b+1)'}
+    description: An $(a+1) \times (b+1)$ matrix over $R$, with its entries in row-major order.
+  - symbol: Y
+    dimension: {expression: '(b+1)*(c+1)', latex: '(b+1)(c+1)'}
+    description: A $(b+1) \times (c+1)$ matrix over $R$, with its entries in row-major order.
+output:
+  symbol: Z
+  dimension: {expression: '(a+1)*(c+1)', latex: '(a+1)(c+1)'}
+  description: An $(a+1) \times (c+1)$ matrix over $R$, with its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Index rows and columns from 1, and call the indices $a+1$, $b+1$, and $c+1$
+    new. Write the inputs in block form as
+    $X = \begin{pmatrix} X_0 & x \\ u^{\mathsf T} & \alpha \end{pmatrix}$ and
+    $Y = \begin{pmatrix} Y_0 & w \\ v^{\mathsf T} & \beta \end{pmatrix}$, where
+    $X_0$ is an $a \times b$ matrix, $Y_0$ is a $b \times c$ matrix,
+    $x \in R^a$, $u, w \in R^b$, $v \in R^c$, and $\alpha, \beta \in R$. The
+    map keeps each term $x_{ij} y_{jk}$ of the product $XY$ in which at least
+    one of $i$, $j$, and $k$ is new, and it multiplies the term
+    $\alpha\beta$, in which all three are new, by $\lambda$. The result is
+  expression: >-
+    Z \coloneqq \begin{pmatrix} x v^{\mathsf T} & X_0 w + \beta x \\
+    u^{\mathsf T} Y_0 + \alpha v^{\mathsf T} & u^{\mathsf T} w + \lambda \alpha\beta \end{pmatrix}\,.
+
+relationships:
+  - type: derived-from
+    map: M000100
+    bindings:
+      R: {parameter: R}
+      m: {expression: 'a+1'}
+      n: {expression: 'b+1'}
+      p: {expression: 'c+1'}
+    description: >-
+      At $\lambda = 1$ the map sends $(X, Y)$ to $XY$ minus the core product
+      $X_0 Y_0$ in the upper left block, so it is the product
+      $\langle a+1, b+1, c+1 \rangle$ with the $abc$ terms of the core removed.
+    references: [P000100]
+  - type: specialization-of
+    map: M000103
+    bindings:
+      R: {parameter: R}
+      a: {parameter: a}
+      b: {parameter: b}
+      c: {parameter: c}
+      D_a: {literal: identity}
+      D_b: {literal: identity}
+      D_c: {literal: identity}
+      lambda: {parameter: lambda}
+    description: >-
+      The matrix-weighted boundary with identity matrices of sizes $a$, $b$,
+      and $c$ as its three weights is this map.
+    references: [P000100]
+
+references: [P000100]

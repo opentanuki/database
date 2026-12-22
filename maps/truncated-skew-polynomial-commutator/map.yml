@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000684
+kind: multilinear
+name: Truncated skew polynomial commutator
+slug: truncated-skew-polynomial-commutator
+symbol: '[u, v]'
+
+summary: >-
+  The commutator of two skew polynomials over the field with q^m elements,
+  twisted by the Frobenius automorphism and truncated beyond x^(n-1).
+
+tags:
+  - algebra
+  - associative-algebra
+  - finite-field
+  - local-algebra
+
+parameters:
+  m:
+    type: positive-integer
+    description: The degree of the coefficient field over K.
+  n:
+    type: positive-integer
+    description: The truncation length.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree m over K.
+  K:
+    type: finite-field
+    description: The base field, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: u
+    object: O000123
+    bindings: {m: {parameter: m}, n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+  - symbol: v
+    object: O000123
+    bindings: {m: {parameter: m}, n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: w
+  object: O000123
+  bindings: {m: {parameter: m}, n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000123
+  bindings: {m: {parameter: m}, n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+  operation: commutator
+  description: >-
+    Write $u = \sum_{i<n} u_ix^i$ and $v = \sum_{i<n} v_ix^i$ with coefficients
+    in $L$, each written in the basis $1, y, \ldots, y^{m-1}$, and let
+    $\sigma(a) = a^q$ be the Frobenius automorphism of $L$ over $K$. The
+    coefficients of their commutator, which vanishes identically when $m = 1$ or
+    $n = 1$, are, for $0 \le k < n$, the elements of $L$
+  expression: >-
+    w_k \coloneqq \sum_{i=0}^{k} \bigl(u_i\,\sigma^i(v_{k-i}) - v_i\,\sigma^i(u_{k-i})\bigr)\,.
+
+relationships:
+  - type: derived-from
+    map: M000323
+    bindings: {m: {parameter: m}, n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+    description: >-
+      It is the difference of the products of the two factors in both orders.

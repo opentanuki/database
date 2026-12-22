@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000117
+name: Truncated free associative algebras
+slug: truncated-free-associative-algebras
+symbol: 'R\langle x_1, \ldots, x_r \rangle_{\le d}'
+aliases:
+  - Unital truncations of free associative algebras
+  - Truncated tensor algebras
+summary: >-
+  The quotients of the free associative algebra on r generators by the words of
+  length greater than d, whose multiplication concatenates words.
+tags:
+  - algebra
+  - associative-algebra
+  - local-algebra
+
+families: [F000143]
+
+parameters:
+  r:
+    type: positive-integer
+    description: The number of generators.
+  d:
+    type: nonnegative-integer
+    description: The largest word length kept.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    The algebra $R\langle x_1, \ldots, x_r \rangle_{\le d}$ is the quotient of
+    the free associative algebra on $x_1, \ldots, x_r$ by the two-sided ideal
+    spanned by the words of length greater than $d$. Its basis consists of the
+    words of length at most $d$ in the letters $x_1, \ldots, x_r$, ordered
+    first by length and then lexicographically, and the product of two words is
+    their concatenation when its length is at most $d$ and $0$ otherwise. Its
+    dimension is $1 + r + r^2 + \cdots + r^d$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The empty word is the identity.
+  - property: associative
+    value: true
+    justification: >-
+      Concatenation of words is associative, and both bracketings of a product
+      of three words vanish exactly when the total length exceeds $d$.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: r, predicate: at-most, value: 1}
+    justification: For one generator the algebra is $R[x_1]/(x_1^{d+1})$.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: r, predicate: at-least, value: 2}
+      - {parameter: d, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The words $x_1x_2$ and $x_2x_1$ are distinct basis elements.
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The words of positive length span a two-sided ideal whose $(d+1)$st power
+      is zero and whose quotient is the field $R$, so this ideal is the Jacobson
+      radical and the quotient by the radical is a field.

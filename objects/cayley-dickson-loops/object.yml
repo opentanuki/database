@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000007
+name: Cayley-Dickson loops
+slug: cayley-dickson-loops
+symbol: 'Q_n'
+summary: >-
+  The loops of order 2ⁿ⁺¹ formed by the signed basis elements of the
+  Cayley-Dickson algebras, such as the quaternion group and the octonion loop.
+tags:
+  - loop
+  - cayley-dickson
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The number of Cayley-Dickson doublings.
+
+construction:
+  type: formula
+  definition: |
+    Let $A_n$ be the Cayley-Dickson algebra over the integers, with basis
+    $e_0, \ldots, e_{2^n - 1}$. The loop $Q_n$ consists of the $2^{n+1}$
+    signed basis elements $\pm e_i$, with the multiplication of $A_n$. Since
+    $e_i e_j = \pm e_{i \oplus j}$, multiplying by a fixed element on either side
+    permutes these elements. So $Q_n$ is a loop, with identity $e_0$.
+
+    The element $z \coloneqq -e_0$ is central and has order two. The quotient
+    $Q_n / \{e_0, z\}$ is the elementary abelian group $C_2^n$, because the
+    index of $e_i e_j$ is the bitwise exclusive or $i \oplus j$.
+
+relationships:
+  - type: derived-from
+    object: O000006
+    bindings: {n: {parameter: n}, R: D000002}
+    description: The loop consists of the signed basis elements of the Cayley-Dickson algebra over the integers.
+
+properties:
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: The loops $Q_0 = C_2$ and $Q_1 = C_4$ are cyclic groups.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: The product $e_1 e_2 = e_3$ differs from $e_2 e_1 = -e_3$.
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: The loop $Q_2$ is the quaternion group of order eight.
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: The octonion loop $Q_3$, contained in every $Q_n$ with $n \geq 3$, is not associative.

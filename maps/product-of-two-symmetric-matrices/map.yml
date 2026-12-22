@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000208
+kind: multilinear
+name: Product of two symmetric matrices
+slug: product-of-two-symmetric-matrices
+symbol: '(S, S'') \mapsto SS'''
+
+summary: >-
+  The product of two symmetric n by n matrices, each given by its independent entries.
+  It is the restriction of square matrix multiplication to symmetric factors.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: S
+    dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+    description: >-
+      A symmetric n by n matrix, given by its entries on and above the diagonal in
+      row-major order.
+  - symbol: S'
+    dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+    description: >-
+      A symmetric n by n matrix, given by its entries on and above the diagonal in
+      row-major order.
+
+output:
+  symbol: C
+  dimension: {expression: 'n^2', latex: 'n^2'}
+  description: >-
+    The product, an n by n matrix given by all its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: |-
+    Let $n \ge 1$, and let the two inputs have the coordinates $s_{ij}$ with
+    $1 \le i \le j \le n$ and $s'_{ij}$ with $1 \le i \le j \le n$. Write $S$ for the
+    symmetric matrix with $S_{ij} = S_{ji} = s_{ij}$ for $i \le j$, and $S'$ for the
+    symmetric matrix with $S'_{ij} = S'_{ji} = s'_{ij}$ for $i \le j$.
+
+    The product is the matrix $C$ with the entries
+  expression: >-
+    C \coloneqq SS'\,, \qquad C_{ik} = \sum_{j=1}^{n} S_{ij}\, S'_{jk}\,, \quad 1 \le i \le n,\ 1 \le k \le n\,.
+
+references: [P000150]
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: n}}
+    description: >-
+      Restrict the first factor of the product of two n by n matrices to symmetric
+      matrices and the second factor to symmetric matrices, both written in their
+      independent entries.

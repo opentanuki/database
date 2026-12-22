@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000200
+name: Special linear Lie algebras
+slug: special-linear-lie-algebras
+symbol: '\mathfrak{sl}_n(F)'
+summary: >-
+  The Lie algebra of trace-zero n by n matrices over a field F, whose bracket
+  is the commutator of matrices.
+tags: [algebra, lie-algebra, matrix-algebra]
+families: [F000162]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+    constraints: [The size n is at least 2.]
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 2$, and let $E_{ij}$ be the $n \times n$ matrix whose only
+    nonzero entry is a $1$ in row $i$ and column $j$. The algebra
+    $\mathfrak{sl}_n(F)$ is the space of $n \times n$ matrices over $F$ with
+    trace zero, and the bracket of two such matrices $X$ and $Y$ is
+
+    $$[X, Y] \coloneqq XY - YX\,.$$
+
+    The basis consists of the off-diagonal matrix units $E_{ij}$ with
+    $i \neq j$, in lexicographic order of $(i, j)$, followed by the diagonal
+    differences $H_i \coloneqq E_{ii} - E_{i+1,i+1}$ for $1 \leq i \leq n - 1$,
+    so the dimension is $n^2 - 1$.
+
+dimension:
+  expression: 'n^2-1'
+  latex: 'n^2 - 1'
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      The commutator of matrices is alternating and satisfies the Jacobi
+      identity, and the commutator of two matrices always has trace zero.
+  - property: anticommutative
+    value: true
+    justification: Every matrix commutes with itself, so $[X, X] = 0$.
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: F, predicate: characteristic-equal, value: 0}
+    justification: >-
+      A nonzero ideal contains an off-diagonal matrix unit, because the
+      operators of bracketing with diagonal matrices have distinct eigenvalues
+      on the matrix units in characteristic zero. Bracketing that unit with
+      other matrix units then produces every basis element.

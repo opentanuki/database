@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000105
+kind: multilinear
+name: Symmetric matrix-vector product
+slug: symmetric-matrix-vector-product
+symbol: '\beta_{\mathrm{s}}'
+
+summary: >-
+  The bilinear map that multiplies a vector by a symmetric matrix, given by
+  the entries on and above its diagonal.
+
+tags:
+  - linear-algebra
+  - structured-matrix
+  - bilinear-complexity
+
+operation: matrix-vector-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+    description: Size of the matrix and length of the vector.
+
+base_ring: R
+
+inputs:
+  - symbol: A
+    dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+    description: A symmetric $n \times n$ matrix over $R$, given by its entries $a_{ij}$ with $i \le j$ in row-major order.
+  - symbol: v
+    dimension: {expression: 'n'}
+    description: A vector in $R^n$.
+output:
+  symbol: w
+  dimension: {expression: 'n'}
+  description: A vector in $R^n$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ be a symmetric $n \times n$ matrix over $R$, so that
+    $a_{ji} = a_{ij}$, and let $v \in R^n$. The product $w = Av$ has entries
+  expression: >-
+    w_i \coloneqq \sum_{j=1}^{n} a_{\min(i,j)\max(i,j)}\, v_j\,, \qquad 1 \le i \le n\,.
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: 1}
+    description: >-
+      The map is the matrix-vector product $\langle n,n,1 \rangle$ restricted
+      in its first input to the symmetric matrices.
+
+references: [P000102]

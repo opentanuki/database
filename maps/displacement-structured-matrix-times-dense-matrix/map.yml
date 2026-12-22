@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000223
+kind: multilinear
+name: Product of a displacement-structured matrix and a dense matrix
+slug: displacement-structured-matrix-times-dense-matrix
+symbol: '(G, H, B) \mapsto \mathcal{L}^{-1}(GH^{\mathsf{T}})\, B'
+
+aliases:
+  - Structured matrix multiplication from displacement generators
+
+summary: >-
+  The product of an n by n matrix A, given by generators G and H of its displacement
+  for a fixed invertible displacement operator, with a dense n by p matrix. Toeplitz-like,
+  Hankel-like, Vandermonde-like, and Cauchy-like matrices are given in this way.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+
+parameters:
+  K:
+    type: field
+  n:
+    type: positive-integer
+  alpha:
+    type: positive-integer
+    description: The length of the displacement generators.
+  p:
+    type: positive-integer
+    description: The number of columns of the dense factor.
+  L:
+    type: other
+    description: >-
+      An invertible K-linear displacement operator on the n by n matrices, either of
+      Sylvester type, sending A to MA - AN, or of Stein type, sending A to A - MAN, for
+      fixed n by n matrices M and N over K.
+
+base_ring: K
+
+inputs:
+  - symbol: G
+    dimension: {expression: 'n*alpha', latex: 'n\alpha'}
+    description: >-
+      The first generator, an n by alpha matrix given by its entries in row-major order.
+  - symbol: H
+    dimension: {expression: 'n*alpha', latex: 'n\alpha'}
+    description: >-
+      The second generator, an n by alpha matrix given by its entries in row-major order.
+  - symbol: B
+    dimension: {expression: 'n*p', latex: 'np'}
+    description: >-
+      A dense n by p matrix, given by its entries in row-major order.
+
+output:
+  symbol: C
+  dimension: {expression: 'n*p', latex: 'np'}
+  description: >-
+    The product, an n by p matrix given by all its entries in row-major order.
+
+definition:
+  type: formula
+  description: >-
+    Let $\mathcal{L}$ be the fixed invertible displacement operator, and let
+    $G, H \in K^{n \times \alpha}$ and $B \in K^{n \times p}$ be the inputs. The
+    matrix $A$ with displacement $\mathcal{L}(A) = GH^{\mathsf{T}}$ depends linearly on
+    $GH^{\mathsf{T}}$, so the product of $A$ with $B$ is linear in each of $G$, $H$, and
+    $B$:
+  expression: >-
+    C \coloneqq A B\,, \qquad A \coloneqq \mathcal{L}^{-1}(GH^{\mathsf{T}})\,.
+
+references: [P000154]

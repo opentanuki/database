@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000218
+kind: multilinear
+name: Toeplitz times dense matrix multiplication
+slug: toeplitz-times-dense-matrix-multiplication
+symbol: '(T, B) \mapsto TB'
+
+aliases:
+  - Toeplitz matrix times several columns
+
+summary: >-
+  The product of an n by n Toeplitz matrix, given by its 2n - 1 diagonals, with a dense
+  n by p matrix, which multiplies the same Toeplitz matrix with each of p column
+  vectors.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+  p:
+    type: positive-integer
+
+base_ring: R
+
+inputs:
+  - symbol: T
+    dimension: {expression: '2*n-1', latex: '2n-1'}
+    description: >-
+      An n by n Toeplitz matrix, given by the values t_d that it takes on the diagonals
+      i - j = d, for d from 1 - n to n - 1 in increasing order.
+  - symbol: B
+    dimension: {expression: 'n*p', latex: 'np'}
+    description: >-
+      A dense n by p matrix, given by its entries in row-major order.
+
+output:
+  symbol: C
+  dimension: {expression: 'n*p', latex: 'np'}
+  description: >-
+    The product, an n by p matrix given by all its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: |-
+    Let $n \ge 1$ and $p \ge 1$, and let the two inputs have the coordinates $t_d$ with
+    $1 - n \le d \le n - 1$ and $b_{jk}$ with $1 \le j \le n$ and $1 \le k \le p$.
+    Write $T$ for the Toeplitz matrix with $T_{ij} = t_{i-j}$, which is constant along
+    each diagonal, and $B$ for the $n \times p$ matrix with $B_{jk} = b_{jk}$.
+
+    The product is the matrix $C$ with the entries
+  expression: >-
+    C \coloneqq TB\,, \qquad C_{ik} = \sum_{j=1}^{n} t_{i-j}\, b_{jk}\,, \quad 1 \le i \le n,\ 1 \le k \le p\,.
+
+references: [P000102]
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: p}}
+    description: >-
+      Restrict the first factor of the product of an n by n matrix and an n by p matrix
+      to Toeplitz matrices, written in the values on their diagonals.

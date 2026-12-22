@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000703
+kind: polynomial
+name: Finite semifield squaring
+slug: finite-semifield-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of a nonfield finite semifield of order 16, 32, 81,
+  or 243, which is nonzero for every nonzero element.
+
+tags: [algebra, nonassociative-algebra, finite-field, semifield, polynomial, squaring]
+
+parameters:
+  p:
+    type: prime
+    description: The characteristic, 2 or 3.
+  N:
+    type: positive-integer
+    description: The dimension over the prime field, so that the order is p^N.
+    constraints: ['The order p^N is 16, 32, 81, or 243.']
+  label:
+    type: other
+    description: >-
+      The isotopy class, or for order 81 the Knuth orbit, numbered as in Table
+      1 of Dumas, Lia, and Sheekey, such as S_{3^4} #1, which must not contain
+      the field with p^N elements.
+  F:
+    type: finite-field
+    description: The field with p elements.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000221
+    bindings: {p: {parameter: p}, N: {parameter: N}, label: {parameter: label}, F: {parameter: F}}
+output:
+  object: O000221
+  bindings: {p: {parameter: p}, N: {parameter: N}, label: {parameter: label}, F: {parameter: F}}
+
+polynomial:
+  equality: formal
+  degree: 2
+  multidegree: [2]
+  homogeneous: true
+
+definition:
+  type: object-operation
+  object: O000221
+  bindings: {p: {parameter: p}, N: {parameter: N}, label: {parameter: label}, F: {parameter: F}}
+  operation: squaring
+  description: >-
+    The square of an element $x$ of $S_{p^N}\#k$ is its product with itself:
+  expression: >-
+    x^2 \coloneqq xx\,.
+
+relationships:
+  - type: derived-from
+    map: M000471
+    bindings: {p: {parameter: p}, N: {parameter: N}, label: {parameter: label}, F: {parameter: F}}
+    description: Squaring substitutes the same element for both inputs of the multiplication.

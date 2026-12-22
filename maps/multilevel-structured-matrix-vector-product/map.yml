@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000109
+kind: multilinear
+name: Multilevel structured matrix-vector product
+slug: multilevel-structured-matrix-vector-product
+symbol: '\beta_{U_1 \otimes \cdots \otimes U_s}'
+
+aliases:
+  - Block-Toeplitz-Toeplitz-block matrix-vector product
+
+summary: >-
+  The bilinear map that multiplies a vector by a matrix from a Kronecker
+  product of structured matrix spaces, such as a block Toeplitz matrix with
+  Toeplitz blocks, given by its coefficients in the product basis.
+
+tags:
+  - linear-algebra
+  - structured-matrix
+  - bilinear-complexity
+
+operation: matrix-vector-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  s:
+    type: positive-integer
+    description: Number of levels.
+  levels:
+    type: tuple
+    description: >-
+      For each level $j$ from 1 to $s$, a size $k_j$ and matrices
+      $B^{(j)}_1, \dots, B^{(j)}_{P_j}$ in $R^{k_j \times k_j}$ spanning the
+      structured matrices of that level, such as the Toeplitz, Hankel,
+      circulant, symmetric, or sparse matrices of size $k_j$.
+  N:
+    type: positive-integer
+    description: Size of the full matrix, the product $k_1 \cdots k_s$.
+  P:
+    type: positive-integer
+    description: Number of coefficients, the product $P_1 \cdots P_s$.
+
+base_ring: R
+
+inputs:
+  - symbol: c
+    dimension: {expression: 'P'}
+    description: >-
+      The coefficients $c_{r_1 \cdots r_s}$ of the matrix, indexed by
+      $1 \le r_j \le P_j$ in lexicographic order.
+  - symbol: v
+    dimension: {expression: 'N'}
+    description: A vector in $R^N$.
+output:
+  symbol: w
+  dimension: {expression: 'N'}
+  description: A vector in $R^N$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The coefficients $c$ determine the $N \times N$ matrix
+    $A = \sum_{r_1, \dots, r_s} c_{r_1 \cdots r_s}\, B^{(1)}_{r_1} \otimes \cdots \otimes B^{(s)}_{r_s}$,
+    where $\otimes$ is the Kronecker product, and for $v \in R^N$ the map
+    returns
+  expression: >-
+    w \coloneqq A v = \sum_{r_1=1}^{P_1} \cdots \sum_{r_s=1}^{P_s} c_{r_1 \cdots r_s} \bigl(B^{(1)}_{r_1} \otimes \cdots \otimes B^{(s)}_{r_s}\bigr) v\,.
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: N}, n: {parameter: N}, p: 1}
+    description: >-
+      The map is the matrix-vector product $\langle N,N,1 \rangle$ composed in
+      its first input with the linear map that sends $c$ to $A$.
+
+references: [P000102]

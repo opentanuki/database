@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000012
+name: Trigintaduonions
+slug: trigintaduonions
+symbol: '\mathbb{T}_R'
+aliases:
+  - Thirty-two-ions
+summary: >-
+  The thirty-two-dimensional Cayley-Dickson algebra obtained by doubling the sedenions.
+tags:
+  - algebra
+  - hypercomplex
+  - cayley-dickson
+  - nonassociative-algebra
+
+families: [F000005]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, including rings in which 2 is not invertible.
+
+base_ring: R
+
+construction:
+  type: recurrence
+  coefficient_ring: D000002
+  definition: |
+    The trigintaduonions are the Cayley-Dickson algebra $A_5$ over $R$. Starting from
+    $A_0 \coloneqq R$ with the trivial conjugation, each algebra $A_{m+1}$ consists of the
+    pairs $(a, b)$ of elements of $A_m$, with the product and conjugation
+
+    $$(a, b)(c, d) \coloneqq (ac - \bar{d}b,\ da + b\bar{c})\,, \qquad \overline{(a, b)} \coloneqq (\bar{a}, -b)\,.$$
+
+    The basis element $e_i$ of $A_m$ gives the basis elements $(e_i, 0)$ and $(0, e_i)$ of
+    $A_{m+1}$, numbered $e_i$ and $e_{2^m + i}$, so that $e_0, \ldots, e_{31}$ is a basis of
+    $A_5$ and $e_i e_j = \pm e_{i \oplus j}$, where $\oplus$ is the bitwise exclusive or.
+
+dimension: 32
+basis: [e_0, e_1, e_2, e_3, e_4, e_5, e_6, e_7, e_8, e_9, e_10, e_11, e_12, e_13, e_14, e_15, e_16, e_17, e_18, e_19, e_20, e_21, e_22, e_23, e_24, e_25, e_26, e_27, e_28, e_29, e_30, e_31]
+
+relationships:
+  - type: specialization-of
+    object: O000006
+    bindings: {n: 5, R: {parameter: R}}
+    description: It is the Cayley-Dickson algebra obtained from $R$ by 5 doublings.
+  - type: subalgebra-of
+    object: O000011
+    bindings: {R: {parameter: R}}
+    description: The span of $e_0, \ldots, e_{15}$ is closed under the product, since $(a, 0)(c, 0) = (ac, 0)$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $e_0$ is the identity.
+  - property: flexible
+    value: true
+    justification: >-
+      Expanding the product in coordinates shows that $(xy)x = x(yx)$ is a polynomial identity
+      with integer coefficients in the coordinates of $x$ and $y$, so it holds over every
+      commutative ring.
+  - property: power-associative
+    value: true
+    justification: >-
+      The elements $t \coloneqq x + \bar{x}$ and $N \coloneqq x\bar{x} = \bar{x}x$ are scalar multiples of
+      $e_0$ for every $x$, which an expansion in coordinates shows, so that $x^2 = tx - N$. Hence
+      $x$ generates a subalgebra spanned by $e_0$ and $x$, which is commutative and associative.
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The associator $(e_1 e_2) e_4 - e_1 (e_2 e_4)$ equals $2e_7$, which is nonzero.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The products $e_1 e_2 = e_3$ and $e_2 e_1 = -e_3$ differ by $2e_3 \ne 0$.
+  - property: alternative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      For $x \coloneqq e_1 + e_{10}$ and $y \coloneqq e_4$ the difference $(xx)y - x(xy)$ equals
+      $2e_{15}$, as in the sedenions, which is nonzero.
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The product $(e_1 + e_{10})(e_4 - e_{15})$ is zero, as in the sedenions, so that the algebra has zero
+      divisors over every field.

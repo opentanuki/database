@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000006
+name: Cayley-Dickson algebras
+slug: cayley-dickson-algebras
+symbol: 'A_n'
+summary: >-
+  The algebras of dimension 2ⁿ obtained from a commutative ring by n
+  Cayley-Dickson doublings, such as the complex numbers, the quaternions, the
+  octonions, and the sedenions.
+tags:
+  - algebra
+  - hypercomplex
+  - cayley-dickson
+
+families: [F000005]
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The number of doublings.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: recurrence
+  coefficient_ring: D000002
+  definition: |
+    Set $A_0 \coloneqq R$, with the trivial conjugation $\bar{a} \coloneqq a$.
+    The algebra $A_{n+1}$ consists of the pairs $(a, b)$ of elements of $A_n$.
+    Pairs add coordinate by coordinate, and they multiply by the rule
+
+    $$(a, b)(c, d) \coloneqq (ac - \bar{d}b,\ da + b\bar{c})\,.$$
+
+    The conjugate of a pair is $\overline{(a, b)} \coloneqq (\bar{a}, -b)$.
+
+    The basis $e_0, \ldots, e_{2^n - 1}$ of $A_n$ is built along the way. For
+    $n = 0$ it is $e_0 \coloneqq 1$. A basis element $e_i$ of $A_n$ gives the
+    basis elements $(e_i, 0)$ and $(0, e_i)$ of $A_{n+1}$, which are numbered
+    $e_i$ and $e_{2^n + i}$. The product of two basis elements is then a
+    signed basis element: $e_i e_j = \pm e_{i \oplus j}$, where $\oplus$ is the
+    bitwise exclusive or of the indices. For $n = 2$ this gives the quaternions
+    with $i = e_1$, $j = e_2$, and $k = e_3$.
+
+dimension: {expression: '2^n'}
+
+properties:
+  - property: unital
+    value: true
+    justification: The element $e_0$ is the identity.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: The algebras $A_0 = R$ and $A_1 = R[i]/(i^2 + 1)$ are commutative.
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: The product $e_1 e_2 = e_3$ differs from $e_2 e_1 = -e_3$.
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: The doubling of a commutative and associative algebra is associative.
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: The real octonions are not associative, and $A_n$ contains them for $n \geq 3$.
+  - property: alternative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 3}
+    justification: The doubling of an associative algebra is alternative.
+  - property: alternative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 4}
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: The real sedenions are not alternative, and $A_n$ contains them for $n \geq 4$.
+  - property: division-algebra
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 3}
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: For $n \leq 3$, the real algebra $A_n$ is the real numbers, the complex numbers, the quaternions, or the octonions.
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 4}
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: The real sedenions have zero divisors, and $A_n$ contains them for $n \geq 4$.

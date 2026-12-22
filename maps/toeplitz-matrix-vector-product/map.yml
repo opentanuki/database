@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000106
+kind: multilinear
+name: Toeplitz matrix-vector product
+slug: toeplitz-matrix-vector-product
+symbol: '\beta_{\mathrm{t}}'
+
+summary: >-
+  The bilinear map that multiplies a vector by a rectangular Toeplitz matrix,
+  a matrix that is constant along each diagonal, given by its diagonal values.
+
+tags:
+  - linear-algebra
+  - structured-matrix
+  - bilinear-complexity
+
+operation: matrix-vector-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  m:
+    type: positive-integer
+    description: Number of rows of the matrix.
+  n:
+    type: positive-integer
+    description: Number of columns of the matrix and length of the vector.
+
+base_ring: R
+
+inputs:
+  - symbol: t
+    dimension: {expression: 'm+n-1', latex: 'm+n-1'}
+    description: The diagonal values $t_{1-n}, \dots, t_{m-1}$ of an $m \times n$ Toeplitz matrix over $R$.
+  - symbol: v
+    dimension: {expression: 'n'}
+    description: A vector in $R^n$.
+output:
+  symbol: w
+  dimension: {expression: 'm'}
+  description: A vector in $R^m$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $T = (t_{i-j})$ be the $m \times n$ Toeplitz matrix with diagonal
+    values $t_d$ for $1 - n \le d \le m - 1$, and let $v \in R^n$. The product
+    $w = Tv$ has entries
+  expression: >-
+    w_i \coloneqq \sum_{j=1}^{n} t_{i-j}\, v_j\,, \qquad 1 \le i \le m\,.
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: m}, n: {parameter: n}, p: 1}
+    description: >-
+      The map is the matrix-vector product $\langle m,n,1 \rangle$ restricted
+      in its first input to the Toeplitz matrices.
+
+references: [P000102]

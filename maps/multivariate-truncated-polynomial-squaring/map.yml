@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M000664
+kind: polynomial
+name: Multivariate truncated polynomial squaring
+slug: multivariate-truncated-polynomial-squaring
+symbol: 'u \mapsto u^2'
+
+summary: >-
+  The square of a polynomial in r variables truncated beyond the powers
+  x_i^(n_i).
+
+tags:
+  - algebra
+  - associative-algebra
+  - polynomial-quotient
+  - local-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  r:
+    type: positive-integer
+    description: The number of variables.
+  exponents:
+    type: tuple
+    description: The truncation lengths $(n_1, \ldots, n_r)$, which are positive integers.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    object: O000112
+    bindings: {r: {parameter: r}, exponents: {parameter: exponents}, R: {parameter: R}}
+output:
+  symbol: w
+  object: O000112
+  bindings: {r: {parameter: r}, exponents: {parameter: exponents}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000112
+  bindings: {r: {parameter: r}, exponents: {parameter: exponents}, R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Let $B$ be the set of exponent vectors $\alpha$ with $0 \le \alpha_i < n_i$
+    for every $i$, and write $u = \sum_{\alpha \in B} u_\alpha x^\alpha$. The
+    coefficients of the square of $u$ are, for $\gamma \in B$,
+  expression: >-
+    w_\gamma \coloneqq \sum_{\alpha + \beta = \gamma} u_\alpha\,u_\beta\,.
+
+relationships:
+  - type: derived-from
+    map: M000312
+    bindings: {r: {parameter: r}, exponents: {parameter: exponents}, R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
