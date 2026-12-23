@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/verification.schema.json
+
+id: V000004
+name: Lean proofs of catalogue results in the lean-proofs library
+summary: >-
+  The check builds the libraries OpenTanuki, Results, and Tests with Lake,
+  audits the axioms of every declaration and of every theorem that a result
+  names, and replays every library and its imports in the Lean kernel.
+method: proof-assistant
+targets:
+  - result: R000086
+    path: results/ElementaryAbelianTwoGroupAlgebras/MorgensternComplex/Main.lean
+    declaration: ElementaryAbelianTwoGroupAlgebras.MorgensternComplex.main
+    formal_statement: >-
+      theorem ElementaryAbelianTwoGroupAlgebras.MorgensternComplex.main (n m : ℕ) (P : Program ℂ (2 ^ n) m) (hP : P.BoundedLinear 1) (outs : Fin (2 ^ n) → Fin m) (h : P.Computes outs fun i => ∑ j, (walshHadamard n : Matrix _ _ ℂ) i j • X j) : n * 2 ^ (n - 1) ≤ P.cost Costs.additive
+    scope:
+      coverage: full
+      statement: >-
+        Over the complex numbers, every linear program that computes the Walsh-Hadamard transform of length $2^n$ with scalars of absolute value at most $1$ uses at least $n \cdot 2^{n-1}$ additions and subtractions.
+  - result: R000085
+    path: results/ElementaryAbelianTwoGroupAlgebras/MorgensternReal/Main.lean
+    declaration: ElementaryAbelianTwoGroupAlgebras.MorgensternReal.main
+    formal_statement: >-
+      theorem ElementaryAbelianTwoGroupAlgebras.MorgensternReal.main (n m : ℕ) (P : Program ℝ (2 ^ n) m) (hP : P.BoundedLinear 1) (outs : Fin (2 ^ n) → Fin m) (h : P.Computes outs fun i => ∑ j, (walshHadamard n : Matrix _ _ ℝ) i j • X j) : n * 2 ^ (n - 1) ≤ P.cost Costs.additive
+    scope:
+      coverage: full
+      statement: >-
+        Over the real numbers, every linear program that computes the Walsh-Hadamard transform of length $2^n$ with scalars of absolute value at most $1$ uses at least $n \cdot 2^{n-1}$ additions and subtractions.
+  - result: R000084
+    path: results/FiniteFieldExtensions/AlderStrassen/Main.lean
+    declaration: FiniteFieldExtensions.AlderStrassen.main
+    formal_statement: >-
+      theorem FiniteFieldExtensions.AlderStrassen.main (K : Type*) [Field K] [Finite K] (n : ℕ) (g : K[X]) (hg : g.Monic) (hirr : Irreducible g) (hdeg : g.natDegree = n) : (2 * n - 1 : ℤ) ≤ tensorRank (quotientTensor g hg)
+    scope:
+      coverage: full
+      statement: >-
+        For every finite field $K$ and every monic irreducible polynomial $g$ of degree $n$ over $K$, the tensor rank of multiplication in $K[y]/(g)$ over $K$ is at least $2n - 1$.
+  - result: R000081
+    path: results/MatrixAlgebras/AlderStrassen/Main.lean
+    declaration: MatrixAlgebras.AlderStrassen.main
+    formal_statement: >-
+      theorem MatrixAlgebras.AlderStrassen.main (F : Type*) [Field F] (n : ℕ) : (2 * n ^ 2 - 1 : ℤ) ≤ tensorRank (Tensor.matMul n n n : Tensor _ _ _ F)
+    scope:
+      coverage: full
+      statement: >-
+        Over every field, the tensor rank of $n \times n$ matrix multiplication is at least $2n^2 - 1$, because the algebra of $n \times n$ matrices is simple.
+  - result: R000080
+    path: results/MatrixAlgebras/BlaeserRectangular/Main.lean
+    declaration: MatrixAlgebras.BlaeserRectangular.main
+    formal_statement: >-
+      theorem MatrixAlgebras.BlaeserRectangular.main (F : Type u) [Field F] (m n : ℕ) (hm : 3 ≤ m) (hmn : m ≤ n) : (2 * m * n + 2 * m - n - 2 : ℤ) ≤ tensorRank (Tensor.matMul m n m : Tensor _ _ _ F)
+    scope:
+      coverage: full
+      statement: >-
+        Over every field, the tensor rank of multiplying an $m \times n$ matrix by an $n \times m$ matrix is at least $2mn + 2m - n - 2$ whenever $3 \le m \le n$.
+  - result: R000079
+    path: results/MatrixAlgebras/BlaeserSquare/Main.lean
+    declaration: MatrixAlgebras.BlaeserSquare.main
+    formal_statement: >-
+      theorem MatrixAlgebras.BlaeserSquare.main (F : Type*) [Field F] (n : ℕ) : (5 / 2 : ℚ) * n ^ 2 - 3 * n ≤ tensorRank (Tensor.matMul n n n : Tensor _ _ _ F)
+    scope:
+      coverage: full
+      statement: >-
+        Over every field, the tensor rank of $n \times n$ matrix multiplication is at least $\tfrac{5}{2}n^2 - 3n$.
+  - result: R000082
+    path: results/MatrixAlgebras/BorderRankFour/Main.lean
+    declaration: MatrixAlgebras.BorderRankFour.main
+    formal_statement: >-
+      theorem MatrixAlgebras.BorderRankFour.main (F : Type) [Field F] : 27 ≤ borderRank (Tensor.matMul (R
+    scope:
+      coverage: full
+      statement: >-
+        Over every field, the border rank of $4 \times 4$ matrix multiplication is at least $27$.
+  - result: R000090
+    path: results/MatrixAlgebras/BorderRankTwo/Main.lean
+    declaration: MatrixAlgebras.BorderRankTwo.main
+    formal_statement: >-
+      theorem MatrixAlgebras.BorderRankTwo.main (F : Type*) [Field F] : borderRank (Tensor.matMul (R
+    scope:
+      coverage: full
+      statement: >-
+        Over every field, the border rank of $2 \times 2$ matrix multiplication is exactly $7$.
+  - result: R000078
+    path: results/MatrixAlgebras/RankTwoTwoP/Main.lean
+    declaration: MatrixAlgebras.RankTwoTwoP.main
+    formal_statement: >-
+      theorem MatrixAlgebras.RankTwoTwoP.main (F : Type*) [Field F] (p : ℕ) : tensorRank (Tensor.matMul 2 2 p : Tensor _ _ _ F) = (7 * p + 1) / 2
+    scope:
+      coverage: full
+      statement: >-
+        Over every field, the tensor rank of multiplying a $2 \times 2$ matrix by a $2 \times p$ matrix is $\lceil 7p/2 \rceil$.
+  - result: R000083
+    path: results/TruncatedPolynomialAlgebras/AlderStrassen/Main.lean
+    declaration: TruncatedPolynomialAlgebras.AlderStrassen.main
+    formal_statement: >-
+      theorem TruncatedPolynomialAlgebras.AlderStrassen.main (F : Type*) [Field F] (n : ℕ) : (2 * n - 1 : ℤ) ≤ tensorRank (quotientTensor (X ^ n : F[X]) (monic_X_pow n))
+    scope:
+      coverage: full
+      statement: >-
+        Over every field $R$, the tensor rank of multiplication in $R[x]/(x^n)$ is at least $2n - 1$, because the algebra has the single maximal ideal $(x)$.
+source:
+  reference: P000500
+  revision: 51b1f06e48b0baed9a6b1dca456b3f13029eac34
+checker:
+  name: Lean
+  version: 4.35.0
+formalization:
+  dependencies:
+    - name: Mathlib
+      version: v4.35.0
+      repository: https://github.com/leanprover-community/mathlib4
+      revision: 56a005855ea17e0b0958f73ec801ae140b0a1679
+    - name: TauCeti
+      repository: https://github.com/TauCetiProject/TauCeti
+      revision: 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
+replay:
+  commands:
+    - lake exe cache get
+    - python3 code/check_lean.py --jobs 1 --memory 14 --replay
+  success: >-
+    The check reports that every result theorem uses only standard axioms and
+    that leanchecker replayed every library and its imports.
+runs:
+  - date: '2026-12-22'
+    origin: opentanuki
+    environment: >-
+      Lean 4.35.0 with one worker thread and every Lean process capped at 14 GB.
+      The axiom audit covered 2,762 declarations in 106 modules, and the kernel
+      replay with leanchecker passed; the check took 31 minutes.
+    outcomes:
+      R000086: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000085: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000084: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000081: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000080: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000079: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000082: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000090: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000078: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000083: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
