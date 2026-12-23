@@ -1,0 +1,289 @@
+# yaml-language-server: $schema=../schemas/verification.schema.json
+
+id: V000003
+name: Lean proofs of quasilinear multiplication in Cayley-Dickson algebras and loop algebras
+summary: >-
+  The check builds both libraries of the formalization with Lake, one module at
+  a time, and audits the axioms of every declaration in every module.
+method: proof-assistant
+targets:
+  - result: R000068
+    path: proofs/LoopAlgebras/ScalarSchedule.lean
+    declaration: MachineProofs.LoopAlgebras.Proofs.standard_scalar_schedules
+    formal_statement: >-
+      theorem MachineProofs.LoopAlgebras.Proofs.standard_scalar_schedules : Statements.StandardScalarSchedules, where abbrev StandardScalarSchedules : Prop := IsUnit (2 : R) → ∃ C_time C_space : ℕ, ∀ n, 1 ≤ n → ∃ p : Program R (Bool × Index n) (Index n), p.Computes (fun input => CayleyDickson.multiply (fun _ => (-1 : R)) n (fun i => input (false,i)) (fun i => input (true,i))) ∧ ScalarScheduleContract p ∧ p.cost ≤ C_time*n*2^n ∧ p.auxiliaryStorage ≤ C_space*2^n
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that, over every commutative ring in which 2 is a unit, a straight-line program multiplies in the standard Cayley-Dickson algebra A_n with at most C·n·2^n operations for every n ≥ 1, with C independent of n.
+      correspondence: >-
+        Program.cost counts every addition, subtraction, product, and multiplication by a constant, including sign changes, so it bounds the catalogue's total from above.
+  - result: R000069
+    path: proofs/2609.11588/SharpFields.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.standard_real_sharp_rank
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.standard_real_sharp_rank : Statements.StandardRealSharpRank, where abbrev StandardRealSharpRank : Prop := ∀ n : ℕ, 1 ≤ n → HasBilinearRankAtMost (R := ℝ) (multiply (fun _ => (-1 : ℝ)) n) (((9 * (n : ℤ) - 15) * (2 : ℤ) ^ (n - 1) + 10).toNat)
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that over the real numbers the multiplication of A_n has a bilinear algorithm with (9n − 15)2^(n−1) + 10 products for every n ≥ 1.
+      correspondence: >-
+        HasBilinearRankAtMost bounds the number of products of linear forms in a bilinear algorithm, which is the tensor rank of the multiplication tensor.
+  - result: R000070
+    path: proofs/2609.11588/SharpFields.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.standard_finite_field_sharp_rank
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.standard_finite_field_sharp_rank : Statements.StandardFiniteFieldSharpRank, where abbrev StandardFiniteFieldSharpRank (F : Type u) [Field F] [Finite F] : Prop := ringChar F ≠ 2 → ∀ n : ℕ, 1 ≤ n → HasBilinearRankAtMost (R := F) (multiply (fun _ => (-1 : F)) n) (((9 * (n : ℤ) - 15) * (2 : ℤ) ^ (n - 1) + 10).toNat)
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the bound (9n − 15)2^(n−1) + 10 on the tensor rank of the multiplication of A_n over every finite field of odd characteristic, for every n ≥ 1.
+      correspondence: >-
+        The statement assumes a finite field whose characteristic is not 2.
+  - result: R000071
+    path: proofs/2609.11588/QuadraticRanks.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.square_parameter_ranks
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.square_parameter_ranks : Statements.SquareParameterRanks, where abbrev SquareParameterRanks (F : Type u) [Field F] : Prop := ∀ μ : ℕ → F, ringChar F ≠ 2 → (∀ k : ℕ, 1 ≤ k → μ k ≠ 0) → (∀ k : ℕ, 3 ≤ k → IsSquare (μ k)) → ∀ n : ℕ, 2 ≤ n → HasBilinearRankAtMost (R := F) (multiply μ n) (((3 * (n : ℤ) - 3) * 2 ^ n + 4).toNat)
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the bound (3n − 3)2^n + 4 on the tensor rank of the multiplication of the Cayley-Dickson algebra with any nonzero parameters that are squares from the third doubling on, over every field of characteristic other than 2, for every n ≥ 2.
+      correspondence: >-
+        With every parameter equal to −1, the hypothesis is that −1 is a square, which is the catalogue's condition.
+  - result: R000072
+    path: proofs/LoopAlgebras/Main.lean
+    declaration: MachineProofs.LoopAlgebras.Proofs.quasilinear_loop_multiplication
+    formal_statement: >-
+      theorem MachineProofs.LoopAlgebras.Proofs.quasilinear_loop_multiplication : Statements.QuasilinearLoopMultiplication, where abbrev QuasilinearLoopMultiplication : Prop := IsUnit (2 : R) → ∃ C_time C_space : ℕ, ∀ n : ℕ, 1 ≤ n → ∃ p : Arithmetic.Program R (Bool × SignedIndex n) (SignedIndex n), p.Computes (fun input => loopProduct n (fun i => input (false, i)) (fun i => input (true, i))) ∧ p.cost ≤ C_time * n * 2 ^ n ∧ p.auxiliaryStorage ≤ C_space * 2 ^ n
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that, over every commutative ring in which 2 is a unit, a straight-line program multiplies in the loop algebra R[Q_n] with at most C·n·2^n operations for every n ≥ 1.
+      correspondence: >-
+        Program.cost counts every addition, subtraction, product, and multiplication by a constant, so it bounds the catalogue's total from above.
+  - result: R000075
+    path: proofs/2609.11588/QuadraticTensorRanks.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.real_leaf_improved_tensor_ranks
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.real_leaf_improved_tensor_ranks : Statements.RealLeafImprovedTensorRanks, where abbrev RealLeafImprovedTensorRanks : Prop := ∀ μ : ℕ → ℝ, (∀ k : ℕ, 1 ≤ k → μ k ≠ 0) → ∀ n : ℕ, 4 ≤ n → bilinearTensorRank (multiplicationTensor μ n) ≤ ((36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10).toNat
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the bound (36n − 69)2^(n−3) + 10 on the tensor rank of the multiplication of the real Cayley-Dickson algebra with any nonzero parameters, for every n ≥ 4.
+      correspondence: >-
+        The catalogue's algebra is the case in which every parameter is −1.
+  - result: R000076
+    path: proofs/2609.11588/QuadraticTensorRanks.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.finite_field_leaf_improved_tensor_ranks
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.finite_field_leaf_improved_tensor_ranks : Statements.FiniteFieldLeafImprovedTensorRanks, where abbrev FiniteFieldLeafImprovedTensorRanks (F : Type u) [Field F] [Finite F] : Prop := ringChar F ≠ 2 → ∀ μ : ℕ → F, (∀ k : ℕ, 1 ≤ k → μ k ≠ 0) → ∀ n : ℕ, 4 ≤ n → bilinearTensorRank (multiplicationTensor μ n) ≤ ((36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10).toNat
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the bound (36n − 69)2^(n−3) + 10 on the tensor rank of Cayley-Dickson multiplication with any nonzero parameters over every finite field of odd characteristic, for every n ≥ 4.
+      correspondence: >-
+        The catalogue's algebra is the case in which every parameter is −1.
+  - result: R000077
+    path: proofs/2609.11588/StandardBenchmark.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.standard_multiplication_closed_counts
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.standard_multiplication_closed_counts : Statements.StandardMultiplicationClosedCounts, where abbrev StandardMultiplicationClosedCounts : Prop := ∀ (choices : StandardComplexKernelChoices) (n : ℕ), 4 ≤ n → ((standardMultiplicationProgram choices n).variableProducts : ℤ) = (36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10 ∧ ((standardMultiplicationProgram choices n).additions : ℤ) = (76 * (n : ℤ) - 196) * 2 ^ (n - 3) + 26 ∧ ((standardMultiplicationProgram choices n).fineFixedScalarProducts : ℤ) = (16 * (n : ℤ) - 53) * 2 ^ (n - 4) + 4 ∧ ((standardMultiplicationProgram choices n).fineCost : ℤ) = (240 * (n : ℤ) - 583) * 2 ^ (n - 4) + 40
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks that the real quasilinear schedule for A_n uses (36n − 69)2^(n−3) + 10 input-dependent products and (240n − 583)2^(n−4) + 40 operations in all, for every n ≥ 4.
+      correspondence: >-
+        fineCost counts additions, subtractions, input-dependent products, and multiplications by constants other than 0 and ±1, with copies and sign changes free, as the catalogue's straight-line model does.
+  - result: R000087
+    path: proofs/LoopAlgebras/BilinearComplexity.lean
+    declaration: MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds
+    formal_statement: >-
+      theorem MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds : Statements.LoopRankExplicitBounds, where abbrev LoopRankExplicitBounds [Field F] : Prop := ringChar F ≠ 2 → (∀ n : ℕ, 4 ≤ n → (bilinearComplexity F (CayleyDickson.multiply (fun _ => (-1 : F)) n) : ℤ) ≤ (36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10 ∧ (bilinearComplexity F (loopProduct (R := F) n) : ℤ) ≤ 2 ^ n + ((36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10)) ∧ (IsSquare (-1 : F) → ∀ n : ℕ, 2 ≤ n → (bilinearComplexity F (CayleyDickson.multiply (fun _ => (-1 : F)) n) : ℤ) ≤ (3 * (n : ℤ) - 3) * 2 ^ n + 4 ∧ (bilinearComplexity F (loopProduct (R := F) n) : ℤ) ≤ 2 ^ n + ((3 * (n : ℤ) - 3) * 2 ^ n + 4))
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the bound (36n − 69)2^(n−3) + 10 on the bilinear complexity of the multiplication of A_n over every field of characteristic other than 2, for every n ≥ 4.
+      correspondence: >-
+        bilinearComplexity is the least number of products in a bilinear algorithm, which is the tensor rank; this result records the bound for A_n in part (i).
+  - result: R000088
+    path: proofs/LoopAlgebras/BilinearComplexity.lean
+    declaration: MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds
+    formal_statement: >-
+      theorem MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds : Statements.LoopRankExplicitBounds, where abbrev LoopRankExplicitBounds [Field F] : Prop := ringChar F ≠ 2 → (∀ n : ℕ, 4 ≤ n → (bilinearComplexity F (CayleyDickson.multiply (fun _ => (-1 : F)) n) : ℤ) ≤ (36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10 ∧ (bilinearComplexity F (loopProduct (R := F) n) : ℤ) ≤ 2 ^ n + ((36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10)) ∧ (IsSquare (-1 : F) → ∀ n : ℕ, 2 ≤ n → (bilinearComplexity F (CayleyDickson.multiply (fun _ => (-1 : F)) n) : ℤ) ≤ (3 * (n : ℤ) - 3) * 2 ^ n + 4 ∧ (bilinearComplexity F (loopProduct (R := F) n) : ℤ) ≤ 2 ^ n + ((3 * (n : ℤ) - 3) * 2 ^ n + 4))
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the bound 2^n + (36n − 69)2^(n−3) + 10 on the bilinear complexity of the multiplication of F[Q_n] over every field of characteristic other than 2, for every n ≥ 4.
+      correspondence: >-
+        This result records the bound for the loop algebra in part (i).
+  - result: R000089
+    path: proofs/LoopAlgebras/BilinearComplexity.lean
+    declaration: MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds
+    formal_statement: >-
+      theorem MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds : Statements.LoopRankExplicitBounds, where abbrev LoopRankExplicitBounds [Field F] : Prop := ringChar F ≠ 2 → (∀ n : ℕ, 4 ≤ n → (bilinearComplexity F (CayleyDickson.multiply (fun _ => (-1 : F)) n) : ℤ) ≤ (36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10 ∧ (bilinearComplexity F (loopProduct (R := F) n) : ℤ) ≤ 2 ^ n + ((36 * (n : ℤ) - 69) * 2 ^ (n - 3) + 10)) ∧ (IsSquare (-1 : F) → ∀ n : ℕ, 2 ≤ n → (bilinearComplexity F (CayleyDickson.multiply (fun _ => (-1 : F)) n) : ℤ) ≤ (3 * (n : ℤ) - 3) * 2 ^ n + 4 ∧ (bilinearComplexity F (loopProduct (R := F) n) : ℤ) ≤ 2 ^ n + ((3 * (n : ℤ) - 3) * 2 ^ n + 4))
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the bound 2^n + (3n − 3)2^n + 4 on the bilinear complexity of the multiplication of F[Q_n] over every field of characteristic other than 2 in which −1 is a square, for every n ≥ 2.
+      correspondence: >-
+        This result records the bound for the loop algebra in part (ii).
+  - result: R000091
+    path: proofs/2609.11588/SharpFields.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.standard_real_sharp_rank
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.standard_real_sharp_rank : Statements.StandardRealSharpRank
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 3 with every doubling parameter equal to −1 is this bound for the octonions.
+      correspondence: >-
+        The catalogue defines the octonions as the Cayley-Dickson algebra A_3 with the same product, so the bound is the instance n = 3.
+  - result: R000092
+    path: proofs/2609.11588/SharpFields.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.standard_finite_field_sharp_rank
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.standard_finite_field_sharp_rank : Statements.StandardFiniteFieldSharpRank
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 3 with every doubling parameter equal to −1 is this bound for the octonions.
+      correspondence: >-
+        The catalogue defines the octonions as the Cayley-Dickson algebra A_3 with the same product, so the bound is the instance n = 3.
+  - result: R000093
+    path: proofs/2609.11588/QuadraticRanks.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.square_parameter_ranks
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.square_parameter_ranks : Statements.SquareParameterRanks
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 3 with every doubling parameter equal to −1 is this bound for the octonions.
+      correspondence: >-
+        The catalogue defines the octonions as the Cayley-Dickson algebra A_3 with the same product, so the bound is the instance n = 3.
+  - result: R000094
+    path: proofs/2609.11588/StandardMultiplication.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.standard_multiplication_small_counts
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.standard_multiplication_small_counts : Statements.StandardMultiplicationSmallCounts
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 3 with every doubling parameter equal to −1 is this bound for the octonions.
+      correspondence: >-
+        The catalogue defines the octonions as the Cayley-Dickson algebra A_3 with the same product, so the bound is the instance n = 3.
+  - result: R000095
+    path: proofs/LoopAlgebras/BilinearComplexity.lean
+    declaration: MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds
+    formal_statement: >-
+      theorem MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds : Statements.LoopRankExplicitBounds
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 4 with every doubling parameter equal to −1 is this bound for the sedenions.
+      correspondence: >-
+        The catalogue defines the sedenions as the Cayley-Dickson algebra A_4 with the same product, so the bound is the instance n = 4.
+  - result: R000096
+    path: proofs/2609.11588/QuadraticRanks.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.square_parameter_ranks
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.square_parameter_ranks : Statements.SquareParameterRanks
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 4 with every doubling parameter equal to −1 is this bound for the sedenions.
+      correspondence: >-
+        The catalogue defines the sedenions as the Cayley-Dickson algebra A_4 with the same product, so the bound is the instance n = 4.
+  - result: R000097
+    path: proofs/2609.11588/StandardBenchmark.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.standard_multiplication_closed_counts
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.standard_multiplication_closed_counts : Statements.StandardMultiplicationClosedCounts
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 4 with every doubling parameter equal to −1 is this bound for the sedenions.
+      correspondence: >-
+        The catalogue defines the sedenions as the Cayley-Dickson algebra A_4 with the same product, so the bound is the instance n = 4.
+  - result: R000098
+    path: proofs/LoopAlgebras/BilinearComplexity.lean
+    declaration: MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds
+    formal_statement: >-
+      theorem MachineProofs.LoopAlgebras.Proofs.loop_rank_explicit_bounds : Statements.LoopRankExplicitBounds
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 5 with every doubling parameter equal to −1 is this bound for the trigintaduonions.
+      correspondence: >-
+        The catalogue defines the trigintaduonions as the Cayley-Dickson algebra A_5 with the same product, so the bound is the instance n = 5.
+  - result: R000099
+    path: proofs/2609.11588/QuadraticRanks.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.square_parameter_ranks
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.square_parameter_ranks : Statements.SquareParameterRanks
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 5 with every doubling parameter equal to −1 is this bound for the trigintaduonions.
+      correspondence: >-
+        The catalogue defines the trigintaduonions as the Cayley-Dickson algebra A_5 with the same product, so the bound is the instance n = 5.
+  - result: R000100
+    path: proofs/2609.11588/StandardBenchmark.lean
+    declaration: MachineProofs.CayleyDickson.Proofs.standard_multiplication_closed_counts
+    formal_statement: >-
+      theorem MachineProofs.CayleyDickson.Proofs.standard_multiplication_closed_counts : Statements.StandardMultiplicationClosedCounts
+    scope:
+      coverage: full
+      statement: >-
+        Lean checks the general statement, whose case n = 5 with every doubling parameter equal to −1 is this bound for the trigintaduonions.
+      correspondence: >-
+        The catalogue defines the trigintaduonions as the Cayley-Dickson algebra A_5 with the same product, so the bound is the instance n = 5.
+source:
+  reference: P000800
+  revision: 797a605487f49de2043b9509bea84b3f9825baf4
+checker:
+  name: Lean
+  version: 4.35.0
+formalization:
+  dependencies:
+    - name: Mathlib
+      version: v4.35.0
+      repository: https://github.com/leanprover-community/mathlib4
+      revision: 56a005855ea17e0b0958f73ec801ae140b0a1679
+replay:
+  commands:
+    - lake exe cache get
+    - lake build specs proofs
+  success: >-
+    Every module of the libraries specs and proofs builds.
+runs:
+  - date: '2026-12-22'
+    origin: opentanuki
+    duration_seconds: 1930
+    environment: >-
+      Lean 4.35.0 with one worker thread, building the 403 modules one at a time
+      and then the two root modules. An axiom audit of every declaration in all
+      403 modules found only propext, Classical.choice, and Quot.sound among the
+      axioms of its 7,461 declarations. No kernel replay was run.
+    outcomes:
+      R000068: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000069: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000070: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000071: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000072: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000075: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000076: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000077: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000087: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000088: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000089: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000091: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000092: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000093: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000094: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000095: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000096: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000097: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000098: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000099: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R000100: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}

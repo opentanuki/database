@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001000
+kind: multilinear
+name: Simultaneous multiplication of matrices whose side is a power
+slug: simultaneous-matrix-multiplication-power-side
+symbol: '\langle n^k,n^k,n^k \rangle^{\oplus p}'
+
+aliases:
+  - Independent square matrix products with side n^k
+
+summary: >-
+  The bilinear map that multiplies p independent pairs of square matrices whose
+  side is the k-th power of n, which is simultaneous square matrix
+  multiplication with side n^k.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - bilinear-complexity
+
+operation: multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  p:
+    type: positive-integer
+    description: Number of independent products.
+  n:
+    type: positive-integer
+    description: Base of the side length.
+  k:
+    type: positive-integer
+    description: Exponent of the side length, so that every matrix has side $n^k$.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: 'p*n^(2*k)', latex: 'pn^{2k}'}
+    description: >-
+      A tuple $(X_1, \dots, X_p)$ of $n^k \times n^k$ matrices over $R$, with
+      the entries of each matrix in row-major order.
+  - symbol: Y
+    dimension: {expression: 'p*n^(2*k)', latex: 'pn^{2k}'}
+    description: >-
+      A tuple $(Y_1, \dots, Y_p)$ of $n^k \times n^k$ matrices over $R$, with
+      the entries of each matrix in row-major order.
+output:
+  symbol: Z
+  dimension: {expression: 'p*n^(2*k)', latex: 'pn^{2k}'}
+  description: A tuple $(Z_1, \dots, Z_p)$ of $n^k \times n^k$ matrices over $R$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $q \coloneqq n^k$, and write $X = (X_1, \dots, X_p)$ and
+    $Y = (Y_1, \dots, Y_p)$ for two $p$-tuples of $q \times q$ matrices over
+    $R$. The map multiplies the matrices with the same index, so that
+  expression: >-
+    Z \coloneqq (X_1 Y_1, \dots, X_p Y_p)\,.
+
+relationships:
+  - type: specialization-of
+    map: M000101
+    bindings: {R: {parameter: R}, p: {parameter: p}, q: {expression: 'n^k'}}
+    description: >-
+      It is simultaneous square matrix multiplication with side $q = n^k$,
+      which for $k \ge 2$ is the direct sum of $p$ copies of the $k$-th
+      Kronecker power of the tensor of $n \times n$ matrix multiplication.

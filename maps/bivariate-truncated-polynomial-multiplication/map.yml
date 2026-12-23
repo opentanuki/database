@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001005
+kind: multilinear
+name: Bivariate truncated polynomial multiplication
+slug: bivariate-truncated-polynomial-multiplication
+symbol: '\mu_{R[x,y]/(x^a, y^b)}'
+
+aliases:
+  - Rectangular bivariate truncated power-series multiplication
+
+summary: >-
+  The product of two polynomials in two variables, truncated below degree a in
+  the first variable and below degree b in the second.
+
+tags:
+  - algebra
+  - multiplication
+  - polynomial
+  - polynomial-quotient
+  - associative-algebra
+  - local-algebra
+
+parameters:
+  a:
+    type: positive-integer
+    description: The truncation length in the first variable.
+  b:
+    type: positive-integer
+    description: The truncation length in the second variable.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    object: O000112
+    bindings: {r: 2, exponents: {literal: '(a, b)'}, R: {parameter: R}}
+    dimension: {expression: 'a*b', latex: 'ab'}
+  - symbol: v
+    object: O000112
+    bindings: {r: 2, exponents: {literal: '(a, b)'}, R: {parameter: R}}
+    dimension: {expression: 'a*b', latex: 'ab'}
+output:
+  symbol: w
+  object: O000112
+  bindings: {r: 2, exponents: {literal: '(a, b)'}, R: {parameter: R}}
+  dimension: {expression: 'a*b', latex: 'ab'}
+
+definition:
+  type: object-operation
+  object: O000112
+  bindings: {r: 2, exponents: {literal: '(a, b)'}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $u = \sum_{i < a,\, j < b} u_{ij}\, x^i y^j$ and
+    $v = \sum_{i < a,\, j < b} v_{ij}\, x^i y^j$. The coefficients of their
+    product are, for $0 \le k < a$ and $0 \le l < b$,
+  expression: >-
+    w_{kl} \coloneqq \sum_{i + i' = k} \sum_{j + j' = l} u_{ij}\, v_{i'j'}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000312
+    bindings: {r: 2, exponents: {literal: '(a, b)'}, R: {parameter: R}}
+    description: >-
+      It is multivariate truncated polynomial multiplication in two variables
+      with truncation lengths $a$ and $b$.
