@@ -58,6 +58,39 @@
     "base_ring": { "$ref": "common.schema.json#/$defs/identifier", "description": "Name of the declared scalar parameter over which the object is defined, required when any parameter has a scalar type, and fixed by a featured specialization that gives a domain." },
     "dimension": {"$ref": "common.schema.json#/$defs/dimension"},
     "order": {"$ref": "common.schema.json#/$defs/dimension", "description": "Number of elements of a finite structure as a function of the parameters, for a structure with one operation, a finite ring, or a finite field; omitted when the structure is infinite."},
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Irreducible complex characters of a finite group, one entry for each case of the parameters: the number of conjugacy classes, which equals the number of irreducible characters, and the character degrees with their multiplicities. A family without closed forms describes its characters in words and lists the values for some members.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "anyOf": [{"required": ["class_number", "degrees"]}, {"required": ["description", "values"]}],
+        "properties": {
+          "assumptions": {"$ref": "common.schema.json#/$defs/assumptions", "description": "Conditions on the parameters under which the entry holds; when omitted, it holds for every admissible choice."},
+          "class_number": {"$ref": "common.schema.json#/$defs/dimension", "description": "Number of conjugacy classes, as a function of the parameters."},
+          "degrees": {"$ref": "#/$defs/characterDegrees"},
+          "description": {"$ref": "common.schema.json#/$defs/text", "description": "How the characters are parametrized, for a family whose degrees have no closed form, such as the partitions of n for the symmetric group."},
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Class numbers and character degrees of particular members of the family.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["parameters", "class_number", "degrees"],
+              "properties": {
+                "parameters": {"$ref": "common.schema.json#/$defs/parameterValues", "description": "Values of the parameters that pick out the member."},
+                "class_number": {"type": "integer", "minimum": 1, "description": "Number of conjugacy classes of the member."},
+                "degrees": {"$ref": "#/$defs/characterDegrees"}
+              }
+            }
+          },
+          "references": {"$ref": "common.schema.json#/$defs/references", "description": "Sources of the character data, such as the ATLAS or a character table library."},
+          "proof": {"$ref": "common.schema.json#/$defs/properties/items/properties/proof"}
+        }
+      }
+    },
     "basis": {"$ref": "common.schema.json#/$defs/basis"},
     "properties": {"$ref": "common.schema.json#/$defs/properties"},
     "relationships": {
@@ -163,5 +196,21 @@
       },
       "then": { "required": ["base_ring"] }
     }
-  ]
+  ],
+  "$defs": {
+    "characterDegrees": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Distinct character degrees in increasing order, each with the number of irreducible characters of that degree.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["degree", "multiplicity"],
+        "properties": {
+          "degree": {"$ref": "common.schema.json#/$defs/dimension", "description": "Degree of the characters, the dimension of their representations."},
+          "multiplicity": {"$ref": "common.schema.json#/$defs/dimension", "description": "Number of irreducible characters of this degree."}
+        }
+      }
+    }
+  }
 }

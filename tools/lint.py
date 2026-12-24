@@ -202,6 +202,7 @@ def check_page(kind, record, records, path):
         check_assessment(record, review, records)
     if kind == "object":
         checks.dimension(record, params)
+        check_characters(record, records)
         for key in record.get("featured_maps", []):
             require(associated(record, records[key]), f"Unrelated featured map {key}")
         return
@@ -343,6 +344,72 @@ def check_census(census, records, path):
             count += 1
     require(count == census["members"], f"{census['table']} has {count} rows, not {census['members']}")
     require(len(codes) == count, f"{census['table']} repeats a code")
+
+
+# small admissible values of each kind of integer parameter, for testing formulas that depend on them
+SAMPLES = {"positive-integer": range(1, 13), "dimension": range(1, 13), "nonnegative-integer": range(0, 13),
+           "integer": range(-4, 13), "prime": (2, 3, 5, 7, 11, 13), "odd-prime": (3, 5, 7, 11, 13),
+           "prime-power": (2, 3, 4, 5, 7, 8, 9, 11, 13, 16)}
+
+
+def holds(fact, values):
+    """Whether a numerical assumption holds at given parameter values, or None when it cannot be decided."""
+    if fact["parameter"] not in values:
+        return None
+    x, op, v = values[fact["parameter"]], fact["predicate"], fact.get("value")
+    if op in ("positive", "nonzero", "prime"):
+        return {"positive": x > 0, "nonzero": x != 0, "prime": x > 1 and all(x % d for d in range(2, int(x**0.5) + 1))}[op]
+    if type(v) is not int:
+        return None
+    tests = {"equal": x == v, "not-equal": x != v, "less-than": x < v, "at-most": x <= v, "greater-than": x > v,
+             "at-least": x >= v}
+    if op == "congruent":
+        return x % fact["modulus"] == v
+    return tests.get(op)
+
+
+def character_sums(entry, order, values, where):
+    """The class number counts the characters, and the squares of the degrees add up to the order."""
+    def count(value):
+        n = checks.number(value, values.keys() | entry_names(value), values)
+        require(n is not None and n.denominator == 1 and n >= 0, f"{where}: {value} is not a nonnegative integer")
+        return int(n)
+    pairs = [(count(d["degree"]), count(d["multiplicity"])) for d in entry["degrees"]]
+    require(sum(m for _, m in pairs) == count(entry["class_number"]),
+            f"{where}: the multiplicities do not add up to the class number")
+    require(sum(m * d * d for d, m in pairs) == count(order), f"{where}: the squared degrees do not add up to the order")
+
+
+def entry_names(value):
+    return set(checks.variables(checks.parse(value["expression"]))) if isinstance(value, dict) else set()
+
+
+def check_characters(record, records):
+    """Character data of a finite group: its conditions are valid, and at small parameter values where they hold,
+    and at every listed member, the degrees account for the order and the class number."""
+    params, order = record.get("parameters", {}), record.get("order")
+    for case in record.get("characters", []):
+        facts = case.get("assumptions", [])
+        checks.assumptions(facts, params, {}, records)
+        require(order is not None, "Character data needs the order of the group")
+        if "class_number" in case:
+            names = sorted(params)
+            kinds = [SAMPLES.get(params[n]["type"]) for n in names]
+            tested = 0
+            if all(kinds):
+                for point in __import__("itertools").product(*kinds):
+                    values = dict(zip(names, point))
+                    decided = [holds(f, values) for f in facts]
+                    if None in decided or not all(decided):
+                        continue
+                    character_sums(case, order, values, f"characters at {values}")
+                    tested += 1
+                    if tested == 60:
+                        break
+        for member in case.get("values", []):
+            values = member["parameters"]
+            require(all(holds(f, values) is not False for f in facts), f"{values} does not satisfy the entry's conditions")
+            character_sums(member, order, values, f"characters at {values}")
 
 
 def check_record(kind, record, records, path):

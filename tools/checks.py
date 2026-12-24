@@ -110,6 +110,9 @@ def assumptions(facts, declarations, fixed, records):
                          "characteristic-not-equal", "invertible", "square", "nonzero-ring",
                          "field", "algebraically-closed", "integral-domain"):
             require(declarations[name]["type"] in SCALARS, f"{predicate} requires a scalar domain")
+        if predicate == "congruent":
+            require(declarations[name]["type"] in INTEGERS, "congruent requires an integer parameter")
+            require(fact["value"] < fact["modulus"], "A congruence needs a remainder below its modulus")
         if predicate == "equals-domain":
             fixed = combine(fixed, {name: fact["domain"]})
         if predicate.startswith("characteristic-"):
