@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001284
+kind: multilinear
+name: Fourier transform on wreath products
+slug: wreath-product-fourier-transform
+symbol: 'x \mapsto \hat{x}'
+
+aliases:
+  - Fourier transform of G wr S_n
+
+summary: >-
+  The isomorphism of the group algebra of a wreath product G wr S_n over a
+  splitting field onto a product of matrix algebras, given by a complete list
+  of irreducible representations.
+
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+  - transform
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  n:
+    type: positive-integer
+    description: The number of copies of $G$ that are permuted.
+  R:
+    type: field
+    description: The base field.
+    constraints:
+      - >-
+        The characteristic of R does not divide |G|^n n!, and every irreducible
+        representation of G wr S_n over R is absolutely irreducible.
+  k:
+    type: positive-integer
+    description: >-
+      The number of irreducible representations of $G \wr S_n$ over $R$, up to
+      isomorphism.
+  sizes:
+    type: tuple
+    description: The degrees $(n_1, \ldots, n_k)$ of these representations.
+  rho:
+    type: other
+    description: >-
+      A list $\rho_1, \ldots, \rho_k$ of pairwise nonisomorphic irreducible
+      matrix representations of $G \wr S_n$ over $R$, in which $\rho_l$ has
+      degree $n_l$.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000360
+    bindings: {G: {parameter: G}, n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: '\hat{x}'
+  object: O000106
+  bindings: {k: {parameter: k}, sizes: {parameter: sizes}, R: {parameter: R}}
+  description: >-
+    The tuple $(\rho_1(x), \ldots, \rho_k(x))$ of matrices, in the basis of
+    matrix units of the factors.
+
+definition:
+  type: object-operation
+  object: O000360
+  bindings: {G: {parameter: G}, n: {parameter: n}, R: {parameter: R}}
+  operation: fourier-transform
+  description: >-
+    The irreducible representations of $G \wr S_n$ correspond to the ways of
+    attaching a partition to each irreducible representation of $G$ so that
+    the sizes of the partitions add up to $n$. Write
+    $x = \sum_v x_ve_v$ and $\rho_l(x) \coloneqq \sum_v x_v\,\rho_l(v)$, an
+    $n_l \times n_l$ matrix over $R$. The transform depends on the choice of
+    the representations, and a cost stated without such a choice is the least
+    cost over all choices. The transform of $x$ is
+  expression: >-
+    \hat{x} \coloneqq \bigl(\rho_1(x), \ldots, \rho_k(x)\bigr)\,.
+
+relationships:
+  - type: specialization-of
+    map: M000688
+    bindings:
+      G: {literal: 'the wreath product G wr S_n'}
+      R: {parameter: R}
+      k: {parameter: k}
+      sizes: {parameter: sizes}
+      rho: {parameter: rho}
+    description: It is the group algebra Fourier transform for the wreath product of $G$ by $S_n$.
+
+references: [P000870, P000343]
+
+links:
+  Wreath product, Wikipedia: https://en.wikipedia.org/wiki/Wreath_product
+  Fourier transform on finite groups, Wikipedia: https://en.wikipedia.org/wiki/Fourier_transform_on_finite_groups
+
+featured_specializations:
+  - parameters: {G: {literal: 'the cyclic group C_2'}}
+    name: Fourier transform of the hyperoctahedral groups
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.WreathProductGroupAlgebras
+  path: definitions/Catalogue/WreathProductGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.wreathProductFourierTransform
+      lines: [78, 87]
+      source: |-
+        /-- The Fourier transform `x ↦ (ρ_1(x), …, ρ_k(x))` of `F[G ≀ S_n]` over a field `F` for matrix
+        representations `ρ_l` of degrees `n_l`, with `ρ_l(x) := ∑ v, x_v ρ_l(v)`: the group algebra
+        Fourier transform of `G ≀ S_n`. The record takes a field whose characteristic does not divide
+        `|G|^n n!` and a list of pairwise nonisomorphic absolutely irreducible representations; the
+        definition applies to every family of representations and agrees with the record under these
+        conditions. It also accepts `n = 0`, which the record excludes. -/
+        noncomputable def wreathProductFourierTransform (G : Type*) [Group G] [Fintype G] (n : ℕ) (F : Type*) [Field F] (k : ℕ) (sizes : Fin k → ℕ)
+            (ρ : (l : Fin k) → WreathProduct G n →* Matrix (Fin (sizes l)) (Fin (sizes l)) F) :
+            WreathProductGroupAlgebras G n F →ₗ[F] ((l : Fin k) → Matrix (Fin (sizes l)) (Fin (sizes l)) F) :=
+          groupAlgebraFourierTransform (WreathProduct G n) F k sizes ρ

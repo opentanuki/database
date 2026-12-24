@@ -15,6 +15,7 @@ tags:
   - finite-field
   - field-extension
   - polynomial-quotient
+structure: algebra
 
 families: [F000142]
 
@@ -43,26 +44,59 @@ construction:
 
 dimension: {expression: 'n'}
 
+relationships:
+  - type: specialization-of
+    object: O000395
+    bindings: {n: {parameter: n}, f: {parameter: g}, R: {parameter: K}}
+    description: It is the quotient of $K[y]$ by the monic irreducible polynomial $g$.
+
 references: [P000325, P000326]
 
 properties:
   - property: unital
     value: true
     justification: The basis element $1$ is the identity.
+    proof: {graph: polynomial-quotient-algebras-properties, node: ffe-unital}
   - property: associative
     value: true
     justification: Associativity passes from $K[y]$ to the quotient.
+    proof: {graph: polynomial-quotient-algebras-properties, node: ffe-associative}
   - property: commutative
     value: true
     justification: Commutativity passes from $K[y]$ to the quotient.
+    proof: {graph: polynomial-quotient-algebras-properties, node: ffe-commutative}
   - property: field
     value: true
     justification: The polynomial $g$ is irreducible, so $(g)$ is a maximal ideal of $K[y]$.
     references: [P000325]
+    proof: {graph: polynomial-quotient-algebras-properties, node: ffe-field}
   - property: simple
     value: true
     justification: A field has no ideals other than $0$ and itself.
+    proof: {graph: polynomial-quotient-algebras-properties, node: ffe-simple}
 
 links:
   Finite field, Wikipedia: https://en.wikipedia.org/wiki/Finite_field
   Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteFieldExtensions
+  path: definitions/Catalogue/FiniteFieldExtensions.lean
+  declarations:
+    - name: Catalogue.FiniteFieldExtensions
+      lines: [19, 22]
+      source: |-
+        /-- The finite field extension `K[y]/(g)` of a finite field `K` by a polynomial `g`, the field
+        with `q^n` elements when `g` is monic irreducible of degree `n` and `K` has `q` elements. -/
+        abbrev FiniteFieldExtensions (K : Type*) [Field K] [Fintype K] (g : Polynomial K) : Type _ :=
+          AdjoinRoot g
+    - name: Catalogue.FiniteFieldExtensions.basis
+      lines: [24, 29]
+      source: |-
+        /-- The basis `1, y, …, y^(n - 1)` of `K[y]/(g)` for a monic `g` of degree `n`, given by
+        `g.degree ≤ n` and `g.coeff n = 1`. -/
+        noncomputable def FiniteFieldExtensions.basis (n : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : Polynomial K) (hdeg : g.degree ≤ n) (hcoeff : g.coeff n = 1) :
+            Basis (Fin n) K (FiniteFieldExtensions K g) :=
+          monicQuotientBasis g n hdeg hcoeff

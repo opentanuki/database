@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001233
+kind: multilinear
+name: Projective geometric algebra reversion
+slug: projective-geometric-algebra-reversion
+symbol: 'x \mapsto \tilde{x}'
+aliases:
+  - Reverse
+
+summary: >-
+  The reversion of the projective geometric algebra, which reverses the order
+  of the generators in every blade and so negates the bivectors and
+  trivectors.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000345
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\tilde{x}'
+  object: O000345
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000345
+  bindings: {R: {parameter: R}}
+  operation: reversion
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{0, 1, 2, 3\}$, and
+    write $|S|$ for the number of elements of $S$. Reversing the order of the
+    generators in $e_S$ multiplies it by $(-1)^{|S|(|S|-1)/2}$, which is $-1$
+    exactly for the bivectors and trivectors, so the reversion of $x$ is
+  expression: >-
+    \tilde{x} \coloneqq \sum_S (-1)^{|S|(|S|-1)/2}\,x_Se_S\,.
+
+relationships:
+  - type: specialization-of
+    map: M001202
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the reversion of $Cl_{p,q,r}(R)$ with $p = 3$, $q = 0$, and $r = 1$.
+
+references: [P000843]
+
+links:
+  Clifford algebra § Antiautomorphisms, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms
+  Geometric algebra § Rotations, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Rotations
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.projectiveGeometricAlgebraReversion
+      lines: [62, 66]
+      source: |-
+        /-- The reversion `x̃ := ∑_S (-1)^(|S|(|S|-1)/2) x_S e_S` of projective geometric algebra, the
+        reversion of `Cl_{3,0,1}(R)`, which negates the bivectors and trivectors. -/
+        noncomputable def projectiveGeometricAlgebraReversion (R : Type*) [CommRing R] :
+            ProjectiveGeometricAlgebra R →ₗ[R] ProjectiveGeometricAlgebra R :=
+          degenerateCliffordReversion 3 0 1 R

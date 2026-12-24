@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001271
+kind: multilinear
+name: JPEG forward discrete cosine transform
+slug: jpeg-forward-discrete-cosine-transform
+symbol: 'f \mapsto F'
+
+aliases:
+  - JPEG FDCT
+  - 8x8 two-dimensional DCT-II
+
+summary: >-
+  The orthonormal two-dimensional discrete cosine transform of an 8 by 8 block
+  of image samples, as defined by the JPEG standard for still image
+  compression.
+
+tags:
+  - linear-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  K:
+    type: field
+    domain: D000001
+    description: The field of real numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: f
+    dimension: 64
+    description: >-
+      An $8 \times 8$ block of samples $f(x, y)$ with $0 \le x, y \le 7$, in
+      row-major order of $(x, y)$.
+output:
+  symbol: F
+  dimension: 64
+  description: >-
+    The coefficients $F(u, v)$ with $0 \le u, v \le 7$, in row-major order of
+    $(u, v)$.
+
+definition:
+  type: formula
+  coefficient_ring: D000001
+  description: >-
+    Let $C(0) \coloneqq 1/\sqrt{2}$ and $C(u) \coloneqq 1$ for
+    $1 \le u \le 7$. The coefficients of the block are
+  expression: >-
+    F(u, v) \coloneqq \frac{1}{4}\,C(u)\,C(v)\sum_{x=0}^{7}\sum_{y=0}^{7} f(x, y)\cos\frac{(2x + 1)u\pi}{16}\cos\frac{(2y + 1)v\pi}{16}\,, \qquad 0 \le u, v \le 7\,.
+
+relationships:
+  - type: derived-from
+    map: M001264
+    bindings: {n: 8, K: {parameter: K}}
+    description: >-
+      It applies the eight-point DCT-II along both coordinates of the block and
+      multiplies the coefficient of index $(u, v)$ by $\frac{1}{4}C(u)C(v)$,
+      which makes the transform orthogonal.
+
+references: [P000862]
+
+links:
+  JPEG § Discrete cosine transform, Wikipedia: https://en.wikipedia.org/wiki/JPEG#Discrete_cosine_transform
+  Discrete Cosine Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteCosineTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.JpegForwardDiscreteCosineTransform
+  path: definitions/Catalogue/Maps/JpegForwardDiscreteCosineTransform.lean
+  declarations:
+    - name: Catalogue.jpegForwardDiscreteCosineTransform
+      lines: [19, 29]
+      source: |-
+        /-- The JPEG forward discrete cosine transform of an `8 × 8` block over the real numbers:
+        `F(u, v) := (1/4) C(u) C(v) ∑ x, ∑ y, f(x, y) cos((2x + 1)uπ/16) cos((2y + 1)vπ/16)`, with
+        samples and coefficients in row-major order. -/
+        noncomputable def jpegForwardDiscreteCosineTransform : (Fin 64 → ℝ) →ₗ[ℝ] (Fin 64 → ℝ) :=
+          (Matrix.of fun o i : Fin 64 =>
+            let u := (finProdFinEquiv.symm o : Fin 8 × Fin 8).1
+            let v := (finProdFinEquiv.symm o : Fin 8 × Fin 8).2
+            let x := (finProdFinEquiv.symm i : Fin 8 × Fin 8).1
+            let y := (finProdFinEquiv.symm i : Fin 8 × Fin 8).2
+            1 / 4 * jpegScale u * jpegScale v * Real.cos (((2 * x + 1) * u : ℕ) * Real.pi / 16) *
+              Real.cos (((2 * y + 1) * v : ℕ) * Real.pi / 16)).mulVecLin
+    - name: Catalogue.jpegScale
+      lines: [15, 17]
+      source: |-
+        /-- The normalization `C(0) := 1/√2` and `C(u) := 1` for `1 ≤ u ≤ 7` of the JPEG cosine
+        transforms. -/
+        noncomputable def jpegScale (u : Fin 8) : ℝ := if (u : ℕ) = 0 then 1 / Real.sqrt 2 else 1

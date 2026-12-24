@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001052
+kind: multilinear
+name: Biquaternion conjugation
+slug: biquaternion-conjugation
+symbol: 'q \mapsto \bar{q}'
+aliases:
+  - Quaternion conjugation of biquaternions
+
+summary: >-
+  The quaternion conjugate of a biquaternion, which negates its vector part and keeps its complex
+  coefficients.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra]
+
+operation: conjugation
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000311
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\bar{q}'
+  object: O000311
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $q = q_r + hq_i$ with quaternions $q_r, q_i \in \mathbb{H}_R$, which hold the coordinates
+    of $q$ on $1, i, j, k$ and on $h, hi, hj, hk$, and write $\bar{x}$ for the quaternion conjugate
+    of a quaternion $x$. The quaternion conjugate of $q$ negates the coordinates on $i, j, k, hi,
+    hj, hk$:
+  expression: >-
+    \bar{q} \coloneqq \bar{q}_r + h\,\bar{q}_i\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000695
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      Under the basis change $i = e_3e_2$, $j = e_1e_3$, $k = e_2e_1$, and $h = e_1e_2e_3$, which
+      gives $hi = e_1$, $hj = e_2$, and $hk = e_3$, it is the Clifford conjugation of $Cl_{3,0}(R)$.
+
+references: [P000813]
+
+links:
+  Biquaternion § Algebraic properties, Wikipedia: https://en.wikipedia.org/wiki/Biquaternion#Algebraic_properties
+  Biquaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Biquaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Biquaternions
+  path: definitions/Catalogue/Biquaternions.lean
+  declarations:
+    - name: Catalogue.biquaternionConjugation
+      lines: [58, 62]
+      source: |-
+        /-- The quaternion conjugation of the biquaternions, `q̄ := q̄_r + h q̄_i`, which negates the
+        coordinates on `i, j, k, hi, hj, hk`: the quaternion conjugation over `ℂ_R`. -/
+        noncomputable def biquaternionConjugation (R : Type*) [CommRing R] :
+            Biquaternions R →ₗ[R] Biquaternions R :=
+          (quaternionConjugation (ComplexNumbers R)).restrictScalars R
+    - name: Catalogue.quaternionConjugation
+      module: Catalogue.Quaternions
+      path: definitions/Catalogue/Quaternions.lean
+      lines: [58, 63]
+      source: |-
+        /-- Quaternion conjugation, which negates the three imaginary coordinates:
+        `a + bi + cj + dk ↦ a - bi - cj - dk`. -/
+        def quaternionConjugation (R : Type*) [CommRing R] : Quaternions R →ₗ[R] Quaternions R where
+          toFun x := ⟨x.re, -x.imI, -x.imJ, -x.imK⟩
+          map_add' x y := by ext <;> simp [add_comm]
+          map_smul' c x := by ext <;> simp

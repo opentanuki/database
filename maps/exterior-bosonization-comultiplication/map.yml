@@ -58,3 +58,57 @@ references: [P000013]
 
 links:
   Coalgebra § Formal definition, Wikipedia: https://en.wikipedia.org/wiki/Coalgebra#Formal_definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ExteriorBosonizationHopfAlgebras
+  path: definitions/Catalogue/ExteriorBosonizationHopfAlgebras.lean
+  declarations:
+    - name: Catalogue.exteriorBosonizationComultiplication
+      lines: [230, 239]
+      source: |-
+        /-- The comultiplication of `E(n)`, the linear map to `E(n) ⊗ E(n)` with
+        `Δ(g^a x_I) := ∑_{J ⊆ I} (-1)^m(J, I) g^a x_J ⊗ g^(a+|J|) x_{I ∖ J}`, exponents of `g` taken
+        modulo `2`. The record gives it as the algebra homomorphism with `Δ(g) = g ⊗ g` and
+        `Δ(x_i) = 1 ⊗ x_i + x_i ⊗ g`; multiplicativity is not proved here, and the tests compare it with that
+        homomorphism on every basis element for `n = 2` and `n = 3`. -/
+        noncomputable def exteriorBosonizationComultiplication (n : ℕ) (F : Type*) [Field F] :
+            ExteriorBosonizationHopfAlgebras n F →ₗ[F]
+              ExteriorBosonizationHopfAlgebras n F ⊗[F] ExteriorBosonizationHopfAlgebras n F :=
+          tensorSquareMap (ExteriorBosonizationHopfAlgebras.basis n F)
+            (ExteriorBosonizationHopfAlgebras.comulCoeff n F)
+    - name: Catalogue.ExteriorBosonizationHopfAlgebras.comulCoeff
+      lines: [182, 193]
+      source: |-
+        /-- The coefficients of the comultiplication: the coefficient of `g^b x_J ⊗ g^c x_K` in
+        `Δ(g^a x_I)` is `(-1)^m(J, I)` when `J ⊆ I`, `K = I ∖ J`, `b = a`, and `c = a + |J|` modulo `2`,
+        and `0` otherwise, where `m(J, I) = N(J, I ∖ J)` counts the pairs `(j, k)` with `j ∈ J`,
+        `k ∈ I ∖ J`, and `k < j`. -/
+        def comulCoeff (n : ℕ) (F : Type*) [Field F] (u v w : Fin (2 ^ (n + 1))) : F :=
+          let u' := indexEquiv n u
+          let v' := indexEquiv n v
+          let w' := indexEquiv n w
+          if (v'.2 : ℕ) &&& u'.2 = v'.2 ∧ (w'.2 : ℕ) = (u'.2 : ℕ) ^^^ v'.2 ∧ v'.1 = u'.1 ∧
+              (w'.1 : ℕ) = ((u'.1 : ℕ) + card n v'.2) % 2 then
+            sign n F v'.2 w'.2
+          else 0
+    - name: Catalogue.HopfQuiverLocal.tensorSquareMap
+      module: Catalogue.Support.HopfQuiverLocal
+      path: definitions/Catalogue/Support/HopfQuiverLocal.lean
+      lines: [303, 307]
+      source: |-
+        /-- The linear map `A → A ⊗ A` that sends `b i` to `∑ j k, D i j k • b j ⊗ b k`. -/
+        noncomputable def tensorSquareMap {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+            [Module R A] {d : ℕ} (b : Basis (Fin d) R A) (D : Fin d → Fin d → Fin d → R) :
+            A →ₗ[R] A ⊗[R] A :=
+          b.constr R fun i => ∑ j, ∑ k, D i j k • (b j ⊗ₜ[R] b k)
+    - name: Catalogue.HopfQuiverLocal.tensorSquareBasis
+      module: Catalogue.Support.HopfQuiverLocal
+      path: definitions/Catalogue/Support/HopfQuiverLocal.lean
+      lines: [285, 289]
+      source: |-
+        /-- The basis `b i ⊗ b j` of `A ⊗ A`, ordered lexicographically by `(i, j)`: the element with
+        index `d i + j` is `b i ⊗ b j`. -/
+        noncomputable def tensorSquareBasis {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+            [Module R A] {d : ℕ} (b : Basis (Fin d) R A) : Basis (Fin (d * d)) R (A ⊗[R] A) :=
+          (b.tensorProduct b).reindex finProdFinEquiv

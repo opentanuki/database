@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000385
+name: Algebras of linearized polynomials
+slug: linearized-polynomial-algebras
+symbol: 'L[x; \sigma]/(x^m - 1)'
+aliases:
+  - Linearized polynomials modulo z^(q^m) - z under composition
+  - q-polynomial algebras
+  - Skew polynomial algebras modulo x^m - 1
+summary: >-
+  The linearized polynomials over the field with qᵐ elements, taken modulo
+  z^(qᵐ) - z and multiplied by composition, which form an algebra over the
+  field with q elements isomorphic to the m by m matrices.
+tags: [algebra, associative-algebra, finite-field, field-extension, matrix-algebra]
+structure: algebra
+
+families: [F000140]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The degree of the coefficient field over K.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree m over K.
+  K:
+    type: finite-field
+    description: The base field, with q elements.
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $q$ be the number of elements of $K$, let $L \coloneqq K[y]/(g)$, the
+    field with $q^m$ elements, and let $\sigma(a) \coloneqq a^q$ be its
+    Frobenius automorphism over $K$. A linearized polynomial over $L$ is a
+    polynomial $\sum_i a_iz^{q^i}$ with coefficients $a_i \in L$, and two of
+    them compose to another one. Modulo $z^{q^m} - z$, whose roots are the
+    elements of $L$, every linearized polynomial is congruent to a unique one
+    of the form $A = \sum_{i<m} a_iz^{q^i}$, and the algebra consists of these
+    with the product $A \circ B$ reduced modulo $z^{q^m} - z$. Its basis over
+    $K$ consists of the elements $y^az^{q^b}$ for $0 \le a < m$ and
+    $0 \le b < m$, ordered first by $b$ and then by $a$. For
+    $\alpha, \beta \in L$, the product is
+
+    $$(\alpha z^{q^i}) \circ (\beta z^{q^j}) \coloneqq \alpha\,\sigma^i(\beta)\,z^{q^{(i + j) \bmod m}}\,,$$
+
+    with products in $L$ reduced modulo $g$. Writing $x$ for $z^q$ identifies
+    the algebra with the quotient $L[x; \sigma]/(x^m - 1)$ of the skew
+    polynomial ring, in which $x\beta = \sigma(\beta)x$.
+
+dimension: {expression: 'm^2', latex: 'm^2'}
+
+relationships:
+  - type: isomorphic-to
+    object: O000100
+    bindings: {n: {parameter: m}, R: {parameter: K}}
+    description: >-
+      Evaluation sends each linearized polynomial to a $K$-linear map of $L$,
+      and this homomorphism is an isomorphism onto $M_m(K)$ after a choice of
+      basis of $L$, because a nonzero linearized polynomial of $q$-degree less
+      than $m$ has fewer than $q^m$ roots and both algebras have dimension $m^2$
+      over $K$.
+    references: [P000325]
+
+references: [P000888, P000331, P000325, P000889]
+
+properties:
+  - property: unital
+    value: true
+    justification: The linearized polynomial $z$, the basis element $y^0z^{q^0}$, is the identity for composition.
+    proof: {graph: associative-algebras-properties, node: lin-unital}
+  - property: associative
+    value: true
+    justification: Composition of functions is associative.
+    proof: {graph: associative-algebras-properties, node: lin-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: m, predicate: at-most, value: 1}
+    justification: For $m = 1$ the algebra is the field $L = K$.
+    proof: {graph: associative-algebras-properties, node: lin-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: m, predicate: at-least, value: 2}
+    justification: >-
+      The products $z^q \circ (yz) = y^qz^q$ and $(yz) \circ z^q = yz^q$ differ,
+      because $y^q \neq y$ when $y$ lies outside $K$, the field fixed by
+      $\sigma$.
+    proof: {graph: associative-algebras-properties, node: lin-not-commutative}
+  - property: simple
+    value: true
+    justification: It is isomorphic to the matrix algebra $M_m(K)$, which is simple.
+    references: [P000325]
+    proof: {graph: associative-algebras-properties, node: lin-simple}
+  - property: semisimple
+    value: true
+    justification: It is isomorphic to the matrix algebra $M_m(K)$, which is semisimple.
+    proof: {graph: associative-algebras-properties, node: lin-semisimple}
+
+featured_maps: [M001388, M001389, M001390]
+
+links:
+  Linearised polynomial, Wikipedia: https://en.wikipedia.org/wiki/Linearised_polynomial
+  Ore extension, Wikipedia: https://en.wikipedia.org/wiki/Ore_extension
+  Linearized Polynomial, Wolfram MathWorld: https://mathworld.wolfram.com/LinearizedPolynomial.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.LinearizedPolynomialAlgebras
+  path: definitions/Catalogue/LinearizedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.LinearizedPolynomialAlgebras
+      lines: [40, 45]
+      source: |-
+        /-- The algebra `L[x; σ]/(x^m - 1)` of linearized polynomials `∑_{i<m} a_i z^{q^i}` over
+        `L = K[y]/(g)`, taken modulo `z^{q^m} - z` and multiplied by composition, as an algebra over the
+        finite field `K`. -/
+        abbrev LinearizedPolynomialAlgebras (m : ℕ) (K : Type*) [Field K] [Fintype K] (g : K[X]) :
+            Type _ :=
+          StructAlg K (LinearizedPolynomialAlgebras.tensor m K g)
+    - name: Catalogue.LinearizedPolynomialAlgebras.basis
+      lines: [47, 51]
+      source: |-
+        /-- The basis `y^a z^{q^b}` of the algebra of linearized polynomials, ordered first by `b` and then
+        by `a`: the element with index `m b + a` is `y^a z^{q^b}`. -/
+        noncomputable def LinearizedPolynomialAlgebras.basis (m : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) : Basis (Fin (m * m)) K (LinearizedPolynomialAlgebras m K g) :=
+          StructAlg.basis
+    - name: Catalogue.LinearizedPolynomialAlgebras.tensor
+      lines: [26, 38]
+      source: |-
+        /-- The structure constants of the algebra of linearized polynomials in the basis `y^a z^{q^b}`
+        (index `m b + a`): `(y^a z^{q^i}) ∘ (y^c z^{q^j})` has the coefficient of `y^e` in
+        `y^{a + c q^i} mod g` at `y^e z^{q^{(i+j) mod m}}`, and zero elsewhere. -/
+        noncomputable def LinearizedPolynomialAlgebras.tensor (m : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) : Tensor (m * m) (m * m) (m * m) K :=
+          fun x y z =>
+            let i := (finProdFinEquiv.symm x).1
+            let a := (finProdFinEquiv.symm x).2
+            let j := (finProdFinEquiv.symm y).1
+            let c := (finProdFinEquiv.symm y).2
+            if ((finProdFinEquiv.symm z).1 : ℕ) = ((i : ℕ) + j) % m then
+              ((X ^ ((a : ℕ) + c * Fintype.card K ^ (i : ℕ))) %ₘ g).coeff (finProdFinEquiv.symm z).2
+            else 0

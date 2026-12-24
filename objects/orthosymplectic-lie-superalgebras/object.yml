@@ -8,6 +8,7 @@ summary: >-
   The Lie superalgebra of supermatrices preserving a supersymmetric form on a
   superspace with a one-dimensional even part and a 2n-dimensional odd part.
 tags: [algebra, superalgebra, lie-algebra, matrix-algebra]
+structure: algebra
 families: [F000164]
 
 parameters:
@@ -37,9 +38,13 @@ construction:
     natural module $F^{2n}$, so the dimension is $n(2n+1) + 2n$. In the
     coordinates $v_1, \ldots, v_{2n}$, the even basis consists of
     $E_{ij} - E_{n+j,n+i}$ for $1 \leq i, j \leq n$, then
-    $E_{i,n+j} + E_{j,n+i}$ and $E_{n+i,j} + E_{n+j,i}$ for
-    $1 \leq i \leq j \leq n$. The odd basis consists of the unique odd
-    elements $x_k$ with $x_k v_0 = v_k$ for $1 \leq k \leq 2n$.
+    $E_{i,n+j} + E_{j,n+i}$, and then $E_{n+i,j} + E_{n+j,i}$, for
+    $1 \leq i \leq j \leq n$, each family in lexicographic order of $(i, j)$,
+    so that for $i = j$ the elements are $2E_{i,n+i}$ and $2E_{n+i,i}$. The odd
+    basis follows, and consists of the unique odd elements $x_k$ with
+    $x_k v_0 = v_k$ for $1 \leq k \leq 2n$, in the order $x_1, \ldots, x_{2n}$.
+    Explicitly, $x_k = E_{k,0} - E_{0,n+k}$ and $x_{n+k} = E_{n+k,0} + E_{0,k}$
+    for $1 \leq k \leq n$, where the index $0$ refers to $v_0$.
 
 dimension:
   expression: 'n*(2*n+1)+2*n'
@@ -49,9 +54,125 @@ relationships:
   - type: subalgebra-of
     object: O000218
     bindings: {m: 1, n: {expression: '2*n'}, F: {parameter: F}}
-    description: The superalgebra is a subsuperalgebra of gl(1|2n).
+    description: >-
+      It is a subsuperalgebra of $\mathfrak{gl}(1|2n)$.
 
 references: [P000362, P000364]
 
 links:
   Lie superalgebra § Classification, Wikipedia: https://en.wikipedia.org/wiki/Lie_superalgebra#Classification
+properties:
+  - property: anticommutative
+    value: false
+    justification: >-
+      The odd element $x_1 = E_{10} - E_{0,n+1}$ has $[x_1, x_1] = 2x_1^2 = -2E_{1,n+1} \ne 0$.
+    proof: {graph: lie-superalgebras-properties, node: osp-not-anticommutative}
+  - property: commutative
+    value: false
+    justification: >-
+      For the even element $h \coloneqq E_{11} - E_{n+1,n+1}$, the bracket $[h, x_1] = x_1$ differs
+      from $[x_1, h] = -x_1$.
+    proof: {graph: lie-superalgebras-properties, node: osp-not-commutative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.OrthosymplecticLieSuperalgebras
+  path: definitions/Catalogue/OrthosymplecticLieSuperalgebras.lean
+  declarations:
+    - name: Catalogue.OrthosymplecticLieSuperalgebras
+      lines: [91, 97]
+      source: |-
+        /-- The orthosymplectic Lie superalgebra `𝔬𝔰𝔭(1|2n)` over a field `F` of characteristic other than
+        two: the supermatrices `X` in `𝔤𝔩(1|2n)` with `β(Xu, w) + (-1)^{|X||u|} β(u, Xw) = 0`, with the
+        record's basis and the supercommutator `[X, Y] := XY - (-1)^{|X||Y|} YX` of homogeneous elements,
+        extended bilinearly, as product. For `n = 0` it is the zero algebra; the record takes `n ≥ 1`. -/
+        abbrev OrthosymplecticLieSuperalgebras (n : ℕ)
+            (F : Type*) [Field F] [Invertible (2 : F)] : Type _ :=
+          StructAlg F (OrthosymplecticLieSuperalgebras.tensor n F)
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.basis
+      lines: [99, 103]
+      source: |-
+        /-- The basis of `𝔬𝔰𝔭(1|2n)` in the record's order. -/
+        noncomputable def OrthosymplecticLieSuperalgebras.basis (n : ℕ) (F : Type*) [Field F]
+            [Invertible (2 : F)] :
+            Basis (Fin (n * (2 * n + 1) + 2 * n)) F (OrthosymplecticLieSuperalgebras n F) :=
+          StructAlg.basis
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.tensor
+      lines: [80, 87]
+      source: |-
+        /-- The structure constants of `𝔬𝔰𝔭(1|2n)`: the coordinates of the supercommutator
+        `[X_a, X_b] := X_a X_b - (-1)^{|X_a||X_b|} X_b X_a` of the basis matrices at the indices `a` and
+        `b`. -/
+        def tensor (n : ℕ) (R : Type*) [CommRing R] [Invertible (2 : R)] :
+            Tensor (n * (2 * n + 1) + 2 * n) (n * (2 * n + 1) + 2 * n) (n * (2 * n + 1) + 2 * n) R :=
+          fun a b c =>
+            coord n c (basisMat n R a * basisMat n R b -
+              (-1) ^ (parity n a * parity n b) • (basisMat n R b * basisMat n R a))
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.basisMat
+      lines: [43, 59]
+      source: |-
+        /-- The basis matrix at the index `a`, in the order of the record. -/
+        def basisMat (n : ℕ) (R : Type*) [CommRing R] (a : ℕ) :
+            Matrix (Fin (2 * n + 1)) (Fin (2 * n + 1)) R :=
+          if a < n ^ 2 then
+            let i := a / n + 1
+            let j := a % n + 1
+            unitMat n R i j - unitMat n R (n + j) (n + i)
+          else if a < n ^ 2 + tri n then
+            let p := (upperPairs n).getD (a - n ^ 2) (0, 0)
+            unitMat n R p.1 (n + p.2) + unitMat n R p.2 (n + p.1)
+          else if a < n ^ 2 + 2 * tri n then
+            let p := (upperPairs n).getD (a - n ^ 2 - tri n) (0, 0)
+            unitMat n R (n + p.1) p.2 + unitMat n R (n + p.2) p.1
+          else
+            let k := a - n ^ 2 - 2 * tri n + 1
+            if k ≤ n then unitMat n R k 0 - unitMat n R 0 (n + k)
+            else unitMat n R k 0 + unitMat n R 0 (k - n)
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.coord
+      lines: [66, 78]
+      source: |-
+        /-- The coordinate at the index `c` of a matrix of `𝔬𝔰𝔭(1|2n)`: its entry `(i, j)`, `(i, n + j)`,
+        `(n + i, j)`, or `(k, 0)` at the position of the leading matrix unit of the basis element at `c`,
+        divided by `2` for the elements `2 E_{i,n+i}` and `2 E_{n+i,i}` that the pairs `i = j` give. -/
+        def coord (n : ℕ) {R : Type*} [CommRing R] [Invertible (2 : R)] (c : ℕ)
+            (M : Matrix (Fin (2 * n + 1)) (Fin (2 * n + 1)) R) : R :=
+          if c < n ^ 2 then entry n M (c / n + 1) (c % n + 1)
+          else if c < n ^ 2 + tri n then
+            let p := (upperPairs n).getD (c - n ^ 2) (0, 0)
+            (if p.1 = p.2 then ⅟2 else 1) * entry n M p.1 (n + p.2)
+          else if c < n ^ 2 + 2 * tri n then
+            let p := (upperPairs n).getD (c - n ^ 2 - tri n) (0, 0)
+            (if p.1 = p.2 then ⅟2 else 1) * entry n M (n + p.1) p.2
+          else entry n M (c - n ^ 2 - 2 * tri n + 1) 0
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.parity
+      lines: [39, 41]
+      source: |-
+        /-- The parity of the basis element at the index `a`: `0` for the `n(2n + 1)` even ones and `1` for
+        the odd ones after them. -/
+        def parity (n a : ℕ) : ℕ := if n ^ 2 + 2 * tri n ≤ a then 1 else 0
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.upperPairs
+      lines: [32, 34]
+      source: |-
+        /-- The pairs `(i, j)` with `1 ≤ i ≤ j ≤ n` in lexicographic order. -/
+        def upperPairs (n : ℕ) : List (ℕ × ℕ) :=
+          (List.range n).flatMap fun i => ((List.range n).filter fun j => i ≤ j).map fun j => (i + 1, j + 1)
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.tri
+      lines: [36, 37]
+      source: |-
+        /-- The number `n(n + 1)/2` of pairs `(i, j)` with `1 ≤ i ≤ j ≤ n`. -/
+        def tri (n : ℕ) : ℕ := n * (n + 1) / 2
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.unitMat
+      lines: [27, 30]
+      source: |-
+        /-- The matrix unit `E_{ij}` of size `2n + 1`, with rows and columns indexed by `0, …, 2n`. -/
+        def unitMat (n : ℕ) (R : Type*) [CommRing R] (i j : ℕ) :
+            Matrix (Fin (2 * n + 1)) (Fin (2 * n + 1)) R :=
+          fun r s => if (r : ℕ) = i ∧ (s : ℕ) = j then 1 else 0
+    - name: Catalogue.OrthosymplecticLieSuperalgebras.entry
+      lines: [61, 64]
+      source: |-
+        /-- The entry of a matrix at the position `(i, j)`, read as zero outside the matrix. -/
+        def entry (n : ℕ) {R : Type*} [CommRing R] (M : Matrix (Fin (2 * n + 1)) (Fin (2 * n + 1)) R)
+            (i j : ℕ) : R :=
+          ∑ r : Fin (2 * n + 1), ∑ s : Fin (2 * n + 1), if (r : ℕ) = i ∧ (s : ℕ) = j then M r s else 0

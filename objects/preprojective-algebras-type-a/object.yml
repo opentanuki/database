@@ -8,6 +8,7 @@ summary: >-
   The preprojective algebra of the Dynkin quiver of type A_n, the doubled path
   algebra modulo the commutativity relations of the two-cycles at each vertex.
 tags: [algebra, associative-algebra, quiver-algebra]
+structure: algebra
 families: [F000173]
 
 parameters:
@@ -31,12 +32,12 @@ construction:
 
     $$a_1 a_1^* = 0\,, \qquad a_{i-1}^* a_{i-1} = a_i a_i^* \quad (2 \leq i \leq n-1)\,, \qquad a_{n-1}^* a_{n-1} = 0\,.$$
 
-    It has a basis of paths in which, for each pair of vertices $i$ and $j$,
-    the nonzero paths from $i$ to $j$ are spanned by classes of length
-    $|i - j| + 2k$ with $0 \leq k < \min(i, j, n+1-i, n+1-j)$, so the dimension
-    is $n(n+1)(n+2)/6$. For $n = 3$ the basis consists of three idempotents,
-    four arrows, and the three paths $a_1 a_2$, $a_2^* a_1^*$, and
-    $a_1^* a_1 = a_2 a_2^*$.
+    For vertices $i$ and $j$, all paths from $i$ to $j$ of the same length are
+    equal in $\Pi(A_n)$; the class of length $|i - j| + 2k$ is nonzero exactly
+    when $0 \leq k < \min(i, j, n+1-i, n+1-j)$. These classes form the basis,
+    ordered by $k$, then $i$, then $j$, so the dimension is $n(n+1)(n+2)/6$.
+    For $n = 3$ the basis consists of three idempotents, four arrows, and the
+    three paths $a_1 a_2$, $a_2^* a_1^*$, and $a_1^* a_1 = a_2 a_2^*$.
 
 dimension:
   expression: 'n*(n+1)*(n+2)/6'
@@ -47,9 +48,111 @@ properties:
     value: true
     references: [P000411]
     justification: The algebra is a quotient of the associative path algebra by a two-sided ideal.
+    proof: {graph: quiver-algebras-properties, node: ppa-associative}
   - property: unital
     value: true
     references: [P000411]
     justification: The sum of the trivial paths is the identity.
+    proof: {graph: quiver-algebras-properties, node: ppa-unital}
+  - property: commutative
+    value: false
+    justification: >-
+      The arrow $a$ from $1$ to $2$ satisfies $e_1 a = a$ and $a e_1 = 0$.
+    proof: {graph: quiver-algebras-properties, node: ppa-not-commutative}
 
 references: [P000412, P000411]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PreprojectiveAlgebrasTypeA
+  path: definitions/Catalogue/PreprojectiveAlgebrasTypeA.lean
+  declarations:
+    - name: Catalogue.PreprojectiveAlgebrasTypeA
+      lines: [84, 88]
+      source: |-
+        /-- The preprojective algebra `Π(A_n)` over a field `F`: the path algebra of the doubled quiver of
+        `A_n` modulo `a_1 a_1^* = 0`, `a_{i-1}^* a_{i-1} = a_i a_i^*` for `2 ≤ i ≤ n - 1`, and
+        `a_{n-1}^* a_{n-1} = 0`, with the basis of classes of paths. The record takes `n ≥ 2`. -/
+        abbrev PreprojectiveAlgebrasTypeA (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (PreprojectiveAlgebrasTypeA.tensor n F)
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.basis
+      lines: [90, 93]
+      source: |-
+        /-- The basis of classes of paths of `Π(A_n)`, numbered by `PreprojectiveAlgebrasTypeA.indexEquiv`. -/
+        noncomputable def PreprojectiveAlgebrasTypeA.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (n * (n + 1) * (n + 2) / 6)) F (PreprojectiveAlgebrasTypeA n F) :=
+          StructAlg.basis
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.tensor
+      lines: [76, 80]
+      source: |-
+        /-- The structure constants of `Π(A_n)` in the basis of classes of paths: the product of two
+        classes is `1` times their product when `IsProduct` holds, and `0` otherwise. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] :
+            Tensor (n * (n + 1) * (n + 2) / 6) (n * (n + 1) * (n + 2) / 6) (n * (n + 1) * (n + 2) / 6) F :=
+          numbered (indexEquiv n) (relTensor IsProduct fun _ _ => 1)
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.IsProduct
+      lines: [64, 70]
+      source: |-
+        /-- The relation `IsProduct x y z` that the product of the classes `x` and `y` is `z`: `y` starts
+        where `x` ends, `z` goes from the start of `x` to the end of `y`, and the length of `z` is the sum
+        of the lengths of `x` and `y`. -/
+        def IsProduct {n : ℕ} (x y z : Index n) : Prop :=
+          finish x = start y ∧ start z = start x ∧ finish z = finish y ∧
+            2 * (z.1 : ℕ) + dist (start x) (finish y) =
+              2 * (x.1 : ℕ) + dist (start x) (finish x) + 2 * y.1 + dist (start y) (finish y)
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.IsProduct.decidable
+      lines: [72, 74]
+      source: |-
+        /-- Whether a class is the product of two others is decidable. -/
+        instance IsProduct.decidable {n : ℕ} (x y z : Index n) : Decidable (IsProduct x y z) := by
+          unfold IsProduct; infer_instance
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.Index
+      lines: [26, 28]
+      source: |-
+        /-- The classes of paths: `⟨t, (i', j')⟩` is the class of the paths from `i' + t` to `j' + t` of
+        length `|i' - j'| + 2t`. -/
+        abbrev Index (n : ℕ) : Type := Σ t : Fin ((n + 1) / 2), Fin (n - 2 * t) × Fin (n - 2 * t)
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.indexEquiv
+      lines: [50, 53]
+      source: |-
+        /-- The numbering of the basis: the classes ordered by `t`, then by the start, then by the end. -/
+        def indexEquiv (n : ℕ) : Fin (n * (n + 1) * (n + 2) / 6) ≃ Index n :=
+          (finCongr (dim_eq n).symm).trans (finSigmaFinEquiv.symm.trans
+            (Equiv.sigmaCongrRight fun _ => finProdFinEquiv.symm))
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.dim_eq
+      lines: [30, 48]
+      source: |-
+        /-- The dimension `∑_t (n - 2t)^2` is `n(n+1)(n+2)/6`. -/
+        theorem dim_eq (n : ℕ) : ∑ t : Fin ((n + 1) / 2), (n - 2 * t) * (n - 2 * t) = n * (n + 1) * (n + 2) / 6 := by
+          rw [Fin.sum_univ_eq_sum_range (fun t => (n - 2 * t) * (n - 2 * t)) ((n + 1) / 2)]
+          have key : ∀ n, 6 * ∑ t ∈ range ((n + 1) / 2), (n - 2 * t) * (n - 2 * t) = n * (n + 1) * (n + 2) := by
+            intro n
+            induction n using Nat.twoStepInduction with
+            | zero => simp
+            | one => simp
+            | more n ih _ =>
+              have h : (n + 2 + 1) / 2 = (n + 1) / 2 + 1 := by omega
+              rw [h, sum_range_succ', mul_add, mul_sum]
+              have h2 : ∀ t ∈ range ((n + 1) / 2), 6 * ((n + 2 - 2 * (t + 1)) * (n + 2 - 2 * (t + 1))) =
+                  6 * ((n - 2 * t) * (n - 2 * t)) := fun t _ => by
+                rw [show n + 2 - 2 * (t + 1) = n - 2 * t by omega]
+              rw [sum_congr rfl h2, ← mul_sum, ih]
+              simp only [mul_zero, Nat.sub_zero]
+              ring
+          have := key n
+          omega
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.start
+      lines: [55, 56]
+      source: |-
+        /-- The start vertex `i' + t` of the class `⟨t, (i', j')⟩`. -/
+        def start {n : ℕ} (x : Index n) : ℕ := (x.2.1 : ℕ) + x.1
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.finish
+      lines: [58, 59]
+      source: |-
+        /-- The end vertex `j' + t` of the class `⟨t, (i', j')⟩`. -/
+        def finish {n : ℕ} (x : Index n) : ℕ := (x.2.2 : ℕ) + x.1
+    - name: Catalogue.PreprojectiveAlgebrasTypeA.dist
+      lines: [61, 62]
+      source: |-
+        /-- The distance `|a - b|` of two vertices. -/
+        def dist (a b : ℕ) : ℕ := max a b - min a b

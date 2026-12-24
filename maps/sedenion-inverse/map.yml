@@ -18,7 +18,7 @@ tags:
 
 parameters:
   R:
-    type: commutative-unital-ring
+    type: field
     description: The base ring, including rings in which 2 is not invertible.
 
 base_ring: R
@@ -57,3 +57,28 @@ relationships:
 links:
   Sedenion, Wikipedia: https://en.wikipedia.org/wiki/Sedenion
   Sedenion, Wolfram MathWorld: https://mathworld.wolfram.com/Sedenion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Sedenions
+  path: definitions/Catalogue/Sedenions.lean
+  declarations:
+    - name: Catalogue.sedenionInverse
+      lines: [54, 58]
+      source: |-
+        /-- The sedenion inverse `x⁻¹ := N(x)⁻¹ x̄` with `N(x) := ∑ i, x_i^2`, as rational functions of
+        the coordinates of `x` over a field `F`. -/
+        noncomputable def sedenionInverse (F : Type*) [Field F] :
+            Fin 16 → StraightLine.Division.RatFun 16 F :=
+          cayleyDicksonInverse 4 F
+    - name: Catalogue.cayleyDicksonInverse
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [74, 79]
+      source: |-
+        /-- The Cayley-Dickson inverse `x⁻¹ := N(x)⁻¹ x̄` with `N(x) := ∑ i, x_i^2`, as rational
+        functions of the coordinates of `x` over a field `F`. -/
+        noncomputable def cayleyDicksonInverse (n : ℕ) (F : Type*) [Field F] :
+            Fin (2 ^ n) → StraightLine.Division.RatFun (2 ^ n) F :=
+          let x := StraightLine.Division.vars (2 ^ n) F
+          fun k => (if (k : ℕ) = 0 then x k else -x k) / ∑ i, x i ^ 2

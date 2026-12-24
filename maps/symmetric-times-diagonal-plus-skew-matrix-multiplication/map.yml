@@ -18,6 +18,8 @@ tags:
 
 operation: multiplication
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -83,3 +85,48 @@ relationships:
     description: >-
       In characteristic 2 a diagonal-plus-skew matrix is a symmetric matrix written in
       the same coordinates, so the two maps coincide.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.SymmetricTimesDiagonalPlusSkewMatrixMultiplication
+  path: definitions/Catalogue/Maps/SymmetricTimesDiagonalPlusSkewMatrixMultiplication.lean
+  declarations:
+    - name: Catalogue.symmetricTimesDiagonalPlusSkewMatrixMultiplication
+      lines: [13, 22]
+      source: |-
+        /-- The product `C := SW` of a symmetric `n × n` matrix `S`, given by its entries `s_ij` with
+        `i ≤ j`, on and above the diagonal, in row-major order, so that `S_ij = S_ji = s_ij`, and a
+        diagonal-plus-skew `n × n` matrix `W`, given by its entries `w_ij` with `i ≤ j`, on and above the
+        diagonal, in row-major order, so that `W_ii = w_ii`, `W_ij = w_ij`, and `W_ji = -w_ij` for `i < j`:
+        the entries `C_ik = ∑ j, S_ij W_jk` in row-major order. -/
+        def symmetricTimesDiagonalPlusSkewMatrixMultiplication (R : Type*)
+            [CommRing R] (n : ℕ) :
+            (Fin (n * (n + 1) / 2) → R) →ₗ[R] (Fin (n * (n + 1) / 2) → R) →ₗ[R] (Fin (n * n) → R) :=
+          shapeProduct R .symmetric .diagSkew n n n (MatrixShape.dim_symmetric n)
+            (MatrixShape.dim_diagSkew n)
+    - name: Catalogue.symmetricTimesDiagonalPlusSkewMatrixMultiplication_apply
+      lines: [24, 31]
+      source: |-
+        /-- The map multiplies the matrix `S` with the coordinates `x` by the matrix `W` with the
+        coordinates `y`. -/
+        theorem symmetricTimesDiagonalPlusSkewMatrixMultiplication_apply (R : Type*)
+            [CommRing R] (n : ℕ) (x : Fin (n * (n + 1) / 2) → R) (y : Fin (n * (n + 1) / 2) → R) :
+            symmetricTimesDiagonalPlusSkewMatrixMultiplication R n x y =
+              vecOfMatrix (symmetricOfCoords n x * diagSkewOfCoords n y) := by
+          rw [symmetricTimesDiagonalPlusSkewMatrixMultiplication, shapeProduct_apply,
+            shapeMatrix_symmetric, shapeMatrix_diagSkew]
+    - name: Catalogue.bilinearTensor_symmetricTimesDiagonalPlusSkewMatrixMultiplication
+      lines: [33, 44]
+      source: |-
+        /-- The coordinate tensor of the map is the library's
+        `structuredProduct .symmetric .diagSkew n n n`, with its first two modes indexed through the counts
+        of coordinates. -/
+        theorem bilinearTensor_symmetricTimesDiagonalPlusSkewMatrixMultiplication (R : Type*)
+            [CommRing R] (n : ℕ) :
+            bilinearTensor (Pi.basisFun R (Fin (n * (n + 1) / 2))) (Pi.basisFun R (Fin (n * (n + 1) / 2)))
+                (Pi.basisFun R (Fin (n * n)))
+                (symmetricTimesDiagonalPlusSkewMatrixMultiplication R n) =
+              fun i j o => structuredProduct .symmetric .diagSkew n n n
+                (Fin.cast (MatrixShape.dim_symmetric n).symm i)
+                (Fin.cast (MatrixShape.dim_diagSkew n).symm j) o :=
+          bilinearTensor_shapeProduct _ _ _ _ _ _ _

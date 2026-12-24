@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000320
+name: General linear Lie algebras
+slug: general-linear-lie-algebras
+symbol: '\mathfrak{gl}_n(R)'
+aliases:
+  - Lie algebras of square matrices
+summary: >-
+  The Lie algebra of all n by n matrices over a commutative ring R, whose
+  bracket is the commutator of matrices.
+tags: [algebra, lie-algebra, matrix-algebra]
+structure: algebra
+families: [F000162]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    For $1 \le i, j \le n$, let $E_{ij}$ be the $n \times n$ matrix whose entry
+    in row $i$ and column $j$ is $1$ and whose other entries are $0$, and write
+    $\delta_{jk}$ for $1$ when $j = k$ and for $0$ otherwise. The Lie algebra
+    $\mathfrak{gl}_n(R)$ is the free $R$-module of $n \times n$ matrices over
+    $R$, with the basis $E_{11}, E_{12}, \ldots, E_{nn}$ ordered by rows, and
+    its bracket is the commutator of two matrices $X$ and $Y$,
+
+    $$[X, Y] \coloneqq XY - YX\,,$$
+
+    so that on the basis
+
+    $$[E_{ij}, E_{kl}] = \delta_{jk}E_{il} - \delta_{li}E_{kj}\,.$$
+
+dimension: {expression: 'n^2'}
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      The commutator of an associative algebra is alternating, since
+      $XX - XX = 0$, and the twelve terms of
+      $[X, [Y, Z]] + [Y, [Z, X]] + [Z, [X, Y]]$ cancel in pairs, which is the
+      Jacobi identity.
+    references: [P000250]
+    proof: {graph: classical-lie-algebras-properties, node: gl-lie}
+  - property: anticommutative
+    value: true
+    justification: Every matrix commutes with itself, so $[X, X] = 0$.
+    proof: {graph: classical-lie-algebras-properties, node: gl-anticommutative}
+  - property: nilpotent
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: The bracket of $\mathfrak{gl}_1(R)$ vanishes, since $R$ is commutative.
+    proof: {graph: classical-lie-algebras-properties, node: gl-nilpotent-small}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      Since $[E_{11}, E_{12}] = E_{12}$, repeated brackets with $E_{11}$ never
+      annihilate $E_{12}$.
+    proof: {graph: classical-lie-algebras-properties, node: gl-not-nilpotent}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The scalar multiples of the identity matrix commute with every matrix,
+      so they form an ideal, which is proper when $n \ge 2$, while for $n = 1$
+      the bracket vanishes and a simple Lie algebra must have a nonzero
+      bracket.
+    references: [P000250]
+    proof: {graph: classical-lie-algebras-properties, node: gl-not-simple}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The scalar multiples of the identity matrix form a nonzero abelian
+      ideal, and a semisimple Lie algebra has no such ideal.
+    references: [P000250]
+    proof: {graph: classical-lie-algebras-properties, node: gl-not-semisimple}
+
+relationships:
+  - type: derived-from
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the matrix algebra $M_n(R)$ with the commutator $XY - YX$ in place
+      of the matrix product.
+
+references: [P000250, P000829]
+
+links:
+  Lie algebra § The Lie algebra of matrices, Wikipedia: https://en.wikipedia.org/wiki/Lie_algebra#The_Lie_algebra_of_matrices
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GeneralLinearLieAlgebras
+  path: definitions/Catalogue/GeneralLinearLieAlgebras.lean
+  declarations:
+    - name: Catalogue.GeneralLinearLieAlgebras
+      lines: [30, 34]
+      source: |-
+        /-- The general linear Lie algebra `gl_n(R)` of `n × n` matrices over a commutative ring `R`: the
+        free `R`-module with basis `E_11, E_12, …, E_nn` and the bracket
+        `[E_ij, E_kl] := δ_jk E_il - δ_li E_kj`, the commutator of matrices, as product. -/
+        abbrev GeneralLinearLieAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (GeneralLinearLieAlgebras.tensor n R)
+    - name: Catalogue.GeneralLinearLieAlgebras.basis
+      lines: [36, 40]
+      source: |-
+        /-- The basis `E_11, E_12, …, E_nn` of `gl_n(R)` ordered by rows: the element with index `n i + j`
+        is `E_{i+1, j+1}`. -/
+        noncomputable def GeneralLinearLieAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (n * n)) R (GeneralLinearLieAlgebras n R) :=
+          StructAlg.basis
+    - name: Catalogue.GeneralLinearLieAlgebras.tensor
+      lines: [18, 28]
+      source: |-
+        /-- The structure constants of `gl_n(R)` in the basis of matrix units ordered by rows:
+        `[E_ij, E_kl] := δ_jk E_il - δ_li E_kj`, where the matrix unit `E_ij` has the index
+        `finProdFinEquiv (i, j) = n i + j`. -/
+        def GeneralLinearLieAlgebras.tensor (n : ℕ) (R : Type*) [CommRing R] :
+            Tensor (n * n) (n * n) (n * n) R :=
+          fun a b c =>
+            let ij := finProdFinEquiv.symm a
+            let kl := finProdFinEquiv.symm b
+            let rs := finProdFinEquiv.symm c
+            (if ij.2 = kl.1 ∧ rs = (ij.1, kl.2) then 1 else 0) -
+              (if kl.2 = ij.1 ∧ rs = (kl.1, ij.2) then 1 else 0)
+    - name: Catalogue.GeneralLinearLieAlgebras.instLieRing
+      lines: [75, 82]
+      source: |-
+        /-- `gl_n(R)` is a Lie ring whose bracket is its product. -/
+        instance GeneralLinearLieAlgebras.instLieRing (n : ℕ) (R : Type*) [CommRing R] :
+            LieRing (GeneralLinearLieAlgebras n R) :=
+          StructAlg.lieRing
+            (StructAlg.mul_self_of_commutator _ GeneralLinearLieAlgebras.tensor_commutator
+              (MatrixAlgebras.basis n R).linearIndependent)
+            (StructAlg.leibniz_of_commutator _ GeneralLinearLieAlgebras.tensor_commutator
+              (MatrixAlgebras.basis n R).linearIndependent)
+    - name: Catalogue.GeneralLinearLieAlgebras.instLieAlgebra
+      lines: [84, 91]
+      source: |-
+        /-- `gl_n(R)` is a Lie algebra over `R`. -/
+        instance GeneralLinearLieAlgebras.instLieAlgebra (n : ℕ) (R : Type*) [CommRing R] :
+            LieAlgebra R (GeneralLinearLieAlgebras n R) :=
+          StructAlg.lieAlgebra
+            (StructAlg.mul_self_of_commutator _ GeneralLinearLieAlgebras.tensor_commutator
+              (MatrixAlgebras.basis n R).linearIndependent)
+            (StructAlg.leibniz_of_commutator _ GeneralLinearLieAlgebras.tensor_commutator
+              (MatrixAlgebras.basis n R).linearIndependent)

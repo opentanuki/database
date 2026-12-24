@@ -11,6 +11,7 @@ summary: >-
   composition, which correspond to the placements of nonattacking rooks on an
   n by n board.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -35,22 +36,81 @@ construction:
 
     $$e_\sigma e_\tau \coloneqq e_{\sigma\tau}\,.$$
 
-    The dimension is $|R_n| = \sum_{k=0}^{n} \binom{n}{k}^2 k!$.
+    Write each map $\sigma$ as the word $(\bar\sigma(1), \ldots, \bar\sigma(n))$,
+    where $\bar\sigma(x) \coloneqq \sigma(x)$ on the domain of $\sigma$ and
+    $\bar\sigma(x) \coloneqq 0$ outside it. The basis is ordered
+    lexicographically by these words. The dimension is $|R_n| = \sum_{k=0}^{n} \binom{n}{k}^2 k!$.
 
 properties:
   - property: associative
     value: true
     justification: Composition of partial maps is associative.
+    proof: {graph: semigroup-algebras-properties, node: rook-associative}
   - property: unital
     value: true
     justification: The identity bijection of the whole set is the identity.
+    proof: {graph: semigroup-algebras-properties, node: rook-unital}
   - property: semisimple
     value: true
     assumptions:
       - {parameter: F, predicate: custom, condition: F is the field of complex numbers.}
     references: [P000283, P000431]
     justification: The rook monoid is a finite inverse monoid, and Malandro, Section 3, recalls Munn's theorem that the complex algebra of a finite inverse semigroup is semisimple.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The monoid $R_1$ consists of the empty map and the identity, which commute.
+    proof: {graph: semigroup-algebras-properties, node: rook-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The partial maps $1 \mapsto 1$ and $1 \mapsto 2$, undefined elsewhere, compose to the empty
+      map in one order and to $1 \mapsto 2$ in the other.
+    proof: {graph: semigroup-algebras-properties, node: rook-not-commutative}
+
 references: [P000283, P000430, P000435]
 
 links:
   Partition algebra § Eight subalgebras, Wikipedia: https://en.wikipedia.org/wiki/Partition_algebra#Eight_subalgebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.RookMonoidAlgebras
+  path: definitions/Catalogue/RookMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.RookMonoidAlgebras
+      lines: [54, 58]
+      source: |-
+        /-- The rook monoid algebra `F[R_n]` over a field `F`: the algebra with basis `e_σ` for the partial
+        bijections `σ ∈ R_n` and product `e_σ e_τ := e_{στ}`. The record takes `n ≥ 1`; the definition also
+        accepts `n = 0`. -/
+        abbrev RookMonoidAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          MonoidAlgebra F (RookMonoidAlgebras.monoid n).Carrier
+    - name: Catalogue.RookMonoidAlgebras.basis
+      lines: [60, 64]
+      source: |-
+        /-- The basis `e_σ` of `F[R_n]`, in the lexicographic order of the words `(σ(1), …, σ(n))` with
+        `0` for an undefined value. -/
+        noncomputable def RookMonoidAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (RookMonoidAlgebras.monoid n).elems.length) F (RookMonoidAlgebras n F) :=
+          (RookMonoidAlgebras.monoid n).basis F
+    - name: Catalogue.RookMonoidAlgebras.monoid
+      lines: [40, 45]
+      source: |-
+        /-- The rook monoid `R_n` of the partial bijections between subsets of `{1, …, n}` under
+        composition, `(στ)(x) := σ(τ(x))` on the `x` with `τ(x)` in the domain of `σ`: its elements are
+        the words of length `n` over `0, 1, …, n` whose nonzero entries are distinct, in lexicographic
+        order. -/
+        def monoid (n : ℕ) : ListMonoid (List ℕ) :=
+          ListMonoid.partialMaps n IsInjective (isInjective_pid n) isInjective_pmul
+    - name: Catalogue.RookMonoidAlgebras.IsInjective
+      lines: [20, 23]
+      source: |-
+        /-- The condition that a partial map written as a word is injective: its nonzero entries are
+        distinct. -/
+        def IsInjective (f : List ℕ) : Bool :=
+          decide (f.filter (· ≠ 0)).Nodup

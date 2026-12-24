@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001201
+kind: polynomial
+name: Degenerate Clifford squaring
+slug: degenerate-clifford-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the Clifford algebra with r generators of square
+  0, p of square 1, and q of square -1.
+
+tags: [algebra, associative-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000340
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000340
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets of $\{1, \ldots, p + q + r\}$,
+    let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$,
+    and let $\varepsilon(A)$ be the product of the squares $\varepsilon_i$ of
+    the generators $e_i$ with $i \in A$, where the first $r$ generators square
+    to $0$, the next $p$ to $1$, and the last $q$ to $-1$. The coefficients of
+    the square of $x$ are, for $U \subseteq \{1, \ldots, p + q + r\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,x_T\,.
+
+relationships:
+  - type: derived-from
+    map: M001200
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+  - type: has-specialization
+    map: M000691
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    assumptions:
+      - {parameter: r, predicate: equal, value: 0}
+    description: >-
+      With $r = 0$ it is the square in $Cl_{p,q}(R)$.
+
+references: [P000847]
+
+links:
+  Geometric algebra § Geometric product, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Geometric_product
+  Geometric Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/GeometricAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DegenerateCliffordAlgebras
+  path: definitions/Catalogue/DegenerateCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.degenerateCliffordSquaring
+      lines: [121, 127]
+      source: |-
+        /-- Squaring in `Cl_{p,q,r}(R)`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis of blades
+        as polynomials in the coordinates of `x`. -/
+        noncomputable def degenerateCliffordSquaring (p q r : ℕ) (R : Type*) [CommRing R] :
+            Fin (2 ^ (p + q + r)) → MvPolynomial (Fin (2 ^ (p + q + r))) R :=
+          diagonalPolynomial (DegenerateCliffordAlgebras.basis p q r R)
+            (DegenerateCliffordAlgebras.basis p q r R)
+            (LinearMap.mul R (DegenerateCliffordAlgebras p q r R))

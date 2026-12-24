@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001380
+kind: multilinear
+name: ML-KEM number-theoretic transform
+slug: ml-kem-ntt
+symbol: 'f \mapsto \hat{f}'
+
+aliases:
+  - Kyber NTT
+  - Incomplete negacyclic NTT of length 256 modulo 3329
+
+summary: >-
+  The isomorphism of ML-KEM from the ring of polynomials modulo X²⁵⁶ + 1 over
+  the integers modulo 3329 onto 128 residues modulo quadratic factors, which
+  turns the product of the ring into 128 small products.
+
+tags: [algebra, transform, polynomial, polynomial-quotient]
+
+operation: transform
+
+parameters:
+  K:
+    type: finite-field
+    description: The field of integers modulo the prime $q \coloneqq 3329$.
+    constraints: [K is the field with 3329 elements.]
+
+base_ring: K
+
+inputs:
+  - symbol: f
+    object: O000382
+    bindings: {K: {parameter: K}}
+output:
+  symbol: '\hat{f}'
+  dimension: 256
+  description: >-
+    The NTT representation $\hat{f}_0, \ldots, \hat{f}_{255}$, in which
+    $\hat{f}_{2i} + \hat{f}_{2i+1}X$ is the residue of $f$ modulo
+    $X^2 - \gamma_i$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $\zeta \coloneqq 17$, a primitive 256-th root of unity in $K$, and for
+    $0 \le i < 128$ let $\mathrm{BitRev}_7(i)$ be the integer whose seven-bit
+    binary expansion is that of $i$ reversed, and
+    $\gamma_i \coloneqq \zeta^{2\,\mathrm{BitRev}_7(i)+1}$. Then
+    $X^{256} + 1 = \prod_{i<128} (X^2 - \gamma_i)$, and for
+    $f = \sum_{j<256} f_jX^j$ the residue modulo $X^2 - \gamma_i$ is
+    $\hat{f}_{2i} + \hat{f}_{2i+1}X$, where for $0 \le i < 128$
+  expression: >-
+    \hat{f}_{2i} \coloneqq \sum_{j=0}^{127} f_{2j}\,\gamma_i^{\,j}\,, \qquad \hat{f}_{2i+1} \coloneqq \sum_{j=0}^{127} f_{2j+1}\,\gamma_i^{\,j}\,.
+
+references: [P000884, P000319]
+
+links:
+  ML-KEM, Wikipedia: https://en.wikipedia.org/wiki/ML-KEM
+  Discrete Fourier transform over a ring § Number-theoretic transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring#Number-theoretic_transform
+  Number Theoretic Transform, Wolfram MathWorld: https://mathworld.wolfram.com/NumberTheoreticTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MlKemPolynomialRing
+  path: definitions/Catalogue/MlKemPolynomialRing.lean
+  declarations:
+    - name: Catalogue.mlKemNtt
+      lines: [34, 41]
+      source: |-
+        /-- The ML-KEM number-theoretic transform `f ↦ f̂`, with
+        `f̂_{2i} := ∑ j < 128, f_{2j} γ_i^j` and `f̂_{2i+1} := ∑ j < 128, f_{2j+1} γ_i^j` for `i < 128`: the
+        matrix whose entry `(o, m)` is `γ_{⌊o/2⌋}^{⌊m/2⌋}` when `m` and `o` have the same parity and `0`
+        otherwise, applied to the coefficients of `f`. -/
+        noncomputable def mlKemNtt : MlKemPolynomialRing →ₗ[ZMod 3329] (Fin 256 → ZMod 3329) :=
+          (Matrix.of fun o m : Fin 256 =>
+              if (m : ℕ) % 2 = (o : ℕ) % 2 then MlKemPolynomialRing.gamma (o / 2) ^ ((m : ℕ) / 2) else 0
+            ).mulVecLin ∘ₗ MlKemPolynomialRing.basis.equivFun.toLinearMap
+    - name: Catalogue.MlKemPolynomialRing.gamma
+      lines: [24, 26]
+      source: |-
+        /-- `γ_i := ζ^(2 BitRev_7(i) + 1)` with `ζ := 17`, for `i < 128`: the roots of `Y^128 + 1`. -/
+        def MlKemPolynomialRing.gamma (i : ℕ) : ZMod 3329 :=
+          17 ^ (2 * bitRev 7 i + 1)

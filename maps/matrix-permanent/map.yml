@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001100
+kind: polynomial
+name: Matrix permanent
+slug: matrix-permanent
+symbol: 'X \mapsto \operatorname{perm}(X)'
+
+summary: >-
+  The permanent of an n by n matrix over a commutative ring, the sum of the
+  products of entries along all permutations, a homogeneous polynomial of
+  degree n in the entries.
+
+tags:
+  - algebra
+  - matrix-algebra
+  - linear-algebra
+  - polynomial
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: P
+  dimension: 1
+  description: >-
+    The permanent, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000100
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: permanent
+  coefficient_ring: D000002
+  description: >-
+    Write $x_{ij}$ for the entry of an $n \times n$ matrix $X$ over $R$ in row
+    $i$ and column $j$, and let $S_n$ be the group of permutations of
+    $\{1, \ldots, n\}$. The permanent of $X$ is the determinant without its
+    signs, the scalar
+  expression: >-
+    \operatorname{perm}(X) \coloneqq \sum_{\pi \in S_n} \prod_{i=1}^{n} x_{i\pi(i)}\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000638
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    description: >-
+      In characteristic 2 every sign is $1$, so the permanent equals the
+      determinant.
+
+references: [P000820, P000003]
+
+links:
+  Permanent (mathematics), Wikipedia: https://en.wikipedia.org/wiki/Permanent_(mathematics)
+  Permanent, Wolfram MathWorld: https://mathworld.wolfram.com/Permanent.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.MatrixPermanent
+  path: definitions/Catalogue/Maps/MatrixPermanent.lean
+  declarations:
+    - name: Catalogue.matrixPermanent
+      lines: [12, 16]
+      source: |-
+        /-- The permanent `perm(X) := ∑_π ∏ i, x_iπ(i)` of an `n × n` matrix `X` over `R`, as a polynomial
+        in its entries in row-major order, with one output coordinate. -/
+        noncomputable def matrixPermanent (n : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (n * n)) R :=
+          fun _ => (Matrix.of fun i j => X (finProdFinEquiv (i, j))).permanent
+    - name: Catalogue.matrixPermanent_eq
+      lines: [18, 23]
+      source: |-
+        /-- The permanent is the sum over the permutations `π` of `∏ i, x_iπ(i)`. -/
+        theorem matrixPermanent_eq (n : ℕ) (R : Type*) [CommRing R] (o : Fin 1) :
+            matrixPermanent n R o =
+              ∑ π : Equiv.Perm (Fin n), ∏ i, (X (finProdFinEquiv (i, π i)) : MvPolynomial _ R) := by
+          rw [matrixPermanent, ← Matrix.permanent_transpose]
+          rfl

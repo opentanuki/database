@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001118
+kind: polynomial
+name: Composition of homogeneous transformations
+slug: homogeneous-transformation-composition
+symbol: '(T_1, T_2) \mapsto T_1 T_2'
+aliases:
+  - Composition of affine transformations
+  - Product of 4 by 4 transformation matrices
+
+summary: >-
+  The composition of two affine maps of three-dimensional space, each given by
+  the twelve entries of its homogeneous transformation matrix above the fixed
+  last row (0, 0, 0, 1).
+
+tags:
+  - algebra
+  - matrix-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+polynomial: {equality: formal, degree: 2, multidegree: [1, 1], homogeneous: false}
+
+operation: composition
+objects: [O000326]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: (A_1 \mid t_1)
+    dimension: 12
+    description: >-
+      The first transformation, given by the $3 \times 4$ matrix
+      $(A_1 \mid t_1)$ of its linear part $A_1$ and its translation $t_1$, in
+      row-major order.
+  - symbol: (A_2 \mid t_2)
+    dimension: 12
+    description: >-
+      The second transformation, given by the $3 \times 4$ matrix
+      $(A_2 \mid t_2)$ in row-major order.
+output:
+  symbol: (A \mid t)
+  dimension: 12
+  description: >-
+    The composite transformation, given by the $3 \times 4$ matrix
+    $(A \mid t)$ in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For a $3 \times 3$ matrix $A$ and a column $t \in R^3$, let
+    $T(A, t) \coloneqq \begin{pmatrix} A & t \\ 0 & 1 \end{pmatrix}$ be the
+    homogeneous transformation matrix of the affine map $p \mapsto Ap + t$.
+    The product $T(A_1, t_1)\,T(A_2, t_2)$, the matrix of the map that applies
+    the second transformation first, is $T(A, t)$ with
+  expression: >-
+    A \coloneqq A_1 A_2\,, \qquad t \coloneqq A_1 t_2 + t_1\,.
+
+relationships:
+  - type: derived-from
+    map: M001117
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the multiplication of $T_{3,1}(R)$ restricted to the matrices with
+      corner entry $1$, which form a multiplicatively closed affine subspace,
+      written in the other twelve entries.
+
+references: [P000833, P000834]
+
+links:
+  Transformation matrix § Affine transformations, Wikipedia: https://en.wikipedia.org/wiki/Transformation_matrix#Affine_transformations
+  Affine Transformation, Wolfram MathWorld: https://mathworld.wolfram.com/AffineTransformation.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HomogeneousTransformationMatrices
+  path: definitions/Catalogue/HomogeneousTransformationMatrices.lean
+  declarations:
+    - name: Catalogue.homogeneousTransformationComposition
+      lines: [42, 49]
+      source: |-
+        /-- The composition `T(A_1, t_1) T(A_2, t_2) = T(A, t)` with `A := A_1 A_2` and
+        `t := A_1 t_2 + t_1`: the entries of `(A | t)` in row-major order as polynomials in the variables
+        `X 0, …, X 11` of `(A_1 | t_1)` and `X 12, …, X 23` of `(A_2 | t_2)`. -/
+        noncomputable def homogeneousTransformationComposition (R : Type*) [CommRing R] :
+            Fin 12 → MvPolynomial (Fin (12 + 12)) R :=
+          vecOfMatrix ((Matrix.of fun i j => X (Fin.castAdd 12 (finProdFinEquiv (i, j))) :
+              Matrix (Fin 3) (Fin 4) (MvPolynomial (Fin (12 + 12)) R)) *
+            homogeneousMatrix (Matrix.of fun i j => X (Fin.natAdd 12 (finProdFinEquiv (i, j)))))
+    - name: Catalogue.homogeneousMatrix
+      lines: [36, 40]
+      source: |-
+        /-- The `4 × 4` matrix `T(A, t) = ((A, t), (0, 1))` of the transformation with the `3 × 4` matrix
+        `(A | t)`. -/
+        def homogeneousMatrix {S : Type*} [CommRing S] (M : Matrix (Fin 3) (Fin 4) S) :
+            Matrix (Fin 4) (Fin 4) S :=
+          Matrix.of fun k j => if h : (k : ℕ) < 3 then M ⟨k, h⟩ j else if (j : ℕ) = 3 then 1 else 0

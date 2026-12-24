@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001024
+kind: rational
+name: Dual number inverse
+slug: dual-number-inverse
+symbol: 'z \mapsto z^{-1}'
+
+summary: >-
+  The inverse of a dual number whose real part is invertible.
+
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000305
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'z^{-1}'
+  object: O000305
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000305
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + b\varepsilon$ and $N(z) \coloneqq z\bar{z} = a^2$. When $a$ is invertible in $R$,
+    the inverse of $z$ is
+  expression: >-
+    z^{-1} \coloneqq N(z)^{-1}\,\bar{z} = a^{-1} - a^{-2}b\,\varepsilon\,.
+
+relationships:
+  - type: uses
+    map: M001022
+    bindings: {R: {parameter: R}}
+    description: >-
+      It divides the conjugate by the norm.
+  - type: specialization-of
+    map: M000662
+    bindings: {n: 2, R: {parameter: R}}
+    description: >-
+      It is the truncated polynomial inverse of length 2, with $\varepsilon = x$.
+
+references: [P000342, P000814]
+
+links:
+  Dual number § Division, Wikipedia: https://en.wikipedia.org/wiki/Dual_number#Division
+  Dual Number, Wolfram MathWorld: https://mathworld.wolfram.com/DualNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualNumbers
+  path: definitions/Catalogue/DualNumbers.lean
+  declarations:
+    - name: Catalogue.dualNumberInverse
+      lines: [44, 49]
+      source: |-
+        /-- The dual number inverse `z⁻¹ := N(z)⁻¹ z̄ = (a - bε) / a^2`, which is `a⁻¹ - a⁻² b ε`, as
+        rational functions of the coordinates `a, b` of `z` over a field `F`. -/
+        noncomputable def dualNumberInverse (F : Type*) [Field F] :
+            Fin 2 → StraightLine.Division.RatFun 2 F :=
+          let x := StraightLine.Division.vars 2 F
+          ![x 0 / x 0 ^ 2, -x 1 / x 0 ^ 2]

@@ -18,6 +18,8 @@ tags:
 
 operation: multiplication
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -81,3 +83,47 @@ relationships:
       Restrict the first factor of the product of two n by n matrices to zero-diagonal
       skew-symmetric matrices and the second factor to zero-diagonal skew-symmetric
       matrices, both written in their independent entries.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.ProductOfTwoZeroDiagonalSkewSymmetricMatrices
+  path: definitions/Catalogue/Maps/ProductOfTwoZeroDiagonalSkewSymmetricMatrices.lean
+  declarations:
+    - name: Catalogue.productOfTwoZeroDiagonalSkewSymmetricMatrices
+      lines: [14, 23]
+      source: |-
+        /-- The product `C := KK'` of a zero-diagonal skew-symmetric `n × n` matrix `K`, given by its
+        entries `κ_ij` with `i < j`, above the diagonal, in row-major order, so that `K_ij = κ_ij`,
+        `K_ji = -κ_ij`, and `K_ii = 0`, and a zero-diagonal skew-symmetric `n × n` matrix `K'`, given by its
+        entries `κ'_ij` with `i < j`, above the diagonal, in row-major order, so that `K'_ij = κ'_ij`,
+        `K'_ji = -κ'_ij`, and `K'_ii = 0`: the entries `C_ik = ∑ j, K_ij K'_jk` in row-major order. -/
+        def productOfTwoZeroDiagonalSkewSymmetricMatrices (R : Type*)
+            [CommRing R] (n : ℕ) :
+            (Fin (n * (n - 1) / 2) → R) →ₗ[R] (Fin (n * (n - 1) / 2) → R) →ₗ[R] (Fin (n * n) → R) :=
+          shapeProduct R .skew .skew n n n (MatrixShape.dim_skew n)
+            (MatrixShape.dim_skew n)
+    - name: Catalogue.productOfTwoZeroDiagonalSkewSymmetricMatrices_apply
+      lines: [25, 32]
+      source: |-
+        /-- The map multiplies the matrix `K` with the coordinates `x` by the matrix `K'` with the
+        coordinates `y`. -/
+        theorem productOfTwoZeroDiagonalSkewSymmetricMatrices_apply (R : Type*)
+            [CommRing R] (n : ℕ) (x : Fin (n * (n - 1) / 2) → R) (y : Fin (n * (n - 1) / 2) → R) :
+            productOfTwoZeroDiagonalSkewSymmetricMatrices R n x y =
+              vecOfMatrix (skewOfCoords n x * skewOfCoords n y) := by
+          rw [productOfTwoZeroDiagonalSkewSymmetricMatrices, shapeProduct_apply,
+            shapeMatrix_skew, shapeMatrix_skew]
+    - name: Catalogue.bilinearTensor_productOfTwoZeroDiagonalSkewSymmetricMatrices
+      lines: [34, 44]
+      source: |-
+        /-- The coordinate tensor of the map is the library's `structuredProduct .skew .skew n n n`, with
+        its first two modes indexed through the counts of coordinates. -/
+        theorem bilinearTensor_productOfTwoZeroDiagonalSkewSymmetricMatrices (R : Type*)
+            [CommRing R] (n : ℕ) :
+            bilinearTensor (Pi.basisFun R (Fin (n * (n - 1) / 2))) (Pi.basisFun R (Fin (n * (n - 1) / 2)))
+                (Pi.basisFun R (Fin (n * n)))
+                (productOfTwoZeroDiagonalSkewSymmetricMatrices R n) =
+              fun i j o => structuredProduct .skew .skew n n n
+                (Fin.cast (MatrixShape.dim_skew n).symm i)
+                (Fin.cast (MatrixShape.dim_skew n).symm j) o :=
+          bilinearTensor_shapeProduct _ _ _ _ _ _ _

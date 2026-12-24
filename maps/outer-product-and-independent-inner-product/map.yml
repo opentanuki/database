@@ -21,6 +21,8 @@ tags:
 
 operation: multiplication
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -79,3 +81,37 @@ relationships:
       and $v$ as columns. Their product is block diagonal with the blocks
       $xy^{\mathsf{T}}$ and $u \cdot v$, so the map is this restriction followed by
       the projection onto the two diagonal blocks.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.OuterProductAndIndependentInnerProduct
+  path: definitions/Catalogue/Maps/OuterProductAndIndependentInnerProduct.lean
+  declarations:
+    - name: Catalogue.outerProductAndIndependentInnerProduct
+      lines: [10, 34]
+      source: |-
+        /-- The map `((x, u), (y, v)) ↦ (xyᵀ, u · v)` for `x ∈ R^a`, `y ∈ R^c`, and `u, v ∈ R^d`: the
+        entries `(xyᵀ)_ik := x_i y_k` in row-major order, followed by `u · v := ∑ j, u_j v_j`. -/
+        def outerProductAndIndependentInnerProduct (R : Type*) [CommRing R] (a c d : ℕ) :
+            (Fin (a + d) → R) →ₗ[R] (Fin (c + d) → R) →ₗ[R] (Fin (a * c + 1) → R) :=
+          LinearMap.mk₂ R
+            (fun xu yv => Fin.snoc (α := fun _ => R)
+              (fun o : Fin (a * c) => xu (Fin.castAdd d (finProdFinEquiv.symm o).1) *
+                yv (Fin.castAdd d (finProdFinEquiv.symm o).2))
+              (∑ j : Fin d, xu (Fin.natAdd a j) * yv (Fin.natAdd c j)))
+            (fun xu xu' yv => by
+              funext o
+              induction o using Fin.lastCases <;>
+                simp [Fin.snoc_last, Fin.snoc_castSucc, add_mul, Finset.sum_add_distrib])
+            (fun r xu yv => by
+              funext o
+              induction o using Fin.lastCases <;>
+                simp [Fin.snoc_last, Fin.snoc_castSucc, Finset.mul_sum, mul_assoc])
+            (fun xu yv yv' => by
+              funext o
+              induction o using Fin.lastCases <;>
+                simp [Fin.snoc_last, Fin.snoc_castSucc, mul_add, Finset.sum_add_distrib])
+            (fun r xu yv => by
+              funext o
+              induction o using Fin.lastCases <;>
+                simp [Fin.snoc_last, Fin.snoc_castSucc, Finset.mul_sum, mul_left_comm])

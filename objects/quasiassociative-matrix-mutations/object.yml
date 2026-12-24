@@ -8,6 +8,7 @@ summary: >-
   The algebra of n by n matrices with the product that adds λ times the
   ordinary product to 1 - λ times the reversed product.
 tags: [algebra, nonassociative-algebra, matrix-algebra]
+structure: algebra
 
 parameters:
   n:
@@ -44,11 +45,93 @@ properties:
   - property: unital
     value: true
     justification: The identity matrix $I$ satisfies $I \cdot_\lambda X = X \cdot_\lambda I = X$.
+    proof: {graph: other-algebras-properties, node: mutation-unital}
   - property: flexible
     value: true
     justification: >-
       Expanding both sides gives
       $(X \cdot_\lambda Y) \cdot_\lambda X = X \cdot_\lambda (Y \cdot_\lambda X)
       = (\lambda^2 + (1-\lambda)^2) XYX + \lambda(1-\lambda)(YX^2 + X^2Y)$.
+    proof: {graph: other-algebras-properties, node: mutation-flexible}
 
 references: [P000367]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.QuasiassociativeMatrixMutations
+  path: definitions/Catalogue/QuasiassociativeMatrixMutations.lean
+  declarations:
+    - name: Catalogue.QuasiassociativeMatrixMutations
+      lines: [25, 28]
+      source: |-
+        /-- The mutation `M_n(F)^(λ)` of the full matrix algebra over a field `F`, the `n × n` matrices with
+        the product `X ·_λ Y := λ XY + (1 - λ) YX`. -/
+        abbrev QuasiassociativeMatrixMutations (n : ℕ) (F : Type*) [Field F] (lam : F) : Type _ :=
+          StructAlg F (QuasiassociativeMatrixMutations.tensor n F lam)
+    - name: Catalogue.QuasiassociativeMatrixMutations.basis
+      lines: [30, 34]
+      source: |-
+        /-- The basis of matrix units `E_ij` of `M_n(F)^(λ)` in lexicographic order of `(i, j)`: the element
+        with index `n i + j` is `E_ij`. -/
+        noncomputable def QuasiassociativeMatrixMutations.basis (n : ℕ) (F : Type*) [Field F] (lam : F) :
+            Basis (Fin (n * n)) F (QuasiassociativeMatrixMutations n F lam) :=
+          StructAlg.basis
+    - name: Catalogue.QuasiassociativeMatrixMutations.tensor
+      lines: [19, 23]
+      source: |-
+        /-- The structure constants of `M_n(F)^(λ)` in the basis of matrix units ordered by rows:
+        `E_ij ·_λ E_kl := λ E_ij E_kl + (1 - λ) E_kl E_ij`. -/
+        def QuasiassociativeMatrixMutations.tensor (n : ℕ) (F : Type*) [Field F] (lam : F) :
+            Tensor (n * n) (n * n) (n * n) F :=
+          fun x y z => lam * Tensor.matMul n n n x y z + (1 - lam) * Tensor.matMul n n n y x z
+    - name: Catalogue.QuasiassociativeMatrixMutations.toMatrix_mul
+      lines: [36, 57]
+      source: |-
+        /-- The product of `M_n(F)^(λ)` is `X ·_λ Y = λ XY + (1 - λ) YX` for the matrices with the entries
+        `x` and `y` in row-major order. -/
+        theorem QuasiassociativeMatrixMutations.toMatrix_mul (n : ℕ) (F : Type*) [Field F] (lam : F)
+            (x y : QuasiassociativeMatrixMutations n F lam) :
+            denseOfCoords n n (x * y) = lam • (denseOfCoords n n x * denseOfCoords n n y) +
+              (1 - lam) • (denseOfCoords n n y * denseOfCoords n n x) := by
+          have hT (u v : Fin (n * n) → F) : (Tensor.matMul n n n).eval u v =
+              vecOfMatrix (denseOfCoords n n u * denseOfCoords n n v) := by
+            rw [← Tensor.eval_matMul, vecOfMatrix_denseOfCoords, vecOfMatrix_denseOfCoords]
+          have h : (x * y : QuasiassociativeMatrixMutations n F lam) =
+              lam • (Tensor.matMul n n n).eval x y + (1 - lam) • (Tensor.matMul n n n).eval y x := by
+            funext k
+            simp only [StructAlg.mul_apply, tensor, Tensor.eval, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+              Finset.mul_sum, add_mul, Finset.sum_add_distrib]
+            congr 1
+            · exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+            · rw [Finset.sum_comm]
+              exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+          rw [h]
+          erw [hT x y, hT y x]
+          ext i j
+          simp [denseOfCoords, vecOfMatrix]
+    - name: Catalogue.QuasiassociativeMatrixMutations.identity
+      lines: [59, 63]
+      source: |-
+        /-- The identity matrix as an element of `M_n(F)^(λ)`, with the coordinate `1` at the indices
+        `n i + i` and `0` elsewhere. -/
+        def QuasiassociativeMatrixMutations.identity (n : ℕ) (F : Type*) [Field F] (lam : F) :
+            QuasiassociativeMatrixMutations n F lam :=
+          vecOfMatrix (1 : Matrix (Fin n) (Fin n) F)
+    - name: Catalogue.QuasiassociativeMatrixMutations.identity_mul
+      lines: [65, 70]
+      source: |-
+        /-- The identity matrix is a left unit: `I ·_λ X = λ X + (1 - λ) X = X`. -/
+        theorem QuasiassociativeMatrixMutations.identity_mul (n : ℕ) (F : Type*) [Field F] (lam : F)
+            (x : QuasiassociativeMatrixMutations n F lam) : identity n F lam * x = x := by
+          apply denseOfCoords_injective n n
+          rw [toMatrix_mul, identity, denseOfCoords_vecOfMatrix, Matrix.one_mul, Matrix.mul_one, ← add_smul,
+            add_sub_cancel, one_smul]
+    - name: Catalogue.QuasiassociativeMatrixMutations.mul_identity
+      lines: [72, 77]
+      source: |-
+        /-- The identity matrix is a right unit: `X ·_λ I = λ X + (1 - λ) X = X`. -/
+        theorem QuasiassociativeMatrixMutations.mul_identity (n : ℕ) (F : Type*) [Field F] (lam : F)
+            (x : QuasiassociativeMatrixMutations n F lam) : x * identity n F lam = x := by
+          apply denseOfCoords_injective n n
+          rw [toMatrix_mul, identity, denseOfCoords_vecOfMatrix, Matrix.one_mul, Matrix.mul_one, ← add_smul,
+            add_sub_cancel, one_smul]

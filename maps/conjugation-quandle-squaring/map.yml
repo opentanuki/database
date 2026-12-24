@@ -48,3 +48,26 @@ relationships:
     map: M000532
     bindings: {G: {parameter: G}, F: {parameter: F}}
     description: It is built from the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConjugationQuandleAlgebras
+  path: definitions/Catalogue/ConjugationQuandleAlgebras.lean
+  declarations:
+    - name: Catalogue.conjugationQuandleSquaring
+      lines: [93, 98]
+      source: |-
+        /-- Squaring in `F[Conj(G)]`, `x ↦ z := xx`: the coordinates of `xx` in the basis listed by `e` as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def conjugationQuandleSquaring (G : Type*) [Group G] [Fintype G] (F : Type*)
+            [Field F] {N : ℕ} (e : G ≃ Fin N) : Fin N → MvPolynomial (Fin N) F :=
+          diagonalPolynomial (ConjugationQuandleAlgebras.basis G F e)
+            (ConjugationQuandleAlgebras.basis G F e) (LinearMap.mul F (ConjugationQuandleAlgebras G F))
+    - name: Catalogue.ConjugationQuandleAlgebras.basis
+      lines: [55, 59]
+      source: |-
+        /-- The basis `e_a`, `a ∈ G`, of `F[Conj(G)]` in the order of a listing `e : G ≃ Fin N`, with `e_a`
+        at the index `e a`. -/
+        noncomputable def ConjugationQuandleAlgebras.basis (G : Type*) [Group G] [Fintype G] (F : Type*)
+            [Field F] {N : ℕ} (e : G ≃ Fin N) : Basis (Fin N) F (ConjugationQuandleAlgebras G F) :=
+          (MonoidAlgebra.basis (ConjugationQuandle G) F).reindex (ConjugationQuandle.equiv e)

@@ -61,3 +61,27 @@ relationships:
     description: >-
       It is apolar algebra multiplication for the permanent of the generic
       $n \times n$ matrix, a form in $r = n^2$ variables.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ApolarAlgebras
+  path: definitions/Catalogue/ApolarAlgebras.lean
+  declarations:
+    - name: Catalogue.genericPermanentApolarMultiplication
+      lines: [224, 231]
+      source: |-
+        /-- Apolar algebra multiplication for the permanent of the generic `n × n` matrix, a form in
+        `r = n^2` variables. -/
+        noncomputable def genericPermanentApolarMultiplication (n : ℕ) (K : Type*) [Field K]
+            [DecidableEq K] :
+            ApolarAlgebras (n * n) K (genericPermanent n K) →ₗ[K]
+              ApolarAlgebras (n * n) K (genericPermanent n K) →ₗ[K]
+                ApolarAlgebras (n * n) K (genericPermanent n K) :=
+          apolarAlgebraMultiplication (n * n) K (genericPermanent n K)
+    - name: Catalogue.genericPermanent
+      lines: [202, 205]
+      source: |-
+        /-- The permanent of the generic `n × n` matrix, whose entries `y_ij` are the `n^2 = n * n`
+        variables in row-major order, `y_ij` having the index `n i + j`. -/
+        noncomputable def genericPermanent (n : ℕ) (K : Type*) [CommRing K] : MvPolynomial (Fin (n * n)) K :=
+          (Matrix.of fun i j : Fin n => (X (finProdFinEquiv (i, j)) : MvPolynomial (Fin (n * n)) K)).permanent

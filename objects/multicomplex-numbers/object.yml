@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000308
+name: Multicomplex numbers
+slug: multicomplex-numbers
+symbol: '\mathbb{C}_n(R)'
+summary: >-
+  The commutative algebras of dimension 2ⁿ obtained from R by adjoining n commuting imaginary units
+  one at a time, such as the complex numbers for n = 1 and the bicomplex numbers for n = 2.
+tags: [algebra, hypercomplex, associative-algebra]
+structure: algebra
+
+families: [F000178]
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The number of imaginary units.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: generators-and-relations
+  coefficient_ring: D000002
+  definition: |
+    The multicomplex numbers with $n$ imaginary units form the quotient
+    $\mathbb{C}_n(R) \coloneqq R[i_1, \ldots, i_n]/(i_1^2 + 1, \ldots, i_n^2 + 1)$ of the polynomial
+    ring in $n$ commuting variables. For a subset $S$ of $\{1, \ldots, n\}$, let $e_S$ be the product
+    of the $i_s$ for $s \in S$, and write $S \mathbin{\triangle} T$ for the symmetric difference of
+    $S$ and $T$. The elements $e_S$ form a basis, ordered by the integer $\sum_{s \in S} 2^{s-1}$, and
+    they multiply by
+
+    $$e_Se_T \coloneqq (-1)^{|S \cap T|}\,e_{S \mathbin{\triangle} T}\,.$$
+
+    Equivalently, $\mathbb{C}_0(R) = R$ and $\mathbb{C}_n(R) = \mathbb{C}_{n-1}(R)[i_n]/(i_n^2 + 1)$,
+    so that every element is $z_1 + z_2i_n$ with $z_1$ and $z_2$ in $\mathbb{C}_{n-1}(R)$, and two
+    elements multiply as complex numbers with coefficients in $\mathbb{C}_{n-1}(R)$:
+
+    $$(z_1 + z_2i_n)(w_1 + w_2i_n) = (z_1w_1 - z_2w_2) + (z_1w_2 + z_2w_1)\,i_n\,.$$
+
+    The basis of $\mathbb{C}_{n-1}(R)$ followed by its products with $i_n$ is the basis above.
+
+dimension: {expression: '2^n'}
+
+references: [P000806, P000805, P000809]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $e_\emptyset = 1$ is the identity.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: mcx-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from the polynomial ring to the quotient.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: mcx-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from the polynomial ring to the quotient.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: mcx-commutative}
+  - property: division-algebra
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: For $n \le 1$ the real algebra is the real numbers or the complex numbers.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: mcx-division-small}
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: The nonzero elements $i_1 + i_2$ and $i_1 - i_2$ have the product $i_1^2 - i_2^2 = 0$.
+    references: [P000806]
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: mcx-not-division}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      When 2 is invertible, $x^2 + 1$ is coprime to its derivative, so $\mathbb{C}_n(R)$ is a tensor
+      product of $n$ products of separable field extensions, which is again such a product.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: mcx-semisimple}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic 2 the element $1 + i_1$ is nonzero with $(1 + i_1)^2 = 0$.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: mcx-not-semisimple}
+
+links:
+  Multicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Multicomplex_number
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MulticomplexNumbers
+  path: definitions/Catalogue/MulticomplexNumbers.lean
+  declarations:
+    - name: Catalogue.MulticomplexNumbers
+      lines: [34, 38]
+      source: |-
+        /-- The multicomplex numbers `ℂ_n(R) := R[i_1, …, i_n]/(i_1^2 + 1, …, i_n^2 + 1)` with `n`
+        commuting imaginary units over a commutative ring `R`, with the basis `e_S := ∏_{s ∈ S} i_s` and
+        the product `e_S e_T = (-1)^|S ∩ T| e_{S △ T}`. -/
+        abbrev MulticomplexNumbers (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (MulticomplexNumbers.tensor n R)
+    - name: Catalogue.MulticomplexNumbers.basis
+      lines: [40, 43]
+      source: |-
+        /-- The basis `e_S` of `ℂ_n(R)`, where `e_S` has the index `∑ s ∈ S, 2^(s-1)`. -/
+        noncomputable def MulticomplexNumbers.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (2 ^ n)) R (MulticomplexNumbers n R) :=
+          StructAlg.basis
+    - name: Catalogue.MulticomplexNumbers.tensor
+      lines: [27, 32]
+      source: |-
+        /-- The structure constants of `ℂ_n(R)` in the basis `e_S`:
+        `e_S e_T := (-1)^|S ∩ T| e_{S △ T}`, where the index of `S △ T` is the exclusive or of the
+        indices of `S` and `T`. -/
+        def MulticomplexNumbers.tensor (n : ℕ) (R : Type*) [CommRing R] :
+            Tensor (2 ^ n) (2 ^ n) (2 ^ n) R :=
+          fun a b c => if (a : ℕ) ^^^ (b : ℕ) = c then MulticomplexNumbers.sign n R a b else 0
+    - name: Catalogue.MulticomplexNumbers.sign
+      lines: [22, 25]
+      source: |-
+        /-- The sign `(-1)^|S ∩ T|` of the product `e_S e_T`, where `S` and `T` are the sets of binary
+        digits of `a` and `b`. -/
+        def MulticomplexNumbers.sign (n : ℕ) (R : Type*) [CommRing R] (a b : ℕ) : R :=
+          (-1) ^ (univ.filter fun s : Fin n => a.testBit s ∧ b.testBit s).card
+    - name: Catalogue.MulticomplexNumbers.instCommRing
+      lines: [95, 102]
+      source: |-
+        /-- `ℂ_n(R)` is a commutative ring with identity `e_∅`. -/
+        noncomputable instance MulticomplexNumbers.instCommRing (n : ℕ) (R : Type*) [CommRing R] :
+            CommRing (MulticomplexNumbers n R) :=
+          { StructAlg.ring (StructAlg.basis ⟨0, Nat.two_pow_pos _⟩)
+              (StructAlg.basis_mul_of_tensor MulticomplexNumbers.tensor_zero_left)
+              (StructAlg.mul_basis_of_tensor MulticomplexNumbers.tensor_zero_right)
+              (StructAlg.mul_assoc_of_tensor MulticomplexNumbers.tensor_assoc) with
+            mul_comm := MulticomplexNumbers.mul_comm' }
+    - name: Catalogue.MulticomplexNumbers.instAlgebra
+      lines: [104, 107]
+      source: |-
+        /-- `ℂ_n(R)` is a commutative `R`-algebra. -/
+        noncomputable instance MulticomplexNumbers.instAlgebra (n : ℕ) (R : Type*) [CommRing R] :
+            Algebra R (MulticomplexNumbers n R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001358
+kind: multilinear
+name: GHASH field multiplication
+slug: ghash-field-multiplication
+symbol: 'X \bullet Y'
+
+aliases:
+  - GCM multiplication
+  - Multiplication in GF(2^128)
+
+summary: >-
+  The product of two 128-bit blocks in the GHASH field, the polynomial product
+  over the field with two elements reduced modulo x¹²⁸ + x⁷ + x² + x + 1.
+
+tags: [algebra, multiplication, finite-field, field-extension, characteristic-two]
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: X
+    object: O000377
+    bindings: {K: {parameter: K}}
+  - symbol: Y
+    object: O000377
+    bindings: {K: {parameter: K}}
+output:
+  symbol: Z
+  object: O000377
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000377
+  bindings: {K: {parameter: K}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $X = \sum_{i<128} x_iy^i$ and $Y = \sum_{j<128} y_jy^j$, where $x_0$
+    and $y_0$ are the leftmost bits of the blocks. Their product is the
+    remainder of the polynomial product on division by
+    $g \coloneqq y^{128} + y^7 + y^2 + y + 1$,
+  expression: >-
+    Z \coloneqq \Bigl(\sum_{i,j=0}^{127} x_i\,y_j\,y^{i+j}\Bigr) \bmod g\,.
+
+relationships:
+  - type: specialization-of
+    map: M001361
+    bindings: {n: 128, g: {literal: 'y^128 + y^7 + y^2 + y + 1'}, K: {parameter: K}}
+    description: It is binary field multiplication of degree 128 with the field polynomial of GCM.
+  - type: specialization-of
+    map: M000318
+    bindings: {n: 128, g: {literal: 'y^128 + y^7 + y^2 + y + 1'}, K: {parameter: K}}
+    description: It is finite field multiplication in the extension of degree 128 of the field with two elements.
+
+references: [P000877, P000878]
+
+links:
+  Galois/Counter Mode § Mathematical basis, Wikipedia: https://en.wikipedia.org/wiki/Galois/Counter_Mode#Mathematical_basis
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GhashField
+  path: definitions/Catalogue/GhashField.lean
+  declarations:
+    - name: Catalogue.ghashFieldMultiplication
+      lines: [31, 35]
+      source: |-
+        /-- GHASH field multiplication, the bilinear map `(X, Y) ↦ XY`, the remainder of the polynomial
+        product on division by `y^128 + y^7 + y^2 + y + 1`. -/
+        noncomputable def ghashFieldMultiplication :
+            GhashField →ₗ[ZMod 2] GhashField →ₗ[ZMod 2] GhashField :=
+          LinearMap.mul (ZMod 2) GhashField

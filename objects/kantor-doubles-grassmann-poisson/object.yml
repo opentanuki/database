@@ -8,6 +8,7 @@ summary: >-
   The Jordan superalgebra obtained by doubling the Grassmann algebra on n
   generators with its Poisson bracket, of dimension 2^(n+1).
 tags: [algebra, nonassociative-algebra, jordan-algebra, superalgebra]
+structure: algebra
 families: [F000166]
 
 parameters:
@@ -42,9 +43,13 @@ construction:
     \bar a \bullet b \coloneqq (-1)^{p(b)}\, \overline{ab}\,, \quad
     \bar a \bullet \bar b \coloneqq (-1)^{p(b)} \{a, b\}\,.$$
 
-    The basis consists of the monomials of $\Gamma_n$, in increasing order of
-    their index sets, followed by their copies in $\bar\Gamma_n$, so the
-    dimension is $2^{n+1}$.
+    For a subset $S = \{i_1 < \cdots < i_k\}$ of $\{1, \ldots, n\}$ let
+    $e_S \coloneqq e_{i_1} \cdots e_{i_k}$, with $e_\emptyset \coloneqq 1$, and
+    let $\nu(S) \coloneqq \sum_{s \in S} 2^{s-1}$. The basis consists of the
+    monomials $e_S$ in increasing order of $\nu(S)$, followed by their copies
+    $\bar e_S$ in the same order, so the dimension is $2^{n+1}$. For $n = 3$
+    the monomials are ordered as $1, e_1, e_2, e_1e_2, e_3, e_1e_3, e_2e_3,
+    e_1e_2e_3$.
 
 dimension:
   expression: '2^(n+1)'
@@ -54,4 +59,92 @@ properties:
   - property: unital
     value: true
     justification: The element $1 \in \Gamma_n$ satisfies $1 \bullet b = b$, $1 \bullet \bar b = \bar b$, $b \bullet 1 = b$, and $\bar b \bullet 1 = \bar b$.
+    proof: {graph: jordan-superalgebras-properties, node: kantor-unital}
+
 references: [P000263]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.KantorDoublesGrassmannPoisson
+  path: definitions/Catalogue/KantorDoublesGrassmannPoisson.lean
+  declarations:
+    - name: Catalogue.KantorDoublesGrassmannPoisson
+      lines: [76, 80]
+      source: |-
+        /-- The Kantor double `J(Γ_n) := Γ_n ⊕ Γ̄_n` of the Grassmann algebra `Γ_n` with its Poisson
+        bracket `{f, g} := (-1)^p(f) ∑ j, ∂_j f ∂_j g`, over a field `F`, with the products `a • b := ab`,
+        `a • b̄ := (ab)‾`, `ā • b := (-1)^p(b) (ab)‾`, and `ā • b̄ := (-1)^p(b) {a, b}`. -/
+        abbrev KantorDoublesGrassmannPoisson (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (KantorDoublesGrassmannPoisson.tensor n F)
+    - name: Catalogue.KantorDoublesGrassmannPoisson.basis
+      lines: [82, 86]
+      source: |-
+        /-- The basis of `J(Γ_n)`: the monomials `e_S` with the index `∑ s ∈ S, 2^(s-1)`, followed by their
+        copies `ē_S` in the same order. -/
+        noncomputable def KantorDoublesGrassmannPoisson.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (2 ^ (n + 1))) F (KantorDoublesGrassmannPoisson n F) :=
+          StructAlg.basis
+    - name: Catalogue.KantorDoublesGrassmannPoisson.parity
+      lines: [27, 30]
+      source: |-
+        /-- The grading of the basis of `J(Γ_n)`: `e_S` has the parity `|S| mod 2`, and its copy `ē_S` the
+        reversed parity `|S| + 1 mod 2`. -/
+        def parity (n : ℕ) (a : Fin (2 ^ (n + 1))) : ZMod 2 :=
+          if (a : ℕ) < 2 ^ n then (length n a : ZMod 2) else (length n (a - 2 ^ n) + 1 : ZMod 2)
+    - name: Catalogue.KantorDoublesGrassmannPoisson.tensor
+      lines: [58, 72]
+      source: |-
+        /-- The structure constants of `J(Γ_n)` in the basis `e_S, ē_S`: for monomials `a = e_S` and
+        `b = e_T`, `a • b := ab`, `a • b̄ := (ab)‾`, `ā • b := (-1)^p(b) (ab)‾`, and
+        `ā • b̄ := (-1)^p(b) {a, b}`. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] : Tensor (2 ^ (n + 1)) (2 ^ (n + 1)) (2 ^ (n + 1)) F :=
+          fun a b c =>
+            if (a : ℕ) < 2 ^ n ∧ (b : ℕ) < 2 ^ n then
+              (if (c : ℕ) < 2 ^ n then grassmannCoeff n F a b c else 0)
+            else if (a : ℕ) < 2 ^ n then
+              (if 2 ^ n ≤ (c : ℕ) then grassmannCoeff n F a (b - 2 ^ n) (c - 2 ^ n) else 0)
+            else if (b : ℕ) < 2 ^ n then
+              (if 2 ^ n ≤ (c : ℕ) then (-1) ^ length n b * grassmannCoeff n F (a - 2 ^ n) b (c - 2 ^ n)
+                else 0)
+            else if (c : ℕ) < 2 ^ n then
+              (-1) ^ length n (b - 2 ^ n) * bracketCoeff n F (a - 2 ^ n) (b - 2 ^ n) c
+            else 0
+    - name: Catalogue.KantorDoublesGrassmannPoisson.grassmannCoeff
+      lines: [32, 39]
+      source: |-
+        /-- The coefficient of `e_U` (index `c`) in the product `e_S e_T` of `Γ_n` (indices `a` and `b`):
+        `e_S e_T = (-1)^N(S, T) e_{S ∪ T}` with `N(S, T) := #{(s, t) ∈ S × T : s > t}` when
+        `S ∩ T = ∅`, and `e_S e_T = 0` otherwise. -/
+        def grassmannCoeff (n : ℕ) (F : Type*) [Field F] (a b c : ℕ) : F :=
+          if a &&& b = 0 ∧ a ||| b = c then
+            (-1) ^ (univ.filter fun st : Fin n × Fin n =>
+              st.2 < st.1 ∧ a.testBit st.1 ∧ b.testBit st.2).card
+          else 0
+    - name: Catalogue.KantorDoublesGrassmannPoisson.partialSign
+      lines: [41, 45]
+      source: |-
+        /-- The sign `(-1)^(l-1)` of the derivation `∂_j` on the monomial `e_S` (index `a`) when `j` is the
+        `l`-th element of `S`: `-1` raised to the number of elements of `S` smaller than `j`, for a
+        generator `e_{j+1}` given by the binary digit `j`. -/
+        def partialSign (n : ℕ) (F : Type*) [Field F] (a j : ℕ) : F :=
+          (-1) ^ (univ.filter fun s : Fin n => (s : ℕ) < j ∧ a.testBit s).card
+    - name: Catalogue.KantorDoublesGrassmannPoisson.bracketCoeff
+      lines: [47, 56]
+      source: |-
+        /-- The coefficient of `e_U` (index `c`) in the bracket
+        `{e_S, e_T} := (-1)^p(e_S) ∑ j, ∂_j e_S ∂_j e_T` of the monomials with indices `a` and `b`, where
+        `∂_j` removes `e_j` from a monomial with the sign `partialSign` and gives `0` on the monomials
+        without `e_j`. -/
+        def bracketCoeff (n : ℕ) (F : Type*) [Field F] (a b c : ℕ) : F :=
+          (-1) ^ length n a * ∑ j : Fin n,
+            if a.testBit j ∧ b.testBit j then
+              partialSign n F a j * partialSign n F b j * grassmannCoeff n F (a - 2 ^ (j : ℕ))
+                (b - 2 ^ (j : ℕ)) c
+            else 0
+    - name: Catalogue.KantorDoublesGrassmannPoisson.length
+      lines: [22, 25]
+      source: |-
+        /-- The length `|S|` of the monomial `e_S` with index `a`, the number of its binary digits `1`
+        among the first `n`. -/
+        def length (n a : ℕ) : ℕ :=
+          (univ.filter fun s : Fin n => a.testBit s).card

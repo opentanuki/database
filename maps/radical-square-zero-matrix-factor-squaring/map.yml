@@ -54,3 +54,21 @@ relationships:
     map: M000522
     bindings: {t: {parameter: t}, b: {parameter: b}, M: {parameter: M}, F: {parameter: F}}
     description: It is built from the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors
+  path: definitions/Catalogue/RadicalSquareZeroAlgebrasMatrixFactors.lean
+  declarations:
+    - name: Catalogue.radicalSquareZeroMatrixFactorSquaring
+      lines: [125, 133]
+      source: |-
+        /-- Squaring `x ↦ xx` in `R(b, M)`: the coordinates of the square in the basis of matrix units, as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def radicalSquareZeroMatrixFactorSquaring (t : ℕ) (b : Fin t → ℕ)
+            (M : Fin t → Fin t → ℕ) (F : Type*) [Field F] :
+            Fin (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j) →
+              MvPolynomial (Fin (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j)) F :=
+          diagonalPolynomial (RadicalSquareZeroAlgebrasMatrixFactors.basis t b M F)
+            (RadicalSquareZeroAlgebrasMatrixFactors.basis t b M F)
+            (LinearMap.mul F (RadicalSquareZeroAlgebrasMatrixFactors t b M F))

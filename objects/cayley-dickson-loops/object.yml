@@ -9,6 +9,7 @@ summary: >-
 tags:
   - loop
   - cayley-dickson
+structure: loop
 
 parameters:
   n:
@@ -34,7 +35,10 @@ relationships:
   - type: derived-from
     object: O000006
     bindings: {n: {parameter: n}, R: D000002}
-    description: The loop consists of the signed basis elements of the Cayley-Dickson algebra over the integers.
+    description: >-
+      The Cayley-Dickson loop $Q_n$ of order $2^{n+1}$ consists of the signed
+      basis elements $\pm e_i$ of the $2^n$-dimensional Cayley-Dickson algebra
+      $A_n$ over the integers.
 
 properties:
   - property: commutative
@@ -43,21 +47,155 @@ properties:
       - {parameter: n, predicate: at-most, value: 1}
     justification: The loops $Q_0 = C_2$ and $Q_1 = C_4$ are cyclic groups.
     references: [P000310]
+    proof: {graph: cayley-dickson-properties, node: cdl-commutative-small}
   - property: commutative
     value: false
     assumptions:
       - {parameter: n, predicate: at-least, value: 2}
     justification: The product $e_1 e_2 = e_3$ differs from $e_2 e_1 = -e_3$.
     references: [P000310]
+    proof: {graph: cayley-dickson-properties, node: cdl-not-commutative}
   - property: associative
     value: true
     assumptions:
       - {parameter: n, predicate: at-most, value: 2}
     justification: The loop $Q_2$ is the quaternion group of order eight.
     references: [P000310]
+    proof: {graph: cayley-dickson-properties, node: cdl-associative-small}
   - property: associative
     value: false
     assumptions:
       - {parameter: n, predicate: at-least, value: 3}
     justification: The octonion loop $Q_3$, contained in every $Q_n$ with $n \geq 3$, is not associative.
     references: [P000310]
+    proof: {graph: cayley-dickson-properties, node: cdl-not-associative}
+  - property: unital
+    value: true
+    justification: >-
+      The element $e_0$ is the identity, since $e_0 q = q e_0 = q$ for every $q \in Q_n$.
+    proof: {graph: cayley-dickson-properties, node: cdl-unital}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CayleyDicksonLoops
+  path: definitions/Catalogue/CayleyDicksonLoops.lean
+  declarations:
+    - name: Catalogue.CayleyDicksonLoops
+      lines: [41, 48]
+      source: |-
+        /-- The Cayley-Dickson loop `Q_n`: the signed basis elements `ε e_i` of the Cayley-Dickson
+        algebra `A_n` over the integers, with a sign `ε ∈ {1, -1}` and an index `i < 2^n`. -/
+        @[ext] structure CayleyDicksonLoops (n : ℕ) where
+          /-- The sign `ε`. -/
+          sign : ℤˣ
+          /-- The index `i` of the basis element `e_i`. -/
+          index : Fin (2 ^ n)
+          deriving DecidableEq
+    - name: Catalogue.CayleyDicksonLoops.instMul
+      lines: [54, 57]
+      source: |-
+        /-- The product `(ε e_i)(δ e_j) := ε δ s_n(i, j) e_{i ⊕ j}` of signed basis elements of `A_n`. -/
+        instance (n : ℕ) : Mul (CayleyDicksonLoops n) :=
+          ⟨fun p q => ⟨p.sign * q.sign * cdSignUnit n p.index q.index,
+            ⟨(p.index : ℕ) ^^^ q.index, Nat.xor_lt_two_pow p.index.2 q.index.2⟩⟩⟩
+    - name: Catalogue.CayleyDicksonLoops.instOne
+      lines: [59, 61]
+      source: |-
+        /-- The identity `e_0` of `Q_n`. -/
+        instance (n : ℕ) : One (CayleyDicksonLoops n) :=
+          ⟨⟨1, ⟨0, Nat.two_pow_pos n⟩⟩⟩
+    - name: Catalogue.CayleyDicksonLoops.instMulOneClass
+      lines: [77, 86]
+      source: |-
+        /-- The element `e_0` is a two-sided identity. -/
+        instance (n : ℕ) : MulOneClass (CayleyDicksonLoops n) where
+          one_mul q := by
+            ext
+            · simp [cdSignUnit, (cdSign_zero n).1]
+            · simp
+          mul_one q := by
+            ext
+            · simp [cdSignUnit, (cdSign_zero n).2]
+            · simp
+    - name: Catalogue.cdSignUnit
+      lines: [19, 22]
+      source: |-
+        /-- The sign `s_n(i, j) ∈ {1, -1}` of the product `e_i e_j = s_n(i, j) e_{i ⊕ j}` in `A_n`, as a
+        unit of the integers. -/
+        def cdSignUnit (n i j : ℕ) : ℤˣ :=
+          if cdSign n i j = 1 then 1 else -1
+    - name: Catalogue.CayleyDicksonLoops.toCayleyDickson
+      lines: [88, 91]
+      source: |-
+        /-- The element `ε e_i` of the Cayley-Dickson algebra `A_n` over the integers, whose coordinate at
+        `i` is `ε` and whose other coordinates are `0`. -/
+        def toCayleyDickson (q : CayleyDicksonLoops n) : CayleyDicksonAlgebras n ℤ :=
+          Pi.single q.index (q.sign : ℤ)
+    - name: Catalogue.CayleyDicksonLoops.toCayleyDickson_mul
+      lines: [93, 107]
+      source: |-
+        /-- The product of `Q_n` is the product of `A_n` over the integers. -/
+        theorem toCayleyDickson_mul (p q : CayleyDicksonLoops n) :
+            toCayleyDickson (p * q) = toCayleyDickson p * toCayleyDickson q := by
+          refine StructAlg.ext fun k => ?_
+          show (Pi.single (p * q).index ((p * q).sign : ℤ) : Fin (2 ^ n) → ℤ) k =
+            ∑ i, ∑ j, Tensor.cayleyDickson ℤ n i j k * (Pi.single p.index (p.sign : ℤ) : Fin (2 ^ n) → ℤ) i *
+              (Pi.single q.index (q.sign : ℤ) : Fin (2 ^ n) → ℤ) j
+          rw [Finset.sum_eq_single p.index (fun i _ hi => by simp [Pi.single_apply, hi]) (by simp),
+            Finset.sum_eq_single q.index (fun j _ hj => by simp [hj]) (by simp)]
+          simp only [Pi.single_apply, ite_true, Tensor.cayleyDickson, sign_mul, Units.val_mul,
+            coe_cdSignUnit, Fin.ext_iff, index_mul]
+          by_cases hk : (k : ℕ) = (p.index : ℕ) ^^^ q.index
+          · rw [ite_eq_left hk, ite_eq_left hk.symm, Int.cast_id]
+            ring
+          · rw [ite_eq_right hk, ite_eq_right (Ne.symm hk), zero_mul, zero_mul]
+    - name: Catalogue.CayleyDicksonLoops.bijective_mul_left
+      lines: [161, 170]
+      source: |-
+        /-- Multiplication on the left by a fixed element is a bijection. -/
+        theorem bijective_mul_left (p : CayleyDicksonLoops n) : Function.Bijective (p * ·) := by
+          refine Finite.injective_iff_bijective.mp fun q q' h => ?_
+          have hi : q.index = q'.index := by
+            have h' := congrArg (fun r : CayleyDicksonLoops n => (p.index : ℕ) ^^^ (r.index : ℕ)) h
+            simp only [index_mul, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h'
+            exact Fin.ext h'
+          have hs := congrArg CayleyDicksonLoops.sign h
+          simp only [sign_mul, hi] at hs
+          exact CayleyDicksonLoops.ext (mul_left_cancel (mul_right_cancel hs)) hi
+    - name: Catalogue.CayleyDicksonLoops.bijective_mul_right
+      lines: [172, 181]
+      source: |-
+        /-- Multiplication on the right by a fixed element is a bijection. -/
+        theorem bijective_mul_right (p : CayleyDicksonLoops n) : Function.Bijective (· * p) := by
+          refine Finite.injective_iff_bijective.mp fun q q' h => ?_
+          have hi : q.index = q'.index := by
+            have h' := congrArg (fun r : CayleyDicksonLoops n => (r.index : ℕ) ^^^ (p.index : ℕ)) h
+            simp only [index_mul, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h'
+            exact Fin.ext h'
+          have hs := congrArg CayleyDicksonLoops.sign h
+          simp only [sign_mul, hi] at hs
+          exact CayleyDicksonLoops.ext (mul_right_cancel (mul_right_cancel hs)) hi
+    - name: Catalogue.CayleyDicksonLoops.indexEquiv
+      lines: [153, 155]
+      source: |-
+        /-- The numbering `e_0, …, e_{2^n - 1}, -e_0, …, -e_{2^n - 1}` of the elements of `Q_n`. -/
+        def indexEquiv (n : ℕ) : CayleyDicksonLoops n ≃ Fin (2 ^ (n + 1)) :=
+          ⟨toIndex, ofIndex, ofIndex_toIndex, toIndex_ofIndex⟩
+    - name: Catalogue.CayleyDicksonLoops.toIndex
+      lines: [122, 128]
+      source: |-
+        /-- The number of an element in the order `e_0, …, e_{2^n - 1}, -e_0, …, -e_{2^n - 1}`: `i` for
+        `e_i` and `2^n + i` for `-e_i`. -/
+        def toIndex (q : CayleyDicksonLoops n) : Fin (2 ^ (n + 1)) :=
+          ⟨(if q.sign = 1 then 0 else 2 ^ n) + q.index, by
+            have := q.index.2
+            have h2 : 2 ^ (n + 1) = 2 ^ n * 2 := pow_succ 2 n
+            split_ifs <;> omega⟩
+    - name: Catalogue.CayleyDicksonLoops.ofIndex
+      lines: [130, 133]
+      source: |-
+        /-- The element with number `a`: `e_a` for `a < 2^n` and `-e_{a - 2^n}` otherwise. -/
+        def ofIndex (a : Fin (2 ^ (n + 1))) : CayleyDicksonLoops n :=
+          if h : (a : ℕ) < 2 ^ n then ⟨1, ⟨a, h⟩⟩
+          else ⟨-1, ⟨a - 2 ^ n, by have := a.2; have h2 : 2 ^ (n + 1) = 2 ^ n * 2 := pow_succ 2 n; omega⟩⟩

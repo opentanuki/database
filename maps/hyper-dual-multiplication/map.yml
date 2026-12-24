@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001042
+kind: multilinear
+name: Hyper-dual multiplication
+slug: hyper-dual-multiplication
+symbol: '\mu_{R[\varepsilon_1, \varepsilon_2]/(\varepsilon_1^2, \varepsilon_2^2)}'
+
+summary: >-
+  The bilinear multiplication of two hyper-dual numbers.
+
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra, multiplication]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'a'
+    object: O000309
+    bindings: {R: {parameter: R}}
+  - symbol: 'b'
+    object: O000309
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'ab'
+  object: O000309
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000309
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $a = a_0 + a_1\varepsilon_1 + a_2\varepsilon_2 + a_3\varepsilon_1\varepsilon_2$ in the
+    basis $1, \varepsilon_1, \varepsilon_2, \varepsilon_1\varepsilon_2$. For $b = b_0 +
+    b_1\varepsilon_1 + b_2\varepsilon_2 + b_3\varepsilon_1\varepsilon_2$, since $\varepsilon_1^2 =
+    \varepsilon_2^2 = 0$, the product is
+  expression: >-
+    ab \coloneqq a_0b_0 + (a_0b_1 + a_1b_0)\,\varepsilon_1 + (a_0b_2 + a_2b_0)\,\varepsilon_2 +
+    (a_0b_3 + a_1b_2 + a_2b_1 + a_3b_0)\,\varepsilon_1\varepsilon_2\,.
+
+relationships:
+  - type: specialization-of
+    map: M000312
+    bindings: {r: 2, exponents: {literal: '(2, 2)'}, R: {parameter: R}}
+    description: >-
+      It is multivariate truncated polynomial multiplication with two variables of truncation length
+      2, with $\varepsilon_1 = x_2$ and $\varepsilon_2 = x_1$, which carries the lexicographic basis
+      $1, x_2, x_1, x_1x_2$ there to the basis here.
+  - type: specialization-of
+    map: M001005
+    bindings: {a: 2, b: 2, R: {parameter: R}}
+    description: >-
+      It is bivariate truncated polynomial multiplication with $a = b = 2$, with $\varepsilon_1 = y$
+      and $\varepsilon_2 = x$.
+
+references: [P000810, P000811]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HyperDualNumbers
+  path: definitions/Catalogue/HyperDualNumbers.lean
+  declarations:
+    - name: Catalogue.hyperDualMultiplication
+      lines: [102, 105]
+      source: |-
+        /-- Hyper-dual multiplication, the bilinear map `(a, b) ↦ ab`. -/
+        noncomputable def hyperDualMultiplication (R : Type*) [CommRing R] :
+            HyperDualNumbers R →ₗ[R] HyperDualNumbers R →ₗ[R] HyperDualNumbers R :=
+          LinearMap.mul R (HyperDualNumbers R)

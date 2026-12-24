@@ -14,6 +14,7 @@ tags:
   - associative-algebra
   - clifford-algebra
   - local-algebra
+structure: algebra
 
 families: [F000145, F000143]
 
@@ -52,6 +53,7 @@ properties:
   - property: unital
     value: true
     justification: The basis element $e_\emptyset$ is the identity.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ext-unital}
   - property: associative
     value: true
     justification: >-
@@ -59,16 +61,19 @@ properties:
       pairwise disjoint, and then both equal
       $(-1)^{N(S,T) + N(S,U) + N(T,U)}e_{S \cup T \cup U}$, since $N$ is
       additive over disjoint unions in each argument.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ext-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: n, predicate: at-most, value: 1}
     justification: For $n \le 1$ the algebra is spanned by $e_\emptyset$ and at most one $e_1$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ext-commutative-small}
   - property: commutative
     value: true
     assumptions:
       - {parameter: R, predicate: characteristic-equal, value: 2}
     justification: In characteristic two every sign in the product is $1$, so $e_Se_T = e_Te_S$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ext-commutative-char-two}
   - property: commutative
     value: false
     assumptions:
@@ -76,6 +81,7 @@ properties:
       - {parameter: R, predicate: characteristic-not-equal, value: 2}
       - {parameter: R, predicate: nonzero-ring}
     justification: The product $e_1e_2 = e_{\{1,2\}}$ differs from $e_2e_1 = -e_{\{1,2\}}$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ext-not-commutative}
   - property: local
     value: true
     assumptions:
@@ -84,6 +90,7 @@ properties:
       The $e_S$ with $S$ nonempty span a two-sided ideal whose $(n+1)$st power is
       zero and whose quotient is the field $R$, so this ideal is the Jacobson
       radical and the quotient by the radical is a field.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ext-local}
   - property: frobenius
     value: true
     assumptions:
@@ -92,7 +99,62 @@ properties:
       The linear form taking the coefficient of $e_{\{1, \ldots, n\}}$ pairs
       $e_S$ with $e_T$ to $\pm 1$ when $T$ is the complement of $S$ and to $0$
       otherwise, which is nondegenerate.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ext-frobenius}
 
 links:
   Exterior algebra, Wikipedia: https://en.wikipedia.org/wiki/Exterior_algebra
   Exterior Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/ExteriorAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ExteriorAlgebras
+  path: definitions/Catalogue/ExteriorAlgebras.lean
+  declarations:
+    - name: Catalogue.ExteriorAlgebras
+      lines: [29, 33]
+      source: |-
+        /-- The exterior algebra `Λ(R^n)` of the free module `R^n` over a commutative ring `R`, with the
+        basis `e_S` and the product `e_S e_T := (-1)^N(S, T) e_{S ∪ T}` for disjoint `S` and `T` and
+        `e_S e_T := 0` otherwise. -/
+        abbrev ExteriorAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (ExteriorAlgebras.tensor n R)
+    - name: Catalogue.ExteriorAlgebras.basis
+      lines: [35, 38]
+      source: |-
+        /-- The basis `e_S` of `Λ(R^n)`, where `e_S` has the index `∑ s ∈ S, 2^(s-1)`. -/
+        noncomputable def ExteriorAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (2 ^ n)) R (ExteriorAlgebras n R) :=
+          StructAlg.basis
+    - name: Catalogue.ExteriorAlgebras.tensor
+      lines: [18, 27]
+      source: |-
+        /-- The structure constants of `Λ(R^n)` in the basis `e_S`: `e_S e_T := (-1)^N(S, T) e_{S ∪ T}`
+        when `S` and `T` are disjoint and `e_S e_T := 0` otherwise, where `N(S, T)` counts the pairs
+        `(s, t) ∈ S × T` with `s > t`. -/
+        def ExteriorAlgebras.tensor (n : ℕ) (R : Type*) [CommRing R] :
+            Tensor (2 ^ n) (2 ^ n) (2 ^ n) R :=
+          fun a b c =>
+            if (a : ℕ) &&& (b : ℕ) = 0 ∧ (a : ℕ) ||| (b : ℕ) = c then
+              (-1) ^ (univ.filter fun st : Fin n × Fin n =>
+                st.2 < st.1 ∧ (a : ℕ).testBit st.1 ∧ (b : ℕ).testBit st.2).card
+            else 0
+    - name: Catalogue.ExteriorAlgebras.instRing
+      lines: [93, 102]
+      source: |-
+        /-- `Λ(R^n)` is an associative ring with identity `e_∅`. -/
+        noncomputable instance ExteriorAlgebras.instRing (n : ℕ) (R : Type*) [CommRing R] :
+            Ring (ExteriorAlgebras n R) :=
+          StructAlg.ring (StructAlg.basis ⟨0, Nat.two_pow_pos _⟩)
+            (StructAlg.basis_mul_of_tensor fun j k => by
+              rw [ExteriorAlgebras.tensor_eq]; exact Blade.tensor_zero_left _ j k)
+            (StructAlg.mul_basis_of_tensor fun i k => by
+              rw [ExteriorAlgebras.tensor_eq]; exact Blade.tensor_zero_right _ i k)
+            (StructAlg.mul_assoc_of_tensor fun i j k l => by
+              rw [ExteriorAlgebras.tensor_eq]; exact Blade.tensor_assoc _ i j k l)
+    - name: Catalogue.ExteriorAlgebras.instAlgebra
+      lines: [104, 107]
+      source: |-
+        /-- `Λ(R^n)` is an associative unital `R`-algebra. -/
+        noncomputable instance ExteriorAlgebras.instAlgebra (n : ℕ) (R : Type*) [CommRing R] :
+            Algebra R (ExteriorAlgebras n R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

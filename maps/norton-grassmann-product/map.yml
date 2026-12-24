@@ -18,6 +18,8 @@ parameters:
   k:
     type: positive-integer
     description: "The dimension of the subspaces."
+    constraints:
+      - "The dimension k satisfies 2 ≤ k ≤ n/2."
   q:
     type: prime-power
     description: "The order of the finite field."
@@ -49,3 +51,18 @@ definition:
     The product of two elements $x$ and $y$ of $N(J_q(n,k), V_1)$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NortonAlgebrasGrassmannGraphs
+  path: definitions/Catalogue/NortonAlgebrasGrassmannGraphs.lean
+  declarations:
+    - name: Catalogue.nortonGrassmannProduct
+      lines: [106, 111]
+      source: |-
+        /-- The Norton product of `N(J_q(n, k), V_1)`, the bilinear map `(x, y) ↦ x ⋆ y`. -/
+        noncomputable def nortonGrassmannProduct (n k q : ℕ) (K : Type*) [Field K] [DecidableEq K]
+            (σ : Fin q ≃ K) (F : Type*) [Field F] [CharZero F] :
+            NortonAlgebrasGrassmannGraphs n k q K σ F →ₗ[F] NortonAlgebrasGrassmannGraphs n k q K σ F →ₗ[F]
+              NortonAlgebrasGrassmannGraphs n k q K σ F :=
+          LinearMap.mul F (NortonAlgebrasGrassmannGraphs n k q K σ F)

@@ -8,6 +8,7 @@ summary: >-
   The path algebra of an oriented cycle with r vertices modulo all paths of
   length mr + 1, a self-injective Nakayama algebra with a symmetric trace.
 tags: [algebra, associative-algebra, quiver-algebra]
+structure: algebra
 families: [F000173]
 
 parameters:
@@ -45,10 +46,12 @@ properties:
     value: true
     references: [P000411]
     justification: The algebra is a quotient of the associative path algebra by a two-sided ideal.
+    proof: {graph: quiver-algebras-properties, node: nak-associative}
   - property: unital
     value: true
     references: [P000411]
     justification: The sum of the trivial paths is the identity.
+    proof: {graph: quiver-algebras-properties, node: nak-unital}
   - property: frobenius
     value: true
     justification: >-
@@ -56,9 +59,82 @@ properties:
       path to $0$. For each basis path $p$ there is exactly one basis path $q$
       with $\lambda(pq) \neq 0$, namely the path that continues $p$ to total
       length $L - 1$, so the form $\lambda(ab)$ is nondegenerate.
+    proof: {graph: quiver-algebras-properties, node: nak-frobenius}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: r, predicate: at-most, value: 1}
+    justification: >-
+      For one vertex the algebra is $F[x]/(x^{m+1})$.
+    proof: {graph: quiver-algebras-properties, node: nak-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: r, predicate: at-least, value: 2}
+    justification: >-
+      The arrow $\alpha_1$ from $1$ to $2$ satisfies $e_1\alpha_1 = \alpha_1$ and $\alpha_1 e_1 =
+      0$.
+    proof: {graph: quiver-algebras-properties, node: nak-not-commutative}
 
 references: [P000411]
 
 links:
   Nakayama algebra, Wikipedia: https://en.wikipedia.org/wiki/Nakayama_algebra
   Nakayama Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/NakayamaAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SymmetricNakayamaAlgebras
+  path: definitions/Catalogue/SymmetricNakayamaAlgebras.lean
+  declarations:
+    - name: Catalogue.SymmetricNakayamaAlgebras
+      lines: [31, 35]
+      source: |-
+        /-- The symmetric Nakayama algebra `N(r, m)` over a field `F`: the path algebra of the oriented
+        cycle with `r` vertices modulo the paths of length `mr + 1`, with the basis of the paths of length
+        at most `mr` and the product of concatenation. -/
+        abbrev SymmetricNakayamaAlgebras (r m : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (SymmetricNakayamaAlgebras.tensor r m F)
+    - name: Catalogue.SymmetricNakayamaAlgebras.basis
+      lines: [37, 41]
+      source: |-
+        /-- The basis of paths of `N(r, m)`, ordered by starting vertex and then by length: the path of
+        length `l` starting at the vertex `i` has the index `(mr + 1) i + l`. -/
+        noncomputable def SymmetricNakayamaAlgebras.basis (r m : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (r * (m * r + 1))) F (SymmetricNakayamaAlgebras r m F) :=
+          StructAlg.basis
+    - name: Catalogue.SymmetricNakayamaAlgebras.tensor
+      lines: [21, 29]
+      source: |-
+        /-- The structure constants of `N(r, m)` in the basis of paths `(i, l)`, where `(i, l)` has the
+        index `(mr + 1) i + l`: `(i, l)(j, l') := (i, l + l')` when `(i + l) mod r = j` and
+        `l + l' < mr + 1`, and `0` otherwise. -/
+        def SymmetricNakayamaAlgebras.tensor (r m : ℕ) (F : Type*) [Field F] :
+            Tensor (r * (m * r + 1)) (r * (m * r + 1)) (r * (m * r + 1)) F :=
+          numbered finProdFinEquiv.symm
+            (relTensor (fun (p q w : Fin r × Fin (m * r + 1)) => ((p.1 : ℕ) + p.2) % r = q.1 ∧
+                w.1 = p.1 ∧ (p.2 : ℕ) + q.2 = w.2)
+              fun _ _ => 1)
+    - name: Catalogue.SymmetricNakayamaAlgebras.one
+      lines: [61, 63]
+      source: |-
+        /-- The coordinates of the identity, the sum of the trivial paths `(i, 0)`. -/
+        def one (r m : ℕ) (F : Type*) [Field F] : Fin (r * (m * r + 1)) → F :=
+          fun a => if ((finProdFinEquiv.symm a : Fin r × Fin (m * r + 1)).2 : ℕ) = 0 then 1 else 0
+    - name: Catalogue.SymmetricNakayamaAlgebras.instRing
+      lines: [100, 106]
+      source: |-
+        /-- `N(r, m)` is an associative ring whose identity is the sum of the trivial paths. -/
+        noncomputable instance SymmetricNakayamaAlgebras.instRing (r m : ℕ) (F : Type*) [Field F] :
+            Ring (SymmetricNakayamaAlgebras r m F) :=
+          StructAlg.ring (show StructAlg _ _ from SymmetricNakayamaAlgebras.one r m F)
+            (StructAlg.mul_of_isLeftUnit SymmetricNakayamaAlgebras.one_isLeftUnit)
+            (StructAlg.mul_of_isRightUnit SymmetricNakayamaAlgebras.one_isRightUnit)
+            (StructAlg.mul_assoc_of_isAssoc SymmetricNakayamaAlgebras.tensor_assoc)
+    - name: Catalogue.SymmetricNakayamaAlgebras.instAlgebra
+      lines: [108, 111]
+      source: |-
+        /-- `N(r, m)` is an associative unital `F`-algebra. -/
+        noncomputable instance SymmetricNakayamaAlgebras.instAlgebra (r m : ℕ) (F : Type*) [Field F] :
+            Algebra F (SymmetricNakayamaAlgebras r m F) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

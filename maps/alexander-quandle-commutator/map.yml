@@ -61,3 +61,26 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AlexanderQuandleAlgebras
+  path: definitions/Catalogue/AlexanderQuandleAlgebras.lean
+  declarations:
+    - name: Catalogue.alexanderQuandleCommutator
+      lines: [104, 109]
+      source: |-
+        /-- The commutator of `F[Alex(A, φ)]`, the bilinear map `(u, v) ↦ w := uv - vu`. -/
+        noncomputable def alexanderQuandleCommutator (A : Type*) [AddCommGroup A] [Fintype A]
+            (φ : A ≃+ A) (F : Type*) [Field F] :
+            AlexanderQuandleAlgebras A φ F →ₗ[F] AlexanderQuandleAlgebras A φ F →ₗ[F]
+              AlexanderQuandleAlgebras A φ F :=
+          commutatorMap F (AlexanderQuandleAlgebras A φ F)
+    - name: Catalogue.commutatorMap
+      module: Catalogue.Support.LeibnizNilpotent
+      path: definitions/Catalogue/Support/LeibnizNilpotent.lean
+      lines: [33, 35]
+      source: |-
+        /-- The commutator of an algebra `A`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def commutatorMap : A →ₗ[R] A →ₗ[R] A :=
+          LinearMap.mul R A - (LinearMap.mul R A).flip

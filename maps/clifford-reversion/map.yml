@@ -56,3 +56,20 @@ definition:
 links:
   Clifford algebra § Antiautomorphisms, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms
   Clifford Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/CliffordAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CliffordAlgebras
+  path: definitions/Catalogue/CliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.cliffordReversion
+      lines: [132, 139]
+      source: |-
+        /-- The reversion `x̃ := ∑_S (-1)^(|S|(|S|-1)/2) x_S e_S` of `Cl_{p,q}(R)`, the linear map that
+        multiplies each blade `e_S` by `(-1)^(|S|(|S|-1)/2)`, where `|S|` is the number of binary digits
+        of its index. -/
+        noncomputable def cliffordReversion (p q : ℕ) (R : Type*) [CommRing R] :
+            CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R :=
+          (CliffordAlgebras.basis p q R).constr R fun a =>
+            let k := (univ.filter fun s : Fin (p + q) => (a : ℕ).testBit s).card
+            (-1 : R) ^ (k * (k - 1) / 2) • CliffordAlgebras.basis p q R a

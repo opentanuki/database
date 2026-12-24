@@ -28,7 +28,7 @@ parameters:
     type: scalar
     description: A unit of R.
   R:
-    type: commutative-unital-ring
+    type: field
     description: The base ring.
 
 base_ring: R
@@ -57,3 +57,19 @@ definition:
     inverse is the unique solution of $M_uv = e_0$, so that
   expression: >-
     v \coloneqq \det(M_u)^{-1}\operatorname{adj}(M_u)\,e_0\,, \qquad u^{-1} \coloneqq \sum_{i=0}^{n-1} v_ix^i\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConstacyclicConvolutionAlgebras
+  path: definitions/Catalogue/ConstacyclicConvolutionAlgebras.lean
+  declarations:
+    - name: Catalogue.constacyclicConvolutionInverse
+      lines: [45, 51]
+      source: |-
+        /-- The constacyclic convolution inverse over a field `F`, as rational functions of the
+        coordinates of `u`: the coefficient vector `det(M_u)⁻¹ adj(M_u) e_0` of `u⁻¹`, where `M_u` is the
+        matrix of multiplication by `u` in the basis `1, x, …, x^(n - 1)` and `e_0` the coordinate vector
+        of `1`. -/
+        noncomputable def constacyclicConvolutionInverse (n : ℕ) [NeZero n] (F : Type*) [Field F]
+            (c : Fˣ) : Fin n → StraightLine.Division.RatFun n F :=
+          inverseRational (ConstacyclicConvolutionAlgebras.basis n F c)

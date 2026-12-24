@@ -16,7 +16,7 @@ tags: [algebra, associative-algebra, hopf-algebra, group-algebra]
 parameters:
   G:
     type: other
-    description: A finite group.
+    description: A finite group, together with an enumeration of its elements.
   omega:
     type: other
     description: A normalized 3-cocycle on G with values in the nonzero elements of F, trivial for the untwisted double.
@@ -60,3 +60,19 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TwistedDrinfeldDoubles
+  path: definitions/Catalogue/TwistedDrinfeldDoubles.lean
+  declarations:
+    - name: Catalogue.twistedDrinfeldDoubleCommutator
+      lines: [76, 82]
+      source: |-
+        /-- The commutator `(u, v) ↦ uv - vu` of `D^ω(G)`. -/
+        noncomputable def twistedDrinfeldDoubleCommutator (G : Type*) [Group G] [DecidableEq G] (N : ℕ)
+            (e : Fin N ≃ G) (F : Type*) [Field F] (ω : G → G → G → Fˣ) :
+            TwistedDrinfeldDoubles G N e F ω →ₗ[F] TwistedDrinfeldDoubles G N e F ω →ₗ[F]
+              TwistedDrinfeldDoubles G N e F ω :=
+          LinearMap.mul F (TwistedDrinfeldDoubles G N e F ω) -
+            (LinearMap.mul F (TwistedDrinfeldDoubles G N e F ω)).flip

@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001365
+kind: multilinear
+name: Carry-less multiplication
+slug: carry-less-multiplication
+symbol: 'u \otimes v'
+
+aliases:
+  - Carry-less product
+  - Multiplication in GF(2)[x]
+  - Binary polynomial multiplication
+  - XOR multiplication
+
+summary: >-
+  The product of two binary polynomials with w coefficients each, the
+  multiplication of w-bit words in which the partial products are combined by
+  exclusive or without carries.
+
+tags: [multiplication, polynomial, characteristic-two]
+
+objects: [O000378]
+
+parameters:
+  w:
+    type: positive-integer
+    description: The number of bits of each factor.
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'w'}
+    description: The bits $u_0, \ldots, u_{w-1}$ of the first word, the coefficients of a polynomial over $K$.
+  - symbol: v
+    dimension: {expression: 'w'}
+    description: The bits $v_0, \ldots, v_{w-1}$ of the second word, the coefficients of a polynomial over $K$.
+output:
+  symbol: z
+  dimension: {expression: '2*w - 1', latex: '2w - 1'}
+  description: The bits $z_0, \ldots, z_{2w-2}$ of the product.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $u = \sum_{i<w} u_ix^i$ and $v = \sum_{j<w} v_jx^j$ with bits in
+    $K$, so that addition in $K$ is the exclusive or. The bits of the product
+    are, for $0 \le k \le 2w - 2$, the sums over the pairs with $0 \le i < w$
+    and $0 \le j < w$
+  expression: >-
+    z_k \coloneqq \sum_{i+j=k} u_i\,v_j\,.
+
+relationships:
+  - type: specialization-of
+    map: M000020
+    bindings: {m: {parameter: w}, n: {parameter: w}, R: {parameter: K}}
+    description: It is the product of two polynomials with $w$ coefficients over the field with two elements.
+
+references: [P000878, P000319]
+
+links:
+  Carry-less product, Wikipedia: https://en.wikipedia.org/wiki/Carry-less_product
+  CLMUL instruction set, Wikipedia: https://en.wikipedia.org/wiki/CLMUL_instruction_set
+
+featured_specializations:
+  - parameters: {w: 64}
+    name: 64-bit carry-less multiplication, as in the PCLMULQDQ and PMULL instructions
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BinaryExtensionFields
+  path: definitions/Catalogue/BinaryExtensionFields.lean
+  declarations:
+    - name: Catalogue.carryLessMultiplication
+      lines: [60, 65]
+      source: |-
+        /-- Carry-less multiplication of two words of `w` bits, the bilinear map whose output bit `k`,
+        for `0 ≤ k ≤ 2w - 2`, is `z_k := ∑ i + j = k, u_i v_j` over the field with two elements: the
+        product of polynomials of `Tensor.polyMul w w`, with `w + w - 1 = 2w - 1` output bits. -/
+        noncomputable def carryLessMultiplication (w : ℕ) :
+            (Fin w → ZMod 2) →ₗ[ZMod 2] (Fin w → ZMod 2) →ₗ[ZMod 2] (Fin (w + w - 1) → ZMod 2) :=
+          tensorBilin (Tensor.polyMul w w)

@@ -11,6 +11,7 @@ summary: >-
   multiply like the dual numbers and two vectors multiply to their dot
   product.
 tags: [algebra, nonassociative-algebra, jordan-algebra]
+structure: algebra
 families: [F000165]
 
 parameters:
@@ -46,15 +47,18 @@ properties:
   - property: commutative
     value: true
     justification: The dot product is symmetric.
+    proof: {graph: jordan-algebras-properties, node: spin-commutative}
   - property: unital
     value: true
     justification: The element $(1, 0)$ is the identity.
+    proof: {graph: jordan-algebras-properties, node: spin-unital}
   - property: jordan
     value: true
     assumptions:
       - {parameter: F, predicate: characteristic-not-equal, value: 2}
     references: [P000263]
     justification: Kaygorodov, Section 1, Example 1, states that the algebra of a symmetric bilinear form is a Jordan algebra.
+    proof: {graph: jordan-algebras-properties, node: spin-jordan}
   - property: simple
     value: true
     assumptions:
@@ -65,8 +69,29 @@ properties:
       The dot product is nondegenerate, and Kaygorodov, Section 1, Example 1,
       states that the algebra of a nondegenerate form on a space of dimension
       greater than one is simple.
+    proof: {graph: jordan-algebras-properties, node: spin-simple}
 
 references: [P000365, P000263]
 
 links:
   Quadratic Jordan algebra § Quadratic Jordan algebra from a quadratic form, Wikipedia: https://en.wikipedia.org/wiki/Quadratic_Jordan_algebra#Quadratic_Jordan_algebra_from_a_quadratic_form
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanSpinFactors
+  path: definitions/Catalogue/JordanSpinFactors.lean
+  declarations:
+    - name: Catalogue.JordanSpinFactors
+      lines: [16, 19]
+      source: |-
+        /-- The Jordan spin factor `J(F^m) := F ⊕ F^m` over a field `F`, with the product
+        `(a, u) ∘ (b, v) := (ab + u · v, av + bu)`. -/
+        abbrev JordanSpinFactors (m : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (Tensor.spinFactor F m)
+    - name: Catalogue.JordanSpinFactors.basis
+      lines: [21, 24]
+      source: |-
+        /-- The basis `(1, 0), (0, e_1), …, (0, e_m)` of `J(F^m)`. -/
+        noncomputable def JordanSpinFactors.basis (m : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (m + 1)) F (JordanSpinFactors m F) :=
+          StructAlg.basis

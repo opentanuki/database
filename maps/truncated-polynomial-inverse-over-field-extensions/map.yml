@@ -57,3 +57,22 @@ definition:
 
 links:
   Formal power series § Multiplicative inverse, Wikipedia: https://en.wikipedia.org/wiki/Formal_power_series#Multiplicative_inverse
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedPolynomialAlgebrasOverFieldExtensions
+  path: definitions/Catalogue/TruncatedPolynomialAlgebrasOverFieldExtensions.lean
+  declarations:
+    - name: Catalogue.truncatedPolynomialInverseOverFieldExtensions
+      lines: [64, 73]
+      source: |-
+        /-- The truncated polynomial inverse over a field extension, as rational functions of the
+        coordinates of `u` over `K`: the coordinates of the inverse of the generic element,
+        `adj(M_u) e_0 / det(M_u)` with `M_u` the matrix of multiplication by `u`. When `g` is irreducible,
+        so that `L` is a field, and `u_0 ≠ 0`, this should be the inverse `v` of the record, with
+        `v_0 = u_0⁻¹` and `v_k = -u_0⁻¹ ∑ 1 ≤ i ≤ k, u_i v_{k-i}`; that agreement is not proved here,
+        and the tests check it at two points. -/
+        noncomputable def truncatedPolynomialInverseOverFieldExtensions (r l : ℕ) (K : Type*) [Field K]
+            (g : Polynomial K) (hdeg : g.degree ≤ r) (hcoeff : g.coeff r = 1) :
+            Fin (l * r) → StraightLine.Division.RatFun (l * r) K :=
+          inverseRational (TruncatedPolynomialAlgebrasOverFieldExtensions.basis r l K g hdeg hcoeff)

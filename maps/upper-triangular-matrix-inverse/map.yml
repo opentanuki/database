@@ -23,7 +23,7 @@ parameters:
     type: positive-integer
     description: The number of rows and columns.
   R:
-    type: commutative-unital-ring
+    type: field
     description: The base ring.
 
 base_ring: R
@@ -64,3 +64,37 @@ relationships:
 links:
   Triangular matrix § Algebras of triangular matrices, Wikipedia: https://en.wikipedia.org/wiki/Triangular_matrix#Algebras_of_triangular_matrices
   Upper Triangular Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/UpperTriangularMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.UpperTriangularMatrixAlgebras
+  path: definitions/Catalogue/UpperTriangularMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.upperTriangularMatrixInverse
+      lines: [101, 107]
+      source: |-
+        /-- The inverse `X⁻¹ := det(X)⁻¹ adj(X)` of an upper triangular `n × n` matrix `X` over a field `F`:
+        its entries on and above the diagonal in row-major order as rational functions of the entries of `X`
+        on and above the diagonal in row-major order. -/
+        noncomputable def upperTriangularMatrixInverse (n : ℕ) (F : Type*) [Field F] :
+            Fin (n * (n + 1) / 2) → StraightLine.Division.RatFun (n * (n + 1) / 2) F :=
+          let X := upperOfCoords n (StraightLine.Division.vars (n * (n + 1) / 2) F)
+          upperEntries n (X.det⁻¹ • X.adjugate)
+    - name: Catalogue.upperOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [335, 338]
+      source: |-
+        /-- The upper triangular `n × n` matrix with the entries `x` on and above the diagonal in row-major
+        order. -/
+        def upperOfCoords (n : ℕ) (x : Fin (n * (n + 1) / 2) → A) : Matrix (Fin n) (Fin n) A :=
+          Matrix.of fun i j => if h : i ≤ j then x (upperCoord n i j h) else 0
+    - name: Catalogue.upperEntries
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [363, 366]
+      source: |-
+        /-- The entries of an `n × n` matrix on and above the diagonal, in row-major order. -/
+        def upperEntries (n : ℕ) (M : Matrix (Fin n) (Fin n) A) : Fin (n * (n + 1) / 2) → A :=
+          fun o => M ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).1
+            ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).2

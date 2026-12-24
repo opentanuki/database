@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001246
+kind: multilinear
+name: Conformal geometric algebra left contraction
+slug: conformal-geometric-algebra-left-contraction
+symbol: 'x \rfloor y'
+
+summary: >-
+  The left contraction of the conformal geometric algebra, which takes the
+  part of grade s - r of the product of blades of grades r and s.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: left-contraction
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000347
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000347
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000347
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{1,
+    \ldots, 5\}$, let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$
+    with $s > t$, and let $\varepsilon(A)$ be $-1$ when $5 \in A$ and $1$
+    otherwise, the product of the squares of the generators $e_i$ with $i \in
+    A$. The left contraction of $e_S$ onto $e_T$ is $e_Se_T$ when $S \subseteq
+    T$ and is $0$ otherwise, so the coefficients of the left contraction of $x$
+    onto $y$ are, for $U \subseteq \{1, \ldots, 5\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \subseteq T,\ T \setminus S = U} (-1)^{N(S, T)}\,\varepsilon(S)\,x_S\,y_T\,.
+
+relationships:
+  - type: specialization-of
+    map: M001210
+    bindings: {p: 4, q: 1, R: {parameter: R}}
+    description: >-
+      It is the left contraction of $Cl_{p,q}(R)$ with $p = 4$ and $q = 1$.
+
+references: [P000845, P000849]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConformalGeometricAlgebra
+  path: definitions/Catalogue/ConformalGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.conformalGeometricAlgebraLeftContraction
+      lines: [73, 79]
+      source: |-
+        /-- The left contraction of conformal geometric algebra, with coordinates
+        `z_U := ∑_{S ⊆ T, T ∖ S = U} (-1)^N(S, T) ε(S) x_S y_T`, where `ε(S)` is `-1` when `5 ∈ S` and `1`
+        otherwise: the left contraction of `Cl_{4,1}(R)`. -/
+        noncomputable def conformalGeometricAlgebraLeftContraction (R : Type*) [CommRing R] :
+            ConformalGeometricAlgebra R →ₗ[R] ConformalGeometricAlgebra R →ₗ[R]
+              ConformalGeometricAlgebra R :=
+          cliffordLeftContraction 4 1 R

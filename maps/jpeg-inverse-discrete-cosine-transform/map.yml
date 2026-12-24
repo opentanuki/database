@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001272
+kind: multilinear
+name: JPEG inverse discrete cosine transform
+slug: jpeg-inverse-discrete-cosine-transform
+symbol: 'F \mapsto f'
+
+aliases:
+  - JPEG IDCT
+  - 8x8 two-dimensional DCT-III
+
+summary: >-
+  The inverse of the JPEG forward discrete cosine transform, which
+  reconstructs an 8 by 8 block of image samples from its 64 cosine
+  coefficients.
+
+tags:
+  - linear-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  K:
+    type: field
+    domain: D000001
+    description: The field of real numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: F
+    dimension: 64
+    description: >-
+      The coefficients $F(u, v)$ with $0 \le u, v \le 7$, in row-major order of
+      $(u, v)$.
+output:
+  symbol: f
+  dimension: 64
+  description: >-
+    An $8 \times 8$ block of samples $f(x, y)$ with $0 \le x, y \le 7$, in
+    row-major order of $(x, y)$.
+
+definition:
+  type: formula
+  coefficient_ring: D000001
+  description: >-
+    Let $C(0) \coloneqq 1/\sqrt{2}$ and $C(u) \coloneqq 1$ for
+    $1 \le u \le 7$. The samples of the block are
+  expression: >-
+    f(x, y) \coloneqq \frac{1}{4}\sum_{u=0}^{7}\sum_{v=0}^{7} C(u)\,C(v)\,F(u, v)\cos\frac{(2x + 1)u\pi}{16}\cos\frac{(2y + 1)v\pi}{16}\,, \qquad 0 \le x, y \le 7\,.
+
+relationships:
+  - type: derived-from
+    map: M001271
+    description: >-
+      It is the inverse of the JPEG forward discrete cosine transform, whose
+      matrix is orthogonal, so that the two matrices are transposes of each
+      other.
+  - type: derived-from
+    map: M001265
+    bindings: {n: 8, K: {parameter: K}}
+    description: >-
+      It multiplies the coefficient of index $(u, v)$ by $\frac{1}{4}C(u)C(v)$
+      and by $2$ for each of $u$ and $v$ that is $0$, and then applies the
+      eight-point DCT-III along both coordinates, whose first term is halved.
+
+references: [P000862]
+
+links:
+  JPEG § Discrete cosine transform, Wikipedia: https://en.wikipedia.org/wiki/JPEG#Discrete_cosine_transform
+  Discrete Cosine Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteCosineTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.JpegInverseDiscreteCosineTransform
+  path: definitions/Catalogue/Maps/JpegInverseDiscreteCosineTransform.lean
+  declarations:
+    - name: Catalogue.jpegInverseDiscreteCosineTransform
+      lines: [13, 23]
+      source: |-
+        /-- The JPEG inverse discrete cosine transform of an `8 × 8` block over the real numbers:
+        `f(x, y) := (1/4) ∑ u, ∑ v, C(u) C(v) F(u, v) cos((2x + 1)uπ/16) cos((2y + 1)vπ/16)`, with
+        coefficients and samples in row-major order. -/
+        noncomputable def jpegInverseDiscreteCosineTransform : (Fin 64 → ℝ) →ₗ[ℝ] (Fin 64 → ℝ) :=
+          (Matrix.of fun o i : Fin 64 =>
+            let x := (finProdFinEquiv.symm o : Fin 8 × Fin 8).1
+            let y := (finProdFinEquiv.symm o : Fin 8 × Fin 8).2
+            let u := (finProdFinEquiv.symm i : Fin 8 × Fin 8).1
+            let v := (finProdFinEquiv.symm i : Fin 8 × Fin 8).2
+            1 / 4 * jpegScale u * jpegScale v * Real.cos (((2 * x + 1) * u : ℕ) * Real.pi / 16) *
+              Real.cos (((2 * y + 1) * v : ℕ) * Real.pi / 16)).mulVecLin

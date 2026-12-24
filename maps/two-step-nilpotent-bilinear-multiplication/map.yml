@@ -78,3 +78,32 @@ relationships:
       for $1 \le i, j \le r$ and $1 \le k \le s$ and all other structure
       constants zero. Every algebra $A$ with $A^3 = 0$ has this form after a
       choice of complement to $A^2$, with $r = \dim A/A^2$ and $s = \dim A^2$.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.TwoStepNilpotentBilinearMultiplication
+  path: definitions/Catalogue/Maps/TwoStepNilpotentBilinearMultiplication.lean
+  declarations:
+    - name: Catalogue.twoStepNilpotentBilinearMultiplication
+      lines: [26, 33]
+      source: |-
+        /-- The multiplication of the two-step nilpotent algebra `R^r × R^s` of the bilinear map `β` with
+        `β(e_i, e_j) := ∑ k, b_{ijk} f_k`, the bilinear map `(x, y) ↦ z := (0, β(u, u'))` for `x = (u, w)`
+        and `y = (u', w')`, on coordinate vectors with the coordinates in `R^r` first. For `r = 0` or
+        `s = 0` the map is zero; the record takes `r, s ≥ 1`. -/
+        def twoStepNilpotentBilinearMultiplication (r s : ℕ) (R : Type*) [CommRing R]
+            (b : Fin r → Fin r → Fin s → R) :
+            (Fin (r + s) → R) →ₗ[R] (Fin (r + s) → R) →ₗ[R] (Fin (r + s) → R) :=
+          tensorBilin (twoStepNilpotentBilinearTensor r s b)
+    - name: Catalogue.twoStepNilpotentBilinearTensor
+      lines: [16, 24]
+      source: |-
+        /-- The structure constants of the two-step nilpotent algebra of `β`: with the coordinates of
+        `R^r` at the indices `0, …, r - 1` and those of `R^s` at `r, …, r + s - 1`, the entry at
+        `(i, j, r + k)` is `b_{ijk}` for `i, j < r` and `k < s`, and every other entry is zero. -/
+        def twoStepNilpotentBilinearTensor (r s : ℕ) {R : Type*} [CommRing R]
+            (b : Fin r → Fin r → Fin s → R) : Tensor (r + s) (r + s) (r + s) R :=
+          fun i j k =>
+            if h : (i : ℕ) < r ∧ (j : ℕ) < r ∧ r ≤ (k : ℕ) then
+              b ⟨i, h.1⟩ ⟨j, h.2.1⟩ ⟨k - r, by omega⟩
+            else 0

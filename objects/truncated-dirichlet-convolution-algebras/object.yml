@@ -13,6 +13,7 @@ tags:
   - associative-algebra
   - polynomial-quotient
   - local-algebra
+structure: algebra
 
 families: [F000143]
 
@@ -47,14 +48,17 @@ properties:
   - property: unital
     value: true
     justification: The basis element $e_1$ is the identity.
+    proof: {graph: local-algebras-properties, node: dir-unital}
   - property: associative
     value: true
     justification: >-
       Both bracketings of $e_ae_be_c$ equal $e_{abc}$ when $abc \le n$ and $0$
       otherwise.
+    proof: {graph: local-algebras-properties, node: dir-associative}
   - property: commutative
     value: true
     justification: Multiplication of integers is commutative.
+    proof: {graph: local-algebras-properties, node: dir-commutative}
   - property: local
     value: true
     assumptions:
@@ -63,6 +67,60 @@ properties:
       The span of the $e_a$ with $a \ge 2$ is an ideal in which a product of $k$
       elements is a combination of the $e_m$ with $m \ge 2^k$, so the ideal is
       nilpotent, and its quotient is the field $R$.
+    proof: {graph: local-algebras-properties, node: dir-local}
 
 links:
   Dirichlet convolution § Properties, Wikipedia: https://en.wikipedia.org/wiki/Dirichlet_convolution#Properties
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedDirichletConvolutionAlgebras
+  path: definitions/Catalogue/TruncatedDirichletConvolutionAlgebras.lean
+  declarations:
+    - name: Catalogue.TruncatedDirichletConvolutionAlgebras
+      lines: [23, 28]
+      source: |-
+        /-- The truncated Dirichlet convolution algebra `D_n(R)`: the free `R`-module with basis
+        `e_1, …, e_n` and the product `e_a e_b := e_{ab}` when `ab ≤ n` and `0` otherwise, so that the
+        product of two arithmetic functions on `{1, …, n}` is their Dirichlet convolution truncated to
+        the integers up to `n`. -/
+        abbrev TruncatedDirichletConvolutionAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (TruncatedDirichletConvolutionAlgebras.tensor n R)
+    - name: Catalogue.TruncatedDirichletConvolutionAlgebras.basis
+      lines: [30, 33]
+      source: |-
+        /-- The basis `e_1, …, e_n` of `D_n(R)`, in which `e_a` has the index `a - 1`. -/
+        noncomputable def TruncatedDirichletConvolutionAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin n) R (TruncatedDirichletConvolutionAlgebras n R) :=
+          StructAlg.basis
+    - name: Catalogue.TruncatedDirichletConvolutionAlgebras.tensor
+      lines: [17, 21]
+      source: |-
+        /-- The structure constants of `D_n(R)` in the basis `e_1, …, e_n`, where `e_a` has the index
+        `a - 1`: `e_a e_b := e_{ab}` when `ab ≤ n`, and `0` otherwise. -/
+        def TruncatedDirichletConvolutionAlgebras.tensor (n : ℕ) (R : Type*) [CommRing R] :
+            Tensor n n n R :=
+          fun a b c => if ((a : ℕ) + 1) * ((b : ℕ) + 1) = (c : ℕ) + 1 then 1 else 0
+    - name: Catalogue.TruncatedDirichletConvolutionAlgebras.one
+      lines: [39, 41]
+      source: |-
+        /-- The coordinates of the identity `e_1`: `1` at the index `0` and `0` elsewhere. -/
+        def one (n : ℕ) (R : Type*) [CommRing R] : Fin n → R :=
+          fun a => if (a : ℕ) = 0 then 1 else 0
+    - name: Catalogue.TruncatedDirichletConvolutionAlgebras.instRing
+      lines: [107, 113]
+      source: |-
+        /-- `D_n(R)` is an associative ring with identity `e_1`. -/
+        noncomputable instance TruncatedDirichletConvolutionAlgebras.instRing (n : ℕ) (R : Type*)
+            [CommRing R] : Ring (TruncatedDirichletConvolutionAlgebras n R) :=
+          StructAlg.ring (show StructAlg _ _ from TruncatedDirichletConvolutionAlgebras.one n R)
+            (StructAlg.mul_of_isLeftUnit TruncatedDirichletConvolutionAlgebras.one_isLeftUnit)
+            (StructAlg.mul_of_isRightUnit TruncatedDirichletConvolutionAlgebras.one_isRightUnit)
+            (StructAlg.mul_assoc_of_isAssoc TruncatedDirichletConvolutionAlgebras.tensor_assoc)
+    - name: Catalogue.TruncatedDirichletConvolutionAlgebras.instAlgebra
+      lines: [115, 118]
+      source: |-
+        /-- `D_n(R)` is an associative unital `R`-algebra. -/
+        noncomputable instance TruncatedDirichletConvolutionAlgebras.instAlgebra (n : ℕ) (R : Type*)
+            [CommRing R] : Algebra R (TruncatedDirichletConvolutionAlgebras n R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

@@ -8,6 +8,7 @@ summary: >-
   The monoid algebra of the restrictions of the rotations of an n-cycle to its
   subsets, an inverse monoid with n 2^n - n + 1 elements.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -31,7 +32,11 @@ construction:
     have distinct restrictions to a nonempty set, and all restrictions to the
     empty set coincide, so the monoid has $n(2^n - 1) + 1$ elements. The
     algebra has basis $e_\sigma$ for $\sigma \in \mathrm{PRot}_n$, and
-    $e_\sigma e_\tau \coloneqq e_{\sigma\tau}$.
+    $e_\sigma e_\tau \coloneqq e_{\sigma\tau}$. Represent the residues by
+    $0, \ldots, n-1$, and write each $\sigma$ as the word
+    $(w_0, \ldots, w_{n-1})$ with $w_x \coloneqq \sigma(x) + 1$ for $x$ in the
+    domain of $\sigma$ and $w_x \coloneqq 0$ otherwise. The basis is ordered
+    lexicographically by these words.
 
 dimension:
   expression: 'n*2^n-n+1'
@@ -41,13 +46,69 @@ properties:
   - property: associative
     value: true
     justification: Composition of partial maps is associative.
+    proof: {graph: semigroup-algebras-properties, node: prot-associative}
   - property: unital
     value: true
     justification: The identity map of $\mathbb Z/n$ is the identity.
+    proof: {graph: semigroup-algebras-properties, node: prot-unital}
   - property: semisimple
     value: true
     assumptions:
       - {parameter: F, predicate: custom, condition: F is the field of complex numbers.}
     references: [P000283, P000431]
     justification: The monoid is a finite inverse monoid, and Malandro, Section 3, recalls Munn's theorem that the complex algebra of a finite inverse semigroup is semisimple.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The monoid $\mathrm{PRot}_1$ consists of the empty map and the identity, which commute.
+    proof: {graph: semigroup-algebras-properties, node: prot-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The restrictions $0 \mapsto 0$ and $0 \mapsto 1$ of $\rho^0$ and $\rho^1$ to $\{0\}$ compose
+      to the empty map in one order and to $0 \mapsto 1$ in the other.
+    proof: {graph: semigroup-algebras-properties, node: prot-not-commutative}
+
 references: [P000283]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PartialRotationMonoidAlgebras
+  path: definitions/Catalogue/PartialRotationMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.PartialRotationMonoidAlgebras
+      lines: [71, 74]
+      source: |-
+        /-- The partial rotation monoid algebra `F[PRot_n]` over a field `F`: the algebra with basis `e_σ`
+        for the restrictions `σ ∈ PRot_n` of the rotations of `ℤ/n` and product `e_σ e_τ := e_{στ}`. -/
+        abbrev PartialRotationMonoidAlgebras (n : ℕ) [NeZero n] (F : Type*) [Field F] : Type _ :=
+          MonoidAlgebra F (PartialRotationMonoidAlgebras.monoid n).Carrier
+    - name: Catalogue.PartialRotationMonoidAlgebras.basis
+      lines: [76, 80]
+      source: |-
+        /-- The basis `e_σ` of `F[PRot_n]`, in the lexicographic order of the words of the partial maps. -/
+        noncomputable def PartialRotationMonoidAlgebras.basis (n : ℕ) [NeZero n] (F : Type*) [Field F] :
+            Basis (Fin (PartialRotationMonoidAlgebras.monoid n).elems.length) F
+              (PartialRotationMonoidAlgebras n F) :=
+          (PartialRotationMonoidAlgebras.monoid n).basis F
+    - name: Catalogue.PartialRotationMonoidAlgebras.monoid
+      lines: [57, 61]
+      source: |-
+        /-- The monoid `PRot_n` of the restrictions of the rotations `ρ^j : x ↦ x + j` of `ℤ/n` to
+        subsets, under the composition of the rook monoid, with the residue `x` written as the point
+        `x + 1`: its elements are these restrictions written as words, in lexicographic order. -/
+        def monoid (n : ℕ) [NeZero n] : ListMonoid (List ℕ) :=
+          ListMonoid.partialMaps n (IsRotation n) (isRotation_pid n) isRotation_pmul
+    - name: Catalogue.PartialRotationMonoidAlgebras.IsRotation
+      lines: [23, 28]
+      source: |-
+        /-- The condition that a partial map of `ℤ/n` written as a word is the restriction of a rotation
+        `ρ^j : x ↦ x + j` for some `0 ≤ j < n`: every entry at a position `x` is `0` or
+        `(x + j) mod n + 1`. -/
+        def IsRotation (n : ℕ) (f : List ℕ) : Bool :=
+          (List.range n).any fun j =>
+            (List.range n).all fun x => decide (f.getD x 0 = 0 ∨ f.getD x 0 = (x + j) % n + 1)

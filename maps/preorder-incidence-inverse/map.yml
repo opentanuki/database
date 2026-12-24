@@ -50,3 +50,33 @@ references: [P000426]
 
 links:
   Incidence algebra § Special elements, Wikipedia: https://en.wikipedia.org/wiki/Incidence_algebra#Special_elements
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IncidenceAlgebrasPreorders
+  path: definitions/Catalogue/IncidenceAlgebrasPreorders.lean
+  declarations:
+    - name: Catalogue.preorderIncidenceInverse
+      lines: [204, 217]
+      source: |-
+        /-- The inverse `x⁻¹ := (det x)⁻¹ adj x` in `I(P, F)`, with `x` regarded as an `N × N` matrix: the
+        coordinates of `x⁻¹` in the basis of matrix units as rational functions of the coordinates of
+        `x`, which are the entries of `x` at the related pairs in lexicographic order. The relation `P`
+        is a preorder, with reflexivity `_hrefl` and transitivity `_htrans`, as the record asks. -/
+        noncomputable def preorderIncidenceInverse (N : ℕ) (P : Fin N → Fin N → Prop) [DecidableRel P]
+            (_hrefl : ∀ i, P i i) (_htrans : ∀ i j k, P i j → P j k → P i k) (F : Type*) [Field F] :
+            Fin (IncidenceAlgebrasPreorders.pairs N P).length →
+              StraightLine.Division.RatFun (IncidenceAlgebrasPreorders.pairs N P).length F :=
+          let X : Matrix (Fin N) (Fin N)
+              (StraightLine.Division.RatFun (IncidenceAlgebrasPreorders.pairs N P).length F) :=
+            Matrix.of fun i j => if h : P i j then
+              StraightLine.Division.vars _ F (IncidenceAlgebrasPreorders.pairIndex h) else 0
+          fun k => ((X.det)⁻¹ • X.adjugate) ((IncidenceAlgebrasPreorders.pairs N P).get k).1
+            ((IncidenceAlgebrasPreorders.pairs N P).get k).2
+    - name: Catalogue.IncidenceAlgebrasPreorders.pairIndex
+      lines: [37, 40]
+      source: |-
+        /-- The position of a related pair in the list of related pairs. -/
+        def pairIndex {N : ℕ} {P : Fin N → Fin N → Prop} [DecidableRel P] {i j : Fin N} (h : P i j) :
+            Fin (pairs N P).length :=
+          ⟨(pairs N P).idxOf (i, j), List.idxOf_lt_length_iff.mpr (mem_pairs.mpr h)⟩

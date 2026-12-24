@@ -9,6 +9,7 @@ summary: >-
   element that annihilates everything, such as the Heisenberg Lie algebras and
   the null algebras of a symmetric form.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 
 parameters:
   d:
@@ -33,7 +34,9 @@ construction:
 
     $$u v \coloneqq B(u, v)\, z\,, \qquad z a = a z \coloneqq 0$$
 
-    for $u, v \in V$ and every element $a$. Two forms give isomorphic algebras
+    for $u, v \in V$ and every element $a$. With the Gram matrix
+    $B_{ij} \coloneqq B(v_i, v_j)$, the products of basis elements are
+    $v_iv_j = B_{ij}\, z$. Two forms give isomorphic algebras
     exactly when one is congruent to a nonzero multiple of the other.
 
 dimension:
@@ -44,9 +47,52 @@ properties:
     value: true
     references: [P000394]
     justification: Every product lies in the span of $z$, which annihilates every element, so products of three elements vanish.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: twostep-nilpotent}
   - property: associative
     value: true
     references: [P000394]
     justification: Both $(xy)w$ and $x(yw)$ vanish for all elements, since products of three elements vanish.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: twostep-associative}
 
 references: [P000394]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TwoStepNilpotentAlgebrasOneDimensionalSquare
+  path: definitions/Catalogue/TwoStepNilpotentAlgebrasOneDimensionalSquare.lean
+  declarations:
+    - name: Catalogue.TwoStepNilpotentAlgebrasOneDimensionalSquare
+      lines: [26, 31]
+      source: |-
+        /-- The two-step nilpotent algebra `N(B) := V ⊕ F z` of a bilinear form `B` on `V := F^{d-1}`
+        with Gram matrix `B`, over a field `F`: the algebra with basis `v_1, …, v_{d-1}, z` whose products
+        are `u v := B(u, v) z` for `u, v ∈ V` and `z a = a z := 0` for every element `a`. -/
+        abbrev TwoStepNilpotentAlgebrasOneDimensionalSquare (d : ℕ) (F : Type*) [Field F]
+            (B : Matrix (Fin (d - 1)) (Fin (d - 1)) F) : Type _ :=
+          StructAlg F (TwoStepNilpotentAlgebrasOneDimensionalSquare.tensor d B)
+    - name: Catalogue.TwoStepNilpotentAlgebrasOneDimensionalSquare.basis
+      lines: [33, 37]
+      source: |-
+        /-- The basis `v_1, …, v_{d-1}, z` of `N(B)`. -/
+        noncomputable def TwoStepNilpotentAlgebrasOneDimensionalSquare.basis (d : ℕ) (F : Type*) [Field F]
+            (B : Matrix (Fin (d - 1)) (Fin (d - 1)) F) :
+            Basis (Fin d) F (TwoStepNilpotentAlgebrasOneDimensionalSquare d F B) :=
+          StructAlg.basis
+    - name: Catalogue.TwoStepNilpotentAlgebrasOneDimensionalSquare.tensor
+      lines: [18, 24]
+      source: |-
+        /-- The structure constants of `N(B)`: in the basis `v_1, …, v_{d-1}, z`, at the indices
+        `0, …, d - 1`, `v_i v_j := B(v_i, v_j) z`, the entry `B i j` of the Gram matrix, and every
+        product with `z` is zero. -/
+        def TwoStepNilpotentAlgebrasOneDimensionalSquare.tensor (d : ℕ) {R : Type*} [CommRing R]
+            (B : Matrix (Fin (d - 1)) (Fin (d - 1)) R) : Tensor d d d R :=
+          fun a b c =>
+            if h : (a : ℕ) < d - 1 ∧ (b : ℕ) < d - 1 ∧ (c : ℕ) = d - 1 then B ⟨a, h.1⟩ ⟨b, h.2.1⟩ else 0
+    - name: Catalogue.TwoStepNilpotentAlgebrasOneDimensionalSquare.instNonUnitalRing
+      lines: [63, 67]
+      source: |-
+        /-- `N(B)` is a nonunital associative ring. -/
+        instance TwoStepNilpotentAlgebrasOneDimensionalSquare.instNonUnitalRing (d : ℕ) (F : Type*)
+            [Field F] (B : Matrix (Fin (d - 1)) (Fin (d - 1)) F) :
+            NonUnitalRing (TwoStepNilpotentAlgebrasOneDimensionalSquare d F B) :=
+          StructAlg.nonUnitalRing (TwoStepNilpotentAlgebrasOneDimensionalSquare.mul_assoc d F B)

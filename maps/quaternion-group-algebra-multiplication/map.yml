@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001281
+kind: multilinear
+name: Group algebra multiplication for the quaternion group
+slug: quaternion-group-algebra-multiplication
+symbol: 'x \ast_{Q_8} y'
+
+aliases:
+  - Convolution over the quaternion group
+
+summary: >-
+  The convolution of two functions on the quaternion group of order 8, which
+  is the multiplication of its eight-dimensional group algebra.
+
+tags:
+  - algebra
+  - multiplication
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000359
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000359
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000359
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000359
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in Q_8} x_ge_g$ and $y = \sum_{g \in Q_8} y_ge_g$. The
+    coefficients of their product are, for $h \in Q_8$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in Q_8} x_g\,y_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the quaternion group Q_8'}, R: {parameter: R}}
+    description: It is group algebra multiplication for the quaternion group of order $8$.
+
+links:
+  Quaternion group, Wikipedia: https://en.wikipedia.org/wiki/Quaternion_group
+  Quaternion Group, Wolfram MathWorld: https://mathworld.wolfram.com/QuaternionGroup.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.QuaternionGroupAlgebra
+  path: definitions/Catalogue/QuaternionGroupAlgebra.lean
+  declarations:
+    - name: Catalogue.quaternionGroupAlgebraMultiplication
+      lines: [54, 58]
+      source: |-
+        /-- Quaternion group algebra multiplication `(x, y) ↦ xy`, whose coordinates are
+        `z_h := ∑ g, x_g y_{g⁻¹h}`. -/
+        noncomputable def quaternionGroupAlgebraMultiplication (R : Type*) [CommRing R] :
+            QuaternionGroupAlgebra R →ₗ[R] QuaternionGroupAlgebra R →ₗ[R] QuaternionGroupAlgebra R :=
+          LinearMap.mul R (QuaternionGroupAlgebra R)

@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001244
+kind: multilinear
+name: Conformal geometric algebra reversion
+slug: conformal-geometric-algebra-reversion
+symbol: 'x \mapsto \tilde{x}'
+aliases:
+  - Reverse
+
+summary: >-
+  The reversion of the conformal geometric algebra, which reverses the order
+  of the generators in every blade and so negates the bivectors and
+  trivectors.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000347
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\tilde{x}'
+  object: O000347
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000347
+  bindings: {R: {parameter: R}}
+  operation: reversion
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, 5\}$, and
+    write $|S|$ for the number of elements of $S$. Reversing the order of the
+    generators in $e_S$ multiplies it by $(-1)^{|S|(|S|-1)/2}$, which is $-1$
+    exactly for the bivectors and trivectors, so the reversion of $x$ is
+  expression: >-
+    \tilde{x} \coloneqq \sum_S (-1)^{|S|(|S|-1)/2}\,x_Se_S\,.
+
+relationships:
+  - type: specialization-of
+    map: M000693
+    bindings: {p: 4, q: 1, R: {parameter: R}}
+    description: >-
+      It is the reversion of $Cl_{p,q}(R)$ with $p = 4$ and $q = 1$.
+
+references: [P000843]
+
+links:
+  Clifford algebra § Antiautomorphisms, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms
+  Geometric algebra § Rotations, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Rotations
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConformalGeometricAlgebra
+  path: definitions/Catalogue/ConformalGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.conformalGeometricAlgebraReversion
+      lines: [60, 64]
+      source: |-
+        /-- The reversion `x̃ := ∑_S (-1)^(|S|(|S|-1)/2) x_S e_S` of conformal geometric algebra, the
+        reversion of `Cl_{4,1}(R)`. -/
+        noncomputable def conformalGeometricAlgebraReversion (R : Type*) [CommRing R] :
+            ConformalGeometricAlgebra R →ₗ[R] ConformalGeometricAlgebra R :=
+          cliffordReversion 4 1 R

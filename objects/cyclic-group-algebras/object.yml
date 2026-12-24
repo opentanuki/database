@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000355
+name: Cyclic group algebras
+slug: cyclic-group-algebras
+symbol: 'R[C_n]'
+aliases:
+  - Cyclic convolution algebras
+  - Circular convolution algebras
+summary: >-
+  The group algebras of the cyclic groups of order n, whose multiplication is
+  the cyclic convolution of sequences of length n.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+  - polynomial-quotient
+structure: algebra
+
+families: [F000144, F000142]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The order of the cyclic group, which is the length of the sequences.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Write the elements of the cyclic group $C_n$ of order $n$ as the residues
+    $0, 1, \ldots, n - 1$ modulo $n$, which multiply by addition modulo $n$.
+    The group algebra $R[C_n]$ is the free $R$-module with basis
+    $e_0, e_1, \ldots, e_{n-1}$, in that order, and with the product
+
+    $$e_ie_j \coloneqq e_{(i + j) \bmod n}\,,$$
+
+    extended bilinearly. The product of $\sum_i x_ie_i$ and $\sum_j y_je_j$ is
+    therefore the cyclic convolution
+    $\sum_k \bigl(\sum_i x_iy_{(k - i) \bmod n}\bigr)e_k$ of the two coefficient
+    sequences, and sending $e_i$ to $x^i$ identifies $R[C_n]$ with the quotient
+    $R[x]/(x^n - 1)$ of the polynomial ring.
+
+dimension: {expression: 'n'}
+
+relationships:
+  - type: specialization-of
+    object: O000124
+    bindings: {G: {literal: 'the cyclic group C_n of order n'}, R: {parameter: R}}
+    description: It is the group algebra of the cyclic group of order $n$.
+  - type: specialization-of
+    object: O000111
+    bindings: {n: {parameter: n}, c: 1, R: {parameter: R}}
+    description: >-
+      It is the constacyclic convolution algebra $R[x]/(x^n - c)$ for $c = 1$,
+      with $e_i$ corresponding to $x^i$.
+  - type: specialization-of
+    object: O000356
+    bindings: {d: 1, sizes: {literal: '(n)'}, R: {parameter: R}}
+    description: It is the group algebra of a finite abelian group with a single cyclic factor.
+
+references: [P000319, P000858, P000314]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $e_0$ of the identity element is the identity.
+    proof: {graph: group-and-representation-algebras-properties, node: cyc-unital}
+  - property: associative
+    value: true
+    justification: Addition modulo $n$ is associative.
+    proof: {graph: group-and-representation-algebras-properties, node: cyc-associative}
+  - property: commutative
+    value: true
+    justification: Addition modulo $n$ is commutative, so $e_ie_j = e_je_i$.
+    references: [P000314]
+    proof: {graph: group-and-representation-algebras-properties, node: cyc-commutative}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: invertible, value: {expression: 'n'}}
+    justification: >-
+      Since $n$ is nonzero in $R$, the derivative $nx^{n-1}$ of $x^n - 1$ is
+      coprime to $x^n - 1$, which is therefore a product of distinct
+      irreducible factors, and the Chinese remainder theorem makes the
+      quotient $R[x]/(x^n - 1)$ a product of fields.
+    proof: {graph: group-and-representation-algebras-properties, node: cyc-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_0$ pairs $e_i$ with $e_j$ to
+      $1$ when $i + j \equiv 0 \pmod n$ and to $0$ otherwise, which is
+      nondegenerate.
+    proof: {graph: group-and-representation-algebras-properties, node: cyc-frobenius}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: custom, condition: "The characteristic of R divides n."}
+    justification: >-
+      The element $N \coloneqq e_0 + e_1 + \cdots + e_{n-1}$ is nonzero and satisfies $N^2 = nN =
+      0$, so it spans a nonzero nilpotent ideal.
+    proof: {graph: group-and-representation-algebras-properties, node: cyc-not-semisimple}
+
+links:
+  Circular convolution, Wikipedia: https://en.wikipedia.org/wiki/Circular_convolution
+  Circular Convolution, Wolfram MathWorld: https://mathworld.wolfram.com/CircularConvolution.html
+  Cyclic group, Wikipedia: https://en.wikipedia.org/wiki/Cyclic_group
+  Cyclic Group, Wolfram MathWorld: https://mathworld.wolfram.com/CyclicGroup.html
+
+featured_maps: [M001250, M001251]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CyclicGroupAlgebras
+  path: definitions/Catalogue/CyclicGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.CyclicGroupAlgebras
+      lines: [20, 23]
+      source: |-
+        /-- The group algebra `R[C_n]` of the cyclic group of order `n` over a commutative ring `R`:
+        the free `R`-module with basis `e_0, …, e_{n-1}` and product `e_i e_j := e_{(i + j) mod n}`. -/
+        abbrev CyclicGroupAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (Multiplicative (Fin n))
+    - name: Catalogue.CyclicGroupAlgebras.basis
+      lines: [25, 28]
+      source: |-
+        /-- The basis `e_0, …, e_{n-1}` of `R[C_n]`, where `e_i` is the group element `i`. -/
+        noncomputable def CyclicGroupAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin n) R (CyclicGroupAlgebras n R) :=
+          (MonoidAlgebra.basis (Multiplicative (Fin n)) R).reindex Multiplicative.toAdd

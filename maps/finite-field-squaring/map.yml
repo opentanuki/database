@@ -61,3 +61,19 @@ relationships:
 links:
   Finite field arithmetic § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Finite_field_arithmetic#Multiplication
   Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteFieldExtensions
+  path: definitions/Catalogue/FiniteFieldExtensions.lean
+  declarations:
+    - name: Catalogue.finiteFieldSquaring
+      lines: [38, 44]
+      source: |-
+        /-- Finite field squaring `a ↦ a^2 := aa`: the coordinates of `a^2` in the basis
+        `1, y, …, y^(n - 1)` as polynomials in the coordinates of `a`. -/
+        noncomputable def finiteFieldSquaring (n : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : Polynomial K) (hdeg : g.degree ≤ n) (hcoeff : g.coeff n = 1) :
+            Fin n → MvPolynomial (Fin n) K :=
+          diagonalPolynomial (FiniteFieldExtensions.basis n K g hdeg hcoeff)
+            (FiniteFieldExtensions.basis n K g hdeg hcoeff) (LinearMap.mul K (FiniteFieldExtensions K g))

@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001355
+kind: multilinear
+name: AES column ring multiplication
+slug: aes-column-ring-multiplication
+symbol: 's \otimes t'
+
+aliases:
+  - Multiplication of AES words
+  - Multiplication in GF(2^8)[x]/(x^4 + 1)
+
+summary: >-
+  The product of two four-byte columns as polynomials over the AES field taken
+  modulo x⁴ + 1, which is their cyclic convolution with byte products in the
+  AES field.
+
+tags: [algebra, multiplication, finite-field, polynomial-quotient, characteristic-two]
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: s
+    object: O000376
+    bindings: {K: {parameter: K}}
+  - symbol: t
+    object: O000376
+    bindings: {K: {parameter: K}}
+output:
+  symbol: r
+  object: O000376
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000376
+  bindings: {K: {parameter: K}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $s = \sum_{i<4} s_ix^i$ and $t = \sum_{j<4} t_jx^j$ with bytes
+    $s_i, t_j$ in the AES field, and write $\bullet$ for multiplication in the
+    AES field. Since $x^4 = 1$ in the quotient, the bytes of the product are,
+    for $0 \le k < 4$,
+  expression: >-
+    r_k \coloneqq \sum_{i=0}^{3} s_i \bullet t_{(k - i) \bmod 4}\,.
+
+relationships:
+  - type: uses
+    map: M001350
+    bindings: {K: {parameter: K}}
+    description: It multiplies sixteen pairs of bytes in the AES field and adds the products.
+
+references: [P000875, P000876]
+
+links:
+  Rijndael MixColumns, Wikipedia: https://en.wikipedia.org/wiki/Rijndael_MixColumns
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesColumnRing
+  path: definitions/Catalogue/AesColumnRing.lean
+  declarations:
+    - name: Catalogue.aesColumnRingMultiplication
+      lines: [47, 52]
+      source: |-
+        /-- Multiplication in the AES column ring, the bilinear map `(s, t) ↦ st` over the field with two
+        elements, whose bytes are `r_k := ∑ i < 4, s_i • t_{(k - i) mod 4}` with `•` the product of the
+        AES field. -/
+        noncomputable def aesColumnRingMultiplication :
+            AesColumnRing →ₗ[ZMod 2] AesColumnRing →ₗ[ZMod 2] AesColumnRing :=
+          LinearMap.mul (ZMod 2) AesColumnRing

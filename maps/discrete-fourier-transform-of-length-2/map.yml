@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001253
+kind: multilinear
+name: Discrete Fourier transform of length 2
+slug: discrete-fourier-transform-of-length-2
+symbol: '\mathrm{DFT}_{2}'
+
+aliases:
+  - DFT-2
+  - 2-point DFT
+
+summary: >-
+  The complex discrete Fourier transform of length 2, the sum and the difference
+  of two numbers, which is the butterfly of radix-2 fast Fourier transforms.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  K:
+    type: field
+    domain: D000013
+    description: The field of complex numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: 2, R: {parameter: K}}
+output:
+  symbol: '\hat{x}'
+  dimension: 2
+  description: The values $\hat{x}_0, \ldots, \hat{x}_{1}$ of the transform.
+
+definition:
+  type: formula
+  description: >-
+    Write $x = x_0e_0 + x_1e_1$. With the root of unity $\omega \coloneqq
+    e^{-2\pi i/2} = -1$, the transform of $x$ is the vector with the coordinates
+  expression: >-
+    \hat{x}_0 \coloneqq x_0 + x_1\,, \qquad \hat{x}_1 \coloneqq x_0 - x_1\,.
+
+relationships:
+  - type: specialization-of
+    map: M001251
+    bindings: {n: 2, R: {parameter: K}, omega: {literal: 'e^(-2 pi i/2)'}}
+    description: It is the complex discrete Fourier transform of length $2$.
+
+references: [P000855, P000856, P000857]
+
+links:
+  Discrete Fourier transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform
+  Discrete Fourier Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteFourierTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CyclicGroupAlgebras
+  path: definitions/Catalogue/CyclicGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.discreteFourierTransformOfLength2
+      lines: [73, 77]
+      source: |-
+        /-- The complex discrete Fourier transform of length 2, with `ω := e^{-2πi/2} = -1`:
+        `x̂_0 := x_0 + x_1` and `x̂_1 := x_0 - x_1`. -/
+        noncomputable def discreteFourierTransformOfLength2 :
+            CyclicGroupAlgebras 2 ℂ →ₗ[ℂ] (Fin 2 → ℂ) :=
+          discreteFourierTransform 2 ℂ (-1) isPrincipalRoot_neg_one_two
+    - name: Catalogue.isPrincipalRoot_neg_one_two
+      lines: [60, 62]
+      source: |-
+        /-- `-1 = e^{-2πi/2}` is a principal square root of unity in the complex numbers. -/
+        theorem isPrincipalRoot_neg_one_two : IsPrincipalRoot (-1 : ℂ) 2 :=
+          IsPrincipalRoot.of_isPrimitiveRoot (IsPrimitiveRoot.neg_one 0 (by norm_num))

@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001106
+kind: rational
+name: LU factorization
+slug: lu-factorization
+symbol: 'X \mapsto (L, U)'
+aliases:
+  - LU decomposition
+  - Doolittle factorization
+  - Gaussian elimination without pivoting
+
+summary: >-
+  The factors L and U of an n by n matrix X = LU over a field, with
+  L unit lower triangular and U upper triangular, which Gaussian elimination
+  without pivoting computes when the leading principal minors are nonzero.
+
+tags:
+  - linear-algebra
+  - matrix-algebra
+  - structured-matrix
+
+operation: lu-factorization
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: field
+    description: The base field.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: L - I + U
+  dimension: {expression: 'n^2', latex: 'n^2'}
+  description: >-
+    The entries $l_{ij}$ of $L$ below the diagonal and $u_{ij}$ of $U$ on and
+    above it, stored together as the entries of the matrix $L - I + U$ in
+    row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $X$ be an $n \times n$ matrix over $R$. For a list of row indices
+    $\rho$ and a list of column indices $\gamma$ of the same length, write
+    $X[\rho; \gamma]$ for the submatrix of $X$ in those rows and columns, and
+    let $\Delta_k \coloneqq \det X[1, \ldots, k; 1, \ldots, k]$ be the leading
+    principal minors, with $\Delta_0 \coloneqq 1$. When
+    $\Delta_1, \ldots, \Delta_{n-1}$ are invertible in $R$, the matrix
+    factors as $X = LU$, with $L$ unit lower triangular and $U$ upper
+    triangular, and the entries of the factors are
+  expression: >-
+    u_{ij} \coloneqq \frac{\det X[1, \ldots, i-1, i;\ 1, \ldots, i-1, j]}{\Delta_{i-1}}\ \ (i \le j)\,, \qquad l_{ij} \coloneqq \frac{\det X[1, \ldots, j-1, i;\ 1, \ldots, j]}{\Delta_j}\ \ (i > j)\,.
+
+references: [P000827, P000822, P000826]
+
+links:
+  LU decomposition, Wikipedia: https://en.wikipedia.org/wiki/LU_decomposition
+  LU Decomposition, Wolfram MathWorld: https://mathworld.wolfram.com/LUDecomposition.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.LuFactorization
+  path: definitions/Catalogue/Maps/LuFactorization.lean
+  declarations:
+    - name: Catalogue.luFactorization
+      lines: [13, 23]
+      source: |-
+        /-- The LU factorization `X = LU` of an `n × n` matrix `X` over a field `F`, with `L` unit lower
+        triangular and `U` upper triangular: the entries of `L - I + U` in row-major order, `u_ij` on and
+        above the diagonal and `l_ij` below it, as rational functions of the entries of `X` in row-major
+        order. -/
+        noncomputable def luFactorization (n : ℕ) (F : Type*) [Field F] :
+            Fin (n * n) → StraightLine.Division.RatFun (n * n) F :=
+          let X : Matrix (Fin n) (Fin n) (StraightLine.Division.RatFun (n * n) F) :=
+            Matrix.of fun i j => StraightLine.Division.vars (n * n) F (finProdFinEquiv (i, j))
+          vecOfMatrix (Matrix.of fun i j =>
+            if i ≤ j then borderedMinor X i i j / leadingMinor X i i.2.le
+            else borderedMinor X j i j / leadingMinor X (j + 1) j.2)
+    - name: Catalogue.borderedMinor
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [378, 382]
+      source: |-
+        /-- For `k < n`, the determinant of the `(k + 1) × (k + 1)` submatrix of an `n × n` matrix `M` in
+        the rows `0, …, k - 1, r` and the columns `0, …, k - 1, c`, counted from `0`. -/
+        def borderedMinor {n : ℕ} (M : Matrix (Fin n) (Fin n) A) (k : ℕ) (r c : Fin n) : A :=
+          (M.submatrix (fun t : Fin (k + 1) => if h : (t : ℕ) < k ∧ (t : ℕ) < n then ⟨t, h.2⟩ else r)
+            (fun t : Fin (k + 1) => if h : (t : ℕ) < k ∧ (t : ℕ) < n then ⟨t, h.2⟩ else c)).det
+    - name: Catalogue.leadingMinor
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [373, 376]
+      source: |-
+        /-- The leading principal minor `Δ_k`, the determinant of the upper left `k × k` submatrix of an
+        `n × n` matrix, for `k ≤ n`; `Δ_0 = 1`. -/
+        def leadingMinor {n : ℕ} (M : Matrix (Fin n) (Fin n) A) (k : ℕ) (hk : k ≤ n) : A :=
+          (M.submatrix (Fin.castLE hk) (Fin.castLE hk)).det

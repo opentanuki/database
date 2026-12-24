@@ -34,8 +34,8 @@ output:
   dimension: {expression: '2^n', latex: '2^n'}
   description: >-
     The product $F^{2^n}$ of copies of $F$, with one coordinate for each subset
-    $U$ of $\{1, \ldots, n\}$, ordered by the binary numbers whose bits mark
-    their elements.
+    $U$ of $\{1, \ldots, n\}$, ordered by the numbers
+    $\sum_{s \in U} 2^{s-1}$.
 
 definition:
   type: object-operation
@@ -46,11 +46,29 @@ definition:
     Write $x = \sum_S x_S e_S$. For each subset $U$ of $\{1, \ldots, n\}$, the
     linear form that sends $e_S$ to $1$ when $S \subseteq U$ and to $0$
     otherwise is an algebra homomorphism to $F$, because $S \cup T \subseteq U$
-    exactly when $S \subseteq U$ and $T \subseteq U$. In the binary order these
-    $2^n$ forms have a unitriangular matrix, so over every field they together
-    form an isomorphism onto $F^{2^n}$, whose inverse is the Möbius transform.
+    exactly when $S \subseteq U$ and $T \subseteq U$. In the order of the
+    numbers $\sum_{s \in U} 2^{s-1}$ these $2^n$ forms have a unitriangular
+    matrix, so over every field they together form an isomorphism onto
+    $F^{2^n}$, whose inverse is the Möbius transform.
     The zeta transform is
   expression: >-
     \hat{x}_U \coloneqq \sum_{S \subseteq U} x_S\,.
 
 references: [P000428]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BooleanUnionSemilatticeAlgebras
+  path: definitions/Catalogue/BooleanUnionSemilatticeAlgebras.lean
+  declarations:
+    - name: Catalogue.booleanSemilatticeFourierTransform
+      lines: [85, 92]
+      source: |-
+        /-- The zeta transform of `F[2^[n], ∪]`, `x ↦ x̂` with `x̂_U := ∑_{S ⊆ U} x_S`, a linear map to the
+        coordinate space `Fin (2^n) → F` indexed by the numbers of the subsets `U`. The subset with number
+        `S` lies in the one with number `U` when `S ||| U = U`. The record takes `n ≥ 1`; the definition
+        also accepts `n = 0`. -/
+        noncomputable def booleanSemilatticeFourierTransform (n : ℕ) (F : Type*) [Field F] :
+            BooleanUnionSemilatticeAlgebras n F →ₗ[F] (Fin (2 ^ n) → F) :=
+          (Matrix.of fun U S : Fin (2 ^ n) => if (S : ℕ) ||| U = U then (1 : F) else 0).mulVecLin ∘ₗ
+            (BooleanUnionSemilatticeAlgebras.basis n F).equivFun.toLinearMap

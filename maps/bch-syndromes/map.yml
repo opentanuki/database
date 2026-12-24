@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001396
+kind: multilinear
+name: BCH syndromes
+slug: bch-syndromes
+symbol: 'r \mapsto (r(\alpha^b), \ldots, r(\alpha^{b+\delta-2}))'
+
+aliases:
+  - Syndrome computation for BCH codes
+
+summary: >-
+  The first step of decoding a BCH code, which evaluates the received word
+  over the field of symbols at δ - 1 consecutive powers of an element of an
+  extension field, a linear map over the field of symbols.
+
+tags: [algebra, polynomial, finite-field, field-extension, linear-algebra]
+
+operation: syndrome
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the code.
+  e:
+    type: positive-integer
+    description: The degree of the extension field L over K, so that n divides q^e - 1.
+  h:
+    type: element
+    description: A monic irreducible polynomial of degree e over K, which defines L.
+  alpha:
+    type: element
+    description: An element of $L \coloneqq K[y]/(h)$ of multiplicative order $n$.
+  b:
+    type: nonnegative-integer
+    description: The exponent of the first consecutive root.
+  delta:
+    type: positive-integer
+    description: The designed distance, at least 2.
+  k:
+    type: positive-integer
+    description: The dimension of the code, n minus the degree of the generator polynomial.
+  K:
+    type: finite-field
+    description: The field of symbols, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: r
+    dimension: {expression: 'n'}
+    description: The received word $r_0, \ldots, r_{n-1}$ over $K$, the coefficients of a polynomial of degree less than $n$.
+output:
+  symbol: S
+  dimension: {expression: 'e*(delta - 1)', latex: 'e(\delta - 1)'}
+  description: >-
+    The syndromes $S_0, \ldots, S_{\delta-2}$, elements of $L$, each written in
+    the basis $1, y, \ldots, y^{e-1}$ and listed one after another, so that the
+    coefficient of $y^t$ in $S_j$ is coordinate $ej + t$, counting from $0$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $L \coloneqq K[y]/(h)$, and write the received word as
+    $r = \sum_{i<n} r_ix^i$ with coefficients in $K$. A word is a codeword
+    exactly when it vanishes at $\alpha^b, \ldots, \alpha^{b+\delta-2}$, and
+    the syndromes are these values in $L$, for $0 \le j \le \delta - 2$,
+  expression: >-
+    S_j \coloneqq r(\alpha^{b+j}) = \sum_{i=0}^{n-1} r_i\,\alpha^{(b+j)\,i}\,.
+
+references: [P000891, P000325]
+
+links:
+  BCH code, Wikipedia: https://en.wikipedia.org/wiki/BCH_code
+  BCH Code, Wolfram MathWorld: https://mathworld.wolfram.com/BCHCode.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.BchSyndromes
+  path: definitions/Catalogue/Maps/BchSyndromes.lean
+  declarations:
+    - name: Catalogue.bchSyndromes
+      lines: [7, 19]
+      source: |-
+        /-- The BCH syndromes of a received word `r = ∑ i < n, r_i x^i` over `K`: the values
+        `S_j := r(α^(b+j)) = ∑ i < n, r_i α^((b+j)i)` in `L := K[y]/(h)` for `j ≤ δ - 2`, each written in
+        the basis `1, y, …, y^(e-1)` of `L` (for `h` monic of degree `e`, given by `h.degree ≤ e` and
+        `h.coeff e = 1`); coordinate `t` of `S_j` has index `e j + t`. The record's `K` is finite, `h` is
+        irreducible, `α` has multiplicative order `n`, and the record has a dimension `k` and asks for
+        `δ ≥ 2`; the definition accepts every field and every `δ` (for `δ ≤ 1` there are no syndromes) and
+        does not take `k`, on which the syndromes do not depend. -/
+        noncomputable def bchSyndromes (n e : ℕ) (K : Type*) [Field K] (h : Polynomial K)
+            (hdeg : h.degree ≤ e) (hcoeff : h.coeff e = 1) (α : AdjoinRoot h) (b δ : ℕ) :
+            (Fin n → K) →ₗ[K] (Fin ((δ - 1) * e) → K) :=
+          LinearMap.pi fun o : Fin ((δ - 1) * e) =>
+            (monicQuotientBasis h e hdeg hcoeff).coord (finProdFinEquiv.symm o).2 ∘ₗ
+              Fintype.linearCombination K fun i : Fin n => (α ^ (b + (finProdFinEquiv.symm o).1)) ^ (i : ℕ)

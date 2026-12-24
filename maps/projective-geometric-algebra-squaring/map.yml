@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001232
+kind: polynomial
+name: Projective geometric algebra squaring
+slug: projective-geometric-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the projective geometric algebra.
+
+tags: [algebra, associative-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000345
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000345
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000345
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets of $\{0, 1, 2, 3\}$, let $N(S,
+    T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$, and let
+    $\varepsilon(A)$ be $0$ when $0 \in A$ and $1$ otherwise, the product of the
+    squares of the generators $e_i$ with $i \in A$. The coefficients of the
+    square of $x$ are, for $U \subseteq \{0, 1, 2, 3\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,x_T\,.
+
+relationships:
+  - type: derived-from
+    map: M001231
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+  - type: specialization-of
+    map: M001201
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the square in $Cl_{p,q,r}(R)$ with $p = 3$, $q = 0$, and $r = 1$.
+
+references: [P000847]
+
+links:
+  Geometric algebra § Geometric product, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Geometric_product
+  Geometric Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/GeometricAlgebra.html
+  Plane-based geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.projectiveGeometricAlgebraSquaring
+      lines: [55, 60]
+      source: |-
+        /-- Squaring in projective geometric algebra, `x ↦ x^2 := xx`: the coordinates of `x^2` in the
+        basis `e_S` as polynomials in the coordinates of `x`. -/
+        noncomputable def projectiveGeometricAlgebraSquaring (R : Type*) [CommRing R] :
+            Fin 16 → MvPolynomial (Fin 16) R :=
+          diagonalPolynomial (ProjectiveGeometricAlgebra.basis R) (ProjectiveGeometricAlgebra.basis R)
+            (LinearMap.mul R (ProjectiveGeometricAlgebra R))

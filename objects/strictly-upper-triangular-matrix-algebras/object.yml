@@ -12,6 +12,7 @@ tags:
   - algebra
   - associative-algebra
   - matrix-algebra
+structure: algebra
 
 families: [F000141]
 
@@ -50,12 +51,14 @@ properties:
   - property: associative
     value: true
     justification: Matrix multiplication is associative.
+    proof: {graph: algebras-of-matrices-properties, node: sut-associative}
   - property: nilpotent
     value: true
     justification: >-
       A product of $k$ strictly upper triangular matrices vanishes in every
       entry $(i, j)$ with $j - i < k$, so every product of $n$ elements is zero.
     references: [P000314]
+    proof: {graph: algebras-of-matrices-properties, node: sut-nilpotent}
   - property: unital
     value: false
     assumptions:
@@ -63,17 +66,20 @@ properties:
     justification: >-
       An identity $e$ of a nilpotent algebra would satisfy $e = e^n = 0$, which
       is impossible because $N_n(R)$ is nonzero for $n \ge 2$.
+    proof: {graph: algebras-of-matrices-properties, node: sut-not-unital}
   - property: commutative
     value: true
     assumptions:
       - {parameter: n, predicate: at-most, value: 2}
     justification: The algebra $N_2(R)$ is spanned by $E_{12}$, whose square is zero.
+    proof: {graph: algebras-of-matrices-properties, node: sut-commutative-small}
   - property: commutative
     value: false
     assumptions:
       - {parameter: n, predicate: at-least, value: 3}
       - {parameter: R, predicate: nonzero-ring}
     justification: The product $E_{12}E_{23} = E_{13}$ differs from $E_{23}E_{12} = 0$.
+    proof: {graph: algebras-of-matrices-properties, node: sut-not-commutative}
 
 relationships:
   - type: subalgebra-of
@@ -86,3 +92,88 @@ relationships:
 links:
   Triangular matrix § Strictly triangular matrix, Wikipedia: https://en.wikipedia.org/wiki/Triangular_matrix#Strictly_triangular_matrix
   Strictly Upper Triangular Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/StrictlyUpperTriangularMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.StrictlyUpperTriangularMatrixAlgebras
+  path: definitions/Catalogue/StrictlyUpperTriangularMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.StrictlyUpperTriangularMatrixAlgebras
+      lines: [33, 36]
+      source: |-
+        /-- The algebra `N_n(R)` of strictly upper triangular `n × n` matrices over a commutative ring `R`,
+        with the matrix product. -/
+        abbrev StrictlyUpperTriangularMatrixAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          ↥(strictlyUpperTriangularSubalgebra n R)
+    - name: Catalogue.StrictlyUpperTriangularMatrixAlgebras.basis
+      lines: [38, 53]
+      source: |-
+        /-- The basis of matrix units `E_ij`, `i < j`, of `N_n(R)`, ordered by rows: the element with index
+        `strictCoord n i j h` is `E_ij`. -/
+        noncomputable def StrictlyUpperTriangularMatrixAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (n * (n - 1) / 2)) R (StrictlyUpperTriangularMatrixAlgebras n R) :=
+          (Basis.ofEquivFun (patternEquivFun (R := R)
+            (fun x : Fin n × Fin n => MatrixShape.skew.IsCoordinate x.1 x.2)
+            ({ toFun := Subtype.val, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl } :
+              StrictlyUpperTriangularMatrixAlgebras n R →ₗ[R] Matrix (Fin n) (Fin n) R)
+            Subtype.val_injective
+            (fun x i j h => (show ∀ i j, j ≤ i → x.1 i j = 0 from x.2) i j
+              (by simpa [MatrixShape.IsCoordinate] using h))
+            (fun y => ⟨patternMatrix _ y, show ∀ i j, j ≤ i → patternMatrix _ y i j = 0 from
+              fun i j h => by
+                have h' : ¬((i : ℕ) < j) := not_lt.mpr (Fin.le_def.mp h)
+                simp [patternMatrix, MatrixShape.IsCoordinate, h']⟩)
+            (fun _ => rfl))).reindex (finCongr (MatrixShape.dim_skew n))
+    - name: Catalogue.strictlyUpperTriangularSubalgebra
+      lines: [17, 31]
+      source: |-
+        /-- The strictly upper triangular `n × n` matrices over `R`, a non-unital subalgebra of `M_n(R)`. -/
+        def strictlyUpperTriangularSubalgebra (n : ℕ) (R : Type*) [CommRing R] :
+            NonUnitalSubalgebra R (Matrix (Fin n) (Fin n) R) where
+          carrier := {M | ∀ i j, j ≤ i → M i j = 0}
+          add_mem' ha hb i j h := by
+            rw [Matrix.add_apply, ha i j h, hb i j h, add_zero]
+          zero_mem' _ _ _ := rfl
+          mul_mem' {M N} hM hN i j h := by
+            rw [Matrix.mul_apply]
+            refine Finset.sum_eq_zero fun k _ => ?_
+            by_cases hk : k ≤ i
+            · rw [hM i k hk, zero_mul]
+            · rw [hN k j (h.trans (not_le.mp hk).le), mul_zero]
+          smul_mem' c M hM i j h := by
+            rw [Matrix.smul_apply, hM i j h, smul_zero]
+    - name: Catalogue.strictCoord
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [282, 287]
+      source: |-
+        /-- The index of the position `(i, j)`, `i < j`, among the positions above the diagonal of an
+        `n × n` matrix in row-major order. -/
+        def strictCoord (n : ℕ) (i j : Fin n) (h : i < j) : Fin (n * (n - 1) / 2) :=
+          Fin.cast (MatrixShape.dim_skew n)
+            ((positionEquiv fun x : Fin n × Fin n => MatrixShape.skew.IsCoordinate x.1 x.2).symm
+              ⟨(i, j), by simpa [MatrixShape.IsCoordinate] using h⟩)
+    - name: Catalogue.StrictlyUpperTriangularMatrixAlgebras.basis_apply
+      lines: [64, 70]
+      source: |-
+        /-- The basis element of index `strictCoord n i j h` is the matrix unit `E_ij`. -/
+        theorem basis_apply (n : ℕ) (R : Type*) [CommRing R] (i j : Fin n) (h : i < j) :
+            (basis n R (strictCoord n i j h) : Matrix (Fin n) (Fin n) R) = Matrix.single i j 1 := by
+          rw [basis, Basis.reindex_apply, Basis.coe_ofEquivFun]
+          exact patternMatrix_single (R := R)
+            (fun x : Fin n × Fin n => MatrixShape.skew.IsCoordinate x.1 x.2) (i, j)
+            (by simpa [MatrixShape.IsCoordinate] using h)
+    - name: Catalogue.StrictlyUpperTriangularMatrixAlgebras.basis_mul_basis
+      lines: [72, 82]
+      source: |-
+        /-- The products of the basis elements are `E_ij E_kl = δ_jk E_il`. -/
+        theorem basis_mul_basis (n : ℕ) (R : Type*) [CommRing R] (i j k l : Fin n) (h : i < j)
+            (h' : k < l) : basis n R (strictCoord n i j h) * basis n R (strictCoord n k l h') =
+              if hjk : j = k then basis n R (strictCoord n i l (h.trans (hjk.le.trans_lt h'))) else 0 := by
+          apply Subtype.ext
+          rw [NonUnitalSubalgebra.coe_mul, basis_apply, basis_apply]
+          split_ifs with hjk
+          · subst hjk
+            rw [basis_apply, Matrix.single_mul_single_same, one_mul]
+          · rw [Matrix.single_mul_single_of_ne _ _ _ _ hjk]
+            rfl

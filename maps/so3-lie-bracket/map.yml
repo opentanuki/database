@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001112
+kind: multilinear
+name: Lie bracket of so(3)
+slug: so3-lie-bracket
+symbol: '[\cdot,\cdot]_{\mathfrak{so}(3)}'
+aliases:
+  - Cross product
+  - Vector product
+
+summary: >-
+  The bracket of the rotation Lie algebra so(3), the cross product of two
+  vectors with three coordinates over a commutative ring.
+
+tags: [algebra, lie-algebra, linear-algebra, low-dimensional]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    object: O000321
+    bindings: {R: {parameter: R}}
+  - symbol: v
+    object: O000321
+    bindings: {R: {parameter: R}}
+output:
+  symbol: w
+  object: O000321
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000321
+  bindings: {R: {parameter: R}}
+  operation: bracket
+  coefficient_ring: D000002
+  description: >-
+    Write $u = u_1 L_1 + u_2 L_2 + u_3 L_3$ and $v = v_1 L_1 + v_2 L_2 + v_3 L_3$
+    for two elements of $\mathfrak{so}(3)_R$. Their bracket is the cross
+    product
+  expression: >-
+    w \coloneqq [u, v] = (u_2 v_3 - u_3 v_2)\,L_1 + (u_3 v_1 - u_1 v_3)\,L_2 + (u_1 v_2 - u_2 v_1)\,L_3\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000009
+    bindings: {R: {parameter: R}}
+    description: >-
+      Identifying $L_1$, $L_2$, and $L_3$ with the quaternions $i$, $j$, and
+      $k$ carries the bracket to the cross product of pure quaternions,
+      coordinate by coordinate.
+  - type: specialization-of
+    map: M000451
+    bindings: {n: 3, F: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: field}
+    description: >-
+      It is the orthogonal Lie bracket for $n = 3$, written in the basis
+      $-A_{23}$, $A_{13}$, $-A_{12}$, which differs from the basis of
+      $\mathfrak{so}_3(F)$ by signs and order.
+  - type: restriction-of
+    map: M000635
+    bindings: {n: 3, R: {parameter: R}}
+    description: >-
+      It is the commutator of $3 \times 3$ matrices restricted to the
+      alternating matrices $[u]_\times$, written in their coordinates $u_1$,
+      $u_2$, and $u_3$.
+
+references: [P000829, P000833]
+
+links:
+  Cross product § Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/Cross_product#Lie_algebra
+  Cross Product, Wolfram MathWorld: https://mathworld.wolfram.com/CrossProduct.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.So3LieAlgebra
+  path: definitions/Catalogue/So3LieAlgebra.lean
+  declarations:
+    - name: Catalogue.so3LieBracket
+      lines: [60, 64]
+      source: |-
+        /-- The bracket of `so(3)_R`, the bilinear map `(u, v) ↦ [u, v]`, whose coordinates are those of
+        the cross product `u × v`. -/
+        noncomputable def so3LieBracket (R : Type*) [CommRing R] :
+            So3LieAlgebra R →ₗ[R] So3LieAlgebra R →ₗ[R] So3LieAlgebra R :=
+          LinearMap.mul R (So3LieAlgebra R)

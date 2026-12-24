@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000324
+name: Lie algebra se(3)
+slug: se3-lie-algebra
+symbol: '\mathfrak{se}(3)_R'
+aliases:
+  - Lie algebra of rigid motions
+  - Lie algebra of the special Euclidean group
+  - Twist algebra
+summary: >-
+  The six-dimensional Lie algebra of twists, the infinitesimal rigid motions
+  of three-dimensional space, which combines the rotations of so(3) with the
+  translations they act on by the cross product.
+tags: [algebra, lie-algebra, matrix-algebra]
+structure: algebra
+families: [F000180]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Write $u \times v$ for the cross product of two vectors $u, v \in R^3$, and
+    $[u]_\times$ for the alternating $3 \times 3$ matrix with
+    $[u]_\times v = u \times v$. The Lie algebra $\mathfrak{se}(3)_R$ is the
+    free $R$-module of twists $(\omega, v)$, the pairs of an angular part
+    $\omega \in R^3$ and a linear part $v \in R^3$, with the bracket
+
+    $$[(\omega_1, v_1), (\omega_2, v_2)] \coloneqq (\omega_1 \times \omega_2,\ \omega_1 \times v_2 - \omega_2 \times v_1)\,.$$
+
+    Its basis consists of the rotations $J_1, J_2, J_3$, the twists with
+    $\omega$ a standard basis vector and $v = 0$, followed by the translations
+    $P_1, P_2, P_3$, the twists with $\omega = 0$ and $v$ a standard basis
+    vector. With $\varepsilon_{abc}$ the Levi-Civita symbol, the bracket on the
+    basis is
+
+    $$[J_a, J_b] = \sum_{c=1}^{3} \varepsilon_{abc} J_c\,, \qquad
+    [J_a, P_b] = \sum_{c=1}^{3} \varepsilon_{abc} P_c\,, \qquad
+    [P_a, P_b] = 0\,.$$
+
+    The map that sends $(\omega, v)$ to the $4 \times 4$ matrix
+
+    $$\begin{pmatrix} [\omega]_\times & v \\ 0 & 0 \end{pmatrix}$$
+
+    identifies $\mathfrak{se}(3)_R$ with a Lie subalgebra of
+    $\mathfrak{gl}_4(R)$, on which the bracket is the commutator of matrices.
+
+dimension: 6
+basis: [J_1, J_2, J_3, P_1, P_2, P_3]
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      The bracket is the commutator of the $4 \times 4$ matrices that
+      represent the twists, which is alternating and satisfies the Jacobi
+      identity.
+    references: [P000833]
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: se3-lie}
+  - property: anticommutative
+    value: true
+    justification: >-
+      The bracket of a twist with itself is
+      $(\omega \times \omega,\ \omega \times v - \omega \times v) = 0$.
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: se3-anticommutative}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      Since $[J_1, J_2] = J_3$ and $[J_1, J_3] = -J_2$, repeated brackets with
+      $J_1$ never annihilate $J_2$.
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: se3-not-nilpotent}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: The translations $P_1$, $P_2$, and $P_3$ span a proper nonzero ideal.
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: se3-not-simple}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The translations span a nonzero abelian ideal, since the bracket of a
+      rotation with a translation is a translation and the bracket of two
+      translations is zero.
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: se3-not-semisimple}
+
+relationships:
+  - type: subalgebra-of
+    object: O000320
+    bindings: {n: 4, R: {parameter: R}}
+    description: >-
+      The map $(\omega, v) \mapsto \begin{pmatrix} [\omega]_\times & v \\ 0 & 0 \end{pmatrix}$
+      identifies it with a Lie subalgebra of $\mathfrak{gl}_4(R)$.
+
+references: [P000833, P000829]
+
+links:
+  Screw theory § Twists as elements of a Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/Screw_theory#Twists_as_elements_of_a_Lie_algebra
+  Euclidean group, Wikipedia: https://en.wikipedia.org/wiki/Euclidean_group
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Se3LieAlgebra
+  path: definitions/Catalogue/Se3LieAlgebra.lean
+  declarations:
+    - name: Catalogue.Se3LieAlgebra
+      lines: [37, 41]
+      source: |-
+        /-- The Lie algebra `se(3)_R` of twists over a commutative ring `R`: the free `R`-module with basis
+        `J_1, J_2, J_3, P_1, P_2, P_3` and the bracket `[J_a, J_b] := ∑ c, ε_abc J_c`,
+        `[J_a, P_b] := ∑ c, ε_abc P_c`, `[P_a, P_b] := 0`, the product of this type. -/
+        abbrev Se3LieAlgebra (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (Se3LieAlgebra.tensor R)
+    - name: Catalogue.Se3LieAlgebra.basis
+      lines: [43, 46]
+      source: |-
+        /-- The basis `J_1, J_2, J_3, P_1, P_2, P_3` of the algebra. -/
+        noncomputable def Se3LieAlgebra.basis (R : Type*) [CommRing R] :
+            Basis (Fin 6) R (Se3LieAlgebra R) :=
+          StructAlg.basis
+    - name: Catalogue.Se3LieAlgebra.tensor
+      lines: [24, 35]
+      source: |-
+        /-- The structure constants of `se(3)_R`, in the basis `J_1, J_2, J_3, P_1, P_2, P_3`, where `ε_abc`
+        is the Levi-Civita symbol `So3LieAlgebra.tensor`: `[J_a, J_b] := ∑ c, ε_abc J_c`,
+        `[J_a, P_b] := ∑ c, ε_abc P_c`, `[P_a, J_b] := ∑ c, ε_abc P_c`, and `[P_a, P_b] := 0`, the indices
+        `0, 1, 2` standing for `J_1, J_2, J_3` and `3, 4, 5` for `P_1, P_2, P_3`. -/
+        def Se3LieAlgebra.tensor (R : Type*) [CommRing R] : Tensor 6 6 6 R :=
+          fun a b c =>
+            let ε := So3LieAlgebra.tensor R (Se3LieAlgebra.component a) (Se3LieAlgebra.component b)
+              (Se3LieAlgebra.component c)
+            if (a : ℕ) < 3 ∧ (b : ℕ) < 3 ∧ (c : ℕ) < 3 then ε
+            else if (a : ℕ) < 3 ∧ 3 ≤ (b : ℕ) ∧ 3 ≤ (c : ℕ) then ε
+            else if 3 ≤ (a : ℕ) ∧ (b : ℕ) < 3 ∧ 3 ≤ (c : ℕ) then ε
+            else 0
+    - name: Catalogue.Se3LieAlgebra.component
+      lines: [19, 22]
+      source: |-
+        /-- The component `a mod 3` of a basis index: the index in `{1, 2, 3}` (from `0`) of the rotation
+        `J_a` or translation `P_a` that it stands for. -/
+        def Se3LieAlgebra.component (a : Fin 6) : Fin 3 :=
+          ⟨a % 3, Nat.mod_lt _ (by decide)⟩
+    - name: Catalogue.Se3LieAlgebra.instLieRing
+      lines: [79, 84]
+      source: |-
+        /-- The algebra is a Lie ring whose bracket is its product. -/
+        instance Se3LieAlgebra.instLieRing (R : Type*) [CommRing R] : LieRing (Se3LieAlgebra R) :=
+          StructAlg.lieRing
+            (StructAlg.mul_self_of_tensor (Se3LieAlgebra.tensor_lie R).1
+              (Se3LieAlgebra.tensor_lie R).2.1)
+            (StructAlg.leibniz_of_tensor (Se3LieAlgebra.tensor_lie R).2.2)
+    - name: Catalogue.Se3LieAlgebra.instLieAlgebra
+      lines: [86, 92]
+      source: |-
+        /-- The algebra is a Lie algebra over `R`. -/
+        instance Se3LieAlgebra.instLieAlgebra (R : Type*) [CommRing R] :
+            LieAlgebra R (Se3LieAlgebra R) :=
+          StructAlg.lieAlgebra
+            (StructAlg.mul_self_of_tensor (Se3LieAlgebra.tensor_lie R).1
+              (Se3LieAlgebra.tensor_lie R).2.1)
+            (StructAlg.leibniz_of_tensor (Se3LieAlgebra.tensor_lie R).2.2)

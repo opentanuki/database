@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001450
+kind: polynomial
+name: Polynomial evaluation
+slug: polynomial-evaluation
+symbol: '(a, x) \mapsto a(x)'
+
+aliases:
+  - Evaluation of a polynomial at a point
+  - Horner's rule
+
+summary: >-
+  The value at a point of a polynomial of degree at most n whose coefficients
+  are inputs as well, which Horner's rule computes with n multiplications and
+  n additions.
+
+tags:
+  - polynomial
+
+polynomial:
+  equality: formal
+  degree: {expression: 'n+1', latex: 'n+1'}
+  multidegree:
+    - 1
+    - {expression: 'n'}
+  homogeneous: false
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree bound, so that the polynomial has $n + 1$ coefficients.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    dimension: {expression: 'n+1', latex: 'n+1'}
+    description: >-
+      The coefficients $a_0, \ldots, a_n$ of a polynomial
+      $a(t) = a_0 + a_1t + \cdots + a_nt^n$ of degree at most $n$.
+  - symbol: x
+    dimension: 1
+    description: The point $x \in R$.
+output:
+  symbol: y
+  dimension: 1
+  description: The value $a(x) \in R$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write the polynomial as $a(t) = a_0 + a_1t + \cdots + a_nt^n$. Its value at
+    $x$, which Horner's rule computes by nested multiplication from the
+    innermost bracket outwards, is
+  expression: >-
+    a(x) \coloneqq \sum_{i=0}^{n} a_i\,x^i = a_0 + x\Bigl(a_1 + x\bigl(a_2 + \cdots + x\,(a_{n-1} + x\,a_n)\cdots\bigr)\Bigr)\,.
+
+relationships:
+  - type: derived-from
+    map: M001452
+    bindings: {m: {parameter: n}, n: 1, R: {parameter: R}}
+    description: >-
+      The value $a(x)$ is the remainder of $a$ on division by the monic
+      polynomial $t - x$, and the intermediate values of Horner's rule are the
+      coefficients of the quotient, a scheme known as synthetic division.
+
+references: [P000895, P000896, P000897, P000899, P000003]
+
+links:
+  Horner's method, Wikipedia: https://en.wikipedia.org/wiki/Horner%27s_method
+  Polynomial evaluation, Wikipedia: https://en.wikipedia.org/wiki/Polynomial_evaluation
+  Horner's Rule, Wolfram MathWorld: https://mathworld.wolfram.com/HornersRule.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.PolynomialEvaluation
+  path: definitions/Catalogue/Maps/PolynomialEvaluation.lean
+  declarations:
+    - name: Catalogue.polynomialEvaluation
+      lines: [9, 14]
+      source: |-
+        /-- Polynomial evaluation `(a, x) ↦ a(x) := ∑ i ≤ n, a_i x^i` of a polynomial of degree at most
+        `n`, as a polynomial in the coefficients `a_0, …, a_n` (variables `0, …, n`) and the point `x`
+        (variable `n + 1`). -/
+        noncomputable def polynomialEvaluation (n : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (n + 1 + 1)) R :=
+          fun _ => ∑ i : Fin (n + 1), X (Fin.castAdd 1 i) * X (Fin.natAdd (n + 1) 0) ^ (i : ℕ)

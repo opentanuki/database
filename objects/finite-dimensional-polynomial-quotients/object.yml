@@ -15,6 +15,7 @@ tags:
   - associative-algebra
   - polynomial
   - polynomial-quotient
+structure: algebra
 
 families: [F000142]
 
@@ -38,8 +39,8 @@ construction:
     lexicographic order with $x_1 > \cdots > x_r$. A monomial is standard for
     $I$ when it is not the leading monomial of any element of $I$, and the
     standard monomials form a basis of $K[x_1, \ldots, x_r]/I$, which is finite
-    because $I$ has finite codimension. The basis is ordered by the monomial
-    order, and the product of two standard monomials is the normal form of
+    because $I$ has finite codimension. The basis is listed in increasing
+    graded reverse lexicographic order, starting with $1$, and the product of two standard monomials is the normal form of
     their product, the unique combination of standard monomials congruent to
     it modulo $I$, which a Gröbner basis of $I$ computes.
 
@@ -54,9 +55,27 @@ properties:
   - property: unital
     value: true
     justification: The monomial $1$ is standard, since $I$ is proper, and it is the identity.
+    proof: {graph: polynomial-quotient-algebras-properties, node: fdpq-unital}
   - property: associative
     value: true
     justification: Associativity passes from the polynomial ring to the quotient.
+    proof: {graph: polynomial-quotient-algebras-properties, node: fdpq-associative}
   - property: commutative
     value: true
     justification: Commutativity passes from the polynomial ring to the quotient.
+    proof: {graph: polynomial-quotient-algebras-properties, node: fdpq-commutative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteDimensionalPolynomialQuotients
+  path: definitions/Catalogue/FiniteDimensionalPolynomialQuotients.lean
+  declarations:
+    - name: Catalogue.FiniteDimensionalPolynomialQuotients
+      lines: [23, 27]
+      source: |-
+        /-- The quotient `K[x_1, …, x_r]/I` of the polynomial ring by an ideal `I`, which for the record
+        is proper of finite codimension. -/
+        abbrev FiniteDimensionalPolynomialQuotients (r : ℕ) (K : Type*) [Field K]
+            (I : Ideal (MvPolynomial (Fin r) K)) : Type _ :=
+          MvPolynomial (Fin r) K ⧸ I

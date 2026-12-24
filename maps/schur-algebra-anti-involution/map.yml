@@ -57,3 +57,27 @@ references: [P000409]
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
   Schur Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/SchurAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SchurAlgebras
+  path: definitions/Catalogue/SchurAlgebras.lean
+  declarations:
+    - name: Catalogue.schurAlgebraAntiInvolution
+      lines: [108, 116]
+      source: |-
+        /-- The transpose `x^T := ∑ x_{i,j} ξ_{j,i}` on `S_F(n, r)`: the linear map that sends each `ξ_A` to
+        the sum of the basis elements `ξ_B` with `B = A^T`, which is `ξ_{A^T}`, since the orbit of `(j, i)`
+        has the transposed matrix of the orbit of `(i, j)`. The record takes `n, r ≥ 1`; the definition also
+        accepts `n = 0` and `r = 0`. -/
+        noncomputable def schurAlgebraAntiInvolution (n r : ℕ) (F : Type*) [Field F] :
+            SchurAlgebras n r F →ₗ[F] SchurAlgebras n r F :=
+          basisRelabel (SchurAlgebras.basis n r F) fun a c =>
+            SchurAlgebras.transpose n ((SchurAlgebras.matrices n r).getD a []) ==
+              (SchurAlgebras.matrices n r).getD c []
+    - name: Catalogue.SchurAlgebras.transpose
+      lines: [56, 58]
+      source: |-
+        /-- The transpose of an `n × n` matrix written row by row. -/
+        def transpose (n : ℕ) (A : List ℕ) : List ℕ :=
+          (List.range n).flatMap fun a => (List.range n).map fun b => A.getD (n * b + a) 0

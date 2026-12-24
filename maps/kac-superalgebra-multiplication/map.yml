@@ -15,6 +15,7 @@ parameters:
   F:
     type: field
     description: "The base field."
+    constraints: [The characteristic of F is not 2 or 3.]
 
 base_ring: F
 
@@ -39,3 +40,16 @@ definition:
     The product of two elements $x$ and $y$ of $K_{10}$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.KacJordanSuperalgebraK10
+  path: definitions/Catalogue/KacJordanSuperalgebraK10.lean
+  declarations:
+    - name: Catalogue.kacSuperalgebraMultiplication
+      lines: [77, 80]
+      source: |-
+        /-- The multiplication of `K_10`, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def kacSuperalgebraMultiplication (F : Type*) [Field F] [Invertible (2 : F)] :
+            KacJordanSuperalgebraK10 F →ₗ[F] KacJordanSuperalgebraK10 F →ₗ[F] KacJordanSuperalgebraK10 F :=
+          LinearMap.mul F (KacJordanSuperalgebraK10 F)

@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001102
+kind: multilinear
+name: Kronecker product
+slug: kronecker-product
+symbol: 'X \otimes Y'
+aliases:
+  - Tensor product of matrices
+  - Matrix direct product
+
+summary: >-
+  The bilinear map that sends an m by n matrix X and a p by q matrix Y to the
+  mp by nq block matrix whose blocks are the entries of X times Y.
+
+tags:
+  - linear-algebra
+  - matrix-algebra
+  - bilinear-complexity
+
+operation: kronecker-product
+objects: [O000100]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  m:
+    type: positive-integer
+    description: Number of rows of the first factor.
+  n:
+    type: positive-integer
+    description: Number of columns of the first factor.
+  p:
+    type: positive-integer
+    description: Number of rows of the second factor.
+  q:
+    type: positive-integer
+    description: Number of columns of the second factor.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: 'm*n', latex: 'mn'}
+    description: An $m \times n$ matrix over $R$, with its entries $x_{ij}$ in row-major order.
+  - symbol: Y
+    dimension: {expression: 'p*q', latex: 'pq'}
+    description: A $p \times q$ matrix over $R$, with its entries $y_{kl}$ in row-major order.
+output:
+  symbol: 'X \otimes Y'
+  dimension: {expression: 'm*n*p*q', latex: 'mnpq'}
+  description: An $mp \times nq$ matrix over $R$, with its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Index rows and columns from 1. The Kronecker product of $X$ and $Y$ is the
+    $mp \times nq$ block matrix whose block in block row $i$ and block column
+    $j$ is $x_{ij}Y$, that is, the matrix with the entries
+  expression: >-
+    (X \otimes Y)_{(i-1)p+k,\,(j-1)q+l} \coloneqq x_{ij}\, y_{kl}\,, \qquad 1 \le i \le m,\ 1 \le j \le n,\ 1 \le k \le p,\ 1 \le l \le q\,.
+
+references: [P000823, P000824, P000827]
+
+links:
+  Kronecker product, Wikipedia: https://en.wikipedia.org/wiki/Kronecker_product
+  Kronecker Product, Wolfram MathWorld: https://mathworld.wolfram.com/KroneckerProduct.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.KroneckerProduct
+  path: definitions/Catalogue/Maps/KroneckerProduct.lean
+  declarations:
+    - name: Catalogue.kroneckerProduct
+      lines: [13, 31]
+      source: |-
+        /-- The Kronecker product `X ⊗ Y` of an `m × n` matrix `X` and a `p × q` matrix `Y` over `R`, whose
+        entry in row `p i + k` and column `q j + l` is `x_ij y_kl`, all in row-major order. -/
+        def kroneckerProduct (R : Type*) [CommRing R] (m n p q : ℕ) :
+            (Fin (m * n) → R) →ₗ[R] (Fin (p * q) → R) →ₗ[R] (Fin (m * p * (n * q)) → R) :=
+          LinearMap.mk₂ R
+            (fun x y => vecOfMatrix (Matrix.reindex finProdFinEquiv finProdFinEquiv
+              (Matrix.kroneckerMap (· * ·) (denseOfCoords m n x) (denseOfCoords p q y))))
+            (fun x x' y => by
+              funext o
+              simp [vecOfMatrix, Matrix.kroneckerMap_apply, denseOfCoords, add_mul])
+            (fun c x y => by
+              funext o
+              simp [vecOfMatrix, Matrix.kroneckerMap_apply, denseOfCoords, mul_assoc])
+            (fun x y y' => by
+              funext o
+              simp [vecOfMatrix, Matrix.kroneckerMap_apply, denseOfCoords, mul_add])
+            (fun c x y => by
+              funext o
+              simp [vecOfMatrix, Matrix.kroneckerMap_apply, denseOfCoords, mul_left_comm])
+    - name: Catalogue.kroneckerProduct_apply
+      lines: [33, 39]
+      source: |-
+        /-- The entry of `X ⊗ Y` in row `p i + k` and column `q j + l` is `x_ij y_kl`. -/
+        theorem kroneckerProduct_apply (R : Type*) [CommRing R] (m n p q : ℕ) (x : Fin (m * n) → R)
+            (y : Fin (p * q) → R) (i : Fin m) (j : Fin n) (k : Fin p) (l : Fin q) :
+            kroneckerProduct R m n p q x y
+                (finProdFinEquiv (finProdFinEquiv (i, k), finProdFinEquiv (j, l))) =
+              x (finProdFinEquiv (i, j)) * y (finProdFinEquiv (k, l)) := by
+          simp [kroneckerProduct, vecOfMatrix, Matrix.kroneckerMap_apply, denseOfCoords]

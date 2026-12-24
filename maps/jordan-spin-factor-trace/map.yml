@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001557
+kind: multilinear
+name: Jordan spin factor trace
+slug: jordan-spin-factor-trace
+symbol: 'x \mapsto \operatorname{tr}(x)'
+
+summary: >-
+  The trace of the Jordan spin factor, twice the scalar part, which over the
+  real numbers is the sum of the two eigenvalues of an element of the algebra
+  of the second-order cone.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, linear-algebra]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of vector coordinates.
+  F:
+    type: field
+    description: The base field.
+    constraints: [The characteristic of F is not 2.]
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000232
+    bindings: {m: {parameter: m}, F: {parameter: F}}
+output:
+  symbol: t
+  dimension: 1
+  description: >-
+    The trace, as an element of $F$.
+
+definition:
+  type: object-operation
+  object: O000232
+  bindings: {m: {parameter: m}, F: {parameter: F}}
+  operation: trace
+  description: >-
+    Write an element of $J(F^m)$ as $x = (x_0, \bar{x})$ with $x_0 \in F$ and
+    $\bar{x} \in F^m$, and let $e \coloneqq (1, 0)$ be the identity. Every
+    element satisfies $x \circ x - 2x_0\,x + (x_0^2 - \bar{x} \cdot \bar{x})\,e
+    = 0$, so that its generic minimal polynomial is
+    $\lambda^2 - 2x_0\lambda + x_0^2 - \bar{x} \cdot \bar{x}$, and the trace is
+    the coefficient of $-\lambda$:
+  expression: >-
+    \operatorname{tr}(x) \coloneqq 2x_0\,.
+
+references: [P000910, P000911]
+
+links:
+  Symmetric cone § List of all simple Euclidean Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Symmetric_cone#List_of_all_simple_Euclidean_Jordan_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.JordanSpinFactorTrace
+  path: definitions/Catalogue/Maps/JordanSpinFactorTrace.lean
+  declarations:
+    - name: Catalogue.jordanSpinFactorTrace
+      lines: [9, 19]
+      source: |-
+        /-- The trace `tr(x) := 2 x_0` of `x = (x_0, x̄)` in the spin factor `J(F^m)`, the coefficient of
+        `-λ` in the generic minimal polynomial `λ^2 - 2 x_0 λ + x_0^2 - x̄ · x̄`, as a vector with one
+        coordinate. The record assumes that the characteristic of `F` is not `2`; the definition is stated
+        over every field and agrees with the record under that condition. -/
+        noncomputable def jordanSpinFactorTrace (m : ℕ) (F : Type*) [Field F] :
+            JordanSpinFactors m F →ₗ[F] (Fin 1 → F) where
+          toFun x := fun _ => 2 * x 0
+          map_add' x y := funext fun _ => by simp only [StructAlg.add_apply, Pi.add_apply, mul_add]
+          map_smul' c x := funext fun _ => by
+            simp only [StructAlg.smul_apply, RingHom.id_apply, Pi.smul_apply, smul_eq_mul]
+            ring

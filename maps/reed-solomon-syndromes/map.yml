@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001394
+kind: multilinear
+name: Reed-Solomon syndromes
+slug: reed-solomon-syndromes
+symbol: 'r \mapsto (r(\alpha^b), \ldots, r(\alpha^{b+n-k-1}))'
+
+aliases:
+  - Syndrome computation for Reed-Solomon codes
+
+summary: >-
+  The first step of decoding a cyclic Reed-Solomon code, which evaluates the
+  received word, read as a polynomial, at the n - k roots of the generator
+  polynomial.
+
+tags: [algebra, polynomial, finite-field, linear-algebra, structured-matrix]
+
+operation: syndrome
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the code, which divides the order of the multiplicative group of K.
+  k:
+    type: positive-integer
+    description: The dimension of the code, less than n.
+  alpha:
+    type: scalar
+    description: An element of $K$ of multiplicative order $n$.
+  b:
+    type: nonnegative-integer
+    description: The exponent of the first of the consecutive roots of the generator polynomial.
+  K:
+    type: finite-field
+    description: The field of symbols.
+
+base_ring: K
+
+inputs:
+  - symbol: r
+    dimension: {expression: 'n'}
+    description: The received word $r_0, \ldots, r_{n-1}$, the coefficients of a polynomial of degree less than $n$.
+output:
+  symbol: S
+  dimension: {expression: 'n - k', latex: 'n - k'}
+  description: The syndromes $S_0, \ldots, S_{n-k-1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write the received word as $r = \sum_{i<n} r_ix^i$. A word is a codeword
+    exactly when it vanishes at the roots $\alpha^b, \ldots, \alpha^{b+n-k-1}$
+    of the generator polynomial, and the syndromes are these values, for
+    $0 \le j < n - k$,
+  expression: >-
+    S_j \coloneqq r(\alpha^{b+j}) = \sum_{i=0}^{n-1} r_i\,\alpha^{(b+j)\,i}\,.
+
+references: [P000890, P000325]
+
+links:
+  Reed-Solomon error correction, Wikipedia: https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction
+  Reed-Solomon Code, Wolfram MathWorld: https://mathworld.wolfram.com/Reed-SolomonCode.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.ReedSolomonSyndromes
+  path: definitions/Catalogue/Maps/ReedSolomonSyndromes.lean
+  declarations:
+    - name: Catalogue.reedSolomonSyndromes
+      lines: [7, 13]
+      source: |-
+        /-- The Reed-Solomon syndromes of a received word `r = ∑ i < n, r_i x^i`: its values
+        `S_j := r(α^(b+j)) = ∑ i < n, r_i α^((b+j)i)` at the roots `α^b, …, α^(b+n-k-1)` of the generator
+        polynomial, for `j < n - k`, where `α` has multiplicative order `n`. The record asks for a finite
+        field; the definition accepts every field. -/
+        def reedSolomonSyndromes (n k b : ℕ) (K : Type*) [Field K] (α : K) (_hα : orderOf α = n) :
+            (Fin n → K) →ₗ[K] (Fin (n - k) → K) :=
+          (Matrix.of fun (j : Fin (n - k)) (i : Fin n) => α ^ ((b + j) * i)).mulVecLin

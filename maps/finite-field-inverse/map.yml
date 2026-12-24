@@ -42,12 +42,33 @@ definition:
   bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
   operation: inverse
   description: >-
-    Let $q$ be the number of elements of $K$. For a nonzero element $a$ of
-    $K[y]/(g)$, the norm $N(a) = a\,a^q \cdots a^{q^{n-1}}$ is a nonzero element
-    of $K$, and the inverse of $a$ is
+    For an element $a$ of $K[y]/(g)$, let $M_a$ be the matrix of
+    multiplication by $a$ in the basis $1, y, \ldots, y^{n-1}$, and let $e_0$ be
+    the coordinate vector of $1$. The inverse is the rational map whose
+    coordinates are those of $\operatorname{adj}(M_a)\,e_0$ divided by
+    $\det M_a$, defined at every nonzero $a$. Since $\det M_a$ is the norm
+    $N(a)$, the inverse agrees at every nonzero $a$ with
+    $N(a)^{-1}a^qa^{q^2} \cdots a^{q^{n-1}}$, where $q$ is the number of
+    elements of $K$, which is the form in which the Itoh-Tsujii method computes
+    it. The inverse is
   expression: >-
-    a^{-1} \coloneqq N(a)^{-1}\,a^{q}a^{q^2} \cdots a^{q^{n-1}}\,.
+    a^{-1} \coloneqq (\det M_a)^{-1}\operatorname{adj}(M_a)\,e_0\,.
 
 links:
   Finite field arithmetic § Multiplicative inverse, Wikipedia: https://en.wikipedia.org/wiki/Finite_field_arithmetic#Multiplicative_inverse
   Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteFieldExtensions
+  path: definitions/Catalogue/FiniteFieldExtensions.lean
+  declarations:
+    - name: Catalogue.finiteFieldInverse
+      lines: [66, 71]
+      source: |-
+        /-- The inverse `a ↦ a⁻¹` in `K[y]/(g)`, as rational functions of the coordinates of `a`: the
+        coordinates of the inverse of the generic element, `adj(M_a) e_0 / det(M_a)`. At a nonzero `a` of
+        the field it takes the value `N(a)⁻¹ a^q a^(q^2) ⋯ a^(q^(n-1))` of the record. -/
+        noncomputable def finiteFieldInverse (n : ℕ) (K : Type*) [Field K] [Fintype K] (g : Polynomial K)
+            (hdeg : g.degree ≤ n) (hcoeff : g.coeff n = 1) : Fin n → StraightLine.Division.RatFun n K :=
+          inverseRational (FiniteFieldExtensions.basis n K g hdeg hcoeff)

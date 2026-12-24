@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001558
+kind: polynomial
+name: Jordan spin factor determinant
+slug: jordan-spin-factor-determinant
+symbol: 'x \mapsto \det(x)'
+
+aliases:
+  - Second-order cone determinant
+  - Lorentz quadratic form
+
+summary: >-
+  The determinant $x_0^2 - \bar{x} \cdot \bar{x}$ of an element of the Jordan
+  spin factor with scalar part $x_0$ and vector part $\bar{x}$, which over the
+  real numbers is $x_0^2 - \lVert \bar{x} \rVert^2$, positive on the interior
+  of the second-order cone, and the argument of the logarithmic barrier of
+  second-order cone programming.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, polynomial]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of vector coordinates.
+  F:
+    type: field
+    description: The base field.
+    constraints: [The characteristic of F is not 2.]
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000232
+    bindings: {m: {parameter: m}, F: {parameter: F}}
+output:
+  symbol: D
+  dimension: 1
+  description: >-
+    The determinant, as an element of $F$.
+
+polynomial:
+  equality: formal
+  degree: 2
+  multidegree: [2]
+  homogeneous: true
+
+definition:
+  type: object-operation
+  object: O000232
+  bindings: {m: {parameter: m}, F: {parameter: F}}
+  operation: determinant
+  description: >-
+    Write an element of $J(F^m)$ as $x = (x_0, \bar{x})$ with $x_0 \in F$ and
+    $\bar{x} \in F^m$, and let $e \coloneqq (1, 0)$ be the identity. Every
+    element satisfies $x \circ x - 2x_0\,x + (x_0^2 - \bar{x} \cdot \bar{x})\,e
+    = 0$, so that its generic minimal polynomial is
+    $\lambda^2 - 2x_0\lambda + x_0^2 - \bar{x} \cdot \bar{x}$, and the
+    determinant is the constant term, which over the real numbers is
+    $x_0^2 - \lVert \bar{x} \rVert^2$:
+  expression: >-
+    \det(x) \coloneqq x_0^2 - \bar{x} \cdot \bar{x}\,.
+
+references: [P000910, P000911]
+
+links:
+  Symmetric cone § List of all simple Euclidean Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Symmetric_cone#List_of_all_simple_Euclidean_Jordan_algebras
+  Second-order cone programming, Wikipedia: https://en.wikipedia.org/wiki/Second-order_cone_programming
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanSpinFactors
+  path: definitions/Catalogue/JordanSpinFactors.lean
+  declarations:
+    - name: Catalogue.jordanSpinFactorDeterminant
+      lines: [38, 44]
+      source: |-
+        /-- The determinant `det(x) := x_0^2 - x̄ · x̄` of `x = (x_0, x̄)` in `J(F^m)`, in the coordinates
+        `x_0, x_1, …, x_m`. The record assumes that the characteristic of `F` is not 2, where this is
+        the constant term of the generic minimal polynomial; the formula is defined over every field and
+        agrees with the record under that condition. -/
+        noncomputable def jordanSpinFactorDeterminant (m : ℕ) (F : Type*) [Field F] :
+            Fin 1 → MvPolynomial (Fin (m + 1)) F :=
+          fun _ => X 0 ^ 2 - ∑ i : Fin m, X i.succ ^ 2

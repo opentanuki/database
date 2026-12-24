@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001054
+kind: multilinear
+name: Biquaternion total conjugation
+slug: biquaternion-total-conjugation
+symbol: 'q \mapsto \bar{q}^{\star}'
+aliases:
+  - Biconjugation
+  - Hermitian conjugation
+
+summary: >-
+  The total conjugate of a biquaternion, the composition of its quaternion and complex conjugates.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra]
+
+operation: anti-involution
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000311
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\bar{q}^{\star}'
+  object: O000311
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $q = q_r + hq_i$ with quaternions $q_r, q_i \in \mathbb{H}_R$, which hold the coordinates
+    of $q$ on $1, i, j, k$ and on $h, hi, hj, hk$, and write $\bar{x}$ for the quaternion conjugate
+    of a quaternion $x$. The total conjugate of $q$ composes the quaternion and complex conjugates,
+    negating the coordinates on $i, j, k, h$:
+  expression: >-
+    \bar{q}^{\star} \coloneqq \bar{q}_r - h\,\bar{q}_i\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000693
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      Under the basis change $i = e_3e_2$, $j = e_1e_3$, $k = e_2e_1$, and $h = e_1e_2e_3$, which
+      gives $hi = e_1$, $hj = e_2$, and $hk = e_3$, it is the reversion of $Cl_{3,0}(R)$.
+
+references: [P000813]
+
+links:
+  Biquaternion § Algebraic properties, Wikipedia: https://en.wikipedia.org/wiki/Biquaternion#Algebraic_properties
+  Biquaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Biquaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Biquaternions
+  path: definitions/Catalogue/Biquaternions.lean
+  declarations:
+    - name: Catalogue.biquaternionTotalConjugation
+      lines: [70, 75]
+      source: |-
+        /-- The total conjugation of the biquaternions, `q̄^⋆ := q̄_r - h q̄_i`, the composite of the
+        quaternion and the complex conjugations, which negates the coordinates on `i, j, k, h`. -/
+        noncomputable def biquaternionTotalConjugation (R : Type*) [CommRing R] :
+            Biquaternions R →ₗ[R] Biquaternions R :=
+          Hypercomplex.quaternionMap (complexConjugation R) ∘ₗ
+            (quaternionConjugation (ComplexNumbers R)).restrictScalars R
+    - name: Catalogue.Hypercomplex.quaternionMap
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [111, 116]
+      source: |-
+        /-- The linear map of quaternions over `S` that applies `f` to each of the four coordinates. -/
+        def quaternionMap {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (f : S →ₗ[R] S) :
+            Quaternion S →ₗ[R] Quaternion S where
+          toFun x := ⟨f x.re, f x.imI, f x.imJ, f x.imK⟩
+          map_add' x y := by ext <;> simp
+          map_smul' c x := by ext <;> simp
+    - name: Catalogue.complexConjugation
+      module: Catalogue.ComplexNumbers
+      path: definitions/Catalogue/ComplexNumbers.lean
+      lines: [36, 39]
+      source: |-
+        /-- Complex conjugation `a + bi ↦ a - bi`, the linear map that fixes `1` and sends `i` to `-i`. -/
+        noncomputable def complexConjugation (R : Type*) [CommRing R] :
+            ComplexNumbers R →ₗ[R] ComplexNumbers R :=
+          (ComplexNumbers.basis R).constr R ![ComplexNumbers.basis R 0, -ComplexNumbers.basis R 1]
+    - name: Catalogue.quaternionConjugation
+      module: Catalogue.Quaternions
+      path: definitions/Catalogue/Quaternions.lean
+      lines: [58, 63]
+      source: |-
+        /-- Quaternion conjugation, which negates the three imaginary coordinates:
+        `a + bi + cj + dk ↦ a - bi - cj - dk`. -/
+        def quaternionConjugation (R : Type*) [CommRing R] : Quaternions R →ₗ[R] Quaternions R where
+          toFun x := ⟨x.re, -x.imI, -x.imJ, -x.imK⟩
+          map_add' x y := by ext <;> simp [add_comm]
+          map_smul' c x := by ext <;> simp

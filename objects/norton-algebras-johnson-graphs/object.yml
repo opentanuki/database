@@ -8,6 +8,7 @@ summary: >-
   The Norton algebra on the eigenspace of the smallest eigenvalue of the
   Johnson graph of pairs, the symmetric edge weights with zero row sums.
 tags: [algebra, nonassociative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000168]
 
 parameters:
@@ -42,6 +43,12 @@ construction:
     $u_i \coloneqq (s_i - \sigma/(2n-2))/(n-2)$. The dimension is
     $n(n-1)/2 - n$, and the multiplication tensors in any two bases of $V$ are
     equivalent.
+    The coordinates of $f \in V$ are its values on the edges $\{i, j\}$ with
+    $2 \leq i < j \leq n$ other than $\{2, 3\}$, in lexicographic order of
+    $(i, j)$, and its values on the remaining edges $\{1, j\}$ and $\{2, 3\}$
+    follow from the zero row sums. So the basis element for an edge $e$ of
+    this list is the element of $V$ that is $1$ on $e$ and $0$ on the other
+    edges of the list.
 
 dimension:
   expression: 'n*(n-3)/2'
@@ -52,4 +59,89 @@ properties:
     value: true
     references: [P000376]
     justification: The entrywise product is commutative.
+    proof: {graph: norton-algebras-properties, node: johnson-commutative}
+
 references: [P000261, P000376]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NortonAlgebrasJohnsonGraphs
+  path: definitions/Catalogue/NortonAlgebrasJohnsonGraphs.lean
+  declarations:
+    - name: Catalogue.NortonAlgebrasJohnsonGraphs
+      lines: [81, 86]
+      source: |-
+        /-- The Norton algebra `N(J(n, 2), V_2)` over a field `F`: the space `V` of the weightings of the
+        edges of the complete graph on `n` points with zero row sums, with the Norton product
+        `f ⋆ g := π(f ∘ g)`, in the basis of the weightings `f_s` of `V` that are `1` on one coordinate
+        edge `s` and `0` on the others. -/
+        abbrev NortonAlgebrasJohnsonGraphs (n : ℕ) (F : Type*) [Field F] [CharZero F] : Type _ :=
+          StructAlg F (NortonAlgebrasJohnsonGraphs.tensor n F)
+    - name: Catalogue.NortonAlgebrasJohnsonGraphs.basis
+      lines: [88, 91]
+      source: |-
+        /-- The basis `f_s` of `N(J(n, 2), V_2)`, for the coordinate edges `s` in lexicographic order. -/
+        noncomputable def NortonAlgebrasJohnsonGraphs.basis (n : ℕ) (F : Type*) [Field F] [CharZero F] :
+            Basis (Fin (n * (n - 3) / 2)) F (NortonAlgebrasJohnsonGraphs n F) :=
+          StructAlg.basis
+    - name: Catalogue.NortonAlgebrasJohnsonGraphs.tensor
+      lines: [71, 77]
+      source: |-
+        /-- The structure constants of the Norton algebra in the basis `f_s`: the values on the
+        coordinate edges of `π(f_a ∘ f_b)`, where `∘` is the entrywise product. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] [CharZero F] :
+            Tensor (n * (n - 3) / 2) (n * (n - 3) / 2) (n * (n - 3) / 2) F :=
+          fun a b c =>
+            proj n (fun i j => extend n (Pi.single a (1 : F)) i j * extend n (Pi.single b (1 : F)) i j)
+              ((coordEdges n).getD c (0, 0)).1 ((coordEdges n).getD c (0, 0)).2
+    - name: Catalogue.NortonAlgebrasJohnsonGraphs.proj
+      lines: [62, 69]
+      source: |-
+        /-- The orthogonal projection `π(h)({i, j}) := h({i, j}) - u_i - u_j` onto `V` of a weighting `h`
+        (given at the edges `{a, b}` with `a < b`), with `u_i := (s_i - σ/(2n - 2))/(n - 2)`, the row sums
+        `s_i := ∑_{j ≠ i} h({i, j})`, and `σ := ∑ i, s_i`. -/
+        def proj (n : ℕ) {F : Type*} [Field F] (h : ℕ → ℕ → F) (i j : ℕ) : F :=
+          let s : ℕ → F := fun a => ∑ l ∈ range n, if l ≠ a then h (min a l) (max a l) else 0
+          let σ := ∑ a ∈ range n, s a
+          let u : ℕ → F := fun a => (s a - σ / (2 * n - 2)) / (n - 2)
+          h i j - u i - u j
+    - name: Catalogue.NortonAlgebrasJohnsonGraphs.extend
+      lines: [44, 60]
+      source: |-
+        /-- The weighting `f ∈ V` with coordinates `x`, at the edge `{i, j}` with `i < j`: the coordinate on
+        a coordinate edge, `f({0, k}) := -∑_{l ∉ {0, k}} f({l, k})` for `k ≥ 3`, and, with
+        `A_1 := ∑_{l ≥ 3} f({1, l})`, `A_2 := ∑_{l ≥ 3} f({2, l})`, and `P := ∑_{k ≥ 3} f({0, k})`,
+        `f({1, 2}) := (P - A_1 - A_2) / 2`, `f({0, 1}) := -A_1 - f({1, 2})`, and
+        `f({0, 2}) := -A_2 - f({1, 2})`. -/
+        def extend (n : ℕ) {F : Type*} [Field F] {d : ℕ} (x : Fin d → F) (i j : ℕ) : F :=
+          let v : ℕ → ℕ → F := fun a b => edgeValue n x (min a b) (max a b)
+          let f0 : ℕ → F := fun k => -∑ l ∈ range n, if l ≠ 0 ∧ l ≠ k then v l k else 0
+          let A1 := ∑ l ∈ range n, if 3 ≤ l then v 1 l else 0
+          let A2 := ∑ l ∈ range n, if 3 ≤ l then v 2 l else 0
+          let P := ∑ k ∈ range n, if 3 ≤ k then f0 k else 0
+          let f12 := (P - A1 - A2) / 2
+          if 1 ≤ i ∧ (i, j) ≠ (1, 2) then v i j
+          else if i = 0 ∧ 3 ≤ j then f0 j
+          else if (i, j) = (1, 2) then f12
+          else if (i, j) = (0, 1) then -A1 - f12
+          else -A2 - f12
+    - name: Catalogue.NortonAlgebrasJohnsonGraphs.edgeValue
+      lines: [39, 42]
+      source: |-
+        /-- The value on the coordinate edge `{i, j}` (with `i < j`) of the weighting with coordinates `x`:
+        the coordinate at the position of `(i, j)` in `coordEdges n`. -/
+        def edgeValue (n : ℕ) {F : Type*} [Field F] {d : ℕ} (x : Fin d → F) (i j : ℕ) : F :=
+          coordAt x ((coordEdges n).idxOf (i, j))
+    - name: Catalogue.NortonAlgebrasJohnsonGraphs.coordAt
+      lines: [35, 37]
+      source: |-
+        /-- The coordinate of a vector `x` with index `k`, and `0` when `k` is out of range. -/
+        def coordAt {F : Type*} [Field F] {d : ℕ} (x : Fin d → F) (k : ℕ) : F :=
+          if h : k < d then x ⟨k, h⟩ else 0
+    - name: Catalogue.NortonAlgebrasJohnsonGraphs.coordEdges
+      lines: [30, 33]
+      source: |-
+        /-- The coordinate edges `{i, j}` with `1 ≤ i < j < n` other than `{1, 2}`, in lexicographic
+        order. -/
+        def coordEdges (n : ℕ) : List (ℕ × ℕ) :=
+          (upperPairs n).filter fun e => 1 ≤ e.1 ∧ e ≠ (1, 2)

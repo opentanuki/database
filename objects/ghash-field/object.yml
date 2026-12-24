@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000377
+name: GHASH field
+slug: ghash-field
+symbol: '\mathrm{GF}(2^{128})'
+aliases:
+  - GCM field
+  - GF(2^128) modulo x^128 + x^7 + x^2 + x + 1
+summary: >-
+  The field with 2¹²⁸ elements in the polynomial basis defined by
+  x¹²⁸ + x⁷ + x² + x + 1, in which the GHASH function of the Galois/Counter
+  Mode multiplies 128-bit blocks.
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient, characteristic-two]
+structure: algebra
+
+families: [F000185]
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be the field with two elements, and let
+    $g \coloneqq y^{128} + y^7 + y^2 + y + 1$, an irreducible polynomial over
+    $K$. The GHASH field is the quotient $K[y]/(g)$, with basis
+    $1, y, \ldots, y^{127}$. Following the Galois/Counter Mode, the block with
+    bits $x_0x_1 \cdots x_{127}$, read from the left, is the element
+    $\sum_{i=0}^{127} x_iy^i$, so that the leftmost bit is the constant
+    coefficient. The product of $y^i$ and $y^j$ is the remainder of $y^{i+j}$
+    on division by $g$, which follows from $y^{128} = y^7 + y^2 + y + 1$.
+
+dimension: 128
+
+relationships:
+  - type: specialization-of
+    object: O000378
+    bindings: {n: 128, g: {literal: 'y^128 + y^7 + y^2 + y + 1'}, K: {parameter: K}}
+    description: It is the binary field of degree 128 with the field polynomial of GCM.
+  - type: specialization-of
+    object: O000118
+    bindings: {n: 128, g: {literal: 'y^128 + y^7 + y^2 + y + 1'}, K: {parameter: K}}
+    description: >-
+      It is the extension of degree 128 of the field with two elements, in the
+      polynomial basis of $y^{128} + y^7 + y^2 + y + 1$.
+
+references: [P000877, P000878, P000325]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: ghash-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $K[y]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: ghash-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $K[y]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: ghash-commutative}
+  - property: field
+    value: true
+    justification: The polynomial $g$ is irreducible over $K$, so $(g)$ is a maximal ideal.
+    references: [P000877]
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: ghash-field}
+  - property: simple
+    value: true
+    justification: A field has no ideals other than $0$ and itself.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: ghash-simple}
+
+featured_maps: [M001358, M001359, M001360]
+
+links:
+  Galois/Counter Mode § Mathematical basis, Wikipedia: https://en.wikipedia.org/wiki/Galois/Counter_Mode#Mathematical_basis
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GhashField
+  path: definitions/Catalogue/GhashField.lean
+  declarations:
+    - name: Catalogue.GhashField
+      lines: [16, 19]
+      source: |-
+        /-- The GHASH field `K[y]/(y^128 + y^7 + y^2 + y + 1)` over the field `K` with two elements. -/
+        abbrev GhashField : Type :=
+          AdjoinRoot (Polynomial.X ^ 128 + Polynomial.X ^ 7 + Polynomial.X ^ 2 + Polynomial.X + 1 :
+            Polynomial (ZMod 2))
+    - name: Catalogue.GhashField.basis
+      lines: [21, 23]
+      source: |-
+        /-- The basis `1, y, …, y^127` of the GHASH field. -/
+        noncomputable def GhashField.basis : Basis (Fin 128) (ZMod 2) GhashField :=
+          monicQuotientBasis _ 128 (by compute_degree!) (by simp [Polynomial.coeff_X, Polynomial.coeff_one])
+    - name: Catalogue.GhashField.ofBlock
+      lines: [25, 29]
+      source: |-
+        /-- The element `∑ x_i y^i` of the block with bits `x_0 x_1 ⋯ x_127` read from the left, where the
+        block is the binary expansion of `N` with `128` digits, so that `x_i` is the digit of `2^(127-i)`
+        in `N`. -/
+        noncomputable def GhashField.ofBlock (N : ℕ) : GhashField :=
+          GhashField.basis.equivFun.symm fun i => if N.testBit (127 - i) then 1 else 0

@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001107
+kind: rational
+name: LDL factorization
+slug: ldl-factorization
+symbol: 'S \mapsto (L, D)'
+aliases:
+  - LDL decomposition
+  - LDLT factorization
+  - Square-root-free Cholesky factorization
+
+summary: >-
+  The factors of a symmetric n by n matrix S = LDL^T over a field,
+  with L unit lower triangular and D diagonal, which exist when the leading
+  principal minors are nonzero and which give the Cholesky factor once
+  square roots of the entries of D are taken.
+
+tags:
+  - linear-algebra
+  - matrix-algebra
+  - structured-matrix
+
+operation: ldl-factorization
+objects: [O000100]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: field
+    description: The base field.
+
+base_ring: R
+
+inputs:
+  - symbol: S
+    dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+    description: >-
+      A symmetric $n \times n$ matrix over $R$, given by its entries $s_{ij}$
+      on and above the diagonal in row-major order.
+output:
+  symbol: L - I + D
+  dimension: {expression: 'n*(n+1)/2', latex: '\tfrac{n(n+1)}{2}'}
+  description: >-
+    The entries of the matrix $L - I + D$ on and below the diagonal in
+    row-major order, that is, the entries $l_{ij}$ of $L$ below the diagonal
+    and the diagonal entries $d_1, \ldots, d_n$ of $D$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $S$ be a symmetric $n \times n$ matrix over $R$. For a list of row
+    indices $\rho$ and a list of column indices $\gamma$ of the same length,
+    write $S[\rho; \gamma]$ for the submatrix of $S$ in those rows and
+    columns, and let $\Delta_k \coloneqq \det S[1, \ldots, k; 1, \ldots, k]$ be
+    the leading principal minors, with $\Delta_0 \coloneqq 1$. When
+    $\Delta_1, \ldots, \Delta_{n-1}$ are invertible in $R$, the matrix
+    factors as $S = LDL^{\mathsf T}$, with $L$ unit lower triangular and
+    $D = \operatorname{diag}(d_1, \ldots, d_n)$, and the entries of the
+    factors are
+  expression: >-
+    d_j \coloneqq \frac{\Delta_j}{\Delta_{j-1}}\,, \qquad l_{ij} \coloneqq \frac{\det S[1, \ldots, j-1, i;\ 1, \ldots, j]}{\Delta_j}\ \ (i > j)\,.
+
+relationships:
+  - type: derived-from
+    map: M001106
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      On a symmetric matrix the LU factorization has the factors $L$ and
+      $U = DL^{\mathsf T}$, so the map keeps the part of the LU factors below
+      the diagonal and the diagonal of $U$. Over the real numbers, when every
+      $d_j$ is positive, the Cholesky factor of $S$ is
+      $L\operatorname{diag}(\sqrt{d_1}, \ldots, \sqrt{d_n})$, which needs
+      square roots and so is not a rational map.
+
+references: [P000827, P000822]
+
+links:
+  Cholesky decomposition § LDL decomposition, Wikipedia: https://en.wikipedia.org/wiki/Cholesky_decomposition#LDL_decomposition
+  Cholesky Decomposition, Wolfram MathWorld: https://mathworld.wolfram.com/CholeskyDecomposition.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.LdlFactorization
+  path: definitions/Catalogue/Maps/LdlFactorization.lean
+  declarations:
+    - name: Catalogue.ldlFactorization
+      lines: [14, 23]
+      source: |-
+        /-- The LDL factorization `S = LDLᵀ` of a symmetric `n × n` matrix `S` over a field `F`, given by
+        its entries `s_ij`, `i ≤ j`, in row-major order, with `L` unit lower triangular and `D` diagonal:
+        the entries of `L - I + D` on and below the diagonal in row-major order, `l_ij` below the diagonal
+        and `d_j` on it, as rational functions of the coordinates of `S`. -/
+        noncomputable def ldlFactorization (n : ℕ) (F : Type*) [Field F] :
+            Fin (n * (n + 1) / 2) → StraightLine.Division.RatFun (n * (n + 1) / 2) F :=
+          let S := symmetricOfCoords n (StraightLine.Division.vars (n * (n + 1) / 2) F)
+          lowerEntries n (Matrix.of fun i j =>
+            if i = j then leadingMinor S (j + 1) j.2 / leadingMinor S j j.2.le
+            else borderedMinor S j i j / leadingMinor S (j + 1) j.2)
+    - name: Catalogue.borderedMinor
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [378, 382]
+      source: |-
+        /-- For `k < n`, the determinant of the `(k + 1) × (k + 1)` submatrix of an `n × n` matrix `M` in
+        the rows `0, …, k - 1, r` and the columns `0, …, k - 1, c`, counted from `0`. -/
+        def borderedMinor {n : ℕ} (M : Matrix (Fin n) (Fin n) A) (k : ℕ) (r c : Fin n) : A :=
+          (M.submatrix (fun t : Fin (k + 1) => if h : (t : ℕ) < k ∧ (t : ℕ) < n then ⟨t, h.2⟩ else r)
+            (fun t : Fin (k + 1) => if h : (t : ℕ) < k ∧ (t : ℕ) < n then ⟨t, h.2⟩ else c)).det
+    - name: Catalogue.leadingMinor
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [373, 376]
+      source: |-
+        /-- The leading principal minor `Δ_k`, the determinant of the upper left `k × k` submatrix of an
+        `n × n` matrix, for `k ≤ n`; `Δ_0 = 1`. -/
+        def leadingMinor {n : ℕ} (M : Matrix (Fin n) (Fin n) A) (k : ℕ) (hk : k ≤ n) : A :=
+          (M.submatrix (Fin.castLE hk) (Fin.castLE hk)).det
+    - name: Catalogue.symmetricOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [345, 349]
+      source: |-
+        /-- The symmetric `n × n` matrix with the entries `x` on and above the diagonal in row-major order.
+        -/
+        def symmetricOfCoords (n : ℕ) (x : Fin (n * (n + 1) / 2) → A) : Matrix (Fin n) (Fin n) A :=
+          Matrix.of fun i j => if h : i ≤ j then x (upperCoord n i j h) else
+            x (upperCoord n j i (le_of_not_ge h))
+    - name: Catalogue.lowerEntries
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [368, 371]
+      source: |-
+        /-- The entries of an `n × n` matrix on and below the diagonal, in row-major order. -/
+        def lowerEntries (n : ℕ) (M : Matrix (Fin n) (Fin n) A) : Fin (n * (n + 1) / 2) → A :=
+          fun o => M ((MatrixShape.lower.positions n n).get (Fin.cast (MatrixShape.dim_lower n).symm o)).1
+            ((MatrixShape.lower.positions n n).get (Fin.cast (MatrixShape.dim_lower n).symm o)).2

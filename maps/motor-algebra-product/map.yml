@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001239
+kind: multilinear
+name: Motor algebra product
+slug: motor-algebra-product
+symbol: 'xy'
+aliases:
+  - Motor composition
+
+summary: >-
+  The product of the motor algebra, the even subalgebra of projective
+  geometric algebra, which composes rigid motions.
+
+tags: [algebra, multiplication, clifford-algebra, associative-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000346
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000346
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000346
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000346
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{0,
+    1, 2, 3\}$ of even size, let $N(S, T)$ be the number of pairs $(s, t) \in S
+    \times T$ with $s > t$, and let $\varepsilon(A)$ be $0$ when $0 \in A$ and
+    $1$ otherwise, the product of the squares of the generators $e_i$ with $i
+    \in A$. The coefficients of their product are, for every subset $U$ of even
+    size,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,y_T\,.
+
+relationships:
+  - type: specialization-of
+    map: M001206
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the product of $Cl^{+}_{p,q,r}(R)$ with $p = 3$, $q = 0$, and $r = 1$.
+  - type: restriction-of
+    map: M001231
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the product of projective geometric algebra restricted to the even
+      subalgebra.
+
+references: [P000848, P000850]
+
+links:
+  Dual quaternion § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Multiplication
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MotorAlgebra
+  path: definitions/Catalogue/MotorAlgebra.lean
+  declarations:
+    - name: Catalogue.motorAlgebraProduct
+      lines: [41, 45]
+      source: |-
+        /-- The product of the motor algebra, the bilinear map `(x, y) ↦ xy`, whose coordinates are
+        `z_U := ∑_{S △ T = U} (-1)^N(S, T) ε(S ∩ T) x_S y_T` for the subsets `U` of even size. -/
+        noncomputable def motorAlgebraProduct (R : Type*) [CommRing R] :
+            MotorAlgebra R →ₗ[R] MotorAlgebra R →ₗ[R] MotorAlgebra R :=
+          LinearMap.mul R (MotorAlgebra R)

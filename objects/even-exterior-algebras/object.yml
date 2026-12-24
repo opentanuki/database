@@ -15,6 +15,7 @@ tags:
   - associative-algebra
   - clifford-algebra
   - local-algebra
+structure: algebra
 
 families: [F000145, F000143]
 
@@ -76,15 +77,18 @@ properties:
   - property: unital
     value: true
     justification: The basis element $e_\emptyset$ is the identity.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: eext-unital}
   - property: associative
     value: true
     justification: The algebra is a subalgebra of the associative exterior algebra.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: eext-associative}
   - property: commutative
     value: true
     justification: >-
       For disjoint $S$ and $T$, the signs satisfy
       $N(S, T) + N(T, S) = |S||T|$, which is even when $|S|$ and $|T|$ are even,
       so $e_Se_T = e_Te_S$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: eext-commutative}
   - property: local
     value: true
     assumptions:
@@ -92,9 +96,66 @@ properties:
     justification: >-
       The $e_S$ with $S$ nonempty span an ideal whose $n$th power is zero and
       whose quotient is the field $R$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: eext-local}
 
 relationships:
   - type: subalgebra-of
     object: O000126
     bindings: {n: {parameter: n}, R: {parameter: R}}
     description: The even exterior algebra is the even part of $\Lambda(R^n)$.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.EvenExteriorAlgebras
+  path: definitions/Catalogue/EvenExteriorAlgebras.lean
+  declarations:
+    - name: Catalogue.EvenExteriorAlgebras
+      lines: [34, 38]
+      source: |-
+        /-- The even exterior algebra `Λ^even(R^n)` over a commutative ring `R`: the span of the basis
+        elements `e_S` of the exterior algebra `Λ(R^n)` with `|S|` even, in increasing order of their
+        indices, with the product of `Λ(R^n)`. -/
+        abbrev EvenExteriorAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (EvenExteriorAlgebras.tensor n R)
+    - name: Catalogue.EvenExteriorAlgebras.basis
+      lines: [40, 44]
+      source: |-
+        /-- The basis `e_S`, `|S|` even, of `Λ^even(R^n)`, ordered by `∑ s ∈ S, 2^(s-1)`; the `k`-th is
+        `e_S` with index `Blade.even n k` in `Λ(R^n)`. -/
+        noncomputable def EvenExteriorAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (2 ^ (n - 1))) R (EvenExteriorAlgebras n R) :=
+          StructAlg.basis
+    - name: Catalogue.EvenExteriorAlgebras.tensor
+      lines: [22, 32]
+      source: |-
+        /-- The structure constants of `Λ^even(R^n)` in its basis `e_S` with `|S|` even, the `k`-th basis
+        element being `e_S` with index `Blade.even n k` in `Λ(R^n)`: `e_S e_T := (-1)^N(S, T) e_{S ∪ T}`
+        when `S` and `T` are disjoint and `e_S e_T := 0` otherwise. -/
+        def EvenExteriorAlgebras.tensor (n : ℕ) (R : Type*) [CommRing R] :
+            Tensor (2 ^ (n - 1)) (2 ^ (n - 1)) (2 ^ (n - 1)) R :=
+          fun a b c =>
+            if Blade.even n a &&& Blade.even n b = 0 ∧ Blade.even n a ||| Blade.even n b = Blade.even n c
+            then
+              (-1) ^ (univ.filter fun st : Fin n × Fin n =>
+                st.2 < st.1 ∧ (Blade.even n a).testBit st.1 ∧ (Blade.even n b).testBit st.2).card
+            else 0
+    - name: Catalogue.EvenExteriorAlgebras.instRing
+      lines: [67, 76]
+      source: |-
+        /-- `Λ^even(R^n)` is an associative ring with identity `e_∅`. -/
+        noncomputable instance EvenExteriorAlgebras.instRing (n : ℕ) (R : Type*) [CommRing R] :
+            Ring (EvenExteriorAlgebras n R) :=
+          StructAlg.ring (StructAlg.basis ⟨0, Nat.two_pow_pos _⟩)
+            (StructAlg.basis_mul_of_tensor fun j k => by
+              rw [EvenExteriorAlgebras.tensor_eq]; exact Blade.evenTensor_zero_left _ j k)
+            (StructAlg.mul_basis_of_tensor fun i k => by
+              rw [EvenExteriorAlgebras.tensor_eq]; exact Blade.evenTensor_zero_right _ i k)
+            (StructAlg.mul_assoc_of_tensor fun i j k l => by
+              rw [EvenExteriorAlgebras.tensor_eq]; exact Blade.evenTensor_assoc _ i j k l)
+    - name: Catalogue.EvenExteriorAlgebras.instAlgebra
+      lines: [78, 81]
+      source: |-
+        /-- `Λ^even(R^n)` is an associative unital `R`-algebra. -/
+        noncomputable instance EvenExteriorAlgebras.instAlgebra (n : ℕ) (R : Type*) [CommRing R] :
+            Algebra R (EvenExteriorAlgebras n R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

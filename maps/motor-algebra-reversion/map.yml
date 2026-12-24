@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001241
+kind: multilinear
+name: Motor algebra reversion
+slug: motor-algebra-reversion
+symbol: 'x \mapsto \tilde{x}'
+aliases:
+  - Reverse
+
+summary: >-
+  The reversion of the motor algebra, which negates the six bivector
+  coordinates and inverts a motor.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000346
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\tilde{x}'
+  object: O000346
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000346
+  bindings: {R: {parameter: R}}
+  operation: reversion
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets of $\{0, 1, 2, 3\}$ of even size.
+    Reversing a bivector negates it, while the scalar and the pseudoscalar
+    $e_{0123}$ are fixed, so the reversion of $x$ is
+  expression: >-
+    \tilde{x} \coloneqq x_\emptyset - x_{01}e_{01} - x_{02}e_{02} - x_{12}e_{12} - x_{03}e_{03} - x_{13}e_{13} - x_{23}e_{23} + x_{0123}e_{0123}\,.
+
+relationships:
+  - type: specialization-of
+    map: M001208
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the reversion of $Cl^{+}_{p,q,r}(R)$ with $p = 3$, $q = 0$, and $r =
+      1$.
+
+references: [P000848]
+
+links:
+  Clifford algebra § Antiautomorphisms, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms
+  Geometric algebra § Rotations, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Rotations
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MotorAlgebra
+  path: definitions/Catalogue/MotorAlgebra.lean
+  declarations:
+    - name: Catalogue.motorAlgebraReversion
+      lines: [54, 60]
+      source: |-
+        /-- The reversion of the motor algebra,
+        `x̃ := x_∅ - x_{01} e_{01} - x_{02} e_{02} - x_{12} e_{12} - x_{03} e_{03} - x_{13} e_{13} -
+        x_{23} e_{23} + x_{0123} e_{0123}`, the reversion of `Cl⁺_{3,0,1}(R)`, which multiplies `e_S` by
+        `(-1)^(|S|/2)`. -/
+        noncomputable def motorAlgebraReversion (R : Type*) [CommRing R] :
+            MotorAlgebra R →ₗ[R] MotorAlgebra R :=
+          evenCliffordReversion 3 0 1 R

@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001237
+kind: polynomial
+name: Motor sandwich product on planes
+slug: motor-sandwich-product-on-planes
+symbol: '(M, x) \mapsto M x \tilde{M}'
+aliases:
+  - Motor action on planes
+
+summary: >-
+  The product of an element of the motor algebra, a plane of projective
+  geometric algebra, and the reversion of the first element, which moves the
+  plane rigidly when that element is a motor.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+objects: [O000345, O000346]
+
+operation: sandwich-product
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: M
+    dimension: 8
+    basis: ['1', 'e_{01}', 'e_{02}', 'e_{12}', 'e_{03}', 'e_{13}', 'e_{23}', 'e_{0123}']
+    description: >-
+      An element $M$ of the motor algebra, given by its coordinates in the even
+      blades.
+  - symbol: x
+    dimension: 4
+    basis: ['e_0', 'e_1', 'e_2', 'e_3']
+    description: >-
+      A plane $x = de_0 + ae_1 + be_2 + ce_3$, which represents the plane $ax + by
+      + cz + d = 0$.
+output:
+  symbol: w
+  dimension: 4
+  basis: ['e_0', 'e_1', 'e_2', 'e_3']
+  description: >-
+    The product, which is again a plane.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an even element $M$ and a vector $x$ of projective geometric algebra,
+    write $\tilde{M}$ for the reversion of $M$, which negates its bivector part.
+    The product of $M$, $x$, and $\tilde{M}$ is again a vector, which for a
+    motor, with $M\tilde{M} = 1$, is the image of the plane $x$ under the rigid
+    motion that $M$ represents:
+  expression: >-
+    w \coloneqq M\,x\,\tilde{M}\,.
+
+relationships:
+  - type: specialization-of
+    map: M001205
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the sandwich product of $Cl_{p,q,r}(R)$ with $p = 3$, $q = 0$, and $r
+      = 1$.
+
+references: [P000848, P000847]
+
+links:
+  Plane-based geometric algebra § Practical usage, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra#Practical_usage
+  Plane-based geometric algebra § Rotations and translations as even subalgebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra#Rotations_and_translations_as_even_subalgebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.motorSandwichProductOnPlanes
+      lines: [112, 120]
+      source: |-
+        /-- The motor sandwich product on planes, `w := M x M̃` for an even element `M`, given by its
+        coordinates in `1, e_{01}, e_{02}, e_{12}, e_{03}, e_{13}, e_{23}, e_{0123}`, and a plane
+        `x = d e_0 + a e_1 + b e_2 + c e_3`: the coordinates in `e_0, …, e_3` of the part of grade one
+        `⟨M x M̃⟩_1`, as polynomials in the coordinates of `M` followed by those of `x`, the sandwich
+        product of `Cl_{3,0,1}(R)`. The definition keeps the part of grade one; that the other parts of
+        `M x M̃` vanish is as checked symbolically outside Lean, not in Lean. -/
+        noncomputable def motorSandwichProductOnPlanes (R : Type*) [CommRing R] :
+            Fin 4 → MvPolynomial (Fin 12) R :=
+          degenerateCliffordSandwichProduct 3 0 1 R

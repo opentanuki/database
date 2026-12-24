@@ -45,3 +45,21 @@ definition:
 
 links:
   Incidence algebra § Definition, Wikipedia: https://en.wikipedia.org/wiki/Incidence_algebra#Definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IncidenceAlgebrasPreorders
+  path: definitions/Catalogue/IncidenceAlgebrasPreorders.lean
+  declarations:
+    - name: Catalogue.preorderIncidenceMultiplication
+      lines: [172, 180]
+      source: |-
+        /-- Multiplication of the incidence algebra, the bilinear map `(x, y) ↦ xy` of `I(P, F)`, the
+        product of matrices. -/
+        noncomputable def preorderIncidenceMultiplication (N : ℕ) (P : Fin N → Fin N → Prop)
+            [DecidableRel P] (hrefl : ∀ i, P i i) (htrans : ∀ i j k, P i j → P j k → P i k) (F : Type*)
+            [Field F] :
+            IncidenceAlgebrasPreorders N P hrefl htrans F →ₗ[F]
+              IncidenceAlgebrasPreorders N P hrefl htrans F →ₗ[F]
+                IncidenceAlgebrasPreorders N P hrefl htrans F :=
+          LinearMap.mul F (IncidenceAlgebrasPreorders N P hrefl htrans F)

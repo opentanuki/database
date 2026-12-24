@@ -18,6 +18,8 @@ tags:
 
 operation: multiplication
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -72,3 +74,46 @@ relationships:
       Restrict the first factor of the product of two n by n matrices to upper
       triangular matrices and the second factor to lower triangular matrices, both
       written in their independent entries.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.UpperTriangularTimesLowerTriangularMatrixMultiplication
+  path: definitions/Catalogue/Maps/UpperTriangularTimesLowerTriangularMatrixMultiplication.lean
+  declarations:
+    - name: Catalogue.upperTriangularTimesLowerTriangularMatrixMultiplication
+      lines: [14, 22]
+      source: |-
+        /-- The product `C := UL` of an upper triangular `n × n` matrix `U`, given by its entries `u_ij`
+        with `i ≤ j`, on and above the diagonal, in row-major order, and a lower triangular `n × n` matrix
+        `L`, given by its entries `l_ij` with `j ≤ i`, on and below the diagonal, in row-major order: the
+        entries `C_ik = ∑ j, U_ij L_jk` in row-major order. -/
+        def upperTriangularTimesLowerTriangularMatrixMultiplication (R : Type*)
+            [CommRing R] (n : ℕ) :
+            (Fin (n * (n + 1) / 2) → R) →ₗ[R] (Fin (n * (n + 1) / 2) → R) →ₗ[R] (Fin (n * n) → R) :=
+          shapeProduct R .upper .lower n n n (MatrixShape.dim_upper n)
+            (MatrixShape.dim_lower n)
+    - name: Catalogue.upperTriangularTimesLowerTriangularMatrixMultiplication_apply
+      lines: [24, 31]
+      source: |-
+        /-- The map multiplies the matrix `U` with the coordinates `x` by the matrix `L` with the
+        coordinates `y`. -/
+        theorem upperTriangularTimesLowerTriangularMatrixMultiplication_apply (R : Type*)
+            [CommRing R] (n : ℕ) (x : Fin (n * (n + 1) / 2) → R) (y : Fin (n * (n + 1) / 2) → R) :
+            upperTriangularTimesLowerTriangularMatrixMultiplication R n x y =
+              vecOfMatrix (upperOfCoords n x * lowerOfCoords n y) := by
+          rw [upperTriangularTimesLowerTriangularMatrixMultiplication, shapeProduct_apply,
+            shapeMatrix_upper, shapeMatrix_lower]
+    - name: Catalogue.bilinearTensor_upperTriangularTimesLowerTriangularMatrixMultiplication
+      lines: [33, 43]
+      source: |-
+        /-- The coordinate tensor of the map is the library's `structuredProduct .upper .lower n n n`, with
+        its first two modes indexed through the counts of coordinates. -/
+        theorem bilinearTensor_upperTriangularTimesLowerTriangularMatrixMultiplication (R : Type*)
+            [CommRing R] (n : ℕ) :
+            bilinearTensor (Pi.basisFun R (Fin (n * (n + 1) / 2))) (Pi.basisFun R (Fin (n * (n + 1) / 2)))
+                (Pi.basisFun R (Fin (n * n)))
+                (upperTriangularTimesLowerTriangularMatrixMultiplication R n) =
+              fun i j o => structuredProduct .upper .lower n n n
+                (Fin.cast (MatrixShape.dim_upper n).symm i)
+                (Fin.cast (MatrixShape.dim_lower n).symm j) o :=
+          bilinearTensor_shapeProduct _ _ _ _ _ _ _

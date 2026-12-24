@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001035
+kind: polynomial
+name: Bicomplex norm
+slug: bicomplex-norm
+symbol: 'Z \mapsto ZZ^{\dagger_2}'
+aliases:
+  - Complex modulus squared
+
+summary: >-
+  The complex-valued norm of a bicomplex number, its product with its conjugate of type 2.
+
+tags: [algebra, hypercomplex, associative-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000307
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  object: O000304
+  bindings: {R: {parameter: R}}
+  description: >-
+    The norm, an element of the complex numbers $R[i_1]/(i_1^2 + 1)$ with its coordinates in the
+    basis $1, i_1$.
+
+definition:
+  type: object-operation
+  object: O000307
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $Z = x_0 + x_1i_1 + x_2i_2 + x_3j$ as $Z = z_1 + z_2i_2$ with $z_1 \coloneqq x_0 + x_1i_1$
+    and $z_2 \coloneqq x_2 + x_3i_1$ in the complex numbers $R[i_1]/(i_1^2 + 1)$. The product of $Z$
+    with its conjugate $Z^{\dagger_2} = z_1 - z_2i_2$ is the complex number
+  expression: >-
+    N(Z) \coloneqq ZZ^{\dagger_2} = z_1^2 + z_2^2 = (x_0^2 - x_1^2 + x_2^2 - x_3^2) + 2(x_0x_1 +
+    x_2x_3)\,i_1\,.
+
+relationships:
+  - type: specialization-of
+    map: M001040
+    bindings: {n: 2, R: {parameter: R}}
+    description: >-
+      It is the multicomplex norm with two imaginary units.
+
+references: [P000807, P000808]
+
+links:
+  Bicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Bicomplex_number
+  Bicomplex Number, Wolfram MathWorld: https://mathworld.wolfram.com/BicomplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BicomplexNumbers
+  path: definitions/Catalogue/BicomplexNumbers.lean
+  declarations:
+    - name: Catalogue.bicomplexNorm
+      lines: [59, 63]
+      source: |-
+        /-- The bicomplex norm `N(Z) := Z Z^†₂ = z₁^2 + z₂^2 = (x₀^2 - x₁^2 + x₂^2 - x₃^2) + 2(x₀x₁ + x₂x₃)i₁`,
+        a complex number: its coordinates in the basis `1, i₁` as polynomials in the coordinates of
+        `Z`. -/
+        noncomputable def bicomplexNorm (R : Type*) [CommRing R] : Fin 2 → MvPolynomial (Fin 4) R :=
+          ![X 0 ^ 2 - X 1 ^ 2 + X 2 ^ 2 - X 3 ^ 2, 2 * (X 0 * X 1 + X 2 * X 3)]

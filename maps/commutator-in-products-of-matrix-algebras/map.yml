@@ -62,3 +62,23 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProductsOfMatrixAlgebras
+  path: definitions/Catalogue/ProductsOfMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.commutatorInProductsOfMatrixAlgebras
+      lines: [78, 88]
+      source: |-
+        /-- The commutator `XY - YX = (X_1 Y_1 - Y_1 X_1, …, X_k Y_k - Y_k X_k)` in
+        `M_{n_1}(R) × ⋯ × M_{n_k}(R)`. -/
+        noncomputable def commutatorInProductsOfMatrixAlgebras (k : ℕ) (n : Fin k → ℕ) (R : Type*)
+            [CommRing R] :
+            ProductsOfMatrixAlgebras k n R →ₗ[R] ProductsOfMatrixAlgebras k n R →ₗ[R]
+              ProductsOfMatrixAlgebras k n R :=
+          LinearMap.mk₂ R (fun x y => x * y - y * x)
+            (fun x x' y => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])
+            (fun x y y' => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])

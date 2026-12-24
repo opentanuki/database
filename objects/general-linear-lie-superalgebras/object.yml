@@ -8,6 +8,7 @@ summary: >-
   The Lie superalgebra of (m + n) by (m + n) matrices graded by diagonal and
   off-diagonal blocks, with the supercommutator as its bracket.
 tags: [algebra, superalgebra, lie-algebra, matrix-algebra]
+structure: algebra
 families: [F000164]
 
 parameters:
@@ -47,3 +48,90 @@ references: [P000362, P000363]
 
 links:
   Lie superalgebra § Examples, Wikipedia: https://en.wikipedia.org/wiki/Lie_superalgebra#Examples
+properties:
+  - property: anticommutative
+    value: false
+    assumptions:
+      - {parameter: F, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      The odd element $x \coloneqq E_{1,m+1} + E_{m+1,1}$ has $[x, x] = 2(E_{11} + E_{m+1,m+1}) \ne
+      0$, since $[E_{1,m+1}, E_{m+1,1}] = [E_{m+1,1}, E_{1,m+1}] = E_{11} + E_{m+1,m+1}$.
+    proof: {graph: lie-superalgebras-properties, node: glsup-not-anticommutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: F, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      The bracket $[E_{11}, E_{1,m+1}] = E_{1,m+1}$ differs from $[E_{1,m+1}, E_{11}] = -E_{1,m+1}$.
+    proof: {graph: lie-superalgebras-properties, node: glsup-not-commutative}
+  - property: nilpotent
+    value: false
+    justification: >-
+      Since $[E_{11}, E_{1,m+1}] = E_{1,m+1}$, repeated brackets with $E_{11}$ never annihilate
+      $E_{1,m+1}$.
+    proof: {graph: lie-superalgebras-properties, node: glsup-not-nilpotent}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GeneralLinearLieSuperalgebras
+  path: definitions/Catalogue/GeneralLinearLieSuperalgebras.lean
+  declarations:
+    - name: Catalogue.GeneralLinearLieSuperalgebras
+      lines: [54, 59]
+      source: |-
+        /-- The general linear Lie superalgebra `𝔤𝔩(m|n)` over a field `F`: the `(m + n) × (m + n)` matrices
+        with the basis of matrix units and the supercommutator `[X, Y] := XY - (-1)^{|X||Y|} YX` of
+        homogeneous matrices, extended bilinearly, as product. For `m = 0` or `n = 0` it is the Lie algebra
+        of the other block with the commutator; the record takes `m, n ≥ 1`. -/
+        abbrev GeneralLinearLieSuperalgebras (m n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (GeneralLinearLieSuperalgebras.tensor m n F)
+    - name: Catalogue.GeneralLinearLieSuperalgebras.basis
+      lines: [61, 64]
+      source: |-
+        /-- The basis of matrix units `E_{ij}` of `𝔤𝔩(m|n)` in lexicographic order. -/
+        noncomputable def GeneralLinearLieSuperalgebras.basis (m n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin ((m + n) ^ 2)) F (GeneralLinearLieSuperalgebras m n F) :=
+          StructAlg.basis
+    - name: Catalogue.GeneralLinearLieSuperalgebras.tensor
+      lines: [42, 50]
+      source: |-
+        /-- The structure constants of `𝔤𝔩(m|n)`: the coordinates, in the basis of matrix units, of the
+        supercommutator `[E_a, E_b] := E_a E_b - (-1)^{|E_a||E_b|} E_b E_a` of the matrix units at the
+        indices `a` and `b`; the coordinate at the index `c` of a matrix is its entry at the position of
+        `E_c`. -/
+        def tensor (m n : ℕ) (R : Type*) [CommRing R] :
+            Tensor ((m + n) ^ 2) ((m + n) ^ 2) ((m + n) ^ 2) R :=
+          fun a b c =>
+            (unit m n R a * unit m n R b -
+              (-1) ^ (unitParity m n a * unitParity m n b) • (unit m n R b * unit m n R a)) (row c) (col c)
+    - name: Catalogue.GeneralLinearLieSuperalgebras.unit
+      lines: [33, 36]
+      source: |-
+        /-- The matrix unit `E_{ij}` at the index `a` in lexicographic order. -/
+        def unit (m n : ℕ) (R : Type*) [CommRing R] (a : Fin ((m + n) ^ 2)) :
+            Matrix (Fin (m + n)) (Fin (m + n)) R :=
+          Matrix.single (row a) (col a) 1
+    - name: Catalogue.GeneralLinearLieSuperalgebras.unitParity
+      lines: [38, 40]
+      source: |-
+        /-- The parity `|i| + |j| mod 2` of the matrix unit `E_{ij}` at the index `a`. -/
+        def unitParity (m n : ℕ) (a : Fin ((m + n) ^ 2)) : ℕ :=
+          (parity m (row a) + parity m (col a)) % 2
+    - name: Catalogue.GeneralLinearLieSuperalgebras.parity
+      lines: [30, 31]
+      source: |-
+        /-- The parity of an index `i` of `F^{m|n}`: `0` for the first `m` indices and `1` after. -/
+        def parity (m i : ℕ) : ℕ := if i < m then 0 else 1
+    - name: Catalogue.GeneralLinearLieSuperalgebras.row
+      lines: [22, 24]
+      source: |-
+        /-- The row `i - 1` of the matrix unit `E_{ij}` at the index `a` in lexicographic order. -/
+        def row {k : ℕ} (a : Fin (k ^ 2)) : Fin k :=
+          ⟨a / k, Nat.div_lt_of_lt_mul (by simpa [sq] using a.2)⟩
+    - name: Catalogue.GeneralLinearLieSuperalgebras.col
+      lines: [26, 28]
+      source: |-
+        /-- The column `j - 1` of the matrix unit `E_{ij}` at the index `a` in lexicographic order. -/
+        def col {k : ℕ} (a : Fin (k ^ 2)) : Fin k :=
+          ⟨a % k, Nat.mod_lt _ (Nat.pos_of_ne_zero fun h => by simp [h] at a; exact a.elim0)⟩

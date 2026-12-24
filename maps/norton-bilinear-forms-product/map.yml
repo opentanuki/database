@@ -18,6 +18,8 @@ parameters:
   e:
     type: positive-integer
     description: "The number of columns."
+    constraints:
+      - "The integers satisfy 1 ≤ i ≤ d ≤ e."
   i:
     type: positive-integer
     description: "The index of the eigenspace."
@@ -52,3 +54,19 @@ definition:
     The product of two elements $x$ and $y$ of $N(H_q(d,e), V_i)$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NortonAlgebrasBilinearFormsGraphs
+  path: definitions/Catalogue/NortonAlgebrasBilinearFormsGraphs.lean
+  declarations:
+    - name: Catalogue.nortonBilinearFormsProduct
+      lines: [78, 84]
+      source: |-
+        /-- The Norton product of `N(H_q(d, e), V_i)`, the bilinear map `(x, y) ↦ x ⋆ y`. -/
+        noncomputable def nortonBilinearFormsProduct (d e i q : ℕ) (K : Type*) [Field K] [DecidableEq K]
+            (σ : Fin q ≃ K) (F : Type*) [Field F] :
+            NortonAlgebrasBilinearFormsGraphs d e i q K σ F →ₗ[F]
+              NortonAlgebrasBilinearFormsGraphs d e i q K σ F →ₗ[F]
+                NortonAlgebrasBilinearFormsGraphs d e i q K σ F :=
+          LinearMap.mul F (NortonAlgebrasBilinearFormsGraphs d e i q K σ F)

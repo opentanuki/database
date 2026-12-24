@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000300
+name: Lie algebra sl₂
+slug: sl2-lie-algebra
+symbol: '\mathfrak{sl}_2(F)'
+summary: >-
+  The Lie algebra of trace-zero 2 by 2 matrices over a field F, of
+  dimension 3, whose bracket is the commutator of matrices.
+tags: [algebra, lie-algebra, matrix-algebra]
+structure: algebra
+families: [F000162]
+
+parameters:
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $E_{ij}$ be the $2 \times 2$ matrix whose only nonzero entry is a
+    $1$ in row $i$ and column $j$. The algebra $\mathfrak{sl}_2(F)$ is the
+    space of $2 \times 2$ matrices over $F$ with trace zero, and the
+    bracket of two such matrices $X$ and $Y$ is
+
+    $$[X, Y] \coloneqq XY - YX\,.$$
+
+    The basis consists of the off-diagonal matrix units $E_{ij}$ with
+    $i \neq j$, in lexicographic order of $(i, j)$, followed by the diagonal
+    differences $H_i \coloneqq E_{ii} - E_{i+1,i+1}$ for $1 \leq i \leq 1$.
+
+dimension: 3
+basis: [E_12, E_21, H_1]
+
+relationships:
+  - type: specialization-of
+    object: O000200
+    bindings: {n: 2, F: {parameter: F}}
+    description: >-
+      It is the special linear Lie algebra of $2 \times 2$ matrices.
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      The commutator of matrices is alternating and satisfies the Jacobi
+      identity, and the commutator of two matrices always has trace zero.
+    proof: {graph: classical-lie-algebras-properties, node: sl2-lie}
+  - property: anticommutative
+    value: true
+    justification: Every matrix commutes with itself, so $[X, X] = 0$.
+    proof: {graph: classical-lie-algebras-properties, node: sl2-anticommutative}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: F, predicate: characteristic-equal, value: 0}
+    justification: >-
+      A nonzero ideal contains an off-diagonal matrix unit, because the
+      operators of bracketing with diagonal matrices have distinct eigenvalues
+      on the matrix units in characteristic zero. Bracketing that unit with
+      other matrix units then produces every basis element.
+    proof: {graph: classical-lie-algebras-properties, node: sl2-simple}
+
+references: [P000250]
+
+links:
+  Special linear Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/Special_linear_Lie_algebra
+  Special Linear Lie Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/SpecialLinearLieAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Sl2LieAlgebra
+  path: definitions/Catalogue/Sl2LieAlgebra.lean
+  declarations:
+    - name: Catalogue.Sl2LieAlgebra
+      lines: [12, 15]
+      source: |-
+        /-- The Lie algebra `sl_2(F)` of trace-zero `2 × 2` matrices over a field `F`, with the commutator
+        `[X, Y] := XY - YX` as bracket: `sl_n(F)` with `n = 2`. -/
+        abbrev Sl2LieAlgebra (F : Type*) [Field F] : Type _ :=
+          SpecialLinearLieAlgebras 2 F
+    - name: Catalogue.Sl2LieAlgebra.basis
+      lines: [17, 20]
+      source: |-
+        /-- The basis `E_12`, `E_21`, `H_1` of `sl_2(F)`. -/
+        noncomputable def Sl2LieAlgebra.basis (F : Type*) [Field F] :
+            Module.Basis (Fin 3) F (Sl2LieAlgebra F) :=
+          SpecialLinearLieAlgebras.basis 2 F

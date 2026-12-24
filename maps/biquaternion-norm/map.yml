@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001055
+kind: polynomial
+name: Biquaternion norm
+slug: biquaternion-norm
+symbol: 'q \mapsto q\bar{q}'
+aliases:
+  - Biquaternion semi-norm
+
+summary: >-
+  The complex-valued norm of a biquaternion, the product of it with its quaternion conjugate, which
+  is the sum of the squares of its four complex coefficients.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000311
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  object: O000304
+  bindings: {R: {parameter: R}}
+  description: >-
+    The norm, an element of the complex numbers $R[h]/(h^2 + 1)$ with its coordinates in the basis
+    $1, h$.
+
+definition:
+  type: object-operation
+  object: O000311
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $q = W + Xi + Yj + Zk$ with complex coefficients $W = a_0 + b_0h$, $X = a_1 + b_1h$, $Y =
+    a_2 + b_2h$, and $Z = a_3 + b_3h$ in $R[h]/(h^2 + 1)$. The product of $q$ with its quaternion
+    conjugate is the complex number
+  expression: >-
+    N(q) \coloneqq q\bar{q} = W^2 + X^2 + Y^2 + Z^2 = \sum_{t=0}^{3}(a_t^2 - b_t^2) +
+    2h\sum_{t=0}^{3}a_tb_t\,.
+
+references: [P000813]
+
+links:
+  Biquaternion § Algebraic properties, Wikipedia: https://en.wikipedia.org/wiki/Biquaternion#Algebraic_properties
+  Biquaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Biquaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Biquaternions
+  path: definitions/Catalogue/Biquaternions.lean
+  declarations:
+    - name: Catalogue.biquaternionNorm
+      lines: [77, 83]
+      source: |-
+        /-- The biquaternion norm `N(q) := q q̄ = W^2 + X^2 + Y^2 + Z^2` for `q = W + Xi + Yj + Zk` with
+        complex coefficients `W = a₀ + b₀h, …, Z = a₃ + b₃h`, a complex number: its coordinates
+        `∑ t, (a_t^2 - b_t^2)` and `2 ∑ t, a_t b_t` in the basis `1, h` as polynomials in the coordinates
+        `a₀, a₁, a₂, a₃, b₀, b₁, b₂, b₃` of `q`. -/
+        noncomputable def biquaternionNorm (R : Type*) [CommRing R] : Fin 2 → MvPolynomial (Fin 8) R :=
+          ![X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2 + X 3 ^ 2 - (X 4 ^ 2 + X 5 ^ 2 + X 6 ^ 2 + X 7 ^ 2),
+            2 * (X 0 * X 4 + X 1 * X 5 + X 2 * X 6 + X 3 * X 7)]

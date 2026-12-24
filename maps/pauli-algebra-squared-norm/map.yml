@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001610
+kind: polynomial
+name: Pauli algebra squared norm
+slug: pauli-algebra-squared-norm
+symbol: 'x \mapsto \langle x\tilde{x} \rangle_0'
+aliases:
+  - Squared magnitude in the algebra of physical space
+
+summary: >-
+  The scalar part of the product of an element of the Pauli algebra with its
+  reversion, the sum of the squares of its eight coordinates.
+
+tags: [algebra, associative-algebra, clifford-algebra, hypercomplex]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000342
+    bindings: {R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000342
+  bindings: {R: {parameter: R}}
+  operation: norm
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, 2, 3\}$, and write
+    $\tilde{x}$ for the reversion of $x$ and $\langle y \rangle_0$ for the
+    coefficient of $1$ in an element $y$. Every blade satisfies
+    $e_S\tilde{e}_S = 1$, and over the real numbers the reversion is the
+    conjugate transpose of the Pauli matrices, so that the squared norm of $x$
+    is half the squared Frobenius norm of its $2 \times 2$ complex matrix:
+  expression: >-
+    N(x) \coloneqq \langle x\tilde{x} \rangle_0 = \sum_S x_S^2\,.
+
+relationships:
+  - type: specialization-of
+    map: M001604
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      It is the squared norm of $Cl_{p,q}(R)$ with $p = 3$ and $q = 0$.
+  - type: uses
+    map: M001218
+    bindings: {R: {parameter: R}}
+    description: It multiplies an element by its reversion.
+
+references: [P000850, P000843]
+
+links:
+  Algebra of physical space, Wikipedia: https://en.wikipedia.org/wiki/Algebra_of_physical_space
+  Clifford algebra § Clifford scalar product, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Clifford_scalar_product
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PauliAlgebra
+  path: definitions/Catalogue/PauliAlgebra.lean
+  declarations:
+    - name: Catalogue.pauliAlgebraSquaredNorm
+      lines: [90, 94]
+      source: |-
+        /-- The squared norm `N(x) := ⟨x x̃⟩_0 = ∑_S x_S^2` of the Pauli algebra, as a polynomial in the
+        coordinates of `x`: the squared norm of `Cl_{3,0}(R)`. -/
+        noncomputable def pauliAlgebraSquaredNorm (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin 8) R :=
+          cliffordSquaredNorm 3 0 R

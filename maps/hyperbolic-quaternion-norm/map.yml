@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001068
+kind: polynomial
+name: Hyperbolic quaternion norm
+slug: hyperbolic-quaternion-norm
+symbol: 'x \mapsto x\bar{x}'
+
+summary: >-
+  The norm of a hyperbolic quaternion, the product of it with its conjugate, which is the Minkowski
+  quadratic form of its coordinates.
+
+tags: [algebra, hypercomplex, nonassociative-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'x'
+    object: O000313
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  dimension: 1
+  description: >-
+    The norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000313
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $x = a + bi + cj + dk$ in the basis $1, i, j, k$. The product of $x$ with its conjugate,
+    in either order, is the scalar
+  expression: >-
+    N(x) \coloneqq x\bar{x} = a^2 - b^2 - c^2 - d^2\,.
+
+links:
+  Hyperbolic quaternion § Algebraic structure, Wikipedia: https://en.wikipedia.org/wiki/Hyperbolic_quaternion#Algebraic_structure
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HyperbolicQuaternions
+  path: definitions/Catalogue/HyperbolicQuaternions.lean
+  declarations:
+    - name: Catalogue.hyperbolicQuaternionNorm
+      lines: [75, 79]
+      source: |-
+        /-- The hyperbolic quaternion norm `N(x) := x x̄ = a^2 - b^2 - c^2 - d^2` of
+        `x = a + bi + cj + dk`, as a polynomial in its coordinates. -/
+        noncomputable def hyperbolicQuaternionNorm (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin 4) R :=
+          fun _ => X 0 ^ 2 - X 1 ^ 2 - X 2 ^ 2 - X 3 ^ 2

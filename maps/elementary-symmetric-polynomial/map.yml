@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001464
+kind: polynomial
+name: Elementary symmetric polynomial
+slug: elementary-symmetric-polynomial
+symbol: 'e_{n,k}'
+
+aliases:
+  - Elementary symmetric function
+
+summary: >-
+  The sum of the products of all k-element subsets of n variables, a
+  homogeneous polynomial of degree k.
+
+tags:
+  - polynomial
+
+polynomial:
+  equality: formal
+  degree: {expression: 'k'}
+  multidegree:
+    - {expression: 'k'}
+  homogeneous: true
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of variables.
+  k:
+    type: positive-integer
+    description: The degree.
+    constraints:
+      - The degree k is at most n.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    dimension: {expression: 'n'}
+    description: The variables $a_1, \ldots, a_n$.
+output:
+  symbol: e
+  dimension: 1
+  description: The value $e_{n,k}(a) \in R$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For $a = (a_1, \ldots, a_n)$ and $1 \le k \le n$, the elementary symmetric
+    polynomial of degree $k$ adds the products of the coordinates over all
+    subsets of $k$ indices:
+  expression: >-
+    e_{n,k}(a) \coloneqq \sum_{1 \le i_1 < i_2 < \cdots < i_k \le n} a_{i_1}a_{i_2} \cdots a_{i_k}\,.
+
+relationships:
+  - type: restriction-of
+    map: M001465
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It keeps only the coordinate of degree $k$ of the map to all elementary
+      symmetric polynomials.
+
+references: [P000900, P000907, P000003]
+
+links:
+  Elementary symmetric polynomial, Wikipedia: https://en.wikipedia.org/wiki/Elementary_symmetric_polynomial
+  Elementary Symmetric Polynomial, Wolfram MathWorld: https://mathworld.wolfram.com/ElementarySymmetricPolynomial.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.ElementarySymmetricPolynomial
+  path: definitions/Catalogue/Maps/ElementarySymmetricPolynomial.lean
+  declarations:
+    - name: Catalogue.elementarySymmetricPolynomial
+      lines: [10, 16]
+      source: |-
+        /-- The elementary symmetric polynomial `e_{n,k}(a) := ∑_{i₁ < ⋯ < i_k} a_{i₁} ⋯ a_{i_k}` of
+        degree `k` in the `n` variables `a_1, …, a_n`, Mathlib's `esymm`. The record assumes
+        `1 ≤ k ≤ n`; the definition is more general, giving `1` for `k = 0` and `0` for `k > n`, and
+        agrees with the record under its conditions. -/
+        noncomputable def elementarySymmetricPolynomial (n k : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin n) R :=
+          fun _ => esymm (Fin n) R k

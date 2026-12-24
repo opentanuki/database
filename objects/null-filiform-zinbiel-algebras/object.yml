@@ -9,6 +9,7 @@ summary: >-
   algebras in which the product of the i-th and j-th basis elements is a
   binomial multiple of the (i + j)-th.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000170]
 
 parameters:
@@ -44,9 +45,43 @@ properties:
     value: true
     references: [P000387]
     justification: The product adds indices, so every product of $d + 1$ basis elements vanishes.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: nfzinbiel-nilpotent}
   - property: commutative
     value: false
     assumptions:
       - {parameter: d, predicate: at-least, value: 3}
     justification: The product $e_1 e_2 = e_3$ differs from $e_2 e_1 = 2 e_3$.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: nfzinbiel-not-commutative}
+
 references: [P000267, P000387]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NullFiliformZinbielAlgebras
+  path: definitions/Catalogue/NullFiliformZinbielAlgebras.lean
+  declarations:
+    - name: Catalogue.NullFiliformZinbielAlgebras
+      lines: [26, 30]
+      source: |-
+        /-- The null-filiform Zinbiel algebra `Z^d_1` over a field `F`: the algebra with basis
+        `e_1, …, e_d` in which `e_i e_j := binom(i + j - 1, j) e_{i+j}` when `i + j ≤ d`, and
+        `e_i e_j := 0` otherwise. -/
+        abbrev NullFiliformZinbielAlgebras (d : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (NullFiliformZinbielAlgebras.tensor d F)
+    - name: Catalogue.NullFiliformZinbielAlgebras.basis
+      lines: [32, 35]
+      source: |-
+        /-- The basis `e_1, …, e_d` of `Z^d_1`. -/
+        noncomputable def NullFiliformZinbielAlgebras.basis (d : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (d)) F (NullFiliformZinbielAlgebras d F) :=
+          StructAlg.basis
+    - name: Catalogue.NullFiliformZinbielAlgebras.tensor
+      lines: [18, 24]
+      source: |-
+        /-- The structure constants of `Z^d_1`: with `e_i` at index `i - 1`, the product of basis
+        elements is `e_i e_j := binom(i + j - 1, j) e_{i+j}` when `i + j ≤ d`, and zero otherwise. -/
+        def NullFiliformZinbielAlgebras.tensor (d : ℕ) (R : Type*) [CommRing R] : Tensor d d d R :=
+          fun a b c =>
+            let i := (a : ℕ) + 1
+            let j := (b : ℕ) + 1
+            if (c : ℕ) + 1 = i + j then ((i + j - 1).choose j : R) else 0

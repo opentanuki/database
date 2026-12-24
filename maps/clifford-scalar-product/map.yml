@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001212
+kind: multilinear
+name: Clifford scalar product
+slug: clifford-scalar-product
+symbol: 'x * y'
+
+summary: >-
+  The scalar part of the product of two elements of the Clifford algebra with
+  p generators of square 1 and q generators of square -1.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: scalar-product
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: s
+  dimension: 1
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{1,
+    \ldots, p + q\}$, write $|S|$ for the number of elements of $S$, and let
+    $\varepsilon(A)$ be $-1$ raised to the number of elements of $A$ greater
+    than $p$. Only the products $e_Se_S = (-1)^{|S|(|S|-1)/2}\varepsilon(S)$
+    have a scalar part, so the scalar product of $x$ and $y$ is
+  expression: >-
+    x * y \coloneqq \langle xy \rangle_0 = \sum_S (-1)^{|S|(|S|-1)/2}\,\varepsilon(S)\,x_S\,y_S\,.
+
+references: [P000845, P000843]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CliffordScalarProduct
+  path: definitions/Catalogue/Maps/CliffordScalarProduct.lean
+  declarations:
+    - name: Catalogue.cliffordScalarProduct
+      lines: [11, 21]
+      source: |-
+        /-- The scalar product `x * y := ⟨xy⟩_0 = ∑_S (-1)^(|S|(|S|-1)/2) ε(S) x_S y_S` of `Cl_{p,q}(R)`,
+        where `|S|` is the number of elements of `S` and `ε(S)` is `-1` raised to the number of elements of
+        `S` greater than `p`, as a bilinear map to vectors with one coordinate. -/
+        noncomputable def cliffordScalarProduct (p q : ℕ) (R : Type*) [CommRing R] :
+            CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R →ₗ[R] (Fin 1 → R) :=
+          tensorBilin fun a b _ =>
+            if a = b then
+              (-1) ^ ((univ.filter fun s : Fin (p + q) => (a : ℕ).testBit s).card *
+                  ((univ.filter fun s : Fin (p + q) => (a : ℕ).testBit s).card - 1) / 2) *
+                (-1) ^ (univ.filter fun s : Fin (p + q) => p ≤ (s : ℕ) ∧ (a : ℕ).testBit s).card
+            else 0

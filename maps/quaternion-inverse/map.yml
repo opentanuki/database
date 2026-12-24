@@ -17,7 +17,7 @@ tags:
 
 parameters:
   R:
-    type: commutative-unital-ring
+    type: field
 
 base_ring: R
 
@@ -52,3 +52,19 @@ references: [P000451, P000450]
 links:
   Quaternion § Conjugation, the norm, and reciprocal, Wikipedia: https://en.wikipedia.org/wiki/Quaternion#Conjugation,_the_norm,_and_reciprocal
   Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Quaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Quaternions
+  path: definitions/Catalogue/Quaternions.lean
+  declarations:
+    - name: Catalogue.quaternionInverse
+      lines: [114, 120]
+      source: |-
+        /-- The quaternion inverse `q⁻¹ := N(q)⁻¹ q̄` with `N(q) := a^2 + b^2 + c^2 + d^2`, as rational
+        functions of the coordinates `a, b, c, d` of `q` over a field `F`. -/
+        noncomputable def quaternionInverse (F : Type*) [Field F] :
+            Fin 4 → StraightLine.Division.RatFun 4 F :=
+          let x := StraightLine.Division.vars 4 F
+          let N := x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2
+          ![x 0 / N, -x 1 / N, -x 2 / N, -x 3 / N]

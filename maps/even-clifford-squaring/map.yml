@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001207
+kind: polynomial
+name: Even Clifford squaring
+slug: even-clifford-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the even subalgebra of a degenerate Clifford
+  algebra.
+
+tags: [algebra, associative-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q + r is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000341
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets of $\{1, \ldots, p + q + r\}$ of
+    even size, let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with
+    $s > t$, and let $\varepsilon(A)$ be the product of the squares
+    $\varepsilon_i$ of the generators $e_i$ with $i \in A$, where the first $r$
+    generators square to $0$, the next $p$ to $1$, and the last $q$ to $-1$. The
+    coefficients of the square of $x$ are, for every subset $U$ of even size,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,x_T\,.
+
+relationships:
+  - type: derived-from
+    map: M001206
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+  - type: restriction-of
+    map: M001201
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It is the square in $Cl_{p,q,r}(R)$ restricted to the even subalgebra.
+
+references: [P000843]
+
+links:
+  Geometric algebra § Geometric product, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Geometric_product
+  Geometric Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/GeometricAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.EvenCliffordAlgebras
+  path: definitions/Catalogue/EvenCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.evenCliffordSquaring
+      lines: [95, 100]
+      source: |-
+        /-- Squaring in `Cl⁺_{p,q,r}(R)`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis of blades
+        of even grade as polynomials in the coordinates of `x`. -/
+        noncomputable def evenCliffordSquaring (p q r : ℕ) (R : Type*) [CommRing R] :
+            Fin (2 ^ (p + q + r - 1)) → MvPolynomial (Fin (2 ^ (p + q + r - 1))) R :=
+          diagonalPolynomial (EvenCliffordAlgebras.basis p q r R) (EvenCliffordAlgebras.basis p q r R)
+            (LinearMap.mul R (EvenCliffordAlgebras p q r R))

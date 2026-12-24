@@ -21,6 +21,8 @@ tags:
 
 operation: multiplication
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -74,3 +76,33 @@ relationships:
     description: >-
       Restrict the first factor of the product of an n by n matrix and an n by p matrix
       to Toeplitz matrices, written in the values on their diagonals.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.ToeplitzTimesDenseMatrixMultiplication
+  path: definitions/Catalogue/Maps/ToeplitzTimesDenseMatrixMultiplication.lean
+  declarations:
+    - name: Catalogue.toeplitzTimesDenseMatrixMultiplication
+      lines: [12, 32]
+      source: |-
+        /-- The product `C := TB` of the `n × n` Toeplitz matrix `T` with `T_ij = t_{i-j}` over `R`, given
+        by its diagonal values `t_{1-n}, …, t_{n-1}` in increasing order of `d`, and a dense `n × p` matrix
+        `B`, given by its entries in row-major order: the entries `C_ik = ∑ j, t_{i-j} b_jk` in row-major
+        order. -/
+        def toeplitzTimesDenseMatrixMultiplication (R : Type*) [CommRing R] (n p : ℕ) :
+            (Fin (2 * n - 1) → R) →ₗ[R] (Fin (n * p) → R) →ₗ[R] (Fin (n * p) → R) :=
+          LinearMap.mk₂ R
+            (fun t b => vecOfMatrix ((Matrix.of fun i j : Fin n => t ⟨i + (n - 1) - j, by omega⟩) *
+              denseOfCoords n p b))
+            (fun t t' b => by
+              funext o
+              simp [vecOfMatrix, Matrix.mul_apply, denseOfCoords, add_mul, Finset.sum_add_distrib])
+            (fun c t b => by
+              funext o
+              simp [vecOfMatrix, Matrix.mul_apply, denseOfCoords, Finset.mul_sum, mul_assoc])
+            (fun t b b' => by
+              funext o
+              simp [vecOfMatrix, Matrix.mul_apply, denseOfCoords, mul_add, Finset.sum_add_distrib])
+            (fun c t b => by
+              funext o
+              simp [vecOfMatrix, Matrix.mul_apply, denseOfCoords, Finset.mul_sum, mul_left_comm])

@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001069
+kind: rational
+name: Hyperbolic quaternion inverse
+slug: hyperbolic-quaternion-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The two-sided inverse of a hyperbolic quaternion whose norm is invertible, its conjugate divided
+  by its norm.
+
+tags: [algebra, hypercomplex, nonassociative-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'x'
+    object: O000313
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000313
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000313
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Write $x = a + bi + cj + dk$ in the basis $1, i, j, k$. When $N(x) \coloneqq x\bar{x} = a^2 -
+    b^2 - c^2 - d^2$ is invertible in $R$, the element below satisfies $xx^{-1} = x^{-1}x = 1$,
+    although the algebra is not associative. The inverse of $x$ is
+  expression: >-
+    x^{-1} \coloneqq N(x)^{-1}\,\bar{x}\,.
+
+relationships:
+  - type: uses
+    map: M001067
+    bindings: {R: {parameter: R}}
+    description: >-
+      It divides the conjugate by the norm.
+
+links:
+  Hyperbolic quaternion § Algebraic structure, Wikipedia: https://en.wikipedia.org/wiki/Hyperbolic_quaternion#Algebraic_structure
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HyperbolicQuaternions
+  path: definitions/Catalogue/HyperbolicQuaternions.lean
+  declarations:
+    - name: Catalogue.hyperbolicQuaternionInverse
+      lines: [81, 87]
+      source: |-
+        /-- The hyperbolic quaternion inverse `x⁻¹ := N(x)⁻¹ x̄` with `N(x) = a^2 - b^2 - c^2 - d^2`, as
+        rational functions of the coordinates `a, b, c, d` of `x` over a field `F`. -/
+        noncomputable def hyperbolicQuaternionInverse (F : Type*) [Field F] :
+            Fin 4 → StraightLine.Division.RatFun 4 F :=
+          let x := StraightLine.Division.vars 4 F
+          let N := x 0 ^ 2 - x 1 ^ 2 - x 2 ^ 2 - x 3 ^ 2
+          ![x 0 / N, -x 1 / N, -x 2 / N, -x 3 / N]

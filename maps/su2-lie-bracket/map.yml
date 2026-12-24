@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001113
+kind: multilinear
+name: Lie bracket of su(2)
+slug: su2-lie-bracket
+symbol: '[\cdot,\cdot]_{\mathfrak{su}(2)}'
+
+summary: >-
+  The bracket of the real Lie algebra su(2), the commutator of two traceless
+  skew-Hermitian 2 by 2 complex matrices, written in the basis of Pauli
+  matrices multiplied by -i/2.
+
+tags: [algebra, lie-algebra, matrix-algebra, low-dimensional]
+
+parameters:
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000322
+    bindings: {F: {parameter: F}}
+  - symbol: y
+    object: O000322
+    bindings: {F: {parameter: F}}
+output:
+  symbol: z
+  object: O000322
+  bindings: {F: {parameter: F}}
+
+definition:
+  type: object-operation
+  object: O000322
+  bindings: {F: {parameter: F}}
+  operation: bracket
+  coefficient_ring: D000002
+  description: >-
+    Write $x = x_1 u_1 + x_2 u_2 + x_3 u_3$ and $y = y_1 u_1 + y_2 u_2 + y_3 u_3$
+    for two elements of $\mathfrak{su}(2)$, where
+    $u_a = -\tfrac{\mathrm{i}}{2}\sigma_a$. Their bracket is
+  expression: >-
+    z \coloneqq [x, y] = (x_2 y_3 - x_3 y_2)\,u_1 + (x_3 y_1 - x_1 y_3)\,u_2 + (x_1 y_2 - x_2 y_1)\,u_3\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M001112
+    bindings: {R: {parameter: F}}
+    description: >-
+      The isomorphism $u_a \mapsto L_a$ onto $\mathfrak{so}(3)$ over the real
+      numbers carries the bracket to the cross product, coordinate by
+      coordinate.
+
+references: [P000831, P000829]
+
+links:
+  Special unitary group § Lie algebra (n = 2), Wikipedia: https://en.wikipedia.org/wiki/Special_unitary_group#Lie_algebra_2
+  Pauli matrices, Wikipedia: https://en.wikipedia.org/wiki/Pauli_matrices
+  Pauli Matrices, Wolfram MathWorld: https://mathworld.wolfram.com/PauliMatrices.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Su2LieAlgebra
+  path: definitions/Catalogue/Su2LieAlgebra.lean
+  declarations:
+    - name: Catalogue.su2LieBracket
+      lines: [38, 42]
+      source: |-
+        /-- The bracket of `su(2)`, the bilinear map with
+        `[x, y] = (x_2 y_3 - x_3 y_2) u_1 + (x_3 y_1 - x_1 y_3) u_2 + (x_1 y_2 - x_2 y_1) u_3`. -/
+        noncomputable def su2LieBracket (F : Type*) [Field F] :
+            Su2LieAlgebra F →ₗ[F] Su2LieAlgebra F →ₗ[F] Su2LieAlgebra F :=
+          LinearMap.mul F (Su2LieAlgebra F)

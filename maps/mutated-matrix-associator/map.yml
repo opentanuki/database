@@ -62,3 +62,33 @@ relationships:
 links:
   Associator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Associator#Ring_theory
   Associator, Wolfram MathWorld: https://mathworld.wolfram.com/Associator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.QuasiassociativeMatrixMutations
+  path: definitions/Catalogue/QuasiassociativeMatrixMutations.lean
+  declarations:
+    - name: Catalogue.mutatedMatrixAssociator
+      lines: [103, 123]
+      source: |-
+        /-- The associator `(x, y, z)_λ := (x ·_λ y) ·_λ z - x ·_λ (y ·_λ z)` in `M_n(F)^(λ)`, a trilinear
+        map. -/
+        noncomputable def mutatedMatrixAssociator (n : ℕ) (F : Type*) [Field F] (lam : F) :
+            QuasiassociativeMatrixMutations n F lam →ₗ[F] QuasiassociativeMatrixMutations n F lam →ₗ[F]
+              QuasiassociativeMatrixMutations n F lam →ₗ[F] QuasiassociativeMatrixMutations n F lam :=
+          LinearMap.mk₂ F
+            (fun x y => LinearMap.mul F _ (x * y) - LinearMap.mul F _ x ∘ₗ LinearMap.mul F _ y)
+            (fun x x' y => LinearMap.ext fun z => by
+              simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.mul_apply',
+                LinearMap.comp_apply, add_mul]
+              abel)
+            (fun c x y => LinearMap.ext fun z => by
+              simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.mul_apply',
+                LinearMap.comp_apply, smul_mul_assoc, smul_sub])
+            (fun x y y' => LinearMap.ext fun z => by
+              simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.mul_apply',
+                LinearMap.comp_apply, add_mul, mul_add]
+              abel)
+            (fun c x y => LinearMap.ext fun z => by
+              simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.mul_apply',
+                LinearMap.comp_apply, smul_mul_assoc, mul_smul_comm, smul_sub])

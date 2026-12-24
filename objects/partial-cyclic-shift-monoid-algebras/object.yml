@@ -8,6 +8,7 @@ summary: >-
   The monoid algebra of the partial bijections of an n-element chain that
   match their domain to their image by a cyclic shift of the order.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -32,25 +33,96 @@ construction:
     this form, and they form a submonoid $\mathrm{PCS}_n$ of the rook monoid
     (record O000288). The algebra has basis $e_\sigma$ for
     $\sigma \in \mathrm{PCS}_n$, and $e_\sigma e_\tau \coloneqq e_{\sigma\tau}$.
-    There are $k$ shifts for each pair of $k$-element subsets, so the
+    Write each map $\sigma$ as the word $(\bar\sigma(1), \ldots, \bar\sigma(n))$,
+    where $\bar\sigma(x) \coloneqq \sigma(x)$ on the domain of $\sigma$ and
+    $\bar\sigma(x) \coloneqq 0$ outside it. The basis is ordered
+    lexicographically by these words. There are $k$ shifts for each pair of $k$-element subsets, so the
     dimension is $1 + \sum_{k=1}^{n} k \binom{n}{k}^2$.
 
 properties:
   - property: associative
     value: true
     justification: Composition of partial maps is associative.
+    proof: {graph: semigroup-algebras-properties, node: pcs-associative}
   - property: unital
     value: true
     justification: The identity bijection of the whole chain is the shift with $j = 0$.
+    proof: {graph: semigroup-algebras-properties, node: pcs-unital}
   - property: semisimple
     value: true
     assumptions:
       - {parameter: F, predicate: custom, condition: F is the field of complex numbers.}
     references: [P000283, P000431]
     justification: The monoid is a finite inverse monoid, and Malandro, Section 3, recalls Munn's theorem that the complex algebra of a finite inverse semigroup is semisimple.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The monoid $\mathrm{PCS}_1$ consists of the empty map and the identity, which commute.
+    proof: {graph: semigroup-algebras-properties, node: pcs-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The partial maps $1 \mapsto 1$ and $1 \mapsto 2$, undefined elsewhere, compose to the empty
+      map in one order and to $1 \mapsto 2$ in the other.
+    proof: {graph: semigroup-algebras-properties, node: pcs-not-commutative}
+
 relationships:
   - type: subalgebra-of
     object: O000288
     bindings: {n: {parameter: n}, F: {parameter: F}}
-    description: The partial cyclic shifts form a submonoid of the rook monoid.
+    description: >-
+      The partial cyclic shifts form a submonoid of the rook monoid, so their
+      monoid algebra is a subalgebra.
 references: [P000283, P000433]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PartialCyclicShiftMonoidAlgebras
+  path: definitions/Catalogue/PartialCyclicShiftMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.PartialCyclicShiftMonoidAlgebras
+      lines: [49, 53]
+      source: |-
+        /-- The partial cyclic shift monoid algebra `F[PCS_n]` over a field `F`: the algebra with basis
+        `e_σ` for the partial cyclic shifts `σ` of `{1, …, n}` and product `e_σ e_τ := e_{στ}`. The record
+        takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        abbrev PartialCyclicShiftMonoidAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (PartialCyclicShiftMonoidAlgebras.tensor n F)
+    - name: Catalogue.PartialCyclicShiftMonoidAlgebras.basis
+      lines: [55, 60]
+      source: |-
+        /-- The basis `e_σ` of `F[PCS_n]`, in the lexicographic order of the words of the partial cyclic
+        shifts. -/
+        noncomputable def PartialCyclicShiftMonoidAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (PartialCyclicShiftMonoidAlgebras.elems n).length) F
+              (PartialCyclicShiftMonoidAlgebras n F) :=
+          StructAlg.basis
+    - name: Catalogue.PartialCyclicShiftMonoidAlgebras.tensor
+      lines: [36, 40]
+      source: |-
+        /-- The structure constants `e_σ e_τ := e_{στ}` of `F[PCS_n]` in the basis of partial cyclic
+        shifts, for the composite `(στ)(x) := σ(τ(x))`. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] :
+            Tensor (elems n).length (elems n).length (elems n).length F :=
+          listMonoidTensor (elems n) pmul F
+    - name: Catalogue.PartialCyclicShiftMonoidAlgebras.elems
+      lines: [32, 34]
+      source: |-
+        /-- The partial cyclic shifts of `{1, …, n}` as words, in lexicographic order. -/
+        def elems (n : ℕ) : List (List ℕ) :=
+          (words (List.range (n + 1)) n).filter IsCyclicShift
+    - name: Catalogue.PartialCyclicShiftMonoidAlgebras.IsCyclicShift
+      lines: [23, 30]
+      source: |-
+        /-- The condition that a partial map written as a word is a partial cyclic shift: listing its
+        values in the order of its domain `a_1 < ⋯ < a_k` gives distinct values `v_i = σ(a_i)`, and for
+        the image `b_1 < ⋯ < b_k` in increasing order there is a `j` with `v_i = b_{(i + j) mod k}` for
+        all `i`, that is, `v` is the rotation of `b` by `j`. -/
+        def IsCyclicShift (f : List ℕ) : Bool :=
+          let v := f.filter (· != 0)
+          decide v.Nodup && (List.range (v.length + 1)).any fun j =>
+            v == (v.insertionSort (· ≤ ·)).rotate j

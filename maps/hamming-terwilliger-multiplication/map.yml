@@ -18,6 +18,8 @@ parameters:
   q:
     type: positive-integer
     description: "The size of the alphabet."
+    constraints:
+      - "The alphabet size q is at least 2."
   F:
     type: field
     description: "The base field."
@@ -45,3 +47,18 @@ definition:
     The product of two elements $x$ and $y$ of $\mathcal{A}_{q,n}$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HammingTerwilligerAlgebras
+  path: definitions/Catalogue/HammingTerwilligerAlgebras.lean
+  declarations:
+    - name: Catalogue.hammingTerwilligerMultiplication
+      lines: [93, 98]
+      source: |-
+        /-- Multiplication of the Terwilliger algebra of the Hamming scheme, the bilinear map `(x, y) ↦ xy`
+        of `𝒜_{q,n}`. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def hammingTerwilligerMultiplication (n q : ℕ) (hq : 2 ≤ q) (F : Type*) [Field F] :
+            HammingTerwilligerAlgebras n q hq F →ₗ[F] HammingTerwilligerAlgebras n q hq F →ₗ[F]
+              HammingTerwilligerAlgebras n q hq F :=
+          LinearMap.mul F (HammingTerwilligerAlgebras n q hq F)

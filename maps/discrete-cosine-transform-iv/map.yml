@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001266
+kind: multilinear
+name: Discrete cosine transform of type IV
+slug: discrete-cosine-transform-iv
+symbol: '\mathrm{DCT{-}IV}_n'
+
+aliases:
+  - DCT-IV
+  - DCT-4
+
+summary: >-
+  The discrete cosine transform of type IV of a real sequence of length n, whose
+  matrix is symmetric and, up to the factor 2/n, its own inverse, and which
+  underlies the modified discrete cosine transform of audio coding.
+
+tags:
+  - linear-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the sequence.
+  K:
+    type: field
+    domain: D000001
+    description: The field of real numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: A real sequence $x_0, \ldots, x_{n-1}$.
+output:
+  symbol: X
+  dimension: {expression: 'n'}
+  description: The coefficients $X_0, \ldots, X_{n-1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000001
+  description: >-
+    For $0 \le k < n$, the coefficient $X_k$ samples a cosine of frequency $k +
+    \tfrac{1}{2}$ at the midpoints $j + \tfrac{1}{2}$,
+  expression: >-
+    X_k \coloneqq \sum_{j=0}^{n-1} x_j\cos\Bigl(\frac{\pi}{n}\bigl(j + \tfrac{1}{2}\bigr)\bigl(k + \tfrac{1}{2}\bigr)\Bigr)\,, \qquad 0 \le k < n\,.
+
+references: [P000860, P000861]
+
+links:
+  Discrete cosine transform § DCT-IV, Wikipedia: https://en.wikipedia.org/wiki/Discrete_cosine_transform#DCT-IV
+  Modified discrete cosine transform, Wikipedia: https://en.wikipedia.org/wiki/Modified_discrete_cosine_transform
+  Discrete Cosine Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteCosineTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DiscreteCosineTransformIV
+  path: definitions/Catalogue/Maps/DiscreteCosineTransformIV.lean
+  declarations:
+    - name: Catalogue.discreteCosineTransformIV
+      lines: [10, 15]
+      source: |-
+        /-- The type-IV discrete cosine transform of length `n` over the real numbers:
+        `X_k := ∑ j < n, x_j cos((π/n)(j + 1/2)(k + 1/2))` for `0 ≤ k < n`. The definition also accepts
+        `n = 0`, which the record excludes, and agrees with the record for `n ≥ 1`. -/
+        noncomputable def discreteCosineTransformIV (n : ℕ) : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ) :=
+          (Matrix.of fun k j : Fin n =>
+            Real.cos (Real.pi / n * ((j : ℝ) + 1 / 2) * ((k : ℝ) + 1 / 2))).mulVecLin

@@ -8,6 +8,7 @@ summary: >-
   The zygotic algebra of simple Mendelian inheritance at one locus with n
   alleles, with one basis element for each unordered pair of alleles.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000169]
 
 parameters:
@@ -43,8 +44,49 @@ properties:
     value: true
     references: [P000392]
     justification: The product of two basis elements is symmetric in them.
+    proof: {graph: genetic-algebras-properties, node: zygotic-commutative}
 
 references: [P000392]
 
 links:
   Genetic algebra § Zygotic algebras, Wikipedia: https://en.wikipedia.org/wiki/Genetic_algebra#Zygotic_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MendelianZygoticAlgebras
+  path: definitions/Catalogue/MendelianZygoticAlgebras.lean
+  declarations:
+    - name: Catalogue.MendelianZygoticAlgebras
+      lines: [57, 61]
+      source: |-
+        /-- The Mendelian zygotic algebra `Z(n)` of one locus with `n` alleles over a field `F`: the
+        algebra with the basis of genotypes `e_ij = e_ji` for `i ≤ j` and the products
+        `e_ij e_kl := (e_ik + e_il + e_jk + e_jl) / 4`. -/
+        abbrev MendelianZygoticAlgebras (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] : Type _ :=
+          StructAlg F (MendelianZygoticAlgebras.tensor n F)
+    - name: Catalogue.MendelianZygoticAlgebras.basis
+      lines: [63, 67]
+      source: |-
+        /-- The basis of genotypes `e_ij`, `i ≤ j`, of `Z(n)` in lexicographic order. -/
+        noncomputable def MendelianZygoticAlgebras.basis (n : ℕ) (F : Type*) [Field F]
+            [Invertible (2 : F)] :
+            Basis (Fin (n * (n + 1) / 2)) F (MendelianZygoticAlgebras n F) :=
+          StructAlg.basis
+    - name: Catalogue.MendelianZygoticAlgebras.tensor
+      lines: [47, 53]
+      source: |-
+        /-- The structure constants of `Z(n)` in the basis of genotypes:
+        `e_ij e_kl := (e_ik + e_il + e_jk + e_jl) / 4`, the library's tensor `Tensor.zygotic` with its
+        genotypes indexed by `Fin (n * (n + 1) / 2)`. -/
+        noncomputable def tensor (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] :
+            Tensor (n * (n + 1) / 2) (n * (n + 1) / 2) (n * (n + 1) / 2) F :=
+          fun a b c => Tensor.zygotic n (Fin.cast (dim_eq n) a) (Fin.cast (dim_eq n) b)
+            (Fin.cast (dim_eq n) c)
+    - name: OpenTanuki.Tensor.zygotic
+      module: OpenTanuki.Catalogue.Zygotic
+      path: lean/OpenTanuki/Catalogue/Zygotic.lean
+      lines: [60, 62]
+      source: |-
+        /-- The structure tensor of the Mendelian zygotic algebra with `n` alleles. -/
+        def Tensor.zygotic {R : Type*} [Field R] (n : ℕ) : Tensor (dim n) (dim n) (dim n) R :=
+          fun x y z => (count n x y z : R) / 4

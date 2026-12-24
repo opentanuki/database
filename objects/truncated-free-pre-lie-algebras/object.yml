@@ -9,6 +9,7 @@ summary: >-
   greater than N, with a basis of rooted trees with at most N vertices
   multiplied by grafting.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000170]
 
 parameters:
@@ -26,7 +27,13 @@ construction:
   coefficient_ring: D000002
   definition: |
     The basis consists of the unlabeled rooted trees with at most $N$
-    vertices, ordered by number of vertices and then by a fixed enumeration.
+    vertices, ordered by number of vertices and then by decreasing
+    lexicographic order of their canonical level sequences. The canonical
+    level sequence of a tree lists the depths of its vertices in preorder, with
+    the root at depth $0$, visiting the subtrees of each vertex in the order
+    that makes the sequence lexicographically largest. For $N = 4$ the basis
+    is $(0)$, $(0, 1)$, $(0, 1, 2)$, $(0, 1, 1)$, $(0, 1, 2, 3)$,
+    $(0, 1, 2, 2)$, $(0, 1, 2, 1)$, and $(0, 1, 1, 1)$.
     For trees $S$ and $T$, let $S \to_v T$ be the tree obtained by attaching
     the root of $S$ as a new child of the vertex $v$ of $T$. The product is
 
@@ -44,7 +51,120 @@ properties:
   - property: nilpotent
     value: true
     justification: The product adds numbers of vertices, so every product of more than $N$ basis elements vanishes.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: prelie-nilpotent}
+
 references: [P000265]
 
 links:
   Pre-Lie algebra § Rooted trees, Wikipedia: https://en.wikipedia.org/wiki/Pre-Lie_algebra#Rooted_trees
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedFreePreLieAlgebras
+  path: definitions/Catalogue/TruncatedFreePreLieAlgebras.lean
+  declarations:
+    - name: Catalogue.TruncatedFreePreLieAlgebras
+      lines: [95, 99]
+      source: |-
+        /-- The truncated free pre-Lie algebra `𝒯_{≤N}` on one generator over a field `F`: the vector space
+        with basis the rooted trees with at most `N` vertices and the grafting product
+        `S ↷ T := ∑_{v ∈ T} S →_v T`, discarding trees with more than `N` vertices. -/
+        abbrev TruncatedFreePreLieAlgebras (N : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (TruncatedFreePreLieAlgebras.tensor N F)
+    - name: Catalogue.TruncatedFreePreLieAlgebras.basis
+      lines: [101, 106]
+      source: |-
+        /-- The basis of rooted trees of `𝒯_{≤N}`, ordered by the number of vertices and then in decreasing
+        lexicographic order of their canonical level sequences. -/
+        noncomputable def TruncatedFreePreLieAlgebras.basis (N : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (TruncatedFreePreLieAlgebras.basisTrees N).length) F
+              (TruncatedFreePreLieAlgebras N F) :=
+          StructAlg.basis
+    - name: Catalogue.TruncatedFreePreLieAlgebras.tensor
+      lines: [84, 91]
+      source: |-
+        /-- The structure constants of `𝒯_{≤N}`: the coefficient of the basis tree `U` in the product
+        `S ↷ T := ∑_{v ∈ T} S →_v T` of the basis trees `S` and `T` is the number of vertices `v` of `T`
+        with `S →_v T = U`. -/
+        def tensor (N : ℕ) (R : Type*) [CommRing R] :
+            Tensor (basisTrees N).length (basisTrees N).length (basisTrees N).length R :=
+          fun a b c =>
+            (((graftAll ((basisTrees N).getD a []) ((basisTrees N).getD b [])).count
+              ((basisTrees N).getD c []) : ℕ) : R)
+    - name: Catalogue.TruncatedFreePreLieAlgebras.basisTrees
+      lines: [80, 82]
+      source: |-
+        /-- The rooted trees with at most `N` vertices, ordered by the number of vertices and then in
+        decreasing lexicographic order of their canonical level sequences. -/
+        def basisTrees (N : ℕ) : List (List ℕ) := (List.range N).flatMap fun k => treesOfSize (k + 1)
+    - name: Catalogue.TruncatedFreePreLieAlgebras.treesOfSize
+      lines: [70, 78]
+      source: |-
+        /-- The rooted trees with exactly `k` vertices, as canonical level sequences in decreasing
+        lexicographic order: every tree with `k + 1` vertices arises from one with `k` by attaching a leaf.
+        -/
+        def treesOfSize : ℕ → List (List ℕ)
+          | 0 => []
+          | 1 => [[0]]
+          | k + 2 =>
+            dedupAdj (((treesOfSize (k + 1)).flatMap fun T => graftAll [0] T).insertionSort
+              fun u v => lexGE u v)
+    - name: Catalogue.TruncatedFreePreLieAlgebras.graftAll
+      lines: [59, 62]
+      source: |-
+        /-- The trees `S →_v T` for all vertices `v` of `T`, with multiplicity, as canonical level
+        sequences. -/
+        def graftAll (S T : List ℕ) : List (List ℕ) :=
+          (List.range T.length).map fun v => normalize (S.length + T.length) (graft S T v)
+    - name: Catalogue.TruncatedFreePreLieAlgebras.graft
+      lines: [54, 57]
+      source: |-
+        /-- The tree `S →_v T` obtained by attaching the root of `S` as a new child of the vertex at the
+        position `v` of `T` in preorder, as a level sequence. -/
+        def graft (S T : List ℕ) (v : ℕ) : List ℕ :=
+          T.take (v + 1) ++ S.map (· + T.getD v 0 + 1) ++ T.drop (v + 1)
+    - name: Catalogue.TruncatedFreePreLieAlgebras.normalize
+      lines: [45, 52]
+      source: |-
+        /-- The canonical level sequence of a tree given by any level sequence, computed with `f` levels of
+        recursion: the subtrees of every vertex sorted in decreasing lexicographic order. -/
+        def normalize : ℕ → List ℕ → List ℕ
+          | 0, l => l
+          | _ + 1, [] => []
+          | f + 1, r :: rest =>
+            r :: (((subtrees rest).map fun b => (normalize f (b.map (· - 1))).map (· + 1)).insertionSort
+              fun u v => lexGE u v).flatten
+    - name: Catalogue.TruncatedFreePreLieAlgebras.subtrees
+      lines: [41, 43]
+      source: |-
+        /-- The level sequences, with depths counted from the root, of the subtrees of the root of a tree
+        given by the depths `rest` of its vertices other than the root. -/
+        def subtrees (rest : List ℕ) : List (List ℕ) := (splitAux rest).2
+    - name: Catalogue.TruncatedFreePreLieAlgebras.splitAux
+      lines: [33, 39]
+      source: |-
+        /-- Reading the depths after a root from the right: the part of a subtree that is still open and the
+        completed subtrees, each starting at depth `1`. -/
+        def splitAux : List ℕ → List ℕ × List (List ℕ)
+          | [] => ([], [])
+          | d :: rest =>
+            let p := splitAux rest
+            if d = 1 then ([], (d :: p.1) :: p.2) else (d :: p.1, p.2)
+    - name: Catalogue.TruncatedFreePreLieAlgebras.lexGE
+      lines: [25, 31]
+      source: |-
+        /-- The lexicographic order of level sequences: `lexGE u v` holds when `u` comes after `v` or equals
+        it. -/
+        def lexGE : List ℕ → List ℕ → Bool
+          | [], [] => true
+          | [], _ :: _ => false
+          | _ :: _, [] => true
+          | a :: u, b :: v => if a = b then lexGE u v else decide (b < a)
+    - name: Catalogue.TruncatedFreePreLieAlgebras.dedupAdj
+      lines: [64, 68]
+      source: |-
+        /-- The list without repeated adjacent entries. -/
+        def dedupAdj : List (List ℕ) → List (List ℕ)
+          | [] => []
+          | [a] => [a]
+          | a :: b :: l => if a = b then dedupAdj (b :: l) else a :: dedupAdj (b :: l)

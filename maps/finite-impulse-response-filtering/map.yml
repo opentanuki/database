@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001276
+kind: multilinear
+name: Finite impulse response filtering
+slug: finite-impulse-response-filtering
+symbol: 'F(m, r)'
+
+aliases:
+  - FIR filtering
+  - Minimal filtering F(m, r)
+  - Valid correlation of a filter with a signal
+
+summary: >-
+  The m consecutive outputs of a finite impulse response filter with r taps,
+  computed from m + r - 1 input samples, which is the operation of Winograd's
+  minimal filtering algorithms and of the convolution layers of neural
+  networks.
+
+tags:
+  - structured-matrix
+  - bilinear-complexity
+
+operation: correlation
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of outputs.
+  r:
+    type: positive-integer
+    description: The number of taps of the filter.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: g
+    dimension: {expression: 'r'}
+    description: The taps $g_0, \ldots, g_{r-1}$ of the filter.
+  - symbol: d
+    dimension: {expression: 'm + r - 1'}
+    description: The input samples $d_0, \ldots, d_{m+r-2}$.
+output:
+  symbol: y
+  dimension: {expression: 'm'}
+  description: The outputs $y_0, \ldots, y_{m-1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Following the convention of convolutional neural networks, the filter is
+    correlated with the samples, so that each output is the inner product of
+    the taps with a window of $r$ consecutive samples, for $0 \le i < m$,
+  expression: >-
+    y_i \coloneqq \sum_{k=0}^{r-1} d_{i+k}\,g_k\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000107
+    bindings: {R: {parameter: R}, m: {parameter: m}, n: {parameter: r}}
+    description: >-
+      The outputs form the product of the $m \times r$ Hankel matrix
+      $(d_{i+k})$ of samples with the vector of taps, so that with
+      $h_s \coloneqq d_{s-2}$ and $v_j \coloneqq g_{j-1}$ the output $y_{i-1}$
+      is the entry $w_i$ of the Hankel matrix-vector product, and the two maps
+      agree after exchanging their inputs.
+  - type: isomorphic-to
+    map: M000106
+    bindings: {R: {parameter: R}, m: {parameter: m}, n: {parameter: r}}
+    description: >-
+      Reversing the taps gives the convolution form of the filter: with
+      $t_e \coloneqq d_{e+r-1}$ and $v_j \coloneqq g_{r-j}$, the output
+      $y_{i-1}$ is the entry $w_i$ of the product of the $m \times r$ Toeplitz
+      matrix $(t_{i-j})$ with $v$.
+  - type: derived-from
+    map: M000020
+    bindings: {m: {parameter: m}, n: {parameter: r}, R: {parameter: R}}
+    description: >-
+      Its structure tensor is that of the product of a polynomial with $m$
+      coefficients and a polynomial with $r$ coefficients, with the roles of
+      one factor and the product exchanged, so that transposing an algorithm
+      for polynomial multiplication gives a filtering algorithm with the same
+      number of multiplications.
+
+references: [P000866, P000867]
+
+links:
+  Finite impulse response, Wikipedia: https://en.wikipedia.org/wiki/Finite_impulse_response
+  Cross-correlation, Wikipedia: https://en.wikipedia.org/wiki/Cross-correlation
+
+featured_specializations:
+  - parameters: {m: 2, r: 3}
+    name: F(2, 3)
+  - parameters: {m: 4, r: 3}
+    name: F(4, 3)
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.FiniteImpulseResponseFiltering
+  path: definitions/Catalogue/Maps/FiniteImpulseResponseFiltering.lean
+  declarations:
+    - name: Catalogue.finiteImpulseResponseFiltering
+      lines: [19, 25]
+      source: |-
+        /-- Finite impulse response filtering `F(m, r)`, the bilinear map `(g, d) ↦ y` of the taps
+        `g_0, …, g_{r-1}` and the samples `d_0, …, d_{m+r-2}` with `y_i := ∑ k < r, d_{i+k} g_k` for
+        `0 ≤ i < m`. The definition also accepts `m = 0` or `r = 0`, which the record excludes, and agrees
+        with the record for `m, r ≥ 1`. -/
+        def finiteImpulseResponseFiltering (m r : ℕ) (R : Type*) [CommRing R] :
+            (Fin r → R) →ₗ[R] (Fin (m + r - 1) → R) →ₗ[R] (Fin m → R) :=
+          tensorBilin (finiteImpulseResponseFilteringTensor m r R)
+    - name: Catalogue.finiteImpulseResponseFilteringTensor
+      lines: [13, 17]
+      source: |-
+        /-- The coefficient tensor of finite impulse response filtering: the coefficient of `g_k d_e` in
+        the output `y_i` is `1` when `e = i + k` and `0` otherwise. -/
+        def finiteImpulseResponseFilteringTensor (m r : ℕ) (R : Type*) [CommRing R] :
+            Tensor r (m + r - 1) m R :=
+          fun k e i => if (e : ℕ) = i + k then 1 else 0

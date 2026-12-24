@@ -8,6 +8,7 @@ summary: >-
   The Novikov algebra on the truncated polynomial algebra in characteristic p
   whose product multiplies the first factor by the derivative of the second.
 tags: [algebra, nonassociative-algebra, polynomial-quotient]
+structure: algebra
 families: [F000170]
 
 parameters:
@@ -40,5 +41,36 @@ properties:
   - property: commutative
     value: false
     justification: The product $1 \circ x = 1$ differs from $x \circ 1 = 0$.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: novikov-not-commutative}
 
 references: [P000388, P000389]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DifferentiationNovikovAlgebras
+  path: definitions/Catalogue/DifferentiationNovikovAlgebras.lean
+  declarations:
+    - name: Catalogue.DifferentiationNovikovAlgebras
+      lines: [23, 28]
+      source: |-
+        /-- The differentiation Novikov algebra on `F[x]/(x^p)`, for a prime `p` and a field `F` of
+        characteristic `p`: the vector space with basis `1, x, …, x^{p-1}` and the product
+        `f ∘ g := f g'`, so that `x^i ∘ x^j := j x^{i+j-1}`. -/
+        abbrev DifferentiationNovikovAlgebras (p : ℕ) [Fact p.Prime]
+            (F : Type*) [Field F] [CharP F p] : Type _ :=
+          StructAlg F (DifferentiationNovikovAlgebras.tensor p F)
+    - name: Catalogue.DifferentiationNovikovAlgebras.basis
+      lines: [30, 34]
+      source: |-
+        /-- The basis `1, x, …, x^{p-1}` of the differentiation Novikov algebra. -/
+        noncomputable def DifferentiationNovikovAlgebras.basis (p : ℕ) [Fact p.Prime]
+            (F : Type*) [Field F] [CharP F p] :
+            Basis (Fin (p)) F (DifferentiationNovikovAlgebras p F) :=
+          StructAlg.basis
+    - name: Catalogue.DifferentiationNovikovAlgebras.tensor
+      lines: [18, 21]
+      source: |-
+        /-- The structure constants of `F[x]/(x^p)` with the product `f ∘ g := f g'`: with `x^i` at
+        index `i`, `x^i ∘ x^j := j x^{i+j-1}`, which is zero when `j = 0` or `i + j - 1 ≥ p`. -/
+        def DifferentiationNovikovAlgebras.tensor (p : ℕ) (R : Type*) [CommRing R] : Tensor p p p R :=
+          fun a b c => if (c : ℕ) + 1 = (a : ℕ) + b then ((b : ℕ) : R) else 0

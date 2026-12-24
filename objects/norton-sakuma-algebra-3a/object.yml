@@ -9,6 +9,7 @@ summary: >-
   type whose Miyamoto involutions have product of order three, spanned by
   three axes and one further idempotent.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000167]
 
 parameters:
@@ -38,10 +39,49 @@ properties:
   - property: commutative
     value: true
     justification: The defining products are symmetric in the two factors.
+    proof: {graph: axial-algebras-properties, node: 3a-commutative}
   - property: unital
     value: true
     justification: >-
       The element $\frac{16}{21}(a_{-1} + a_0 + a_1) + \frac{9}{14} u_\rho$
       multiplies every basis element to itself, as a direct calculation with
       the table shows.
+    proof: {graph: axial-algebras-properties, node: 3a-unital}
+
 references: [P000260]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NortonSakumaAlgebra3a
+  path: definitions/Catalogue/NortonSakumaAlgebra3a.lean
+  declarations:
+    - name: Catalogue.NortonSakumaAlgebra3a
+      lines: [30, 33]
+      source: |-
+        /-- The Norton-Sakuma algebra `3A` over a field `F`: the four-dimensional commutative algebra with
+        basis `a_{-1}, a_0, a_1, u_ρ` and the products of McInroy's Table 3. -/
+        abbrev NortonSakumaAlgebra3a (F : Type*) [Field F] [CharZero F] : Type _ :=
+          StructAlg F (NortonSakumaAlgebra3a.tensor F)
+    - name: Catalogue.NortonSakumaAlgebra3a.basis
+      lines: [35, 38]
+      source: |-
+        /-- The basis `a_{-1}, a_0, a_1, u_ρ` of `3A`. -/
+        noncomputable def NortonSakumaAlgebra3a.basis (F : Type*) [Field F] [CharZero F] :
+            Basis (Fin 4) F (NortonSakumaAlgebra3a F) :=
+          StructAlg.basis
+    - name: Catalogue.NortonSakumaAlgebra3a.tensor
+      lines: [16, 28]
+      source: |-
+        /-- The structure constants of `3A` in the basis `a_{-1}, a_0, a_1, u_ρ` (indices `0` to `3`):
+        `a_i a_i := a_i`, `u_ρ u_ρ := u_ρ`, and for `{i, j, k} = {-1, 0, 1}`,
+        `a_i a_j := (2a_i + 2a_j + a_k) / 2^5 - (3^3 · 5 / 2^11) u_ρ` and
+        `a_i u_ρ = u_ρ a_i := (2a_i - a_j - a_k) / 3^2 + (5 / 2^5) u_ρ`. -/
+        def NortonSakumaAlgebra3a.tensor (F : Type*) [Field F] [CharZero F] : Tensor 4 4 4 F :=
+          fun a b c =>
+            if a = 3 ∧ b = 3 then (if c = 3 then 1 else 0)
+            else if a = 3 ∨ b = 3 then
+              -- the product of the axis `a_i` with `u_ρ`, where `i` is the index of the other factor
+              let i := if a = 3 then b else a
+              if c = 3 then 5 / 2 ^ 5 else if c = i then 2 / 3 ^ 2 else -1 / 3 ^ 2
+            else if a = b then (if c = a then 1 else 0)
+            else if c = 3 then -(3 ^ 3 * 5) / 2 ^ 11 else if c = a ∨ c = b then 2 / 2 ^ 5 else 1 / 2 ^ 5

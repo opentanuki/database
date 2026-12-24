@@ -58,3 +58,38 @@ references: [P000357]
 
 links:
   Restricted Lie algebra § Definition, Wikipedia: https://en.wikipedia.org/wiki/Restricted_Lie_algebra#Definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JacobsonWittAlgebras
+  path: definitions/Catalogue/JacobsonWittAlgebras.lean
+  declarations:
+    - name: Catalogue.jacobsonWittPMap
+      lines: [89, 96]
+      source: |-
+        /-- The `p`-map `D ↦ D^{[p]} := D^p` of `W(n; 1)` over a field `F` of characteristic `p`: the
+        coordinate of `D^p` along `x^γ ∂_l` is the coefficient of `x^γ` in `D^p(x_l)`, a polynomial in the
+        coordinates of `D`. -/
+        noncomputable def jacobsonWittPMap (n p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [CharP F p] :
+            Fin (n * p ^ n) → MvPolynomial (Fin (n * p ^ n)) F :=
+          fun c => (JacobsonWittAlgebras.applyDer n p (fun a => MvPolynomial.X a))^[p]
+            (JacobsonWittAlgebras.variable_ n p (JacobsonWittAlgebras.der n p c))
+            ⟨c % p ^ n, Nat.mod_lt _ (pow_pos (Fact.out : p.Prime).pos n)⟩
+    - name: Catalogue.JacobsonWittAlgebras.applyDer
+      lines: [73, 81]
+      source: |-
+        /-- The derivation `D = ∑ a, d_a x^{α_a} ∂_{i_a}` with coefficients `d` in a commutative ring `S`,
+        applied to the element `g = ∑ δ, g_δ x^δ` of `O` over `S`: the coefficient of `x^γ` in `D(g)` is
+        `∑ a δ, d_a g_δ δ_{i_a}` over the `a` and `δ` with `x^{α_a} ∂_{i_a}(x^δ) = δ_{i_a} x^γ`. Monomials
+        are indexed by `Fin (p^n)` through their base-`p` digits. -/
+        def applyDer (n p : ℕ) {S : Type*} [CommRing S] (d : Fin (n * p ^ n) → S) (g : Fin (p ^ n) → S) :
+            Fin (p ^ n) → S :=
+          fun γ => ∑ a : Fin (n * p ^ n), ∑ δ : Fin (p ^ n),
+            d a * g δ * part n S (der n p a) (der n p a) (der n p a) (expo n p a) (digitsVec p n δ)
+              (digitsVec p n γ)
+    - name: Catalogue.JacobsonWittAlgebras.variable_
+      lines: [83, 85]
+      source: |-
+        /-- The variable `x_l` of `O`, the monomial whose exponent vector is the unit vector `ε_l`. -/
+        def variable_ (n p l : ℕ) {S : Type*} [CommRing S] : Fin (p ^ n) → S :=
+          fun δ => if ∀ s : Fin n, digitsVec p n δ s = if (s : ℕ) = l then 1 else 0 then 1 else 0

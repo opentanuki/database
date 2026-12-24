@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001401
+kind: multilinear
+name: MDS matrix multiplication
+slug: mds-matrix-multiplication
+symbol: 'x \mapsto Mx'
+
+aliases:
+  - MDS linear layer
+  - Multiplication by a maximum distance separable matrix
+
+summary: >-
+  The product of a vector of k elements of the field with 2ᵉ elements with a
+  fixed k by k maximum distance separable matrix over that field, the
+  diffusion layer of many block ciphers, viewed as a linear map of ke bits.
+
+tags: [linear-algebra, structured-matrix, finite-field, characteristic-two]
+
+operation: linear-layer
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of field elements in a vector.
+  e:
+    type: positive-integer
+    description: The number of bits of a field element.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree e over K.
+  M:
+    type: matrix
+    description: >-
+      A fixed $k \times k$ matrix over $F \coloneqq K[y]/(g)$ whose square
+      submatrices are all nonsingular.
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'k*e', latex: 'ke'}
+    description: >-
+      The vector $x_1, \ldots, x_k$ of elements of $F$, each in the basis
+      $1, y, \ldots, y^{e-1}$. The coordinates of $x_1$ come first, so that the
+      coefficient of $y^t$ in $x_j$ is the coordinate of index $e(j - 1) + t$,
+      counting from $0$.
+output:
+  symbol: z
+  dimension: {expression: 'k*e', latex: 'ke'}
+  description: >-
+    The vector $z_1, \ldots, z_k$ of elements of $F$, each in the basis
+    $1, y, \ldots, y^{e-1}$. The coordinates of $z_1$ come first, so that the
+    coefficient of $y^t$ in $z_j$ is the coordinate of index $e(j - 1) + t$,
+    counting from $0$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $F \coloneqq K[y]/(g)$ be the field with $2^e$ elements, and write
+    $M = (M_{ij})$ with entries in $F$. The matrix is maximum distance
+    separable, meaning that the nonzero vectors $x$ and $Mx$ together have
+    at least $k + 1$ nonzero entries, equivalently that all its square
+    submatrices are nonsingular. The product is computed in $F$, and
+    multiplication by each fixed $M_{ij}$ is $K$-linear:
+  expression: >-
+    z_i \coloneqq \sum_{j=1}^{k} M_{ij}\,x_j\,, \qquad 1 \le i \le k\,.
+
+relationships:
+  - type: specialization-of
+    map: M001400
+    bindings:
+      n: {expression: 'k*e'}
+      m: {expression: 'k*e'}
+      A: {literal: 'the binary matrix of multiplication by M in the basis 1, y, ..., y^(e-1) of each entry'}
+      K: {parameter: K}
+    description: >-
+      Over the field with two elements it is the linear layer given by the
+      $ke \times ke$ binary matrix of $M$.
+
+references: [P000876]
+
+links:
+  Rijndael MixColumns, Wikipedia: https://en.wikipedia.org/wiki/Rijndael_MixColumns
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.MdsMatrixMultiplication
+  path: definitions/Catalogue/Maps/MdsMatrixMultiplication.lean
+  declarations:
+    - name: Catalogue.mdsMatrixMultiplication
+      lines: [10, 26]
+      source: |-
+        /-- Multiplication of a vector `x_1, …, x_k` of elements of `F := K[y]/(g)` by a fixed `k × k`
+        matrix `M` over `F`, `z_i := ∑ j, M_{ij} x_j`, as a linear map over the field `K` with two
+        elements: element `j` of the vector has its coordinates in the basis `1, y, …, y^(e-1)` (for `g`
+        monic of degree `e`, given by `g.degree ≤ e` and `g.coeff e = 1`) at the indices `e j + t`. The
+        record's `g` is irreducible and `M` is maximum distance separable (all its square submatrices are
+        nonsingular); the definition accepts every `g` and `M`. -/
+        noncomputable def mdsMatrixMultiplication (k e : ℕ) (g : Polynomial (ZMod 2)) (hdeg : g.degree ≤ e)
+            (hcoeff : g.coeff e = 1) (M : Matrix (Fin k) (Fin k) (AdjoinRoot g)) :
+            (Fin (k * e) → ZMod 2) →ₗ[ZMod 2] (Fin (k * e) → ZMod 2) :=
+          let b := monicQuotientBasis g e hdeg hcoeff
+          let elems : (Fin (k * e) → ZMod 2) →ₗ[ZMod 2] (Fin k → AdjoinRoot g) :=
+            LinearMap.pi fun j => b.equivFun.symm.toLinearMap ∘ₗ
+              LinearMap.funLeft (ZMod 2) (ZMod 2) fun t => finProdFinEquiv (j, t)
+          LinearMap.pi fun o : Fin (k * e) =>
+            b.coord (finProdFinEquiv.symm o).2 ∘ₗ
+              (∑ j, LinearMap.mulLeft (ZMod 2) (M (finProdFinEquiv.symm o).1 j) ∘ₗ LinearMap.proj j) ∘ₗ
+                elems

@@ -52,3 +52,23 @@ references: [P000451, P000450]
 links:
   Quaternions and spatial rotation § Quaternion-derived rotation matrix, Wikipedia: https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation#Quaternion-derived_rotation_matrix
   Euler Parameters, Wolfram MathWorld: https://mathworld.wolfram.com/EulerParameters.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Quaternions
+  path: definitions/Catalogue/Quaternions.lean
+  declarations:
+    - name: Catalogue.quaternionRotationMatrix
+      lines: [102, 112]
+      source: |-
+        /-- The rotation matrix of `x = a + bi + cj + dk`, the matrix of `v ↦ x v x̄` on pure
+        quaternions, with its entries in row-major order as polynomials in `a, b, c, d`. -/
+        noncomputable def quaternionRotationMatrix (R : Type*) [CommRing R] :
+            Fin (3 * 3) → MvPolynomial (Fin 4) R :=
+          let a : MvPolynomial (Fin 4) R := X 0
+          let b : MvPolynomial (Fin 4) R := X 1
+          let c : MvPolynomial (Fin 4) R := X 2
+          let d : MvPolynomial (Fin 4) R := X 3
+          vecOfMatrix !![a ^ 2 + b ^ 2 - c ^ 2 - d ^ 2, 2 * (b * c - a * d), 2 * (b * d + a * c);
+            2 * (b * c + a * d), a ^ 2 - b ^ 2 + c ^ 2 - d ^ 2, 2 * (c * d - a * b);
+            2 * (b * d - a * c), 2 * (c * d + a * b), a ^ 2 - b ^ 2 - c ^ 2 + d ^ 2]

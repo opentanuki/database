@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001277
+kind: multilinear
+name: Two-dimensional finite impulse response filtering
+slug: two-dimensional-finite-impulse-response-filtering
+symbol: 'F(m \times n, r \times s)'
+
+aliases:
+  - Two-dimensional FIR filtering
+  - Minimal filtering F(m x n, r x s)
+  - Winograd convolution tile
+
+summary: >-
+  The m by n outputs of the two-dimensional correlation of an r by s filter
+  with an (m + r - 1) by (n + s - 1) tile of samples, the building block of
+  the Winograd convolution layers of neural networks.
+
+tags:
+  - structured-matrix
+  - bilinear-complexity
+
+operation: correlation
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of rows of outputs.
+  n:
+    type: positive-integer
+    description: The number of columns of outputs.
+  r:
+    type: positive-integer
+    description: The number of rows of the filter.
+  s:
+    type: positive-integer
+    description: The number of columns of the filter.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: g
+    dimension: {expression: 'r*s', latex: 'rs'}
+    description: >-
+      The taps $g_{k,l}$ of the filter with $0 \le k < r$ and $0 \le l < s$, in
+      row-major order.
+  - symbol: d
+    dimension: {expression: '(m + r - 1)*(n + s - 1)', latex: '(m + r - 1)(n + s - 1)'}
+    description: >-
+      The samples $d_{a,b}$ of the tile with $0 \le a < m + r - 1$ and
+      $0 \le b < n + s - 1$, in row-major order.
+output:
+  symbol: y
+  dimension: {expression: 'm*n', latex: 'mn'}
+  description: The outputs $y_{i,j}$ with $0 \le i < m$ and $0 \le j < n$, in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Each output is the inner product of the filter with an $r \times s$ window
+    of the tile, for $0 \le i < m$ and $0 \le j < n$,
+  expression: >-
+    y_{i,j} \coloneqq \sum_{k=0}^{r-1}\sum_{l=0}^{s-1} d_{i+k,\,j+l}\,g_{k,l}\,.
+
+relationships:
+  - type: derived-from
+    map: M001276
+    description: >-
+      Its structure tensor is the Kronecker product of the structure tensors
+      of $F(m, r)$ and $F(n, s)$, so that nesting two algorithms for the
+      one-dimensional maps, one along the rows and one along the columns,
+      computes it.
+
+references: [P000867, P000866]
+
+links:
+  Convolutional neural network, Wikipedia: https://en.wikipedia.org/wiki/Convolutional_neural_network
+
+featured_specializations:
+  - parameters: {m: 2, n: 2, r: 3, s: 3}
+    name: F(2x2, 3x3)
+  - parameters: {m: 4, n: 4, r: 3, s: 3}
+    name: F(4x4, 3x3)
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.TwoDimensionalFiniteImpulseResponseFiltering
+  path: definitions/Catalogue/Maps/TwoDimensionalFiniteImpulseResponseFiltering.lean
+  declarations:
+    - name: Catalogue.twoDimensionalFiniteImpulseResponseFiltering
+      lines: [25, 32]
+      source: |-
+        /-- Two-dimensional finite impulse response filtering, the bilinear map `(g, d) ↦ y` of an
+        `r × s` filter and an `(m + r - 1) × (n + s - 1)` tile with
+        `y_{i,j} := ∑ k < r, ∑ l < s, d_{i+k, j+l} g_{k,l}` for `i < m` and `j < n`, all in row-major
+        order. The definition also accepts sizes `0`, which the record excludes, and agrees with the record
+        for `m, n, r, s ≥ 1`. -/
+        def twoDimensionalFiniteImpulseResponseFiltering (m n r s : ℕ) (R : Type*) [CommRing R] :
+            (Fin (r * s) → R) →ₗ[R] (Fin ((m + r - 1) * (n + s - 1)) → R) →ₗ[R] (Fin (m * n) → R) :=
+          tensorBilin (twoDimensionalFiniteImpulseResponseFilteringTensor m n r s R)
+    - name: Catalogue.twoDimensionalFiniteImpulseResponseFilteringTensor
+      lines: [15, 23]
+      source: |-
+        /-- The coefficient tensor of two-dimensional filtering: the coefficient of `g_{k,l} d_{a,b}` in
+        `y_{i,j}` is `1` when `a = i + k` and `b = j + l`, and `0` otherwise, with all three in row-major
+        order. -/
+        def twoDimensionalFiniteImpulseResponseFilteringTensor (m n r s : ℕ) (R : Type*) [CommRing R] :
+            Tensor (r * s) ((m + r - 1) * (n + s - 1)) (m * n) R :=
+          fun kl ab ij =>
+            if ((finProdFinEquiv.symm ab).1 : ℕ) = (finProdFinEquiv.symm ij).1 + (finProdFinEquiv.symm kl).1 ∧
+                ((finProdFinEquiv.symm ab).2 : ℕ) = (finProdFinEquiv.symm ij).2 + (finProdFinEquiv.symm kl).2
+              then 1 else 0

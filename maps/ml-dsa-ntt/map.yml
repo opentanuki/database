@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001384
+kind: multilinear
+name: ML-DSA number-theoretic transform
+slug: ml-dsa-ntt
+symbol: 'w \mapsto \hat{w}'
+
+aliases:
+  - Dilithium NTT
+  - Negacyclic NTT of length 256 modulo 8380417
+
+summary: >-
+  The isomorphism of ML-DSA from the ring of polynomials modulo X²⁵⁶ + 1 over
+  the integers modulo 8380417 onto 256 copies of the field, which evaluates a
+  polynomial at the 256 roots of X²⁵⁶ + 1.
+
+tags: [algebra, transform, polynomial, polynomial-quotient]
+
+operation: fourier-transform
+
+parameters:
+  K:
+    type: finite-field
+    description: The field of integers modulo the prime $q \coloneqq 8380417$.
+    constraints: [K is the field with 8380417 elements.]
+
+base_ring: K
+
+inputs:
+  - symbol: w
+    object: O000383
+    bindings: {K: {parameter: K}}
+output:
+  symbol: '\hat{w}'
+  dimension: 256
+  description: The values $\hat{w}_0, \ldots, \hat{w}_{255}$ of $w$ at the roots of $X^{256} + 1$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $\zeta \coloneqq 1753$, a primitive 512-th root of unity in $K$, and
+    for $0 \le i < 256$ let $\mathrm{BitRev}_8(i)$ be the integer whose
+    eight-bit binary expansion is that of $i$ reversed. The powers
+    $\zeta^{2\,\mathrm{BitRev}_8(i)+1}$ are the 256 roots of $X^{256} + 1$, and
+    for $w = \sum_{j<256} w_jX^j$ the transform consists of the values, for
+    $0 \le i < 256$,
+  expression: >-
+    \hat{w}_i \coloneqq w\bigl(\zeta^{2\,\mathrm{BitRev}_8(i)+1}\bigr) = \sum_{j=0}^{255} w_j\,\zeta^{(2\,\mathrm{BitRev}_8(i)+1)\,j}\,.
+
+references: [P000885, P000319]
+
+links:
+  ML-DSA, Wikipedia: https://en.wikipedia.org/wiki/ML-DSA
+  Discrete Fourier transform over a ring § Number-theoretic transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring#Number-theoretic_transform
+  Number Theoretic Transform, Wolfram MathWorld: https://mathworld.wolfram.com/NumberTheoreticTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MlDsaPolynomialRing
+  path: definitions/Catalogue/MlDsaPolynomialRing.lean
+  declarations:
+    - name: Catalogue.mlDsaNtt
+      lines: [34, 38]
+      source: |-
+        /-- The ML-DSA number-theoretic transform `w ↦ ŵ`, the values `ŵ_i := w(r_i) = ∑ j < 256, w_j r_i^j`
+        for `i < 256`: the matrix with entries `r_i^j` applied to the coefficients of `w`. -/
+        noncomputable def mlDsaNtt : MlDsaPolynomialRing →ₗ[ZMod 8380417] (Fin 256 → ZMod 8380417) :=
+          (Matrix.of fun i j : Fin 256 => MlDsaPolynomialRing.root i ^ (j : ℕ)).mulVecLin ∘ₗ
+            MlDsaPolynomialRing.basis.equivFun.toLinearMap
+    - name: Catalogue.MlDsaPolynomialRing.root
+      lines: [23, 25]
+      source: |-
+        /-- `r_i := ζ^(2 BitRev_8(i) + 1)` with `ζ := 1753`, for `i < 256`: the roots of `X^256 + 1`. -/
+        def MlDsaPolynomialRing.root (i : ℕ) : ZMod 8380417 :=
+          1753 ^ (2 * bitRev 8 i + 1)

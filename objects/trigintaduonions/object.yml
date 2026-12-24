@@ -12,6 +12,7 @@ tags:
   - hypercomplex
   - cayley-dickson
   - nonassociative-algebra
+structure: algebra
 
 families: [F000005]
 
@@ -45,16 +46,21 @@ relationships:
   - type: specialization-of
     object: O000006
     bindings: {n: 5, R: {parameter: R}}
-    description: It is the Cayley-Dickson algebra obtained from $R$ by 5 doublings.
-  - type: subalgebra-of
+    description: >-
+      It is the Cayley-Dickson algebra obtained from $R$ by five doublings.
+  - type: has-subalgebra
     object: O000011
     bindings: {R: {parameter: R}}
-    description: The span of $e_0, \ldots, e_{15}$ is closed under the product, since $(a, 0)(c, 0) = (ac, 0)$.
+    description: >-
+      The span of $e_0, \ldots, e_{15}$ in the trigintaduonions is closed under
+      the product and is the algebra of sedenions, since $(a, 0)(c, 0) = (ac,
+      0)$.
 
 properties:
   - property: unital
     value: true
     justification: The basis element $e_0$ is the identity.
+    proof: {graph: cayley-dickson-properties, node: tgd-unital}
   - property: flexible
     value: true
     justification: >-
@@ -62,6 +68,7 @@ properties:
       with integer coefficients in the coordinates of $x$ and $y$, so it holds over every
       commutative ring.
     references: [P000302, P000303, P000309]
+    proof: {graph: cayley-dickson-properties, node: tgd-flexible}
   - property: power-associative
     value: true
     justification: >-
@@ -69,6 +76,7 @@ properties:
       $e_0$ for every $x$, which an expansion in coordinates shows, so that $x^2 = tx - N$. Hence
       $x$ generates a subalgebra spanned by $e_0$ and $x$, which is commutative and associative.
     references: [P000309, P000310]
+    proof: {graph: cayley-dickson-properties, node: tgd-power-associative}
   - property: associative
     value: false
     assumptions:
@@ -76,6 +84,7 @@ properties:
       - {parameter: R, predicate: nonzero-ring}
     justification: The associator $(e_1 e_2) e_4 - e_1 (e_2 e_4)$ equals $2e_7$, which is nonzero.
     references: [P000309]
+    proof: {graph: cayley-dickson-properties, node: tgd-not-associative}
   - property: commutative
     value: false
     assumptions:
@@ -83,6 +92,7 @@ properties:
       - {parameter: R, predicate: nonzero-ring}
     justification: The products $e_1 e_2 = e_3$ and $e_2 e_1 = -e_3$ differ by $2e_3 \ne 0$.
     references: [P000309]
+    proof: {graph: cayley-dickson-properties, node: tgd-not-commutative}
   - property: alternative
     value: false
     assumptions:
@@ -92,6 +102,7 @@ properties:
       For $x \coloneqq e_1 + e_{10}$ and $y \coloneqq e_4$ the difference $(xx)y - x(xy)$ equals
       $2e_{15}$, as in the sedenions, which is nonzero.
     references: [P000304, P000309]
+    proof: {graph: cayley-dickson-properties, node: tgd-not-alternative}
   - property: division-algebra
     value: false
     assumptions:
@@ -100,6 +111,35 @@ properties:
       The product $(e_1 + e_{10})(e_4 - e_{15})$ is zero, as in the sedenions, so that the algebra has zero
       divisors over every field.
     references: [P000304, P000308]
+    proof: {graph: cayley-dickson-properties, node: tgd-not-division}
 
 links:
   Trigintaduonion, Wikipedia: https://en.wikipedia.org/wiki/Trigintaduonion
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Trigintaduonions
+  path: definitions/Catalogue/Trigintaduonions.lean
+  declarations:
+    - name: Catalogue.Trigintaduonions
+      lines: [18, 20]
+      source: |-
+        /-- The trigintaduonions over a commutative ring `R`, the Cayley-Dickson algebra `A_5` obtained from `R` by five doublings `(a, b)(c, d) := (ac - d̄b, da + bc̄)`. -/
+        abbrev Trigintaduonions (R : Type*) [CommRing R] : Type _ :=
+          CayleyDicksonAlgebras 5 R
+    - name: Catalogue.Trigintaduonions.basis
+      lines: [22, 24]
+      source: |-
+        /-- The basis `e_0, …, e_31` of the trigintaduonions, in which `e_i e_j = s_5(i, j) e_{i ⊕ j}`. -/
+        noncomputable def Trigintaduonions.basis (R : Type*) [CommRing R] : Basis (Fin 32) R (Trigintaduonions R) :=
+          CayleyDicksonAlgebras.basis 5 R
+    - name: Catalogue.CayleyDicksonAlgebras
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [27, 31]
+      source: |-
+        /-- The Cayley-Dickson algebra `A_n` over a commutative ring `R`, obtained from `A_0 := R` by
+        `n` doublings `(a, b)(c, d) := (ac - d̄b, da + bc̄)`: the algebra with basis
+        `e_0, …, e_{2^n - 1}` and product `e_i e_j := s_n(i, j) e_{i ⊕ j}`. -/
+        abbrev CayleyDicksonAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (Tensor.cayleyDickson R n)

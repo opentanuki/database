@@ -13,6 +13,7 @@ tags:
   - algebra
   - associative-algebra
   - local-algebra
+structure: algebra
 
 families: [F000143]
 
@@ -45,14 +46,17 @@ properties:
   - property: unital
     value: true
     justification: The basis element $e_1$ is the identity.
+    proof: {graph: local-algebras-properties, node: uni-unital}
   - property: associative
     value: true
     justification: >-
       Both bracketings of $e_ae_be_c$ equal $e_{abc}$ when $a$, $b$, and $c$
       are pairwise coprime and $abc \le n$, and $0$ otherwise.
+    proof: {graph: local-algebras-properties, node: uni-associative}
   - property: commutative
     value: true
     justification: The defining rule is symmetric in $a$ and $b$.
+    proof: {graph: local-algebras-properties, node: uni-commutative}
   - property: local
     value: true
     assumptions:
@@ -61,3 +65,59 @@ properties:
       The span of the $e_a$ with $a \ge 2$ is an ideal in which a product of $k$
       elements is a combination of the $e_m$ with $m \ge 2^k$, so the ideal is
       nilpotent, and its quotient is the field $R$.
+    proof: {graph: local-algebras-properties, node: uni-local}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedUnitaryConvolutionAlgebras
+  path: definitions/Catalogue/TruncatedUnitaryConvolutionAlgebras.lean
+  declarations:
+    - name: Catalogue.TruncatedUnitaryConvolutionAlgebras
+      lines: [24, 29]
+      source: |-
+        /-- The truncated unitary convolution algebra `D^*_n(R)`: the free `R`-module with basis
+        `e_1, …, e_n` and the product `e_a e_b := e_{ab}` when `a` and `b` are coprime and `ab ≤ n`, and
+        `0` otherwise, so that the product of two arithmetic functions on `{1, …, n}` is their unitary
+        convolution truncated to the integers up to `n`. -/
+        abbrev TruncatedUnitaryConvolutionAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (TruncatedUnitaryConvolutionAlgebras.tensor n R)
+    - name: Catalogue.TruncatedUnitaryConvolutionAlgebras.basis
+      lines: [31, 34]
+      source: |-
+        /-- The basis `e_1, …, e_n` of `D^*_n(R)`, in which `e_a` has the index `a - 1`. -/
+        noncomputable def TruncatedUnitaryConvolutionAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin n) R (TruncatedUnitaryConvolutionAlgebras n R) :=
+          StructAlg.basis
+    - name: Catalogue.TruncatedUnitaryConvolutionAlgebras.tensor
+      lines: [17, 22]
+      source: |-
+        /-- The structure constants of `D^*_n(R)` in the basis `e_1, …, e_n`, where `e_a` has the index
+        `a - 1`: `e_a e_b := e_{ab}` when `gcd(a, b) = 1` and `ab ≤ n`, and `0` otherwise. -/
+        def TruncatedUnitaryConvolutionAlgebras.tensor (n : ℕ) (R : Type*) [CommRing R] :
+            Tensor n n n R :=
+          fun a b c => if Nat.Coprime ((a : ℕ) + 1) ((b : ℕ) + 1) ∧
+            ((a : ℕ) + 1) * ((b : ℕ) + 1) = (c : ℕ) + 1 then 1 else 0
+    - name: Catalogue.TruncatedUnitaryConvolutionAlgebras.one
+      lines: [40, 42]
+      source: |-
+        /-- The coordinates of the identity `e_1`: `1` at the index `0` and `0` elsewhere. -/
+        def one (n : ℕ) (R : Type*) [CommRing R] : Fin n → R :=
+          fun a => if (a : ℕ) = 0 then 1 else 0
+    - name: Catalogue.TruncatedUnitaryConvolutionAlgebras.instRing
+      lines: [102, 108]
+      source: |-
+        /-- `D^*_n(R)` is an associative ring with identity `e_1`. -/
+        noncomputable instance TruncatedUnitaryConvolutionAlgebras.instRing (n : ℕ) (R : Type*)
+            [CommRing R] : Ring (TruncatedUnitaryConvolutionAlgebras n R) :=
+          StructAlg.ring (show StructAlg _ _ from TruncatedUnitaryConvolutionAlgebras.one n R)
+            (StructAlg.mul_of_isLeftUnit TruncatedUnitaryConvolutionAlgebras.one_isLeftUnit)
+            (StructAlg.mul_of_isRightUnit TruncatedUnitaryConvolutionAlgebras.one_isRightUnit)
+            (StructAlg.mul_assoc_of_isAssoc TruncatedUnitaryConvolutionAlgebras.tensor_assoc)
+    - name: Catalogue.TruncatedUnitaryConvolutionAlgebras.instAlgebra
+      lines: [110, 113]
+      source: |-
+        /-- `D^*_n(R)` is an associative unital `R`-algebra. -/
+        noncomputable instance TruncatedUnitaryConvolutionAlgebras.instAlgebra (n : ℕ) (R : Type*)
+            [CommRing R] : Algebra R (TruncatedUnitaryConvolutionAlgebras n R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001036
+kind: rational
+name: Bicomplex inverse
+slug: bicomplex-inverse
+symbol: 'Z \mapsto Z^{-1}'
+
+summary: >-
+  The inverse of a bicomplex number whose complex norm is invertible.
+
+tags: [algebra, hypercomplex, associative-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000307
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'Z^{-1}'
+  object: O000307
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000307
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Write $Z = x_0 + x_1i_1 + x_2i_2 + x_3j$ as $Z = z_1 + z_2i_2$ with $z_1 \coloneqq x_0 + x_1i_1$
+    and $z_2 \coloneqq x_2 + x_3i_1$ in the complex numbers $R[i_1]/(i_1^2 + 1)$. Let $N(Z)
+    \coloneqq z_1^2 + z_2^2 = u + vi_1$, which is invertible in the complex numbers exactly when
+    $u^2 + v^2$ is invertible in $R$. Then the inverse of $Z$ is
+  expression: >-
+    Z^{-1} \coloneqq N(Z)^{-1}\,Z^{\dagger_2} = \frac{(u - vi_1)(z_1 - z_2i_2)}{u^2 + v^2}\,.
+
+relationships:
+  - type: uses
+    map: M001033
+    bindings: {R: {parameter: R}}
+    description: >-
+      It multiplies the conjugate of type 2 by the inverse of the norm.
+  - type: specialization-of
+    map: M001041
+    bindings: {n: 2, R: {parameter: R}}
+    description: >-
+      It is the multicomplex inverse with two imaginary units.
+
+references: [P000807, P000808]
+
+links:
+  Bicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Bicomplex_number
+  Bicomplex Number, Wolfram MathWorld: https://mathworld.wolfram.com/BicomplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BicomplexNumbers
+  path: definitions/Catalogue/BicomplexNumbers.lean
+  declarations:
+    - name: Catalogue.bicomplexInverse
+      lines: [65, 75]
+      source: |-
+        /-- The bicomplex inverse `Z⁻¹ := N(Z)⁻¹ Z^†₂ = (u - vi₁)(z₁ - z₂i₂) / (u^2 + v^2)`, where
+        `u + vi₁ := N(Z) = z₁^2 + z₂^2`, as rational functions of the coordinates of `Z` over a field
+        `F`. -/
+        noncomputable def bicomplexInverse (F : Type*) [Field F] :
+            Fin 4 → StraightLine.Division.RatFun 4 F :=
+          let x := StraightLine.Division.vars 4 F
+          let u := x 0 ^ 2 - x 1 ^ 2 + x 2 ^ 2 - x 3 ^ 2
+          let v := 2 * (x 0 * x 1 + x 2 * x 3)
+          let D := u ^ 2 + v ^ 2
+          ![(u * x 0 + v * x 1) / D, (u * x 1 - v * x 0) / D, -(u * x 2 + v * x 3) / D,
+            -(u * x 3 - v * x 2) / D]

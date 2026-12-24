@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001019
+kind: rational
+name: Complex inverse
+slug: complex-inverse
+symbol: 'z \mapsto z^{-1}'
+
+summary: >-
+  The inverse of a complex number whose norm is invertible, its conjugate divided by its norm.
+
+tags: [algebra, hypercomplex, cayley-dickson, clifford-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000304
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'z^{-1}'
+  object: O000304
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000304
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + bi$ and $N(z) \coloneqq z\bar{z} = a^2 + b^2$. When $N(z)$ is invertible in $R$,
+    the inverse of $z$ is
+  expression: >-
+    z^{-1} \coloneqq N(z)^{-1}\,\bar{z} = \frac{a - bi}{a^2 + b^2}\,.
+
+relationships:
+  - type: uses
+    map: M001017
+    bindings: {R: {parameter: R}}
+    description: >-
+      It divides the conjugate by the norm.
+  - type: specialization-of
+    map: M000611
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is the Cayley-Dickson inverse with one doubling.
+  - type: specialization-of
+    map: M000042
+    bindings: {n: 2, c: -1, R: {parameter: R}}
+    description: >-
+      It is the inverse in $R[x]/(x^2 + 1)$, with $i = x$.
+  - type: specialization-of
+    map: M001041
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is the multicomplex inverse with one imaginary unit.
+
+references: [P000342]
+
+links:
+  Complex number § Complex conjugate, absolute value, argument and division, Wikipedia: https://en.wikipedia.org/wiki/Complex_number#Complex_conjugate,_absolute_value,_argument_and_division
+  Complex Number, Wolfram MathWorld: https://mathworld.wolfram.com/ComplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ComplexNumbers
+  path: definitions/Catalogue/ComplexNumbers.lean
+  declarations:
+    - name: Catalogue.complexInverse
+      lines: [45, 51]
+      source: |-
+        /-- The complex inverse `z⁻¹ := N(z)⁻¹ z̄ = (a - bi) / (a^2 + b^2)`, as rational functions of the
+        coordinates `a, b` of `z` over a field `F`. -/
+        noncomputable def complexInverse (F : Type*) [Field F] :
+            Fin 2 → StraightLine.Division.RatFun 2 F :=
+          let x := StraightLine.Division.vars 2 F
+          let N := x 0 ^ 2 + x 1 ^ 2
+          ![x 0 / N, -x 1 / N]

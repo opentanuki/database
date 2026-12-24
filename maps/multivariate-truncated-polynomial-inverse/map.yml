@@ -26,7 +26,7 @@ parameters:
     type: tuple
     description: The truncation lengths $(n_1, \ldots, n_r)$, which are positive integers.
   R:
-    type: commutative-unital-ring
+    type: field
     description: The base ring.
 
 base_ring: R
@@ -56,3 +56,23 @@ definition:
 
 links:
   Formal power series § Power series in several variables, Wikipedia: https://en.wikipedia.org/wiki/Formal_power_series#Power_series_in_several_variables
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MultivariateTruncatedPolynomialAlgebras
+  path: definitions/Catalogue/MultivariateTruncatedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.multivariateTruncatedPolynomialInverse
+      lines: [73, 83]
+      source: |-
+        /-- The multivariate truncated polynomial inverse over a field `F`, as rational functions of the
+        coordinates of `u = u_0 + w` with `u_0` the coefficient of `x^0` (index `0`) and `w` the rest:
+        `u⁻¹ := ∑ j ≤ D, (-1)^j u_0^(-j-1) w^j` with `D := ∑ i, (n_i - 1)`, where `w^0` has the coordinates
+        of `x^0` and `w^(j+1) := w^j w`. The record asks for positive `n_i`, which give `hn`. -/
+        noncomputable def multivariateTruncatedPolynomialInverse (r : ℕ) (n : Fin r → ℕ) (F : Type*)
+            [Field F] (hn : 0 < ∏ i, n i) : Fin (∏ i, n i) → StraightLine.Division.RatFun (∏ i, n i) F :=
+          let x := StraightLine.Division.vars (∏ i, n i) F
+          let w : Fin (∏ i, n i) → StraightLine.Division.RatFun (∏ i, n i) F :=
+            fun i => if (i : ℕ) = 0 then 0 else x i
+          fun o => ∑ j ∈ range (∑ i, (n i - 1) + 1), (-1) ^ j * (x ⟨0, hn⟩)⁻¹ ^ (j + 1) *
+            coordPowFrom (MultivariateTruncatedPolynomialAlgebras.basis r n F) _ (Pi.single ⟨0, hn⟩ 1) w j o

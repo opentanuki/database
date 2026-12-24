@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001261
+kind: multilinear
+name: Multidimensional cyclic convolution
+slug: multidimensional-cyclic-convolution
+symbol: 'x \ast y'
+
+aliases:
+  - Multidimensional circular convolution
+  - Convolution over a finite abelian group
+
+summary: >-
+  The cyclic convolution of two d-dimensional arrays of size n_1 by ... by
+  n_d, which is the multiplication of the group algebra of the finite abelian
+  group C_{n_1} x ... x C_{n_d}.
+
+tags:
+  - algebra
+  - multiplication
+  - group-algebra
+  - polynomial-quotient
+  - associative-algebra
+
+parameters:
+  d:
+    type: nonnegative-integer
+    description: The number of dimensions.
+  sizes:
+    type: tuple
+    description: The sizes $(n_1, \ldots, n_d)$ of the arrays, which are positive integers.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000356
+    bindings: {d: {parameter: d}, sizes: {parameter: sizes}, R: {parameter: R}}
+  - symbol: y
+    object: O000356
+    bindings: {d: {parameter: d}, sizes: {parameter: sizes}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000356
+  bindings: {d: {parameter: d}, sizes: {parameter: sizes}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000356
+  bindings: {d: {parameter: d}, sizes: {parameter: sizes}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Let $A \coloneqq \mathbb{Z}_{n_1} \times \cdots \times \mathbb{Z}_{n_d}$,
+    and write $x = \sum_{a \in A} x_ae_a$ and $y = \sum_{b \in A} y_be_b$. The
+    coefficients of their product are, for $c \in A$, with the differences of
+    index vectors taken coordinatewise modulo $n_1, \ldots, n_d$,
+  expression: >-
+    z_c \coloneqq \sum_{a \in A} x_a\,y_{c - a}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the abelian group C_{n_1} x ... x C_{n_d}'}, R: {parameter: R}}
+    description: >-
+      It is group algebra multiplication for the product of cyclic groups of
+      orders $n_1, \ldots, n_d$.
+  - type: uses
+    map: M001262
+    description: >-
+      When the orders $n_i$ are units of $R$ and $R$ contains principal
+      $n_i$-th roots of unity, the multidimensional discrete Fourier transform
+      turns the convolution into the coordinatewise product.
+
+references: [P000858]
+
+links:
+  Convolution § Convolutions on groups, Wikipedia: https://en.wikipedia.org/wiki/Convolution#Convolutions_on_groups
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteAbelianGroupAlgebras
+  path: definitions/Catalogue/FiniteAbelianGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.multidimensionalCyclicConvolution
+      lines: [42, 48]
+      source: |-
+        /-- Multidimensional cyclic convolution, the multiplication `(x, y) ↦ xy` of `R[A]`, whose
+        coordinates are `z_c := ∑ a, x_a y_{c - a}` with differences taken modulo `n_1, …, n_d`. -/
+        noncomputable def multidimensionalCyclicConvolution (d : ℕ) (n : Fin d → ℕ) [∀ i, NeZero (n i)]
+            (R : Type*) [CommRing R] :
+            FiniteAbelianGroupAlgebras d n R →ₗ[R] FiniteAbelianGroupAlgebras d n R →ₗ[R]
+              FiniteAbelianGroupAlgebras d n R :=
+          LinearMap.mul R (FiniteAbelianGroupAlgebras d n R)

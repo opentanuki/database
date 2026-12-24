@@ -9,6 +9,7 @@ summary: >-
   leave and return through different neighbours coincide, paths that move on
   vanish, and every path of length three is zero.
 tags: [algebra, associative-algebra, quiver-algebra]
+structure: algebra
 families: [F000173]
 
 parameters:
@@ -25,24 +26,30 @@ construction:
   type: quotient
   coefficient_ring: D000002
   definition: |
-    Let $\Gamma$ have $v$ vertices and $e$ edges, and let $D\Gamma$ be the
-    quiver with an arrow in each direction along every edge. Writing a path
+    Let $\Gamma$ have vertices $1, \ldots, v$ and $e$ edges, and let
+    $D\Gamma$ be the quiver with an arrow in each direction along every edge.
+    Writing a path
     by the vertices it visits, as in $(a|b|c)$, Huerfano and Khovanov define
     $A(\Gamma)$ as the path algebra of $D\Gamma$ modulo the paths $(a|b|c)$
     with $a \neq c$ and the differences $(a|b|a) - (a|c|a)$ for neighbours
-    $b$ and $c$ of $a$. The basis consists of the $v$ trivial paths, the $2e$
-    arrows, and one returning path $X_a \coloneqq (a|b|a)$ for each vertex $a$,
-    so the dimension is $2v + 2e$. Paths of length three and more vanish.
+    $b$ and $c$ of $a$. The basis consists of the $v$ trivial paths $e_a$, the
+    $2e$ arrows $(a|b)$, and one returning path $X_a \coloneqq (a|b|a)$ for
+    each vertex $a$, so the dimension is $2v + 2e$. Paths are read from left
+    to right, so $(a|b)(b|c) \coloneqq (a|b|c)$. The basis lists
+    $e_1, \ldots, e_v$, then the arrows $(a|b)$ in lexicographic order of
+    $(a, b)$, then $X_1, \ldots, X_v$. Paths of length three and more vanish.
 
 properties:
   - property: associative
     value: true
     references: [P000411]
     justification: The algebra is a quotient of the associative path algebra by a two-sided ideal.
+    proof: {graph: quiver-algebras-properties, node: zig-associative}
   - property: unital
     value: true
     references: [P000411]
     justification: The sum of the trivial paths is the identity.
+    proof: {graph: quiver-algebras-properties, node: zig-unital}
   - property: frobenius
     value: true
     references: [P000275]
@@ -50,4 +57,151 @@ properties:
       Huerfano and Khovanov, Proposition 1, show that the trace sending each
       path of length two to $1$ and every other path to $0$ is symmetric and
       nondegenerate.
+    proof: {graph: quiver-algebras-properties, node: zig-frobenius}
+  - property: commutative
+    value: false
+    justification: >-
+      An arrow $(a|b)$ satisfies $e_a(a|b) = (a|b)$ and $(a|b)e_a = 0$.
+    proof: {graph: quiver-algebras-properties, node: zig-not-commutative}
+
 references: [P000275]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ZigzagAlgebras
+  path: definitions/Catalogue/ZigzagAlgebras.lean
+  declarations:
+    - name: Catalogue.ZigzagAlgebras
+      lines: [116, 123]
+      source: |-
+        /-- The algebra with the basis of trivial paths, arrows, and returning paths `X_a` of a simple graph
+        `Γ` on `v` vertices over a field `F`, with the products of the module docstring. For a connected
+        `Γ` with at least three vertices, the record's condition, it is the zigzag algebra `A(Γ)`, the path
+        algebra of the doubled quiver of `Γ` modulo the paths `(a|b|c)` with `a ≠ c` and the differences
+        `(a|b|a) - (a|c|a)`. -/
+        abbrev ZigzagAlgebras {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] (F : Type*) [Field F] :
+            Type _ :=
+          StructAlg F (ZigzagAlgebras.tensor Γ F)
+    - name: Catalogue.ZigzagAlgebras.basis
+      lines: [125, 129]
+      source: |-
+        /-- The basis of `A(Γ)`: `e_a` has the index `a`, the arrow with number `k`
+        (`ZigzagAlgebras.arrow`) the index `v + k`, and `X_a` the index `v + 2e + a`. -/
+        noncomputable def ZigzagAlgebras.basis {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj]
+            (F : Type*) [Field F] : Basis (Fin (2 * v + 2 * #Γ.edgeFinset)) F (ZigzagAlgebras Γ F) :=
+          StructAlg.basis
+    - name: Catalogue.ZigzagAlgebras.tensor
+      lines: [107, 112]
+      source: |-
+        /-- The structure constants of `A(Γ)` in the basis of trivial paths, arrows, and returning paths:
+        the product of two basis elements is `1` times their product when `IsProduct` holds, and `0`
+        otherwise. -/
+        def tensor {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] (F : Type*) [Field F] :
+            Tensor (2 * v + 2 * #Γ.edgeFinset) (2 * v + 2 * #Γ.edgeFinset) (2 * v + 2 * #Γ.edgeFinset) F :=
+          numbered (indexEquiv v #Γ.edgeFinset) (relTensor (IsProduct Γ) fun _ _ => 1)
+    - name: Catalogue.ZigzagAlgebras.IsProduct
+      lines: [80, 93]
+      source: |-
+        /-- The relation `IsProduct Γ p q r` that the product of the basis elements `p` and `q` is the
+        basis element `r`: `e_a e_a = e_a`, `e_a (a|b) = (a|b) = (a|b) e_b`, `e_a X_a = X_a = X_a e_a`, and
+        `(a|b)(b|a) = X_a`. -/
+        def IsProduct {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] : Index v (2 * #Γ.edgeFinset) → Index v (2 * #Γ.edgeFinset) →
+            Index v (2 * #Γ.edgeFinset) → Prop
+          | .inl a, .inl b, r => a = b ∧ r = .inl a
+          | .inl a, .inr (.inl k), r => (arrow Γ k).1 = a ∧ r = .inr (.inl k)
+          | .inr (.inl k), .inl b, r => (arrow Γ k).2 = b ∧ r = .inr (.inl k)
+          | .inl a, .inr (.inr b), r => a = b ∧ r = .inr (.inr b)
+          | .inr (.inr a), .inl b, r => a = b ∧ r = .inr (.inr a)
+          | .inr (.inl k), .inr (.inl k'), r =>
+            (arrow Γ k).2 = (arrow Γ k').1 ∧ (arrow Γ k).1 = (arrow Γ k').2 ∧ r = .inr (.inr (arrow Γ k).1)
+          | .inr (.inl _), .inr (.inr _), _ => False
+          | .inr (.inr _), .inr _, _ => False
+    - name: Catalogue.ZigzagAlgebras.IsProduct.decidable
+      lines: [95, 99]
+      source: |-
+        /-- Whether a basis element is the product of two others is decidable. -/
+        instance IsProduct.decidable {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj]
+            (p q r : Index v (2 * #Γ.edgeFinset)) :
+            Decidable (IsProduct Γ p q r) := by
+          rcases p with _ | _ | _ <;> rcases q with _ | _ | _ <;> unfold IsProduct <;> infer_instance
+    - name: Catalogue.ZigzagAlgebras.Index
+      lines: [76, 78]
+      source: |-
+        /-- The basis elements: trivial paths `inl a`, arrows `inr (inl k)`, and returning paths
+        `inr (inr a)`. -/
+        abbrev Index (v e : ℕ) : Type := Fin v ⊕ Fin e ⊕ Fin v
+    - name: Catalogue.ZigzagAlgebras.indexEquiv
+      lines: [101, 105]
+      source: |-
+        /-- The numbering of the basis: `e_a` has the index `a`, the arrow with number `k` the index
+        `v + k`, and `X_a` the index `v + 2e + a`. -/
+        def indexEquiv (v e : ℕ) : Fin (2 * v + 2 * e) ≃ Index v (2 * e) :=
+          (finCongr (by ring)).trans (finSumFinEquiv.symm.trans (Equiv.sumCongr (Equiv.refl _)
+            finSumFinEquiv.symm))
+    - name: Catalogue.ZigzagAlgebras.arrow
+      lines: [55, 59]
+      source: |-
+        /-- The arrow with number `k`, as the pair `(a, b)` of its source and target: the arrows ordered
+        lexicographically by `(a, b)`. -/
+        def arrow {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] (k : Fin (2 * #Γ.edgeFinset)) :
+            Fin v × Fin v :=
+          finProdFinEquiv.symm ((arrowList Γ).get (k.cast (length_arrowList Γ).symm))
+    - name: Catalogue.ZigzagAlgebras.arrowList
+      lines: [44, 47]
+      source: |-
+        /-- The indices `v a + b` of the arrows `(a|b)` in increasing order, that is, the arrows in the
+        lexicographic order of `(a, b)`. -/
+        def arrowList {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] : List (Fin (v * v)) :=
+          (List.finRange (v * v)).filter fun k => Γ.Adj (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
+    - name: Catalogue.ZigzagAlgebras.length_arrowList
+      lines: [49, 53]
+      source: |-
+        /-- The list of arrows has length `2e`. -/
+        theorem length_arrowList {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] :
+            (arrowList Γ).length = 2 * #Γ.edgeFinset := by
+          rw [← card_arrowIndices, arrowIndices, Fin.univ_def]
+          rfl
+    - name: Catalogue.ZigzagAlgebras.arrowIndices
+      lines: [28, 30]
+      source: |-
+        /-- The indices `v a + b` of the arrows `(a|b)`, for adjacent `a` and `b`. -/
+        def arrowIndices {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] : Finset (Fin (v * v)) :=
+          univ.filter fun k => Γ.Adj (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
+    - name: Catalogue.ZigzagAlgebras.card_arrowIndices
+      lines: [32, 42]
+      source: |-
+        /-- There are `2e` arrows, two for each edge. -/
+        theorem card_arrowIndices {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] :
+            (arrowIndices Γ).card = 2 * #Γ.edgeFinset := by
+          rw [← Γ.dart_card_eq_twice_card_edges, arrowIndices, ← Fintype.card_subtype]
+          exact Fintype.card_congr
+            { toFun := fun k => ⟨finProdFinEquiv.symm k.1, k.2⟩
+              invFun := fun d => ⟨finProdFinEquiv d.toProd, by
+                simp only [Equiv.symm_apply_apply]
+                exact d.adj⟩
+              left_inv := fun k => Subtype.ext (finProdFinEquiv.apply_symm_apply _)
+              right_inv := fun d => SimpleGraph.Dart.ext _ _ (by simp) }
+    - name: Catalogue.ZigzagAlgebras.one
+      lines: [145, 148]
+      source: |-
+        /-- The coordinates of the identity, the sum of the trivial paths. -/
+        def one (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] (F : Type*) [Field F] :
+            Fin (2 * v + 2 * #Γ.edgeFinset) → F :=
+          fun x => if (x : ℕ) < v then 1 else 0
+    - name: Catalogue.ZigzagAlgebras.instRing
+      lines: [192, 198]
+      source: |-
+        /-- `A(Γ)` is an associative ring whose identity is the sum of the trivial paths. -/
+        noncomputable instance ZigzagAlgebras.instRing {v : ℕ} (Γ : SimpleGraph (Fin v))
+            [DecidableRel Γ.Adj] (F : Type*) [Field F] : Ring (ZigzagAlgebras Γ F) :=
+          StructAlg.ring (show StructAlg _ _ from ZigzagAlgebras.one Γ F)
+            (StructAlg.mul_of_isLeftUnit ZigzagAlgebras.one_isLeftUnit)
+            (StructAlg.mul_of_isRightUnit ZigzagAlgebras.one_isRightUnit)
+            (StructAlg.mul_assoc_of_isAssoc ZigzagAlgebras.tensor_assoc)
+    - name: Catalogue.ZigzagAlgebras.instAlgebra
+      lines: [200, 203]
+      source: |-
+        /-- `A(Γ)` is an associative unital `F`-algebra. -/
+        noncomputable instance ZigzagAlgebras.instAlgebra {v : ℕ} (Γ : SimpleGraph (Fin v))
+            [DecidableRel Γ.Adj] (F : Type*) [Field F] : Algebra F (ZigzagAlgebras Γ F) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

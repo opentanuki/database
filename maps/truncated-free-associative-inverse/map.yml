@@ -25,7 +25,7 @@ parameters:
     type: nonnegative-integer
     description: The largest word length kept.
   R:
-    type: commutative-unital-ring
+    type: field
     description: The base ring.
 
 base_ring: R
@@ -52,3 +52,40 @@ definition:
     gives a two-sided inverse, so the inverse of $x$ is
   expression: >-
     x^{-1} \coloneqq \sum_{j=0}^{d} (-1)^j\,x_0^{-j-1}\,w^j\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedFreeAssociativeAlgebras
+  path: definitions/Catalogue/TruncatedFreeAssociativeAlgebras.lean
+  declarations:
+    - name: Catalogue.truncatedFreeAssociativeInverse
+      lines: [193, 208]
+      source: |-
+        /-- The truncated noncommutative polynomial inverse over a field `F`: for `x = x_0 + w`, with
+        `x_0` the coefficient of the empty word and `w` the combination of nonempty words, the
+        coordinates of `x^{-1} := ∑_{j=0}^{d} (-1)^j x_0^{-j-1} w^j` in the basis of words, as rational
+        functions of the coordinates of `x`. The sum is computed in the algebra over the field of rational
+        functions, at its generic element. -/
+        noncomputable def truncatedFreeAssociativeInverse (r d : ℕ) (F : Type*) [Field F] :
+            Fin (∑ l : Fin (d + 1), r ^ (l : ℕ)) →
+              StraightLine.Division.RatFun (∑ l : Fin (d + 1), r ^ (l : ℕ)) F :=
+          let K := StraightLine.Division.RatFun (∑ l : Fin (d + 1), r ^ (l : ℕ)) F
+          let x : TruncatedFreeAssociativeAlgebras r d K :=
+            StraightLine.Division.vars (∑ l : Fin (d + 1), r ^ (l : ℕ)) F
+          let x₀ : K := x ((TruncatedFreeAssociativeAlgebras.wordEquiv r d).symm
+            (TruncatedFreeAssociativeAlgebras.emptyWord r d))
+          let w : TruncatedFreeAssociativeAlgebras r d K := x - x₀ • 1
+          show TruncatedFreeAssociativeAlgebras r d K from
+            ∑ j ∈ range (d + 1), ((-1) ^ j * x₀⁻¹ ^ (j + 1)) • w ^ j
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.wordEquiv
+      lines: [30, 33]
+      source: |-
+        /-- The numbering of the words: first by length, then by the number `N`, which is the
+        lexicographic order of words of equal length. -/
+        def wordEquiv (r d : ℕ) : Fin (∑ l : Fin (d + 1), r ^ (l : ℕ)) ≃ Word r d :=
+          finSigmaFinEquiv.symm
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.emptyWord
+      lines: [119, 120]
+      source: |-
+        /-- The empty word, the pair `(0, 0)`. -/
+        def emptyWord (r d : ℕ) : Word r d := ⟨0, ⟨0, by simp⟩⟩

@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001050
+kind: multilinear
+name: Biquaternion multiplication
+slug: biquaternion-multiplication
+symbol: '\mu_{\mathbb{H} \otimes \mathbb{C}}'
+aliases:
+  - Complexified quaternion multiplication
+
+summary: >-
+  The bilinear multiplication of two biquaternions, the quaternion product with complex
+  coefficients.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra, multiplication]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'p'
+    object: O000311
+    bindings: {R: {parameter: R}}
+  - symbol: 'q'
+    object: O000311
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'pq'
+  object: O000311
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000311
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $p = p_r + hp_i$ and $q = q_r + hq_i$ with quaternions $p_r, p_i, q_r, q_i \in
+    \mathbb{H}_R$, which hold the coordinates on $1, i, j, k$ and on $h, hi, hj, hk$. Since $h$ is
+    central with $h^2 = -1$, the product is
+  expression: >-
+    pq \coloneqq (p_rq_r - p_iq_i) + h\,(p_rq_i + p_iq_r)\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000327
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      Under the basis change $i = e_3e_2$, $j = e_1e_3$, $k = e_2e_1$, and $h = e_1e_2e_3$, which
+      gives $hi = e_1$, $hj = e_2$, and $hk = e_3$, it is the Clifford product of $Cl_{3,0}(R)$.
+
+references: [P000813]
+
+links:
+  Biquaternion § Definition, Wikipedia: https://en.wikipedia.org/wiki/Biquaternion#Definition
+  Biquaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Biquaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Biquaternions
+  path: definitions/Catalogue/Biquaternions.lean
+  declarations:
+    - name: Catalogue.biquaternionMultiplication
+      lines: [44, 48]
+      source: |-
+        /-- Biquaternion multiplication, the bilinear map `(p, q) ↦ pq`, which is
+        `(p_r + h p_i)(q_r + h q_i) = (p_r q_r - p_i q_i) + h (p_r q_i + p_i q_r)`. -/
+        noncomputable def biquaternionMultiplication (R : Type*) [CommRing R] :
+            Biquaternions R →ₗ[R] Biquaternions R →ₗ[R] Biquaternions R :=
+          LinearMap.mul R (Biquaternions R)

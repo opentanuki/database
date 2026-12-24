@@ -13,6 +13,7 @@ tags:
   - algebra
   - associative-algebra
   - local-algebra
+structure: algebra
 
 families: [F000143]
 
@@ -37,9 +38,9 @@ construction:
     the free associative algebra on $x_1, \ldots, x_r$ by the two-sided ideal
     spanned by the words of length greater than $d$. Its basis consists of the
     words of length at most $d$ in the letters $x_1, \ldots, x_r$, ordered
-    first by length and then lexicographically, and the product of two words is
-    their concatenation when its length is at most $d$ and $0$ otherwise. Its
-    dimension is $1 + r + r^2 + \cdots + r^d$.
+    first by length and then lexicographically with $x_1 < \cdots < x_r$, and
+    the product of two words is their concatenation when its length is at
+    most $d$ and $0$ otherwise. Its dimension is $1 + r + r^2 + \cdots + r^d$.
 
 references: [P000314]
 
@@ -47,16 +48,19 @@ properties:
   - property: unital
     value: true
     justification: The empty word is the identity.
+    proof: {graph: local-algebras-properties, node: tfa-unital}
   - property: associative
     value: true
     justification: >-
       Concatenation of words is associative, and both bracketings of a product
       of three words vanish exactly when the total length exceeds $d$.
+    proof: {graph: local-algebras-properties, node: tfa-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: r, predicate: at-most, value: 1}
     justification: For one generator the algebra is $R[x_1]/(x_1^{d+1})$.
+    proof: {graph: local-algebras-properties, node: tfa-commutative}
   - property: commutative
     value: false
     assumptions:
@@ -64,6 +68,7 @@ properties:
       - {parameter: d, predicate: at-least, value: 2}
       - {parameter: R, predicate: nonzero-ring}
     justification: The words $x_1x_2$ and $x_2x_1$ are distinct basis elements.
+    proof: {graph: local-algebras-properties, node: tfa-not-commutative}
   - property: local
     value: true
     assumptions:
@@ -72,3 +77,95 @@ properties:
       The words of positive length span a two-sided ideal whose $(d+1)$st power
       is zero and whose quotient is the field $R$, so this ideal is the Jacobson
       radical and the quotient by the radical is a field.
+    proof: {graph: local-algebras-properties, node: tfa-local}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedFreeAssociativeAlgebras
+  path: definitions/Catalogue/TruncatedFreeAssociativeAlgebras.lean
+  declarations:
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras
+      lines: [54, 60]
+      source: |-
+        /-- The truncated free associative algebra `R⟨x_1, …, x_r⟩_{≤ d}`: the quotient of the free
+        associative algebra on `x_1, …, x_r` by the span of the words of length greater than `d`, with
+        the basis of the words of length at most `d`, in which the product of two words is their
+        concatenation when its length is at most `d` and `0` otherwise. Its dimension is
+        `1 + r + ⋯ + r^d`. -/
+        abbrev TruncatedFreeAssociativeAlgebras (r d : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (TruncatedFreeAssociativeAlgebras.tensor r d R)
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.basis
+      lines: [62, 67]
+      source: |-
+        /-- The basis of words of `R⟨x_1, …, x_r⟩_{≤ d}`, ordered first by length and then
+        lexicographically with `x_1 < ⋯ < x_r`; the word with index `a` is
+        `TruncatedFreeAssociativeAlgebras.wordEquiv r d a`. -/
+        noncomputable def TruncatedFreeAssociativeAlgebras.basis (r d : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (∑ l : Fin (d + 1), r ^ (l : ℕ))) R (TruncatedFreeAssociativeAlgebras r d R) :=
+          StructAlg.basis
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.tensor
+      lines: [44, 50]
+      source: |-
+        /-- The structure constants of `R⟨x_1, …, x_r⟩_{≤ d}` in the basis of words: the product of
+        the words `u` and `v` is their concatenation `uv` when it has length at most `d`, and `0`
+        otherwise. -/
+        def tensor (r d : ℕ) (R : Type*) [CommRing R] :
+            Tensor (∑ l : Fin (d + 1), r ^ (l : ℕ)) (∑ l : Fin (d + 1), r ^ (l : ℕ))
+              (∑ l : Fin (d + 1), r ^ (l : ℕ)) R :=
+          numbered (wordEquiv r d) (relTensor (IsConcat r d) fun _ _ => 1)
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.Word
+      lines: [25, 28]
+      source: |-
+        /-- The words of length at most `d` in `r` letters: the pairs `(l, N)` with `l ≤ d` and
+        `N < r^l`, where `(l, N)` stands for the word whose letters, read as digits in base `r` (the
+        letter `x_{w + 1}` as the digit `w`), are those of `N` with `l` digits. -/
+        abbrev Word (r d : ℕ) : Type := (l : Fin (d + 1)) × Fin (r ^ (l : ℕ))
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.wordEquiv
+      lines: [30, 33]
+      source: |-
+        /-- The numbering of the words: first by length, then by the number `N`, which is the
+        lexicographic order of words of equal length. -/
+        def wordEquiv (r d : ℕ) : Fin (∑ l : Fin (d + 1), r ^ (l : ℕ)) ≃ Word r d :=
+          finSigmaFinEquiv.symm
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.IsConcat
+      lines: [35, 38]
+      source: |-
+        /-- The relation `P u v w` that the word `w` is the concatenation `uv`: for `u = (l, N)` and
+        `v = (l', N')` it says `w = (l + l', N r^l' + N')`. -/
+        def IsConcat (r d : ℕ) (u v w : Word r d) : Prop :=
+          (u.1 : ℕ) + v.1 = w.1 ∧ (u.2 : ℕ) * r ^ (v.1 : ℕ) + v.2 = w.2
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.IsConcat.decidable
+      lines: [40, 42]
+      source: |-
+        /-- Whether a word is the concatenation of two others is decided on the lengths and numbers. -/
+        instance IsConcat.decidable (r d : ℕ) (u v w : Word r d) : Decidable (IsConcat r d u v w) := by
+          unfold IsConcat; infer_instance
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.emptyWord
+      lines: [119, 120]
+      source: |-
+        /-- The empty word, the pair `(0, 0)`. -/
+        def emptyWord (r d : ℕ) : Word r d := ⟨0, ⟨0, by simp⟩⟩
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.one
+      lines: [122, 124]
+      source: |-
+        /-- The coordinates of the identity, the empty word. -/
+        def one (r d : ℕ) (R : Type*) [CommRing R] : Fin (∑ l : Fin (d + 1), r ^ (l : ℕ)) → R :=
+          fun a => if wordEquiv r d a = emptyWord r d then 1 else 0
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.instRing
+      lines: [156, 162]
+      source: |-
+        /-- `R⟨x_1, …, x_r⟩_{≤ d}` is an associative ring whose identity is the empty word. -/
+        noncomputable instance TruncatedFreeAssociativeAlgebras.instRing (r d : ℕ) (R : Type*)
+            [CommRing R] : Ring (TruncatedFreeAssociativeAlgebras r d R) :=
+          StructAlg.ring (show StructAlg _ _ from TruncatedFreeAssociativeAlgebras.one r d R)
+            (StructAlg.mul_of_isLeftUnit TruncatedFreeAssociativeAlgebras.one_isLeftUnit)
+            (StructAlg.mul_of_isRightUnit TruncatedFreeAssociativeAlgebras.one_isRightUnit)
+            (StructAlg.mul_assoc_of_isAssoc TruncatedFreeAssociativeAlgebras.tensor_assoc)
+    - name: Catalogue.TruncatedFreeAssociativeAlgebras.instAlgebra
+      lines: [164, 167]
+      source: |-
+        /-- `R⟨x_1, …, x_r⟩_{≤ d}` is an associative unital `R`-algebra. -/
+        noncomputable instance TruncatedFreeAssociativeAlgebras.instAlgebra (r d : ℕ) (R : Type*)
+            [CommRing R] : Algebra R (TruncatedFreeAssociativeAlgebras r d R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

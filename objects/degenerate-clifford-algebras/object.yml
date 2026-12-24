@@ -1,0 +1,219 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000340
+name: Degenerate Clifford algebras
+slug: degenerate-clifford-algebras
+symbol: 'Cl_{p,q,r}(R)'
+aliases:
+  - Clifford algebras of degenerate diagonal quadratic forms
+  - Degenerate geometric algebras
+summary: >-
+  The Clifford algebras of the diagonal quadratic forms with r squares equal to
+  0, p squares equal to 1, and q squares equal to -1, of dimension 2^(p+q+r),
+  in the basis of blades.
+tags:
+  - algebra
+  - associative-algebra
+  - clifford-algebra
+structure: algebra
+
+families: [F000145]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: generators-and-relations
+  coefficient_ring: D000002
+  definition: |
+    Let $m \coloneqq p + q + r$, and set $\varepsilon_i \coloneqq 0$ for
+    $1 \le i \le r$, $\varepsilon_i \coloneqq 1$ for $r < i \le r + p$, and
+    $\varepsilon_i \coloneqq -1$ for $r + p < i \le m$, so that the null
+    generators come first. For a subset $A$ of $\{1, \ldots, m\}$ let
+    $\varepsilon(A) \coloneqq \prod_{i \in A}\varepsilon_i$, which is $1$ for the
+    empty set. For subsets $S$ and $T$, let $N(S, T)$ be the number of pairs
+    $(s, t) \in S \times T$ with $s > t$, and write $S \mathbin{\triangle} T$
+    for their symmetric difference. The degenerate Clifford algebra
+    $Cl_{p,q,r}(R)$ is the free $R$-module with basis $e_S$ for
+    $S \subseteq \{1, \ldots, m\}$, ordered by the integer
+    $\sum_{s \in S} 2^{s-1}$, and with the product
+
+    $$e_Se_T \coloneqq (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,e_{S \mathbin{\triangle} T}\,.$$
+
+    The generators $e_i \coloneqq e_{\{i\}}$ satisfy $e_i^2 = \varepsilon_i$ and
+    $e_ie_j = -e_je_i$ for $i \neq j$, and the blade $e_S$ is the product of
+    the $e_s$ for $s \in S$ in increasing order, so that $Cl_{p,q,r}(R)$ is the
+    Clifford algebra of the quadratic form
+    $x_{r+1}^2 + \cdots + x_{r+p}^2 - x_{r+p+1}^2 - \cdots - x_m^2$, in which
+    the first $r$ coordinates do not appear. With $r = 0$ it is the Clifford
+    algebra $Cl_{p,q}(R)$, and with $p = q = 0$ it is the exterior algebra of
+    $R^r$.
+
+dimension: {expression: '2^(p+q+r)'}
+
+references: [P000847, P000848]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $e_\emptyset$ is the identity.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: dcl-unital}
+  - property: associative
+    value: true
+    justification: >-
+      Modulo 2, $N(S, T)$ is additive in each argument under symmetric
+      difference, and an index contributes its square $\varepsilon_i$ to either
+      bracketing of $e_Se_Te_U$ exactly when it lies in at least two of $S$,
+      $T$, and $U$. Both bracketings therefore equal
+      $(-1)^{N(S,T) + N(S,U) + N(T,U)}\varepsilon(M)\,e_{S \triangle T \triangle U}$,
+      where $M$ is the set of these indices.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: dcl-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two every sign in the product is $1$, so $e_Se_T = e_Te_S$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: dcl-commutative-char-two}
+  - property: commutative
+    value: false
+    assumptions:
+      - parameter: p
+        predicate: custom
+        condition: p + q + r is at least 2.
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The product $e_1e_2 = e_{\{1,2\}}$ differs from $e_2e_1 = -e_{\{1,2\}}$,
+      whatever the squares of the generators.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: dcl-not-commutative}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: r, predicate: at-least, value: 1}
+      - {parameter: R, predicate: field}
+    justification: >-
+      The blades $e_S$ with $1 \in S$ span a two-sided ideal, which contains
+      $e_1$ but not $1$. Its square is zero, since $\varepsilon_1 = 0$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: dcl-not-simple}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: r, predicate: at-least, value: 1}
+      - {parameter: R, predicate: field}
+    justification: >-
+      The nonzero ideal spanned by the blades $e_S$ with $1 \in S$ has zero
+      square, so it lies in the Jacobson radical.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: dcl-not-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_{\{1, \ldots, p+q+r\}}$ pairs $e_S$ with $e_T$ to
+      $\pm 1$ when $T$ is the complement of $S$ and to $0$ otherwise, whatever the squares of the
+      generators, which is nondegenerate.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: dcl-frobenius}
+
+relationships:
+  - type: has-specialization
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    assumptions:
+      - {parameter: r, predicate: equal, value: 0}
+    description: >-
+      With $r = 0$ there are no null generators, and the construction is that
+      of the Clifford algebra $Cl_{p,q}(R)$, with the same basis and product.
+  - type: has-specialization
+    object: O000126
+    bindings: {n: {parameter: r}, R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 0}
+      - {parameter: q, predicate: equal, value: 0}
+    description: >-
+      With $p = q = 0$ every generator squares to zero, so $\varepsilon(S \cap T)$
+      vanishes unless $S$ and $T$ are disjoint, and the product is that of the
+      exterior algebra $\Lambda(R^r)$.
+
+links:
+  Clifford algebra, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra
+  Geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra
+  Geometric Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/GeometricAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DegenerateCliffordAlgebras
+  path: definitions/Catalogue/DegenerateCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.DegenerateCliffordAlgebras
+      lines: [48, 52]
+      source: |-
+        /-- The degenerate Clifford algebra `Cl_{p,q,r}(R)` over a commutative ring `R`, the Clifford
+        algebra of the quadratic form `x_{r+1}^2 + ⋯ + x_{r+p}^2 - x_{r+p+1}^2 - ⋯ - x_{p+q+r}^2`, with
+        the basis of blades `e_S` and the product `e_S e_T := (-1)^N(S, T) ε(S ∩ T) e_{S △ T}`. -/
+        abbrev DegenerateCliffordAlgebras (p q r : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (DegenerateCliffordAlgebras.tensor p q r R)
+    - name: Catalogue.DegenerateCliffordAlgebras.basis
+      lines: [54, 57]
+      source: |-
+        /-- The basis of blades `e_S` of `Cl_{p,q,r}(R)`, where `e_S` has the index `∑ s ∈ S, 2^(s-1)`. -/
+        noncomputable def DegenerateCliffordAlgebras.basis (p q r : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (2 ^ (p + q + r))) R (DegenerateCliffordAlgebras p q r R) :=
+          StructAlg.basis
+    - name: Catalogue.DegenerateCliffordAlgebras.tensor
+      lines: [41, 46]
+      source: |-
+        /-- The structure constants of `Cl_{p,q,r}(R)` in the basis of blades:
+        `e_S e_T := (-1)^N(S, T) ε(S ∩ T) e_{S △ T}`, where the index of `S △ T` is the exclusive or of
+        the indices of `S` and `T`. -/
+        def DegenerateCliffordAlgebras.tensor (p q r : ℕ) (R : Type*) [CommRing R] :
+            Tensor (2 ^ (p + q + r)) (2 ^ (p + q + r)) (2 ^ (p + q + r)) R :=
+          fun a b c => if (a : ℕ) ^^^ (b : ℕ) = c then DegenerateCliffordAlgebras.sign p q r R a b else 0
+    - name: Catalogue.DegenerateCliffordAlgebras.sign
+      lines: [32, 39]
+      source: |-
+        /-- The sign `(-1)^N(S, T) ε(S ∩ T)` of the product `e_S e_T`, where `S` and `T` are the sets of
+        binary digits of `a` and `b`: `N(S, T)` counts the pairs `(s, t) ∈ S × T` with `s > t`, and
+        `ε(S ∩ T)` is the product of the squares of the generators in `S ∩ T`. -/
+        def DegenerateCliffordAlgebras.sign (p q r : ℕ) (R : Type*) [CommRing R] (a b : ℕ) : R :=
+          (-1) ^ (univ.filter fun st : Fin (p + q + r) × Fin (p + q + r) =>
+              st.2 < st.1 ∧ a.testBit st.1 ∧ b.testBit st.2).card *
+            ∏ s : Fin (p + q + r),
+              if a.testBit s ∧ b.testBit s then DegenerateCliffordAlgebras.square p q r R s else 1
+    - name: Catalogue.DegenerateCliffordAlgebras.square
+      lines: [26, 30]
+      source: |-
+        /-- The square `ε_{i+1}` of the generator `e_{i+1}` of `Cl_{p,q,r}(R)`: `0` for the first `r`
+        generators, `1` for the next `p`, and `-1` for the last `q`. -/
+        def DegenerateCliffordAlgebras.square (p q r : ℕ) (R : Type*) [CommRing R] (i : Fin (p + q + r)) :
+            R :=
+          if (i : ℕ) < r then 0 else if (i : ℕ) < r + p then 1 else -1
+    - name: Catalogue.DegenerateCliffordAlgebras.instRing
+      lines: [101, 107]
+      source: |-
+        /-- `Cl_{p,q,r}(R)` is an associative ring with identity `e_∅`. -/
+        noncomputable instance DegenerateCliffordAlgebras.instRing (p q r : ℕ) (R : Type*) [CommRing R] :
+            Ring (DegenerateCliffordAlgebras p q r R) :=
+          StructAlg.ring (StructAlg.basis ⟨0, Nat.two_pow_pos _⟩)
+            (StructAlg.basis_mul_of_tensor (Blade.tensor_zero_left _))
+            (StructAlg.mul_basis_of_tensor (Blade.tensor_zero_right _))
+            (StructAlg.mul_assoc_of_tensor (Blade.tensor_assoc _))
+    - name: Catalogue.DegenerateCliffordAlgebras.instAlgebra
+      lines: [109, 112]
+      source: |-
+        /-- `Cl_{p,q,r}(R)` is an associative unital `R`-algebra. -/
+        noncomputable instance DegenerateCliffordAlgebras.instAlgebra (p q r : ℕ) (R : Type*)
+            [CommRing R] : Algebra R (DegenerateCliffordAlgebras p q r R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

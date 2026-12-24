@@ -18,6 +18,8 @@ tags:
 
 operation: multiplication
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -72,3 +74,45 @@ relationships:
     description: >-
       Restrict the first factor of the product of an n by n matrix and an n by p matrix
       to upper triangular matrices, written in their independent entries.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.UpperTriangularTimesDenseMatrixMultiplication
+  path: definitions/Catalogue/Maps/UpperTriangularTimesDenseMatrixMultiplication.lean
+  declarations:
+    - name: Catalogue.upperTriangularTimesDenseMatrixMultiplication
+      lines: [12, 19]
+      source: |-
+        /-- The product `C := UB` of an upper triangular `n × n` matrix `U`, given by its entries `u_ij`
+        with `i ≤ j`, on and above the diagonal, in row-major order, and a dense `n × p` matrix `B`, given
+        by its entries `b_jk` in row-major order: the entries `C_ik = ∑ j, U_ij B_jk` in row-major order. -/
+        def upperTriangularTimesDenseMatrixMultiplication (R : Type*)
+            [CommRing R] (n p : ℕ) :
+            (Fin (n * (n + 1) / 2) → R) →ₗ[R] (Fin (n * p) → R) →ₗ[R] (Fin (n * p) → R) :=
+          shapeProduct R .upper .dense n n p (MatrixShape.dim_upper n)
+            (MatrixShape.dim_dense n p)
+    - name: Catalogue.upperTriangularTimesDenseMatrixMultiplication_apply
+      lines: [21, 28]
+      source: |-
+        /-- The map multiplies the matrix `U` with the coordinates `x` by the matrix `B` with the
+        coordinates `y`. -/
+        theorem upperTriangularTimesDenseMatrixMultiplication_apply (R : Type*)
+            [CommRing R] (n p : ℕ) (x : Fin (n * (n + 1) / 2) → R) (y : Fin (n * p) → R) :
+            upperTriangularTimesDenseMatrixMultiplication R n p x y =
+              vecOfMatrix (upperOfCoords n x * denseOfCoords n p y) := by
+          rw [upperTriangularTimesDenseMatrixMultiplication, shapeProduct_apply,
+            shapeMatrix_upper, shapeMatrix_dense]
+    - name: Catalogue.bilinearTensor_upperTriangularTimesDenseMatrixMultiplication
+      lines: [30, 40]
+      source: |-
+        /-- The coordinate tensor of the map is the library's `structuredProduct .upper .dense n n p`, with
+        its first two modes indexed through the counts of coordinates. -/
+        theorem bilinearTensor_upperTriangularTimesDenseMatrixMultiplication (R : Type*)
+            [CommRing R] (n p : ℕ) :
+            bilinearTensor (Pi.basisFun R (Fin (n * (n + 1) / 2))) (Pi.basisFun R (Fin (n * p)))
+                (Pi.basisFun R (Fin (n * p)))
+                (upperTriangularTimesDenseMatrixMultiplication R n p) =
+              fun i j o => structuredProduct .upper .dense n n p
+                (Fin.cast (MatrixShape.dim_upper n).symm i)
+                (Fin.cast (MatrixShape.dim_dense n p).symm j) o :=
+          bilinearTensor_shapeProduct _ _ _ _ _ _ _

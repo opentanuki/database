@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001022
+kind: multilinear
+name: Dual number conjugation
+slug: dual-number-conjugation
+symbol: 'z \mapsto \bar{z}'
+
+summary: >-
+  The conjugate of a dual number, which negates the coefficient of the nilpotent unit.
+
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000305
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\bar{z}'
+  object: O000305
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000305
+  bindings: {R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + b\varepsilon$ in the basis $1, \varepsilon$. The conjugate of $z$ negates the
+    coefficient of $\varepsilon$:
+  expression: >-
+    \bar{z} \coloneqq a - b\varepsilon\,.
+
+references: [P000814]
+
+links:
+  Dual number, Wikipedia: https://en.wikipedia.org/wiki/Dual_number
+  Dual Number, Wolfram MathWorld: https://mathworld.wolfram.com/DualNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualNumbers
+  path: definitions/Catalogue/DualNumbers.lean
+  declarations:
+    - name: Catalogue.dualNumberConjugation
+      lines: [35, 38]
+      source: |-
+        /-- Dual number conjugation `a + bε ↦ a - bε`, the linear map that fixes `1` and negates `ε`. -/
+        noncomputable def dualNumberConjugation (R : Type*) [CommRing R] :
+            DualNumbers R →ₗ[R] DualNumbers R :=
+          Hypercomplex.diagonalMap (DualNumbers.basis R) ![1, -1]
+    - name: Catalogue.Hypercomplex.diagonalMap
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [46, 49]
+      source: |-
+        /-- The linear map that multiplies each basis element `b a` by the scalar `s a`. -/
+        noncomputable def diagonalMap {R A ι : Type*} [CommRing R] [AddCommGroup A] [Module R A]
+            (b : Basis ι R A) (s : ι → R) : A →ₗ[R] A :=
+          b.constr R fun a => s a • b a

@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001608
+kind: polynomial
+name: Even Clifford squared norm
+slug: even-clifford-squared-norm
+symbol: 'x \mapsto \langle x\tilde{x} \rangle_0'
+
+summary: >-
+  The scalar part of the product of an element of the even subalgebra of a
+  degenerate Clifford algebra with its reversion, which normalizes rotors and
+  motors.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q + r is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000341
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  operation: norm
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of
+    $\{1, \ldots, p + q + r\}$ of even size, let $\varepsilon(S)$ be the
+    product of the squares of the generators in $S$, and write $\tilde{x}$ for
+    the reversion of $x$ and $\langle y \rangle_0$ for the coefficient of $1$
+    in an element $y$. Since $e_S\tilde{e}_S = \varepsilon(S)$ and
+    $e_S\tilde{e}_T$ has no scalar part for $S \neq T$, the squared norm of
+    $x$, which is the squared bulk norm when $r \geq 1$, is
+  expression: >-
+    N(x) \coloneqq \langle x\tilde{x} \rangle_0 = \sum_S \varepsilon(S)\,x_S^2\,.
+
+relationships:
+  - type: restriction-of
+    map: M001606
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It is the squared bulk norm of $Cl_{p,q,r}(R)$ restricted to the even
+      subalgebra.
+  - type: uses
+    map: M001208
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: It multiplies an element by its reversion.
+
+references: [P000850, P000843]
+
+links:
+  Geometric algebra § Rotations, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Rotations
+  Rotor (mathematics), Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.EvenCliffordAlgebras
+  path: definitions/Catalogue/EvenCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.evenCliffordSquaredNorm
+      lines: [111, 118]
+      source: |-
+        /-- The squared norm `N(x) := ∑_S ε(S) x_S^2` of `Cl⁺_{p,q,r}(R)`, where `S` runs over the subsets
+        of even size and `ε(S)` is the product of the squares of the generators in `S`, as a polynomial in
+        the coordinates of `x`. -/
+        noncomputable def evenCliffordSquaredNorm (p q r : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ (p + q + r - 1))) R :=
+          fun _ => ∑ k : Fin (2 ^ (p + q + r - 1)),
+            C (∏ s : Fin (p + q + r), if (Blade.even (p + q + r) k).testBit s then
+              DegenerateCliffordAlgebras.square p q r R s else 1) * X k ^ 2

@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001235
+kind: multilinear
+name: Projective geometric algebra inner product
+slug: projective-geometric-algebra-inner-product
+symbol: 'x \bullet y'
+aliases:
+  - Fat dot product
+  - Dot product
+
+summary: >-
+  The inner product of the projective geometric algebra that takes the part of
+  grade |r - s| of the product of blades of grades r and s.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: inner-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000345
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000345
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000345
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{0,
+    1, 2, 3\}$, let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$
+    with $s > t$, and let $\varepsilon(A)$ be $0$ when $0 \in A$ and $1$
+    otherwise, the product of the squares of the generators $e_i$ with $i \in
+    A$. The inner product of two blades $e_S$ and $e_T$ is the part of $e_Se_T$
+    of grade $||S| - |T||$, which is $e_Se_T$ itself when one of $S$ and $T$
+    contains the other and is $0$ otherwise, so the coefficients of the inner
+    product of $x$ and $y$ are, for $U \subseteq \{0, 1, 2, 3\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U,\ S \subseteq T \text{ or } T \subseteq S} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,y_T\,.
+
+relationships:
+  - type: specialization-of
+    map: M001204
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the inner product of $Cl_{p,q,r}(R)$ with $p = 3$, $q = 0$, and $r =
+      1$.
+
+references: [P000845, P000843]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.projectiveGeometricAlgebraInnerProduct
+      lines: [75, 81]
+      source: |-
+        /-- The inner product of projective geometric algebra, with coordinates
+        `z_U := ∑_{S △ T = U, S ⊆ T or T ⊆ S} (-1)^N(S, T) ε(S ∩ T) x_S y_T`: the inner product of
+        `Cl_{3,0,1}(R)`. -/
+        noncomputable def projectiveGeometricAlgebraInnerProduct (R : Type*) [CommRing R] :
+            ProjectiveGeometricAlgebra R →ₗ[R] ProjectiveGeometricAlgebra R →ₗ[R]
+              ProjectiveGeometricAlgebra R :=
+          degenerateCliffordInnerProduct 3 0 1 R

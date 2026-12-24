@@ -77,3 +77,48 @@ references: [P000154]
 links:
   Matrix multiplication, Wikipedia: https://en.wikipedia.org/wiki/Matrix_multiplication
   Matrix Multiplication, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixMultiplication.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DisplacementStructuredMatrixTimesDenseMatrix
+  path: definitions/Catalogue/Maps/DisplacementStructuredMatrixTimesDenseMatrix.lean
+  declarations:
+    - name: Catalogue.displacementStructuredMatrixTimesDenseMatrix
+      lines: [25, 35]
+      source: |-
+        /-- The product `C := AB` over a field `K` of the `n × n` matrix `A := L⁻¹(GHᵀ)`, whose displacement
+        `L(A)` is `GHᵀ` for the generators `G` and `H` of size `n × α`, with a dense `n × p` matrix `B`, all
+        given by their entries in row-major order: a trilinear map of `G`, `H`, and `B`. -/
+        def displacementStructuredMatrixTimesDenseMatrix (K : Type*) [Field K] (n α p : ℕ)
+            (L : Matrix (Fin n) (Fin n) K ≃ₗ[K] Matrix (Fin n) (Fin n) K) :
+            (Fin (n * α) → K) →ₗ[K] (Fin (n * α) → K) →ₗ[K] (Fin (n * p) → K) →ₗ[K] (Fin (n * p) → K) :=
+          ((mulLinearMap K).compl₁₂ (denseOfCoordsₗ K n α)
+              ((Matrix.transposeLinearEquiv (Fin n) (Fin α) K K).toLinearMap ∘ₗ
+                denseOfCoordsₗ K n α)).compr₂
+            ((((mulLinearMap K).compl₂ (denseOfCoordsₗ K n p)).compr₂ (vecOfMatrixₗ K n p)).comp
+              L.symm.toLinearMap)
+    - name: Catalogue.displacementStructuredMatrixTimesDenseMatrix_apply
+      lines: [37, 44]
+      source: |-
+        /-- The map sends `G`, `H`, and `B` to the entries of `L⁻¹(GHᵀ) B` in row-major order. -/
+        theorem displacementStructuredMatrixTimesDenseMatrix_apply (K : Type*) [Field K] (n α p : ℕ)
+            (L : Matrix (Fin n) (Fin n) K ≃ₗ[K] Matrix (Fin n) (Fin n) K) (G H : Fin (n * α) → K)
+            (B : Fin (n * p) → K) :
+            displacementStructuredMatrixTimesDenseMatrix K n α p L G H B =
+              vecOfMatrix (L.symm (denseOfCoords n α G * (denseOfCoords n α H).transpose) *
+                denseOfCoords n p B) :=
+          rfl
+    - name: Catalogue.sylvesterDisplacement
+      lines: [15, 18]
+      source: |-
+        /-- The Sylvester displacement operator `A ↦ MA - AN` on the `n × n` matrices over `K`. -/
+        def sylvesterDisplacement (K : Type*) [Field K] {n : ℕ} (M N : Matrix (Fin n) (Fin n) K) :
+            Matrix (Fin n) (Fin n) K →ₗ[K] Matrix (Fin n) (Fin n) K :=
+          (mulLinearMap K M) - (mulLinearMap K).flip N
+    - name: Catalogue.steinDisplacement
+      lines: [20, 23]
+      source: |-
+        /-- The Stein displacement operator `A ↦ A - MAN` on the `n × n` matrices over `K`. -/
+        def steinDisplacement (K : Type*) [Field K] {n : ℕ} (M N : Matrix (Fin n) (Fin n) K) :
+            Matrix (Fin n) (Fin n) K →ₗ[K] Matrix (Fin n) (Fin n) K :=
+          LinearMap.id - ((mulLinearMap K).flip N).comp (mulLinearMap K M)

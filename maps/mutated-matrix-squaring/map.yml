@@ -56,3 +56,19 @@ relationships:
     map: M000484
     bindings: {n: {parameter: n}, lambda: {parameter: lambda}, F: {parameter: F}}
     description: Squaring substitutes the same element for both inputs of the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.QuasiassociativeMatrixMutations
+  path: definitions/Catalogue/QuasiassociativeMatrixMutations.lean
+  declarations:
+    - name: Catalogue.mutatedMatrixSquaring
+      lines: [85, 91]
+      source: |-
+        /-- Squaring `x ↦ x ·_λ x` in `M_n(F)^(λ)`: the coordinates of the square as polynomials in the
+        coordinates of `x`. -/
+        noncomputable def mutatedMatrixSquaring (n : ℕ) (F : Type*) [Field F] (lam : F) :
+            Fin (n * n) → MvPolynomial (Fin (n * n)) F :=
+          diagonalPolynomial (QuasiassociativeMatrixMutations.basis n F lam)
+            (QuasiassociativeMatrixMutations.basis n F lam)
+            (LinearMap.mul F (QuasiassociativeMatrixMutations n F lam))

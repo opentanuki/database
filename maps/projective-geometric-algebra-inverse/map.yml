@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001617
+kind: rational
+name: Projective geometric algebra inverse
+slug: projective-geometric-algebra-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of projective geometric algebra, given
+  by the four-generator formula of Hitzer and Sangwine, which also holds with
+  a null generator.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000345
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000345
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000345
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{0, 1, 2, 3\}$, let
+    $\bar{x} \coloneqq \sum_S (-1)^{|S|(|S|+1)/2}x_Se_S$ be its Clifford
+    conjugate, and for an element $y$ let $m(y)$ negate the parts of $y$ of
+    grades $3$ and $4$. The identities behind the formula of Hitzer and
+    Sangwine for four generators do not depend on the squares of the
+    generators, so here too $x\bar{x}$ has parts of grades $0$, $3$, and $4$
+    only and $D(x) \coloneqq x\bar{x}\,m(x\bar{x})$ is a scalar. The element
+    $x$ is invertible exactly when $D(x)$ is invertible in $R$, with inverse
+  expression: >-
+    x^{-1} \coloneqq D(x)^{-1}\,\bar{x}\,m(x\bar{x})\,.
+
+relationships:
+  - type: specialization-of
+    map: M001607
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the inverse of $Cl_{p,q,r}(R)$ with $p = 3$, $q = 0$, and $r = 1$.
+
+references: [P000928, P000848]
+
+links:
+  Plane-based geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.projectiveGeometricAlgebraInverse
+      lines: [160, 167]
+      source: |-
+        /-- The inverse `x⁻¹ := D(x)⁻¹ x̄ m(x x̄)` in projective geometric algebra over a field `F`, where
+        `D(x)` is the coefficient of `1` in `x x̄ m(x x̄)`: its coordinates as rational functions of the
+        coordinates of `x`, the formula `ProjectiveGeometricAlgebra.inverseFormula` at the generic element.
+        That `x x̄ m(x x̄)` has no other part is as checked symbolically outside Lean, not in Lean. -/
+        noncomputable def projectiveGeometricAlgebraInverse (F : Type*) [Field F] :
+            Fin 16 → StraightLine.Division.RatFun 16 F :=
+          ProjectiveGeometricAlgebra.inverseFormula _
+            (StructAlg.equivFun.symm (StraightLine.Division.vars 16 F))
+    - name: Catalogue.ProjectiveGeometricAlgebra.inverseFormula
+      lines: [149, 158]
+      source: |-
+        /-- The inverse formula of projective geometric algebra over a field `K`: `D(x)⁻¹ x̄ m(x x̄)`,
+        where `x̄ := ∑_S (-1)^(|S|(|S|+1)/2) x_S e_S` is the Clifford conjugate of `x`, `m` negates the
+        parts of grades `3` and `4`, and `D(x)` is the coefficient of `1` in `x x̄ m(x x̄)`. -/
+        noncomputable def ProjectiveGeometricAlgebra.inverseFormula (K : Type*) [Field K]
+            (x : ProjectiveGeometricAlgebra K) : ProjectiveGeometricAlgebra K :=
+          let grade : Fin 16 → ℕ := fun a => (univ.filter fun s : Fin 4 => (a : ℕ).testBit s).card
+          let xbar := StructAlg.diagMap (fun a => (-1 : K) ^ (grade a * (grade a + 1) / 2)) x
+          let y := x * xbar
+          let my := StructAlg.diagMap (fun a => if grade a = 3 ∨ grade a = 4 then (-1 : K) else 1) y
+          ((y * my) 0)⁻¹ • (xbar * my)

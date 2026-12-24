@@ -15,6 +15,7 @@ tags:
   - polynomial-quotient
   - local-algebra
   - field-extension
+structure: algebra
 
 families: [F000142, F000143]
 
@@ -40,7 +41,8 @@ construction:
     Let $L \coloneqq K[y]/(g)$, a field of degree $r$ over $K$. The algebra
     $L[t]/(t^l)$ is viewed as an algebra over $K$, with basis the elements
     $y^at^b$ for $0 \le a < r$ and $0 \le b < l$, ordered first by $b$ and then
-    by $a$. The product of $y^at^b$ and $y^ct^e$ is $y^{a+c}t^{b+e}$, in which
+    by $a$, so that, counting from $0$, $y^at^b$ is the basis element of index
+    $rb + a$. The product of $y^at^b$ and $y^ct^e$ is $y^{a+c}t^{b+e}$, in which
     $y^{a+c}$ is reduced modulo $g$, when $b + e < l$, and it is $0$ otherwise.
 
     Since $g$ is separable, the primary quotient $K[x]/(g^l)$ contains a
@@ -53,17 +55,21 @@ properties:
   - property: unital
     value: true
     justification: The basis element $1$ is the identity.
+    proof: {graph: polynomial-quotient-algebras-properties, node: tpafe-unital}
   - property: associative
     value: true
     justification: Associativity passes from $L[t]$ to the quotient.
+    proof: {graph: polynomial-quotient-algebras-properties, node: tpafe-associative}
   - property: commutative
     value: true
     justification: Commutativity passes from $L[t]$ to the quotient.
+    proof: {graph: polynomial-quotient-algebras-properties, node: tpafe-commutative}
   - property: local
     value: true
     justification: >-
       The ideal $(t)$ is nilpotent with quotient the field $L$, so every element
       outside it is invertible.
+    proof: {graph: polynomial-quotient-algebras-properties, node: tpafe-local}
   - property: semisimple
     value: false
     assumptions:
@@ -71,3 +77,36 @@ properties:
     justification: >-
       The element $t$ is a nonzero nilpotent element of a commutative algebra,
       so it generates a nonzero nilpotent ideal.
+    proof: {graph: polynomial-quotient-algebras-properties, node: tpafe-not-semisimple}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedPolynomialAlgebrasOverFieldExtensions
+  path: definitions/Catalogue/TruncatedPolynomialAlgebrasOverFieldExtensions.lean
+  declarations:
+    - name: Catalogue.TruncatedPolynomialAlgebrasOverFieldExtensions
+      lines: [18, 21]
+      source: |-
+        /-- The algebra `L[t]/(t^l)` over `L := K[y]/(g)`, viewed over `K`. -/
+        abbrev TruncatedPolynomialAlgebrasOverFieldExtensions (l : ℕ) (K : Type*) [Field K]
+            (g : Polynomial K) : Type _ :=
+          AdjoinRoot (Polynomial.X ^ l : Polynomial (AdjoinRoot g))
+    - name: Catalogue.TruncatedPolynomialAlgebrasOverFieldExtensions.basis
+      lines: [29, 35]
+      source: |-
+        /-- The basis `y^a t^b` of `L[t]/(t^l)` over `K`, for `g` monic of degree `r`, in which `y^a t^b`
+        has index `r b + a`. -/
+        noncomputable def TruncatedPolynomialAlgebrasOverFieldExtensions.basis (r l : ℕ) (K : Type*)
+            [Field K] (g : Polynomial K) (hdeg : g.degree ≤ r) (hcoeff : g.coeff r = 1) :
+            Basis (Fin (l * r)) K (TruncatedPolynomialAlgebrasOverFieldExtensions l K g) :=
+          towerBasis (monicQuotientBasis g r hdeg hcoeff)
+            (TruncatedPolynomialAlgebrasOverFieldExtensions.basisOverExtension l K g)
+    - name: Catalogue.TruncatedPolynomialAlgebrasOverFieldExtensions.basisOverExtension
+      lines: [23, 27]
+      source: |-
+        /-- The basis `1, t, …, t^(l-1)` of `L[t]/(t^l)` over `L`. -/
+        noncomputable def TruncatedPolynomialAlgebrasOverFieldExtensions.basisOverExtension (l : ℕ)
+            (K : Type*) [Field K] (g : Polynomial K) :
+            Basis (Fin l) (AdjoinRoot g) (TruncatedPolynomialAlgebrasOverFieldExtensions l K g) :=
+          monicQuotientBasis _ l (Polynomial.degree_X_pow_le l) (Polynomial.coeff_X_pow_self l)

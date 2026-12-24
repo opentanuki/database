@@ -49,3 +49,19 @@ definition:
 
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BrauerAlgebras
+  path: definitions/Catalogue/BrauerAlgebras.lean
+  declarations:
+    - name: Catalogue.brauerAntiInvolution
+      lines: [155, 161]
+      source: |-
+        /-- The anti-involution `x* := ∑_d x_d d*` of `B_n(δ)`: the linear map that sends each basis diagram
+        `d` to the sum of the basis diagrams equal to its mirror image `d*`, which exchanges the top and
+        bottom rows. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def brauerAntiInvolution (n : ℕ) (F : Type*) [Field F] (δ : F) :
+            BrauerAlgebras n F δ →ₗ[F] BrauerAlgebras n F δ :=
+          basisRelabel (BrauerAlgebras.basis n F δ) fun a c =>
+            TemperleyLiebAlgebras.mirror n (BrauerAlgebras.diagram n a) == BrauerAlgebras.diagram n c

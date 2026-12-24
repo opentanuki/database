@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001390
+kind: multilinear
+name: Gabidulin encoding
+slug: gabidulin-encoding
+symbol: 'f \mapsto (f(g_1), \ldots, f(g_n))'
+
+aliases:
+  - Encoding of a Gabidulin code
+  - Multipoint evaluation of a linearized polynomial
+
+summary: >-
+  The encoding map of a Gabidulin code, which evaluates a linearized polynomial
+  of q-degree less than k at n points of the field with qᵐ elements that are
+  linearly independent over the field with q elements.
+
+tags: [algebra, finite-field, field-extension, linear-algebra]
+
+operation: encoding
+
+objects: [O000385]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The degree of the field L over K.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree m over K.
+  n:
+    type: positive-integer
+    description: The length of the code, at most m.
+  k:
+    type: positive-integer
+    description: The dimension of the code over L, at most n.
+  points:
+    type: tuple
+    description: >-
+      Elements $\beta_1, \ldots, \beta_n$ of $L$ that are linearly independent
+      over $K$.
+  K:
+    type: finite-field
+    description: The base field, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: f
+    dimension: {expression: 'm*k', latex: 'mk'}
+    description: >-
+      The coefficients $f_0, \ldots, f_{k-1} \in L$ of the message
+      $f = \sum_{i<k} f_iz^{q^i}$, each in the basis $1, y, \ldots, y^{m-1}$.
+output:
+  symbol: c
+  dimension: {expression: 'm*n', latex: 'mn'}
+  description: The codeword $c_1, \ldots, c_n \in L$, each in the basis $1, y, \ldots, y^{m-1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $q$ be the number of elements of $K$ and $L \coloneqq K[y]/(g)$. The
+    Gabidulin code of length $n$ and dimension $k$ with evaluation points
+    $\beta_1, \ldots, \beta_n$ consists of the values of the linearized
+    polynomials of $q$-degree less than $k$ at these points, where
+    $\beta_j^{\,q^i}$ is the image of $\beta_j$ under the $i$th power of the
+    Frobenius automorphism $\sigma(a) \coloneqq a^q$ of $L$. The encoding of the
+    message $f$ is the codeword with the coordinates
+  expression: >-
+    c_j \coloneqq f(\beta_j) = \sum_{i=0}^{k-1} f_i\,\beta_j^{\,q^i}\,, \qquad 1 \le j \le n\,.
+
+relationships:
+  - type: uses
+    map: M001389
+    bindings: {m: {parameter: m}, g: {parameter: g}, K: {parameter: K}}
+    description: Each coordinate is the evaluation of the message polynomial at one point.
+
+references: [P000889, P000888]
+
+links:
+  Rank error-correcting code, Wikipedia: https://en.wikipedia.org/wiki/Rank_error-correcting_code
+  Gabidulin Code, Wolfram MathWorld: https://mathworld.wolfram.com/GabidulinCode.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.LinearizedPolynomialAlgebras
+  path: definitions/Catalogue/LinearizedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.gabidulinEncoding
+      lines: [89, 107]
+      source: |-
+        /-- The encoding `c_j := f(β_j) = ∑_{i<k} f_i β_j^{q^i}` of the message `f = ∑_{i<k} f_i z^{q^i}`
+        of a Gabidulin code with the evaluation points `β_1, …, β_n ∈ L`, where `β_j^{q^i}` is the image of
+        `β_j` under the `i`-th power of the Frobenius automorphism `σ(a) := a^q` of `L`: the coordinates of
+        `f_i` in the basis `1, y, …, y^(m-1)` have the indices `m i + a`, and those of `c_j` the indices
+        `m j + e`. The record asks `n ≤ m`, `k ≤ n`, and points linearly independent over `K`; the
+        definition does not use these conditions. -/
+        noncomputable def gabidulinEncoding (m n k : ℕ) (K : Type*) [Field K] [Fintype K] (g : K[X])
+            (hdeg : g.degree ≤ m) (hcoeff : g.coeff m = 1) (points : Fin n → AdjoinRoot g) :
+            (Fin (k * m) → K) →ₗ[K] (Fin (n * m) → K) :=
+          LinearMap.pi fun o : Fin (n * m) =>
+            (LinearMap.proj (finProdFinEquiv.symm o).2 ∘ₗ
+              (monicQuotientBasis g m hdeg hcoeff).equivFun.toLinearMap) ∘ₗ
+            ∑ i : Fin k, (LinearMap.mulRight K
+                (((FiniteField.frobeniusAlgHom K (AdjoinRoot g)).toLinearMap ^ (i : ℕ))
+                  (points (finProdFinEquiv.symm o).1))) ∘ₗ
+              { toFun := fun f => ∑ a : Fin m, f (finProdFinEquiv (i, a)) • AdjoinRoot.root g ^ (a : ℕ)
+                map_add' := fun f f' => by simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+                map_smul' := fun c f => by
+                  simp only [Pi.smul_apply, smul_eq_mul, Finset.smul_sum, mul_smul, RingHom.id_apply] }
+    - name: Catalogue.frobenius_pow_apply
+      lines: [61, 70]
+      source: |-
+        /-- The `i`-th power of the Frobenius map of `L` over `K` sends `β` to `β^{q^i}`. -/
+        theorem frobenius_pow_apply (K : Type*) [Field K] [Fintype K] (g : K[X]) (i : ℕ)
+            (β : AdjoinRoot g) :
+            ((FiniteField.frobeniusAlgHom K (AdjoinRoot g)).toLinearMap ^ i) β =
+              β ^ (Fintype.card K ^ i) := by
+          induction i with
+          | zero => simp
+          | succ i ih =>
+            rw [pow_succ', Module.End.mul_apply, ih, AlgHom.toLinearMap_apply,
+              FiniteField.frobeniusAlgHom_apply, ← pow_mul, pow_succ]

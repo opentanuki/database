@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001622
+kind: rational
+name: Cyclic convolution inverse
+slug: cyclic-convolution-inverse
+symbol: 'x \mapsto x^{-1}'
+aliases:
+  - Circulant matrix inverse
+  - Inverse in the cyclic group algebra
+  - Deconvolution with a cyclic kernel
+
+summary: >-
+  The inverse of an element of the group algebra of the cyclic group of order
+  n, which is the inverse of its circulant matrix and exists exactly when the
+  determinant of that matrix is invertible.
+
+tags: [algebra, associative-algebra, group-algebra, polynomial-quotient, structured-matrix]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The order of the cyclic group, which is the length of the sequences.
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000355
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000355
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i<n} x_ie_i$, and let $C_x$ be the $n \times n$ circulant
+    matrix over $R$ with entries $(C_x)_{kj} \coloneqq x_{(k-j) \bmod n}$ for
+    $0 \le k, j < n$, whose column $j$ holds the coordinates of $xe_j$, so that
+    $C_xy$ is the cyclic convolution of $x$ and $y$. Let $u$ be the coordinate
+    vector of $e_0$. The element $x$ is invertible exactly when $\det(C_x)$,
+    which equals the resultant of $t^n - 1$ and $\sum_i x_it^i$ in $R[t]$, is
+    invertible in $R$, and the coordinate vector of its inverse is then
+  expression: >-
+    x^{-1} \coloneqq C_x^{-1}u = \det(C_x)^{-1}\operatorname{adj}(C_x)\,u\,.
+
+relationships:
+  - type: specialization-of
+    map: M000042
+    bindings: {n: {parameter: n}, c: 1, R: {parameter: R}}
+    description: >-
+      It is the inverse in the constacyclic convolution algebra for $c = 1$,
+      whose basis element $e_i$ is the $i$-th power of the variable.
+  - type: specialization-of
+    map: M001456
+    bindings: {n: {parameter: n}, f: {literal: 'x^n - 1'}, R: {parameter: R}}
+    description: >-
+      It is the inverse modulo the monic polynomial $x^n - 1$, whose basis
+      element $e_i$ is the $i$-th power of the variable.
+  - type: derived-from
+    map: M001250
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The inverse is the solution $y$ of the circulant linear system
+      $x \ast y = e_0$, whose matrix is formed from the cyclic convolution.
+
+references: [P000858, P000319]
+
+links:
+  Circulant matrix § In linear equations, Wikipedia: https://en.wikipedia.org/wiki/Circulant_matrix#In_linear_equations
+  Circulant matrix § Determinant, Wikipedia: https://en.wikipedia.org/wiki/Circulant_matrix#Determinant
+  Circulant Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/CirculantMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CyclicConvolutionInverse
+  path: definitions/Catalogue/Maps/CyclicConvolutionInverse.lean
+  declarations:
+    - name: Catalogue.cyclicConvolutionInverse
+      lines: [15, 22]
+      source: |-
+        /-- The inverse `x⁻¹ := C_x⁻¹ u = det(C_x)⁻¹ adj(C_x) u` in `F[C_n]`, where
+        `(C_x)_{kj} := x_{(k-j) mod n}` and `u` is the coordinate vector of `e_0`, as rational functions
+        of the coordinates `x_0, …, x_{n-1}` over a field `F`. -/
+        noncomputable def cyclicConvolutionInverse (n : ℕ) [NeZero n] (F : Type*) [Field F] :
+            Fin n → StraightLine.Division.RatFun n F :=
+          let C : Matrix (Fin n) (Fin n) (StraightLine.Division.RatFun n F) :=
+            Matrix.of fun k j => StraightLine.Division.vars n F (k - j)
+          C⁻¹.mulVec (Pi.single 0 1)

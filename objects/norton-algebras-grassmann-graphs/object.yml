@@ -9,6 +9,7 @@ summary: >-
   of k-dimensional subspaces of an n-dimensional space over the field with q
   elements.
 tags: [algebra, nonassociative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000168]
 
 parameters:
@@ -47,6 +48,14 @@ construction:
 
     where $\circ$ is the entrywise product. The multiplication tensors in any
     two bases of $V_1$ are equivalent.
+    Let $\lambda_1$ be the number of subspaces in $X$ that contain a given
+    one-dimensional subspace, and let $c_P \coloneqq \chi_P - \lambda_1/|X|$, so
+    that the $c_P$ span $V_1$ with the single relation $\sum_P c_P = 0$. Fix a
+    listing $a_0, \ldots, a_{q-1}$ of $\mathbb F_q$, represent each
+    one-dimensional subspace by its spanning vector whose first nonzero
+    coordinate is $1$, and order these vectors lexicographically, with $a_s$
+    before $a_t$ when $s < t$. The basis of $V_1$ consists of the $c_P$ for all
+    one-dimensional subspaces $P$ except the last, in this order.
 
 dimension:
   expression: '(q^n-1)/(q-1)-1'
@@ -57,4 +66,96 @@ properties:
     value: true
     references: [P000261]
     justification: The entrywise product is commutative.
+    proof: {graph: norton-algebras-properties, node: grassmann-commutative}
+
 references: [P000261]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NortonAlgebrasGrassmannGraphs
+  path: definitions/Catalogue/NortonAlgebrasGrassmannGraphs.lean
+  declarations:
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs
+      lines: [92, 98]
+      source: |-
+        /-- The Norton algebra `N(J_q(n, k), V_1)` of the eigenspace `V_1` of the Grassmann graph
+        `J_q(n, k)` over a field `F`, with `𝔽_q` given as the field `K` with the listing `σ`: the space
+        `V_1` with the Norton product `f ⋆ g := π(f ∘ g)`, in the basis `c_P := χ_P - α` for all points `P`
+        but the last. -/
+        abbrev NortonAlgebrasGrassmannGraphs (n k q : ℕ) (K : Type*) [Field K] [DecidableEq K]
+            (σ : Fin q ≃ K) (F : Type*) [Field F] [CharZero F] : Type _ :=
+          StructAlg F (NortonAlgebrasGrassmannGraphs.tensor n k q K σ F)
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.basis
+      lines: [100, 104]
+      source: |-
+        /-- The basis `c_P` of `N(J_q(n, k), V_1)`, for the points `P` in their order but the last. -/
+        noncomputable def NortonAlgebrasGrassmannGraphs.basis (n k q : ℕ) (K : Type*) [Field K]
+            [DecidableEq K] (σ : Fin q ≃ K) (F : Type*) [Field F] [CharZero F] :
+            Basis (Fin ((q ^ n - 1) / (q - 1) - 1)) F (NortonAlgebrasGrassmannGraphs n k q K σ F) :=
+          StructAlg.basis
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.tensor
+      lines: [82, 88]
+      source: |-
+        /-- The structure constants of the Norton algebra in the basis `c_P`, `P` not the last point: the
+        coefficient of `c_{P_c}` in `c_{P_a} ⋆ c_{P_b}`, after writing the last `c_P` as minus the sum of
+        the others. -/
+        def tensor (n k q : ℕ) (K : Type*) [Field K] [DecidableEq K] (σ : Fin q ≃ K) (F : Type*)
+            [Field F] [CharZero F] :
+            Tensor ((q ^ n - 1) / (q - 1) - 1) ((q ^ n - 1) / (q - 1) - 1) ((q ^ n - 1) / (q - 1) - 1) F :=
+          fun a b c => spanCoeff n k q σ F a b c - spanCoeff n k q σ F a b ((q ^ n - 1) / (q - 1) - 1)
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.spanCoeff
+      lines: [73, 80]
+      source: |-
+        /-- The coefficient of `c_{P_r}` in the product `c_{P_a} ⋆ c_{P_b}` written with all the `c_P`:
+        `(1 - 2α) [r = a]` for `a = b`, and `β [P_r ∈ P_a P_b] - α ([r = a] + [r = b])` for `a ≠ b`. -/
+        def spanCoeff (n k q : ℕ) {K : Type*} [Field K] [DecidableEq K] (σ : Fin q ≃ K) (F : Type*)
+            [Field F] [CharZero F] (a b r : ℕ) : F :=
+          if a = b then (if r = a then 1 - 2 * alpha n k q F else 0)
+          else (if OnLine σ ((points n q σ).getD a []) ((points n q σ).getD b []) ((points n q σ).getD r [])
+              then beta n k q F else 0) -
+            alpha n k q F * ((if r = a then 1 else 0) + (if r = b then 1 else 0))
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.alpha
+      lines: [63, 65]
+      source: |-
+        /-- The coefficient `α := [n-1, k-1]_q / [n, k]_q` of the constant part of `χ_P`. -/
+        def alpha (n k q : ℕ) (F : Type*) [Field F] [CharZero F] : F :=
+          (gaussBinom q (n - 1) (k - 1) : F) / gaussBinom q n k
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.beta
+      lines: [67, 71]
+      source: |-
+        /-- The coefficient `β := ([n-2, k-2]_q - μ_3) / ([n-1, k-1]_q - [n-2, k-2]_q)` of the projection of
+        the indicator of a line, with `μ_3 := [n-3, k-3]_q` for `k ≥ 3` and `0` otherwise. -/
+        def beta (n k q : ℕ) (F : Type*) [Field F] [CharZero F] : F :=
+          ((gaussBinom q (n - 2) (k - 2) : F) - (if 3 ≤ k then (gaussBinom q (n - 3) (k - 3) : F) else 0)) /
+            ((gaussBinom q (n - 1) (k - 1) : F) - gaussBinom q (n - 2) (k - 2))
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.gaussBinom
+      lines: [55, 61]
+      source: |-
+        /-- The Gaussian binomial coefficient `[n, k]_q`, the number of `k`-dimensional subspaces of an
+        `n`-dimensional space over the field with `q` elements, by the recurrence
+        `[n+1, k+1]_q = [n, k]_q + q^(k+1) [n, k+1]_q`. -/
+        def gaussBinom (q : ℕ) : ℕ → ℕ → ℕ
+          | _, 0 => 1
+          | 0, _ + 1 => 0
+          | n + 1, k + 1 => gaussBinom q n k + q ^ (k + 1) * gaussBinom q n (k + 1)
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.OnLine
+      lines: [46, 49]
+      source: |-
+        /-- The point `R` lies on the line through the points `P` and `Q`: `R = a P + b Q` for some
+        `a, b ∈ K`. -/
+        def OnLine {q : ℕ} {K : Type*} [Field K] (σ : Fin q ≃ K) (P Q R : List K) : Prop :=
+          ∃ a b : Fin q, R = List.zipWith (fun s t => σ a * s + σ b * t) P Q
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.points
+      lines: [41, 44]
+      source: |-
+        /-- The points of the projective space of `K^n`: the vectors whose first nonzero coordinate is `1`,
+        in lexicographic order for the listing `σ`. -/
+        def points (n q : ℕ) {K : Type*} [Field K] [DecidableEq K] (σ : Fin q ≃ K) : List (List K) :=
+          (entryLists σ n).filter fun v => v.find? (· ≠ 0) = some 1
+    - name: Catalogue.NortonAlgebrasGrassmannGraphs.entryLists
+      lines: [36, 39]
+      source: |-
+        /-- The lists of length `l` of elements of `K`, in lexicographic order for the listing `σ`. -/
+        def entryLists {q : ℕ} {K : Type*} (σ : Fin q ≃ K) : ℕ → List (List K)
+          | 0 => [[]]
+          | l + 1 => (List.finRange q).flatMap fun a => (entryLists σ l).map (σ a :: ·)

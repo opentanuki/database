@@ -54,3 +54,38 @@ relationships:
 links:
   Associator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Associator#Ring_theory
   Associator, Wolfram MathWorld: https://mathworld.wolfram.com/Associator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Trionions
+  path: definitions/Catalogue/Trionions.lean
+  declarations:
+    - name: Catalogue.trionionAssociator
+      lines: [59, 62]
+      source: |-
+        /-- The trionion associator, the trilinear map `(x, y, z) ↦ (xy)z - x(yz)`. -/
+        noncomputable def trionionAssociator (R : Type*) [CommRing R] :
+            Trionions R →ₗ[R] Trionions R →ₗ[R] Trionions R →ₗ[R] Trionions R :=
+          Hypercomplex.associatorMap R (Trionions R)
+    - name: Catalogue.Hypercomplex.associatorMap
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [23, 39]
+      source: |-
+        /-- The associator `(x, y, z) ↦ (xy)z - x(yz)` of an algebra `A` over `R`, as a trilinear
+        map. -/
+        def associatorMap (R A : Type*) [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
+            [IsScalarTower R A A] [SMulCommClass R A A] : A →ₗ[R] A →ₗ[R] A →ₗ[R] A where
+          toFun x := LinearMap.mk₂ R (fun y z => x * y * z - x * (y * z))
+            (fun y y' z => by simp only [mul_add, add_mul]; abel)
+            (fun c y z => by simp only [mul_smul_comm, smul_mul_assoc, smul_sub])
+            (fun y z z' => by simp only [mul_add]; abel)
+            (fun c y z => by simp only [mul_smul_comm, smul_sub])
+          map_add' x x' := by
+            ext y z
+            simp only [LinearMap.mk₂_apply, LinearMap.add_apply, add_mul]
+            abel
+          map_smul' c x := by
+            ext y z
+            simp only [LinearMap.mk₂_apply, LinearMap.smul_apply, RingHom.id_apply, smul_mul_assoc,
+              smul_sub]

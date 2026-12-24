@@ -9,6 +9,7 @@ summary: >-
   complex numbers, quaternions, or octonions, the last being the real Albert
   algebra.
 tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra]
+structure: algebra
 families: [F000165]
 
 parameters:
@@ -41,7 +42,10 @@ construction:
     followed, for each position $(i, j) \in \{(1,2), (1,3), (2,3)\}$ and each
     $u \in \{e_0, \ldots, e_{m-1}\}$, by the matrix with $u$ in position
     $(i, j)$, $\bar u$ in position $(j, i)$, and zeros elsewhere, so the
-    dimension is $3 + 3m$. For $m = 8$ this is the real Albert algebra.
+    dimension is $3 + 3m$. These $3m$ matrices are listed position by
+    position: first the $m$ matrices for $(1, 2)$, with $u = e_0, \ldots,
+    e_{m-1}$ in this order, then those for $(1, 3)$, and then those for
+    $(2, 3)$. For $m = 8$ this is the real Albert algebra.
 
 dimension:
   expression: '3+3*m'
@@ -51,9 +55,11 @@ properties:
   - property: commutative
     value: true
     justification: The symmetrized product is symmetric in its two factors.
+    proof: {graph: jordan-algebras-properties, node: h3-commutative}
   - property: unital
     value: true
     justification: The identity matrix is the identity for the symmetrized product.
+    proof: {graph: jordan-algebras-properties, node: h3-unital}
   - property: jordan
     value: true
     references: [P000263, P000365]
@@ -67,3 +73,111 @@ references: [P000365, P000263]
 
 links:
   Jordan algebra § Examples, Wikipedia: https://en.wikipedia.org/wiki/Jordan_algebra#Examples
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HermitianJordanAlgebrasRankThree
+  path: definitions/Catalogue/HermitianJordanAlgebrasRankThree.lean
+  declarations:
+    - name: Catalogue.HermitianJordanAlgebrasRankThree
+      lines: [286, 291]
+      source: |-
+        /-- The Jordan algebra `H_3(A)` of the Hermitian `3 × 3` matrices over the Cayley-Dickson algebra
+        `A` of dimension `m`, as a vector space over the field `F`, with the product
+        `X ∘ Y := (XY + YX) / 2`; for `F = ℝ` and `m = 1, 2, 4, 8` it is the real algebra `H_3(A)` over the
+        real numbers, the complex numbers, the quaternions, or the octonions. -/
+        abbrev HermitianJordanAlgebrasRankThree (m : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (HermitianJordanAlgebrasRankThree.tensor m F)
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.basis
+      lines: [293, 297]
+      source: |-
+        /-- The basis `E_11, E_22, E_33`, then the matrices with `u` at `(i, j)` and `ū` at `(j, i)` for
+        the positions `(1,2), (1,3), (2,3)` and the units `u = e_0, …, e_{m-1}`, of `H_3(A)`. -/
+        noncomputable def HermitianJordanAlgebrasRankThree.basis (m : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (3 + 3 * m)) F (HermitianJordanAlgebrasRankThree m F) :=
+          StructAlg.basis
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.tensor
+      lines: [91, 93]
+      source: |-
+        /-- The structure constants of `H_3(A)` in its basis: the coordinates of `E_a ∘ E_b`. -/
+        def tensor (m : ℕ) (F : Type*) [Field F] : Tensor (3 + 3 * m) (3 + 3 * m) (3 + 3 * m) F :=
+          fun a b c => jordanCoords m F (Pi.single a 1) (Pi.single b 1) c
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.jordanCoords
+      lines: [84, 89]
+      source: |-
+        /-- The coordinates of the Jordan product `x ∘ y := (XY + YX) / 2` of the Hermitian matrices `X`
+        and `Y` over `A` with coordinates `x` and `y`. -/
+        def jordanCoords (m : ℕ) (K : Type*) [Field K] (x y : Fin (3 + 3 * m) → K) :
+            Fin (3 + 3 * m) → K :=
+          coord m K fun i k u => (2 : K)⁻¹ * (matMul m K (entry m K x) (entry m K y) i k u +
+            matMul m K (entry m K y) (entry m K x) i k u)
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.coord
+      lines: [72, 82]
+      source: |-
+        /-- The coordinate with index `c` of a Hermitian matrix `Z` over `A`: the `e_0`-coordinate of the
+        diagonal entry `Z_cc` for `c < 3`, and the `u`-th coordinate of the entry at the position
+        `p` for `c = 3 + p m + u`, where the positions `p = 0, 1, 2` are `(1,2), (1,3), (2,3)`. -/
+        def coord (m : ℕ) (R : Type*) [CommRing R] (Z : Fin 3 → Fin 3 → Fin m → R)
+            (c : Fin (3 + 3 * m)) : R :=
+          if h : (c : ℕ) < 3 then coordAt (Z ⟨c, h⟩ ⟨c, h⟩) 0
+          else
+            let p := ((c : ℕ) - 3) / m
+            let u := ((c : ℕ) - 3) % m
+            ∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin m,
+              if (i : ℕ) < j ∧ (i : ℕ) + j - 1 = p ∧ (k : ℕ) = u then Z i j k else 0
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.matMul
+      lines: [66, 70]
+      source: |-
+        /-- The product `XY` of `3 × 3` matrices over `A`, `(XY)_ik := ∑ j, X_ij Y_jk`, formed with the
+        product of `A`. -/
+        def matMul (m : ℕ) (R : Type*) [CommRing R] (X Y : Fin 3 → Fin 3 → Fin m → R) :
+            Fin 3 → Fin 3 → Fin m → R :=
+          fun i k => ∑ j : Fin 3, cdMul m R (X i j) (Y j k)
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.entry
+      lines: [57, 64]
+      source: |-
+        /-- The entry `x_ij ∈ A` of the Hermitian matrix with coordinates `x` (indices from `0`): the real
+        diagonal entry `ξ_{i+1} e_0` for `i = j`, the entry of the position `p := i + j - 1` above the
+        diagonal, whose coordinates have the indices `3 + p m, …, 3 + p m + m - 1`, for `i < j`, and the
+        conjugate of `x_ji` for `i > j`. -/
+        def entry (m : ℕ) (R : Type*) [CommRing R] (x : Fin (3 + 3 * m) → R) (i j : Fin 3) : Fin m → R :=
+          if i = j then fun u => if (u : ℕ) = 0 then coordAt x i else 0
+          else if i < j then fun u => coordAt x (3 + ((i : ℕ) + j - 1) * m + u)
+          else cdConj m R fun u => coordAt x (3 + ((i : ℕ) + j - 1) * m + u)
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.coordAt
+      lines: [53, 55]
+      source: |-
+        /-- The coordinate of index `k` of a vector `x`, and `0` when `k` is out of range. -/
+        def coordAt {R : Type*} [Zero R] {d : ℕ} (x : Fin d → R) (k : ℕ) : R :=
+          if h : k < d then x ⟨k, h⟩ else 0
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.cdConj
+      lines: [48, 51]
+      source: |-
+        /-- The conjugation `a ↦ ā` of the Cayley-Dickson algebra `A` on coordinate vectors, which fixes
+        `e_0` and negates `e_1, …, e_{m-1}`. -/
+        def cdConj (m : ℕ) (R : Type*) [CommRing R] (a : Fin m → R) : Fin m → R :=
+          fun k => if (k : ℕ) = 0 then a k else -a k
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.cdMul
+      lines: [41, 46]
+      source: |-
+        /-- The product of the Cayley-Dickson algebra `A` of dimension `m` on coordinate vectors:
+        `(ab)_k := ∑_{i ⊕ j = k} s(i, j) a_i b_j`, with the sign `s := cdSign (log₂ m)` of
+        `e_i e_j = s(i, j) e_{i ⊕ j}`. -/
+        def cdMul (m : ℕ) (R : Type*) [CommRing R] (a b : Fin m → R) : Fin m → R :=
+          fun k => ∑ i : Fin m, ∑ j : Fin m,
+            if (i : ℕ) ^^^ (j : ℕ) = k then (cdSign (Nat.log 2 m) i j : R) * a i * b j else 0
+    - name: OpenTanuki.cdSign
+      module: OpenTanuki.Standard.CayleyDickson
+      path: lean/OpenTanuki/Standard/CayleyDickson.lean
+      lines: [15, 24]
+      source: |-
+        /-- The Cayley-Dickson sign `s_n(i, j)`, from the doubling formula. -/
+        def cdSign : ℕ → ℕ → ℕ → ℤ
+          | 0, _, _ => 1
+          | n + 1, i, j =>
+            if i < 2 ^ n then
+              if j < 2 ^ n then cdSign n i j else cdSign n (j - 2 ^ n) i
+            else if j < 2 ^ n then
+              (if j = 0 then 1 else -1) * cdSign n (i - 2 ^ n) j
+            else
+              -((if j - 2 ^ n = 0 then 1 else -1) * cdSign n (j - 2 ^ n) (i - 2 ^ n))

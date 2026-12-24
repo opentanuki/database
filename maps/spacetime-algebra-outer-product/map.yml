@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001225
+kind: multilinear
+name: Spacetime algebra outer product
+slug: spacetime-algebra-outer-product
+symbol: 'x \wedge y'
+aliases:
+  - Wedge product
+
+summary: >-
+  The outer product of the spacetime algebra, which keeps the products of
+  blades with disjoint index sets.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: outer-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000343
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000343
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000343
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_S\gamma_S$ and $y = \sum_T y_T\gamma_T$ over the subsets
+    of $\{0, 1, 2, 3\}$, and let $N(S, T)$ be the number of pairs $(s, t) \in S
+    \times T$ with $s > t$. The outer product keeps the products of blades whose
+    index sets are disjoint, which do not depend on the squares of the
+    generators, so its coefficients are, for $U \subseteq \{0, 1, 2, 3\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \cup T = U,\ S \cap T = \emptyset} (-1)^{N(S, T)}\,x_S\,y_T\,.
+
+relationships:
+  - type: specialization-of
+    map: M001209
+    bindings: {p: 1, q: 3, R: {parameter: R}}
+    description: >-
+      It is the outer product of $Cl_{p,q}(R)$ with $p = 1$ and $q = 3$.
+
+references: [P000843, P000844]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+  Wedge Product, Wolfram MathWorld: https://mathworld.wolfram.com/WedgeProduct.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SpacetimeAlgebra
+  path: definitions/Catalogue/SpacetimeAlgebra.lean
+  declarations:
+    - name: Catalogue.spacetimeAlgebraOuterProduct
+      lines: [71, 75]
+      source: |-
+        /-- The outer product of the spacetime algebra, with coordinates
+        `z_U := ∑_{S ∪ T = U, S ∩ T = ∅} (-1)^N(S, T) x_S y_T`: the outer product of `Cl_{1,3}(R)`. -/
+        noncomputable def spacetimeAlgebraOuterProduct (R : Type*) [CommRing R] :
+            SpacetimeAlgebra R →ₗ[R] SpacetimeAlgebra R →ₗ[R] SpacetimeAlgebra R :=
+          cliffordOuterProduct 1 3 R

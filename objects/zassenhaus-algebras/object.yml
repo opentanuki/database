@@ -9,6 +9,7 @@ summary: >-
   basis indexed by the field with p^r elements in which the bracket is a
   weighted convolution.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000163]
 
 parameters:
@@ -29,8 +30,9 @@ construction:
   coefficient_ring: D000002
   definition: |
     Let $q \coloneqq p^r$, and let $F$ contain the field $\mathbb F_q$. The
-    algebra has basis $e_\alpha$ for $\alpha \in \mathbb F_q$, so its dimension
-    is $q$, and the bracket of basis elements is
+    algebra has basis $e_\alpha$ for $\alpha \in \mathbb F_q$, ordered by a listing
+    $\alpha_0, \ldots, \alpha_{q-1}$ of $\mathbb F_q$ that is part of the data, so
+    its dimension is $q$, and the bracket of basis elements is
 
     $$[e_\alpha, e_\beta] \coloneqq (\beta - \alpha)\, e_{\alpha+\beta}\,.$$
 
@@ -48,6 +50,7 @@ properties:
     value: true
     references: [P000258]
     justification: The basis of Avitabile and Mattarei, Equation (4.2), is a basis of the Lie algebra $W(1; r)$.
+    proof: {graph: modular-lie-algebras-properties, node: zas-lie}
   - property: simple
     value: true
     assumptions:
@@ -56,4 +59,53 @@ properties:
     justification: >-
       Avitabile and Mattarei, Section 4, recall that $W(m; \mathbf n)$ is simple
       except when $m = 1$ and $p = 2$.
+    proof: {graph: modular-lie-algebras-properties, node: zas-simple}
+
 references: [P000258]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ZassenhausAlgebras
+  path: definitions/Catalogue/ZassenhausAlgebras.lean
+  declarations:
+    - name: Catalogue.ZassenhausAlgebras
+      lines: [24, 29]
+      source: |-
+        /-- The Zassenhaus algebra `W(1; r)` over a field `F` containing the field `K = 𝔽_q` with `q = p^r`
+        elements, listed by `e`: the Lie algebra with basis `e_α` for `α ∈ 𝔽_q` and bracket
+        `[e_α, e_β] := (β - α) e_{α+β}`, the product of this type. -/
+        abbrev ZassenhausAlgebras (p r : ℕ) [Fact p.Prime] {K : Type*} [Field K] [DecidableEq K]
+            (e : K ≃ Fin (p ^ r)) (F : Type*) [Field F] [Algebra K F] : Type _ :=
+          StructAlg F (ZassenhausAlgebras.tensor e F)
+    - name: Catalogue.ZassenhausAlgebras.basis
+      lines: [31, 35]
+      source: |-
+        /-- The basis `e_α`, `α ∈ 𝔽_q`, of `W(1; r)`, with `e_α` at the index `e α`. -/
+        noncomputable def ZassenhausAlgebras.basis (p r : ℕ) [Fact p.Prime] {K : Type*} [Field K]
+            [DecidableEq K] (e : K ≃ Fin (p ^ r)) (F : Type*) [Field F] [Algebra K F] :
+            Basis (Fin (p ^ r)) F (ZassenhausAlgebras p r e F) :=
+          StructAlg.basis
+    - name: Catalogue.ZassenhausAlgebras.tensor
+      lines: [18, 22]
+      source: |-
+        /-- The structure constants of `W(1; r)`: with `e_α` at the index `e α`,
+        `[e_α, e_β] := (β - α) e_{α+β}`. -/
+        def ZassenhausAlgebras.tensor {K : Type*} [Field K] [DecidableEq K] {N : ℕ} (e : K ≃ Fin N)
+            (R : Type*) [CommRing R] [Algebra K R] : Tensor N N N R :=
+          fun a b c => if e.symm c = e.symm a + e.symm b then algebraMap K R (e.symm b - e.symm a) else 0
+    - name: Catalogue.ZassenhausAlgebras.instLieRing
+      lines: [73, 77]
+      source: |-
+        /-- `W(1; r)` is a Lie ring whose bracket is its product. -/
+        instance ZassenhausAlgebras.instLieRing (p r : ℕ) [Fact p.Prime] {K : Type*} [Field K]
+            [DecidableEq K] (e : K ≃ Fin (p ^ r)) (F : Type*) [Field F] [Algebra K F] :
+            LieRing (ZassenhausAlgebras p r e F) :=
+          StructAlg.lieRing (ZassenhausAlgebras.mul_self e F) (ZassenhausAlgebras.leibniz e F)
+    - name: Catalogue.ZassenhausAlgebras.instLieAlgebra
+      lines: [79, 83]
+      source: |-
+        /-- `W(1; r)` is a Lie algebra over `F`. -/
+        instance ZassenhausAlgebras.instLieAlgebra (p r : ℕ) [Fact p.Prime] {K : Type*} [Field K]
+            [DecidableEq K] (e : K ≃ Fin (p ^ r)) (F : Type*) [Field F] [Algebra K F] :
+            LieAlgebra F (ZassenhausAlgebras p r e F) :=
+          StructAlg.lieAlgebra (ZassenhausAlgebras.mul_self e F) (ZassenhausAlgebras.leibniz e F)

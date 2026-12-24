@@ -20,6 +20,8 @@ tags:
   - group-algebra
   - associative-algebra
 
+objects: [O000358]
+
 parameters:
   N:
     type: positive-integer
@@ -53,7 +55,10 @@ definition:
   coefficient_ring: D000002
   description: >-
     Let $G \coloneqq C_N \rtimes C_2$, where the generator of $C_2$ acts on
-    the cyclic group $C_N$ by inversion. Write $x = \sum_{g \in G} x_g e_g$
+    the cyclic group $C_N$ by inversion, and list its elements as
+    $1, r, \ldots, r^{N-1}, s, rs, \ldots, r^{N-1}s$, for a generator $r$ of
+    $C_N$ and the generator $s$ of $C_2$, as in the group algebras of the
+    dihedral groups. Write $x = \sum_{g \in G} x_g e_g$
     and $y = \sum_{g \in G} y_g e_g$. The coefficients of their product are,
     for $h \in G$,
   expression: >-
@@ -69,3 +74,18 @@ relationships:
 
 links:
   Dihedral group, Wikipedia: https://en.wikipedia.org/wiki/Dihedral_group
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GroupAlgebras
+  path: definitions/Catalogue/GroupAlgebras.lean
+  declarations:
+    - name: Catalogue.dihedralGroupAlgebraMultiplication
+      lines: [260, 265]
+      source: |-
+        /-- Multiplication `(x, y) ↦ xy` in the group algebra `R[D_N]` of the dihedral group
+        `C_N ⋊ C_2` of order `2N`, with the coordinates `z_h := ∑ g, x_g y_{g⁻¹h}` in the basis
+        `DihedralGroupAlgebras.basis N R`. -/
+        noncomputable def dihedralGroupAlgebraMultiplication (N : ℕ) [NeZero N] (R : Type*) [CommRing R] :
+            DihedralGroupAlgebras N R →ₗ[R] DihedralGroupAlgebras N R →ₗ[R] DihedralGroupAlgebras N R :=
+          LinearMap.mul R (DihedralGroupAlgebras N R)

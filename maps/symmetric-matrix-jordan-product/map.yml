@@ -18,6 +18,7 @@ parameters:
   F:
     type: field
     description: "The base field."
+    constraints: [The characteristic of F is not 2.]
 
 base_ring: F
 
@@ -39,9 +40,24 @@ definition:
   bindings: {n: {parameter: n}, F: {parameter: F}}
   operation: multiplication
   description: >-
-    The product of two elements $x$ and $y$ of $\mathrm{Sym}_n(F)^{+}$ is
+    Write $xy$ for the matrix product. The product of two elements $x$ and
+    $y$ of $\mathrm{Sym}_n(F)^{+}$ is their Jordan product
   expression: >-
-    z \coloneqq xy\,.
+    z \coloneqq x \circ y = \tfrac12\,(xy + yx)\,.
 
 links:
   Jordan algebra § Hermitian Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Jordan_algebra#Hermitian_Jordan_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasSymmetricMatrices
+  path: definitions/Catalogue/JordanAlgebrasSymmetricMatrices.lean
+  declarations:
+    - name: Catalogue.symmetricMatrixJordanProduct
+      lines: [65, 69]
+      source: |-
+        /-- The Jordan product of `Sym_n(F)^+`, the bilinear map `(x, y) ↦ x ∘ y = (xy + yx) / 2`. -/
+        noncomputable def symmetricMatrixJordanProduct (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] :
+            JordanAlgebrasSymmetricMatrices n F →ₗ[F] JordanAlgebrasSymmetricMatrices n F →ₗ[F]
+              JordanAlgebrasSymmetricMatrices n F :=
+          LinearMap.mul F (JordanAlgebrasSymmetricMatrices n F)

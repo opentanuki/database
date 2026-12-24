@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000376
+name: AES column ring
+slug: aes-column-ring
+symbol: '\mathrm{GF}(2^8)[x]/(x^4 + 1)'
+aliases:
+  - Ring of four-byte AES words
+  - Polynomials over GF(2^8) modulo x^4 + 1
+summary: >-
+  The ring of polynomials of degree less than four over the AES field, taken
+  modulo x⁴ + 1, whose elements are the four-byte columns of the AES state.
+tags: [algebra, associative-algebra, finite-field, polynomial-quotient, local-algebra, characteristic-two]
+structure: algebra
+
+families: [F000185]
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be the field with two elements, and let $F \coloneqq K[y]/(m)$ be
+    the AES field, with $m \coloneqq y^8 + y^4 + y^3 + y + 1$. The algebra is
+    the quotient $F[x]/(x^4 + 1)$, viewed over $K$. A column of four bytes
+    $s_0, s_1, s_2, s_3$ is the element $\sum_{b=0}^{3} s_bx^b$, and the
+    basis consists of the elements $y^ax^b$ for $0 \le a < 8$ and
+    $0 \le b < 4$, ordered first by $b$ and then by $a$. The basis element
+    $y^ax^b$ thus has index $8b + a$, counting from $0$, and its coordinate is
+    the coefficient of $y^a$ in the byte $s_b$. For $\alpha, \beta$
+    in $F$, the product is
+
+    $$(\alpha x^i)(\beta x^j) \coloneqq \alpha\beta\,x^{(i + j) \bmod 4}\,,$$
+
+    with $\alpha\beta$ computed in $F$, since $x^4 = 1$ in the quotient. Over
+    $F$ this is the cyclic convolution algebra of length 4.
+
+dimension: 32
+
+relationships:
+  - type: isomorphic-to
+    object: O000119
+    bindings: {r: 8, l: 4, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: >-
+      In characteristic two, $x^4 + 1 = (x + 1)^4$, so sending $t$ to $x + 1$
+      identifies the truncated polynomial algebra $F[t]/(t^4)$ with this ring,
+      after a change of basis.
+
+references: [P000875, P000876]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aescol-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $F[x]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aescol-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $F[x]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aescol-commutative}
+  - property: local
+    value: true
+    justification: >-
+      Since $x^4 + 1 = (x + 1)^4$, the element $x + 1$ generates a nilpotent
+      ideal whose quotient is the field $F$, so this ideal is the unique maximal
+      ideal.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aescol-local}
+  - property: field
+    value: false
+    justification: The element $x + 1$ is nonzero, while $(x + 1)^4 = 0$.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aescol-not-field}
+  - property: semisimple
+    value: false
+    justification: >-
+      Since $x^4 + 1 = (x + 1)^4$, the element $x + 1$ is a nonzero nilpotent element of a
+      commutative ring, so it generates a nonzero nilpotent ideal.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aescol-not-semisimple}
+
+featured_maps: [M001355, M001356, M001357]
+
+links:
+  Rijndael MixColumns, Wikipedia: https://en.wikipedia.org/wiki/Rijndael_MixColumns
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesColumnRing
+  path: definitions/Catalogue/AesColumnRing.lean
+  declarations:
+    - name: Catalogue.AesColumnRing
+      lines: [16, 19]
+      source: |-
+        /-- The AES column ring `F[x]/(x^4 + 1)`, where `F` is the AES field, viewed over the field with
+        two elements. -/
+        abbrev AesColumnRing : Type :=
+          AdjoinRoot (Polynomial.X ^ 4 + 1 : Polynomial AesField)
+    - name: Catalogue.AesColumnRing.basis
+      lines: [25, 28]
+      source: |-
+        /-- The basis `y^a x^b` of the AES column ring over the field with two elements, ordered first by
+        `b` and then by `a`: the element `y^a x^b` has index `8b + a`. -/
+        noncomputable def AesColumnRing.basis : Basis (Fin 32) (ZMod 2) AesColumnRing :=
+          towerBasis AesField.basis AesColumnRing.columnBasis
+    - name: Catalogue.AesColumnRing.columnBasis
+      lines: [21, 23]
+      source: |-
+        /-- The basis `1, x, x^2, x^3` of the AES column ring over the AES field. -/
+        noncomputable def AesColumnRing.columnBasis : Basis (Fin 4) AesField AesColumnRing :=
+          monicQuotientBasis _ 4 (by compute_degree!) (by simp [Polynomial.coeff_one])
+    - name: Catalogue.AesColumnRing.ofBytes
+      lines: [42, 45]
+      source: |-
+        /-- The column `∑ s_b x^b` of four bytes, where `s_b` is the AES field element of the byte with
+        binary digits those of `s b`. -/
+        noncomputable def AesColumnRing.ofBytes (s : Fin 4 → ℕ) : AesColumnRing :=
+          AesColumnRing.columnBasis.equivFun.symm fun b => AesField.ofByte (s b)

@@ -8,6 +8,7 @@ summary: >-
   A four-dimensional nilpotent Zinbiel algebra whose orbit closure is an
   irreducible component of the variety of four-dimensional Zinbiel algebras.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000170]
 
 parameters:
@@ -37,7 +38,43 @@ properties:
   - property: nilpotent
     value: true
     justification: Products of two basis elements lie in the span of $e_3$ and $e_4$, products of three in the span of $e_4$, and products of four vanish.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: z42-nilpotent}
   - property: associative
     value: false
     justification: The product $(e_1 e_1) e_1 = 2 e_4$ differs from $e_1 (e_1 e_1) = e_4$.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: z42-not-associative}
+
 references: [P000267]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ZinbielAlgebraZ42
+  path: definitions/Catalogue/ZinbielAlgebraZ42.lean
+  declarations:
+    - name: Catalogue.ZinbielAlgebraZ42
+      lines: [24, 28]
+      source: |-
+        /-- The Zinbiel algebra `Z⁴₂` over a field `F`: the algebra with basis `e_1, e_2, e_3, e_4`
+        whose only nonzero products of basis elements are `e_1 e_1 := e_3`, `e_1 e_3 := e_4`,
+        `e_2 e_2 := e_4`, and `e_3 e_1 := 2 e_4`. -/
+        abbrev ZinbielAlgebraZ42 (F : Type*) [Field F] : Type _ :=
+          StructAlg F (ZinbielAlgebraZ42.tensor F)
+    - name: Catalogue.ZinbielAlgebraZ42.basis
+      lines: [30, 33]
+      source: |-
+        /-- The basis `e_1, e_2, e_3, e_4` of `Z⁴₂`. -/
+        noncomputable def ZinbielAlgebraZ42.basis (F : Type*) [Field F] :
+            Basis (Fin 4) F (ZinbielAlgebraZ42 F) :=
+          StructAlg.basis
+    - name: Catalogue.ZinbielAlgebraZ42.tensor
+      lines: [14, 22]
+      source: |-
+        /-- The structure constants of `Z⁴₂`: the only nonzero products of basis elements are
+        `e_1 e_1 := e_3`, `e_1 e_3 := e_4`, `e_2 e_2 := e_4`, and `e_3 e_1 := 2 e_4`. -/
+        def ZinbielAlgebraZ42.tensor (R : Type*) [CommRing R] : Tensor 4 4 4 R :=
+          fun a b c =>
+            if a = 0 ∧ b = 0 ∧ c = 2 then 1
+            else if a = 0 ∧ b = 2 ∧ c = 3 then 1
+            else if a = 1 ∧ b = 1 ∧ c = 3 then 1
+            else if a = 2 ∧ b = 0 ∧ c = 3 then 2
+            else 0

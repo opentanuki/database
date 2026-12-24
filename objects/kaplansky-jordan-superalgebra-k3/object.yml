@@ -9,6 +9,7 @@ summary: >-
   by one half on a two-dimensional odd part, whose two odd basis elements
   multiply to the idempotent.
 tags: [algebra, nonassociative-algebra, jordan-algebra, superalgebra]
+structure: algebra
 families: [F000166]
 
 parameters:
@@ -33,3 +34,70 @@ dimension: 3
 basis: ['e', 'z', 'w']
 
 references: [P000263, P000368]
+properties:
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: F, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      An identity $u$ would satisfy $ue = e$, which forces $u = e$, while $ez = z/2 \neq z$.
+    proof: {graph: jordan-superalgebras-properties, node: k3-not-unital}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: F, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      The product $zw = e$ differs from $wz = -e$.
+    proof: {graph: jordan-superalgebras-properties, node: k3-not-commutative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: F, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      The product $(zw)z = ez = z/2$ differs from $z(wz) = -ze = -z/2$.
+    proof: {graph: jordan-superalgebras-properties, node: k3-not-associative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.KaplanskyJordanSuperalgebraK3
+  path: definitions/Catalogue/KaplanskyJordanSuperalgebraK3.lean
+  declarations:
+    - name: Catalogue.KaplanskyJordanSuperalgebraK3
+      lines: [34, 38]
+      source: |-
+        /-- The Kaplansky Jordan superalgebra `K_3` over a field `F`, with even part `F e`, odd part
+        `F z ⊕ F w`, and the products `e e := e`, `e z = z e := z / 2`, `e w = w e := w / 2`, `z w := e`,
+        and `w z := -e`. -/
+        abbrev KaplanskyJordanSuperalgebraK3 (F : Type*) [Field F] [Invertible (2 : F)] : Type _ :=
+          StructAlg F (KaplanskyJordanSuperalgebraK3.tensor F)
+    - name: Catalogue.KaplanskyJordanSuperalgebraK3.basis
+      lines: [40, 43]
+      source: |-
+        /-- The basis `e, z, w` of `K_3`. -/
+        noncomputable def KaplanskyJordanSuperalgebraK3.basis (F : Type*) [Field F] [Invertible (2 : F)] :
+            Basis (Fin 3) F (KaplanskyJordanSuperalgebraK3 F) :=
+          StructAlg.basis
+    - name: Catalogue.KaplanskyJordanSuperalgebraK3.parity
+      lines: [15, 18]
+      source: |-
+        /-- The grading of the basis `e, z, w` of `K_3`: `e` is even (`0`), and `z` and `w` are odd
+        (`1`). -/
+        def KaplanskyJordanSuperalgebraK3.parity : Fin 3 → ZMod 2 :=
+          ![0, 1, 1]
+    - name: Catalogue.KaplanskyJordanSuperalgebraK3.tensor
+      lines: [20, 32]
+      source: |-
+        /-- The structure constants of `K_3` in the basis `e, z, w` (indices `0, 1, 2`): the nonzero
+        products of basis elements are `e e := e`, `e z = z e := z / 2`, `e w = w e := w / 2`, `z w := e`,
+        and `w z := -e`. -/
+        def KaplanskyJordanSuperalgebraK3.tensor (F : Type*) [Field F]
+            [Invertible (2 : F)] : Tensor 3 3 3 F :=
+          fun a b c =>
+            match (a : ℕ), (b : ℕ) with
+            | 0, 0 => if (c : ℕ) = 0 then 1 else 0
+            | 0, 1 | 1, 0 => if (c : ℕ) = 1 then ⅟2 else 0
+            | 0, 2 | 2, 0 => if (c : ℕ) = 2 then ⅟2 else 0
+            | 1, 2 => if (c : ℕ) = 0 then 1 else 0
+            | 2, 1 => if (c : ℕ) = 0 then -1 else 0
+            | _, _ => 0

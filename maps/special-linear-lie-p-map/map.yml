@@ -56,3 +56,53 @@ definition:
 links:
   Restricted Lie algebra § Definition, Wikipedia: https://en.wikipedia.org/wiki/Restricted_Lie_algebra#Definition
   Special Linear Lie Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/SpecialLinearLieAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SpecialLinearLieAlgebras
+  path: definitions/Catalogue/SpecialLinearLieAlgebras.lean
+  declarations:
+    - name: Catalogue.specialLinearLiePMap
+      lines: [397, 406]
+      source: |-
+        /-- The `p`-map `x^[p] := x^p` of `sl_n(F)` over a field `F` of characteristic `p`: the coordinates
+        of the `p`-th matrix power of the generic trace-zero matrix `x = ∑_k x_k B_k` given by
+        `SpecialLinearLieAlgebras.coord`, its off-diagonal entries and the partial sums of its diagonal, as
+        polynomials in the coordinates `x_k`. The record notes that `x^p` has trace zero in characteristic
+        `p`; this is not proved here. It is defined for every `n`; the record takes `n ≥ 2`. -/
+        noncomputable def specialLinearLiePMap (n p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
+            [CharP F p] : Fin (n * n - 1) → MvPolynomial (Fin (n * n - 1)) F :=
+          SpecialLinearLieAlgebras.coord n _
+            ((∑ k, (X k : MvPolynomial (Fin (n * n - 1)) F) •
+              SpecialLinearLieAlgebras.basisMatrix n (MvPolynomial (Fin (n * n - 1)) F) k) ^ p)
+    - name: Catalogue.SpecialLinearLieAlgebras.coord
+      lines: [48, 67]
+      source: |-
+        /-- The coordinates of a trace-zero matrix in the basis of `sl_n`, over a commutative ring `R`: the
+        entry at the `k`-th off-diagonal position for `k` below their number `m`, and the partial sum of
+        the diagonal up to row `k - m` otherwise. -/
+        def SpecialLinearLieAlgebras.coord (n : ℕ) (R : Type*) [CommRing R] :
+            Matrix (Fin n) (Fin n) R →ₗ[R] (Fin (n * n - 1) → R) where
+          toFun M k := if h : (k : ℕ) < (offDiagonalPositions n).length then
+              M (offDiagonalPositions n)[(k : ℕ)].1 (offDiagonalPositions n)[(k : ℕ)].2
+            else ∑ a : Fin n, if (a : ℕ) ≤ k - (offDiagonalPositions n).length then M a a else 0
+          map_add' M N := funext fun k => by
+            simp only [Matrix.add_apply, Pi.add_apply]
+            split_ifs
+            · rfl
+            · rw [← Finset.sum_add_distrib]
+              exact Finset.sum_congr rfl fun a _ => by split_ifs <;> simp
+          map_smul' c M := funext fun k => by
+            simp only [Matrix.smul_apply, smul_eq_mul, RingHom.id_apply, Pi.smul_apply]
+            split_ifs
+            · rfl
+            · rw [Finset.mul_sum]
+              exact Finset.sum_congr rfl fun a _ => by split_ifs <;> simp
+    - name: Catalogue.SpecialLinearLieAlgebras.basisMatrix
+      lines: [42, 46]
+      source: |-
+        /-- The basis matrices `E_ij` (`i ≠ j`, in lexicographic order), `H_1, …, H_{n-1}` of `sl_n`, with
+        entries in a commutative ring `R`. -/
+        def SpecialLinearLieAlgebras.basisMatrix (n : ℕ) (R : Type*) [CommRing R] (k : Fin (n * n - 1)) :
+            Matrix (Fin n) (Fin n) R :=
+          (slBasis n k).map (Int.cast : ℤ → R)

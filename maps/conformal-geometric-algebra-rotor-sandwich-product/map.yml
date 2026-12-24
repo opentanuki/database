@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001247
+kind: polynomial
+name: Conformal geometric algebra rotor sandwich product
+slug: conformal-geometric-algebra-rotor-sandwich-product
+symbol: '(V, X) \mapsto V X \tilde{V}'
+aliases:
+  - Conformal rotor action
+
+summary: >-
+  The vector part of the product of an even element of conformal geometric
+  algebra, a vector, and the reversion of the even element, which applies a
+  rotation, translation, or dilation to a point, sphere, or plane when the
+  even element is a rotor.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+objects: [O000347, O000341]
+
+operation: sandwich-product
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: V
+    dimension: 16
+    basis: ['1', 'e_{12}', 'e_{13}', 'e_{23}', 'e_{14}', 'e_{24}', 'e_{34}', 'e_{1234}', 'e_{15}', 'e_{25}', 'e_{35}', 'e_{1235}', 'e_{45}', 'e_{1245}', 'e_{1345}', 'e_{2345}']
+    description: >-
+      An even element $V$, given by its coordinates in the sixteen even blades.
+  - symbol: X
+    dimension: 5
+    basis: ['e_1', 'e_2', 'e_3', 'e_4', 'e_5']
+    description: >-
+      A vector $X$, such as the null vector representing a point.
+output:
+  symbol: w
+  dimension: 5
+  basis: ['e_1', 'e_2', 'e_3', 'e_4', 'e_5']
+  description: >-
+    The vector part of the product.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an even element $V$ and a vector $X$, write $\tilde{V}$ for the
+    reversion of $V$, which negates its bivector part and keeps its scalar and
+    grade-four parts. The product of $V$, $X$, and $\tilde{V}$ has parts of
+    grades one and five, and the part of grade five vanishes when $V$ is a
+    rotor, a product of an even number of invertible vectors, so the map takes
+    the part of grade one:
+  expression: >-
+    w \coloneqq \langle V\,X\,\tilde{V} \rangle_1\,.
+
+relationships:
+  - type: specialization-of
+    map: M001215
+    bindings: {p: 4, q: 1, R: {parameter: R}}
+    description: >-
+      It is the rotor sandwich product of $Cl_{p,q}(R)$ with $p = 4$ and $q = 1$.
+
+references: [P000846, P000849]
+
+links:
+  Geometric algebra § Versor, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Versor
+  Rotor (mathematics) § Action as rotation on the vector space, Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)#Action_as_rotation_on_the_vector_space
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConformalGeometricAlgebra
+  path: definitions/Catalogue/ConformalGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.conformalGeometricAlgebraRotorSandwichProduct
+      lines: [81, 88]
+      source: |-
+        /-- The rotor sandwich product `w := ⟨V X Ṽ⟩_1` of conformal geometric algebra for an even element
+        `V`, given by its coordinates in the sixteen even blades `1, e_{12}, e_{13}, e_{23}, e_{14}, e_{24},
+        e_{34}, e_{1234}, e_{15}, e_{25}, e_{35}, e_{1235}, e_{45}, e_{1245}, e_{1345}, e_{2345}`, and a
+        vector `X = ∑_i X_i e_i`: the coordinates of `w` in `e_1, …, e_5` as polynomials in the coordinates
+        of `V` followed by those of `X`, the rotor sandwich product of `Cl_{4,1}(R)`. -/
+        noncomputable def conformalGeometricAlgebraRotorSandwichProduct (R : Type*) [CommRing R] :
+            Fin 5 → MvPolynomial (Fin 21) R :=
+          cliffordRotorSandwichProduct 4 1 R

@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001456
+kind: rational
+name: Inverse modulo a monic polynomial
+slug: univariate-polynomial-quotient-inverse
+symbol: 'u \mapsto u^{-1}'
+
+aliases:
+  - Modular polynomial inverse
+  - Inverse in R[x]/(f)
+
+summary: >-
+  The inverse of an element of R[x]/(f) whose norm, the determinant of
+  multiplication by the element, is invertible in R.
+
+tags:
+  - algebra
+  - polynomial
+  - polynomial-quotient
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of $f$, which is the dimension of the algebra.
+  f:
+    type: element
+    description: A monic polynomial of degree $n$ in $R[x]$.
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    object: O000395
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+output:
+  symbol: v
+  object: O000395
+  bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000395
+  bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Let $M_u$ be the $n \times n$ matrix of multiplication by $u$ in the basis
+    $1, x, \ldots, x^{n-1}$, whose column $j$ holds the coefficients of
+    $ux^{j-1}$, and let $e_1$ be the coefficient vector of $1$. The element
+    $u$ is invertible exactly when the determinant $\det M_u$, the norm of
+    $u$, is invertible in $R$, and its inverse is then the element whose
+    coefficient vector is
+  expression: >-
+    u^{-1} \coloneqq M_u^{-1}\,e_1 = \frac{\operatorname{adj}(M_u)\,e_1}{\det M_u}\,.
+
+relationships:
+  - type: derived-from
+    map: M001454
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+    description: >-
+      The inverse is the solution $v$ of the linear system $uv = 1$, whose
+      matrix is formed from the multiplication.
+
+references: [P000319]
+
+links:
+  Polynomial ring § Quotient ring, Wikipedia: https://en.wikipedia.org/wiki/Polynomial_ring#Quotient_ring
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.UnivariatePolynomialQuotients
+  path: definitions/Catalogue/UnivariatePolynomialQuotients.lean
+  declarations:
+    - name: Catalogue.univariatePolynomialQuotientInverse
+      lines: [49, 55]
+      source: |-
+        /-- The inverse modulo a monic `f` of degree `n` over a field `F`, as rational functions of the
+        coordinates of `u`: the vector `adj(M_u) e_1 / det(M_u)`, where `M_u` is the matrix of
+        multiplication by `u` and `e_1` the coordinate vector of `1`. -/
+        noncomputable def univariatePolynomialQuotientInverse (n : ℕ) (F : Type*) [Field F]
+            (f : Polynomial F) (hdeg : f.degree ≤ n) (hcoeff : f.coeff n = 1) :
+            Fin n → StraightLine.Division.RatFun n F :=
+          inverseRational (UnivariatePolynomialQuotients.basis n F f hdeg hcoeff)

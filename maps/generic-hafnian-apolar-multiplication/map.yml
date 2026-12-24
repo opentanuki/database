@@ -67,3 +67,43 @@ relationships:
     description: >-
       It is apolar algebra multiplication for the Hafnian of the generic
       symmetric $n \times n$ matrix, a form in $r = n(n-1)/2$ variables.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ApolarAlgebras
+  path: definitions/Catalogue/ApolarAlgebras.lean
+  declarations:
+    - name: Catalogue.genericHafnianApolarMultiplication
+      lines: [207, 213]
+      source: |-
+        /-- Apolar algebra multiplication for the Hafnian of the generic symmetric `n × n` matrix, a form
+        in `r = n(n - 1)/2` variables; the record takes `n` even, and for odd `n` the Hafnian is `0`. -/
+        noncomputable def genericHafnianApolarMultiplication (n : ℕ) (K : Type*) [Field K] [DecidableEq K] :
+            ApolarAlgebras (n * (n - 1) / 2) K (genericHafnian n K) →ₗ[K]
+              ApolarAlgebras (n * (n - 1) / 2) K (genericHafnian n K) →ₗ[K]
+                ApolarAlgebras (n * (n - 1) / 2) K (genericHafnian n K) :=
+          apolarAlgebraMultiplication (n * (n - 1) / 2) K (genericHafnian n K)
+    - name: Catalogue.genericHafnian
+      lines: [188, 195]
+      source: |-
+        /-- The Hafnian of the generic symmetric `n × n` matrix, whose entries `y_ij = y_ji` with `i < j`
+        are the variables in the lexicographic order of the pairs `(i, j)`: the sum over the perfect
+        matchings of `{0, …, n - 1}`, given as the permutations `σ` with `σ(i) ≠ i` and `σ(σ(i)) = i` for
+        every `i`, of the products `∏_(i < σ(i)) y_(i σ(i))` of the matched entries. -/
+        noncomputable def genericHafnian (n : ℕ) (K : Type*) [CommRing K] :
+            MvPolynomial (Fin (n * (n - 1) / 2)) K :=
+          ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin n) => ∀ i, σ i ≠ i ∧ σ (σ i) = i),
+            ∏ i, if h : i < σ i then X (ApolarAlgebras.pairVar n i (σ i) h) else 1
+    - name: Catalogue.ApolarAlgebras.pairVar
+      lines: [154, 157]
+      source: |-
+        /-- The variable `y_ij` of the generic symmetric `n × n` matrix, for `i < j`, at its position in the
+        lexicographic order of the pairs `(i, j)` with `i < j`. -/
+        def pairVar (n : ℕ) (i j : Fin n) (h : i < j) : Fin (n * (n - 1) / 2) :=
+          ⟨pairOffset n i + (j - i - 1), pairOffset_add_lt h j.2⟩
+    - name: Catalogue.ApolarAlgebras.pairOffset
+      lines: [133, 135]
+      source: |-
+        /-- The number of pairs `(a, b)` with `a < b < n` and `a < i`, the position of the first pair
+        `(i, i + 1)` in the lexicographic order. -/
+        def pairOffset (n i : ℕ) : ℕ := ∑ a ∈ range i, (n - 1 - a)

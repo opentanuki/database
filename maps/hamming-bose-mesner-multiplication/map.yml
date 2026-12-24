@@ -18,6 +18,8 @@ parameters:
   q:
     type: positive-integer
     description: "The size of the alphabet."
+    constraints:
+      - "The alphabet size q is at least 2."
   F:
     type: field
     description: "The base field."
@@ -49,3 +51,19 @@ definition:
 links:
   Bose–Mesner algebra § Definition, Wikipedia: https://en.wikipedia.org/wiki/Bose%E2%80%93Mesner_algebra#Definition
   Bose-Mesner Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/Bose-MesnerAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HammingSchemeBoseMesnerAlgebras
+  path: definitions/Catalogue/HammingSchemeBoseMesnerAlgebras.lean
+  declarations:
+    - name: Catalogue.hammingBoseMesnerMultiplication
+      lines: [57, 63]
+      source: |-
+        /-- Multiplication of the Bose-Mesner algebra of the Hamming scheme, the bilinear map `(x, y) ↦ xy`
+        of `𝒜(H(n, q))`, whose coordinates are `z_k := ∑_{i,j} p^k_{ij} x_i y_j`. The record takes `n ≥ 1`;
+        the definition also accepts `n = 0`. -/
+        noncomputable def hammingBoseMesnerMultiplication (n q : ℕ) (hq : 2 ≤ q) (F : Type*) [Field F] :
+            HammingSchemeBoseMesnerAlgebras n q hq F →ₗ[F] HammingSchemeBoseMesnerAlgebras n q hq F →ₗ[F]
+              HammingSchemeBoseMesnerAlgebras n q hq F :=
+          LinearMap.mul F (HammingSchemeBoseMesnerAlgebras n q hq F)

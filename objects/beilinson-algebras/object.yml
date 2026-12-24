@@ -9,6 +9,7 @@ summary: >-
   between consecutive vertices modulo commutativity, whose spaces of paths are
   the homogeneous polynomials in m variables.
 tags: [algebra, associative-algebra, quiver-algebra]
+structure: algebra
 families: [F000173]
 
 parameters:
@@ -35,9 +36,11 @@ construction:
 
     $$x_a^{(i)} x_b^{(i+1)} = x_b^{(i)} x_a^{(i+1)} \qquad (1 \leq a, b \leq m,\ 0 \leq i < \ell - 1)\,.$$
 
-    The paths from $i$ to $j \geq i$ are then identified with the monomials of
-    degree $j - i$ in $m$ commuting variables, and these form the basis,
-    ordered by $(i, j)$ and then lexicographically, so the dimension is
+    The paths from $i$ to $j \geq i$ are then identified, by dropping the
+    superscripts, with the monomials of degree $j - i$ in the commuting
+    variables $x_1, \ldots, x_m$, and these form the basis, ordered by $(i, j)$
+    and then by decreasing lexicographic order of the exponent vectors, so
+    that $x_1^{j-i}$ comes first. The dimension is
     $\sum_{k=0}^{\ell} (\ell + 1 - k) \binom{m+k-1}{k}$. For $m = \ell + 1$ this
     is the Beilinson algebra of projective $\ell$-space, the endomorphism
     algebra of $\mathcal O \oplus \mathcal O(1) \oplus \cdots \oplus \mathcal O(\ell)$.
@@ -47,9 +50,125 @@ properties:
     value: true
     references: [P000411]
     justification: The algebra is a quotient of the associative path algebra by a two-sided ideal.
+    proof: {graph: quiver-algebras-properties, node: bei-associative}
   - property: unital
     value: true
     references: [P000411]
     justification: The sum of the trivial paths is the identity.
+    proof: {graph: quiver-algebras-properties, node: bei-unital}
+  - property: commutative
+    value: false
+    justification: >-
+      An arrow $x$ from $0$ to $1$ satisfies $e_0 x = x$ and $x e_0 = 0$.
+    proof: {graph: quiver-algebras-properties, node: bei-not-commutative}
 
 references: [P000413, P000414, P000411]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BeilinsonAlgebras
+  path: definitions/Catalogue/BeilinsonAlgebras.lean
+  declarations:
+    - name: Catalogue.BeilinsonAlgebras
+      lines: [101, 105]
+      source: |-
+        /-- The Beilinson algebra `B(ℓ, m)` over a field `F`: the path algebra of the quiver with vertices
+        `0, …, ℓ` and `m` arrows from each vertex to the next modulo `x_a^{(i)} x_b^{(i+1)} = x_b^{(i)} x_a^{(i+1)}`,
+        with the basis of paths, the paths from `i` to `j` being the monomials of degree `j - i`. -/
+        abbrev BeilinsonAlgebras (ℓ m : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (BeilinsonAlgebras.tensor ℓ m F)
+    - name: Catalogue.BeilinsonAlgebras.basis
+      lines: [107, 110]
+      source: |-
+        /-- The basis of paths of `B(ℓ, m)`, numbered by `BeilinsonAlgebras.indexEquiv`. -/
+        noncomputable def BeilinsonAlgebras.basis (ℓ m : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (∑ k ∈ range (ℓ + 1), (ℓ + 1 - k) * (m + k - 1).choose k)) F (BeilinsonAlgebras ℓ m F) :=
+          StructAlg.basis
+    - name: Catalogue.BeilinsonAlgebras.tensor
+      lines: [91, 97]
+      source: |-
+        /-- The structure constants of `B(ℓ, m)` in the basis of paths: the product of two paths is `1`
+        times their product when `IsProduct` holds, and `0` otherwise. -/
+        def tensor (ℓ m : ℕ) (F : Type*) [Field F] :
+            Tensor (∑ k ∈ range (ℓ + 1), (ℓ + 1 - k) * (m + k - 1).choose k)
+              (∑ k ∈ range (ℓ + 1), (ℓ + 1 - k) * (m + k - 1).choose k)
+              (∑ k ∈ range (ℓ + 1), (ℓ + 1 - k) * (m + k - 1).choose k) F :=
+          numbered (indexEquiv ℓ m) (relTensor IsProduct fun _ _ => 1)
+    - name: Catalogue.BeilinsonAlgebras.IsProduct
+      lines: [80, 85]
+      source: |-
+        /-- The relation `IsProduct x y z` that the product of the paths `x` and `y` is `z`: `y` starts at
+        the end `i + k` of `x`, and `z` goes from the start of `x` with the degree `k + k'` and the product of
+        the monomials. -/
+        def IsProduct {ℓ m : ℕ} (x y z : Index ℓ m) : Prop :=
+          (y.1 : ℕ) = x.1 + x.2.1 ∧ z.1 = x.1 ∧ (z.2.1 : ℕ) = x.2.1 + y.2.1 ∧
+            exponent z = exponent x + exponent y
+    - name: Catalogue.BeilinsonAlgebras.IsProduct.decidable
+      lines: [87, 89]
+      source: |-
+        /-- Whether a path is the product of two others is decidable. -/
+        instance IsProduct.decidable {ℓ m : ℕ} (x y z : Index ℓ m) : Decidable (IsProduct x y z) := by
+          unfold IsProduct; infer_instance
+    - name: Catalogue.BeilinsonAlgebras.Index
+      lines: [45, 48]
+      source: |-
+        /-- The basis elements: `⟨i, ⟨k, r⟩⟩` is the `r`-th monomial of degree `k`, as a path from `i` to
+        `i + k`. -/
+        abbrev Index (ℓ m : ℕ) : Type :=
+          Σ i : Fin (ℓ + 1), Σ k : Fin (ℓ + 1 - i), Fin ((m + k - 1).choose k)
+    - name: Catalogue.BeilinsonAlgebras.indexEquiv
+      lines: [70, 74]
+      source: |-
+        /-- The numbering of the basis: by the start `i`, then by the degree `k`, then by the monomial. -/
+        def indexEquiv (ℓ m : ℕ) :
+            Fin (∑ k ∈ range (ℓ + 1), (ℓ + 1 - k) * (m + k - 1).choose k) ≃ Index ℓ m :=
+          (finCongr (dim_eq ℓ m).symm).trans (finSigmaFinEquiv.symm.trans
+            (Equiv.sigmaCongrRight fun _ => finSigmaFinEquiv.symm))
+    - name: Catalogue.BeilinsonAlgebras.exponent
+      lines: [76, 78]
+      source: |-
+        /-- The exponent vector of the monomial of the basis element `x`. -/
+        def exponent {ℓ m : ℕ} (x : Index ℓ m) : Fin m → ℕ :=
+          (monomials m x.2.1).getD x.2.2 0
+    - name: Catalogue.BeilinsonAlgebras.monomials
+      lines: [29, 32]
+      source: |-
+        /-- The exponent vectors of the monomials of degree `k` in `m` variables, from `x_1^k` down in the
+        lexicographic order. -/
+        def monomials (m k : ℕ) : List (Fin m → ℕ) :=
+          (List.Nat.antidiagonalTuple m k).reverse
+    - name: Catalogue.BeilinsonAlgebras.length_monomials
+      lines: [34, 43]
+      source: |-
+        /-- There are `binom(m + k - 1, k)` monomials of degree `k` in `m` variables. -/
+        theorem length_monomials (m k : ℕ) : (monomials m k).length = (m + k - 1).choose k := by
+          rw [monomials, List.length_reverse]
+          have h1 : (List.Nat.antidiagonalTuple m k).length = (Finset.Nat.antidiagonalTuple m k).card := rfl
+          have h2 := Sym.card_sym_eq_choose (α := Fin m) k
+          rw [Fintype.card_fin] at h2
+          rw [h1, ← Fintype.card_coe, ← h2]
+          refine Fintype.card_congr ((Equiv.subtypeEquivRight fun x => ?_).trans
+            (Sym.equivNatSumOfFintype (Fin m) k).symm)
+          exact Finset.Nat.mem_antidiagonalTuple
+    - name: Catalogue.BeilinsonAlgebras.dim_eq
+      lines: [50, 68]
+      source: |-
+        /-- The dimension `∑_i ∑_{k ≤ ℓ - i} binom(m + k - 1, k)` is `∑_{k=0}^{ℓ} (ℓ + 1 - k) binom(m + k - 1, k)`. -/
+        theorem dim_eq (ℓ m : ℕ) : ∑ i : Fin (ℓ + 1), ∑ k : Fin (ℓ + 1 - i), (m + k - 1).choose k =
+            ∑ k ∈ range (ℓ + 1), (ℓ + 1 - k) * (m + k - 1).choose k := by
+          simp only [Fin.sum_univ_eq_sum_range (fun k => (m + k - 1).choose k)]
+          rw [Fin.sum_univ_eq_sum_range (fun i => ∑ k ∈ range (ℓ + 1 - i), (m + k - 1).choose k)]
+          induction ℓ with
+          | zero => simp
+          | succ ℓ ih =>
+            rw [sum_range_succ', show ℓ + 1 + 1 - 0 = ℓ + 1 + 1 by omega]
+            have h : ∀ i ∈ range (ℓ + 1), ∑ k ∈ range (ℓ + 1 + 1 - (i + 1)), (m + k - 1).choose k =
+                ∑ k ∈ range (ℓ + 1 - i), (m + k - 1).choose k := fun i _ => by
+              rw [show ℓ + 1 + 1 - (i + 1) = ℓ + 1 - i by omega]
+            rw [sum_congr rfl h, ih, sum_range_succ _ (ℓ + 1), sum_range_succ _ (ℓ + 1), ← add_assoc,
+              ← sum_add_distrib]
+            congr 1
+            · exact sum_congr rfl fun k hk => by
+                have := mem_range.1 hk
+                rw [show ℓ + 1 + 1 - k = (ℓ + 1 - k) + 1 by omega, add_mul, one_mul, add_comm]
+            · simp

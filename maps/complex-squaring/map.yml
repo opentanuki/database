@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001016
+kind: polynomial
+name: Complex squaring
+slug: complex-squaring
+symbol: 'z \mapsto z^2'
+
+summary: >-
+  The square of a complex number, the diagonal of complex multiplication.
+
+tags: [algebra, hypercomplex, cayley-dickson, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000304
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'z^2'
+  object: O000304
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000304
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + bi$ in the basis $1, i$. The square of $z$ is
+  expression: >-
+    z^2 \coloneqq zz = (a^2 - b^2) + 2ab\,i\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001015
+    bindings: {R: {parameter: R}}
+    description: >-
+      Substitute the same complex number for both inputs of multiplication.
+  - type: specialization-of
+    map: M000606
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is Cayley-Dickson squaring with one doubling.
+  - type: specialization-of
+    map: M000691
+    bindings: {p: 0, q: 1, R: {parameter: R}}
+    description: >-
+      It is squaring in $Cl_{0,1}(R)$, with $i = e_1$.
+  - type: specialization-of
+    map: M000663
+    bindings: {n: 2, c: -1, R: {parameter: R}}
+    description: >-
+      It is negacyclic squaring of length 2, with $i = x$.
+  - type: specialization-of
+    map: M001038
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is multicomplex squaring with one imaginary unit.
+
+references: [P000342]
+
+links:
+  Complex number § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Complex_number#Multiplication
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ComplexNumbers
+  path: definitions/Catalogue/ComplexNumbers.lean
+  declarations:
+    - name: Catalogue.complexSquaring
+      lines: [30, 34]
+      source: |-
+        /-- Complex squaring `z ↦ z^2 := zz`: the coordinates of `z^2` in the basis `1, i` as
+        polynomials in the coordinates of `z`. -/
+        noncomputable def complexSquaring (R : Type*) [CommRing R] : Fin 2 → MvPolynomial (Fin 2) R :=
+          diagonalPolynomial (ComplexNumbers.basis R) (ComplexNumbers.basis R)
+            (LinearMap.mul R (ComplexNumbers R))

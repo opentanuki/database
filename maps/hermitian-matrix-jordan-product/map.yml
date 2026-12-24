@@ -40,9 +40,24 @@ definition:
   bindings: {n: {parameter: n}, F: {parameter: F}}
   operation: multiplication
   description: >-
-    The product of two elements $x$ and $y$ of $H_n(\mathbb{C})$ is
+    Write $xy$ for the matrix product. The product of two elements $x$ and
+    $y$ of $H_n(\mathbb{C})$ is their Jordan product
   expression: >-
-    z \coloneqq xy\,.
+    z \coloneqq x \circ y = \tfrac12\,(xy + yx)\,.
 
 links:
   Jordan algebra § Hermitian Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Jordan_algebra#Hermitian_Jordan_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasComplexHermitianMatrices
+  path: definitions/Catalogue/JordanAlgebrasComplexHermitianMatrices.lean
+  declarations:
+    - name: Catalogue.hermitianMatrixJordanProduct
+      lines: [82, 86]
+      source: |-
+        /-- The Jordan product of `H_n(F[i])`, the bilinear map `(x, y) ↦ x ∘ y = (xy + yx) / 2`. -/
+        noncomputable def hermitianMatrixJordanProduct (n : ℕ) (F : Type*) [Field F] :
+            JordanAlgebrasComplexHermitianMatrices n F →ₗ[F]
+              JordanAlgebrasComplexHermitianMatrices n F →ₗ[F] JordanAlgebrasComplexHermitianMatrices n F :=
+          LinearMap.mul F (JordanAlgebrasComplexHermitianMatrices n F)

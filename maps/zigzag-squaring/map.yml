@@ -48,3 +48,19 @@ relationships:
     map: M000519
     bindings: {Gamma: {parameter: Gamma}, F: {parameter: F}}
     description: It is built from the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ZigzagAlgebras
+  path: definitions/Catalogue/ZigzagAlgebras.lean
+  declarations:
+    - name: Catalogue.zigzagSquaring
+      lines: [210, 216]
+      source: |-
+        /-- Squaring `x ↦ xx` in `A(Γ)`: the coordinates of the square in the basis of paths, as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def zigzagSquaring {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj]
+            (F : Type*) [Field F] :
+            Fin (2 * v + 2 * #Γ.edgeFinset) → MvPolynomial (Fin (2 * v + 2 * #Γ.edgeFinset)) F :=
+          diagonalPolynomial (ZigzagAlgebras.basis Γ F) (ZigzagAlgebras.basis Γ F)
+            (LinearMap.mul F (ZigzagAlgebras Γ F))

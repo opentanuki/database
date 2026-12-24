@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001386
+kind: multilinear
+name: NTRU ring multiplication
+slug: ntru-ring-multiplication
+symbol: 'a \star b'
+
+aliases:
+  - NTRU convolution product
+  - Cyclic convolution modulo q
+
+summary: >-
+  The product of two polynomials modulo xⁿ - 1 over the integers modulo q,
+  the cyclic convolution that NTRU computes in encryption, decryption, and
+  key generation.
+
+tags: [algebra, multiplication, polynomial, polynomial-quotient]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length, a prime in the NTRU parameter sets.
+  q:
+    type: positive-integer
+    description: The modulus, a power of two in the NTRU parameter sets.
+  R:
+    type: commutative-unital-ring
+    description: The ring of integers modulo $q$.
+    constraints: [R is the ring Z/qZ of integers modulo q.]
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    object: O000384
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: b
+    object: O000384
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: c
+  object: O000384
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000384
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $a = \sum_{i<n} a_ix^i$ and $b = \sum_{j<n} b_jx^j$ with
+    coefficients in $R$. Since $x^n = 1$ in the quotient, the coefficients of
+    their product are, for $0 \le k < n$,
+  expression: >-
+    c_k \coloneqq \sum_{i=0}^{n-1} a_i\,b_{(k-i) \bmod n}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000311
+    bindings: {n: {parameter: n}, c: 1, R: {parameter: R}}
+    description: It is the cyclic convolution of length $n$ over the integers modulo $q$.
+
+references: [P000886, P000887]
+
+featured_specializations:
+  - parameters: {n: 509, q: 2048}
+    name: ntruhps2048509
+  - parameters: {n: 701, q: 8192}
+    name: ntruhrss701
+
+links:
+  NTRU, Wikipedia: https://en.wikipedia.org/wiki/NTRU
+  Circular Convolution, Wolfram MathWorld: https://mathworld.wolfram.com/CircularConvolution.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NtruConvolutionRings
+  path: definitions/Catalogue/NtruConvolutionRings.lean
+  declarations:
+    - name: Catalogue.ntruRingMultiplication
+      lines: [27, 32]
+      source: |-
+        /-- NTRU ring multiplication, the bilinear map `(a, b) ↦ ab`, whose coefficients are the cyclic
+        convolution `c_k := ∑ i < n, a_i b_{(k - i) mod n}`. -/
+        noncomputable def ntruRingMultiplication (n q : ℕ) :
+            NtruConvolutionRings n q →ₗ[ZMod q] NtruConvolutionRings n q →ₗ[ZMod q]
+              NtruConvolutionRings n q :=
+          LinearMap.mul (ZMod q) (NtruConvolutionRings n q)

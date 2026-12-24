@@ -23,6 +23,8 @@ polynomial:
   homogeneous: true
 operation: gram-product
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -64,3 +66,37 @@ references: [P000150]
 links:
   Gram matrix, Wikipedia: https://en.wikipedia.org/wiki/Gram_matrix
   Gram Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/GramMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.GramProductOfASymmetricMatrix
+  path: definitions/Catalogue/Maps/GramProductOfASymmetricMatrix.lean
+  declarations:
+    - name: Catalogue.gramProductOfASymmetricMatrix
+      lines: [11, 16]
+      source: |-
+        /-- The Gram product `S ↦ SSᵀ` of a symmetric `n × n` matrix `S`, given by its entries `s_ij`,
+        `i ≤ j`, in row-major order: the entries `C_ij := ∑ k, S_ik S_jk`, `i ≤ j`, in row-major order, as
+        polynomials in the coordinates of `S`. -/
+        noncomputable def gramProductOfASymmetricMatrix (R : Type*) [CommRing R] (n : ℕ) :
+            Fin (n * (n + 1) / 2) → MvPolynomial (Fin (n * (n + 1) / 2)) R :=
+          upperEntries n (symmetricOfCoords n X * (symmetricOfCoords n X).transpose)
+    - name: Catalogue.symmetricOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [345, 349]
+      source: |-
+        /-- The symmetric `n × n` matrix with the entries `x` on and above the diagonal in row-major order.
+        -/
+        def symmetricOfCoords (n : ℕ) (x : Fin (n * (n + 1) / 2) → A) : Matrix (Fin n) (Fin n) A :=
+          Matrix.of fun i j => if h : i ≤ j then x (upperCoord n i j h) else
+            x (upperCoord n j i (le_of_not_ge h))
+    - name: Catalogue.upperEntries
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [363, 366]
+      source: |-
+        /-- The entries of an `n × n` matrix on and above the diagonal, in row-major order. -/
+        def upperEntries (n : ℕ) (M : Matrix (Fin n) (Fin n) A) : Fin (n * (n + 1) / 2) → A :=
+          fun o => M ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).1
+            ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).2

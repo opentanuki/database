@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000301
+name: Lie algebra sl₃
+slug: sl3-lie-algebra
+symbol: '\mathfrak{sl}_3(F)'
+summary: >-
+  The Lie algebra of trace-zero 3 by 3 matrices over a field F, of
+  dimension 8, whose bracket is the commutator of matrices.
+tags: [algebra, lie-algebra, matrix-algebra]
+structure: algebra
+families: [F000162]
+
+parameters:
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $E_{ij}$ be the $3 \times 3$ matrix whose only nonzero entry is a
+    $1$ in row $i$ and column $j$. The algebra $\mathfrak{sl}_3(F)$ is the
+    space of $3 \times 3$ matrices over $F$ with trace zero, and the
+    bracket of two such matrices $X$ and $Y$ is
+
+    $$[X, Y] \coloneqq XY - YX\,.$$
+
+    The basis consists of the off-diagonal matrix units $E_{ij}$ with
+    $i \neq j$, in lexicographic order of $(i, j)$, followed by the diagonal
+    differences $H_i \coloneqq E_{ii} - E_{i+1,i+1}$ for $1 \leq i \leq 2$.
+
+dimension: 8
+basis: [E_12, E_13, E_21, E_23, E_31, E_32, H_1, H_2]
+
+relationships:
+  - type: specialization-of
+    object: O000200
+    bindings: {n: 3, F: {parameter: F}}
+    description: >-
+      It is the special linear Lie algebra of $3 \times 3$ matrices.
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      The commutator of matrices is alternating and satisfies the Jacobi
+      identity, and the commutator of two matrices always has trace zero.
+    proof: {graph: classical-lie-algebras-properties, node: sl3-lie}
+  - property: anticommutative
+    value: true
+    justification: Every matrix commutes with itself, so $[X, X] = 0$.
+    proof: {graph: classical-lie-algebras-properties, node: sl3-anticommutative}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: F, predicate: characteristic-equal, value: 0}
+    justification: >-
+      A nonzero ideal contains an off-diagonal matrix unit, because the
+      operators of bracketing with diagonal matrices have distinct eigenvalues
+      on the matrix units in characteristic zero. Bracketing that unit with
+      other matrix units then produces every basis element.
+    proof: {graph: classical-lie-algebras-properties, node: sl3-simple}
+
+references: [P000250]
+
+links:
+  Special linear Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/Special_linear_Lie_algebra
+  Special Linear Lie Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/SpecialLinearLieAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Sl3LieAlgebra
+  path: definitions/Catalogue/Sl3LieAlgebra.lean
+  declarations:
+    - name: Catalogue.Sl3LieAlgebra
+      lines: [13, 16]
+      source: |-
+        /-- The Lie algebra `sl_3(F)` of trace-zero `3 × 3` matrices over a field `F`, with the commutator
+        `[X, Y] := XY - YX` as bracket: `sl_n(F)` with `n = 3`. -/
+        abbrev Sl3LieAlgebra (F : Type*) [Field F] : Type _ :=
+          SpecialLinearLieAlgebras 3 F
+    - name: Catalogue.Sl3LieAlgebra.basis
+      lines: [18, 21]
+      source: |-
+        /-- The basis `E_12`, `E_13`, `E_21`, `E_23`, `E_31`, `E_32`, `H_1`, `H_2` of `sl_3(F)`. -/
+        noncomputable def Sl3LieAlgebra.basis (F : Type*) [Field F] :
+            Module.Basis (Fin 8) F (Sl3LieAlgebra F) :=
+          SpecialLinearLieAlgebras.basis 3 F

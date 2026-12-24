@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001252
+kind: multilinear
+name: Inverse discrete Fourier transform
+slug: inverse-discrete-fourier-transform
+symbol: 'X \mapsto x'
+
+aliases:
+  - Inverse DFT
+  - IDFT
+
+summary: >-
+  The inverse of the discrete Fourier transform of length n, which recovers a
+  sequence from its values at the powers of a principal n-th root of unity.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the transform.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+    constraints:
+      - n is a unit of R.
+  omega:
+    type: scalar
+    description: A principal $n$-th root of unity in $R$.
+    constraints:
+      - >-
+        omega^n = 1, and the sum of omega^(jl) over 0 <= j < n is 0 for every
+        0 < l < n.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: 'n'}
+    description: A vector $X = (X_0, \ldots, X_{n-1})$ in $R^n$.
+output:
+  symbol: x
+  object: O000355
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: formula
+  description: >-
+    Let $n^{-1}$ be the inverse of $n$ in $R$. The inverse transform of $X$ is
+    the element $x = \sum_{j<n} x_je_j$ of $R[C_n]$ with the coordinates
+  expression: >-
+    x_j \coloneqq n^{-1}\sum_{k=0}^{n-1} \omega^{-jk}\,X_k\,, \qquad 0 \le j < n\,.
+
+relationships:
+  - type: derived-from
+    map: M001251
+    bindings: {n: {parameter: n}, R: {parameter: R}, omega: {parameter: omega}}
+    description: >-
+      It inverts the discrete Fourier transform, since the sum of
+      $\omega^{(j' - j)k}$ over $0 \le k < n$ is $n$ when $j = j'$ and $0$
+      otherwise. Up to the factor $n^{-1}$, it is the discrete Fourier transform
+      for the root $\omega^{-1}$, with the input and output spaces exchanged.
+
+references: [P000319, P000858]
+
+links:
+  Discrete Fourier transform § Expressing the inverse DFT in terms of the DFT, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform#Expressing_the_inverse_DFT_in_terms_of_the_DFT
+  Discrete Fourier Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteFourierTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.InverseDiscreteFourierTransform
+  path: definitions/Catalogue/Maps/InverseDiscreteFourierTransform.lean
+  declarations:
+    - name: Catalogue.inverseDiscreteFourierTransform
+      lines: [14, 21]
+      source: |-
+        /-- The inverse discrete Fourier transform of length `n` for a principal `n`-th root of unity `ω`
+        in a commutative ring `R` in which `n` is invertible: `X ↦ x` with
+        `x_j := n⁻¹ ∑ k < n, ω^{-jk} X_k`, an element of `R[C_n]`. -/
+        noncomputable def inverseDiscreteFourierTransform (n : ℕ) (R : Type*) [CommRing R]
+            [Invertible (n : R)] (ω : R) (_hω : IsPrincipalRoot ω n) :
+            (Fin n → R) →ₗ[R] CyclicGroupAlgebras n R :=
+          (CyclicGroupAlgebras.basis n R).equivFun.symm.toLinearMap ∘ₗ
+            (Matrix.of fun j k : Fin n => ⅟(n : R) * Ring.inverse ω ^ ((j : ℕ) * k)).mulVecLin

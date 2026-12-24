@@ -9,6 +9,7 @@ summary: >-
   of a field of characteristic p and its derivative, with an even and an odd
   copy of that algebra.
 tags: [algebra, nonassociative-algebra, jordan-algebra, superalgebra]
+structure: algebra
 families: [F000166]
 
 parameters:
@@ -45,9 +46,78 @@ properties:
   - property: unital
     value: true
     justification: The element $1 \in Z$ is the identity.
+    proof: {graph: jordan-superalgebras-properties, node: vectortype-unital}
+
 relationships:
   - type: subalgebra-of
     object: O000239
     bindings: {p: {parameter: p}, F: {parameter: F}}
-    description: The superalgebra is the subalgebra spanned by Z and Zx of the Cheng-Kac superalgebra.
+    description: >-
+      It is the subsuperalgebra of the Cheng-Kac superalgebra spanned by $Z$ and
+      $Zx$.
 references: [P000264]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanSuperalgebrasVectorType
+  path: definitions/Catalogue/JordanSuperalgebrasVectorType.lean
+  declarations:
+    - name: Catalogue.JordanSuperalgebrasVectorType
+      lines: [42, 46]
+      source: |-
+        /-- The Jordan superalgebra of vector type `J(Z, δ) := Z ⊕ Z x` over a field `F`, with
+        `Z := F[t]/(t^p)` and `δ := d/dt`: even part `Z`, odd part `Z x`, and the products `f · g := fg`,
+        `f · gx = gx · f := (fg) x`, and `fx · gx := δ(f) g - f δ(g)` for `f, g ∈ Z`. -/
+        abbrev JordanSuperalgebrasVectorType (p : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (JordanSuperalgebrasVectorType.tensor p F)
+    - name: Catalogue.JordanSuperalgebrasVectorType.basis
+      lines: [48, 51]
+      source: |-
+        /-- The basis `1, t, …, t^(p-1), x, t x, …, t^(p-1) x` of `J(Z, δ)`. -/
+        noncomputable def JordanSuperalgebrasVectorType.basis (p : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (2 * p)) F (JordanSuperalgebrasVectorType p F) :=
+          StructAlg.basis
+    - name: Catalogue.JordanSuperalgebrasVectorType.parity
+      lines: [20, 23]
+      source: |-
+        /-- The grading of the basis `1, …, t^(p-1), x, …, t^(p-1) x` of `J(Z, δ)`: the `t^k` are even
+        (`0`), and the `t^k x` are odd (`1`). -/
+        def parity (p : ℕ) (a : Fin (2 * p)) : ZMod 2 :=
+          if (finProdFinEquiv.symm a).1 = 0 then 0 else 1
+    - name: Catalogue.JordanSuperalgebrasVectorType.tensor
+      lines: [34, 38]
+      source: |-
+        /-- The structure constants of `J(Z, δ)` in the basis `1, …, t^(p-1), x, …, t^(p-1) x`. -/
+        def tensor (p : ℕ) (F : Type*) [Field F] : Tensor (2 * p) (2 * p) (2 * p) F :=
+          fun a b c =>
+            coeff F (finProdFinEquiv.symm a).1 (finProdFinEquiv.symm b).1 (finProdFinEquiv.symm c).1
+              (finProdFinEquiv.symm a).2 (finProdFinEquiv.symm b).2 (finProdFinEquiv.symm c).2
+    - name: Catalogue.JordanSuperalgebrasVectorType.coeff
+      lines: [25, 32]
+      source: |-
+        /-- The structure constants of `J(Z, δ)` for the basis elements `t^i s`, `t^j s'`, and `t^l s''`,
+        where `s, s', s'' ∈ {0, 1}` stand for `1` and `x`: the products `f · g := fg`,
+        `f · gx = gx · f := (fg) x`, and `fx · gx := δ(f) g - f δ(g)` for `f = t^i` and `g = t^j`. -/
+        def coeff (F : Type*) [Field F] (s s' s'' : Fin 2) (i j l : ℕ) : F :=
+          if s = 0 ∧ s' = 0 then (if s'' = 0 then truncMulCoeff F i j l else 0)
+          else if s ≠ s' then (if s'' = 1 then truncMulCoeff F i j l else 0)
+          else if s'' = 0 then truncDerivMulCoeff F i j l - truncDerivMulCoeff F j i l
+          else 0
+    - name: Catalogue.truncMulCoeff
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [181, 184]
+      source: |-
+        /-- The coefficient of `t^l` in the product `t^i t^j` of the truncated polynomial algebra
+        `F[t]/(t^p)`, for `l < p`. -/
+        def truncMulCoeff (F : Type*) [Field F] (i j l : ℕ) : F :=
+          if l = i + j then 1 else 0
+    - name: Catalogue.truncDerivMulCoeff
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [186, 189]
+      source: |-
+        /-- The coefficient of `t^l` in `δ(t^i) t^j = i t^(i + j - 1)` in the truncated polynomial algebra
+        `F[t]/(t^p)` with the derivation `δ := d/dt`, for `l < p`. -/
+        def truncDerivMulCoeff (F : Type*) [Field F] (i j l : ℕ) : F :=
+          if l + 1 = i + j then (i : F) else 0

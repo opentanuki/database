@@ -10,6 +10,7 @@ summary: >-
   and noncollinear axes multiply to zero, including the three-point algebras
   3C(η).
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000167]
 
 parameters:
@@ -31,6 +32,8 @@ construction:
   definition: |
     Let $\Gamma$ have point set $P$, and let $\eta \in F$. The algebra
     $M_\eta(\Gamma)$ has basis $a_p$ for $p \in P$, so its dimension is $|P|$.
+    The points are numbered $p_1, \ldots, p_d$ as part of the data, where
+    $d \coloneqq |P|$, and the basis is $a_{p_1}, \ldots, a_{p_d}$ in this order.
     Its products are $a_p a_p \coloneqq a_p$, and for distinct points $p$ and
     $q$
 
@@ -48,4 +51,57 @@ properties:
   - property: commutative
     value: true
     justification: The defining products are symmetric in the two factors.
+    proof: {graph: axial-algebras-properties, node: matsuo-commutative}
+
 references: [P000259, P000260, P000378]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatsuoAlgebras
+  path: definitions/Catalogue/MatsuoAlgebras.lean
+  declarations:
+    - name: Catalogue.MatsuoAlgebras
+      lines: [45, 52]
+      source: |-
+        /-- The Matsuo algebra `M_η(Γ)` of a partial linear space `Γ` with three points on each line, such
+        as a Fischer space, over a field `F`, for `η ∈ F`: the commutative algebra with one idempotent axis
+        `a_p` for each point `p` and the products `a_p a_q := (η/2)(a_p + a_q - a_r)` for collinear
+        `p ≠ q` with third point `r` and `a_p a_q := 0` for noncollinear `p` and `q`. -/
+        abbrev MatsuoAlgebras {d : ℕ} (Γ : MatsuoAlgebras.PointLineSpace d) (F : Type*) [Field F]
+            [Invertible (2 : F)] (η : F) :
+            Type _ :=
+          StructAlg F (MatsuoAlgebras.tensor Γ F η)
+    - name: Catalogue.MatsuoAlgebras.basis
+      lines: [54, 57]
+      source: |-
+        /-- The basis of axes `a_p` of `M_η(Γ)`, in the order of the points. -/
+        noncomputable def MatsuoAlgebras.basis {d : ℕ} (Γ : MatsuoAlgebras.PointLineSpace d) (F : Type*)
+            [Field F] [Invertible (2 : F)] (η : F) : Basis (Fin d) F (MatsuoAlgebras Γ F η) :=
+          StructAlg.basis
+    - name: Catalogue.MatsuoAlgebras.tensor
+      lines: [32, 43]
+      source: |-
+        /-- The structure constants of `M_η(Γ)` in the basis of axes: `a_p a_p := a_p`, and for distinct
+        points `p` and `q`, `a_p a_q := (η/2)(a_p + a_q - a_r)` when `p` and `q` lie on a line with third
+        point `r`, and `a_p a_q := 0` when they are not collinear. The coefficient of `a_r` is a sum over
+        the lines through `p` and `q`, of which there is at most one. -/
+        def MatsuoAlgebras.tensor {d : ℕ} (Γ : MatsuoAlgebras.PointLineSpace d) (F : Type*) [Field F]
+            [Invertible (2 : F)]
+            (η : F) : Tensor d d d F :=
+          fun p q r =>
+            if p = q then (if r = p then 1 else 0)
+            else ∑ l ∈ Γ.lines.filter (fun l => p ∈ l ∧ q ∈ l),
+              η * ⅟2 * ((if r = p then 1 else 0) + (if r = q then 1 else 0) -
+                (if r ∈ l ∧ r ≠ p ∧ r ≠ q then 1 else 0))
+    - name: Catalogue.MatsuoAlgebras.PointLineSpace
+      lines: [22, 30]
+      source: |-
+        /-- A partial linear space with three points on each line, on the points `0, …, d - 1`: a set of
+        lines, each a set of three points, such that two distinct points lie on at most one line. -/
+        structure MatsuoAlgebras.PointLineSpace (d : ℕ) where
+          /-- The lines, as sets of points. -/
+          lines : Finset (Finset (Fin d))
+          /-- Every line has three points. -/
+          card_line : ∀ l ∈ lines, l.card = 3
+          /-- Two distinct points lie on at most one line. -/
+          line_unique : ∀ l ∈ lines, ∀ l' ∈ lines, ∀ p q, p ≠ q → p ∈ l → q ∈ l → p ∈ l' → q ∈ l' → l = l'

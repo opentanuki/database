@@ -1,0 +1,167 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001280
+kind: multilinear
+name: Fourier transform on the dihedral groups
+slug: dihedral-group-fourier-transform
+symbol: 'x \mapsto \hat{x}'
+
+aliases:
+  - Fourier transform of D_N
+
+summary: >-
+  The isomorphism of the group algebra of the dihedral group of order 2N onto
+  a product of copies of the base field and of 2 by 2 matrix algebras, given
+  by the one-dimensional characters and the two-dimensional rotation
+  representations.
+
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+  - transform
+
+parameters:
+  N:
+    type: positive-integer
+    description: The order of the cyclic subgroup of rotations, so that the group has order $2N$.
+  R:
+    type: field
+    description: The base field.
+    constraints:
+      - 2N is invertible in R, and R contains a primitive N-th root of unity.
+  omega:
+    type: scalar
+    description: A primitive $N$-th root of unity in $R$.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000358
+    bindings: {N: {parameter: N}, R: {parameter: R}}
+output:
+  symbol: '\hat{x}'
+  object: O000106
+  bindings:
+    k: {expression: '2*floor(N/2) - floor((N-1)/2) + 2'}
+    sizes: {literal: '(1, 1, 2, ..., 2) for odd N, and (1, 1, 1, 1, 2, ..., 2) for even N'}
+    R: {parameter: R}
+  description: >-
+    The tuple of the values of the $c$ characters and the $t$ two-dimensional
+    representations, in the basis of matrix units of the factors.
+
+definition:
+  type: object-operation
+  object: O000358
+  bindings: {N: {parameter: N}, R: {parameter: R}}
+  operation: fourier-transform
+  description: >-
+    Let $c$ be $2$ for odd $N$ and $4$ for even $N$, and let
+    $t \coloneqq \lceil N/2 \rceil - 1$. For signs $\varepsilon$ and $\delta$
+    in $\{1, -1\}$, with $\varepsilon = 1$ when $N$ is odd, the character
+    $\chi_{\varepsilon,\delta}$ sends $r^as^b$ to $\varepsilon^a\delta^b$, and
+    these $c$ characters are listed as $\chi_{1,1}, \chi_{1,-1}$, followed for
+    even $N$ by $\chi_{-1,1}, \chi_{-1,-1}$. For $1 \le h \le t$, the
+    two-dimensional representation $\rho_h$ sends $r^as^b$ to
+    $\begin{pmatrix} \omega^{ha} & 0 \\ 0 & \omega^{-ha} \end{pmatrix}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}^b$.
+    These representations are irreducible, pairwise nonisomorphic, and the
+    sum of the squares of their degrees is $2N$, so that, with each of them
+    extended linearly to $x = \sum_g x_ge_g$, the transform is an isomorphism
+    onto $R^c \times M_2(R)^t$ given by
+  expression: >-
+    \hat{x} \coloneqq \bigl(\chi_{1,1}(x), \ldots, \rho_1(x), \ldots, \rho_t(x)\bigr)\,.
+
+relationships:
+  - type: specialization-of
+    map: M000688
+    bindings:
+      G: {literal: 'the dihedral group C_N x| C_2 of order 2N'}
+      R: {parameter: R}
+      k: {expression: '2*floor(N/2) - floor((N-1)/2) + 2'}
+      sizes: {literal: '(1, 1, 2, ..., 2) for odd N, and (1, 1, 1, 1, 2, ..., 2) for even N'}
+      rho: {literal: 'the characters and the representations rho_h given by omega, in the order of the definition'}
+    description: >-
+      It is the group algebra Fourier transform for the dihedral group of
+      order $2N$ and this choice of representations.
+  - type: uses
+    map: M001251
+    description: >-
+      Every entry of the transform is a value, or the sum or difference of two
+      values, of the discrete Fourier transforms of length $N$ for the root
+      $\omega$ of the two sequences $(x_{r^a})_a$ and $(x_{r^as})_a$ of
+      coefficients on the rotations and on the reflections.
+
+references: [P000871, P000343]
+
+links:
+  Dihedral group, Wikipedia: https://en.wikipedia.org/wiki/Dihedral_group
+  Fourier transform on finite groups, Wikipedia: https://en.wikipedia.org/wiki/Fourier_transform_on_finite_groups
+
+featured_specializations:
+  - domain: D000013
+    parameters: {omega: {literal: 'e^(2 pi i/N)'}}
+    name: Complex Fourier transform of D_N
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DihedralGroupAlgebras
+  path: definitions/Catalogue/DihedralGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.dihedralGroupFourierTransform
+      lines: [117, 126]
+      source: |-
+        /-- The Fourier transform of `D_N` over a field `F` in which `2N` is invertible, for a primitive
+        `N`-th root of unity `ω`: `x ↦ (χ_{1,1}(x), …, ρ_1(x), …, ρ_t(x))`, the characters and the
+        representations `ρ_h` extended linearly to `x = ∑ g, x_g e_g`, with values in `F^c × M_2(F)^t`. -/
+        noncomputable def dihedralGroupFourierTransform (N : ℕ) [NeZero N] (F : Type*) [Field F] (ω : F)
+            (_hω : IsPrimitiveRoot ω N) (_hN : ((2 * N : ℕ) : F) ≠ 0) :
+            DihedralGroupAlgebras N F →ₗ[F] ((l : Fin (DihedralGroupAlgebras.factorCount N)) →
+              Matrix (Fin (DihedralGroupAlgebras.factorSize N l)) (Fin (DihedralGroupAlgebras.factorSize N l)) F) :=
+          matrixValuesExtension (DihedralGroupAlgebras.factorSize N) fun l g =>
+            DihedralGroupAlgebras.factorValue N ω l ((DihedralGroupAlgebras.order N g : ℕ) % N)
+              ((DihedralGroupAlgebras.order N g : ℕ) / N)
+    - name: Catalogue.DihedralGroupAlgebras.factorValue
+      lines: [102, 115]
+      source: |-
+        /-- The value at `r^a s^b` of the factor `l` of the Fourier transform: for `l < c` the character
+        `χ_{ε,δ}(r^a s^b) := ε^a δ^b` with `(ε, δ)` equal to `(1, 1), (1, -1), (-1, 1), (-1, -1)` for
+        `l = 0, 1, 2, 3`, as a `1 × 1` matrix, and for `l ≥ c` the representation `ρ_h` with
+        `h := l - c + 1`. -/
+        noncomputable def DihedralGroupAlgebras.factorValue (N : ℕ) {F : Type*} [Field F] (ω : F)
+            (l : Fin (DihedralGroupAlgebras.factorCount N)) (a b : ℕ) :
+            Matrix (Fin (DihedralGroupAlgebras.factorSize N l)) (Fin (DihedralGroupAlgebras.factorSize N l)) F :=
+          if hl : (l : ℕ) < DihedralGroupAlgebras.characterCount N then
+            Matrix.of fun _ _ => (if (l : ℕ) < 2 then 1 else -1) ^ a * (if (l : ℕ) % 2 = 0 then 1 else -1) ^ b
+          else
+            have hs : DihedralGroupAlgebras.factorSize N l = 2 := by
+              simp only [DihedralGroupAlgebras.factorSize, hl, ↓reduceIte]
+            (DihedralGroupAlgebras.twoDimRep ω ((l : ℕ) - DihedralGroupAlgebras.characterCount N + 1) a b).submatrix
+              (Fin.cast hs) (Fin.cast hs)
+    - name: Catalogue.DihedralGroupAlgebras.twoDimRep
+      lines: [96, 100]
+      source: |-
+        /-- The two-dimensional representation `ρ_h(r^a s^b) := diag(ω^{ha}, ω^{-ha}) (0 1; 1 0)^b`, with
+        `ω^{-ha} = (ω⁻¹)^{ha}`. -/
+        noncomputable def DihedralGroupAlgebras.twoDimRep {F : Type*} [Field F] (ω : F) (h a b : ℕ) :
+            Matrix (Fin 2) (Fin 2) F :=
+          !![ω ^ (h * a), 0; 0, ω⁻¹ ^ (h * a)] * !![0, 1; 1, 0] ^ b
+    - name: Catalogue.DihedralGroupAlgebras.factorCount
+      lines: [86, 89]
+      source: |-
+        /-- The number of factors `c + t` of the Fourier transform, with `t := ⌈N/2⌉ - 1` two-dimensional
+        representations. -/
+        def DihedralGroupAlgebras.factorCount (N : ℕ) : ℕ :=
+          DihedralGroupAlgebras.characterCount N + ((N + 1) / 2 - 1)
+    - name: Catalogue.DihedralGroupAlgebras.factorSize
+      lines: [91, 94]
+      source: |-
+        /-- The degrees `(1, …, 1, 2, …, 2)` of the factors: `1` for the `c` characters and `2` for the
+        two-dimensional representations. -/
+        def DihedralGroupAlgebras.factorSize (N : ℕ) (l : Fin (DihedralGroupAlgebras.factorCount N)) : ℕ :=
+          if (l : ℕ) < DihedralGroupAlgebras.characterCount N then 1 else 2
+    - name: Catalogue.DihedralGroupAlgebras.characterCount
+      lines: [83, 84]
+      source: |-
+        /-- The number `c` of characters of `D_N`: `2` for odd `N` and `4` for even `N`. -/
+        def DihedralGroupAlgebras.characterCount (N : ℕ) : ℕ := if N % 2 = 0 then 4 else 2

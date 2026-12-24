@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001262
+kind: multilinear
+name: Multidimensional discrete Fourier transform
+slug: multidimensional-discrete-fourier-transform
+symbol: 'x \mapsto \hat{x}'
+
+aliases:
+  - Multidimensional DFT
+  - Fourier transform over a finite abelian group
+
+summary: >-
+  The discrete Fourier transform of a d-dimensional array of size n_1 by ...
+  by n_d, which is the Fourier transform of the finite abelian group
+  C_{n_1} x ... x C_{n_d} and applies a one-dimensional transform along each
+  axis.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  d:
+    type: nonnegative-integer
+    description: The number of dimensions.
+  sizes:
+    type: tuple
+    description: The sizes $(n_1, \ldots, n_d)$ of the array, which are positive integers.
+  N:
+    type: positive-integer
+    description: The number $n_1n_2 \cdots n_d$ of entries of the array.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+  roots:
+    type: tuple
+    description: >-
+      Elements $(\omega_1, \ldots, \omega_d)$ of $R$, in which $\omega_i$ is a
+      principal $n_i$-th root of unity.
+    constraints:
+      - >-
+        omega_i^(n_i) = 1, and the sum of omega_i^(jl) over 0 <= j < n_i is 0
+        for every 0 < l < n_i.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000356
+    bindings: {d: {parameter: d}, sizes: {parameter: sizes}, R: {parameter: R}}
+output:
+  symbol: '\hat{x}'
+  dimension: {expression: 'N'}
+  description: >-
+    The values $\hat{x}_b$ of the transform, indexed by the vectors $b$ with
+    $0 \le b_i < n_i$ in lexicographic order.
+
+definition:
+  type: formula
+  description: >-
+    Let $A \coloneqq \mathbb{Z}_{n_1} \times \cdots \times \mathbb{Z}_{n_d}$,
+    and write $x = \sum_{a \in A} x_ae_a$. The transform of $x$ is the array
+    with the entries
+  expression: >-
+    \hat{x}_b \coloneqq \sum_{a \in A} \omega_1^{a_1b_1} \cdots \omega_d^{a_db_d}\,x_a\,, \qquad b \in A\,.
+
+relationships:
+  - type: specialization-of
+    map: M000688
+    bindings:
+      G: {literal: 'the abelian group C_{n_1} x ... x C_{n_d}'}
+      R: {parameter: R}
+      k: {parameter: N}
+      sizes: {literal: '(1, ..., 1)'}
+      rho: {literal: 'the characters e_a -> omega_1^(a_1 b_1) ... omega_d^(a_d b_d) for b in A'}
+    assumptions:
+      - {parameter: R, predicate: field}
+      - parameter: R
+        predicate: custom
+        condition: The characteristic of R does not divide N.
+    description: >-
+      When $R$ is a field whose characteristic does not divide $N$, the
+      characters $e_a \mapsto \omega_1^{a_1b_1} \cdots \omega_d^{a_db_d}$ for
+      $b \in A$ are the $N$ irreducible representations of $A$, and the
+      transform is the group algebra Fourier transform for this choice.
+
+references: [P000858, P000314]
+
+links:
+  Discrete Fourier transform § Multidimensional DFT, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform#Multidimensional_DFT
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteAbelianGroupAlgebras
+  path: definitions/Catalogue/FiniteAbelianGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.multidimensionalDiscreteFourierTransform
+      lines: [50, 60]
+      source: |-
+        /-- The multidimensional discrete Fourier transform for principal `n_i`-th roots of unity `ω_i`:
+        `x ↦ x̂` with `x̂_b := ∑ a, ω_1^{a_1 b_1} ⋯ ω_d^{a_d b_d} x_a`, the values listed in the
+        lexicographic order of `b`. -/
+        noncomputable def multidimensionalDiscreteFourierTransform (d : ℕ) (n : Fin d → ℕ)
+            [∀ i, NeZero (n i)] (R : Type*) [CommRing R] (ω : Fin d → R)
+            (_hω : ∀ i, IsPrincipalRoot (ω i) (n i)) :
+            FiniteAbelianGroupAlgebras d n R →ₗ[R] (Fin (∏ i, n i) → R) :=
+          (Matrix.of fun o t : Fin (∏ i, n i) => ∏ i, ω i ^
+              (((FiniteAbelianGroupAlgebras.index d n).symm t i : ℕ) *
+                ((FiniteAbelianGroupAlgebras.index d n).symm o i : ℕ))).mulVecLin ∘ₗ
+            (FiniteAbelianGroupAlgebras.basis d n R).equivFun.toLinearMap

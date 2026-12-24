@@ -8,6 +8,7 @@ summary: >-
   The naturally graded filiform Lie algebras of Millionschikov's series m2(n),
   in which the second basis element also raises degrees, by two.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000161]
 
 parameters:
@@ -46,8 +47,61 @@ properties:
       each other vanish, and a Jacobi sum of three distinct basis elements
       vanishes unless they are $e_1$, $e_2$, and some $e_j$ with $j \geq 3$.
       That sum is $[e_1, e_{j+2}] - [e_2, e_{j+1}] + [e_j, e_3] = e_{j+3} - e_{j+3} + 0 = 0$.
+    proof: {graph: nilpotent-lie-algebras-properties, node: m2-lie}
   - property: nilpotent
     value: true
     references: [P000253]
     justification: Every bracket of basis elements raises the index, so products of $n$ elements vanish.
+    proof: {graph: nilpotent-lie-algebras-properties, node: m2-nilpotent}
+
 references: [P000253]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiliformLieAlgebrasM2
+  path: definitions/Catalogue/FiliformLieAlgebrasM2.lean
+  declarations:
+    - name: Catalogue.FiliformLieAlgebrasM2
+      lines: [30, 34]
+      source: |-
+        /-- The filiform Lie algebra `𝔪_2(n)` over a field `F`: the Lie algebra with basis `e_1, …, e_n`
+        whose nonzero brackets of basis elements are, up to antisymmetry, `[e_1, e_i] := e_{i+1}` for
+        `2 ≤ i ≤ n - 1` and `[e_2, e_j] := e_{j+2}` for `3 ≤ j ≤ n - 2`, the product of this type. -/
+        abbrev FiliformLieAlgebrasM2 (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (FiliformLieAlgebrasM2.tensor n F)
+    - name: Catalogue.FiliformLieAlgebrasM2.basis
+      lines: [36, 39]
+      source: |-
+        /-- The basis `e_1, …, e_n` of `𝔪_2(n)`. -/
+        noncomputable def FiliformLieAlgebrasM2.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin n) F (FiliformLieAlgebrasM2 n F) :=
+          StructAlg.basis
+    - name: Catalogue.FiliformLieAlgebrasM2.tensor
+      lines: [23, 26]
+      source: |-
+        /-- The structure constants of `𝔪_2(n)`: the listed brackets `[e_1, e_i] := e_{i+1}` for
+        `2 ≤ i ≤ n - 1` and `[e_2, e_j] := e_{j+2}` for `3 ≤ j ≤ n - 2`, extended by antisymmetry. -/
+        def tensor (n : ℕ) (R : Type*) [CommRing R] : Tensor n n n R :=
+          fun a b c => listed n R a b c - listed n R b a c
+    - name: Catalogue.FiliformLieAlgebrasM2.listed
+      lines: [17, 21]
+      source: |-
+        /-- The listed brackets of `𝔪_2(n)` before antisymmetry, with `e_i` at index `i - 1`:
+        `[e_1, e_i] := e_{i+1}` for `2 ≤ i ≤ n - 1` and `[e_2, e_j] := e_{j+2}` for `3 ≤ j ≤ n - 2`. -/
+        def listed (n : ℕ) (R : Type*) [CommRing R] (a b c : ℕ) : R :=
+          (if a + 1 = 1 ∧ 2 ≤ b + 1 ∧ b + 1 ≤ n - 1 ∧ c + 1 = b + 1 + 1 then 1 else 0) +
+            (if a + 1 = 2 ∧ 3 ≤ b + 1 ∧ b + 1 ≤ n - 2 ∧ c + 1 = b + 1 + 2 then 1 else 0)
+    - name: Catalogue.FiliformLieAlgebrasM2.instLieRing
+      lines: [72, 75]
+      source: |-
+        /-- `𝔪_2(n)` is a Lie ring whose bracket is its product. -/
+        instance FiliformLieAlgebrasM2.instLieRing (n : ℕ) (F : Type*) [Field F] :
+            LieRing (FiliformLieAlgebrasM2 n F) :=
+          StructAlg.lieRing (FiliformLieAlgebrasM2.mul_self n F) (FiliformLieAlgebrasM2.leibniz n F)
+    - name: Catalogue.FiliformLieAlgebrasM2.instLieAlgebra
+      lines: [77, 80]
+      source: |-
+        /-- `𝔪_2(n)` is a Lie algebra over `F`. -/
+        instance FiliformLieAlgebrasM2.instLieAlgebra (n : ℕ) (F : Type*) [Field F] :
+            LieAlgebra F (FiliformLieAlgebrasM2 n F) :=
+          StructAlg.lieAlgebra (FiliformLieAlgebrasM2.mul_self n F) (FiliformLieAlgebrasM2.leibniz n F)

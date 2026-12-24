@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001101
+kind: polynomial
+name: Matrix adjugate
+slug: matrix-adjugate
+symbol: 'X \mapsto \operatorname{adj}(X)'
+aliases:
+  - Classical adjoint
+  - Adjugate matrix
+
+summary: >-
+  The adjugate of an n by n matrix over a commutative ring, the transpose of
+  its matrix of cofactors, whose entries are homogeneous polynomials of degree
+  n - 1 and whose product with the matrix is the determinant times the
+  identity.
+
+tags:
+  - algebra
+  - matrix-algebra
+  - linear-algebra
+
+polynomial: {equality: formal, degree: {expression: 'n-1'}, multidegree: [{expression: 'n-1'}], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: '\operatorname{adj}(X)'
+  object: O000100
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000100
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: adjugate
+  coefficient_ring: D000002
+  description: >-
+    Write $x_{ij}$ for the entry of an $n \times n$ matrix $X$ over $R$ in row
+    $i$ and column $j$. For $n = 1$ the adjugate of $X$ is the $1 \times 1$
+    identity matrix. For $n \ge 2$, let $X_{(j,i)}$ be the
+    $(n-1) \times (n-1)$ matrix obtained from $X$ by deleting row $j$ and
+    column $i$, so that the adjugate of $X$, which satisfies
+    $X \operatorname{adj}(X) = \operatorname{adj}(X) X = \det(X) I$, is the
+    matrix with the entries
+  expression: >-
+    \operatorname{adj}(X)_{ij} \coloneqq (-1)^{i+j} \det\bigl(X_{(j,i)}\bigr)\,, \qquad 1 \le i, j \le n\,.
+
+relationships:
+  - type: derived-from
+    map: M000638
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      Its entries are the partial derivatives of the determinant,
+      $\operatorname{adj}(X)_{ij} = \partial \det(X) / \partial x_{ji}$, so
+      the algorithm of Baur and Strassen computes it with at most a constant
+      multiple of the multiplications used for the determinant.
+    references: [P000821]
+
+references: [P000822, P000821]
+
+links:
+  Adjugate matrix, Wikipedia: https://en.wikipedia.org/wiki/Adjugate_matrix
+  Adjugate, Wolfram MathWorld: https://mathworld.wolfram.com/Adjugate.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.MatrixAdjugate
+  path: definitions/Catalogue/Maps/MatrixAdjugate.lean
+  declarations:
+    - name: Catalogue.matrixAdjugate
+      lines: [10, 15]
+      source: |-
+        /-- The adjugate of an `n × n` matrix `X` over `R`, the transpose of its matrix of cofactors with
+        `adj(X)_ij = (-1)^(i+j) det(X_(j,i))` for `n ≥ 2` and the `1 × 1` identity for `n = 1`: its entries
+        in row-major order as polynomials in the entries of `X` in row-major order. -/
+        noncomputable def matrixAdjugate (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n) → MvPolynomial (Fin (n * n)) R :=
+          vecOfMatrix (Matrix.of fun i j => X (finProdFinEquiv (i, j))).adjugate
+    - name: Catalogue.matrixAdjugate_eq
+      lines: [17, 26]
+      source: |-
+        /-- For `n ≥ 2` written as `m + 1`, the entry `(i, j)` of the adjugate is `(-1)^(i+j)` times the
+        determinant of the matrix obtained from `X` by deleting row `j` and column `i`. -/
+        theorem matrixAdjugate_eq (m : ℕ) (R : Type*) [CommRing R] (i j : Fin (m + 1)) :
+            matrixAdjugate (m + 1) R (finProdFinEquiv (i, j)) =
+              (-1) ^ ((i : ℕ) + j) * ((Matrix.of fun i j => X (finProdFinEquiv (i, j))).submatrix
+                j.succAbove i.succAbove : Matrix (Fin m) (Fin m) (MvPolynomial (Fin _) R)).det := by
+          rw [matrixAdjugate, vecOfMatrix, Equiv.symm_apply_apply,
+            Matrix.adjugate_fin_succ_eq_det_submatrix]
+          show (-1) ^ ((j : ℕ) + i) * _ = _
+          rw [Nat.add_comm (j : ℕ)]

@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001389
+kind: multilinear
+name: Linearized polynomial evaluation
+slug: linearized-polynomial-evaluation
+symbol: 'A(\beta)'
+
+aliases:
+  - Evaluation of a q-polynomial
+  - Action of linearized polynomials on the field
+
+summary: >-
+  The value of a linearized polynomial over the field with qᵐ elements at an
+  element of that field, a bilinear map over the field with q elements.
+
+tags: [algebra, finite-field, field-extension]
+
+operation: evaluation
+
+parameters:
+  m:
+    type: positive-integer
+    description: The degree of the coefficient field over K.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree m over K.
+  K:
+    type: finite-field
+    description: The base field, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: A
+    object: O000385
+    bindings: {m: {parameter: m}, g: {parameter: g}, K: {parameter: K}}
+  - symbol: '\beta'
+    object: O000118
+    bindings: {n: {parameter: m}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: '\gamma'
+  object: O000118
+  bindings: {n: {parameter: m}, g: {parameter: g}, K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $q$ be the number of elements of $K$ and $L \coloneqq K[y]/(g)$, and
+    write $A = \sum_{i<m} a_iz^{q^i}$ with coefficients in $L$. The value of
+    $A$ at an element $\beta$ of $L$ is linear in the coefficients of $A$, and
+    also in $\beta$, since the map $\beta \mapsto \beta^{q^i}$ is $K$-linear:
+  expression: >-
+    \gamma \coloneqq A(\beta) = \sum_{i=0}^{m-1} a_i\,\beta^{q^i}\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000100
+    bindings: {R: {parameter: K}, m: {parameter: m}, n: {parameter: m}, p: 1}
+    description: >-
+      After the identification of the algebra with the $m \times m$ matrices
+      over $K$ and of $L$ with $K^m$, evaluation is the product of an
+      $m \times m$ matrix with a vector.
+
+references: [P000888, P000325]
+
+links:
+  Linearised polynomial, Wikipedia: https://en.wikipedia.org/wiki/Linearised_polynomial
+  Linearized Polynomial, Wolfram MathWorld: https://mathworld.wolfram.com/LinearizedPolynomial.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.LinearizedPolynomialAlgebras
+  path: definitions/Catalogue/LinearizedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.linearizedPolynomialEvaluation
+      lines: [82, 87]
+      source: |-
+        /-- The evaluation `A(β) := ∑_{i<m} a_i β^{q^i}` of a linearized polynomial `A` at `β ∈ L`, bilinear
+        over `K`, with `β^{q^i}` written as the `i`-th power of the Frobenius map. -/
+        noncomputable def linearizedPolynomialEvaluation (m : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) : LinearizedPolynomialAlgebras m K g →ₗ[K] AdjoinRoot g →ₗ[K] AdjoinRoot g :=
+          ∑ i : Fin m, (LinearMap.mul K (AdjoinRoot g)).compl₁₂ (LinearizedPolynomialAlgebras.coeff m K g i)
+            ((FiniteField.frobeniusAlgHom K (AdjoinRoot g)).toLinearMap ^ (i : ℕ))
+    - name: Catalogue.LinearizedPolynomialAlgebras.coeff
+      lines: [72, 80]
+      source: |-
+        /-- The coefficient `a_i = ∑_a A_{m i + a} y^a ∈ L` of `z^{q^i}` in the linearized polynomial with
+        the coordinates `A`. -/
+        noncomputable def LinearizedPolynomialAlgebras.coeff (m : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) (i : Fin m) : LinearizedPolynomialAlgebras m K g →ₗ[K] AdjoinRoot g where
+          toFun A := ∑ a : Fin m, A (finProdFinEquiv (i, a)) • AdjoinRoot.root g ^ (a : ℕ)
+          map_add' A B := by
+            simp only [StructAlg.add_apply, add_smul, Finset.sum_add_distrib]
+          map_smul' c A := by
+            simp only [StructAlg.smul_apply, Finset.smul_sum, mul_smul, RingHom.id_apply]
+    - name: Catalogue.frobenius_pow_apply
+      lines: [61, 70]
+      source: |-
+        /-- The `i`-th power of the Frobenius map of `L` over `K` sends `β` to `β^{q^i}`. -/
+        theorem frobenius_pow_apply (K : Type*) [Field K] [Fintype K] (g : K[X]) (i : ℕ)
+            (β : AdjoinRoot g) :
+            ((FiniteField.frobeniusAlgHom K (AdjoinRoot g)).toLinearMap ^ i) β =
+              β ^ (Fintype.card K ^ i) := by
+          induction i with
+          | zero => simp
+          | succ i ih =>
+            rw [pow_succ', Module.End.mul_apply, ih, AlgHom.toLinearMap_apply,
+              FiniteField.frobeniusAlgHom_apply, ← pow_mul, pow_succ]

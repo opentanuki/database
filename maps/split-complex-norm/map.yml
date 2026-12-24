@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001028
+kind: polynomial
+name: Split-complex norm
+slug: split-complex-norm
+symbol: 'z \mapsto z\bar{z}'
+aliases:
+  - Squared modulus
+
+summary: >-
+  The norm of a split-complex number, the product of it with its conjugate, which is the difference
+  of the squares of its two coordinates.
+
+tags: [algebra, hypercomplex, clifford-algebra, group-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000306
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  dimension: 1
+  description: >-
+    The norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000306
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + bj$ in the basis $1, j$. The product of $z$ with its conjugate is the scalar
+  expression: >-
+    N(z) \coloneqq z\bar{z} = a^2 - b^2\,.
+
+references: [P000342]
+
+links:
+  Split-complex number § Conjugate, modulus, and bilinear form, Wikipedia: https://en.wikipedia.org/wiki/Split-complex_number#Conjugate,_modulus,_and_bilinear_form
+  Split-Complex Number, Wolfram MathWorld: https://mathworld.wolfram.com/Split-ComplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitComplexNumbers
+  path: definitions/Catalogue/SplitComplexNumbers.lean
+  declarations:
+    - name: Catalogue.splitComplexNorm
+      lines: [43, 45]
+      source: |-
+        /-- The split-complex norm `N(z) := z z̄ = a^2 - b^2` of `z = a + bj`. -/
+        noncomputable def splitComplexNorm (R : Type*) [CommRing R] : Fin 1 → MvPolynomial (Fin 2) R :=
+          fun _ => X 0 ^ 2 - X 1 ^ 2

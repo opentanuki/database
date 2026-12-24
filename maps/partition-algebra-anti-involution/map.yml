@@ -49,3 +49,25 @@ definition:
 
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PartitionAlgebras
+  path: definitions/Catalogue/PartitionAlgebras.lean
+  declarations:
+    - name: Catalogue.partitionAlgebraAntiInvolution
+      lines: [179, 185]
+      source: |-
+        /-- The anti-involution `x* := ∑_d x_d d*` of `P_n(δ)`: the linear map that sends each basis diagram
+        `d` to the sum of the basis diagrams equal to its mirror image `d*`, which exchanges each point `i`
+        with `i'`. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def partitionAlgebraAntiInvolution (n : ℕ) (F : Type*) [Field F] (δ : F) :
+            PartitionAlgebras n F δ →ₗ[F] PartitionAlgebras n F δ :=
+          basisRelabel (PartitionAlgebras.basis n F δ) fun a c =>
+            PartitionAlgebras.mirror n (PartitionAlgebras.diagram n a) == PartitionAlgebras.diagram n c
+    - name: Catalogue.PartitionAlgebras.mirror
+      lines: [93, 95]
+      source: |-
+        /-- The mirror image `d*` of a partition diagram `d`, which exchanges each point `i` with `i'`. -/
+        def mirror (n : ℕ) (d : List ℕ) : List ℕ :=
+          normalize ((List.range (2 * n)).map fun x => d.getD (TemperleyLiebAlgebras.mirrorPoint n x) 0)

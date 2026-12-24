@@ -15,6 +15,8 @@ parameters:
   n:
     type: positive-integer
     description: "The size of the matrices."
+    constraints:
+      - "The size n is at least 2."
   strict:
     type: boolean
     description: "True for strictly upper triangular matrices and false for trace-zero upper triangular matrices."
@@ -48,3 +50,18 @@ definition:
 
 links:
   Triangular matrix § Borel subgroups and Borel subalgebras, Wikipedia: https://en.wikipedia.org/wiki/Triangular_matrix#Borel_subgroups_and_Borel_subalgebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TriangularLieAlgebras
+  path: definitions/Catalogue/TriangularLieAlgebras.lean
+  declarations:
+    - name: Catalogue.triangularLieBracket
+      lines: [99, 104]
+      source: |-
+        /-- The bracket of `𝔱_n(F)`, the bilinear map `(x, y) ↦ [x, y]`, the product of
+        `TriangularLieAlgebras n strict F`. -/
+        noncomputable def triangularLieBracket (n : ℕ) (strict : Bool) (F : Type*) [Field F] :
+            TriangularLieAlgebras n strict F →ₗ[F] TriangularLieAlgebras n strict F →ₗ[F]
+              TriangularLieAlgebras n strict F :=
+          LinearMap.mul F (TriangularLieAlgebras n strict F)

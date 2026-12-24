@@ -52,3 +52,32 @@ references: [P000015]
 
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FominKirillovAlgebras
+  path: definitions/Catalogue/FominKirillovAlgebras.lean
+  declarations:
+    - name: Catalogue.fominKirillovAntiInvolution
+      lines: [199, 204]
+      source: |-
+        /-- The anti-involution of `E_3`, the linear map that reverses every monomial in the generators:
+        the basis word `y_1 ⋯ y_k` goes to the product `y_k ⋯ y_1` of its letters in reverse order. -/
+        noncomputable def fominKirillovAntiInvolution (F : Type*) [Field F] :
+            FominKirillovAlgebras F →ₗ[F] FominKirillovAlgebras F :=
+          (FominKirillovAlgebras.basis F).constr F fun i =>
+            FominKirillovAlgebras.evalWord F (FominKirillovAlgebras.words.getD i []).reverse
+    - name: Catalogue.FominKirillovAlgebras.evalWord
+      lines: [147, 150]
+      source: |-
+        /-- The element of `E_3` given by a word in the letters `a, b, c` (`0, 1, 2`): the product of its
+        letters, from the left, starting from the empty word. -/
+        noncomputable def evalWord (F : Type*) [Field F] (w : List (Fin 3)) : FominKirillovAlgebras F :=
+          w.foldl (fun x (l : Fin 3) => x * basis F ⟨(l : ℕ) + 1, by have := l.isLt; omega⟩) (basis F 0)
+    - name: Catalogue.FominKirillovAlgebras.words
+      lines: [32, 35]
+      source: |-
+        /-- The basis words `1, a, b, c, ab, ac, ba, bc, aba, abc, bac, abac` of `E_3`, the letters
+        `0, 1, 2` standing for `a = x_{12}`, `b = x_{23}`, and `c = x_{31}`. -/
+        def words : List (List (Fin 3)) :=
+          [[], [0], [1], [2], [0, 1], [0, 2], [1, 0], [1, 2], [0, 1, 0], [0, 1, 2], [1, 0, 2], [0, 1, 0, 2]]

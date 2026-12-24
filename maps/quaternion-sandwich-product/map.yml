@@ -58,3 +58,28 @@ references: [P000451, P000450]
 links:
   Quaternions and spatial rotation § Using quaternions as rotations, Wikipedia: https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation#Using_quaternions_as_rotations
   Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Quaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Quaternions
+  path: definitions/Catalogue/Quaternions.lean
+  declarations:
+    - name: Catalogue.quaternionSandwichProduct
+      lines: [122, 129]
+      source: |-
+        /-- The sandwich product `(q, v) ↦ q v q̄` of a quaternion `q` and a pure quaternion `v`: the
+        coordinates in `i, j, k` of `q v q̄` as polynomials in the coordinates `X 0, …, X 3` of `q` and
+        `X 4, X 5, X 6` of `v`. -/
+        noncomputable def quaternionSandwichProduct (R : Type*) [CommRing R] :
+            Fin 3 → MvPolynomial (Fin (4 + 3)) R :=
+          let q : Quaternions (MvPolynomial (Fin (4 + 3)) R) := ⟨X 0, X 1, X 2, X 3⟩
+          let v : Quaternions (MvPolynomial (Fin (4 + 3)) R) := ⟨0, X 4, X 5, X 6⟩
+          Quaternions.imPart _ (q * v * quaternionConjugation _ q)
+    - name: Catalogue.Quaternions.imPart
+      lines: [42, 46]
+      source: |-
+        /-- The imaginary part of a quaternion, its coordinates in `i, j, k`. -/
+        def Quaternions.imPart (R : Type*) [CommRing R] : Quaternions R →ₗ[R] (Fin 3 → R) where
+          toFun x := ![x.imI, x.imJ, x.imK]
+          map_add' x y := by ext i; fin_cases i <;> simp
+          map_smul' c x := by ext i; fin_cases i <;> simp

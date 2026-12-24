@@ -56,3 +56,72 @@ definition:
 links:
   Invertible matrix, Wikipedia: https://en.wikipedia.org/wiki/Invertible_matrix
   Matrix Inverse, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixInverse.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverFieldExtensions
+  path: definitions/Catalogue/MatrixAlgebrasOverFieldExtensions.lean
+  declarations:
+    - name: Catalogue.matrixInverseOverFieldExtensions
+      lines: [79, 84]
+      source: |-
+        /-- The inverse `X⁻¹ := det(X)⁻¹ adj(X)` of an `n × n` matrix over `L`: its coordinates in the basis
+        `y^k E_ij` as rational functions over `K` of the coordinates of `X`. -/
+        noncomputable def matrixInverseOverFieldExtensions (n d : ℕ) (K : Type*) [Field K] (g : K[X])
+            (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) :
+            Fin (d * (n * n)) → StraightLine.Division.RatFun (d * (n * n)) K :=
+          quotientInverse K g d n hdeg hcoeff
+    - name: Catalogue.quotientInverse
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [822, 832]
+      source: |-
+        /-- The coordinates of the inverse `X⁻¹ := det(X)⁻¹ adj(X)` of the `n × n` matrix `X` over
+        `F[y]/(g)` whose entry `(i, j)` has the coordinates `x (n² k + n i + j)` in the basis
+        `1, y, …, y^(d-1)`, as rational functions of these coordinates over a field `F`, for `g` monic of
+        degree `d`: the formula `quotientInverseAt` at the variables, with the inverse of `det(X)` taken in
+        `F(x)[y]/(g)` with `Ring.inverse`. -/
+        noncomputable def quotientInverse (F : Type*) [Field F] (g : F[X]) (d n : ℕ)
+            (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) :
+            Fin (d * (n * n)) → StraightLine.Division.RatFun (d * (n * n)) F :=
+          quotientInverseAt (g.map (algebraMap F (StraightLine.Division.RatFun (d * (n * n)) F))) d n
+            (Polynomial.degree_map_le.trans hdeg) (by rw [Polynomial.coeff_map, hcoeff, map_one])
+            (StraightLine.Division.vars (d * (n * n)) F)
+    - name: Catalogue.quotientInverseAt
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [793, 803]
+      source: |-
+        /-- The coordinates of `Ring.inverse(det X) adj(X)` for the `n × n` matrix `X` over `K[y]/(g)` with
+        the coordinates `v (n² k + n i + j)` in the basis `1, y, …, y^(d-1)`, for `g` monic of degree `d`
+        over a commutative ring `K`, in the same order. When `det X` is a unit this is the inverse of
+        `X`. -/
+        noncomputable def quotientInverseAt {K : Type*} [CommRing K] (g : K[X]) (d n : ℕ)
+            (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) (v : Fin (d * (n * n)) → K) :
+            Fin (d * (n * n)) → K :=
+          let X := quotientMatrixOfCoords g d n v
+          fun o => (monicQuotientBasis g d hdeg hcoeff).repr
+            ((Ring.inverse X.det • X.adjugate) (finProdFinEquiv.symm (finProdFinEquiv.symm o).2).1
+              (finProdFinEquiv.symm (finProdFinEquiv.symm o).2).2) (finProdFinEquiv.symm o).1
+    - name: Catalogue.quotientMatrixOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [761, 765]
+      source: |-
+        /-- The `n × n` matrix over `S[y]/(g)` whose entry `(i, j)` is `∑ k, v (n² k + n i + j) y^k`. -/
+        noncomputable def quotientMatrixOfCoords {S : Type*} [CommRing S] (g : S[X]) (d n : ℕ)
+            (v : Fin (d * (n * n)) → S) : Matrix (Fin n) (Fin n) (AdjoinRoot g) :=
+          Matrix.of fun i j =>
+            ∑ k : Fin d, v (finProdFinEquiv (k, finProdFinEquiv (i, j))) • AdjoinRoot.root g ^ (k : ℕ)
+    - name: Catalogue.mapQuotientBasis
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [753, 759]
+      source: |-
+        /-- The basis `1, y, …, y^(d-1)` of `S[y]/(g)` for the image over an `R`-algebra `S` of a polynomial
+        `g` over `R` that is monic of degree `d`. -/
+        noncomputable def mapQuotientBasis (S : Type*) [CommRing S] [Algebra R S] (g : R[X]) (d : ℕ)
+            (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) :
+            Basis (Fin d) S (AdjoinRoot (g.map (algebraMap R S))) :=
+          monicQuotientBasis _ d (Polynomial.degree_map_le.trans hdeg)
+            (by rw [Polynomial.coeff_map, hcoeff, map_one])

@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001455
+kind: polynomial
+name: Squaring modulo a monic polynomial
+slug: univariate-polynomial-quotient-squaring
+symbol: 'u \mapsto u^2'
+
+aliases:
+  - Squaring in R[x]/(f)
+
+summary: >-
+  The square of a polynomial of degree less than n, reduced modulo a monic
+  polynomial f of degree n, which is squaring in R[x]/(f).
+
+tags:
+  - algebra
+  - squaring
+  - polynomial
+  - polynomial-quotient
+  - associative-algebra
+
+polynomial:
+  equality: formal
+  degree: 2
+  multidegree: [2]
+  homogeneous: true
+
+operation: squaring
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of $f$, which is the dimension of the algebra.
+  f:
+    type: element
+    description: A monic polynomial of degree $n$ in $R[x]$.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    object: O000395
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+output:
+  symbol: s
+  object: O000395
+  bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+
+definition:
+  type: formula
+  description: >-
+    Write $u = \sum_{i<n} u_ix^i$, and let $c_{m,k}$ be the coefficient of
+    $x^k$ in the remainder of $x^m$ on division by $f$, as in the
+    construction. The square of $u$ in $R[x]/(f)$ collects the products
+    $u_iu_j$ and $u_ju_i$ into one term, so that its coefficients are
+  expression: >-
+    s_k \coloneqq \sum_{i=0}^{n-1} c_{2i,k}\,u_i^2 + 2\sum_{0 \le i < j < n} c_{i+j,k}\,u_i\,u_j\,, \qquad 0 \le k < n\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001454
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+    description: Substitute the same element for both inputs of multiplication.
+
+references: [P000319]
+
+links:
+  Polynomial ring § Quotient ring, Wikipedia: https://en.wikipedia.org/wiki/Polynomial_ring#Quotient_ring
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.UnivariatePolynomialQuotients
+  path: definitions/Catalogue/UnivariatePolynomialQuotients.lean
+  declarations:
+    - name: Catalogue.univariatePolynomialQuotientSquaring
+      lines: [40, 47]
+      source: |-
+        /-- Squaring modulo a monic `f` of degree `n`, `u ↦ u^2 := uu`: the coordinates of `u^2` in the
+        basis `1, x, …, x^(n - 1)` as polynomials in the coordinates of `u`. -/
+        noncomputable def univariatePolynomialQuotientSquaring (n : ℕ) (R : Type*) [CommRing R]
+            (f : Polynomial R) (hdeg : f.degree ≤ n) (hcoeff : f.coeff n = 1) :
+            Fin n → MvPolynomial (Fin n) R :=
+          diagonalPolynomial (UnivariatePolynomialQuotients.basis n R f hdeg hcoeff)
+            (UnivariatePolynomialQuotients.basis n R f hdeg hcoeff)
+            (LinearMap.mul R (UnivariatePolynomialQuotients R f))

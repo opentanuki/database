@@ -13,6 +13,7 @@ tags:
   - associative-algebra
   - matrix-algebra
   - field-extension
+structure: algebra
 
 families: [F000141]
 
@@ -57,9 +58,11 @@ properties:
   - property: unital
     value: true
     justification: The identity matrix $E_{11} + \cdots + E_{nn}$ is the identity.
+    proof: {graph: algebras-of-matrices-properties, node: mfe-unital}
   - property: associative
     value: true
     justification: Matrix multiplication over the field $L$ is associative.
+    proof: {graph: algebras-of-matrices-properties, node: mfe-associative}
   - property: simple
     value: true
     justification: >-
@@ -67,23 +70,81 @@ properties:
       $M_n(L)$, and the matrix units show, as for $M_n(L)$ over $L$, that every
       nonzero two-sided ideal contains every matrix.
     references: [P000313]
+    proof: {graph: algebras-of-matrices-properties, node: mfe-simple}
   - property: semisimple
     value: true
     justification: >-
       As a left module over itself, $M_n(L)$ is the direct sum of its $n$
       columns, each of which is a simple module isomorphic to $L^n$.
     references: [P000313]
+    proof: {graph: algebras-of-matrices-properties, node: mfe-semisimple}
   - property: commutative
     value: true
     assumptions:
       - {parameter: n, predicate: at-most, value: 1}
     justification: The algebra is the field $L$ when $n = 1$.
+    proof: {graph: algebras-of-matrices-properties, node: mfe-commutative-small}
   - property: commutative
     value: false
     assumptions:
       - {parameter: n, predicate: at-least, value: 2}
     justification: The product $E_{12}E_{21} = E_{11}$ differs from $E_{21}E_{12} = E_{22}$.
+    proof: {graph: algebras-of-matrices-properties, node: mfe-not-commutative}
 
 links:
   Matrix ring, Wikipedia: https://en.wikipedia.org/wiki/Matrix_ring
   Matrix Ring, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixRing.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverFieldExtensions
+  path: definitions/Catalogue/MatrixAlgebrasOverFieldExtensions.lean
+  declarations:
+    - name: Catalogue.MatrixAlgebrasOverFieldExtensions
+      lines: [22, 25]
+      source: |-
+        /-- The algebra `M_n(L)` of `n × n` matrices over `L := K[y]/(g)`, viewed as an algebra over the
+        field `K`; its dimension over `K` is `n² d` for `g` of degree `d`. -/
+        abbrev MatrixAlgebrasOverFieldExtensions (n : ℕ) (K : Type*) [Field K] (g : K[X]) : Type _ :=
+          Matrix (Fin n) (Fin n) (AdjoinRoot g)
+    - name: Catalogue.MatrixAlgebrasOverFieldExtensions.basis
+      lines: [27, 32]
+      source: |-
+        /-- The basis `y^k E_ij` of `M_n(L)` over `K`, ordered first by `k` and then by rows: the element
+        with index `n² k + n i + j` is `y^k E_ij`. -/
+        noncomputable def MatrixAlgebrasOverFieldExtensions.basis (n d : ℕ) (K : Type*) [Field K]
+            (g : K[X]) (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) :
+            Basis (Fin (d * (n * n))) K (MatrixAlgebrasOverFieldExtensions n K g) :=
+          matrixBasisOver (monicQuotientBasis g d hdeg hcoeff) n
+    - name: Catalogue.matrixBasisOver
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [689, 715]
+      source: |-
+        /-- The basis `b_k E_ij` of the `n × n` matrices over an `R`-module `B` with basis
+        `b_0, …, b_(d-1)`, ordered first by `k` and then by rows: the element with index `n² k + n i + j` is
+        the matrix with `b_k` in row `i` and column `j` and zero elsewhere. -/
+        noncomputable def matrixBasisOver {B : Type*} [AddCommGroup B] [Module R B] {d : ℕ}
+            (b : Basis (Fin d) R B) (n : ℕ) : Basis (Fin (d * (n * n))) R (Matrix (Fin n) (Fin n) B) :=
+          Basis.ofEquivFun
+            { toFun := fun M o =>
+                b.repr (M (finProdFinEquiv.symm (finProdFinEquiv.symm o).2).1
+                  (finProdFinEquiv.symm (finProdFinEquiv.symm o).2).2) (finProdFinEquiv.symm o).1
+              invFun := fun v => Matrix.of fun i j =>
+                b.equivFun.symm fun k => v (finProdFinEquiv (k, finProdFinEquiv (i, j)))
+              map_add' := fun M N => by
+                funext o
+                simp
+              map_smul' := fun t M => by
+                funext o
+                simp
+              left_inv := fun M => by
+                ext i j
+                simp only [Equiv.symm_apply_apply, Matrix.of_apply]
+                rw [← b.equivFun_apply, LinearEquiv.symm_apply_apply]
+              right_inv := fun v => by
+                funext o
+                obtain ⟨⟨k, ij⟩, rfl⟩ := finProdFinEquiv.surjective o
+                obtain ⟨⟨i, j⟩, rfl⟩ := finProdFinEquiv.surjective ij
+                simp only [Equiv.symm_apply_apply, Matrix.of_apply]
+                rw [← b.equivFun_apply, LinearEquiv.apply_symm_apply] }

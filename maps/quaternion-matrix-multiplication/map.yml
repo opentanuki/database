@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001550
+kind: multilinear
+name: Quaternion matrix multiplication
+slug: quaternion-matrix-multiplication
+symbol: '\mu_{M_n(\mathbb{H})}'
+
+aliases:
+  - Product of quaternion matrices
+  - Multiplication in M_n(H)
+
+summary: >-
+  The product of two n by n matrices with quaternion entries, in which each
+  product of entries is a Hamilton product taken in the order of the factors.
+
+tags:
+  - algebra
+  - associative-algebra
+  - matrix-algebra
+  - matrix-multiplication
+  - quaternion-algebra
+  - bilinear-complexity
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring of the quaternions.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000410
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: Y
+    object: O000410
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: Z
+  object: O000410
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000410
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $x_{pq}$ and $y_{pq}$ for the quaternion entries of $X$ and $Y$ in row
+    $p$ and column $q$. The product $Z = XY$ is the $n \times n$ quaternion
+    matrix with the entries
+  expression: >-
+    z_{pv} \coloneqq \sum_{q=1}^{n} x_{pq}\,y_{qv}\,, \qquad 1 \le p, v \le n\,.
+
+relationships:
+  - type: has-specialization
+    map: M000001
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    description: For $n = 1$ the map is the multiplication of two quaternions.
+  - type: uses
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: n}}
+    description: >-
+      With $X = \sum_s X_se_s$ and $Y = \sum_t Y_te_t$ for matrices $X_s$ and
+      $Y_t$ in $M_n(R)$, the product $XY = \sum_{s,t} (X_sY_t)(e_se_t)$ is a
+      signed combination of the $16$ products $X_sY_t$ of $n \times n$
+      matrices over $R$. A bilinear algorithm for the quaternion product that
+      does not use the commutativity of its coefficients, such as the
+      algorithm of Howell and Lafon with $8$ multiplications, therefore
+      computes $XY$ with as many products of $n \times n$ matrices over $R$.
+    references: [P000005]
+
+references: [P000913, P000915]
+
+links:
+  Quaternionic matrix § Matrix operations, Wikipedia: https://en.wikipedia.org/wiki/Quaternionic_matrix#Matrix_operations
+  Matrix multiplication, Wikipedia: https://en.wikipedia.org/wiki/Matrix_multiplication
+  Matrix Multiplication, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixMultiplication.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverQuaternions
+  path: definitions/Catalogue/MatrixAlgebrasOverQuaternions.lean
+  declarations:
+    - name: Catalogue.quaternionMatrixMultiplication
+      lines: [32, 37]
+      source: |-
+        /-- Quaternion matrix multiplication, the bilinear map `(X, Y) ↦ XY` with `z_pv := ∑ q, x_pq y_qv`,
+        each product a Hamilton product in the order of the factors. -/
+        noncomputable def quaternionMatrixMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            MatrixAlgebrasOverQuaternions n R →ₗ[R] MatrixAlgebrasOverQuaternions n R →ₗ[R]
+              MatrixAlgebrasOverQuaternions n R :=
+          LinearMap.mul R (MatrixAlgebrasOverQuaternions n R)

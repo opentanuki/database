@@ -58,3 +58,23 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IncidenceAlgebrasPreorders
+  path: definitions/Catalogue/IncidenceAlgebrasPreorders.lean
+  declarations:
+    - name: Catalogue.preorderIncidenceCommutator
+      lines: [192, 202]
+      source: |-
+        /-- The commutator of `I(P, F)`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def preorderIncidenceCommutator (N : ℕ) (P : Fin N → Fin N → Prop) [DecidableRel P]
+            (hrefl : ∀ i, P i i) (htrans : ∀ i j k, P i j → P j k → P i k) (F : Type*) [Field F] :
+            IncidenceAlgebrasPreorders N P hrefl htrans F →ₗ[F]
+              IncidenceAlgebrasPreorders N P hrefl htrans F →ₗ[F]
+                IncidenceAlgebrasPreorders N P hrefl htrans F :=
+          LinearMap.mk₂ F (fun x y => x * y - y * x)
+            (fun x x' y => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])
+            (fun x y y' => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])

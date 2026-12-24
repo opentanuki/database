@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001621
+kind: rational
+name: Conformal geometric algebra inverse
+slug: conformal-geometric-algebra-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of conformal geometric algebra, given
+  by the formula of Hitzer and Sangwine for Clifford algebras of five
+  generators.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000347
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000347
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000347
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, 5\}$, let
+    $\hat{x} \coloneqq \sum_S (-1)^{|S|}x_Se_S$,
+    $\tilde{x} \coloneqq \sum_S (-1)^{|S|(|S|-1)/2}x_Se_S$, and
+    $\bar{x} \coloneqq \sum_S (-1)^{|S|(|S|+1)/2}x_Se_S$ be its grade
+    involution, reversion, and Clifford conjugate, and for an element $y$ let
+    $m(y)$ negate the parts of $y$ of grades $1$ and $4$. The product
+    $w \coloneqq x\bar{x}\hat{x}\tilde{x}$ has parts of grades $0$, $1$, and $4$
+    only, and $D(x) \coloneqq w\,m(w)$ is a scalar. The element $x$ is
+    invertible exactly when $D(x)$ is invertible in $R$, with inverse
+  expression: >-
+    x^{-1} \coloneqq D(x)^{-1}\,\bar{x}\hat{x}\tilde{x}\,m(w)\,.
+
+relationships:
+  - type: specialization-of
+    map: M001605
+    bindings: {p: 4, q: 1, R: {parameter: R}}
+    description: >-
+      It is the inverse of $Cl_{p,q}(R)$ with $p = 4$ and $q = 1$.
+  - type: uses
+    map: M001244
+    bindings: {R: {parameter: R}}
+    description: It multiplies by the reversion $\tilde{x}$.
+
+references: [P000928, P000849]
+
+links:
+  Conformal geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Conformal_geometric_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConformalGeometricAlgebra
+  path: definitions/Catalogue/ConformalGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.conformalGeometricAlgebraInverse
+      lines: [128, 136]
+      source: |-
+        /-- The inverse `x⁻¹ := D(x)⁻¹ x̄ x̂ x̃ m(w)` in conformal geometric algebra over a field `F`, where
+        `w := x x̄ x̂ x̃` and `D(x)` is the coefficient of `1` in `w m(w)`: its coordinates as rational
+        functions of the coordinates of `x`, the formula `ConformalGeometricAlgebra.inverseFormula` at the
+        generic element. That `w m(w)` has no other part is as checked symbolically outside Lean, not in
+        Lean. -/
+        noncomputable def conformalGeometricAlgebraInverse (F : Type*) [Field F] :
+            Fin 32 → StraightLine.Division.RatFun 32 F :=
+          ConformalGeometricAlgebra.inverseFormula _
+            (StructAlg.equivFun.symm (StraightLine.Division.vars 32 F))
+    - name: Catalogue.ConformalGeometricAlgebra.inverseFormula
+      lines: [105, 114]
+      source: |-
+        /-- The inverse formula of conformal geometric algebra over a field `K`: `D(x)⁻¹ x̄ x̂ x̃ m(w)`,
+        where `x̄`, `x̂`, and `x̃` are the Clifford conjugate, grade involution, and reversion of `x`,
+        `w := x x̄ x̂ x̃`, `m` negates the parts of grades `1` and `4`, and `D(x)` is the coefficient of `1`
+        in `w m(w)`. -/
+        noncomputable def ConformalGeometricAlgebra.inverseFormula (K : Type*) [Field K]
+            (x : ConformalGeometricAlgebra K) : ConformalGeometricAlgebra K :=
+          let y := cliffordConjugation 4 1 K x * cliffordGradeInvolution 4 1 K x * cliffordReversion 4 1 K x
+          let w := x * y
+          let mw := ConformalGeometricAlgebra.negateGradesOneFour K w
+          ((w * mw) 0)⁻¹ • (y * mw)
+    - name: Catalogue.ConformalGeometricAlgebra.negateGradesOneFour
+      lines: [97, 103]
+      source: |-
+        /-- The linear map `m` of conformal geometric algebra that negates the parts of grades `1` and `4`,
+        multiplying the coordinate at `e_S` by `-1` when `|S|` is `1` or `4`. -/
+        def ConformalGeometricAlgebra.negateGradesOneFour (K : Type*) [CommRing K] :
+            ConformalGeometricAlgebra K →ₗ[K] ConformalGeometricAlgebra K :=
+          StructAlg.diagMap fun a : Fin 32 =>
+            if (univ.filter fun s : Fin 5 => (a : ℕ).testBit s).card = 1 ∨
+                (univ.filter fun s : Fin 5 => (a : ℕ).testBit s).card = 4 then -1 else 1

@@ -9,6 +9,7 @@ summary: >-
   vector of a symplectic space over the prime field, in which the bracket adds
   the indices and multiplies by the symplectic form.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000163]
 
 parameters:
@@ -28,9 +29,13 @@ construction:
   type: multiplication-table
   coefficient_ring: D000002
   definition: |
-    Let $\omega$ be a nondegenerate alternating form on
-    $\mathbb F_p^{2m}$. The algebra has basis $e_\alpha$ for the nonzero
-    $\alpha \in \mathbb F_p^{2m}$, so its dimension is $p^{2m} - 1$, and the
+    Let $\omega$ be the standard nondegenerate alternating form on
+    $\mathbb F_p^{2m}$, given by
+    $\omega(\alpha, \beta) \coloneqq \sum_{i=1}^{m} (\alpha_i\beta_{m+i} - \alpha_{m+i}\beta_i)$.
+    The algebra has basis $e_\alpha$ for the nonzero
+    $\alpha \in \mathbb F_p^{2m}$, listed in lexicographic order of
+    $(\alpha_1, \ldots, \alpha_{2m})$ with $0 < 1 < \cdots < p - 1$, so its
+    dimension is $p^{2m} - 1$, and the
     bracket of basis elements is
 
     $$[e_\alpha, e_\beta] \coloneqq \omega(\alpha, \beta)\, e_{\alpha+\beta}\,,$$
@@ -53,7 +58,66 @@ properties:
       $e_\alpha, e_\beta, e_\gamma$, the coefficient of $e_{\alpha+\beta+\gamma}$
       collects the terms $\omega(\alpha,\beta)\,(\omega(\beta,\gamma) + \omega(\gamma,\beta))$
       and their cyclic shifts, each of which vanishes.
+    proof: {graph: modular-lie-algebras-properties, node: sb-lie}
   - property: anticommutative
     value: true
     justification: The form $\omega$ is alternating, so $[e_\alpha, e_\alpha] = 0$, and the bracket is bilinear.
+    proof: {graph: modular-lie-algebras-properties, node: sb-anticommutative}
+
 references: [P000257, P000358]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SymplecticBlockLieAlgebras
+  path: definitions/Catalogue/SymplecticBlockLieAlgebras.lean
+  declarations:
+    - name: Catalogue.SymplecticBlockLieAlgebras
+      lines: [42, 48]
+      source: |-
+        /-- The symplectic Block Lie algebra `L(𝔽_p^{2m}, ω)` over a field `F` of characteristic `p`: the
+        Lie algebra with basis `e_α` for the nonzero `α ∈ 𝔽_p^{2m}` and bracket
+        `[e_α, e_β] := ω(α, β) e_{α+β}`, with `e_0 := 0`, the product of this type. For `m = 0` it is the
+        zero algebra; the record takes `m ≥ 1`. -/
+        abbrev SymplecticBlockLieAlgebras (m p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [CharP F p] :
+            Type _ :=
+          StructAlg F (SymplecticBlockLieAlgebras.tensor m p F)
+    - name: Catalogue.SymplecticBlockLieAlgebras.basis
+      lines: [50, 53]
+      source: |-
+        /-- The basis `e_α`, `α ∈ 𝔽_p^{2m} ∖ {0}`, of `L(𝔽_p^{2m}, ω)`, in lexicographic order of `α`. -/
+        noncomputable def SymplecticBlockLieAlgebras.basis (m p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
+            [CharP F p] : Basis (Fin (p ^ (2 * m) - 1)) F (SymplecticBlockLieAlgebras m p F) :=
+          StructAlg.basis
+    - name: Catalogue.SymplecticBlockLieAlgebras.tensor
+      lines: [31, 38]
+      source: |-
+        /-- The structure constants of `L(𝔽_p^{2m}, ω)`: `[e_α, e_β] := ω(α, β) e_{α+β}`, with `e_0 := 0`,
+        the value `ω(α, β) ∈ 𝔽_p` read in `R` through its characteristic `p`. -/
+        def tensor (m p : ℕ) (R : Type*) [CommRing R] [CharP R p] :
+            Tensor (p ^ (2 * m) - 1) (p ^ (2 * m) - 1) (p ^ (2 * m) - 1) R :=
+          fun a b c =>
+            if vec m p c = vec m p a + vec m p b then
+              ZMod.castHom (dvd_refl p) R (omega m p (vec m p a) (vec m p b))
+            else 0
+    - name: Catalogue.SymplecticBlockLieAlgebras.vec
+      lines: [22, 24]
+      source: |-
+        /-- The vector `α ∈ 𝔽_p^{2m}` of the basis element at the index `a`: the base-`p` digits of `a + 1`,
+        most significant first. -/
+        def vec (m p a : ℕ) : Fin (2 * m) → ZMod p := fun i => (digitsVec p (2 * m) (a + 1) i : ZMod p)
+    - name: Catalogue.SymplecticBlockLieAlgebras.omega
+      lines: [26, 29]
+      source: |-
+        /-- The standard symplectic form `ω(α, β) := ∑_{i=1}^m (α_i β_{m+i} - α_{m+i} β_i)` on `𝔽_p^{2m}`,
+        with `α_i` at the index `i - 1`. -/
+        def omega (m p : ℕ) (α β : Fin (2 * m) → ZMod p) : ZMod p :=
+          ∑ i : Fin m, (α ⟨i, by omega⟩ * β ⟨m + i, by omega⟩ - α ⟨m + i, by omega⟩ * β ⟨i, by omega⟩)
+    - name: Catalogue.digitsVec
+      module: Catalogue.Support.LeibnizNilpotent
+      path: definitions/Catalogue/Support/LeibnizNilpotent.lean
+      lines: [88, 91]
+      source: |-
+        /-- The base-`b` digits of `t` as a vector of length `len`, most significant first: the entry at
+        `i` is `⌊t / b^(len - 1 - i)⌋ mod b`. For `t < b^len` this lists the vectors of digits in
+        lexicographic order as `t` increases. -/
+        def digitsVec (b len t : ℕ) : Fin len → ℕ := fun i => t / b ^ (len - 1 - i) % b

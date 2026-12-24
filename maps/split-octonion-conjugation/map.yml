@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001601
+kind: multilinear
+name: Split octonion conjugation
+slug: split-octonion-conjugation
+symbol: 'x \mapsto \bar{x}'
+
+summary: >-
+  The conjugation of a split octonion, which in Zorn's vector-matrix form swaps
+  the two scalars and negates the two vectors.
+
+tags: [algebra, hypercomplex, cayley-dickson, octonions]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, including rings in which 2 is not invertible.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000303
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\bar{x}'
+  object: O000303
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000303
+  bindings: {R: {parameter: R}}
+  operation: conjugation
+  description: >-
+    Write the split octonion $x$ as the vector matrix
+    $\left(\begin{smallmatrix} a & u \\ v & b \end{smallmatrix}\right)$ with
+    scalars $a, b \in R$ and vectors $u, v \in R^3$. Its conjugate, the
+    involution that reverses products and adds to $x$ the multiple
+    $(a + b)(e_1 + e_2)$ of the identity, is
+  expression: >-
+    \bar{x} \coloneqq \begin{pmatrix} b & -u \\ -v & a \end{pmatrix}\,.
+
+references: [P000305, P000306]
+
+links:
+  Split-octonion § Conjugate, norm and inverse, Wikipedia: https://en.wikipedia.org/wiki/Split-octonion#Conjugate,_norm_and_inverse
+  Split-octonion § Zorn's vector-matrix algebra, Wikipedia: https://en.wikipedia.org/wiki/Split-octonion#Zorn's_vector-matrix_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitOctonions
+  path: definitions/Catalogue/SplitOctonions.lean
+  declarations:
+    - name: Catalogue.splitOctonionConjugation
+      lines: [104, 111]
+      source: |-
+        /-- Split octonion conjugation `(a, u; v, b) ↦ (b, -u; -v, a)`, which swaps the coordinates of
+        `e_1` and `e_2` and negates the others. -/
+        def splitOctonionConjugation (R : Type*) [CommRing R] :
+            SplitOctonions R →ₗ[R] SplitOctonions R :=
+          Hypercomplex.structAlgLinear
+            { toFun := fun x => ![x 7, -x 1, -x 2, -x 3, -x 4, -x 5, -x 6, x 0]
+              map_add' := fun x y => by funext k; fin_cases k <;> simp [add_comm]
+              map_smul' := fun c x => by funext k; fin_cases k <;> simp }
+    - name: Catalogue.Hypercomplex.structAlgLinear
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [100, 104]
+      source: |-
+        /-- A linear map of `Fin d → R` as a linear map of `StructAlg R T`, whose elements are their
+        coordinate vectors. -/
+        def structAlgLinear {R : Type*} [CommRing R] {d : ℕ} {T : Tensor d d d R}
+            (f : (Fin d → R) →ₗ[R] (Fin d → R)) : StructAlg R T →ₗ[R] StructAlg R T :=
+          f

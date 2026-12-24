@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001378
+kind: multilinear
+name: Fp¹² Frobenius map
+slug: fp12-frobenius
+symbol: 'a \mapsto a^p'
+
+aliases:
+  - Fp12 Frobenius
+  - Frobenius endomorphism of Fp12
+
+summary: >-
+  The Frobenius automorphism of the degree-12 pairing field, which raises an
+  element to the power p, is linear over the prime field, and replaces costly
+  powers in the final exponentiation of a pairing.
+
+tags: [algebra, finite-field, field-extension]
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints: [The prime p is greater than 3.]
+  beta:
+    type: scalar
+    description: A non-square in $K$.
+  xi:
+    type: element
+    description: >-
+      An element $\xi = \xi_0 + \xi_1u$ of $K[u]/(u^2 - \beta)$ that is neither
+      a square nor a cube.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints: [K is the field of integers modulo p.]
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000381
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+output:
+  symbol: '\sigma(a)'
+  object: O000381
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000381
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+  operation: frobenius
+  coefficient_ring: D000002
+  description: >-
+    Write $a = \sum_e a_e\,e$ over the twelve basis elements $e$, with
+    coordinates $a_e \in K$. Since $a_e^p = a_e$ and the Frobenius map is a
+    ring homomorphism, it is $K$-linear and determined by the images
+    $\sigma(e) \coloneqq e^p$ of the basis elements, fixed elements of the field
+    that are written in the basis once and for all. For example
+    $\sigma(u) = \beta^{(p-1)/2}u = -u$, and when $p \equiv 1 \pmod 6$,
+    $\sigma(v) = \xi^{(p-1)/3}v$ and $\sigma(w) = \xi^{(p-1)/6}w$. The image of
+    $a$ is
+  expression: >-
+    \sigma(a) \coloneqq a^p = \sum_{e} a_e\,\sigma(e)\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000673
+    bindings: {n: 12, g: {literal: 'y^12 - 2 xi_0 y^6 + xi_0^2 - beta xi_1^2'}, K: {parameter: K}}
+    description: >-
+      After the change of basis that sends $y$ to $w$, it is the Frobenius
+      map of the field in the polynomial basis of the minimal polynomial of $w$.
+
+references: [P000883, P000881, P000325]
+
+links:
+  Pairing-based cryptography, Wikipedia: https://en.wikipedia.org/wiki/Pairing-based_cryptography
+  Extension Field, Wolfram MathWorld: https://mathworld.wolfram.com/ExtensionField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PairingDegree12ExtensionFields
+  path: definitions/Catalogue/PairingDegree12ExtensionFields.lean
+  declarations:
+    - name: Catalogue.fp12Frobenius
+      lines: [96, 101]
+      source: |-
+        /-- The `Fp¹²` Frobenius map `σ(a) := a^p` over the field `K := ZMod p` for a prime `p`, which is
+        `K`-linear. -/
+        noncomputable def fp12Frobenius (p : ℕ) [Fact p.Prime] (β : ZMod p)
+            (ξ : PairingQuadraticExtensionFields p β) :
+            PairingDegree12ExtensionFields p β ξ →ₗ[ZMod p] PairingDegree12ExtensionFields p β ξ :=
+          (FiniteField.frobeniusAlgHom (ZMod p) (PairingDegree12ExtensionFields p β ξ)).toLinearMap

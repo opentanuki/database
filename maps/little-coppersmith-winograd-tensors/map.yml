@@ -68,6 +68,16 @@ definition:
   expression: >-
     z_k \coloneqq \sum_{i, j \in \{0, \ldots, q\}^N} \Bigl(\prod_{t=1}^{N} \tau_{i_tj_tk_t}\Bigr) x_i\,y_j\,.
 
+relationships:
+  - type: restriction-of
+    map: M001469
+    bindings: {q: {parameter: q}, N: {parameter: N}, R: {parameter: R}}
+    description: >-
+      The little Coppersmith-Winograd tensor is the restriction of the big one
+      to the coordinates $0, \ldots, q$ of each factor, and the same holds for
+      their Kronecker powers.
+    references: [P000105]
+
 references: [P000104, P000454, P000105]
 
 featured_specializations:
@@ -75,3 +85,18 @@ featured_specializations:
     name: Little Coppersmith-Winograd tensor
   - parameters: {N: 2}
     name: Kronecker square
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.LittleCoppersmithWinogradTensors
+  path: definitions/Catalogue/Maps/LittleCoppersmithWinogradTensors.lean
+  declarations:
+    - name: Catalogue.littleCoppersmithWinogradTensors
+      lines: [18, 23]
+      source: |-
+        /-- The `N`-th Kronecker power of the little Coppersmith-Winograd product on `R^{q+1}`:
+        `z_k := ∑ i, j, (∏ t, τ_{i_t j_t k_t}) x_i y_j` for tuples `i, j, k ∈ {0, …, q}^N` in
+        lexicographic order, where `τ` is the coefficient tensor of `φ`. The record takes `q, N ≥ 1`. -/
+        def littleCoppersmithWinogradTensors (q N : ℕ) (R : Type*) [CommRing R] :
+            (Fin ((q + 1) ^ N) → R) →ₗ[R] (Fin ((q + 1) ^ N) → R) →ₗ[R] (Fin ((q + 1) ^ N) → R) :=
+          tensorBilin ((Tensor.coppersmithWinograd q : Tensor (q + 1) (q + 1) (q + 1) R).kronPow N)

@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001285
+kind: multilinear
+name: Additive Fourier transform over GF(2^m)
+slug: additive-fourier-transform
+symbol: 'f \mapsto \bigl(f(\beta + \omega_l)\bigr)_l'
+
+aliases:
+  - Additive FFT
+  - Evaluation of a polynomial on an F_2-subspace of GF(2^m)
+
+summary: >-
+  The evaluation of a polynomial of degree less than 2^k over the field with
+  2^m elements, given by its coefficients, at the 2^k points of a shifted
+  F_2-linear subspace of the field, which is the transform computed by the
+  additive fast Fourier transform of Gao and Mateer.
+
+tags:
+  - finite-field
+  - characteristic-two
+  - polynomial
+  - transform
+
+operation: transform
+
+parameters:
+  m:
+    type: positive-integer
+    description: The degree of the field $F$ over $\mathbb{F}_2$.
+  k:
+    type: nonnegative-integer
+    description: The dimension of the subspace over $\mathbb{F}_2$, so that it has $2^k$ points.
+    constraints:
+      - k is at most m.
+  F:
+    type: finite-field
+    domain: D000010
+    description: The field $\mathbb{F}_{2^m}$ with $2^m$ elements.
+  basis:
+    type: tuple
+    description: >-
+      Elements $(v_0, \ldots, v_{k-1})$ of $F$ that are linearly independent
+      over $\mathbb{F}_2$.
+  beta:
+    type: scalar
+    description: An element of $F$ by which the subspace is shifted.
+
+base_ring: F
+
+inputs:
+  - symbol: f
+    dimension: {expression: '2^k', latex: '2^k'}
+    description: >-
+      The coefficients $f_0, \ldots, f_{2^k-1}$ of a polynomial
+      $f(x) = \sum_i f_ix^i$ over $F$ of degree less than $2^k$.
+output:
+  symbol: '\hat{f}'
+  dimension: {expression: '2^k', latex: '2^k'}
+  description: The values $\hat{f}_0, \ldots, \hat{f}_{2^k-1}$ of $f$ at the points of the shifted subspace.
+
+definition:
+  type: formula
+  description: >-
+    For $0 \le l < 2^k$ with binary digits $l = l_0 + 2l_1 + \cdots +
+    2^{k-1}l_{k-1}$, let $\omega_l \coloneqq l_0v_0 + l_1v_1 + \cdots +
+    l_{k-1}v_{k-1}$, so that the points $\omega_l$ run through the
+    $\mathbb{F}_2$-linear span $W$ of $v_0, \ldots, v_{k-1}$ and the points
+    $\beta + \omega_l$ through the affine subspace $\beta + W$, which is $W$
+    itself when $\beta = 0$. The transform evaluates $f$ at these points,
+  expression: >-
+    \hat{f}_l \coloneqq \sum_{i=0}^{2^k-1} f_i\,(\beta + \omega_l)^i\,, \qquad 0 \le l < 2^k\,.
+
+references: [P000872, P000873]
+
+featured_specializations:
+  - parameters: {beta: 0}
+    name: Evaluation on a linear subspace
+  - parameters: {k: {parameter: m}, beta: 0}
+    name: Evaluation at every element of GF(2^m)
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.AdditiveFourierTransform
+  path: definitions/Catalogue/Maps/AdditiveFourierTransform.lean
+  declarations:
+    - name: Catalogue.additiveFourierTransform
+      lines: [12, 18]
+      source: |-
+        /-- The additive Fourier transform: the values `f̂_l := ∑ i < 2^k, f_i (β + ω_l)^i` of
+        `f = ∑ i < 2^k, f_i x^i` at the points `β + ω_l` of the shifted span of `v_0, …, v_{k-1}`, for
+        `l < 2^k`. The record's field is `F = GF(2^m)` and `v_0, …, v_{k-1}` are linearly independent over
+        `GF(2)`, so that the points are distinct; the definition accepts every field and every `v`. -/
+        def additiveFourierTransform (k : ℕ) (F : Type*) [Field F] (v : Fin k → F) (β : F) :
+            (Fin (2 ^ k) → F) →ₗ[F] (Fin (2 ^ k) → F) :=
+          (Matrix.of fun l i : Fin (2 ^ k) => (β + subspacePoint v l) ^ (i : ℕ)).mulVecLin
+    - name: Catalogue.subspacePoint
+      lines: [7, 10]
+      source: |-
+        /-- The point `ω_l := l_0v_0 + l_1v_1 + ⋯ + l_{k-1}v_{k-1}` of the span of `v_0, …, v_{k-1}`, for
+        the binary digits `l_t` of `l`. -/
+        def subspacePoint {F : Type*} [Field F] {k : ℕ} (v : Fin k → F) (l : ℕ) : F :=
+          ∑ t : Fin k, if l.testBit t then v t else 0

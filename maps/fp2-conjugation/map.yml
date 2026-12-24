@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001369
+kind: multilinear
+name: Fp² conjugation
+slug: fp2-conjugation
+symbol: 'a \mapsto \bar{a}'
+
+aliases:
+  - Fp2 conjugation
+  - Frobenius map of Fp2
+
+summary: >-
+  The nontrivial automorphism of the quadratic pairing field, which negates
+  the coordinate of u and equals the Frobenius map raising an element to the
+  power p.
+
+tags: [algebra, finite-field, field-extension]
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints: [The prime p is greater than 3.]
+  beta:
+    type: scalar
+    description: A non-square in $K$.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints: [K is the field of integers modulo p.]
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000379
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, K: {parameter: K}}
+output:
+  symbol: '\bar{a}'
+  object: O000379
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000379
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, K: {parameter: K}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $a = a_0 + a_1u$ with coordinates in $K$. Since $\beta$ is not a
+    square, $u^p = \beta^{(p-1)/2}u = -u$, so the Frobenius map $a \mapsto a^p$
+    is the conjugation
+  expression: >-
+    \bar{a} \coloneqq a^p = a_0 - a_1u\,.
+
+relationships:
+  - type: specialization-of
+    map: M000673
+    bindings: {n: 2, g: {literal: 'y^2 - beta'}, K: {parameter: K}}
+    description: It is the Frobenius map of the extension of degree 2 defined by $y^2 - \beta$.
+
+references: [P000883, P000325]
+
+links:
+  Pairing-based cryptography, Wikipedia: https://en.wikipedia.org/wiki/Pairing-based_cryptography
+  Extension Field, Wolfram MathWorld: https://mathworld.wolfram.com/ExtensionField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PairingQuadraticExtensionFields
+  path: definitions/Catalogue/PairingQuadraticExtensionFields.lean
+  declarations:
+    - name: Catalogue.fp2Conjugation
+      lines: [69, 79]
+      source: |-
+        /-- `Fp²` conjugation `a_0 + a_1u ↦ a_0 - a_1u`, the algebra automorphism of `K[u]/(u^2 - β)` that
+        sends `u` to `-u`, which is the Frobenius map `a ↦ a^p` when `p` is an odd prime and `β` is not a
+        square, since then `u^p = β^((p-1)/2) u = -u`. -/
+        noncomputable def fp2Conjugation (p : ℕ) (β : ZMod p) :
+            PairingQuadraticExtensionFields p β →ₗ[ZMod p] PairingQuadraticExtensionFields p β :=
+          (AdjoinRoot.liftAlgHom (Polynomial.X ^ 2 - Polynomial.C β) (Algebra.ofId _ _)
+            (-AdjoinRoot.root _)
+            (by
+              have h := AdjoinRoot.eval₂_root (Polynomial.X ^ 2 - Polynomial.C β)
+              simp only [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_C] at h
+              simpa using h)).toLinearMap

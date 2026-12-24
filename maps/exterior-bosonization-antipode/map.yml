@@ -51,3 +51,25 @@ references: [P000013]
 
 links:
   Hopf algebra § Properties of the antipode, Wikipedia: https://en.wikipedia.org/wiki/Hopf_algebra#Properties_of_the_antipode
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ExteriorBosonizationHopfAlgebras
+  path: definitions/Catalogue/ExteriorBosonizationHopfAlgebras.lean
+  declarations:
+    - name: Catalogue.exteriorBosonizationAntipode
+      lines: [241, 253]
+      source: |-
+        /-- The antipode of `E(n)`, the linear map with `S(g^a x_I) := (-1)^(a|I|) g^(a+|I|) x_I`,
+        exponents of `g` taken modulo `2`. The record gives it as the algebra antiautomorphism with
+        `S(g) = g` and `S(x_i) = g x_i`; this is not proved here, and the tests compare it with that
+        antiautomorphism on every basis element for `n = 2` and `n = 3`. -/
+        noncomputable def exteriorBosonizationAntipode (n : ℕ) (F : Type*) [Field F] :
+            ExteriorBosonizationHopfAlgebras n F →ₗ[F] ExteriorBosonizationHopfAlgebras n F :=
+          (ExteriorBosonizationHopfAlgebras.basis n F).constr F fun u =>
+            let a : Fin 2 := (ExteriorBosonizationHopfAlgebras.indexEquiv n u).1
+            let I : Fin (2 ^ n) := (ExteriorBosonizationHopfAlgebras.indexEquiv n u).2
+            ((-1 : F) ^ ((a : ℕ) * ExteriorBosonizationHopfAlgebras.card n I)) •
+              ExteriorBosonizationHopfAlgebras.basis n F
+                ((ExteriorBosonizationHopfAlgebras.indexEquiv n).symm
+                  (⟨((a : ℕ) + ExteriorBosonizationHopfAlgebras.card n I) % 2, Nat.mod_lt _ (by norm_num)⟩, I))

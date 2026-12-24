@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001027
+kind: multilinear
+name: Split-complex conjugation
+slug: split-complex-conjugation
+symbol: 'z \mapsto \bar{z}'
+
+summary: >-
+  The conjugate of a split-complex number, which negates the coefficient of j.
+
+tags: [algebra, hypercomplex, clifford-algebra, group-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000306
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\bar{z}'
+  object: O000306
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000306
+  bindings: {R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + bj$ in the basis $1, j$. The conjugate of $z$ negates the coefficient of $j$:
+  expression: >-
+    \bar{z} \coloneqq a - bj\,.
+
+relationships:
+  - type: specialization-of
+    map: M000695
+    bindings: {p: 1, q: 0, R: {parameter: R}}
+    description: >-
+      It is the Clifford conjugation of $Cl_{1,0}(R)$, which there coincides with the grade
+      involution.
+
+references: [P000342]
+
+links:
+  Split-complex number § Conjugate, modulus, and bilinear form, Wikipedia: https://en.wikipedia.org/wiki/Split-complex_number#Conjugate,_modulus,_and_bilinear_form
+  Split-Complex Number, Wolfram MathWorld: https://mathworld.wolfram.com/Split-ComplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitComplexNumbers
+  path: definitions/Catalogue/SplitComplexNumbers.lean
+  declarations:
+    - name: Catalogue.splitComplexConjugation
+      lines: [38, 41]
+      source: |-
+        /-- Split-complex conjugation `a + bj ↦ a - bj`, the linear map that fixes `1` and negates `j`. -/
+        noncomputable def splitComplexConjugation (R : Type*) [CommRing R] :
+            SplitComplexNumbers R →ₗ[R] SplitComplexNumbers R :=
+          Hypercomplex.diagonalMap (SplitComplexNumbers.basis R) ![1, -1]
+    - name: Catalogue.Hypercomplex.diagonalMap
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [46, 49]
+      source: |-
+        /-- The linear map that multiplies each basis element `b a` by the scalar `s a`. -/
+        noncomputable def diagonalMap {R A ι : Type*} [CommRing R] [AddCommGroup A] [Module R A]
+            (b : Basis ι R A) (s : ι → R) : A →ₗ[R] A :=
+          b.constr R fun a => s a • b a

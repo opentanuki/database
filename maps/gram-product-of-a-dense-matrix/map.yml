@@ -23,6 +23,8 @@ polynomial:
   homogeneous: true
 operation: gram-product
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -63,3 +65,35 @@ references: [P000150, P000455]
 links:
   Gram matrix, Wikipedia: https://en.wikipedia.org/wiki/Gram_matrix
   Gram Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/GramMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.GramProductOfADenseMatrix
+  path: definitions/Catalogue/Maps/GramProductOfADenseMatrix.lean
+  declarations:
+    - name: Catalogue.gramProductOfADenseMatrix
+      lines: [11, 16]
+      source: |-
+        /-- The Gram product `A ↦ AAᵀ` of a dense `n × p` matrix `A`, given by its entries in row-major
+        order: the entries `C_ij := ∑ k, A_ik A_jk`, `i ≤ j`, in row-major order, as polynomials in the
+        coordinates of `A`. -/
+        noncomputable def gramProductOfADenseMatrix (R : Type*) [CommRing R] (n p : ℕ) :
+            Fin (n * (n + 1) / 2) → MvPolynomial (Fin (n * p)) R :=
+          upperEntries n (denseOfCoords n p X * (denseOfCoords n p X).transpose)
+    - name: Catalogue.denseOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [289, 291]
+      source: |-
+        /-- The `r × c` matrix with the entries `x` in row-major order. -/
+        def denseOfCoords (r c : ℕ) (x : Fin (r * c) → A) : Matrix (Fin r) (Fin c) A :=
+          Matrix.of fun i j => x (finProdFinEquiv (i, j))
+    - name: Catalogue.upperEntries
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [363, 366]
+      source: |-
+        /-- The entries of an `n × n` matrix on and above the diagonal, in row-major order. -/
+        def upperEntries (n : ℕ) (M : Matrix (Fin n) (Fin n) A) : Fin (n * (n + 1) / 2) → A :=
+          fun o => M ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).1
+            ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).2

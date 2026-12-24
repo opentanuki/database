@@ -57,3 +57,21 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.QuasiassociativeMatrixMutations
+  path: definitions/Catalogue/QuasiassociativeMatrixMutations.lean
+  declarations:
+    - name: Catalogue.mutatedMatrixCommutator
+      lines: [93, 101]
+      source: |-
+        /-- The commutator `[x, y]_λ := x ·_λ y - y ·_λ x` in `M_n(F)^(λ)`. -/
+        noncomputable def mutatedMatrixCommutator (n : ℕ) (F : Type*) [Field F] (lam : F) :
+            QuasiassociativeMatrixMutations n F lam →ₗ[F] QuasiassociativeMatrixMutations n F lam →ₗ[F]
+              QuasiassociativeMatrixMutations n F lam :=
+          LinearMap.mk₂ F (fun x y => x * y - y * x)
+            (fun x x' y => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])
+            (fun x y y' => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])

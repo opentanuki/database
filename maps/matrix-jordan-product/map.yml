@@ -18,6 +18,7 @@ parameters:
   F:
     type: field
     description: "The base field."
+    constraints: [The characteristic of F is not 2.]
 
 base_ring: F
 
@@ -39,9 +40,24 @@ definition:
   bindings: {n: {parameter: n}, F: {parameter: F}}
   operation: multiplication
   description: >-
-    The product of two elements $x$ and $y$ of $M_n(F)^{+}$ is
+    Write $xy$ for the matrix product. The product of two elements $x$ and
+    $y$ of $M_n(F)^{+}$ is their Jordan product
   expression: >-
-    z \coloneqq xy\,.
+    z \coloneqq x \circ y = \tfrac12\,(xy + yx)\,.
 
 links:
   Jordan algebra § Special Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Jordan_algebra#Special_Jordan_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasFullMatrices
+  path: definitions/Catalogue/JordanAlgebrasFullMatrices.lean
+  declarations:
+    - name: Catalogue.matrixJordanProduct
+      lines: [52, 56]
+      source: |-
+        /-- The Jordan product of `M_n(F)^+`, the bilinear map `(x, y) ↦ x ∘ y = (xy + yx) / 2`. -/
+        noncomputable def matrixJordanProduct (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] :
+            JordanAlgebrasFullMatrices n F →ₗ[F] JordanAlgebrasFullMatrices n F →ₗ[F]
+              JordanAlgebrasFullMatrices n F :=
+          LinearMap.mul F (JordanAlgebrasFullMatrices n F)

@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001204
+kind: multilinear
+name: Degenerate Clifford inner product
+slug: degenerate-clifford-inner-product
+symbol: 'x \bullet y'
+aliases:
+  - Fat dot product
+
+summary: >-
+  The inner product of a degenerate Clifford algebra that takes the part of
+  grade |r - s| of the product of blades of grades r and s, also called the
+  fat dot product.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: inner-product
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  - symbol: y
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000340
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{1,
+    \ldots, p + q + r\}$, let $N(S, T)$ be the number of pairs $(s, t) \in S
+    \times T$ with $s > t$, and let $\varepsilon(A)$ be the product of the
+    squares $\varepsilon_i$ of the generators $e_i$ with $i \in A$, where the
+    first $r$ generators square to $0$, the next $p$ to $1$, and the last $q$ to
+    $-1$. The inner product of two blades $e_S$ and $e_T$ is the part of
+    $e_Se_T$ of grade $||S| - |T||$, which is $e_Se_T$ itself when one of $S$
+    and $T$ contains the other and is $0$ otherwise, so the coefficients of the
+    inner product of $x$ and $y$ are, for $U \subseteq \{1, \ldots, p + q +
+    r\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U,\ S \subseteq T \text{ or } T \subseteq S} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,y_T\,.
+
+references: [P000845, P000848]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DegenerateCliffordAlgebras
+  path: definitions/Catalogue/DegenerateCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.degenerateCliffordInnerProduct
+      lines: [150, 160]
+      source: |-
+        /-- The inner product of `Cl_{p,q,r}(R)`, the bilinear map with coordinates
+        `z_U := ∑_{S △ T = U, S ⊆ T or T ⊆ S} (-1)^N(S, T) ε(S ∩ T) x_S y_T`: the products of blades one
+        of whose index sets contains the other, that is, whose indices `a` and `b` satisfy
+        `a &&& b = a` or `a &&& b = b`. -/
+        noncomputable def degenerateCliffordInnerProduct (p q r : ℕ) (R : Type*) [CommRing R] :
+            DegenerateCliffordAlgebras p q r R →ₗ[R] DegenerateCliffordAlgebras p q r R →ₗ[R]
+              DegenerateCliffordAlgebras p q r R :=
+          tensorBilin fun a b c =>
+            if (a : ℕ) ^^^ (b : ℕ) = c ∧ ((a : ℕ) &&& (b : ℕ) = a ∨ (a : ℕ) &&& (b : ℕ) = b) then
+              DegenerateCliffordAlgebras.sign p q r R a b
+            else 0
+    - name: Catalogue.DegenerateCliffordAlgebras.sign
+      lines: [32, 39]
+      source: |-
+        /-- The sign `(-1)^N(S, T) ε(S ∩ T)` of the product `e_S e_T`, where `S` and `T` are the sets of
+        binary digits of `a` and `b`: `N(S, T)` counts the pairs `(s, t) ∈ S × T` with `s > t`, and
+        `ε(S ∩ T)` is the product of the squares of the generators in `S ∩ T`. -/
+        def DegenerateCliffordAlgebras.sign (p q r : ℕ) (R : Type*) [CommRing R] (a b : ℕ) : R :=
+          (-1) ^ (univ.filter fun st : Fin (p + q + r) × Fin (p + q + r) =>
+              st.2 < st.1 ∧ a.testBit st.1 ∧ b.testBit st.2).card *
+            ∏ s : Fin (p + q + r),
+              if a.testBit s ∧ b.testBit s then DegenerateCliffordAlgebras.square p q r R s else 1

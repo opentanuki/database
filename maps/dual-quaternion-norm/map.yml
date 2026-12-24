@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001062
+kind: polynomial
+name: Dual quaternion norm
+slug: dual-quaternion-norm
+symbol: '\sigma \mapsto \sigma\bar{\sigma}'
+
+summary: >-
+  The dual-number-valued norm of a dual quaternion, the product of it with its quaternion conjugate.
+
+tags: [algebra, hypercomplex, quaternion-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: '\sigma'
+    object: O000312
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  object: O000305
+  bindings: {R: {parameter: R}}
+  description: >-
+    The norm, an element of the dual numbers $R[\varepsilon]/(\varepsilon^2)$ with its coordinates
+    in the basis $1, \varepsilon$.
+
+definition:
+  type: object-operation
+  object: O000312
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $\sigma = p + \varepsilon q$ with quaternions $p = p_0 + p_1i + p_2j + p_3k$ and $q = q_0
+    + q_1i + q_2j + q_3k$. The product of $\sigma$ with its quaternion conjugate is the dual number
+  expression: >-
+    N(\sigma) \coloneqq \sigma\bar{\sigma} = p\bar{p} + \varepsilon\,(p\bar{q} + q\bar{p}) =
+    \sum_{t=0}^{3}p_t^2 + 2\varepsilon\sum_{t=0}^{3}p_tq_t\,.
+
+references: [P000814]
+
+links:
+  Dual quaternion § Norm, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Norm
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualQuaternions
+  path: definitions/Catalogue/DualQuaternions.lean
+  declarations:
+    - name: Catalogue.dualQuaternionNorm
+      lines: [77, 81]
+      source: |-
+        /-- The dual quaternion norm `N(σ) := σσ̄ = pp̄ + ε(pq̄ + qp̄) = ∑ t, p_t^2 + 2ε ∑ t, p_t q_t`, a dual
+        number: its coordinates in the basis `1, ε` as polynomials in the coordinates
+        `p₀, p₁, p₂, p₃, q₀, q₁, q₂, q₃` of `σ`. -/
+        noncomputable def dualQuaternionNorm (R : Type*) [CommRing R] : Fin 2 → MvPolynomial (Fin 8) R :=
+          ![X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2 + X 3 ^ 2, 2 * (X 0 * X 4 + X 1 * X 5 + X 2 * X 6 + X 3 * X 7)]

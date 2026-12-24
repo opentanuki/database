@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001451
+kind: polynomial
+name: Evaluation of a fixed polynomial
+slug: fixed-polynomial-evaluation
+symbol: 'x \mapsto f(x)'
+
+aliases:
+  - Polynomial evaluation with preconditioning
+  - Polynomial evaluation with preprocessed coefficients
+
+summary: >-
+  The value at a point of a fixed polynomial of degree n, whose coefficients
+  are known in advance, so that quantities derived from them cost nothing and,
+  over the real and complex numbers, about n/2 multiplications suffice.
+
+tags:
+  - polynomial
+
+polynomial:
+  equality: formal
+  degree: {expression: 'n'}
+  multidegree:
+    - {expression: 'n'}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of $f$.
+  f:
+    type: element
+    description: >-
+      A polynomial $f(t) = f_0 + f_1t + \cdots + f_nt^n$ in $R[t]$ with
+      $f_n \neq 0$, fixed before the evaluation.
+  R:
+    type: commutative-unital-ring
+    description: The base ring, which contains the coefficients of $f$.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    dimension: 1
+    description: The point $x \in R$.
+output:
+  symbol: y
+  dimension: 1
+  description: The value $f(x) \in R$.
+
+definition:
+  type: formula
+  description: >-
+    Let $f(t) = f_0 + f_1t + \cdots + f_nt^n$ be fixed. Since its coefficients
+    are known before the point arrives, every quantity derived from them, such
+    as the parameters of a rewritten form of $f$, is a constant of the
+    computation, which is the setting called preconditioning or preprocessing
+    of the coefficients. The map sends a point $x$ to
+  expression: >-
+    f(x) \coloneqq \sum_{i=0}^{n} f_i\,x^i\,.
+
+relationships:
+  - type: derived-from
+    map: M001450
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It fixes the coefficient input of polynomial evaluation to the
+      coefficients of $f$.
+
+references: [P000897, P000899, P000898, P000003]
+
+links:
+  Polynomial evaluation § Evaluation with preprocessing, Wikipedia: https://en.wikipedia.org/wiki/Polynomial_evaluation#Evaluation_with_preprocessing
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.FixedPolynomialEvaluation
+  path: definitions/Catalogue/Maps/FixedPolynomialEvaluation.lean
+  declarations:
+    - name: Catalogue.fixedPolynomialEvaluation
+      lines: [9, 13]
+      source: |-
+        /-- Evaluation `x ↦ f(x) := ∑ i ≤ n, f_i x^i` of a fixed polynomial `f` of degree `n`, whose
+        coefficients are constants of the computation, as a polynomial in the point `x`. -/
+        noncomputable def fixedPolynomialEvaluation (n : ℕ) (R : Type*) [CommRing R] (f : Polynomial R)
+            (_hf : f.degree = n) : Fin 1 → MvPolynomial (Fin 1) R :=
+          fun _ => ∑ i ∈ Finset.range (n + 1), C (f.coeff i) * X 0 ^ i

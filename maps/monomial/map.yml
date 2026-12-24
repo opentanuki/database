@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001470
+kind: polynomial
+name: Monomial
+slug: monomial
+symbol: 'x \mapsto x_1^{a_1} \cdots x_n^{a_n}'
+
+aliases:
+  - Monomial map
+  - Product of powers of variables
+
+summary: >-
+  The product of powers of n variables with fixed positive exponents, a
+  homogeneous polynomial whose Waring rank over the complex numbers is known
+  exactly.
+
+tags:
+  - polynomial
+
+polynomial:
+  equality: formal
+  homogeneous: true
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of variables.
+  exponents:
+    type: tuple
+    description: The exponents $(a_1, \ldots, a_n)$, which are positive integers.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: The variables $x_1, \ldots, x_n$.
+output:
+  symbol: y
+  dimension: 1
+  description: The value of the monomial.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For positive integers $a_1, \ldots, a_n$, the monomial with the exponent
+    vector $a = (a_1, \ldots, a_n)$ is the map from $R^n$ to $R$ given by the
+    homogeneous polynomial of degree $a_1 + \cdots + a_n$
+  expression: >-
+    x^a \coloneqq x_1^{a_1} x_2^{a_2} \cdots x_n^{a_n}\,.
+
+references: [P000908, P000003]
+
+links:
+  Monomial, Wikipedia: https://en.wikipedia.org/wiki/Monomial
+  Monomial, Wolfram MathWorld: https://mathworld.wolfram.com/Monomial.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.Monomial
+  path: definitions/Catalogue/Maps/Monomial.lean
+  declarations:
+    - name: Catalogue.monomial
+      lines: [9, 14]
+      source: |-
+        /-- The monomial `x^a := x_1^{a_1} ⋯ x_n^{a_n}` with the exponent vector `a`, as a polynomial map
+        from `R^n` to `R`. The record asks for positive exponents; the definition accepts every exponent
+        vector. -/
+        noncomputable def monomial (n : ℕ) (a : Fin n → ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin n) R :=
+          fun _ => ∏ i, X i ^ a i

@@ -9,6 +9,7 @@ summary: >-
   elements multiply to zero and the square of each basis element is given by a
   row of a structure matrix.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000169]
 
 parameters:
@@ -45,8 +46,38 @@ properties:
     value: true
     references: [P000390]
     justification: The product of two basis elements does not depend on their order.
+    proof: {graph: genetic-algebras-properties, node: evolution-commutative}
 
 references: [P000390, P000391]
 
 links:
   Genetic algebra § Evolution algebras, Wikipedia: https://en.wikipedia.org/wiki/Genetic_algebra#Evolution_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.EvolutionAlgebras
+  path: definitions/Catalogue/EvolutionAlgebras.lean
+  declarations:
+    - name: Catalogue.EvolutionAlgebras
+      lines: [21, 25]
+      source: |-
+        /-- The evolution algebra `E(A)` of a `d × d` matrix `A = (a_ij)` over a field `F`: the algebra
+        with natural basis `e_1, …, e_d` and the products `e_i e_i := ∑ j, a_ij e_j` and `e_i e_j := 0`
+        for `i ≠ j`. -/
+        abbrev EvolutionAlgebras (d : ℕ) (F : Type*) [Field F] (A : Matrix (Fin d) (Fin d) F) : Type _ :=
+          StructAlg F (EvolutionAlgebras.tensor d F A)
+    - name: Catalogue.EvolutionAlgebras.basis
+      lines: [27, 30]
+      source: |-
+        /-- The natural basis `e_1, …, e_d` of `E(A)`. -/
+        noncomputable def EvolutionAlgebras.basis (d : ℕ) (F : Type*) [Field F]
+            (A : Matrix (Fin d) (Fin d) F) : Basis (Fin d) F (EvolutionAlgebras d F A) :=
+          StructAlg.basis
+    - name: Catalogue.EvolutionAlgebras.tensor
+      lines: [15, 19]
+      source: |-
+        /-- The structure constants of `E(A)` in its natural basis: `e_i e_i := ∑ j, a_ij e_j`, and
+        `e_i e_j := 0` for `i ≠ j`. -/
+        def EvolutionAlgebras.tensor (d : ℕ) (F : Type*) [Field F] (A : Matrix (Fin d) (Fin d) F) :
+            Tensor d d d F :=
+          fun i j k => if i = j then A i k else 0

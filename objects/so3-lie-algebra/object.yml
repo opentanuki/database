@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000321
+name: Lie algebra so(3)
+slug: so3-lie-algebra
+symbol: '\mathfrak{so}(3)_R'
+aliases:
+  - Rotation Lie algebra
+  - Lie algebra of the rotation group
+  - Cross product algebra
+summary: >-
+  The three-dimensional Lie algebra of infinitesimal rotations, the module of
+  vectors with three coordinates over a commutative ring R with the cross
+  product as its bracket.
+tags: [algebra, lie-algebra, matrix-algebra, low-dimensional]
+structure: algebra
+families: [F000180]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $\varepsilon_{abc}$ be the Levi-Civita symbol, which is $1$ or $-1$
+    when $(a, b, c)$ is an even or an odd permutation of $(1, 2, 3)$ and $0$
+    when two indices agree. The Lie algebra $\mathfrak{so}(3)_R$ is the free
+    $R$-module with the basis $L_1, L_2, L_3$ and the bracket
+
+    $$[L_a, L_b] \coloneqq \sum_{c=1}^{3} \varepsilon_{abc} L_c\,,$$
+
+    extended bilinearly, so that $[L_1, L_2] = L_3$, $[L_2, L_3] = L_1$, and
+    $[L_3, L_1] = L_2$. For $u = u_1 L_1 + u_2 L_2 + u_3 L_3$ and
+    $v = v_1 L_1 + v_2 L_2 + v_3 L_3$, the bracket $[u, v]$ has the
+    coordinates of the cross product
+
+    $$u \times v = (u_2 v_3 - u_3 v_2,\ u_3 v_1 - u_1 v_3,\ u_1 v_2 - u_2 v_1)\,.$$
+
+    The map that sends $u$ to the alternating matrix
+
+    $$[u]_\times \coloneqq \begin{pmatrix} 0 & -u_3 & u_2 \\ u_3 & 0 & -u_1 \\ -u_2 & u_1 & 0 \end{pmatrix}\,,$$
+
+    which satisfies $[u]_\times v = u \times v$, identifies
+    $\mathfrak{so}(3)_R$ with the alternating $3 \times 3$ matrices under the
+    commutator, since
+    $[u]_\times [v]_\times - [v]_\times [u]_\times = [u \times v]_\times$.
+
+dimension: 3
+basis: [L_1, L_2, L_3]
+
+properties:
+  - property: lie
+    value: true
+    justification: >-
+      The cross product is alternating, and the expansion
+      $u \times (v \times w) = (u \cdot w)\,v - (u \cdot v)\,w$ shows that the
+      cyclic sum $u \times (v \times w) + v \times (w \times u) + w \times (u \times v)$
+      vanishes, which is the Jacobi identity.
+    references: [P000829]
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: so3-lie}
+  - property: anticommutative
+    value: true
+    justification: The cross product of a vector with itself is zero.
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: so3-anticommutative}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      Since $[L_1, L_2] = L_3$ and $[L_1, L_3] = -L_2$, repeated brackets with
+      $L_1$ never annihilate $L_2$.
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: so3-not-nilpotent}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The brackets of basis elements span the algebra, so its quotient by a
+      nonzero ideal is a Lie algebra of dimension at most 2 that equals its
+      own derived algebra, and such a quotient is zero, because every Lie
+      algebra of dimension at most 2 is solvable.
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: so3-simple}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      A simple Lie algebra is semisimple, since its only proper ideal is zero
+      and it equals its own derived algebra, so it is not solvable.
+    proof: {graph: lie-algebras-in-physics-and-robotics-properties, node: so3-semisimple}
+
+relationships:
+  - type: specialization-of
+    object: O000201
+    bindings: {n: 3, F: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: field}
+    description: >-
+      Over a field, the matrices $[L_1]_\times$, $[L_2]_\times$, and
+      $[L_3]_\times$ are $-A_{23}$, $A_{13}$, and $-A_{12}$ in the basis of
+      $\mathfrak{so}_3(F)$, so the two algebras are the same after this signed
+      change of basis.
+  - type: subalgebra-of
+    object: O000320
+    bindings: {n: 3, R: {parameter: R}}
+    description: >-
+      The map $u \mapsto [u]_\times$ identifies it with the Lie subalgebra of
+      alternating matrices in $\mathfrak{gl}_3(R)$.
+  - type: subalgebra-of
+    object: O000324
+    bindings: {R: {parameter: R}}
+    description: It is spanned by the rotations $J_1$, $J_2$, and $J_3$ of $\mathfrak{se}(3)_R$.
+  - type: subalgebra-of
+    object: O000325
+    bindings: {R: {parameter: R}}
+    description: It is spanned by the rotations $J_1$, $J_2$, and $J_3$ of the Lorentz algebra $\mathfrak{so}(1,3)_R$.
+
+references: [P000829, P000833]
+
+links:
+  3D rotation group § Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/3D_rotation_group#Lie_algebra
+  Cross product § Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/Cross_product#Lie_algebra
+  Cross Product, Wolfram MathWorld: https://mathworld.wolfram.com/CrossProduct.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.So3LieAlgebra
+  path: definitions/Catalogue/So3LieAlgebra.lean
+  declarations:
+    - name: Catalogue.So3LieAlgebra
+      lines: [23, 26]
+      source: |-
+        /-- The Lie algebra `so(3)_R` over a commutative ring `R`: the free `R`-module with basis
+        `L_1, L_2, L_3` and bracket `[L_a, L_b] := ∑ c, ε_abc L_c`, the product of this type. -/
+        abbrev So3LieAlgebra (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (So3LieAlgebra.tensor R)
+    - name: Catalogue.So3LieAlgebra.basis
+      lines: [28, 31]
+      source: |-
+        /-- The basis `L_1, L_2, L_3` of `so(3)_R`. -/
+        noncomputable def So3LieAlgebra.basis (R : Type*) [CommRing R] :
+            Basis (Fin 3) R (So3LieAlgebra R) :=
+          StructAlg.basis
+    - name: Catalogue.So3LieAlgebra.tensor
+      lines: [14, 21]
+      source: |-
+        /-- The structure constants of `so(3)`: the Levi-Civita symbol `ε_abc`, which is `1` when
+        `(a, b, c)` is an even permutation of `(1, 2, 3)`, `-1` when it is an odd one, and `0` when two
+        indices agree, so that `[L_a, L_b] := ∑ c, ε_abc L_c`. -/
+        def So3LieAlgebra.tensor (R : Type*) [CommRing R] : Tensor 3 3 3 R :=
+          fun a b c =>
+            if (a, b, c) = (0, 1, 2) ∨ (a, b, c) = (1, 2, 0) ∨ (a, b, c) = (2, 0, 1) then 1
+            else if (a, b, c) = (0, 2, 1) ∨ (a, b, c) = (2, 1, 0) ∨ (a, b, c) = (1, 0, 2) then -1
+            else 0
+    - name: Catalogue.So3LieAlgebra.instLieRing
+      lines: [52, 54]
+      source: |-
+        /-- `so(3)_R` is a Lie ring whose bracket is its product. -/
+        instance So3LieAlgebra.instLieRing (R : Type*) [CommRing R] : LieRing (So3LieAlgebra R) :=
+          StructAlg.lieRing So3LieAlgebra.mul_self So3LieAlgebra.leibniz
+    - name: Catalogue.So3LieAlgebra.instLieAlgebra
+      lines: [56, 58]
+      source: |-
+        /-- `so(3)_R` is a Lie algebra over `R`. -/
+        instance So3LieAlgebra.instLieAlgebra (R : Type*) [CommRing R] : LieAlgebra R (So3LieAlgebra R) :=
+          StructAlg.lieAlgebra So3LieAlgebra.mul_self So3LieAlgebra.leibniz

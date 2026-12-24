@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001259
+kind: multilinear
+name: Discrete Fourier transform of length 9
+slug: discrete-fourier-transform-of-length-9
+symbol: '\mathrm{DFT}_{9}'
+
+aliases:
+  - DFT-9
+  - 9-point DFT
+
+summary: >-
+  The complex discrete Fourier transform of length 9, a short module of
+  mixed-radix and prime-factor fast Fourier transforms.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  K:
+    type: field
+    domain: D000013
+    description: The field of complex numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: 9, R: {parameter: K}}
+output:
+  symbol: '\hat{x}'
+  dimension: 9
+  description: The values $\hat{x}_0, \ldots, \hat{x}_{8}$ of the transform.
+
+definition:
+  type: formula
+  description: >-
+    Write $x = \sum_{j<9} x_je_j$, and let $\omega \coloneqq e^{-2\pi i/9}$. The
+    transform of $x$ is the vector with the coordinates
+  expression: >-
+    \hat{x}_k \coloneqq \sum_{j=0}^{8} \omega^{jk}\,x_j\,, \qquad 0 \le k < 9\,.
+
+relationships:
+  - type: specialization-of
+    map: M001251
+    bindings: {n: 9, R: {parameter: K}, omega: {literal: 'e^(-2 pi i/9)'}}
+    description: It is the complex discrete Fourier transform of length $9$.
+
+references: [P000856, P000857]
+
+links:
+  Discrete Fourier transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform
+  Discrete Fourier Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteFourierTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DiscreteFourierTransformOfLength9
+  path: definitions/Catalogue/Maps/DiscreteFourierTransformOfLength9.lean
+  declarations:
+    - name: Catalogue.discreteFourierTransformOfLength9
+      lines: [14, 17]
+      source: |-
+        /-- The complex discrete Fourier transform of length 9, with `ω := e^{-2πi/9}`:
+        `x̂_k := ∑ j < 9, ω^{jk} x_j` for `0 ≤ k < 9`. -/
+        noncomputable def discreteFourierTransformOfLength9 : CyclicGroupAlgebras 9 ℂ →ₗ[ℂ] (Fin 9 → ℂ) :=
+          discreteFourierTransform 9 ℂ (Complex.exp (-2 * Real.pi * Complex.I / 9)) isPrincipalRoot_exp_neg_9
+    - name: Catalogue.isPrincipalRoot_exp_neg_9
+      lines: [9, 12]
+      source: |-
+        /-- `e^{-2πi/9}` is a principal 9-th root of unity. -/
+        theorem isPrincipalRoot_exp_neg_9 :
+            IsPrincipalRoot (Complex.exp (-2 * Real.pi * Complex.I / 9)) 9 := by
+          simpa using isPrincipalRoot_exp_neg 9 (by norm_num)

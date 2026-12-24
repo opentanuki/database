@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001363
+kind: rational
+name: Binary field inverse
+slug: binary-field-inverse
+symbol: 'a \mapsto a^{-1}'
+
+summary: >-
+  The inverse of a nonzero element of the field with 2ⁿ elements in a
+  polynomial basis.
+
+tags: [algebra, finite-field, field-extension, characteristic-two]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of the extension.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree $n$ over $K$.
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000378
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: 'a^{-1}'
+  object: O000378
+  bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000378
+  bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    For an element $a$ of $K[y]/(g)$, let $M_a$ be the matrix of
+    multiplication by $a$ in the basis $1, y, \ldots, y^{n-1}$, and let $e_0$ be
+    the coordinate vector of $1$. The inverse is the rational map whose
+    coordinates are those of $\operatorname{adj}(M_a)\,e_0$ divided by
+    $\det M_a$, defined at every nonzero $a$. Over $K$ the determinant
+    $\det M_a$ is the norm of $a$, which is $1$ at every nonzero $a$, and since
+    $a^{2^n-1} = 1$ the inverse agrees at every nonzero $a$ with $a^{2^n-2}$,
+    the form in which implementations compute it. The inverse is
+  expression: >-
+    a^{-1} \coloneqq (\det M_a)^{-1}\operatorname{adj}(M_a)\,e_0\,.
+
+relationships:
+  - type: specialization-of
+    map: M000676
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+    description: It is the finite field inverse over the field with two elements.
+
+references: [P000325, P000879]
+
+links:
+  Finite field arithmetic § Multiplicative inverse, Wikipedia: https://en.wikipedia.org/wiki/Finite_field_arithmetic#Multiplicative_inverse
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BinaryExtensionFields
+  path: definitions/Catalogue/BinaryExtensionFields.lean
+  declarations:
+    - name: Catalogue.binaryFieldInverse
+      lines: [45, 51]
+      source: |-
+        /-- The binary field inverse `a ↦ a⁻¹`, as rational functions of the bits of `a`: the coordinates
+        of the inverse of the generic element, `adj(M_a) e_0 / det(M_a)` with `M_a` the matrix of
+        multiplication by `a`. At a nonzero `a` of the field it takes the value `N(a)⁻¹ a^(2^n - 2)` of
+        the record, where `N(a) = 1`. -/
+        noncomputable def binaryFieldInverse (n : ℕ) (g : Polynomial (ZMod 2)) (hdeg : g.degree ≤ n)
+            (hcoeff : g.coeff n = 1) : Fin n → StraightLine.Division.RatFun n (ZMod 2) :=
+          inverseRational (BinaryExtensionFields.basis n g hdeg hcoeff)

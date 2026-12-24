@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001044
+kind: rational
+name: Hyper-dual inverse
+slug: hyper-dual-inverse
+symbol: 'a \mapsto a^{-1}'
+
+summary: >-
+  The inverse of a hyper-dual number whose real part is invertible.
+
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'a'
+    object: O000309
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'a^{-1}'
+  object: O000309
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000309
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Write $a = a_0 + a_1\varepsilon_1 + a_2\varepsilon_2 + a_3\varepsilon_1\varepsilon_2$ in the
+    basis $1, \varepsilon_1, \varepsilon_2, \varepsilon_1\varepsilon_2$. When $a_0$ is invertible in
+    $R$, the inverse of $a$ is
+  expression: >-
+    a^{-1} \coloneqq a_0^{-1} - a_0^{-2}a_1\,\varepsilon_1 - a_0^{-2}a_2\,\varepsilon_2 +
+    (2a_0^{-3}a_1a_2 - a_0^{-2}a_3)\,\varepsilon_1\varepsilon_2\,.
+
+relationships:
+  - type: specialization-of
+    map: M000043
+    bindings: {r: 2, exponents: {literal: '(2, 2)'}, R: {parameter: R}}
+    description: >-
+      It is the multivariate truncated polynomial inverse with two variables of truncation length 2,
+      with $\varepsilon_1 = x_2$ and $\varepsilon_2 = x_1$, which carries the lexicographic basis
+      $1, x_2, x_1, x_1x_2$ there to the basis here.
+
+references: [P000811]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HyperDualNumbers
+  path: definitions/Catalogue/HyperDualNumbers.lean
+  declarations:
+    - name: Catalogue.hyperDualInverse
+      lines: [113, 120]
+      source: |-
+        /-- The hyper-dual inverse
+        `a⁻¹ := a₀⁻¹ - a₀⁻²a₁ε₁ - a₀⁻²a₂ε₂ + (2a₀⁻³a₁a₂ - a₀⁻²a₃)ε₁ε₂`, as rational functions of the
+        coordinates `a₀, a₁, a₂, a₃` of `a` over a field `F`. -/
+        noncomputable def hyperDualInverse (F : Type*) [Field F] :
+            Fin 4 → StraightLine.Division.RatFun 4 F :=
+          let a := StraightLine.Division.vars 4 F
+          ![(a 0)⁻¹, -((a 0)⁻¹ ^ 2 * a 1), -((a 0)⁻¹ ^ 2 * a 2),
+            2 * (a 0)⁻¹ ^ 3 * a 1 * a 2 - (a 0)⁻¹ ^ 2 * a 3]

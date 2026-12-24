@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001254
+kind: multilinear
+name: Discrete Fourier transform of length 3
+slug: discrete-fourier-transform-of-length-3
+symbol: '\mathrm{DFT}_{3}'
+
+aliases:
+  - DFT-3
+  - 3-point DFT
+
+summary: >-
+  The complex discrete Fourier transform of length 3, a short module of
+  mixed-radix and prime-factor fast Fourier transforms.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  K:
+    type: field
+    domain: D000013
+    description: The field of complex numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: 3, R: {parameter: K}}
+output:
+  symbol: '\hat{x}'
+  dimension: 3
+  description: The values $\hat{x}_0, \ldots, \hat{x}_{2}$ of the transform.
+
+definition:
+  type: formula
+  description: >-
+    Write $x = \sum_{j<3} x_je_j$, and let $\omega \coloneqq e^{-2\pi i/3}$. The
+    transform of $x$ is the vector with the coordinates
+  expression: >-
+    \hat{x}_k \coloneqq \sum_{j=0}^{2} \omega^{jk}\,x_j\,, \qquad 0 \le k < 3\,.
+
+relationships:
+  - type: specialization-of
+    map: M001251
+    bindings: {n: 3, R: {parameter: K}, omega: {literal: 'e^(-2 pi i/3)'}}
+    description: It is the complex discrete Fourier transform of length $3$.
+
+references: [P000856, P000857]
+
+links:
+  Discrete Fourier transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform
+  Discrete Fourier Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteFourierTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CyclicGroupAlgebras
+  path: definitions/Catalogue/CyclicGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.discreteFourierTransformOfLength3
+      lines: [79, 83]
+      source: |-
+        /-- The complex discrete Fourier transform of length 3, with `ω := e^{-2πi/3}`:
+        `x̂_k := ∑ j < 3, ω^(jk) x_j`. -/
+        noncomputable def discreteFourierTransformOfLength3 :
+            CyclicGroupAlgebras 3 ℂ →ₗ[ℂ] (Fin 3 → ℂ) :=
+          discreteFourierTransform 3 ℂ (Complex.exp (-2 * Real.pi * Complex.I / 3)) isPrincipalRoot_exp_three
+    - name: Catalogue.isPrincipalRoot_exp_three
+      lines: [64, 71]
+      source: |-
+        /-- `e^{-2πi/3}` is a principal cube root of unity in the complex numbers. -/
+        theorem isPrincipalRoot_exp_three :
+            IsPrincipalRoot (Complex.exp (-2 * Real.pi * Complex.I / 3)) 3 := by
+          have h := (Complex.isPrimitiveRoot_exp 3 (by norm_num)).inv
+          rw [← Complex.exp_neg] at h
+          convert IsPrincipalRoot.of_isPrimitiveRoot h using 2
+          push_cast
+          ring

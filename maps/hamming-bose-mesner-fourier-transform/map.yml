@@ -68,3 +68,29 @@ references: [P000281]
 links:
   Bose–Mesner algebra § Theorem, Wikipedia: https://en.wikipedia.org/wiki/Bose%E2%80%93Mesner_algebra#Theorem
   Bose-Mesner Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/Bose-MesnerAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HammingSchemeBoseMesnerAlgebras
+  path: definitions/Catalogue/HammingSchemeBoseMesnerAlgebras.lean
+  declarations:
+    - name: Catalogue.hammingBoseMesnerFourierTransform
+      lines: [91, 99]
+      source: |-
+        /-- The Fourier transform of `𝒜(H(n, q))`, `x ↦ x̂` with `x̂_j := ∑_{i=0}^{n} K_i(j) x_i` for `0 ≤ j
+        ≤ n`, a linear map to the coordinate space `Fin (n + 1) → F`. The record asks that the
+        characteristic of `F` not divide `q`, which is the hypothesis `(q : F) ≠ 0`. The record takes
+        `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def hammingBoseMesnerFourierTransform (n q : ℕ) (hq : 2 ≤ q) (F : Type*) [Field F]
+            (_hqF : (q : F) ≠ 0) : HammingSchemeBoseMesnerAlgebras n q hq F →ₗ[F] (Fin (n + 1) → F) :=
+          (Matrix.of fun j i : Fin (n + 1) =>
+              (HammingSchemeBoseMesnerAlgebras.krawtchouk n q i j : F)).mulVecLin ∘ₗ
+            (HammingSchemeBoseMesnerAlgebras.basis n q hq F).equivFun.toLinearMap
+    - name: Catalogue.HammingSchemeBoseMesnerAlgebras.krawtchouk
+      lines: [85, 89]
+      source: |-
+        /-- The Krawtchouk polynomial `K_i(j) := ∑_{s=0}^{i} (-1)^s (q - 1)^(i - s) C(j, s) C(n - j, i - s)`
+        of the Hamming scheme `H(n, q)`. -/
+        def HammingSchemeBoseMesnerAlgebras.krawtchouk (n q i j : ℕ) : ℤ :=
+          ∑ s ∈ Finset.range (i + 1),
+            (-1) ^ s * ((q : ℤ) - 1) ^ (i - s) * (j.choose s : ℤ) * ((n - j).choose (i - s) : ℤ)

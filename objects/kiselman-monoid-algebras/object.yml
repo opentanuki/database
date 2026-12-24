@@ -9,6 +9,7 @@ summary: >-
   every alternating word of length three in two generators collapses to a word
   of length two.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -30,9 +31,15 @@ construction:
 
     $$a_i^2 = a_i\,, \qquad a_i a_j a_i = a_j a_i a_j = a_j a_i \qquad (1 \leq i < j \leq n)\,.$$
 
-    It is finite, and the algebra has basis $e_w$ for the elements $w$ of
-    $K_n$, written as their canonical words, with $e_w e_v \coloneqq e_{wv}$,
-    so its dimension is $|K_n|$, which is $2, 5, 18$ for $n = 1, 2, 3$.
+    A word in the generators is canonical when, for every subword
+    $a_i u a_i$, the word $u$ contains some $a_j$ with $j > i$ and some $a_k$
+    with $k < i$, and Kudryavtseva and Mazorchuk show that each element of
+    $K_n$ is the value of exactly one canonical word. The monoid is finite,
+    and the algebra has basis $e_w$ for the elements $w$ of $K_n$, written as
+    their canonical words, with $e_w e_v \coloneqq e_{wv}$, so its dimension
+    is $|K_n|$, which is $2, 5, 18$ for $n = 1, 2, 3$. The basis is ordered
+    lexicographically by the canonical words, read as sequences of generator
+    indices.
 
 properties:
   - property: associative
@@ -41,4 +48,104 @@ properties:
   - property: unital
     value: true
     justification: The empty word is the identity.
+    proof: {graph: semigroup-algebras-properties, node: kis-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The monoid $K_1 = \{1, a_1\}$ is commutative.
+    proof: {graph: semigroup-algebras-properties, node: kis-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The products $a_1a_2$ and $a_2a_1$ are distinct canonical words.
+    proof: {graph: semigroup-algebras-properties, node: kis-not-commutative}
+
 references: [P000285, P000439]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.KiselmanMonoidAlgebras
+  path: definitions/Catalogue/KiselmanMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.KiselmanMonoidAlgebras
+      lines: [86, 90]
+      source: |-
+        /-- The Kiselman monoid algebra `F[K_n]` over a field `F`: the algebra with basis `e_w` for the
+        elements `w` of Kiselman's monoid `K_n`, written as their canonical words, and product
+        `e_w e_v := e_{wv}`. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        abbrev KiselmanMonoidAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (KiselmanMonoidAlgebras.tensor n F)
+    - name: Catalogue.KiselmanMonoidAlgebras.basis
+      lines: [92, 95]
+      source: |-
+        /-- The basis `e_w` of `F[K_n]`, in the lexicographic order of the canonical words. -/
+        noncomputable def KiselmanMonoidAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (KiselmanMonoidAlgebras.elems n).length) F (KiselmanMonoidAlgebras n F) :=
+          StructAlg.basis
+    - name: Catalogue.KiselmanMonoidAlgebras.tensor
+      lines: [73, 76]
+      source: |-
+        /-- The structure constants `e_w e_v := e_{wv}` in the basis of canonical words. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] :
+            Tensor (elems n).length (elems n).length (elems n).length F :=
+          listMonoidTensor (elems n) mul F
+    - name: Catalogue.KiselmanMonoidAlgebras.elems
+      lines: [44, 46]
+      source: |-
+        /-- The canonical words in the letters `1, …, n`, in lexicographic order. -/
+        def elems (n : ℕ) : List (List ℕ) :=
+          canonicalAux n (2 ^ n) []
+    - name: Catalogue.KiselmanMonoidAlgebras.canonicalAux
+      lines: [37, 42]
+      source: |-
+        /-- The canonical words that extend the canonical word `w` by at most `f` letters from
+        `1, …, n`, in lexicographic order, `w` first. -/
+        def canonicalAux (n : ℕ) : ℕ → List ℕ → List (List ℕ)
+          | 0, w => [w]
+          | f + 1, w => w :: (pid n).flatMap fun i =>
+              if IsCanonical (w ++ [i]) then canonicalAux n f (w ++ [i]) else []
+    - name: Catalogue.KiselmanMonoidAlgebras.IsCanonical
+      lines: [29, 35]
+      source: |-
+        /-- The condition that a word is canonical: whenever `a_i u a_i` is a subword, `u` contains a
+        letter above `i` and a letter below `i`. -/
+        def IsCanonical (w : List ℕ) : Bool :=
+          (List.range w.length).all fun p => (List.range w.length).all fun q =>
+            !(decide (p < q) && w.getD p 0 == w.getD q 0) ||
+              (((w.drop (p + 1)).take (q - p - 1)).any (· > w.getD p 0) &&
+                ((w.drop (p + 1)).take (q - p - 1)).any (· < w.getD p 0))
+    - name: Catalogue.KiselmanMonoidAlgebras.mul
+      lines: [69, 71]
+      source: |-
+        /-- The product of `K_n` on canonical words: the canonical form of the concatenation `wv`. -/
+        def mul (w v : List ℕ) : List ℕ :=
+          normalize (w.length + v.length) (w ++ v)
+    - name: Catalogue.KiselmanMonoidAlgebras.normalize
+      lines: [61, 67]
+      source: |-
+        /-- The result of at most `f` deletions. -/
+        def normalize : ℕ → List ℕ → List ℕ
+          | 0, w => w
+          | f + 1, w =>
+            match reduceStep w with
+            | none => w
+            | some v => normalize f v
+    - name: Catalogue.KiselmanMonoidAlgebras.reduceStep
+      lines: [48, 59]
+      source: |-
+        /-- One deletion: for the first position `p` whose letter `i` recurs at a next position `q` with
+        all letters between below `i`, delete the letter at `q`, or with all letters between above `i`,
+        delete the letter at `p`; `none` when no such deletion applies. -/
+        def reduceStep (w : List ℕ) : Option (List ℕ) :=
+          (List.range w.length).findSome? fun p =>
+            match ((List.range w.length).filter fun q => decide (p < q) && w.getD q 0 == w.getD p 0).head?
+            with
+            | none => none
+            | some q =>
+              if ((w.drop (p + 1)).take (q - p - 1)).all (· < w.getD p 0) then some (w.eraseIdx q)
+              else if ((w.drop (p + 1)).take (q - p - 1)).all (· > w.getD p 0) then some (w.eraseIdx p)
+              else none

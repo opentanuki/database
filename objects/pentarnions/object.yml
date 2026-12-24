@@ -10,6 +10,7 @@ tags:
   - algebra
   - hypercomplex
   - nonassociative-algebra
+structure: algebra
 
 families: [F000004]
 
@@ -49,6 +50,7 @@ properties:
   - property: unital
     value: true
     justification: The element $(1, 0)$ is the identity.
+    proof: {graph: hypercomplex-algebras-properties, node: pent-unital}
   - property: power-associative
     value: true
     justification: >-
@@ -56,11 +58,13 @@ properties:
       $x\bar{x} = \bar{x}x = a^2 + 2\,u \cdot u$, so that $x^2 = 2ax - (a^2 + 2\,u \cdot u)$. Hence $x$
       generates a subalgebra spanned by $1$ and $x$, which is commutative and associative.
     references: [P000007]
+    proof: {graph: hypercomplex-algebras-properties, node: pent-power-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: R, predicate: characteristic-equal, value: 2}
     justification: The commutator is $xy - yx = (0, 2\,u \times v)$, which vanishes when $2 = 0$.
+    proof: {graph: hypercomplex-algebras-properties, node: pent-commutative-char2}
   - property: commutative
     value: false
     assumptions:
@@ -68,6 +72,7 @@ properties:
       - {parameter: R, predicate: nonzero-ring}
     justification: The commutator $IJ - JI = 2K + 2L$ is nonzero.
     references: [P000007]
+    proof: {graph: hypercomplex-algebras-properties, node: pent-not-commutative}
   - property: associative
     value: false
     assumptions:
@@ -76,12 +81,14 @@ properties:
       The associator $(IJ)K - I(JK)$ equals $I + 2J + K$, whose coefficient of $I$ is $1$, so it is
       nonzero over every nonzero ring.
     references: [P000007]
+    proof: {graph: hypercomplex-algebras-properties, node: pent-not-associative}
   - property: alternative
     value: false
     assumptions:
       - {parameter: R, predicate: nonzero-ring}
     justification: The left associator $(II)J - I(IJ)$ equals $K + L$, which is nonzero over every nonzero ring.
     references: [P000007]
+    proof: {graph: hypercomplex-algebras-properties, node: pent-not-alternative}
   - property: flexible
     value: true
     assumptions:
@@ -89,6 +96,7 @@ properties:
     justification: >-
       Expanding the product in coordinates shows that every coefficient of $(xy)x - x(yx)$ is a
       multiple of $8$, so the identity holds when $2 = 0$.
+    proof: {graph: hypercomplex-algebras-properties, node: pent-flexible-char2}
   - property: flexible
     value: false
     assumptions:
@@ -96,6 +104,7 @@ properties:
       - {parameter: R, predicate: characteristic-not-equal, value: 2}
     justification: For $x = I + K$ and $y = L$ the difference $(xy)x - x(yx)$ equals $8$, which is nonzero.
     references: [P000007]
+    proof: {graph: hypercomplex-algebras-properties, node: pent-not-flexible}
   - property: division-algebra
     value: false
     assumptions:
@@ -104,3 +113,62 @@ properties:
       By Hopf's theorem the dimension of a finite-dimensional real division algebra is a power of
       $2$, and $5$ is not.
     references: [P000007, P000307]
+    proof: {graph: hypercomplex-algebras-properties, node: pent-not-division}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Pentarnions
+  path: definitions/Catalogue/Pentarnions.lean
+  declarations:
+    - name: Catalogue.Pentarnions
+      lines: [43, 48]
+      source: |-
+        /-- The pentarnions over a commutative ring `R`, the integral form of the pentarnions of
+        Poshtkohi and Pumplün: the free `R`-module with basis `1, I, J, K, L` and the product
+        `(a, u)(b, v) := (ab - 2 u ⬝ v, av + bu + u × v)`, in which each of `I, J, K, L` squares to `-2`
+        and distinct units anticommute. -/
+        abbrev Pentarnions (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (Pentarnions.tensor R)
+    - name: Catalogue.Pentarnions.basis
+      lines: [50, 52]
+      source: |-
+        /-- The basis `1, I, J, K, L` of the pentarnions. -/
+        noncomputable def Pentarnions.basis (R : Type*) [CommRing R] : Basis (Fin 5) R (Pentarnions R) :=
+          StructAlg.basis
+    - name: Catalogue.Pentarnions.tensor
+      lines: [39, 41]
+      source: |-
+        /-- The structure constants of the pentarnions in the basis `1, I, J, K, L`. -/
+        def Pentarnions.tensor (R : Type*) [CommRing R] : Tensor 5 5 5 R :=
+          Hypercomplex.tensorOfBilin (Pentarnions.product R)
+    - name: Catalogue.Pentarnions.product
+      lines: [21, 37]
+      source: |-
+        /-- The product of the pentarnions on the coordinates `(a, u₁, u₂, u₃, u₄)`:
+        `(a, u)(b, v) := (ab - 2 u ⬝ v, av + bu + u × v)`, where `u × v` has the coordinates
+        `w₂₃ - w₂₄ - w₃₄`, `-w₁₃ - w₁₄ - w₃₄`, `w₁₂ - w₁₄ - w₂₄`, and `w₁₂ - w₁₃ + w₂₃` with
+        `w_rs := u_r v_s - u_s v_r`. -/
+        def Pentarnions.product (R : Type*) [CommRing R] :
+            (Fin 5 → R) →ₗ[R] (Fin 5 → R) →ₗ[R] (Fin 5 → R) :=
+          LinearMap.mk₂ R (fun p q =>
+            let w : Fin 5 → Fin 5 → R := fun r s => p r * q s - p s * q r
+            ![p 0 * q 0 - 2 * (p 1 * q 1 + p 2 * q 2 + p 3 * q 3 + p 4 * q 4),
+              p 0 * q 1 + q 0 * p 1 + (w 2 3 - w 2 4 - w 3 4),
+              p 0 * q 2 + q 0 * p 2 + (-w 1 3 - w 1 4 - w 3 4),
+              p 0 * q 3 + q 0 * p 3 + (w 1 2 - w 1 4 - w 2 4),
+              p 0 * q 4 + q 0 * p 4 + (w 1 2 - w 1 3 + w 2 3)])
+            (fun p p' q => by ext k; fin_cases k <;> simp <;> ring)
+            (fun c p q => by ext k; fin_cases k <;> simp <;> ring)
+            (fun p q q' => by ext k; fin_cases k <;> simp <;> ring)
+            (fun c p q => by ext k; fin_cases k <;> simp <;> ring)
+    - name: Catalogue.Hypercomplex.tensorOfBilin
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [75, 79]
+      source: |-
+        /-- The structure tensor `T i j k := B e_i e_j k` of a bilinear product `B` on `Fin d → R`,
+        where `e_i` is the `i`-th standard basis vector. -/
+        def tensorOfBilin {R : Type*} [CommRing R] {d : ℕ}
+            (B : (Fin d → R) →ₗ[R] (Fin d → R) →ₗ[R] (Fin d → R)) : Tensor d d d R :=
+          fun i j k => B (Pi.single i 1) (Pi.single j 1) k

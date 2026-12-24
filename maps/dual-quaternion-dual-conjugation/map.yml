@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001060
+kind: multilinear
+name: Dual quaternion dual conjugation
+slug: dual-quaternion-dual-conjugation
+symbol: '\sigma \mapsto \sigma^{\circ}'
+
+summary: >-
+  The dual-number conjugate of a dual quaternion, which negates its dual part.
+
+tags: [algebra, hypercomplex, quaternion-algebra]
+
+operation: involution
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: '\sigma'
+    object: O000312
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\sigma^{\circ}'
+  object: O000312
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $\sigma = p + \varepsilon q$ with quaternions $p, q \in \mathbb{H}_R$, which hold the
+    coordinates of $\sigma$ on $1, i, j, k$ and on $\varepsilon, \varepsilon i, \varepsilon j,
+    \varepsilon k$, and write $\bar{x}$ for the quaternion conjugate of a quaternion $x$. The
+    dual-number conjugate of $\sigma$ negates the coordinates on $\varepsilon, \varepsilon i,
+    \varepsilon j, \varepsilon k$:
+  expression: >-
+    \sigma^{\circ} \coloneqq p - \varepsilon q\,.
+
+references: [P000814]
+
+links:
+  Dual quaternion § Dual number conjugate, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Dual_number_conjugate
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualQuaternions
+  path: definitions/Catalogue/DualQuaternions.lean
+  declarations:
+    - name: Catalogue.dualQuaternionDualConjugation
+      lines: [63, 68]
+      source: |-
+        /-- The dual-number conjugation of the dual quaternions, `σ° := p - εq`, which negates the
+        coordinates on `ε, εi, εj, εk`: the conjugation of the dual numbers applied to the four
+        coordinates. -/
+        noncomputable def dualQuaternionDualConjugation (R : Type*) [CommRing R] :
+            DualQuaternions R →ₗ[R] DualQuaternions R :=
+          Hypercomplex.quaternionMap (dualNumberConjugation R)
+    - name: Catalogue.Hypercomplex.quaternionMap
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [111, 116]
+      source: |-
+        /-- The linear map of quaternions over `S` that applies `f` to each of the four coordinates. -/
+        def quaternionMap {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (f : S →ₗ[R] S) :
+            Quaternion S →ₗ[R] Quaternion S where
+          toFun x := ⟨f x.re, f x.imI, f x.imJ, f x.imK⟩
+          map_add' x y := by ext <;> simp
+          map_smul' c x := by ext <;> simp
+    - name: Catalogue.dualNumberConjugation
+      module: Catalogue.DualNumbers
+      path: definitions/Catalogue/DualNumbers.lean
+      lines: [35, 38]
+      source: |-
+        /-- Dual number conjugation `a + bε ↦ a - bε`, the linear map that fixes `1` and negates `ε`. -/
+        noncomputable def dualNumberConjugation (R : Type*) [CommRing R] :
+            DualNumbers R →ₗ[R] DualNumbers R :=
+          Hypercomplex.diagonalMap (DualNumbers.basis R) ![1, -1]

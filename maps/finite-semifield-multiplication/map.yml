@@ -18,6 +18,8 @@ parameters:
   N:
     type: positive-integer
     description: "The dimension over the prime field, so that the order is p^N."
+    constraints:
+      - "The order p^N is 16, 32, 81, or 243."
   label:
     type: other
     description: "The isotopy class, or for order 81 the Knuth orbit, numbered as in Table 1 of Dumas, Lia, and Sheekey, such as S_{3^4} #1, which must not contain the field with p^N elements."
@@ -51,3 +53,19 @@ definition:
 
 links:
   Semifield, Wikipedia: https://en.wikipedia.org/wiki/Semifield
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteSemifields
+  path: definitions/Catalogue/FiniteSemifields.lean
+  declarations:
+    - name: Catalogue.finiteSemifieldMultiplication
+      lines: [42, 48]
+      source: |-
+        /-- Multiplication of the finite semifield with structure tensor `T`, the bilinear map
+        `(x, y) ↦ xy`. -/
+        noncomputable def finiteSemifieldMultiplication (p N : ℕ) [Fact p.Prime]
+            (T : Tensor N N N (ZMod p)) (hT : IsSemifieldTensor p N T) :
+            FiniteSemifields p N T hT →ₗ[ZMod p] FiniteSemifields p N T hT →ₗ[ZMod p]
+              FiniteSemifields p N T hT :=
+          LinearMap.mul (ZMod p) (FiniteSemifields p N T hT)

@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000305
+name: Dual numbers
+slug: dual-numbers
+symbol: 'R[\varepsilon]/(\varepsilon^2)'
+summary: >-
+  The two-dimensional commutative algebra over R spanned by 1 and a nonzero element whose square is
+  zero, the arithmetic of forward-mode automatic differentiation.
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra]
+structure: algebra
+
+families: [F000178, F000142, F000143]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    The dual numbers over $R$ form the quotient $R[\varepsilon]/(\varepsilon^2)$ of the polynomial
+    ring $R[\varepsilon]$. Its basis is $1, \varepsilon$, with $\varepsilon^2 = 0$, so that two
+    elements multiply by
+
+    $$(a + b\varepsilon)(c + d\varepsilon) = ac + (ad + bc)\,\varepsilon\,.$$
+
+dimension: 2
+basis: ['1', '\varepsilon']
+
+references: [P000342, P000802]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: dual-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $R[\varepsilon]$ to the quotient.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: dual-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $R[\varepsilon]$ to the quotient.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: dual-commutative}
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The ideal $(\varepsilon)$ is nilpotent with quotient the field $R$, and an element
+      $a + b\varepsilon$ with $a \ne 0$ has the inverse $a^{-1} - a^{-2}b\,\varepsilon$.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: dual-local}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: The element $\varepsilon$ is a nonzero nilpotent element of a commutative algebra.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: dual-not-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $\varepsilon$ pairs $1$ with $\varepsilon$ and
+      $\varepsilon$ with $1$, and it is nondegenerate.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: dual-frobenius}
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: The element $\varepsilon$ is nonzero, and $\varepsilon\varepsilon = 0$.
+    proof: {graph: commutative-hypercomplex-numbers-properties, node: dual-not-division}
+
+relationships:
+  - type: specialization-of
+    object: O000110
+    bindings: {n: 2, R: {parameter: R}}
+    description: It is the truncated polynomial algebra $R[x]/(x^2)$, with $\varepsilon = x$.
+  - type: specialization-of
+    object: O000126
+    bindings: {n: 1, R: {parameter: R}}
+    description: It is the exterior algebra on one generator, with $\varepsilon = e_1$.
+
+links:
+  Dual number, Wikipedia: https://en.wikipedia.org/wiki/Dual_number
+  Dual Number, Wolfram MathWorld: https://mathworld.wolfram.com/DualNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualNumbers
+  path: definitions/Catalogue/DualNumbers.lean
+  declarations:
+    - name: Catalogue.DualNumbers
+      lines: [15, 18]
+      source: |-
+        /-- The dual numbers over a commutative ring `R`: the quotient `R[ε]/(ε^2)` of the polynomial ring
+        `R[ε]`. -/
+        abbrev DualNumbers (R : Type*) [CommRing R] : Type _ :=
+          AdjoinRoot (Polynomial.X ^ 2 : Polynomial R)
+    - name: Catalogue.DualNumbers.basis
+      lines: [20, 22]
+      source: |-
+        /-- The basis `1, ε` of the dual numbers. -/
+        noncomputable def DualNumbers.basis (R : Type*) [CommRing R] : Basis (Fin 2) R (DualNumbers R) :=
+          monicQuotientBasis (Polynomial.X ^ 2) 2 (by compute_degree!) (by simp)

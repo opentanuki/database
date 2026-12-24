@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001058
+kind: polynomial
+name: Dual quaternion squaring
+slug: dual-quaternion-squaring
+symbol: '\sigma \mapsto \sigma^2'
+
+summary: >-
+  The square of a dual quaternion, the diagonal of dual quaternion multiplication.
+
+tags: [algebra, hypercomplex, quaternion-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: '\sigma'
+    object: O000312
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\sigma^2'
+  object: O000312
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000312
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $\sigma = p + \varepsilon q$ with quaternions $p, q \in \mathbb{H}_R$, which hold the
+    coordinates of $\sigma$ on $1, i, j, k$ and on $\varepsilon, \varepsilon i, \varepsilon j,
+    \varepsilon k$. The square of $\sigma$ is
+  expression: >-
+    \sigma^2 \coloneqq \sigma\sigma = p^2 + \varepsilon\,(pq + qp)\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001057
+    bindings: {R: {parameter: R}}
+    description: >-
+      Substitute the same dual quaternion for both inputs of multiplication.
+
+references: [P000814]
+
+links:
+  Dual quaternion § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Multiplication
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualQuaternions
+  path: definitions/Catalogue/DualQuaternions.lean
+  declarations:
+    - name: Catalogue.dualQuaternionSquaring
+      lines: [50, 55]
+      source: |-
+        /-- Dual quaternion squaring `σ ↦ σ^2 := σσ = p^2 + ε(pq + qp)`: the coordinates of `σ^2` in the
+        basis `1, i, j, k, ε, εi, εj, εk` as polynomials in the coordinates of `σ`. -/
+        noncomputable def dualQuaternionSquaring (R : Type*) [CommRing R] :
+            Fin 8 → MvPolynomial (Fin 8) R :=
+          diagonalPolynomial (DualQuaternions.basis R) (DualQuaternions.basis R)
+            (LinearMap.mul R (DualQuaternions R))

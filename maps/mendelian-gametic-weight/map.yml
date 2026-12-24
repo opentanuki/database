@@ -48,3 +48,23 @@ references: [P000392]
 
 links:
   Genetic algebra § Baric algebras, Wikipedia: https://en.wikipedia.org/wiki/Genetic_algebra#Baric_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MendelianGameticAlgebras
+  path: definitions/Catalogue/MendelianGameticAlgebras.lean
+  declarations:
+    - name: Catalogue.mendelianGameticWeight
+      lines: [52, 62]
+      source: |-
+        /-- The weight `ω(x) := ∑ i, x_i` of `x = ∑ i, x_i e_i` in `G(n)`, the linear form that takes the
+        value `1` on every allele, as a vector with one coordinate. -/
+        noncomputable def mendelianGameticWeight (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] :
+            MendelianGameticAlgebras n F →ₗ[F] (Fin 1 → F) where
+          toFun x := fun _ => ∑ i, x i
+          map_add' x y := funext fun _ => by
+            simp only [StructAlg.add_apply, Pi.add_apply]
+            exact Finset.sum_add_distrib
+          map_smul' c x := funext fun _ => by
+            simp only [StructAlg.smul_apply, RingHom.id_apply, Pi.smul_apply, smul_eq_mul]
+            exact (Finset.mul_sum _ _ _).symm

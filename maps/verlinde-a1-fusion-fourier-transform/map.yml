@@ -70,3 +70,26 @@ references: [P000286]
 
 links:
   Verlinde algebra § Verlinde formula, Wikipedia: https://en.wikipedia.org/wiki/Verlinde_algebra#Verlinde_formula
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.VerlindeFusionAlgebrasA1
+  path: definitions/Catalogue/VerlindeFusionAlgebrasA1.lean
+  declarations:
+    - name: Catalogue.verlindeA1FusionFourierTransform
+      lines: [52, 58]
+      source: |-
+        /-- The Fourier transform of `V_k(sl_2)` for a primitive `2(k + 2)`-th root of unity `q`: the
+        linear map to `F^(k+1)` with `x̂_l := ∑_{i=0}^{k} [i + 1]_{q^(l+1)} x_i` for `0 ≤ l ≤ k`. -/
+        noncomputable def verlindeA1FusionFourierTransform (k : ℕ) (F : Type*) [Field F] (q : F)
+            (_hq : IsPrimitiveRoot q (2 * (k + 2))) : VerlindeFusionAlgebrasA1 k F →ₗ[F] (Fin (k + 1) → F) :=
+          (Matrix.of fun l i : Fin (k + 1) =>
+              VerlindeFusionAlgebrasA1.qInt (q ^ ((l : ℕ) + 1)) ((i : ℕ) + 1)).mulVecLin ∘ₗ
+            (VerlindeFusionAlgebrasA1.basis k F).equivFun.toLinearMap
+    - name: Catalogue.VerlindeFusionAlgebrasA1.qInt
+      lines: [35, 38]
+      source: |-
+        /-- The quantum integer `[m]_t := t^(m-1) + t^(m-3) + ⋯ + t^(1-m)`, the sum of `t^(m - 1 - 2j)` over
+        `0 ≤ j < m`. -/
+        def VerlindeFusionAlgebrasA1.qInt {F : Type*} [Field F] (t : F) (m : ℕ) : F :=
+          ∑ j ∈ range m, t ^ ((m : ℤ) - 1 - 2 * j)

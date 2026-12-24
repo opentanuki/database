@@ -55,3 +55,20 @@ relationships:
 links:
   Schur algebra § Construction, Wikipedia: https://en.wikipedia.org/wiki/Schur_algebra#Construction
   Schur Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/SchurAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SchurAlgebras
+  path: definitions/Catalogue/SchurAlgebras.lean
+  declarations:
+    - name: Catalogue.schurAlgebraSquaring
+      lines: [93, 100]
+      source: |-
+        /-- Squaring in `S_F(n, r)`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis `ξ_A` as
+        polynomials in the coordinates of `x`. The record takes `n, r ≥ 1`; the definition also accepts
+        `n = 0` and `r = 0`. -/
+        noncomputable def schurAlgebraSquaring (n r : ℕ) (F : Type*) [Field F] :
+            Fin (SchurAlgebras.matrices n r).length →
+              MvPolynomial (Fin (SchurAlgebras.matrices n r).length) F :=
+          diagonalPolynomial (SchurAlgebras.basis n r F) (SchurAlgebras.basis n r F)
+            (LinearMap.mul F (SchurAlgebras n r F))

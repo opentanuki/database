@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000345
+name: Projective geometric algebra
+slug: projective-geometric-algebra
+symbol: 'Cl_{3,0,1}(R)'
+aliases:
+  - PGA
+  - Plane-based geometric algebra
+  - Euclidean projective geometric algebra
+summary: >-
+  The sixteen-dimensional degenerate Clifford algebra with three generators of
+  square 1 and one of square 0, which models the points, lines, and planes of
+  Euclidean three-space and their rigid motions.
+tags:
+  - algebra
+  - associative-algebra
+  - clifford-algebra
+structure: algebra
+
+families: [F000182]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: generators-and-relations
+  coefficient_ring: D000002
+  definition: |
+    Let $\varepsilon_0 \coloneqq 0$ and $\varepsilon_1 = \varepsilon_2 = \varepsilon_3 \coloneqq 1$,
+    and for a subset $A$ of $\{0, 1, 2, 3\}$ let
+    $\varepsilon(A) \coloneqq \prod_{i \in A}\varepsilon_i$. For subsets $S$ and $T$,
+    let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$,
+    and write $S \mathbin{\triangle} T$ for their symmetric difference. The
+    projective geometric algebra $Cl_{3,0,1}(R)$ is the free $R$-module with
+    basis $e_S$ for $S \subseteq \{0, 1, 2, 3\}$, ordered by the integer
+    $\sum_{s \in S} 2^s$, and with the product
+
+    $$e_Se_T \coloneqq (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,e_{S \mathbin{\triangle} T}\,,$$
+
+    which vanishes when $0$ lies in both $S$ and $T$. The generators satisfy
+    $e_0^2 = 0$, $e_1^2 = e_2^2 = e_3^2 = 1$, and $e_ie_j = -e_je_i$ for
+    $i \neq j$, and $e_S$ is the product of the $e_s$ for $s \in S$ in
+    increasing order.
+
+    In the plane-based model the vector $de_0 + ae_1 + be_2 + ce_3$ represents
+    the plane $ax + by + cz + d = 0$, so that $e_0$ is the plane at infinity,
+    and the trivectors represent points, with the point $(x, y, z)$
+    represented by $e_{123} - xe_{023} + ye_{013} - ze_{012}$. The outer
+    product of two planes is their line of intersection, and the even
+    subalgebra contains the motors, which apply rigid motions to planes,
+    lines, and points through sandwich products.
+
+dimension: 16
+basis: ['1', 'e_0', 'e_1', 'e_{01}', 'e_2', 'e_{02}', 'e_{12}', 'e_{012}', 'e_3', 'e_{03}', 'e_{13}', 'e_{013}', 'e_{23}', 'e_{023}', 'e_{123}', 'e_{0123}']
+
+references: [P000847, P000848, P000850]
+
+properties:
+  - property: unital
+    value: true
+    justification: The empty blade $1$ is the identity.
+    proof: {graph: geometric-algebras-properties, node: pga-unital}
+  - property: associative
+    value: true
+    justification: It is a degenerate Clifford algebra, which is associative.
+    proof: {graph: geometric-algebras-properties, node: pga-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $e_1e_2 = e_{12}$ differs from $e_2e_1 = -e_{12}$.
+    proof: {graph: geometric-algebras-properties, node: pga-not-commutative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two every sign in the product is $1$, so any two basis elements commute.
+    proof: {graph: geometric-algebras-properties, node: pga-commutative-char-two}
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The generator $e_0$ is nonzero, and its square is zero.
+    proof: {graph: geometric-algebras-properties, node: pga-not-division}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The blades $e_S$ with $0 \in S$ span a two-sided ideal, which contains
+      $e_0$ but not $1$. Its square is zero, since $e_0^2 = 0$.
+    proof: {graph: geometric-algebras-properties, node: pga-not-simple}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The nonzero ideal spanned by the blades $e_S$ with $0 \in S$ has zero
+      square, so it lies in the Jacobson radical.
+    proof: {graph: geometric-algebras-properties, node: pga-not-semisimple}
+
+relationships:
+  - type: specialization-of
+    object: O000340
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the degenerate Clifford algebra $Cl_{p,q,r}(R)$ with $p = 3$,
+      $q = 0$, and $r = 1$, whose null generator comes first and is written
+      $e_0$, with the same basis order and product.
+
+featured_specializations:
+  - domain: D000001
+    name: Real projective geometric algebra
+
+links:
+  Plane-based geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.ProjectiveGeometricAlgebra
+      lines: [24, 28]
+      source: |-
+        /-- Projective geometric algebra `Cl_{3,0,1}(R)` over a commutative ring `R`: the free `R`-module
+        with basis `e_S`, `S ⊆ {0, 1, 2, 3}`, and the product `e_S e_T := (-1)^N(S, T) ε(S ∩ T) e_{S △ T}`,
+        where `e_0^2 = 0` and `e_1^2 = e_2^2 = e_3^2 = 1`. -/
+        abbrev ProjectiveGeometricAlgebra (R : Type*) [CommRing R] : Type _ :=
+          DegenerateCliffordAlgebras 3 0 1 R
+    - name: Catalogue.ProjectiveGeometricAlgebra.basis
+      lines: [30, 35]
+      source: |-
+        /-- The basis `e_S` of projective geometric algebra, `S ⊆ {0, 1, 2, 3}`, ordered by
+        `∑ s ∈ S, 2^s`: `1, e_0, e_1, e_{01}, e_2, e_{02}, e_{12}, e_{012}, e_3, e_{03}, e_{13}, e_{013},
+        e_{23}, e_{023}, e_{123}, e_{0123}`. -/
+        noncomputable def ProjectiveGeometricAlgebra.basis (R : Type*) [CommRing R] :
+            Basis (Fin 16) R (ProjectiveGeometricAlgebra R) :=
+          DegenerateCliffordAlgebras.basis 3 0 1 R
+    - name: Catalogue.ProjectiveGeometricAlgebra.structureTensor_basis
+      lines: [37, 46]
+      source: |-
+        /-- The structure constants of projective geometric algebra in the basis `e_S` are those of the
+        Clifford algebra whose generators `e_0, e_1, e_2, e_3` square to `0, 1, 1, 1`:
+        `e_S e_T = (-1)^N(S, T) ε(S ∩ T) e_{S △ T}`. -/
+        theorem ProjectiveGeometricAlgebra.structureTensor_basis (R : Type*) [CommRing R] :
+            structureTensor (ProjectiveGeometricAlgebra.basis R) = Blade.tensor ![(0 : R), 1, 1, 1] := by
+          rw [ProjectiveGeometricAlgebra.basis, DegenerateCliffordAlgebras.structureTensor_basis,
+            DegenerateCliffordAlgebras.tensor_eq]
+          congr 1
+          funext i
+          fin_cases i <;> simp [DegenerateCliffordAlgebras.square]

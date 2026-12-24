@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001458
+kind: polynomial
+name: Power series composition
+slug: power-series-composition
+symbol: '(f, g) \mapsto f(g) \bmod x^n'
+
+aliases:
+  - Composition of truncated power series
+  - Truncated polynomial composition
+
+summary: >-
+  The first n coefficients of f(g) for a polynomial f with n coefficients and
+  an element g of R[x]/(xⁿ), which for g(0) = 0 is the composition of power
+  series truncated to n terms.
+
+tags:
+  - polynomial
+  - polynomial-quotient
+  - local-algebra
+
+polynomial:
+  equality: formal
+  degree: {expression: 'n'}
+  multidegree:
+    - 1
+    - {expression: 'n-1', latex: 'n-1'}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of coefficients kept.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: f
+    dimension: {expression: 'n'}
+    description: >-
+      The coefficients $f_0, \ldots, f_{n-1}$ of a polynomial
+      $f(t) = f_0 + f_1t + \cdots + f_{n-1}t^{n-1}$.
+  - symbol: g
+    object: O000110
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000110
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $f(t) = \sum_{i<n} f_it^i$ be a polynomial in a new variable $t$, and
+    let $g = \sum_{j<n} g_jx^j$ be an element of $R[x]/(x^n)$. Substituting
+    $g$ for $t$, with the powers of $g$ taken in $R[x]/(x^n)$, gives the first
+    $n$ coefficients of $f(g(x))$. When $g_0 = 0$, the power $g^i$ vanishes
+    for $i \ge n$, so that the value depends only on $f$ modulo $t^n$ and is
+    the composition of power series truncated to $n$ terms:
+  expression: >-
+    f(g) \bmod x^n \coloneqq \sum_{i=0}^{n-1} f_i\,g^i \in R[x]/(x^n)\,.
+
+relationships:
+  - type: specialization-of
+    map: M001457
+    bindings: {n: {parameter: n}, f: {literal: 'x^n'}, R: {parameter: R}}
+    description: It is modular composition modulo $x^n$.
+
+references: [P000901, P000903, P000613, P000319]
+
+links:
+  Formal power series § Composition, Wikipedia: https://en.wikipedia.org/wiki/Formal_power_series#Composition
+  Formal Power Series, Wolfram MathWorld: https://mathworld.wolfram.com/FormalPowerSeries.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.powerSeriesComposition
+      lines: [135, 142]
+      source: |-
+        /-- Power series composition `(f, g) ↦ f(g) mod x^n := ∑ i < n, f_i g^i`, with the powers of `g`
+        taken in `R[x]/(x^n)`: the coordinates of `f(g)` as polynomials in the coefficients
+        `f_0, …, f_{n-1}` followed by the coordinates of `g`. -/
+        noncomputable def powerSeriesComposition (n : ℕ) (R : Type*) [CommRing R] :
+            Fin n → MvPolynomial (Fin (n + n)) R :=
+          fun o => ∑ i : Fin n, X (Fin.castAdd n i) *
+            coordPow (TruncatedPolynomialAlgebras.basis n R) (MvPolynomial (Fin (n + n)) R)
+              (fun j => X (Fin.natAdd n j)) i o

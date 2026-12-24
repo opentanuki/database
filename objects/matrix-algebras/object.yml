@@ -14,6 +14,7 @@ tags:
   - associative-algebra
   - matrix-algebra
   - matrix-multiplication
+structure: algebra
 
 families: [F000141]
 
@@ -50,16 +51,19 @@ properties:
   - property: unital
     value: true
     justification: The identity matrix $E_{11} + \cdots + E_{nn}$ is the identity.
+    proof: {graph: algebras-of-matrices-properties, node: mat-unital}
   - property: associative
     value: true
     justification: >-
       Both $(E_{ij}E_{kl})E_{rs}$ and $E_{ij}(E_{kl}E_{rs})$ equal
       $\delta_{jk}\delta_{lr}E_{is}$.
+    proof: {graph: algebras-of-matrices-properties, node: mat-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: n, predicate: at-most, value: 1}
     justification: The algebra $M_1(R)$ is the ring $R$ itself.
+    proof: {graph: algebras-of-matrices-properties, node: mat-commutative-small}
   - property: commutative
     value: false
     assumptions:
@@ -67,6 +71,7 @@ properties:
       - {parameter: R, predicate: nonzero-ring}
     justification: The product $E_{12}E_{21} = E_{11}$ differs from $E_{21}E_{12} = E_{22}$.
     references: [P000314]
+    proof: {graph: algebras-of-matrices-properties, node: mat-not-commutative}
   - property: simple
     value: true
     assumptions:
@@ -76,6 +81,7 @@ properties:
       then it contains $x_{kl}^{-1}E_{ik}XE_{lj} = E_{ij}$ for all $i$ and $j$,
       and thus every matrix.
     references: [P000313]
+    proof: {graph: algebras-of-matrices-properties, node: mat-simple}
   - property: semisimple
     value: true
     assumptions:
@@ -85,6 +91,7 @@ properties:
       columns, and each column is a simple module isomorphic to $R^n$, since a
       matrix carries any nonzero vector to any other vector.
     references: [P000313, P000314]
+    proof: {graph: algebras-of-matrices-properties, node: mat-semisimple}
   - property: frobenius
     value: true
     assumptions:
@@ -94,12 +101,14 @@ properties:
       $\operatorname{tr}((XY)Z) = \operatorname{tr}(X(YZ))$, and it is
       nondegenerate, because $\operatorname{tr}(E_{ij}E_{kl})$ is $1$ when
       $k = j$ and $l = i$ and is $0$ otherwise.
+    proof: {graph: algebras-of-matrices-properties, node: mat-frobenius}
   - property: local
     value: true
     assumptions:
       - {parameter: n, predicate: at-most, value: 1}
       - {parameter: R, predicate: field}
     justification: The algebra $M_1(R)$ is the field $R$.
+    proof: {graph: algebras-of-matrices-properties, node: mat-local-small}
   - property: local
     value: false
     assumptions:
@@ -108,6 +117,7 @@ properties:
     justification: >-
       The matrix $E_{11}$ is an idempotent other than $0$ and $1$, while a local
       ring has no such idempotents.
+    proof: {graph: algebras-of-matrices-properties, node: mat-not-local}
 
 links:
   Matrix ring, Wikipedia: https://en.wikipedia.org/wiki/Matrix_ring
@@ -118,3 +128,24 @@ featured_specializations:
     name: Two by two matrices
   - parameters: {n: 3}
     name: Three by three matrices
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebras
+  path: definitions/Catalogue/MatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.MatrixAlgebras
+      lines: [18, 21]
+      source: |-
+        /-- The algebra `M_n(R)` of `n × n` matrices over a commutative ring `R`, with the ordinary
+        matrix product. -/
+        abbrev MatrixAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          Matrix (Fin n) (Fin n) R
+    - name: Catalogue.MatrixAlgebras.basis
+      lines: [23, 27]
+      source: |-
+        /-- The basis of matrix units `E_11, E_12, …, E_nn` of `M_n(R)`, ordered by rows: the element
+        with index `n i + j` is `E_{i+1, j+1}`. -/
+        noncomputable def MatrixAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (n * n)) R (MatrixAlgebras n R) :=
+          (Matrix.stdBasis R (Fin n) (Fin n)).reindex finProdFinEquiv

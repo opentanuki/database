@@ -58,3 +58,22 @@ references: [P000281]
 links:
   Hadamard product (matrices), Wikipedia: https://en.wikipedia.org/wiki/Hadamard_product_(matrices)
   Bose-Mesner Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/Bose-MesnerAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HammingSchemeBoseMesnerAlgebras
+  path: definitions/Catalogue/HammingSchemeBoseMesnerAlgebras.lean
+  declarations:
+    - name: Catalogue.hammingBoseMesnerHadamardProduct
+      lines: [74, 83]
+      source: |-
+        /-- The entrywise (Hadamard) product of `𝒜(H(n, q))`, `x ∘ y := ∑_i x_i y_i A_i`, from `A_i ∘ A_j =
+        δ_{ij} A_i`. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def hammingBoseMesnerHadamardProduct (n q : ℕ) (hq : 2 ≤ q) (F : Type*) [Field F] :
+            HammingSchemeBoseMesnerAlgebras n q hq F →ₗ[F] HammingSchemeBoseMesnerAlgebras n q hq F →ₗ[F]
+              HammingSchemeBoseMesnerAlgebras n q hq F :=
+          LinearMap.mk₂ F (fun x y => StructAlg.equivFun.symm fun k => x k * y k)
+            (fun x x' y => StructAlg.ext fun k => add_mul (x k) (x' k) (y k))
+            (fun c x y => StructAlg.ext fun k => mul_assoc c (x k) (y k))
+            (fun x y y' => StructAlg.ext fun k => mul_add (x k) (y k) (y' k))
+            (fun c x y => StructAlg.ext fun k => mul_left_comm (x k) c (y k))

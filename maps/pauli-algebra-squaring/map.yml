@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001217
+kind: polynomial
+name: Pauli algebra squaring
+slug: pauli-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the Pauli algebra.
+
+tags: [algebra, associative-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000342
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000342
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000342
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets of $\{1, 2, 3\}$, let $N(S, T)$
+    be the number of pairs $(s, t) \in S \times T$ with $s > t$, and let
+    $\varepsilon(A) \coloneqq 1$ for every subset $A$, since every generator
+    squares to $1$. The coefficients of the square of $x$ are, for $U \subseteq
+    \{1, 2, 3\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,x_T\,.
+
+relationships:
+  - type: derived-from
+    map: M001216
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+  - type: specialization-of
+    map: M000691
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      It is the square in $Cl_{p,q}(R)$ with $p = 3$ and $q = 0$.
+
+references: [P000844]
+
+links:
+  Geometric algebra § Geometric product, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Geometric_product
+  Geometric Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/GeometricAlgebra.html
+  Algebra of physical space, Wikipedia: https://en.wikipedia.org/wiki/Algebra_of_physical_space
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PauliAlgebra
+  path: definitions/Catalogue/PauliAlgebra.lean
+  declarations:
+    - name: Catalogue.pauliAlgebraSquaring
+      lines: [53, 58]
+      source: |-
+        /-- Squaring in the Pauli algebra, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis of
+        blades as polynomials in the coordinates of `x`. -/
+        noncomputable def pauliAlgebraSquaring (R : Type*) [CommRing R] :
+            Fin 8 → MvPolynomial (Fin 8) R :=
+          diagonalPolynomial (PauliAlgebra.basis R) (PauliAlgebra.basis R)
+            (LinearMap.mul R (PauliAlgebra R))

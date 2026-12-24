@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001227
+kind: polynomial
+name: Spacetime algebra rotor sandwich product
+slug: spacetime-algebra-rotor-sandwich-product
+symbol: '(V, v) \mapsto V v \tilde{V}'
+aliases:
+  - Lorentz rotor action
+
+summary: >-
+  The product of an even element of the spacetime algebra, a vector, and the
+  reversion of the even element, which applies a Lorentz transformation to the
+  vector when the even element is a rotor.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+objects: [O000343, O000341]
+
+operation: sandwich-product
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: V
+    dimension: 8
+    basis: ['1', '\gamma_{01}', '\gamma_{02}', '\gamma_{12}', '\gamma_{03}', '\gamma_{13}', '\gamma_{23}', '\gamma_{0123}']
+    description: >-
+      An even element $V$, given by its coordinates in the even blades.
+  - symbol: v
+    dimension: 4
+    basis: ['\gamma_0', '\gamma_1', '\gamma_2', '\gamma_3']
+    description: >-
+      A vector $v = v_0\gamma_0 + v_1\gamma_1 + v_2\gamma_2 + v_3\gamma_3$ of
+      Minkowski space.
+output:
+  symbol: w
+  dimension: 4
+  basis: ['\gamma_0', '\gamma_1', '\gamma_2', '\gamma_3']
+  description: >-
+    The product, which is again a vector.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an even element $V$ and a vector $v$, write $\tilde{V}$ for the
+    reversion of $V$, which negates the bivector part of $V$ and keeps its
+    scalar and pseudoscalar parts. The product of $V$, $v$, and $\tilde{V}$ is
+    again a vector, which for a rotor, with $V\tilde{V} = 1$, is the Lorentz
+    transformation of $v$ that $V$ represents:
+  expression: >-
+    w \coloneqq V\,v\,\tilde{V}\,.
+
+relationships:
+  - type: specialization-of
+    map: M001215
+    bindings: {p: 1, q: 3, R: {parameter: R}}
+    description: >-
+      It is the rotor sandwich product of $Cl_{p,q}(R)$ with $p = 1$ and $q = 3$.
+
+references: [P000842, P000844]
+
+links:
+  Geometric algebra § Versor, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Versor
+  Rotor (mathematics) § Action as rotation on the vector space, Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)#Action_as_rotation_on_the_vector_space
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SpacetimeAlgebra
+  path: definitions/Catalogue/SpacetimeAlgebra.lean
+  declarations:
+    - name: Catalogue.spacetimeAlgebraRotorSandwichProduct
+      lines: [84, 92]
+      source: |-
+        /-- The rotor sandwich product `w := V v Ṽ` of the spacetime algebra for an even element `V`, given
+        by its coordinates in `1, γ_{01}, γ_{02}, γ_{12}, γ_{03}, γ_{13}, γ_{23}, γ_{0123}`, and a vector
+        `v = v_0 γ_0 + v_1 γ_1 + v_2 γ_2 + v_3 γ_3`: the coordinates in `γ_0, …, γ_3` of the part of grade
+        one `⟨V v Ṽ⟩_1`, as polynomials in the coordinates of `V` followed by those of `v`, the rotor
+        sandwich product of `Cl_{1,3}(R)`. The definition keeps the part of grade one; that the other parts
+        of `V v Ṽ` vanish is as checked symbolically outside Lean, not in Lean. -/
+        noncomputable def spacetimeAlgebraRotorSandwichProduct (R : Type*) [CommRing R] :
+            Fin 4 → MvPolynomial (Fin 12) R :=
+          cliffordRotorSandwichProduct 1 3 R

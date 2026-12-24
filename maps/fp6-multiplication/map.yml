@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001371
+kind: multilinear
+name: Fp⁶ multiplication
+slug: fp6-multiplication
+symbol: '\mu_{\mathbb{F}_{p^6}}'
+
+aliases:
+  - Fp6 multiplication
+
+summary: >-
+  The product of two elements of the sextic pairing field, written as
+  polynomials of degree less than three in v over the quadratic pairing field
+  and reduced with v³ = ξ.
+
+tags: [algebra, multiplication, finite-field, field-extension]
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints: [The prime p is greater than 3.]
+  beta:
+    type: scalar
+    description: A non-square in $K$.
+  xi:
+    type: element
+    description: >-
+      An element $\xi = \xi_0 + \xi_1u$ of $K[u]/(u^2 - \beta)$ that is neither
+      a square nor a cube.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints: [K is the field of integers modulo p.]
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000380
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+  - symbol: b
+    object: O000380
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+output:
+  symbol: c
+  object: O000380
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000380
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Let $F \coloneqq K[u]/(u^2 - \beta)$, and write
+    $a = a_0 + a_1v + a_2v^2$ and $b = b_0 + b_1v + b_2v^2$ with
+    coefficients in $F$, each in the basis $1, u$. Since $v^3 = \xi$, their
+    product is
+  expression: >-
+    c \coloneqq \bigl(a_0b_0 + \xi(a_1b_2 + a_2b_1)\bigr) + \bigl(a_0b_1 + a_1b_0 + \xi\,a_2b_2\bigr)\,v + \bigl(a_0b_2 + a_1b_1 + a_2b_0\bigr)\,v^2\,.
+
+relationships:
+  - type: uses
+    map: M001366
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, K: {parameter: K}}
+    description: It multiplies coefficients in the quadratic pairing field.
+  - type: isomorphic-to
+    map: M000318
+    bindings: {n: 6, g: {literal: 'y^6 - 2 xi_0 y^3 + xi_0^2 - beta xi_1^2'}, K: {parameter: K}}
+    description: >-
+      After the change of basis that sends $y$ to $v$, it is finite field
+      multiplication in the polynomial basis of the minimal polynomial of $v$.
+
+references: [P000883, P000881]
+
+links:
+  Pairing-based cryptography, Wikipedia: https://en.wikipedia.org/wiki/Pairing-based_cryptography
+  Extension Field, Wolfram MathWorld: https://mathworld.wolfram.com/ExtensionField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PairingSexticExtensionFields
+  path: definitions/Catalogue/PairingSexticExtensionFields.lean
+  declarations:
+    - name: Catalogue.fp6Multiplication
+      lines: [45, 51]
+      source: |-
+        /-- `Fp⁶` multiplication, the bilinear map `(a, b) ↦ ab` over `K`, which for
+        `a = a_0 + a_1v + a_2v^2` and `b = b_0 + b_1v + b_2v^2` with coefficients in `F` is
+        `(a_0b_0 + ξ(a_1b_2 + a_2b_1)) + (a_0b_1 + a_1b_0 + ξa_2b_2)v + (a_0b_2 + a_1b_1 + a_2b_0)v^2`. -/
+        noncomputable def fp6Multiplication (p : ℕ) (β : ZMod p) (ξ : PairingQuadraticExtensionFields p β) :
+            PairingSexticExtensionFields p β ξ →ₗ[ZMod p] PairingSexticExtensionFields p β ξ →ₗ[ZMod p]
+              PairingSexticExtensionFields p β ξ :=
+          LinearMap.mul (ZMod p) (PairingSexticExtensionFields p β ξ)

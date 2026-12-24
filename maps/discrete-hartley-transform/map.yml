@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001273
+kind: multilinear
+name: Discrete Hartley transform
+slug: discrete-hartley-transform
+symbol: 'x \mapsto H'
+
+aliases:
+  - DHT
+
+summary: >-
+  The real transform of a real sequence of length n whose kernel is the sum
+  of a cosine and a sine, which is its own inverse up to the factor 1/n and
+  carries the same information as the discrete Fourier transform.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the sequence.
+  K:
+    type: field
+    domain: D000001
+    description: The field of real numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: {parameter: n}, R: {parameter: K}}
+output:
+  symbol: H
+  dimension: {expression: 'n'}
+  description: The coefficients $H_0, \ldots, H_{n-1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000001
+  description: >-
+    Write $x = \sum_{j<n} x_je_j$, and let
+    $\operatorname{cas}\theta \coloneqq \cos\theta + \sin\theta$. The transform
+    of $x$ is the vector with the coordinates
+  expression: >-
+    H_k \coloneqq \sum_{j=0}^{n-1} x_j\operatorname{cas}\frac{2\pi jk}{n}\,, \qquad 0 \le k < n\,.
+
+relationships:
+  - type: derived-from
+    map: M001251
+    bindings: {n: {parameter: n}, R: D000013, omega: {literal: 'e^(-2 pi i/n)'}}
+    description: >-
+      For the complex discrete Fourier transform $\hat{x}$ with
+      $\omega \coloneqq e^{-2\pi i/n}$, the coefficients of a real sequence
+      satisfy $H_k = \operatorname{Re}\hat{x}_k - \operatorname{Im}\hat{x}_k$,
+      while $\hat{x}_k = \frac{1}{2}(H_k + H_{n-k}) - \frac{i}{2}(H_k - H_{n-k})$
+      with indices modulo $n$.
+
+references: [P000863]
+
+links:
+  Discrete Hartley transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Hartley_transform
+  Hartley Transform, Wolfram MathWorld: https://mathworld.wolfram.com/HartleyTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CyclicGroupAlgebras
+  path: definitions/Catalogue/CyclicGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.discreteHartleyTransform
+      lines: [85, 91]
+      source: |-
+        /-- The discrete Hartley transform of length `n` over the real numbers:
+        `H_k := ∑ j < n, x_j cas(2πjk/n)` with `cas θ := cos θ + sin θ`. -/
+        noncomputable def discreteHartleyTransform (n : ℕ) :
+            CyclicGroupAlgebras n ℝ →ₗ[ℝ] (Fin n → ℝ) :=
+          (Matrix.of fun k j : Fin n =>
+              Real.cos (2 * Real.pi * j * k / n) + Real.sin (2 * Real.pi * j * k / n)).mulVecLin ∘ₗ
+            (CyclicGroupAlgebras.basis n ℝ).equivFun.toLinearMap

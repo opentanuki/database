@@ -32,8 +32,9 @@ The rows are ordered by status and then by graph, so the results that the framew
    declaration, and `role: verification` evidence naming a verification record for that commit, which lists each
    result as a target.
 4. Add the theorem as a node of the graph in the `graph` column (`proof-graphs/graphs/<graph>/manifest.json`), with
-   the result ID in the node's `catalogue` list. One theorem that proves several results is one node listing all of
-   them. A graph is created when its first result is proved.
+   the result ID in the node's `catalogue` list and an `informal` line, one sentence of the form "Let … Then …"
+   that says in words exactly what the Lean statement says. One theorem that proves several results is one node
+   listing all of them. A graph is created when its first result is proved.
 5. Rebuild the graph and the site. The result's row then links to its node, and the release build publishes it.
 
 If a proof shows that a record is wrong, correct the record and say why in its notes.

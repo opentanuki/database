@@ -14,7 +14,7 @@ tags: [algebra, associative-algebra, hecke-algebra]
 parameters:
   W:
     type: other
-    description: "A finite Coxeter system (W, S), such as the symmetric group with its adjacent transpositions."
+    description: "A finite Coxeter system $(W, S)$, such as the symmetric group with its adjacent transpositions, with an enumeration of $W$."
   q:
     type: scalar
     description: "The Hecke parameter, an element of F."
@@ -49,3 +49,19 @@ definition:
 links:
   Iwahori–Hecke algebra § Hecke algebras of Coxeter groups, Wikipedia: https://en.wikipedia.org/wiki/Iwahori%E2%80%93Hecke_algebra#Hecke_algebras_of_Coxeter_groups
   Hecke Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/HeckeAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IwahoriHeckeAlgebras
+  path: definitions/Catalogue/IwahoriHeckeAlgebras.lean
+  declarations:
+    - name: Catalogue.iwahoriHeckeMultiplication
+      lines: [78, 84]
+      source: |-
+        /-- Iwahori-Hecke multiplication, the bilinear map `(x, y) ↦ xy` of `H_q(W)`. -/
+        noncomputable def iwahoriHeckeMultiplication {B : Type*} {M : CoxeterMatrix B} {W : Type*}
+            [Group W] [DecidableEq W] (cs : CoxeterSystem M W) {d : ℕ} (e : Fin d ≃ W) (F : Type*)
+            [Field F] (q : F) :
+            IwahoriHeckeAlgebras cs e F q →ₗ[F] IwahoriHeckeAlgebras cs e F q →ₗ[F]
+              IwahoriHeckeAlgebras cs e F q :=
+          LinearMap.mul F (IwahoriHeckeAlgebras cs e F q)

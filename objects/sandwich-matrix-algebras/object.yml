@@ -14,6 +14,7 @@ tags:
   - associative-algebra
   - matrix-algebra
   - combinatorial-algebra
+structure: algebra
 
 families: [F000141]
 
@@ -56,3 +57,127 @@ properties:
   - property: associative
     value: true
     justification: Both $(X \circ Y) \circ Z$ and $X \circ (Y \circ Z)$ equal $XPYPZ$.
+    proof: {graph: algebras-of-matrices-properties, node: sw-associative}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: P, predicate: custom, condition: "$a = b$ and $P$ is invertible."}
+    justification: >-
+      The matrix $P^{-1}$ satisfies $P^{-1}PX = X = XPP^{-1}$, so it is an identity.
+    proof: {graph: algebras-of-matrices-properties, node: sw-unital}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: a, predicate: not-equal, value: {expression: b}}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      An identity $E$ would satisfy $EP = 1_a$ and $PE = 1_b$, so that $a \le \operatorname{rank} P
+      \le b$ and $b \le \operatorname{rank} P \le a$.
+    proof: {graph: algebras-of-matrices-properties, node: sw-not-unital-rectangular}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: P, predicate: custom, condition: "$a = b$ and $P$ is not invertible."}
+    justification: >-
+      An identity $E$ would satisfy $EP = PE = 1$, which would make $P$ invertible.
+    proof: {graph: algebras-of-matrices-properties, node: sw-not-unital-singular}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: a, predicate: equal, value: 1}
+      - {parameter: b, predicate: equal, value: 1}
+    justification: >-
+      For $1 \times 1$ matrices over a commutative ring, $xpy = ypx$.
+    proof: {graph: algebras-of-matrices-properties, node: sw-commutative-one}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: P, predicate: custom, condition: "$P = 0$."}
+    justification: >-
+      Every product $XPY$ vanishes.
+    proof: {graph: algebras-of-matrices-properties, node: sw-commutative-zero}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: P, predicate: custom, condition: "$P \\ne 0$, and $a \\ge 2$ or $b \\ge 2$."}
+    justification: >-
+      For an entry $P_{jk} \ne 0$ and a position $(i, l) \ne (k, j)$, the products $E_{ij}PE_{kl} =
+      P_{jk}E_{il}$ and $E_{kl}PE_{ij} = P_{li}E_{kj}$ differ at $(i, l)$.
+    proof: {graph: algebras-of-matrices-properties, node: sw-not-commutative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SandwichMatrixAlgebras
+  path: definitions/Catalogue/SandwichMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.SandwichMatrixAlgebras
+      lines: [25, 29]
+      source: |-
+        /-- The sandwich algebra `M(a, b; P)` of `a × b` matrices over a commutative ring `R` with the
+        product `X ∘ Y := XPY` for a `b × a` sandwich matrix `P`. -/
+        abbrev SandwichMatrixAlgebras (a b : ℕ) (R : Type*) [CommRing R] (P : Matrix (Fin b) (Fin a) R) :
+            Type _ :=
+          StructAlg R (SandwichMatrixAlgebras.tensor a b R P)
+    - name: Catalogue.SandwichMatrixAlgebras.basis
+      lines: [31, 35]
+      source: |-
+        /-- The basis of matrix units `E_ij` of `M(a, b; P)`, ordered by rows: the element with index
+        `b i + j` is `E_ij`. -/
+        noncomputable def SandwichMatrixAlgebras.basis (a b : ℕ) (R : Type*) [CommRing R]
+            (P : Matrix (Fin b) (Fin a) R) : Basis (Fin (a * b)) R (SandwichMatrixAlgebras a b R P) :=
+          StructAlg.basis
+    - name: Catalogue.SandwichMatrixAlgebras.tensor
+      lines: [17, 23]
+      source: |-
+        /-- The structure constants of `M(a, b; P)` in the basis of matrix units ordered by rows:
+        `E_ij ∘ E_kl := P_jk E_il`. -/
+        def SandwichMatrixAlgebras.tensor (a b : ℕ) (R : Type*) [CommRing R]
+            (P : Matrix (Fin b) (Fin a) R) : Tensor (a * b) (a * b) (a * b) R :=
+          fun x y z => if (finProdFinEquiv.symm x).1 = (finProdFinEquiv.symm z).1 ∧
+              (finProdFinEquiv.symm y).2 = (finProdFinEquiv.symm z).2 then
+            P (finProdFinEquiv.symm x).2 (finProdFinEquiv.symm y).1 else 0
+    - name: Catalogue.SandwichMatrixAlgebras.toMatrix_mul
+      lines: [41, 58]
+      source: |-
+        /-- The product of `M(a, b; P)` is `X ∘ Y = XPY` for the matrices with the entries `x` and `y` in
+        row-major order. -/
+        theorem toMatrix_mul (x y : SandwichMatrixAlgebras a b R P) :
+            denseOfCoords a b (x * y) = denseOfCoords a b x * P * denseOfCoords a b y := by
+          ext i l
+          simp only [denseOfCoords, Matrix.of_apply, StructAlg.mul_apply, Matrix.mul_apply, tensor]
+          have hs (g : Fin (a * b) → R) :
+              ∑ u, g u = ∑ p : Fin a, ∑ q : Fin b, g (finProdFinEquiv (p, q)) := by
+            rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+          simp_rw [hs (fun u => ∑ v, _), hs]
+          simp only [Equiv.symm_apply_apply, ite_and, ite_mul, zero_mul]
+          rw [Fintype.sum_eq_single i (fun i' h => by simp [h])]
+          simp only [ite_true, Finset.sum_mul]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun k _ => ?_
+          rw [Finset.sum_comm, Fintype.sum_eq_single l (fun l' h => by simp [h])]
+          simp only [ite_true]
+          exact Finset.sum_congr rfl fun j _ => by ring
+    - name: Catalogue.SandwichMatrixAlgebras.instNonUnitalRing
+      lines: [62, 70]
+      source: |-
+        /-- The product of `M(a, b; P)` is associative, `(XPY)PZ = XP(YPZ)`, which makes it a non-unital
+        ring. -/
+        instance SandwichMatrixAlgebras.instNonUnitalRing (a b : ℕ) (R : Type*) [CommRing R]
+            (P : Matrix (Fin b) (Fin a) R) : NonUnitalRing (SandwichMatrixAlgebras a b R P) :=
+          { (inferInstance : NonUnitalNonAssocRing (SandwichMatrixAlgebras a b R P)) with
+            mul_assoc := fun x y z => denseOfCoords_injective a b (by
+              rw [SandwichMatrixAlgebras.toMatrix_mul, SandwichMatrixAlgebras.toMatrix_mul,
+                SandwichMatrixAlgebras.toMatrix_mul, SandwichMatrixAlgebras.toMatrix_mul]
+              simp only [Matrix.mul_assoc]) }
+    - name: Catalogue.SandwichMatrixAlgebras.not_exists_identity
+      lines: [72, 79]
+      source: |-
+        /-- For `a = b = 1` and `P = 0` over a nontrivial ring every product vanishes, so no element `e`
+        satisfies `e ∘ x = x` for all `x`. -/
+        theorem SandwichMatrixAlgebras.not_exists_identity (R : Type*) [CommRing R] [Nontrivial R] :
+            ¬∃ e : SandwichMatrixAlgebras 1 1 R 0, ∀ x, e * x = x := by
+          rintro ⟨e, he⟩
+          have h := congrArg (fun M => M 0 0) (SandwichMatrixAlgebras.toMatrix_mul e fun _ => 1)
+          erw [he] at h
+          simp [denseOfCoords] at h

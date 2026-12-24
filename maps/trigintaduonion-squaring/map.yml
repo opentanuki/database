@@ -58,3 +58,27 @@ relationships:
 
 links:
   Trigintaduonion § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Trigintaduonion#Multiplication
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Trigintaduonions
+  path: definitions/Catalogue/Trigintaduonions.lean
+  declarations:
+    - name: Catalogue.trigintaduonionSquaring
+      lines: [31, 34]
+      source: |-
+        /-- Trigintaduonion squaring `x ↦ xx`: the coordinates of `xx` in the basis `e_0, …, e_31` as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def trigintaduonionSquaring (R : Type*) [CommRing R] : Fin 32 → MvPolynomial (Fin 32) R :=
+          cayleyDicksonSquaring 5 R
+    - name: Catalogue.cayleyDicksonSquaring
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [44, 49]
+      source: |-
+        /-- Cayley-Dickson squaring `x ↦ xx`: the coordinates of `xx` in the basis `e_0, …, e_{2^n - 1}`
+        as polynomials in the coordinates of `x`. -/
+        noncomputable def cayleyDicksonSquaring (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (2 ^ n) → MvPolynomial (Fin (2 ^ n)) R :=
+          diagonalPolynomial (CayleyDicksonAlgebras.basis n R) (CayleyDicksonAlgebras.basis n R)
+            (LinearMap.mul R (CayleyDicksonAlgebras n R))

@@ -67,3 +67,21 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.StrictlyUpperTriangularMatrixAlgebras
+  path: definitions/Catalogue/StrictlyUpperTriangularMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.strictlyUpperTriangularMatrixCommutator
+      lines: [110, 118]
+      source: |-
+        /-- The commutator `[X, Y] := XY - YX` of two strictly upper triangular `n × n` matrices. -/
+        noncomputable def strictlyUpperTriangularMatrixCommutator (n : ℕ) (R : Type*) [CommRing R] :
+            StrictlyUpperTriangularMatrixAlgebras n R →ₗ[R] StrictlyUpperTriangularMatrixAlgebras n R →ₗ[R]
+              StrictlyUpperTriangularMatrixAlgebras n R :=
+          LinearMap.mk₂ R (fun x y => x * y - y * x)
+            (fun x x' y => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])
+            (fun x y y' => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])

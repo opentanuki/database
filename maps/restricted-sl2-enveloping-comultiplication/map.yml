@@ -52,3 +52,56 @@ references: [P000419]
 
 links:
   Coalgebra § Formal definition, Wikipedia: https://en.wikipedia.org/wiki/Coalgebra#Formal_definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.RestrictedEnvelopingAlgebrasSl2
+  path: definitions/Catalogue/RestrictedEnvelopingAlgebrasSl2.lean
+  declarations:
+    - name: Catalogue.restrictedSl2EnvelopingComultiplication
+      lines: [123, 132]
+      source: |-
+        /-- The comultiplication of `u(sl_2)`, the linear map to `u(sl_2) ⊗ u(sl_2)` with
+        `Δ(f^a h^b e^c) := ∑_{i ≤ a, j ≤ b, k ≤ c} binom(a, i) binom(b, j) binom(c, k)
+        f^i h^j e^k ⊗ f^{a-i} h^{b-j} e^{c-k}`, which the record gives as the algebra homomorphism with
+        `Δ(w) = w ⊗ 1 + 1 ⊗ w` for `w ∈ {e, f, h}`; multiplicativity is not proved here, and the tests
+        compare it with that homomorphism on every basis element for `p = 3`. -/
+        noncomputable def restrictedSl2EnvelopingComultiplication (p : ℕ) (F : Type*) [Field F] [CharP F p] :
+            RestrictedEnvelopingAlgebrasSl2 p F →ₗ[F]
+              RestrictedEnvelopingAlgebrasSl2 p F ⊗[F] RestrictedEnvelopingAlgebrasSl2 p F :=
+          tensorSquareMap (RestrictedEnvelopingAlgebrasSl2.basis p F)
+            (RestrictedEnvelopingAlgebrasSl2.comulCoeff p F)
+    - name: Catalogue.RestrictedEnvelopingAlgebrasSl2.comulCoeff
+      lines: [111, 121]
+      source: |-
+        /-- The coefficients of the comultiplication of `u(sl_2)`: the coefficient of
+        `f^i h^j e^k ⊗ f^{i'} h^{j'} e^{k'}` in `Δ(f^a h^b e^c)` is `binom(a, i) binom(b, j) binom(c, k)`
+        when `i + i' = a`, `j + j' = b`, and `k + k' = c`, and `0` otherwise. -/
+        def RestrictedEnvelopingAlgebrasSl2.comulCoeff (p : ℕ) (F : Type*) [Field F]
+            (u v w : Fin (p ^ 3)) : F :=
+          let x := RestrictedEnvelopingAlgebrasSl2.indexEquiv p u
+          let y := RestrictedEnvelopingAlgebrasSl2.indexEquiv p v
+          let z := RestrictedEnvelopingAlgebrasSl2.indexEquiv p w
+          if (y.1 : ℕ) + z.1 = x.1 ∧ (y.2.1 : ℕ) + z.2.1 = x.2.1 ∧ (y.2.2 : ℕ) + z.2.2 = x.2.2 then
+            (((x.1 : ℕ).choose y.1 * (x.2.1 : ℕ).choose y.2.1 * (x.2.2 : ℕ).choose y.2.2 : ℕ) : F)
+          else 0
+    - name: Catalogue.HopfQuiverLocal.tensorSquareMap
+      module: Catalogue.Support.HopfQuiverLocal
+      path: definitions/Catalogue/Support/HopfQuiverLocal.lean
+      lines: [303, 307]
+      source: |-
+        /-- The linear map `A → A ⊗ A` that sends `b i` to `∑ j k, D i j k • b j ⊗ b k`. -/
+        noncomputable def tensorSquareMap {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+            [Module R A] {d : ℕ} (b : Basis (Fin d) R A) (D : Fin d → Fin d → Fin d → R) :
+            A →ₗ[R] A ⊗[R] A :=
+          b.constr R fun i => ∑ j, ∑ k, D i j k • (b j ⊗ₜ[R] b k)
+    - name: Catalogue.HopfQuiverLocal.tensorSquareBasis
+      module: Catalogue.Support.HopfQuiverLocal
+      path: definitions/Catalogue/Support/HopfQuiverLocal.lean
+      lines: [285, 289]
+      source: |-
+        /-- The basis `b i ⊗ b j` of `A ⊗ A`, ordered lexicographically by `(i, j)`: the element with
+        index `d i + j` is `b i ⊗ b j`. -/
+        noncomputable def tensorSquareBasis {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+            [Module R A] {d : ℕ} (b : Basis (Fin d) R A) : Basis (Fin (d * d)) R (A ⊗[R] A) :=
+          (b.tensorProduct b).reindex finProdFinEquiv

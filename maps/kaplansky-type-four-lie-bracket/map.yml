@@ -18,6 +18,8 @@ parameters:
   a:
     type: nonnegative-integer
     description: "The Arf invariant of the quadratic form, 0 or 1."
+    constraints:
+      - "The Arf invariant a is 0 or 1."
   F:
     type: field
     domain: D000010
@@ -46,3 +48,18 @@ definition:
     The bracket of two elements $x$ and $y$ of $\mathrm{Kap}_{4,a}(2m)$ is
   expression: >-
     z \coloneqq [x, y]\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.KaplanskyTypeFourLieAlgebras
+  path: definitions/Catalogue/KaplanskyTypeFourLieAlgebras.lean
+  declarations:
+    - name: Catalogue.kaplanskyTypeFourLieBracket
+      lines: [97, 102]
+      source: |-
+        /-- The bracket of `Kap_{4,a}(2m)`, the bilinear map `(x, y) ↦ [x, y]`, the product of
+        `KaplanskyTypeFourLieAlgebras m a F`. -/
+        noncomputable def kaplanskyTypeFourLieBracket (m a : ℕ) (F : Type*) [Field F] [CharP F 2] :
+            KaplanskyTypeFourLieAlgebras m a F →ₗ[F] KaplanskyTypeFourLieAlgebras m a F →ₗ[F]
+              KaplanskyTypeFourLieAlgebras m a F :=
+          LinearMap.mul F (KaplanskyTypeFourLieAlgebras m a F)

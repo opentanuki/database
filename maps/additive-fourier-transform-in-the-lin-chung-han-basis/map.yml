@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001286
+kind: multilinear
+name: Additive Fourier transform over GF(2^m) in the Lin-Chung-Han basis
+slug: additive-fourier-transform-in-the-lin-chung-han-basis
+symbol: 'd \mapsto \bigl([d](\beta + \omega_l)\bigr)_l'
+
+aliases:
+  - Lin-Chung-Han transform
+  - Additive FFT in the novel polynomial basis
+
+summary: >-
+  The evaluation at the 2^k points of a shifted F_2-linear subspace of the
+  field with 2^m elements of a polynomial given in the basis of products of
+  normalized subspace vanishing polynomials introduced by Lin, Chung, and Han.
+
+tags:
+  - finite-field
+  - characteristic-two
+  - polynomial
+  - transform
+
+operation: transform
+
+parameters:
+  m:
+    type: positive-integer
+    description: The degree of the field $F$ over $\mathbb{F}_2$.
+  k:
+    type: nonnegative-integer
+    description: The dimension of the subspace over $\mathbb{F}_2$, so that it has $2^k$ points.
+    constraints:
+      - k is at most m.
+  F:
+    type: finite-field
+    domain: D000010
+    description: The field $\mathbb{F}_{2^m}$ with $2^m$ elements.
+  basis:
+    type: tuple
+    description: >-
+      Elements $(v_0, \ldots, v_{k-1})$ of $F$ that are linearly independent
+      over $\mathbb{F}_2$.
+  beta:
+    type: scalar
+    description: An element of $F$ by which the subspace is shifted.
+
+base_ring: F
+
+inputs:
+  - symbol: d
+    dimension: {expression: '2^k', latex: '2^k'}
+    description: >-
+      The coefficients $d_0, \ldots, d_{2^k-1}$ of a polynomial
+      $[d](x) \coloneqq \sum_i d_iX_i(x)$ in the basis defined below.
+output:
+  symbol: '\hat{d}'
+  dimension: {expression: '2^k', latex: '2^k'}
+  description: The values $\hat{d}_0, \ldots, \hat{d}_{2^k-1}$ of $[d]$ at the points of the shifted subspace.
+
+definition:
+  type: formula
+  description: >-
+    Let $\omega_l \coloneqq l_0v_0 + \cdots + l_{k-1}v_{k-1}$ for
+    $0 \le l < 2^k$ with binary digits $l_0, \ldots, l_{k-1}$, as for the
+    additive Fourier transform. For $0 \le j < k$, the polynomial
+    $W_j(x) \coloneqq \prod_{l=0}^{2^j-1} (x - \omega_l)$ vanishes exactly on
+    the span of $v_0, \ldots, v_{j-1}$ and is therefore nonzero at $v_j$, and
+    for $0 \le i < 2^k$ with binary digits $i_0, \ldots, i_{k-1}$ the basis
+    polynomial $X_i(x) \coloneqq \prod_{j=0}^{k-1} \bigl(W_j(x)/W_j(v_j)\bigr)^{i_j}$
+    has degree $i$. The transform evaluates $[d]$ at the points of $\beta + W$,
+  expression: >-
+    \hat{d}_l \coloneqq \sum_{i=0}^{2^k-1} d_i\,X_i(\beta + \omega_l)\,, \qquad 0 \le l < 2^k\,.
+
+relationships:
+  - type: derived-from
+    map: M001285
+    bindings:
+      m: {parameter: m}
+      k: {parameter: k}
+      F: {parameter: F}
+      basis: {parameter: basis}
+      beta: {parameter: beta}
+    description: >-
+      Since $X_i$ has degree $i$, the change from the basis
+      $X_0, \ldots, X_{2^k-1}$ to the monomial basis is an invertible
+      triangular linear map, and composing it with the additive Fourier
+      transform in the monomial basis gives this map.
+
+references: [P000873]
+
+featured_specializations:
+  - parameters: {beta: 0}
+    name: Evaluation on a linear subspace
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.AdditiveFourierTransformInTheLinChungHanBasis
+  path: definitions/Catalogue/Maps/AdditiveFourierTransformInTheLinChungHanBasis.lean
+  declarations:
+    - name: Catalogue.additiveFourierTransformInTheLinChungHanBasis
+      lines: [17, 24]
+      source: |-
+        /-- The additive Fourier transform in the Lin-Chung-Han basis: the values
+        `d̂_l := ∑ i < 2^k, d_i X_i(β + ω_l)` of `[d] := ∑ i, d_i X_i` at the points `β + ω_l` of the
+        shifted span of `v_0, …, v_{k-1}`, for `l < 2^k`. The record's field is `F = GF(2^m)` and the
+        `v_j` are linearly independent over `GF(2)`, so that `W_j(v_j) ≠ 0`; the definition accepts every
+        field and every `v`. -/
+        def additiveFourierTransformInTheLinChungHanBasis (k : ℕ) (F : Type*) [Field F] (v : Fin k → F)
+            (β : F) : (Fin (2 ^ k) → F) →ₗ[F] (Fin (2 ^ k) → F) :=
+          (Matrix.of fun l i : Fin (2 ^ k) => linChungHanPoly v i (β + subspacePoint v l)).mulVecLin
+    - name: Catalogue.linChungHanPoly
+      lines: [12, 15]
+      source: |-
+        /-- The Lin-Chung-Han basis polynomial `X_i(x) := ∏ j < k, (W_j(x) / W_j(v_j))^(i_j)` for the binary
+        digits `i_j` of `i`, evaluated at `x`. -/
+        def linChungHanPoly {F : Type*} [Field F] {k : ℕ} (v : Fin k → F) (i : ℕ) (x : F) : F :=
+          ∏ j : Fin k, if i.testBit j then subspaceVanishing v j x / subspaceVanishing v j (v j) else 1
+    - name: Catalogue.subspaceVanishing
+      lines: [8, 10]
+      source: |-
+        /-- The subspace vanishing polynomial `W_j(x) := ∏ l < 2^j, (x - ω_l)`, evaluated at `x`. -/
+        def subspaceVanishing {F : Type*} [Field F] {k : ℕ} (v : Fin k → F) (j : ℕ) (x : F) : F :=
+          ∏ l ∈ Finset.range (2 ^ j), (x - subspacePoint v l)

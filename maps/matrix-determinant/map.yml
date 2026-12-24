@@ -17,6 +17,8 @@ tags:
 
 polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
 
+objects: [O000229]
+
 parameters:
   n:
     type: positive-integer
@@ -52,3 +54,17 @@ definition:
 links:
   Determinant, Wikipedia: https://en.wikipedia.org/wiki/Determinant
   Determinant, Wolfram MathWorld: https://mathworld.wolfram.com/Determinant.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebras
+  path: definitions/Catalogue/MatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.matrixDeterminant
+      lines: [59, 63]
+      source: |-
+        /-- The determinant `det X := ∑_π sgn(π) ∏ i, x_{iπ(i)}` of an `n × n` matrix, as a polynomial
+        in its entries in row-major order. -/
+        noncomputable def matrixDeterminant (n : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (n * n)) R :=
+          fun _ => (Matrix.of fun i j => X (finProdFinEquiv (i, j))).det

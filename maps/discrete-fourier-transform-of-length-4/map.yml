@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001255
+kind: multilinear
+name: Discrete Fourier transform of length 4
+slug: discrete-fourier-transform-of-length-4
+symbol: '\mathrm{DFT}_{4}'
+
+aliases:
+  - DFT-4
+  - 4-point DFT
+
+summary: >-
+  The complex discrete Fourier transform of length 4, whose matrix entries are
+  the powers of -i, which is the butterfly of radix-4 fast Fourier transforms.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  K:
+    type: field
+    domain: D000013
+    description: The field of complex numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: 4, R: {parameter: K}}
+output:
+  symbol: '\hat{x}'
+  dimension: 4
+  description: The values $\hat{x}_0, \ldots, \hat{x}_{3}$ of the transform.
+
+definition:
+  type: formula
+  description: >-
+    Write $x = \sum_{j<4} x_je_j$, and let $\omega \coloneqq e^{-2\pi i/4} =
+    -i$. The transform of $x$ is the vector with the coordinates
+  expression: >-
+    \hat{x}_k \coloneqq \sum_{j=0}^{3} (-i)^{jk}\,x_j\,, \qquad 0 \le k < 4\,.
+
+relationships:
+  - type: specialization-of
+    map: M001251
+    bindings: {n: 4, R: {parameter: K}, omega: {literal: 'e^(-2 pi i/4)'}}
+    description: It is the complex discrete Fourier transform of length $4$.
+
+references: [P000855, P000856, P000857]
+
+links:
+  Discrete Fourier transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform
+  Discrete Fourier Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteFourierTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DiscreteFourierTransformOfLength4
+  path: definitions/Catalogue/Maps/DiscreteFourierTransformOfLength4.lean
+  declarations:
+    - name: Catalogue.discreteFourierTransformOfLength4
+      lines: [13, 16]
+      source: |-
+        /-- The complex discrete Fourier transform of length 4, with `ω := e^{-2πi/4} = -i`:
+        `x̂_k := ∑ j < 4, (-i)^{jk} x_j` for `0 ≤ k < 4`. -/
+        noncomputable def discreteFourierTransformOfLength4 : CyclicGroupAlgebras 4 ℂ →ₗ[ℂ] (Fin 4 → ℂ) :=
+          discreteFourierTransform 4 ℂ (-Complex.I) isPrincipalRoot_neg_I_four
+    - name: Catalogue.isPrincipalRoot_neg_I_four
+      lines: [9, 11]
+      source: |-
+        /-- `-i = e^{-2πi/4}` is a principal fourth root of unity. -/
+        theorem isPrincipalRoot_neg_I_four : IsPrincipalRoot (-Complex.I) 4 :=
+          IsPrincipalRoot.of_isPrimitiveRoot (by simpa using Complex.isPrimitiveRoot_I.inv)

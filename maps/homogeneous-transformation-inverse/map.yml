@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001603
+kind: rational
+name: Inverse of a homogeneous transformation
+slug: homogeneous-transformation-inverse
+symbol: '(A, t) \mapsto (A^{-1}, -A^{-1}t)'
+aliases:
+  - Inverse of an affine transformation
+  - Inverse of a 4 by 4 transformation matrix
+
+summary: >-
+  The inverse of an affine map of three-dimensional space with invertible
+  linear part, given by the twelve entries of its homogeneous transformation
+  matrix above the fixed last row (0, 0, 0, 1).
+
+tags:
+  - algebra
+  - matrix-algebra
+  - linear-algebra
+  - structured-matrix
+
+operation: inverse
+objects: [O000326]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: (A \mid t)
+    dimension: 12
+    description: >-
+      The transformation, given by the $3 \times 4$ matrix $(A \mid t)$ of its
+      linear part $A$ and its translation $t$, in row-major order.
+output:
+  symbol: (A' \mid t')
+  dimension: 12
+  description: >-
+    The inverse transformation, given by the $3 \times 4$ matrix
+    $(A' \mid t')$ in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For a $3 \times 3$ matrix $A$ and a column $t \in R^3$, let
+    $T(A, t) \coloneqq \begin{pmatrix} A & t \\ 0 & 1 \end{pmatrix}$ be the
+    homogeneous transformation matrix of the affine map $p \mapsto Ap + t$,
+    and let $\operatorname{adj}(A)$ be the adjugate of $A$. The matrix
+    $T(A, t)$ is invertible exactly when $\det(A)$ is invertible in $R$, and
+    its inverse is then $T(A', t')$, the matrix of the map
+    $p \mapsto A^{-1}(p - t)$, with
+  expression: >-
+    A' \coloneqq A^{-1} = \det(A)^{-1}\operatorname{adj}(A)\,, \qquad t' \coloneqq -A^{-1}t\,.
+
+relationships:
+  - type: uses
+    map: M000639
+    bindings: {n: 3, R: {parameter: R}}
+    description: >-
+      It inverts the linear part $A$, a $3 \times 3$ matrix, and applies the
+      inverse to the negated translation.
+  - type: restriction-of
+    map: M000639
+    bindings: {n: 4, R: {parameter: R}}
+    description: >-
+      It is the inverse of $4 \times 4$ matrices restricted to the matrices
+      with last row $(0, 0, 0, 1)$, whose inverses again have this last row,
+      written in the other twelve entries.
+
+references: [P000833, P000834]
+
+links:
+  Affine transformation § Augmented matrix, Wikipedia: https://en.wikipedia.org/wiki/Affine_transformation#Augmented_matrix
+  Transformation matrix § Affine transformations, Wikipedia: https://en.wikipedia.org/wiki/Transformation_matrix#Affine_transformations
+  Affine Transformation, Wolfram MathWorld: https://mathworld.wolfram.com/AffineTransformation.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HomogeneousTransformationMatrices
+  path: definitions/Catalogue/HomogeneousTransformationMatrices.lean
+  declarations:
+    - name: Catalogue.homogeneousTransformationInverse
+      lines: [59, 70]
+      source: |-
+        /-- The inverse `(A' | t')` of the transformation `(A | t)` over a field `F`, with
+        `A' := A⁻¹ = det(A)⁻¹ adj(A)` and `t' := -A⁻¹ t`: the entries of `(A' | t')` in row-major order as
+        rational functions of the entries of `(A | t)` in row-major order. -/
+        noncomputable def homogeneousTransformationInverse (F : Type*) [Field F] :
+            Fin 12 → StraightLine.Division.RatFun 12 F :=
+          let x := StraightLine.Division.vars 12 F
+          let A : Matrix (Fin 3) (Fin 3) _ :=
+            Matrix.of fun i j => x (finProdFinEquiv (i, (j.castSucc : Fin 4)))
+          let t : Fin 3 → _ := fun i => x (finProdFinEquiv (i, Fin.last 3))
+          let A' := A.det⁻¹ • A.adjugate
+          vecOfMatrix (Matrix.of fun i (j : Fin 4) =>
+            if h : (j : ℕ) < 3 then A' i ⟨j, h⟩ else -(A'.mulVec t) i)

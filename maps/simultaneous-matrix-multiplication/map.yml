@@ -22,6 +22,8 @@ tags:
 
 operation: multiplication
 
+objects: [O000106]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -48,7 +50,9 @@ inputs:
 output:
   symbol: Z
   dimension: {expression: 'p*q^2', latex: 'pq^2'}
-  description: A tuple $(Z_1, \dots, Z_p)$ of $q \times q$ matrices over $R$.
+  description: >-
+    A tuple $(Z_1, \dots, Z_p)$ of $q \times q$ matrices over $R$, with the
+    entries of each matrix in row-major order.
 
 definition:
   type: formula
@@ -56,7 +60,9 @@ definition:
   description: >-
     Write $X = (X_1, \dots, X_p)$ and $Y = (Y_1, \dots, Y_p)$ for two
     $p$-tuples of $q \times q$ matrices over $R$. The map multiplies the
-    matrices with the same index, so that
+    matrices with the same index. Each tuple is listed matrix by matrix, with
+    the entries of the first matrix first and those of the $p$th matrix last,
+    so that
   expression: >-
     Z \coloneqq (X_1 Y_1, \dots, X_p Y_p)\,.
 
@@ -74,3 +80,18 @@ references: [P000101]
 links:
   Matrix multiplication, Wikipedia: https://en.wikipedia.org/wiki/Matrix_multiplication
   Matrix Multiplication, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixMultiplication.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProductsOfMatrixAlgebras
+  path: definitions/Catalogue/ProductsOfMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.simultaneousMatrixMultiplication
+      lines: [90, 95]
+      source: |-
+        /-- Simultaneous square matrix multiplication `(X, Y) ↦ (X_1 Y_1, …, X_p Y_p)` of `p` pairs of
+        `q × q` matrices over `R`, each tuple given by the entries of its matrices one after another, each
+        in row-major order: the bilinear map of the library's `Tensor.simMatMul R p q`. -/
+        def simultaneousMatrixMultiplication (R : Type*) [CommRing R] (p q : ℕ) :
+            (Fin (p * (q * q)) → R) →ₗ[R] (Fin (p * (q * q)) → R) →ₗ[R] (Fin (p * (q * q)) → R) :=
+          tensorBilin (Tensor.simMatMul R p q)

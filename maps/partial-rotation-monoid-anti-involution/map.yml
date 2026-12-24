@@ -49,3 +49,20 @@ references: [P000283]
 
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PartialRotationMonoidAlgebras
+  path: definitions/Catalogue/PartialRotationMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.partialRotationMonoidAntiInvolution
+      lines: [105, 112]
+      source: |-
+        /-- The anti-involution `x* := ∑_σ x_σ e_{σ⁻¹}` of `F[PRot_n]`: the linear map that sends `e_σ` to
+        the sum of the basis elements `e_τ` with `τ = σ⁻¹`, the inverse partial bijection computed by
+        `pinv`. -/
+        noncomputable def partialRotationMonoidAntiInvolution (n : ℕ) [NeZero n] (F : Type*) [Field F] :
+            PartialRotationMonoidAlgebras n F →ₗ[F] PartialRotationMonoidAlgebras n F :=
+          basisRelabel (PartialRotationMonoidAlgebras.basis n F) fun a c =>
+            pinv n ((PartialRotationMonoidAlgebras.monoid n).elems.get a) ==
+              (PartialRotationMonoidAlgebras.monoid n).elems.get c

@@ -57,3 +57,17 @@ definition:
 links:
   Field norm § Finite fields, Wikipedia: https://en.wikipedia.org/wiki/Field_norm#Finite_fields
   Field Norm, Wolfram MathWorld: https://mathworld.wolfram.com/FieldNorm.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteFieldExtensions
+  path: definitions/Catalogue/FiniteFieldExtensions.lean
+  declarations:
+    - name: Catalogue.finiteFieldNorm
+      lines: [60, 64]
+      source: |-
+        /-- The norm `N(a) := det(M_a)` of `a` over `K`, where `M_a` is the matrix of multiplication by
+        `a` in the basis `1, y, …, y^(n - 1)`, as a polynomial in the coordinates of `a`. -/
+        noncomputable def finiteFieldNorm (n : ℕ) (K : Type*) [Field K] [Fintype K] (g : Polynomial K)
+            (hdeg : g.degree ≤ n) (hcoeff : g.coeff n = 1) : Fin 1 → MvPolynomial (Fin n) K :=
+          normPolynomial (FiniteFieldExtensions.basis n K g hdeg hcoeff)

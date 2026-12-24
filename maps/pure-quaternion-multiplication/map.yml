@@ -45,8 +45,40 @@ definition:
   expression: >-
     z \coloneqq uv = -u \cdot v + u \times v\,.
 
+relationships:
+  - type: restriction-of
+    map: M000001
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the quaternion product with both factors restricted to the pure
+      quaternions, the span of $i$, $j$, and $k$.
+
 references: [P000450]
 
 links:
   Quaternion § Scalar and vector parts, Wikipedia: https://en.wikipedia.org/wiki/Quaternion#Scalar_and_vector_parts
   Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Quaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.PureQuaternionMultiplication
+  path: definitions/Catalogue/Maps/PureQuaternionMultiplication.lean
+  declarations:
+    - name: Catalogue.pureQuaternionMultiplication
+      lines: [13, 17]
+      source: |-
+        /-- The product `(u, v) ↦ uv` of two pure quaternions given by their coordinates in `i, j, k`, a
+        quaternion. -/
+        noncomputable def pureQuaternionMultiplication (R : Type*) [CommRing R] :
+            (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] Quaternions R :=
+          (LinearMap.mul R (Quaternions R)).compl₁₂ (Quaternions.ofPure R) (Quaternions.ofPure R)
+    - name: Catalogue.Quaternions.ofPure
+      module: Catalogue.Quaternions
+      path: definitions/Catalogue/Quaternions.lean
+      lines: [30, 34]
+      source: |-
+        /-- The pure quaternion `u₁ i + u₂ j + u₃ k` with coordinates `u` in `i, j, k`. -/
+        def Quaternions.ofPure (R : Type*) [CommRing R] : (Fin 3 → R) →ₗ[R] Quaternions R where
+          toFun u := ⟨0, u 0, u 1, u 2⟩
+          map_add' u v := by ext <;> simp
+          map_smul' c u := by ext <;> simp

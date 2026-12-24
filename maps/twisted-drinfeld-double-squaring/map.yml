@@ -17,7 +17,7 @@ polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
 parameters:
   G:
     type: other
-    description: A finite group.
+    description: A finite group, together with an enumeration of its elements.
   omega:
     type: other
     description: A normalized 3-cocycle on G with values in the nonzero elements of F, trivial for the untwisted double.
@@ -51,3 +51,19 @@ relationships:
     map: M000526
     bindings: {G: {parameter: G}, omega: {parameter: omega}, F: {parameter: F}}
     description: It is built from the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TwistedDrinfeldDoubles
+  path: definitions/Catalogue/TwistedDrinfeldDoubles.lean
+  declarations:
+    - name: Catalogue.twistedDrinfeldDoubleSquaring
+      lines: [68, 74]
+      source: |-
+        /-- Squaring `u ↦ uu` in `D^ω(G)`: the coordinates of the square in the basis `⟨h, y⟩`, as
+        polynomials in the coordinates of `u`. -/
+        noncomputable def twistedDrinfeldDoubleSquaring (G : Type*) [Group G] [DecidableEq G] (N : ℕ)
+            (e : Fin N ≃ G) (F : Type*) [Field F] (ω : G → G → G → Fˣ) :
+            Fin (N * N) → MvPolynomial (Fin (N * N)) F :=
+          diagonalPolynomial (TwistedDrinfeldDoubles.basis G N e F ω) (TwistedDrinfeldDoubles.basis G N e F ω)
+            (LinearMap.mul F (TwistedDrinfeldDoubles G N e F ω))

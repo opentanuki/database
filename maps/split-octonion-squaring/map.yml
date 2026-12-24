@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001600
+kind: polynomial
+name: Split octonion squaring
+slug: split-octonion-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of a split octonion, the diagonal of multiplication, which in
+  Zorn's vector-matrix form needs only one dot product.
+
+tags: [algebra, hypercomplex, cayley-dickson, octonions, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, including rings in which 2 is not invertible.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000303
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000303
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000303
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write the split octonion $x$ as the vector matrix
+    $\left(\begin{smallmatrix} a & u \\ v & b \end{smallmatrix}\right)$ with
+    scalars $a, b \in R$ and vectors $u, v \in R^3$, and write $\cdot$ for the
+    dot product on $R^3$. In Zorn's product the cross products $u \times u$
+    and $v \times v$ vanish, so the square of $x$ is
+  expression: >-
+    z \coloneqq xx = \begin{pmatrix} a^2 + u \cdot v & (a + b)\,u \\ (a + b)\,v & b^2 + u \cdot v \end{pmatrix}\,.
+
+relationships:
+  - type: derived-from
+    map: M001014
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+
+references: [P000305, P000306]
+
+links:
+  Split-octonion § Zorn's vector-matrix algebra, Wikipedia: https://en.wikipedia.org/wiki/Split-octonion#Zorn's_vector-matrix_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitOctonions
+  path: definitions/Catalogue/SplitOctonions.lean
+  declarations:
+    - name: Catalogue.splitOctonionSquaring
+      lines: [97, 102]
+      source: |-
+        /-- Split octonion squaring `x ↦ xx`: the coordinates of `xx` in the basis
+        `e_1, u_1, u_2, u_3, v_1, v_2, v_3, e_2` as polynomials in the coordinates of `x`. -/
+        noncomputable def splitOctonionSquaring (R : Type*) [CommRing R] :
+            Fin 8 → MvPolynomial (Fin 8) R :=
+          diagonalPolynomial (SplitOctonions.basis R) (SplitOctonions.basis R)
+            (LinearMap.mul R (SplitOctonions R))

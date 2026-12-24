@@ -15,7 +15,7 @@ tags: [algebra, associative-algebra, hecke-algebra]
 parameters:
   W:
     type: other
-    description: A finite Coxeter system (W, S), such as the symmetric group with its adjacent transpositions.
+    description: A finite Coxeter system $(W, S)$, such as the symmetric group with its adjacent transpositions, with an enumeration of $W$.
   q:
     type: scalar
     description: The Hecke parameter, an element of F.
@@ -51,3 +51,18 @@ definition:
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
   Hecke Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/HeckeAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IwahoriHeckeAlgebras
+  path: definitions/Catalogue/IwahoriHeckeAlgebras.lean
+  declarations:
+    - name: Catalogue.iwahoriHeckeAntiInvolution
+      lines: [103, 108]
+      source: |-
+        /-- The anti-involution `x* := ∑_w x_w T_{w⁻¹}` of `H_q(W)`: the linear map that sends `T_w` to the
+        sum of the basis elements `T_v` with `v = w⁻¹`, which is `T_{w⁻¹}`. -/
+        noncomputable def iwahoriHeckeAntiInvolution {B : Type*} {M : CoxeterMatrix B} {W : Type*}
+            [Group W] [DecidableEq W] (cs : CoxeterSystem M W) {d : ℕ} (e : Fin d ≃ W) (F : Type*)
+            [Field F] (q : F) : IwahoriHeckeAlgebras cs e F q →ₗ[F] IwahoriHeckeAlgebras cs e F q :=
+          basisRelabel (IwahoriHeckeAlgebras.basis cs e F q) fun a c => decide (e c = (e a)⁻¹)

@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000384
+name: NTRU convolution rings
+slug: ntru-convolution-rings
+symbol: '\mathbb{Z}_q[x]/(x^n - 1)'
+aliases:
+  - NTRU rings
+  - Truncated polynomial rings of NTRU
+summary: >-
+  The rings of polynomials modulo xⁿ - 1 over the integers modulo q, whose
+  multiplication is the cyclic convolution of length n, in which the NTRU
+  cryptosystem computes.
+tags: [algebra, associative-algebra, polynomial, polynomial-quotient]
+structure: algebra
+
+families: [F000185]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length, a prime in the NTRU parameter sets.
+  q:
+    type: positive-integer
+    description: The modulus, a power of two in the NTRU parameter sets.
+  R:
+    type: commutative-unital-ring
+    description: The ring of integers modulo $q$.
+    constraints: [R is the ring Z/qZ of integers modulo q.]
+
+base_ring: R
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $R$ be the ring of integers modulo $q$. The ring is the quotient
+    $R[x]/(x^n - 1)$, with basis $1, x, \ldots, x^{n-1}$, so that an element
+    is a polynomial $a = \sum_{i<n} a_ix^i$ with $a_i \in R$. The product of
+    $x^i$ and $x^j$ is $x^{(i + j) \bmod n}$, since $x^n = 1$ in the quotient,
+    so the coefficients of a product are the cyclic convolution of the
+    coefficient sequences.
+
+dimension: {expression: 'n'}
+
+relationships:
+  - type: specialization-of
+    object: O000111
+    bindings: {n: {parameter: n}, c: 1, R: {parameter: R}}
+    description: >-
+      It is the cyclic convolution algebra of length $n$ over the integers
+      modulo $q$.
+
+references: [P000886, P000887, P000319]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: ntru-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $R[x]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: ntru-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $R[x]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: ntru-commutative}
+
+featured_specializations:
+  - parameters: {n: 509, q: 2048}
+    name: ntruhps2048509
+  - parameters: {n: 677, q: 2048}
+    name: ntruhps2048677
+  - parameters: {n: 821, q: 4096}
+    name: ntruhps4096821
+  - parameters: {n: 701, q: 8192}
+    name: ntruhrss701
+
+featured_maps: [M001386, M001387]
+
+links:
+  NTRU, Wikipedia: https://en.wikipedia.org/wiki/NTRU
+  NTRUEncrypt, Wikipedia: https://en.wikipedia.org/wiki/NTRUEncrypt
+  Circular Convolution, Wolfram MathWorld: https://mathworld.wolfram.com/CircularConvolution.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NtruConvolutionRings
+  path: definitions/Catalogue/NtruConvolutionRings.lean
+  declarations:
+    - name: Catalogue.NtruConvolutionRings
+      lines: [17, 19]
+      source: |-
+        /-- The NTRU convolution ring `R[x]/(x^n - 1)` over the ring `R` of integers modulo `q`. -/
+        abbrev NtruConvolutionRings (n q : ℕ) : Type :=
+          AdjoinRoot (Polynomial.X ^ n - 1 : Polynomial (ZMod q))
+    - name: Catalogue.NtruConvolutionRings.basis
+      lines: [21, 25]
+      source: |-
+        /-- The basis `1, x, …, x^(n - 1)` of `R[x]/(x^n - 1)` for `n ≥ 1`, in which `x^i x^j` is
+        `x^((i + j) mod n)`. -/
+        noncomputable def NtruConvolutionRings.basis (n q : ℕ) [NeZero n] :
+            Basis (Fin n) (ZMod q) (NtruConvolutionRings n q) :=
+          monicQuotientBasis _ n (by compute_degree!) (by simp [Polynomial.coeff_one, NeZero.ne n])

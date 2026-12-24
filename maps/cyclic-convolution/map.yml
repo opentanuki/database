@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001250
+kind: multilinear
+name: Cyclic convolution
+slug: cyclic-convolution
+symbol: 'x \ast y'
+
+aliases:
+  - Circular convolution
+  - Multiplication in the cyclic group algebra
+  - Multiplication modulo xⁿ - 1
+
+summary: >-
+  The cyclic convolution of two sequences of length n, which is the
+  multiplication of the group algebra of the cyclic group of order n.
+
+tags:
+  - algebra
+  - multiplication
+  - group-algebra
+  - polynomial-quotient
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the sequences, which is the order of the cyclic group.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000355
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000355
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000355
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i<n} x_ie_i$ and $y = \sum_{j<n} y_je_j$. The coefficients
+    of their product are, for $0 \le k < n$,
+  expression: >-
+    z_k \coloneqq \sum_{i=0}^{n-1} x_i\,y_{(k-i) \bmod n}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the cyclic group C_n of order n'}, R: {parameter: R}}
+    description: It is group algebra multiplication for the cyclic group of order $n$.
+  - type: specialization-of
+    map: M000311
+    bindings: {n: {parameter: n}, c: 1, R: {parameter: R}}
+    description: It is constacyclic convolution for $c = 1$, multiplication modulo $x^n - 1$.
+  - type: specialization-of
+    map: M001261
+    bindings: {d: 1, sizes: {literal: '(n)'}, R: {parameter: R}}
+    description: It is the multidimensional cyclic convolution with a single dimension.
+  - type: uses
+    map: M001251
+    description: >-
+      When $n$ is a unit of $R$ and $\omega$ is a principal $n$-th root of unity
+      in $R$, the discrete Fourier transform turns cyclic convolution into the
+      coordinatewise product, $\widehat{x \ast y}_k = \hat{x}_k\,\hat{y}_k$, so
+      that a product costs two transforms, $n$ coordinate products, and one
+      inverse transform.
+
+references: [P000858, P000319]
+
+links:
+  Circular convolution, Wikipedia: https://en.wikipedia.org/wiki/Circular_convolution
+  Circular Convolution, Wolfram MathWorld: https://mathworld.wolfram.com/CircularConvolution.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CyclicGroupAlgebras
+  path: definitions/Catalogue/CyclicGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.cyclicConvolution
+      lines: [47, 51]
+      source: |-
+        /-- Cyclic convolution, the multiplication `(x, y) ↦ xy` of `R[C_n]`, whose coordinates are
+        `z_k := ∑ i < n, x_i y_{(k - i) mod n}`. -/
+        noncomputable def cyclicConvolution (n : ℕ) [NeZero n] (R : Type*) [CommRing R] :
+            CyclicGroupAlgebras n R →ₗ[R] CyclicGroupAlgebras n R →ₗ[R] CyclicGroupAlgebras n R :=
+          LinearMap.mul R (CyclicGroupAlgebras n R)

@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001620
+kind: polynomial
+name: Conformal geometric algebra squared norm
+slug: conformal-geometric-algebra-squared-norm
+symbol: 'x \mapsto \langle x\tilde{x} \rangle_0'
+
+summary: >-
+  The scalar part of the product of an element of conformal geometric algebra
+  with its reversion, an indefinite diagonal quadratic form in its 32
+  coordinates that normalizes versors.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000347
+    bindings: {R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000347
+  bindings: {R: {parameter: R}}
+  operation: norm
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, 5\}$, write
+    $\tilde{x}$ for the reversion of $x$ and $\langle y \rangle_0$ for the
+    coefficient of $1$ in an element $y$, and let $\varepsilon(S)$ be $-1$ when
+    $5 \in S$ and $1$ otherwise. Since $e_S\tilde{e}_S = \varepsilon(S)$, the
+    squared norm of $x$ is
+  expression: >-
+    N(x) \coloneqq \langle x\tilde{x} \rangle_0 = \sum_S \varepsilon(S)\,x_S^2\,.
+
+relationships:
+  - type: specialization-of
+    map: M001604
+    bindings: {p: 4, q: 1, R: {parameter: R}}
+    description: >-
+      It is the squared norm of $Cl_{p,q}(R)$ with $p = 4$ and $q = 1$.
+  - type: uses
+    map: M001244
+    bindings: {R: {parameter: R}}
+    description: It multiplies an element by its reversion.
+
+references: [P000850, P000845]
+
+links:
+  Conformal geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Conformal_geometric_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConformalGeometricAlgebra
+  path: definitions/Catalogue/ConformalGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.conformalGeometricAlgebraSquaredNorm
+      lines: [90, 95]
+      source: |-
+        /-- The squared norm `N(x) := ⟨x x̃⟩_0 = ∑_S ε(S) x_S^2` of conformal geometric algebra, where
+        `ε(S)` is `-1` when `5 ∈ S` and `1` otherwise, as a polynomial in the coordinates of `x`: the
+        squared norm of `Cl_{4,1}(R)`. -/
+        noncomputable def conformalGeometricAlgebraSquaredNorm (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin 32) R :=
+          cliffordSquaredNorm 4 1 R

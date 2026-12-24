@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001553
+kind: rational
+name: Quaternion matrix inverse
+slug: quaternion-matrix-inverse
+symbol: 'X \mapsto X^{-1}'
+
+summary: >-
+  The inverse of an invertible n by n quaternion matrix, which exists exactly
+  when the matrix of its left multiplication on quaternion vectors has an
+  invertible determinant.
+
+tags:
+  - algebra
+  - associative-algebra
+  - matrix-algebra
+  - quaternion-algebra
+  - linear-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: field
+    description: The base ring of the quaternions.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000410
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'X^{-1}'
+  object: O000410
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000410
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Write $X = X_0 + X_1i + X_2j + X_3k$ with $X_s \in M_n(R)$, and let $L(X)$
+    be the matrix of left multiplication by $X$ on $\mathbb{H}_R^n \cong
+    R^{4n}$, the block matrix
+    $\left(\begin{smallmatrix} X_0 & -X_1 & -X_2 & -X_3 \\ X_1 & X_0 & -X_3 & X_2 \\ X_2 & X_3 & X_0 & -X_1 \\ X_3 & -X_2 & X_1 & X_0 \end{smallmatrix}\right)$.
+    The matrices $L(X)$ are exactly the $R$-linear maps that commute with the
+    right multiplications by quaternions, so that $X$ has an inverse in
+    $M_n(\mathbb{H}_R)$ exactly when $\det L(X)$ is invertible in $R$. The
+    inverse is then the unique matrix $X^{-1}$ with $XX^{-1} = X^{-1}X = I$,
+    given by
+  expression: >-
+    L(X^{-1}) \coloneqq L(X)^{-1} = \det L(X)^{-1}\operatorname{adj} L(X)\,.
+
+relationships:
+  - type: has-specialization
+    map: M000035
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    description: For $n = 1$ the map is the inverse of a quaternion.
+  - type: uses
+    map: M000639
+    bindings: {n: {expression: '4*n'}, R: {parameter: R}}
+    description: >-
+      It inverts the $4n \times 4n$ matrix $L(X)$ over $R$ and reads $X^{-1}$
+      off the first block column of the result.
+
+references: [P000913]
+
+links:
+  Quaternionic matrix § Determinants, Wikipedia: https://en.wikipedia.org/wiki/Quaternionic_matrix#Determinants
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverQuaternions
+  path: definitions/Catalogue/MatrixAlgebrasOverQuaternions.lean
+  declarations:
+    - name: Catalogue.quaternionMatrixInverse
+      lines: [134, 140]
+      source: |-
+        /-- The inverse `X⁻¹` of an `n × n` quaternion matrix over a field `F`, defined by
+        `L(X⁻¹) := L(X)⁻¹ = det L(X)⁻¹ adj L(X)` and read off the first block column of `L(X)⁻¹`: its
+        coordinates in the basis `e_s E_pq` as rational functions of the coordinates of `X`, the formula
+        `quaternionMatrixInverseAt` at the variables. -/
+        noncomputable def quaternionMatrixInverse (n : ℕ) (F : Type*) [Field F] :
+            Fin (4 * (n * n)) → StraightLine.Division.RatFun (4 * (n * n)) F :=
+          quaternionMatrixInverseAt n (StraightLine.Division.vars (4 * (n * n)) F)
+    - name: Catalogue.quaternionMatrixInverseAt
+      lines: [99, 109]
+      source: |-
+        /-- The inverse of the `n × n` quaternion matrix `X` with the coordinates `x` over a field `K`, read
+        off the first block column of `L(X)⁻¹ := det L(X)⁻¹ adj L(X)`: its coordinates in the basis
+        `e_s E_pq`. When `det L(X) ≠ 0` this is the inverse of `X`. -/
+        noncomputable def quaternionMatrixInverseAt (n : ℕ) {K : Type*} [Field K]
+            (x : Fin (4 * (n * n)) → K) : Fin (4 * (n * n)) → K :=
+          let L := quaternionLeftMultiplicationMatrix fun s => Matrix.of fun p q =>
+            x (finProdFinEquiv (s, finProdFinEquiv (p, q)))
+          let Linv := L.det⁻¹ • L.adjugate
+          fun o => Linv (finProdFinEquiv ((finProdFinEquiv.symm o).1,
+              (finProdFinEquiv.symm (finProdFinEquiv.symm o).2).1))
+            (finProdFinEquiv ((0 : Fin 4), (finProdFinEquiv.symm (finProdFinEquiv.symm o).2).2))
+    - name: Catalogue.quaternionLeftMultiplicationMatrix
+      lines: [79, 88]
+      source: |-
+        /-- The matrix `L(X)` over `S` of left multiplication by `X = X_0 + X_1 i + X_2 j + X_3 k` on
+        `ℍ^n ≅ S^{4n}`, the block matrix
+        `((X_0, -X_1, -X_2, -X_3), (X_1, X_0, -X_3, X_2), (X_2, X_3, X_0, -X_1), (X_3, -X_2, X_1, X_0))`,
+        with the row and column `(s, p)` at the index `n s + p`. -/
+        def quaternionLeftMultiplicationMatrix {S : Type*} [CommRing S] {n : ℕ}
+            (X : Fin 4 → Matrix (Fin n) (Fin n) S) : Matrix (Fin (4 * n)) (Fin (4 * n)) S :=
+          let B : Matrix (Fin 4) (Fin 4) (Matrix (Fin n) (Fin n) S) :=
+            !![X 0, -X 1, -X 2, -X 3; X 1, X 0, -X 3, X 2; X 2, X 3, X 0, -X 1; X 3, -X 2, X 1, X 0]
+          Matrix.of fun a b => B (finProdFinEquiv.symm a).1 (finProdFinEquiv.symm b).1
+            (finProdFinEquiv.symm a).2 (finProdFinEquiv.symm b).2

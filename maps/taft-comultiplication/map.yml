@@ -63,3 +63,72 @@ references: [P000013]
 
 links:
   Taft Hopf algebra § Construction, Wikipedia: https://en.wikipedia.org/wiki/Taft_Hopf_algebra#Construction
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TaftAlgebras
+  path: definitions/Catalogue/TaftAlgebras.lean
+  declarations:
+    - name: Catalogue.taftComultiplication
+      lines: [160, 167]
+      source: |-
+        /-- The comultiplication of `T_n(ζ)`, the linear map to `T_n(ζ) ⊗ T_n(ζ)` with
+        `Δ(g^i x^j) := ∑_{r=0}^{j} binom(j, r)_ζ g^i x^r ⊗ g^(i+r) x^(j-r)`, exponents of `g` taken
+        modulo `n`. The record gives it as the algebra homomorphism with `Δ(g) = g ⊗ g` and
+        `Δ(x) = 1 ⊗ x + x ⊗ g`; multiplicativity is not proved here, and the tests compare it with that
+        homomorphism on every basis element for `n = 3`. -/
+        noncomputable def taftComultiplication (n : ℕ) (F : Type*) [Field F] (ζ : F)
+            (hζ : IsPrimitiveRoot ζ n) : TaftAlgebras n F ζ hζ →ₗ[F] TaftAlgebras n F ζ hζ ⊗[F] TaftAlgebras n F ζ hζ :=
+          tensorSquareMap (TaftAlgebras.basis n F ζ hζ) (TaftAlgebras.comulCoeff n ζ)
+    - name: Catalogue.TaftAlgebras.comulCoeff
+      lines: [114, 124]
+      source: |-
+        /-- The coefficients of the comultiplication: the coefficient of `g^i' x^r ⊗ g^i'' x^s` in
+        `Δ(g^i x^j)` is `binom(j, r)_ζ` when `i' = i`, `r ≤ j`, `i'' = (i + r) mod n`, and
+        `s = j - r`, and `0` otherwise. -/
+        def comulCoeff (n : ℕ) {F : Type*} [Field F] (ζ : F) (a b c : Fin (n * n)) : F :=
+          let a' : Fin n × Fin n := finProdFinEquiv.symm a
+          let b' : Fin n × Fin n := finProdFinEquiv.symm b
+          let c' : Fin n × Fin n := finProdFinEquiv.symm c
+          if b'.1 = a'.1 ∧ (b'.2 : ℕ) ≤ a'.2 ∧ (c'.1 : ℕ) = ((a'.1 : ℕ) + b'.2) % n ∧
+              (c'.2 : ℕ) + b'.2 = a'.2 then
+            qBinomial ζ a'.2 b'.2
+          else 0
+    - name: Catalogue.TaftAlgebras.qBinomial
+      lines: [110, 112]
+      source: |-
+        /-- The `ζ`-binomial coefficient `binom(j, r)_ζ := [j]_ζ! / ([r]_ζ! [j - r]_ζ!)`. -/
+        def qBinomial {F : Type*} [Field F] (ζ : F) (j r : ℕ) : F :=
+          qFactorial ζ j / (qFactorial ζ r * qFactorial ζ (j - r))
+    - name: Catalogue.TaftAlgebras.qFactorial
+      lines: [106, 108]
+      source: |-
+        /-- The `ζ`-factorial `[j]_ζ! := [1]_ζ [2]_ζ ⋯ [j]_ζ`. -/
+        def qFactorial {F : Type*} [Field F] (ζ : F) (j : ℕ) : F :=
+          ∏ t ∈ range j, qInt ζ (t + 1)
+    - name: Catalogue.TaftAlgebras.qInt
+      lines: [102, 104]
+      source: |-
+        /-- The `ζ`-integer `[j]_ζ := 1 + ζ + ⋯ + ζ^(j-1)`. -/
+        def qInt {F : Type*} [Field F] (ζ : F) (j : ℕ) : F :=
+          ∑ t ∈ range j, ζ ^ t
+    - name: Catalogue.HopfQuiverLocal.tensorSquareMap
+      module: Catalogue.Support.HopfQuiverLocal
+      path: definitions/Catalogue/Support/HopfQuiverLocal.lean
+      lines: [303, 307]
+      source: |-
+        /-- The linear map `A → A ⊗ A` that sends `b i` to `∑ j k, D i j k • b j ⊗ b k`. -/
+        noncomputable def tensorSquareMap {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+            [Module R A] {d : ℕ} (b : Basis (Fin d) R A) (D : Fin d → Fin d → Fin d → R) :
+            A →ₗ[R] A ⊗[R] A :=
+          b.constr R fun i => ∑ j, ∑ k, D i j k • (b j ⊗ₜ[R] b k)
+    - name: Catalogue.HopfQuiverLocal.tensorSquareBasis
+      module: Catalogue.Support.HopfQuiverLocal
+      path: definitions/Catalogue/Support/HopfQuiverLocal.lean
+      lines: [285, 289]
+      source: |-
+        /-- The basis `b i ⊗ b j` of `A ⊗ A`, ordered lexicographically by `(i, j)`: the element with
+        index `d i + j` is `b i ⊗ b j`. -/
+        noncomputable def tensorSquareBasis {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+            [Module R A] {d : ℕ} (b : Basis (Fin d) R A) : Basis (Fin (d * d)) R (A ⊗[R] A) :=
+          (b.tensorProduct b).reindex finProdFinEquiv

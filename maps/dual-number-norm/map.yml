@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001023
+kind: polynomial
+name: Dual number norm
+slug: dual-number-norm
+symbol: 'z \mapsto z\bar{z}'
+
+summary: >-
+  The norm of a dual number, the product of it with its conjugate, which is the square of its real
+  part.
+
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000305
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  dimension: 1
+  description: >-
+    The norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000305
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + b\varepsilon$ in the basis $1, \varepsilon$. The product of $z$ with its
+    conjugate is the scalar
+  expression: >-
+    N(z) \coloneqq z\bar{z} = a^2\,.
+
+references: [P000814]
+
+links:
+  Dual number, Wikipedia: https://en.wikipedia.org/wiki/Dual_number
+  Dual Number, Wolfram MathWorld: https://mathworld.wolfram.com/DualNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualNumbers
+  path: definitions/Catalogue/DualNumbers.lean
+  declarations:
+    - name: Catalogue.dualNumberNorm
+      lines: [40, 42]
+      source: |-
+        /-- The dual number norm `N(z) := z z̄ = a^2` of `z = a + bε`. -/
+        noncomputable def dualNumberNorm (R : Type*) [CommRing R] : Fin 1 → MvPolynomial (Fin 2) R :=
+          fun _ => X 0 ^ 2

@@ -60,3 +60,19 @@ definition:
     of their product are, for $0 \le k < n$, the elements of $L$
   expression: >-
     w_k \coloneqq \sum_{i=0}^{k} u_i\,\sigma^i(v_{k-i})\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedSkewPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedSkewPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.truncatedSkewPolynomialMultiplication
+      lines: [58, 64]
+      source: |-
+        /-- Truncated skew polynomial multiplication `(u, v) ↦ uv`, whose coefficients are
+        `w_k := ∑_{i=0}^{k} u_i σ^i(v_{k-i})` in `L`. -/
+        noncomputable def truncatedSkewPolynomialMultiplication (m n : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) (hg : g.Monic) (hdeg : g.natDegree = m) :
+            TruncatedSkewPolynomialAlgebras m n K g hg hdeg →ₗ[K] TruncatedSkewPolynomialAlgebras m n K g hg hdeg →ₗ[K]
+              TruncatedSkewPolynomialAlgebras m n K g hg hdeg :=
+          LinearMap.mul K (TruncatedSkewPolynomialAlgebras m n K g hg hdeg)

@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001030
+kind: multilinear
+name: Bicomplex multiplication
+slug: bicomplex-multiplication
+symbol: '\mu_{\mathbb{BC}}'
+aliases:
+  - Tessarine multiplication
+
+summary: >-
+  The bilinear multiplication of two bicomplex numbers, which multiplies them as complex numbers
+  with complex coefficients.
+
+tags: [algebra, hypercomplex, associative-algebra, multiplication]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000307
+    bindings: {R: {parameter: R}}
+  - symbol: 'W'
+    object: O000307
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'ZW'
+  object: O000307
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000307
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $Z = z_1 + z_2i_2$ and $W = w_1 + w_2i_2$ with $z_1, z_2, w_1, w_2$ in the complex numbers
+    $R[i_1]/(i_1^2 + 1)$, where $Z = x_0 + x_1i_1 + x_2i_2 + x_3j$ has $z_1 = x_0 + x_1i_1$ and $z_2
+    = x_2 + x_3i_1$. Since $i_2^2 = -1$ and $i_2$ commutes with $i_1$, the product is
+  expression: >-
+    ZW \coloneqq (z_1w_1 - z_2w_2) + (z_1w_2 + z_2w_1)\,i_2\,.
+
+relationships:
+  - type: specialization-of
+    map: M001037
+    bindings: {n: 2, R: {parameter: R}}
+    description: >-
+      It is multicomplex multiplication with two imaginary units.
+
+references: [P000807, P000808]
+
+links:
+  Bicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Bicomplex_number
+  Bicomplex Number, Wolfram MathWorld: https://mathworld.wolfram.com/BicomplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BicomplexNumbers
+  path: definitions/Catalogue/BicomplexNumbers.lean
+  declarations:
+    - name: Catalogue.bicomplexMultiplication
+      lines: [29, 33]
+      source: |-
+        /-- Bicomplex multiplication, the bilinear map `(Z, W) ↦ ZW`, which is
+        `(z₁ + z₂i₂)(w₁ + w₂i₂) = (z₁w₁ - z₂w₂) + (z₁w₂ + z₂w₁)i₂`. -/
+        noncomputable def bicomplexMultiplication (R : Type*) [CommRing R] :
+            BicomplexNumbers R →ₗ[R] BicomplexNumbers R →ₗ[R] BicomplexNumbers R :=
+          LinearMap.mul R (BicomplexNumbers R)

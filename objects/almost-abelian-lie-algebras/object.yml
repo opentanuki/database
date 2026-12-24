@@ -8,6 +8,7 @@ summary: >-
   The Lie algebras with an abelian ideal of codimension one, determined by the
   matrix through which a complementary basis element acts on that ideal.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000160]
 
 parameters:
@@ -53,8 +54,64 @@ properties:
       spanned by $e_0$ with the abelian Lie algebra $F^{d-1}$, on which $e_0$
       acts by $D$, and every linear map is a derivation of an abelian Lie
       algebra.
+    proof: {graph: lie-algebras-properties, node: aa-lie}
   - property: anticommutative
     value: true
     justification: The bracket is alternating by definition.
+    proof: {graph: lie-algebras-properties, node: aa-anticommutative}
 
 references: [P000353]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AlmostAbelianLieAlgebras
+  path: definitions/Catalogue/AlmostAbelianLieAlgebras.lean
+  declarations:
+    - name: Catalogue.AlmostAbelianLieAlgebras
+      lines: [29, 35]
+      source: |-
+        /-- The almost-abelian Lie algebra `F ⋉_D F^{d-1}` over a field `F`, for a `(d - 1) × (d - 1)`
+        matrix `D` over `F`: the Lie algebra with basis `e_0, e_1, …, e_{d-1}` whose nonzero brackets of
+        basis elements are `[e_0, e_j] := ∑_{i=1}^{d-1} D_{ij} e_i =: -[e_j, e_0]` for `1 ≤ j ≤ d - 1`,
+        the product of this type. -/
+        abbrev AlmostAbelianLieAlgebras (d : ℕ) (F : Type*) [Field F]
+            (D : Matrix (Fin (d - 1)) (Fin (d - 1)) F) : Type _ :=
+          StructAlg F (AlmostAbelianLieAlgebras.tensor d D)
+    - name: Catalogue.AlmostAbelianLieAlgebras.basis
+      lines: [37, 41]
+      source: |-
+        /-- The basis `e_0, e_1, …, e_{d-1}` of `F ⋉_D F^{d-1}`. -/
+        noncomputable def AlmostAbelianLieAlgebras.basis (d : ℕ) (F : Type*) [Field F]
+            (D : Matrix (Fin (d - 1)) (Fin (d - 1)) F) :
+            Basis (Fin d) F (AlmostAbelianLieAlgebras d F D) :=
+          StructAlg.basis
+    - name: Catalogue.AlmostAbelianLieAlgebras.tensor
+      lines: [17, 27]
+      source: |-
+        /-- The structure constants of `F ⋉_D F^{d-1}`: `[e_0, e_j] := ∑_{i=1}^{d-1} D_{ij} e_i` and
+        `[e_j, e_0] := -[e_0, e_j]` for `1 ≤ j ≤ d - 1`, and `[e_i, e_j] := 0` for `i, j ≥ 1`, with `D_{ij}`
+        the entry of `D` at the indices `i - 1` and `j - 1`. -/
+        def AlmostAbelianLieAlgebras.tensor (d : ℕ) {R : Type*} [CommRing R]
+            (D : Matrix (Fin (d - 1)) (Fin (d - 1)) R) : Tensor d d d R :=
+          fun a b c =>
+            if h : (a : ℕ) = 0 ∧ 1 ≤ (b : ℕ) ∧ 1 ≤ (c : ℕ) then
+              D ⟨c - 1, by omega⟩ ⟨b - 1, by omega⟩
+            else if h' : 1 ≤ (a : ℕ) ∧ (b : ℕ) = 0 ∧ 1 ≤ (c : ℕ) then
+              -D ⟨c - 1, by omega⟩ ⟨a - 1, by omega⟩
+            else 0
+    - name: Catalogue.AlmostAbelianLieAlgebras.instLieRing
+      lines: [81, 85]
+      source: |-
+        /-- `F ⋉_D F^{d-1}` is a Lie ring whose bracket is its product. -/
+        instance AlmostAbelianLieAlgebras.instLieRing (d : ℕ) (F : Type*) [Field F]
+            (D : Matrix (Fin (d - 1)) (Fin (d - 1)) F) : LieRing (AlmostAbelianLieAlgebras d F D) :=
+          StructAlg.lieRing (AlmostAbelianLieAlgebras.mul_self d F D)
+            (AlmostAbelianLieAlgebras.leibniz d F D)
+    - name: Catalogue.AlmostAbelianLieAlgebras.instLieAlgebra
+      lines: [87, 91]
+      source: |-
+        /-- `F ⋉_D F^{d-1}` is a Lie algebra over `F`. -/
+        instance AlmostAbelianLieAlgebras.instLieAlgebra (d : ℕ) (F : Type*) [Field F]
+            (D : Matrix (Fin (d - 1)) (Fin (d - 1)) F) : LieAlgebra F (AlmostAbelianLieAlgebras d F D) :=
+          StructAlg.lieAlgebra (AlmostAbelianLieAlgebras.mul_self d F D)
+            (AlmostAbelianLieAlgebras.leibniz d F D)

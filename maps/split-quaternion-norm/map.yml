@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001048
+kind: polynomial
+name: Split-quaternion norm
+slug: split-quaternion-norm
+symbol: 'q \mapsto q\bar{q}'
+
+summary: >-
+  The norm of a split quaternion, the product of it with its conjugate, which is the determinant of
+  the corresponding 2 by 2 matrix.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000310
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  dimension: 1
+  description: >-
+    The norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000310
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $q = a + bi + cj + dk$ in the basis $1, i, j, k$. The product of $q$ with its conjugate is
+    the scalar
+  expression: >-
+    N(q) \coloneqq q\bar{q} = a^2 + b^2 - c^2 - d^2\,.
+
+references: [P000450, P000804]
+
+links:
+  Split-quaternion § Properties, Wikipedia: https://en.wikipedia.org/wiki/Split-quaternion#Properties
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitQuaternions
+  path: definitions/Catalogue/SplitQuaternions.lean
+  declarations:
+    - name: Catalogue.splitQuaternionNorm
+      lines: [47, 49]
+      source: |-
+        /-- The split-quaternion norm `N(q) := q q̄ = a^2 + b^2 - c^2 - d^2` of `q = a + bi + cj + dk`. -/
+        noncomputable def splitQuaternionNorm (R : Type*) [CommRing R] : Fin 1 → MvPolynomial (Fin 4) R :=
+          fun _ => X 0 ^ 2 + X 1 ^ 2 - X 2 ^ 2 - X 3 ^ 2

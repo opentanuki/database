@@ -24,6 +24,8 @@ polynomial:
   homogeneous: true
 operation: gram-product
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -71,3 +73,37 @@ references: [P000150]
 links:
   Gram matrix, Wikipedia: https://en.wikipedia.org/wiki/Gram_matrix
   Gram Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/GramMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.GramProductOfAZeroDiagonalSkewSymmetricMatrix
+  path: definitions/Catalogue/Maps/GramProductOfAZeroDiagonalSkewSymmetricMatrix.lean
+  declarations:
+    - name: Catalogue.gramProductOfAZeroDiagonalSkewSymmetricMatrix
+      lines: [12, 17]
+      source: |-
+        /-- The Gram product `K ↦ KKᵀ` of a zero-diagonal skew-symmetric `n × n` matrix `K`, given by its
+        entries `κ_ij`, `i < j`, in row-major order, with `K_ji = -κ_ij`: the entries
+        `C_ij := ∑ k, K_ik K_jk`, `i ≤ j`, in row-major order, as polynomials in the coordinates of `K`. -/
+        noncomputable def gramProductOfAZeroDiagonalSkewSymmetricMatrix (R : Type*) [CommRing R] (n : ℕ) :
+            Fin (n * (n + 1) / 2) → MvPolynomial (Fin (n * (n - 1) / 2)) R :=
+          upperEntries n (skewOfCoords n X * (skewOfCoords n X).transpose)
+    - name: Catalogue.skewOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [351, 355]
+      source: |-
+        /-- The skew-symmetric `n × n` matrix with zero diagonal and the entries `x` above the diagonal in
+        row-major order. -/
+        def skewOfCoords (n : ℕ) (x : Fin (n * (n - 1) / 2) → A) : Matrix (Fin n) (Fin n) A :=
+          Matrix.of fun i j => if h : i < j then x (strictCoord n i j h) else
+            if h' : j < i then -x (strictCoord n j i h') else 0
+    - name: Catalogue.upperEntries
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [363, 366]
+      source: |-
+        /-- The entries of an `n × n` matrix on and above the diagonal, in row-major order. -/
+        def upperEntries (n : ℕ) (M : Matrix (Fin n) (Fin n) A) : Fin (n * (n + 1) / 2) → A :=
+          fun o => M ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).1
+            ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).2

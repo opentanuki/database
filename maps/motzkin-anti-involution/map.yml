@@ -51,3 +51,19 @@ references: [P000270]
 
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MotzkinAlgebras
+  path: definitions/Catalogue/MotzkinAlgebras.lean
+  declarations:
+    - name: Catalogue.motzkinAntiInvolution
+      lines: [227, 233]
+      source: |-
+        /-- The anti-involution `u* := ∑_d u_d d*` of `M_n(x)`: the linear map that sends each basis diagram
+        `d` to the sum of the basis diagrams equal to `d*`, which exchanges the vertices of the top and
+        bottom rows and keeps the edges. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def motzkinAntiInvolution (n : ℕ) (F : Type*) [Field F] (x : F) :
+            MotzkinAlgebras n F x →ₗ[F] MotzkinAlgebras n F x :=
+          basisRelabel (MotzkinAlgebras.basis n F x) fun a c =>
+            TemperleyLiebAlgebras.mirror n (MotzkinAlgebras.diagram n a) == MotzkinAlgebras.diagram n c

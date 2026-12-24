@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000382
+name: ML-KEM polynomial ring
+slug: ml-kem-polynomial-ring
+symbol: '\mathbb{Z}_{3329}[X]/(X^{256} + 1)'
+aliases:
+  - Kyber ring
+  - The ring R_q of ML-KEM
+summary: >-
+  The ring of polynomials modulo X²⁵⁶ + 1 over the integers modulo the prime
+  3329, in which the lattice-based key-encapsulation mechanism ML-KEM, derived
+  from Kyber, computes.
+tags: [algebra, associative-algebra, polynomial, polynomial-quotient, finite-field]
+structure: algebra
+
+families: [F000185]
+
+parameters:
+  K:
+    type: finite-field
+    description: The field of integers modulo the prime $q \coloneqq 3329$.
+    constraints: [K is the field with 3329 elements.]
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be the field of integers modulo the prime $q \coloneqq 3329$. The
+    ring is the quotient $K[X]/(X^{256} + 1)$, with basis
+    $1, X, \ldots, X^{255}$, so that an element is a polynomial
+    $f = f_0 + f_1X + \cdots + f_{255}X^{255}$ with $f_j \in K$. The product
+    of $X^i$ and $X^j$ is $X^{i+j}$ when $i + j < 256$ and $-X^{i+j-256}$
+    otherwise, since $X^{256} = -1$ in the quotient.
+
+dimension: 256
+
+relationships:
+  - type: specialization-of
+    object: O000111
+    bindings: {n: 256, c: -1, R: {parameter: K}}
+    description: It is the negacyclic convolution algebra of length 256 over the integers modulo 3329.
+
+references: [P000884, P000319]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mlkem-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $K[X]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mlkem-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $K[X]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mlkem-commutative}
+  - property: semisimple
+    value: true
+    justification: >-
+      Since $q - 1 = 2^8 \cdot 13$, the field $K$ contains the primitive
+      256-th root of unity $\zeta \coloneqq 17$ but no primitive 512-th root of
+      unity, so $X^{256} + 1$ is the product of the 128 distinct irreducible
+      quadratics $X^2 - \zeta^{2i+1}$ for $0 \le i < 128$, and the Chinese
+      remainder theorem makes the ring a product of 128 fields with $q^2$
+      elements.
+    references: [P000884]
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mlkem-semisimple}
+  - property: field
+    value: false
+    justification: The polynomial $X^{256} + 1$ is reducible over $K$, so the quotient has zero divisors.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mlkem-not-field}
+  - property: frobenius
+    value: true
+    justification: >-
+      The linear form taking the coefficient of $X^{255}$ gives a
+      nondegenerate pairing, as for every quotient of $K[X]$ by a nonzero
+      polynomial.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mlkem-frobenius}
+
+featured_maps: [M001379, M001380, M001381, M001382]
+
+links:
+  ML-KEM, Wikipedia: https://en.wikipedia.org/wiki/ML-KEM
+  Ideal lattice, Wikipedia: https://en.wikipedia.org/wiki/Ideal_lattice
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MlKemPolynomialRing
+  path: definitions/Catalogue/MlKemPolynomialRing.lean
+  declarations:
+    - name: Catalogue.MlKemPolynomialRing
+      lines: [15, 18]
+      source: |-
+        /-- The ML-KEM polynomial ring `K[X]/(X^256 + 1)` over the field `K` of integers modulo
+        `q := 3329`. -/
+        abbrev MlKemPolynomialRing : Type :=
+          AdjoinRoot (Polynomial.X ^ 256 + 1 : Polynomial (ZMod 3329))
+    - name: Catalogue.MlKemPolynomialRing.basis
+      lines: [20, 22]
+      source: |-
+        /-- The basis `1, X, …, X^255` of the ML-KEM polynomial ring. -/
+        noncomputable def MlKemPolynomialRing.basis : Basis (Fin 256) (ZMod 3329) MlKemPolynomialRing :=
+          monicQuotientBasis _ 256 (by compute_degree!) (by simp [Polynomial.coeff_one])

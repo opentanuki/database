@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000304
+name: Complex numbers
+slug: complex-numbers
+symbol: '\mathbb{C}_R'
+summary: >-
+  The two-dimensional commutative algebra over R spanned by 1 and an element i whose square is -1,
+  which is the Cayley-Dickson algebra of one doubling and the Clifford algebra Cl(0,1).
+tags: [algebra, hypercomplex, cayley-dickson, clifford-algebra]
+structure: algebra
+
+families: [F000005, F000145, F000178]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    The complex numbers over $R$ form the quotient $\mathbb{C}_R \coloneqq R[i]/(i^2 + 1)$ of the
+    polynomial ring $R[i]$. Its basis is $1, i$, with $i^2 = -1$, so that two elements multiply by
+
+    $$(a + bi)(c + di) = (ac - bd) + (ad + bc)\,i\,.$$
+
+    Over the real numbers this is the field $\mathbb{C}$ of complex numbers.
+
+dimension: 2
+basis: ['1', 'i']
+
+references: [P000342, P000304, P000334]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: cayley-dickson-properties, node: cplx-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $R[i]$ to the quotient.
+    proof: {graph: cayley-dickson-properties, node: cplx-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $R[i]$ to the quotient.
+    proof: {graph: cayley-dickson-properties, node: cplx-commutative}
+  - property: division-algebra
+    value: true
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      A nonzero real complex number $a + bi$ has the positive norm $a^2 + b^2$, and its conjugate
+      divided by the norm is its inverse.
+    references: [P000342]
+    proof: {graph: cayley-dickson-properties, node: cplx-division}
+  - property: field
+    value: true
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: It is a commutative division algebra over the real numbers.
+    proof: {graph: cayley-dickson-properties, node: cplx-field}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      The derivative $2i$ of $i^2 + 1$ is coprime to it when 2 is invertible, so the quotient is a
+      product of fields.
+    proof: {graph: cayley-dickson-properties, node: cplx-semisimple}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic 2 the element $1 + i$ is nonzero with $(1 + i)^2 = 2i = 0$.
+    proof: {graph: cayley-dickson-properties, node: cplx-not-semisimple}
+
+relationships:
+  - type: specialization-of
+    object: O000006
+    bindings: {n: 1, R: {parameter: R}}
+    description: It is the Cayley-Dickson algebra obtained from $R$ by one doubling, with $i = e_1$.
+  - type: specialization-of
+    object: O000127
+    bindings: {p: 0, q: 1, R: {parameter: R}}
+    description: It is the Clifford algebra $Cl_{0,1}(R)$, with $i = e_1$.
+  - type: specialization-of
+    object: O000111
+    bindings: {n: 2, c: -1, R: {parameter: R}}
+    description: It is the negacyclic convolution algebra $R[x]/(x^2 + 1)$, with $i = x$.
+  - type: specialization-of
+    object: O000308
+    bindings: {n: 1, R: {parameter: R}}
+    description: It is the algebra of multicomplex numbers with one imaginary unit, with $i = i_1$.
+
+links:
+  Complex number, Wikipedia: https://en.wikipedia.org/wiki/Complex_number
+  Complex Number, Wolfram MathWorld: https://mathworld.wolfram.com/ComplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ComplexNumbers
+  path: definitions/Catalogue/ComplexNumbers.lean
+  declarations:
+    - name: Catalogue.ComplexNumbers
+      lines: [15, 18]
+      source: |-
+        /-- The complex numbers over a commutative ring `R`: the quotient `R[i]/(i^2 + 1)` of the
+        polynomial ring `R[i]`. -/
+        abbrev ComplexNumbers (R : Type*) [CommRing R] : Type _ :=
+          AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial R)
+    - name: Catalogue.ComplexNumbers.basis
+      lines: [20, 23]
+      source: |-
+        /-- The basis `1, i` of the complex numbers. -/
+        noncomputable def ComplexNumbers.basis (R : Type*) [CommRing R] :
+            Basis (Fin 2) R (ComplexNumbers R) :=
+          monicQuotientBasis (Polynomial.X ^ 2 + 1) 2 (by compute_degree!) (by simp [Polynomial.coeff_one])

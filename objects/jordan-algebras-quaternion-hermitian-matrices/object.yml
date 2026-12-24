@@ -1,0 +1,228 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000411
+name: Real Jordan algebras of quaternion Hermitian matrices
+slug: jordan-algebras-quaternion-hermitian-matrices
+symbol: 'H_n(\mathbb{H})'
+aliases:
+  - Quaternionic Hermitian matrices
+  - Hyperhermitian matrices
+  - Herm(n, H)
+summary: >-
+  The real vector space of quaternion Hermitian n by n matrices with the
+  symmetrized matrix product, a Euclidean Jordan algebra of rank n and
+  dimension n(2n - 1), whose determinant is the Moore determinant.
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, quaternion-algebra]
+structure: algebra
+families: [F000165]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $\mathbb{H}$ be the real quaternions, with basis $1, i, j, k$ and
+    conjugation $a \mapsto \bar{a}$, and let $E_{pq}$ be the $n \times n$
+    matrix units. The algebra consists of the $n \times n$ quaternion matrices
+    $X$ with $\bar{X}^{\mathsf T} = X$, whose diagonal entries are real,
+    regarded as a real vector space, with the product
+
+    $$X \circ Y \coloneqq \tfrac12 (XY + YX)\,,$$
+
+    where $XY$ is the matrix product formed with the Hamilton product of the
+    entries. Since $\overline{XY}^{\mathsf T} = \bar{Y}^{\mathsf T}\bar{X}^{\mathsf T}$,
+    this product of two Hermitian matrices is again Hermitian. The basis
+    consists of $E_{pp}$ for $1 \leq p \leq n$, then $E_{pq} + E_{qp}$, then
+    $iE_{pq} - iE_{qp}$, then $jE_{pq} - jE_{qp}$, and then
+    $kE_{pq} - kE_{qp}$, each for $p < q$ in lexicographic order, so that the
+    real dimension is $n + 4\binom{n}{2} = n(2n - 1)$.
+
+dimension:
+  expression: 'n*(2*n-1)'
+  latex: 'n(2n - 1)'
+
+properties:
+  - property: commutative
+    value: true
+    justification: The symmetrized product is symmetric in its two factors.
+    proof: {graph: jordan-algebras-properties, node: jqherm-commutative}
+  - property: unital
+    value: true
+    justification: The identity matrix is Hermitian and is the identity for the symmetrized product.
+    proof: {graph: jordan-algebras-properties, node: jqherm-unital}
+  - property: jordan
+    value: true
+    references: [P000365]
+    justification: >-
+      The Hermitian matrices are closed under the symmetrized product, so the
+      algebra is a real subalgebra of the special Jordan algebra of the
+      associative algebra of quaternion matrices, and the symmetrization of an
+      associative algebra satisfies the Jordan identity when 2 is invertible.
+    proof: {graph: jordan-algebras-properties, node: jqherm-jordan}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    references: [P000365]
+    justification: >-
+      With $a \coloneqq E_{11}$ and $s \coloneqq E_{12} + E_{21}$,
+      $(a \circ a) \circ s = s/2$ differs from $a \circ (a \circ s) = s/4$.
+    proof: {graph: jordan-algebras-properties, node: jqherm-not-associative}
+  - property: simple
+    value: true
+    references: [P000910]
+    justification: >-
+      It is one of the simple Euclidean Jordan algebras in the classification
+      of Jordan, von Neumann, and Wigner, as Faraut and Korányi list them in
+      their chapter on the classification.
+
+relationships:
+  - type: derived-from
+    object: O000410
+    bindings: {n: {parameter: n}, R: {parameter: F}}
+    description: >-
+      It is the real subspace of Hermitian matrices of the quaternion matrix
+      algebra $M_n(\mathbb{H})$, with the symmetrized product
+      $\tfrac12 (XY + YX)$ in place of the matrix product.
+  - type: isomorphic-to
+    object: O000231
+    bindings: {m: 4, F: {parameter: F}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 3}
+    description: >-
+      For $n = 3$ it is the algebra $H_3(A)$ of Hermitian $3 \times 3$
+      matrices over the quaternions, $m = 4$, with the same product and the
+      basis listed position by position instead of unit by unit.
+  - type: has-subalgebra
+    object: O000230
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+    description: >-
+      The Hermitian matrices whose entries lie in the span of $1$ and $i$ form
+      the subalgebra of complex Hermitian matrices.
+  - type: has-subalgebra
+    object: O000228
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+    description: >-
+      The Hermitian matrices with real entries form the subalgebra of real
+      symmetric matrices.
+
+references: [P000910, P000365, P000913, P000931]
+
+links:
+  Jordan algebra § Hermitian Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Jordan_algebra#Hermitian_Jordan_algebras
+  Symmetric cone § List of all simple Euclidean Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Symmetric_cone#List_of_all_simple_Euclidean_Jordan_algebras
+  Quaternionic matrix, Wikipedia: https://en.wikipedia.org/wiki/Quaternionic_matrix
+  Moore determinant of a Hermitian matrix, Wikipedia: https://en.wikipedia.org/wiki/Moore_determinant_of_a_Hermitian_matrix
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasQuaternionHermitianMatrices
+  path: definitions/Catalogue/JordanAlgebrasQuaternionHermitianMatrices.lean
+  declarations:
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices
+      lines: [133, 137]
+      source: |-
+        /-- The Jordan algebra `H_n(ℍ[F])` of the Hermitian `n × n` matrices over the quaternions `ℍ[F]`,
+        as a vector space over the field `F`, with the symmetrized product `X ∘ Y := (XY + YX) / 2`; for
+        `F = ℝ` it is the real Jordan algebra `H_n(ℍ)` of quaternion Hermitian matrices. -/
+        abbrev JordanAlgebrasQuaternionHermitianMatrices (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (JordanAlgebrasQuaternionHermitianMatrices.tensor n F)
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.basis
+      lines: [139, 143]
+      source: |-
+        /-- The basis `E_pp`, then `E_pq + E_qp`, `i E_pq - i E_qp`, `j E_pq - j E_qp`, and
+        `k E_pq - k E_qp`, each for `p < q` in lexicographic order, of `H_n(ℍ[F])`. -/
+        noncomputable def JordanAlgebrasQuaternionHermitianMatrices.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (n * (2 * n - 1))) F (JordanAlgebrasQuaternionHermitianMatrices n F) :=
+          StructAlg.basis
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.tensor
+      lines: [59, 64]
+      source: |-
+        /-- The structure constants of `H_n(ℍ[F])` in its basis: the coordinates of
+        `E_a ∘ E_b = (E_a E_b + E_b E_a) / 2`. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] :
+            Tensor (n * (2 * n - 1)) (n * (2 * n - 1)) (n * (2 * n - 1)) F :=
+          fun a b c => coord n F c ((2 : F)⁻¹ •
+            (basisMatrix n F a * basisMatrix n F b + basisMatrix n F b * basisMatrix n F a))
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.basisMatrix
+      lines: [42, 45]
+      source: |-
+        /-- The basis element with index `a` of `H_n(ℍ[R])`: `E_pp` for `a = p < n`, and then
+        `u E_pq + ū E_qp` for the pairs `p < q` and the units `u = 1, i, j, k` in turn. -/
+        def basisMatrix (n : ℕ) (R : Type*) [CommRing R] (a : ℕ) : Matrix (Fin n) (Fin n) ℍ[R] :=
+          hermitianBasisMatrix n (unit R) star a
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.coord
+      lines: [47, 51]
+      source: |-
+        /-- The coordinate with index `c` of a Hermitian matrix `M` over `ℍ[R]`: the real diagonal entry
+        `M_pp`
+        for `c = p < n`, and then the components along `1, i, j, k` of the entries `M_pq`, `p < q`. -/
+        def coord (n : ℕ) (R : Type*) [CommRing R] (c : ℕ) (M : Matrix (Fin n) (Fin n) ℍ[R]) : R :=
+          hermitianCoord n (component R) c M
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.unit
+      lines: [34, 36]
+      source: |-
+        /-- The units `1, i, j, k` of `ℍ[R]`, for `t = 0, 1, 2` and `t ≥ 3`. -/
+        def unit (R : Type*) [CommRing R] (t : ℕ) : ℍ[R] :=
+          if t = 0 then 1 else if t = 1 then ⟨0, 1, 0, 0⟩ else if t = 2 then ⟨0, 0, 1, 0⟩ else ⟨0, 0, 0, 1⟩
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.component
+      lines: [38, 40]
+      source: |-
+        /-- The coefficient of the unit `1, i, j`, or `k` (for `t = 0, 1, 2`, or `t ≥ 3`) in `q ∈ ℍ[R]`. -/
+        def component (R : Type*) [CommRing R] (t : ℕ) (q : ℍ[R]) : R :=
+          if t = 0 then q.re else if t = 1 then q.imI else if t = 2 then q.imJ else q.imK
+    - name: Catalogue.hermitianBasisMatrix
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [208, 218]
+      source: |-
+        /-- The basis element with index `a` of the Hermitian `n × n` matrices over an algebra `D` with
+        units `u t` (where `u 0 = 1`) and conjugation `conj`: the matrix `u_t E_ij + conj(u_t) E_ji` for the
+        position `(i, j, t) := hermitianPosition n a`, which is the matrix unit `E_ii` when `i = j`. -/
+        def hermitianBasisMatrix {D : Type*} [Zero D] (n : ℕ) (u : ℕ → D) (conj : D → D) (a : ℕ) :
+            Matrix (Fin n) (Fin n) D :=
+          fun i j =>
+            if (i : ℕ) = (hermitianPosition n a).1 ∧ (j : ℕ) = (hermitianPosition n a).2.1 then
+              u (hermitianPosition n a).2.2
+            else if (j : ℕ) = (hermitianPosition n a).1 ∧ (i : ℕ) = (hermitianPosition n a).2.1 then
+              conj (u (hermitianPosition n a).2.2)
+            else 0
+    - name: Catalogue.hermitianCoord
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [220, 228]
+      source: |-
+        /-- The coordinate with index `a` of a Hermitian matrix `M` over an algebra `D`: the component
+        `comp t` of the entry of `M` at the position `(i, j, t) := hermitianPosition n a`, where `comp t`
+        is the coefficient of the unit `u t`. -/
+        def hermitianCoord {D R : Type*} [AddCommMonoid R] (n : ℕ) (comp : ℕ → D → R) (a : ℕ)
+            (M : Matrix (Fin n) (Fin n) D) : R :=
+          ∑ i : Fin n, ∑ j : Fin n,
+            if (i : ℕ) = (hermitianPosition n a).1 ∧ (j : ℕ) = (hermitianPosition n a).2.1 then
+              comp (hermitianPosition n a).2.2 (M i j)
+            else 0
+    - name: Catalogue.hermitianPosition
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [197, 206]
+      source: |-
+        /-- The row `i`, the column `j`, and the unit `t` of the basis element with index `a` of the
+        Hermitian `n × n` matrices over an algebra with units `u_0 = 1, u_1, …`: the indices `a < n` are
+        the diagonal matrix units `E_aa` (with `t = 0`), and the following indices run, for each unit
+        `u_t` in turn, through the pairs `i < j` in lexicographic order, the element of a pair being
+        `u_t E_ij + ū_t E_ji`. -/
+        def hermitianPosition (n a : ℕ) : ℕ × ℕ × ℕ :=
+          if a < n then (a, a, 0)
+          else
+            let p := (upperPairs n).getD ((a - n) % (upperPairs n).length) (0, 0)
+            (p.1, p.2, (a - n) / (upperPairs n).length)

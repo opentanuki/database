@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001111
+kind: multilinear
+name: Tridiagonal matrix multiplication
+slug: tridiagonal-matrix-multiplication
+symbol: '(X, Y) \mapsto XY'
+
+summary: >-
+  The product of two n by n tridiagonal matrices, each given by its 3n - 2
+  entries on and next to the diagonal, which is a pentadiagonal matrix with
+  5n - 6 entries in its band.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - structured-matrix
+
+operation: multiplication
+objects: [O000100]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+    description: Number of rows and columns of the matrices.
+    constraints: [The size n is at least 2.]
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    dimension: {expression: '3*n-2', latex: '3n-2'}
+    description: >-
+      A tridiagonal $n \times n$ matrix over $R$, given by its entries
+      $x_{ij}$ with $|i - j| \le 1$ in row-major order.
+  - symbol: Y
+    dimension: {expression: '3*n-2', latex: '3n-2'}
+    description: >-
+      A tridiagonal $n \times n$ matrix over $R$, given by its entries
+      $y_{jk}$ with $|j - k| \le 1$ in row-major order.
+output:
+  symbol: Z
+  dimension: {expression: '5*n-6', latex: '5n-6'}
+  description: >-
+    The product, given by its entries $z_{ik}$ with $|i - k| \le 2$ in
+    row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $X$ and $Y$ be tridiagonal $n \times n$ matrices over $R$, whose
+    entries vanish more than one place away from the diagonal, and treat
+    entries with an index outside $\{1, \ldots, n\}$ as zero. Their product
+    $Z = XY$ vanishes more than two places away from the diagonal, and its
+    other entries are
+  expression: >-
+    z_{ik} \coloneqq \sum_{j=\max(i,k)-1}^{\min(i,k)+1} x_{ij}\, y_{jk}\,, \qquad 1 \le i, k \le n,\ |i - k| \le 2\,.
+
+relationships:
+  - type: specialization-of
+    map: M001109
+    bindings: {R: {parameter: R}, n: {parameter: n}, p: 1, q: 1, r: 1, s: 1}
+    description: >-
+      It is band matrix multiplication with all four bandwidths equal to 1,
+      for which the output band has the bandwidths $\min(2, n - 1)$, and
+      $5n - 6$ entries.
+
+references: [P000827]
+
+links:
+  Tridiagonal matrix, Wikipedia: https://en.wikipedia.org/wiki/Tridiagonal_matrix
+  Tridiagonal Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/TridiagonalMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.TridiagonalMatrixMultiplication
+  path: definitions/Catalogue/Maps/TridiagonalMatrixMultiplication.lean
+  declarations:
+    - name: Catalogue.tridiagonalMatrixMultiplication
+      lines: [11, 17]
+      source: |-
+        /-- The product `Z = XY` of two `n × n` tridiagonal matrices over `R`, each given by its entries
+        `x_ij` with `|i - j| ≤ 1` in row-major order: the entries
+        `z_ik := ∑_{j = max(i,k)-1}^{min(i,k)+1} x_ij y_jk` with `|i - k| ≤ 2`, in row-major order. -/
+        def tridiagonalMatrixMultiplication (R : Type*) [CommRing R] (n : ℕ) :
+            (Fin (bandPositions n 1 1).length → R) →ₗ[R] (Fin (bandPositions n 1 1).length → R) →ₗ[R]
+              (Fin (bandPositions n (min (1 + 1) (n - 1)) (min (1 + 1) (n - 1))).length → R) :=
+          bandMatrixMultiplication R n 1 1 1 1
+    - name: Catalogue.bandPositions
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [882, 885]
+      source: |-
+        /-- The positions `(i, j)` of an `n × n` matrix with `i - p ≤ j ≤ i + q`, the band with lower
+        bandwidth `p` and upper bandwidth `q`, in row-major order. -/
+        def bandPositions (n p q : ℕ) : List (Fin n × Fin n) :=
+          rowMajorPositions n n fun x => decide ((x.1 : ℕ) ≤ x.2 + p ∧ (x.2 : ℕ) ≤ x.1 + q)

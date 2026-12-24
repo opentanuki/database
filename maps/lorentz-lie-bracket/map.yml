@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001116
+kind: multilinear
+name: Lie bracket of the Lorentz algebra
+slug: lorentz-lie-bracket
+symbol: '[\cdot,\cdot]_{\mathfrak{so}(1,3)}'
+
+summary: >-
+  The bracket of the Lorentz algebra so(1,3), written in the coordinates of
+  three rotations and three boosts, which combines four cross products.
+
+tags: [algebra, lie-algebra, matrix-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: (a_1, b_1)
+    object: O000325
+    bindings: {R: {parameter: R}}
+  - symbol: (a_2, b_2)
+    object: O000325
+    bindings: {R: {parameter: R}}
+output:
+  symbol: (a, b)
+  object: O000325
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000325
+  bindings: {R: {parameter: R}}
+  operation: bracket
+  coefficient_ring: D000002
+  description: >-
+    Write an element of $\mathfrak{so}(1,3)_R$ as $(a, b)$, with
+    $a \in R^3$ its coordinates in the rotations $J_1, J_2, J_3$ and
+    $b \in R^3$ its coordinates in the boosts $K_1, K_2, K_3$, and write
+    $\times$ for the cross product. The bracket of two elements is
+  expression: >-
+    (a, b) \coloneqq [(a_1, b_1), (a_2, b_2)] = (a_1 \times a_2 - b_1 \times b_2,\ a_1 \times b_2 - a_2 \times b_1)\,.
+
+relationships:
+  - type: restriction-of
+    map: M000635
+    bindings: {n: 4, R: {parameter: R}}
+    description: >-
+      It is the commutator of $4 \times 4$ matrices restricted to the span of
+      the rotations and boosts, written in their coordinates.
+  - type: isomorphic-to
+    map: M000451
+    bindings: {n: 4, F: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: square, value: -1}
+    description: >-
+      When $-1$ has a square root $\mathrm{i}$ in $R$, conjugation by
+      $\operatorname{diag}(\mathrm{i}, 1, 1, 1)$ carries the Lorentz algebra
+      onto $\mathfrak{so}_4(R)$ and its bracket onto the orthogonal Lie
+      bracket.
+
+references: [P000832, P000829]
+
+links:
+  Lorentz group § Commutation relations of the Lorentz algebra, Wikipedia: https://en.wikipedia.org/wiki/Lorentz_group#Commutation_relations_of_the_Lorentz_algebra
+  Lorentz Group, Wolfram MathWorld: https://mathworld.wolfram.com/LorentzGroup.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.LorentzLieAlgebra
+  path: definitions/Catalogue/LorentzLieAlgebra.lean
+  declarations:
+    - name: Catalogue.lorentzLieBracket
+      lines: [96, 101]
+      source: |-
+        /-- The bracket of `so(1,3)_R`, the bilinear map whose value on elements `(a_1, b_1)` and
+        `(a_2, b_2)`, given by their coordinates in `J_1, J_2, J_3` and `K_1, K_2, K_3`, is
+        `(a_1 × a_2 - b_1 × b_2, a_1 × b_2 - a_2 × b_1)`. -/
+        noncomputable def lorentzLieBracket (R : Type*) [CommRing R] :
+            LorentzLieAlgebra R →ₗ[R] LorentzLieAlgebra R →ₗ[R] LorentzLieAlgebra R :=
+          LinearMap.mul R (LorentzLieAlgebra R)

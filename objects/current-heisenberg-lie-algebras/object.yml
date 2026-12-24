@@ -8,6 +8,7 @@ summary: >-
   The Lie algebra obtained from a Heisenberg Lie algebra by extending scalars
   to the dual numbers, regarded as an algebra over the base field.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000161]
 
 parameters:
@@ -46,17 +47,74 @@ properties:
     justification: >-
       The tensor product of a Lie algebra with a commutative associative algebra
       is a Lie algebra under this bracket.
+    proof: {graph: nilpotent-lie-algebras-properties, node: cheis-lie}
   - property: nilpotent
     value: true
     references: [P000352]
     justification: Every bracket lies in the span of $z$ and $zt$, which is central, so every product of three elements vanishes.
+    proof: {graph: nilpotent-lie-algebras-properties, node: cheis-nilpotent}
+
 relationships:
   - type: derived-from
     object: O000204
     bindings: {m: {parameter: m}, F: {parameter: F}}
-    description: The algebra is the current algebra of the Heisenberg Lie algebra over the dual numbers.
+    description: >-
+      It is the current algebra of the Heisenberg Lie algebra over the dual
+      numbers.
 
 references: [P000352]
 
 links:
   Takiff algebra, Wikipedia: https://en.wikipedia.org/wiki/Takiff_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CurrentHeisenbergLieAlgebras
+  path: definitions/Catalogue/CurrentHeisenbergLieAlgebras.lean
+  declarations:
+    - name: Catalogue.CurrentHeisenbergLieAlgebras
+      lines: [28, 33]
+      source: |-
+        /-- The current Heisenberg Lie algebra `𝔥_{2m+1}(F) ⊗ F[t]/(t^2)` over a field `F`: the Lie
+        algebra with basis `x_1, …, x_m, y_1, …, y_m, z, x_1 t, …, y_m t, z t` and bracket
+        `[a ⊗ f, b ⊗ g] := [a, b] ⊗ fg`, whose nonzero brackets are, up to antisymmetry,
+        `[x_i, y_i] = z`, `[x_i, y_i t] = z t`, and `[x_i t, y_i] = z t`. -/
+        abbrev CurrentHeisenbergLieAlgebras (m : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (CurrentHeisenbergLieAlgebras.tensor m F)
+    - name: Catalogue.CurrentHeisenbergLieAlgebras.basis
+      lines: [35, 39]
+      source: |-
+        /-- The basis `x_1, …, x_m, y_1, …, y_m, z, x_1 t, …, x_m t, y_1 t, …, y_m t, z t` of
+        `𝔥_{2m+1}(F) ⊗ F[t]/(t^2)`. -/
+        noncomputable def CurrentHeisenbergLieAlgebras.basis (m : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (4 * m + 2)) F (CurrentHeisenbergLieAlgebras m F) :=
+          StructAlg.basis
+    - name: Catalogue.CurrentHeisenbergLieAlgebras.tensor
+      lines: [17, 26]
+      source: |-
+        /-- The structure constants of `𝔥_{2m+1} ⊗ F[t]/(t^2)`: `[a t^s, b t^u] := [a, b] t^{s+u}` for
+        basis elements `a, b` of `𝔥_{2m+1}` and `s, u ∈ {0, 1}`, which is zero when `s + u = 2`. The
+        element `a t^s` has the index `s (2m + 1) + i` for the index `i` of `a`. -/
+        def CurrentHeisenbergLieAlgebras.tensor (m : ℕ) (R : Type*) [CommRing R] :
+            Tensor (4 * m + 2) (4 * m + 2) (4 * m + 2) R :=
+          fun a b c =>
+            if (a : ℕ) / (2 * m + 1) + (b : ℕ) / (2 * m + 1) = (c : ℕ) / (2 * m + 1) then
+              HeisenbergLieAlgebras.tensor m R ⟨a % (2 * m + 1), Nat.mod_lt _ (by omega)⟩
+                ⟨b % (2 * m + 1), Nat.mod_lt _ (by omega)⟩ ⟨c % (2 * m + 1), Nat.mod_lt _ (by omega)⟩
+            else 0
+    - name: Catalogue.CurrentHeisenbergLieAlgebras.instLieRing
+      lines: [91, 95]
+      source: |-
+        /-- `𝔥_{2m+1}(F) ⊗ F[t]/(t^2)` is a Lie ring whose bracket is its product. -/
+        instance CurrentHeisenbergLieAlgebras.instLieRing (m : ℕ) (F : Type*) [Field F] :
+            LieRing (CurrentHeisenbergLieAlgebras m F) :=
+          StructAlg.lieRing (CurrentHeisenbergLieAlgebras.mul_self m F)
+            (CurrentHeisenbergLieAlgebras.leibniz m F)
+    - name: Catalogue.CurrentHeisenbergLieAlgebras.instLieAlgebra
+      lines: [97, 101]
+      source: |-
+        /-- `𝔥_{2m+1}(F) ⊗ F[t]/(t^2)` is a Lie algebra over `F`. -/
+        instance CurrentHeisenbergLieAlgebras.instLieAlgebra (m : ℕ) (F : Type*) [Field F] :
+            LieAlgebra F (CurrentHeisenbergLieAlgebras m F) :=
+          StructAlg.lieAlgebra (CurrentHeisenbergLieAlgebras.mul_self m F)
+            (CurrentHeisenbergLieAlgebras.leibniz m F)

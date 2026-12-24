@@ -13,6 +13,7 @@ tags:
   - hypercomplex
   - cayley-dickson
   - quaternion-algebra
+structure: algebra
 
 families: [F000005]
 
@@ -39,18 +40,27 @@ construction:
 dimension: 4
 basis: ['1', 'i', 'j', 'k']
 
+relationships:
+  - type: specialization-of
+    object: O000006
+    bindings: {n: 2, R: {parameter: R}}
+    description: It is the Cayley-Dickson algebra obtained from $R$ by two doublings.
+
 references: [P000300, P000450]
 
 properties:
   - property: unital
     value: true
     justification: The image of 1 is the multiplicative identity.
+    proof: {graph: cayley-dickson-properties, node: quat-unital}
   - property: associative
     value: true
     justification: Associativity passes to the quotient.
+    proof: {graph: cayley-dickson-properties, node: quat-associative}
   - property: alternative
     value: true
     justification: Both alternative identities follow from associativity.
+    proof: {graph: cayley-dickson-properties, node: quat-alternative}
   - property: commutative
     value: false
     assumptions:
@@ -58,11 +68,13 @@ properties:
       - {parameter: R, predicate: nonzero-ring}
     justification: The commutator of i and j is twice the basis element k.
     references: [P000450]
+    proof: {graph: cayley-dickson-properties, node: quat-not-commutative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: R, predicate: characteristic-equal, value: 2}
     justification: In characteristic two the defining generators commute.
+    proof: {graph: cayley-dickson-properties, node: quat-commutative-char2}
   - property: division-algebra
     value: true
     assumptions:
@@ -72,7 +84,28 @@ properties:
       in either order is the strictly positive sum of the four squared
       coordinates. Dividing the conjugate by this sum gives the inverse.
     references: [P000450]
+    proof: {graph: cayley-dickson-properties, node: quat-division}
 
 links:
   Quaternion, Wikipedia: https://en.wikipedia.org/wiki/Quaternion
   Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Quaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Quaternions
+  path: definitions/Catalogue/Quaternions.lean
+  declarations:
+    - name: Catalogue.Quaternions
+      lines: [20, 24]
+      source: |-
+        /-- The quaternions over a commutative ring `R`, Mathlib's `ℍ[R]` with `i^2 = j^2 = k^2 = -1`,
+        `ij = k`, `jk = i`, and `ki = j`. It is isomorphic to the quotient of the free associative unital
+        algebra over `R` on `i` and `j` by `i^2 + 1`, `j^2 + 1`, and `ij + ji`, with `k := ij`. -/
+        abbrev Quaternions (R : Type*) [CommRing R] : Type _ :=
+          ℍ[R]
+    - name: Catalogue.Quaternions.basis
+      lines: [26, 28]
+      source: |-
+        /-- The basis `1, i, j, k` of the quaternions. -/
+        noncomputable def Quaternions.basis (R : Type*) [CommRing R] : Basis (Fin 4) R (Quaternions R) :=
+          QuaternionAlgebra.basisOneIJK (-1) 0 (-1)

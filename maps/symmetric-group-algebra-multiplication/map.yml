@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001278
+kind: multilinear
+name: Group algebra multiplication for the symmetric groups
+slug: symmetric-group-algebra-multiplication
+symbol: 'x \ast_{S_n} y'
+
+aliases:
+  - Convolution over a symmetric group
+
+summary: >-
+  The convolution of two functions on the symmetric group S_n, which is the
+  multiplication of its group algebra.
+
+tags:
+  - algebra
+  - multiplication
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of letters permuted.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000357
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000357
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000357
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000357
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{\sigma \in S_n} x_\sigma e_\sigma$ and
+    $y = \sum_{\tau \in S_n} y_\tau e_\tau$. The coefficients of their product
+    are, for $\pi \in S_n$,
+  expression: >-
+    z_\pi \coloneqq \sum_{\sigma \in S_n} x_\sigma\,y_{\sigma^{-1}\pi}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the symmetric group S_n'}, R: {parameter: R}}
+    description: It is group algebra multiplication for the symmetric group on $n$ letters.
+
+links:
+  Symmetric group, Wikipedia: https://en.wikipedia.org/wiki/Symmetric_group
+  Symmetric Group, Wolfram MathWorld: https://mathworld.wolfram.com/SymmetricGroup.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SymmetricGroupAlgebras
+  path: definitions/Catalogue/SymmetricGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.symmetricGroupAlgebraMultiplication
+      lines: [81, 86]
+      source: |-
+        /-- Symmetric group algebra multiplication `(x, y) ↦ xy`, whose coordinates are
+        `z_π := ∑ σ, x_σ y_{σ⁻¹π}`. The definition also accepts `n = 0`, which the record excludes, and
+        agrees with the record for `n ≥ 1`. -/
+        noncomputable def symmetricGroupAlgebraMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            SymmetricGroupAlgebras n R →ₗ[R] SymmetricGroupAlgebras n R →ₗ[R] SymmetricGroupAlgebras n R :=
+          LinearMap.mul R (SymmetricGroupAlgebras n R)

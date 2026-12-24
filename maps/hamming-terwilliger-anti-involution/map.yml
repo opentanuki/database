@@ -54,3 +54,21 @@ references: [P000281]
 
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HammingTerwilligerAlgebras
+  path: definitions/Catalogue/HammingTerwilligerAlgebras.lean
+  declarations:
+    - name: Catalogue.hammingTerwilligerAntiInvolution
+      lines: [118, 126]
+      source: |-
+        /-- The transpose `x^T := ∑ x^{t,p}_{i,j} M^{t,p}_{j,i}` on `𝒜_{q,n}`: the linear map that sends
+        each basis matrix `M^{t,p}_{i,j}` to the sum of the basis matrices with parameters `(j, i, t, p)`,
+        which is `M^{t,p}_{j,i}`. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def hammingTerwilligerAntiInvolution (n q : ℕ) (hq : 2 ≤ q) (F : Type*) [Field F] :
+            HammingTerwilligerAlgebras n q hq F →ₗ[F] HammingTerwilligerAlgebras n q hq F :=
+          basisRelabel (HammingTerwilligerAlgebras.basis n q hq F) fun a c =>
+            let s := (HammingTerwilligerAlgebras.quads n q).getD a []
+            [s.getD 1 0, s.getD 0 0, s.getD 2 0, s.getD 3 0] ==
+              (HammingTerwilligerAlgebras.quads n q).getD c []

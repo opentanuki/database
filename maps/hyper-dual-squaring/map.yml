@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001043
+kind: polynomial
+name: Hyper-dual squaring
+slug: hyper-dual-squaring
+symbol: 'a \mapsto a^2'
+
+summary: >-
+  The square of a hyper-dual number, the diagonal of hyper-dual multiplication.
+
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'a'
+    object: O000309
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'a^2'
+  object: O000309
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000309
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $a = a_0 + a_1\varepsilon_1 + a_2\varepsilon_2 + a_3\varepsilon_1\varepsilon_2$ in the
+    basis $1, \varepsilon_1, \varepsilon_2, \varepsilon_1\varepsilon_2$. The square of $a$ is
+  expression: >-
+    a^2 \coloneqq aa = a_0^2 + 2a_0a_1\,\varepsilon_1 + 2a_0a_2\,\varepsilon_2 + 2(a_0a_3 +
+    a_1a_2)\,\varepsilon_1\varepsilon_2\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001042
+    bindings: {R: {parameter: R}}
+    description: >-
+      Substitute the same hyper-dual number for both inputs of multiplication.
+  - type: specialization-of
+    map: M000664
+    bindings: {r: 2, exponents: {literal: '(2, 2)'}, R: {parameter: R}}
+    description: >-
+      It is multivariate truncated polynomial squaring with two variables of truncation length 2,
+      with $\varepsilon_1 = x_2$ and $\varepsilon_2 = x_1$, which carries the lexicographic basis
+      $1, x_2, x_1, x_1x_2$ there to the basis here.
+
+references: [P000810]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HyperDualNumbers
+  path: definitions/Catalogue/HyperDualNumbers.lean
+  declarations:
+    - name: Catalogue.hyperDualSquaring
+      lines: [107, 111]
+      source: |-
+        /-- Hyper-dual squaring `a ↦ a^2 := aa`: the coordinates of `a^2` in the basis `1, ε₁, ε₂, ε₁ε₂`
+        as polynomials in the coordinates of `a`. -/
+        noncomputable def hyperDualSquaring (R : Type*) [CommRing R] : Fin 4 → MvPolynomial (Fin 4) R :=
+          diagonalPolynomial (HyperDualNumbers.basis R) (HyperDualNumbers.basis R)
+            (LinearMap.mul R (HyperDualNumbers R))

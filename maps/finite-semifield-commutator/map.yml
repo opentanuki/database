@@ -63,3 +63,19 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteSemifields
+  path: definitions/Catalogue/FiniteSemifields.lean
+  declarations:
+    - name: Catalogue.finiteSemifieldCommutator
+      lines: [57, 63]
+      source: |-
+        /-- The commutator `[x, y] := xy - yx` in the finite semifield with structure tensor `T`. -/
+        noncomputable def finiteSemifieldCommutator (p N : ℕ) [Fact p.Prime] (T : Tensor N N N (ZMod p))
+            (hT : IsSemifieldTensor p N T) :
+            FiniteSemifields p N T hT →ₗ[ZMod p] FiniteSemifields p N T hT →ₗ[ZMod p]
+              FiniteSemifields p N T hT :=
+          LinearMap.mul (ZMod p) (FiniteSemifields p N T hT) -
+            (LinearMap.mul (ZMod p) (FiniteSemifields p N T hT)).flip

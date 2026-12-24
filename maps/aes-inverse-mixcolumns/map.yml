@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001357
+kind: multilinear
+name: AES InvMixColumns
+slug: aes-inverse-mixcolumns
+symbol: '\mathrm{MixColumns}^{-1}'
+
+aliases:
+  - Rijndael InvMixColumns
+
+summary: >-
+  The inverse of AES MixColumns, which multiplies a four-byte column by the
+  inverse circulant matrix over the AES field.
+
+tags: [algebra, linear-algebra, structured-matrix, finite-field, characteristic-two]
+
+operation: linear-layer
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: s
+    object: O000376
+    bindings: {K: {parameter: K}}
+output:
+  symbol: "s'"
+  object: O000376
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write the column as $s = \sum_{i<4} s_ix^i$ with bytes $s_i$ in the AES
+    field, and write the constant bytes in hexadecimal. InvMixColumns
+    multiplies $s$ by $a^{-1} = \{0b\}x^3 + \{0d\}x^2 + \{09\}x + \{0e\}$ modulo
+    $x^4 + 1$, which is the product of the column with the circulant matrix
+  expression: >-
+    \begin{pmatrix} s'_0 \\ s'_1 \\ s'_2 \\ s'_3 \end{pmatrix} \coloneqq \begin{pmatrix} \{0e\} & \{0b\} & \{0d\} & \{09\} \\ \{09\} & \{0e\} & \{0b\} & \{0d\} \\ \{0d\} & \{09\} & \{0e\} & \{0b\} \\ \{0b\} & \{0d\} & \{09\} & \{0e\} \end{pmatrix} \begin{pmatrix} s_0 \\ s_1 \\ s_2 \\ s_3 \end{pmatrix}.
+
+relationships:
+  - type: restriction-of
+    map: M001355
+    bindings: {K: {parameter: K}}
+    description: >-
+      Fix the first factor of the column ring multiplication to
+      $a^{-1} = \{0b\}x^3 + \{0d\}x^2 + \{09\}x + \{0e\}$.
+  - type: specialization-of
+    map: M001401
+    bindings:
+      k: 4
+      e: 8
+      g: {literal: 'y^8 + y^4 + y^3 + y + 1'}
+      M: {literal: 'the circulant matrix with first row ({0e}, {0b}, {0d}, {09})'}
+      K: {parameter: K}
+    description: It is multiplication by a 4 by 4 MDS matrix over the AES field.
+
+references: [P000875, P000876]
+
+links:
+  Rijndael MixColumns, Wikipedia: https://en.wikipedia.org/wiki/Rijndael_MixColumns
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesColumnRing
+  path: definitions/Catalogue/AesColumnRing.lean
+  declarations:
+    - name: Catalogue.aesInverseMixColumns
+      lines: [61, 65]
+      source: |-
+        /-- AES InvMixColumns, multiplication by `a⁻¹ = {0b}x^3 + {0d}x^2 + {09}x + {0e}` modulo
+        `x^4 + 1`, a linear map over the field with two elements; on the bytes of a column it is the
+        circulant matrix with first row `({0e}, {0b}, {0d}, {09})`. -/
+        noncomputable def aesInverseMixColumns : AesColumnRing →ₗ[ZMod 2] AesColumnRing :=
+          LinearMap.mulLeft (ZMod 2) (AesColumnRing.ofBytes ![0x0e, 0x09, 0x0d, 0x0b])
+    - name: Catalogue.AesColumnRing.ofBytes
+      lines: [42, 45]
+      source: |-
+        /-- The column `∑ s_b x^b` of four bytes, where `s_b` is the AES field element of the byte with
+        binary digits those of `s b`. -/
+        noncomputable def AesColumnRing.ofBytes (s : Fin 4 → ℕ) : AesColumnRing :=
+          AesColumnRing.columnBasis.equivFun.symm fun b => AesField.ofByte (s b)

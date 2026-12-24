@@ -15,7 +15,7 @@ tags: [algebra, associative-algebra, hopf-algebra, group-algebra]
 parameters:
   G:
     type: other
-    description: A finite group.
+    description: A finite group, together with an enumeration of its elements.
   omega:
     type: other
     description: A normalized 3-cocycle on G with values in the nonzero elements of F, trivial for the untwisted double.
@@ -59,3 +59,24 @@ references: [P000014, P000278]
 
 links:
   Hopf algebra § Properties of the antipode, Wikipedia: https://en.wikipedia.org/wiki/Hopf_algebra#Properties_of_the_antipode
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TwistedDrinfeldDoubles
+  path: definitions/Catalogue/TwistedDrinfeldDoubles.lean
+  declarations:
+    - name: Catalogue.twistedDrinfeldDoubleAntipode
+      lines: [109, 120]
+      source: |-
+        /-- The antipode of the quasi-Hopf algebra `D^ω(G)` of Dijkgraaf, Pasquier, and Roche, the linear map
+        with `S(⟨g, x⟩) := ω(g, x⁻¹, g⁻¹) ω(y, g, x⁻¹) / (ω(g, x, x⁻¹) ω(y, y⁻¹, g) ω(y⁻¹, g, g⁻¹)
+        ω(g, g⁻¹, y⁻¹)) ⟨g⁻¹, y⁻¹⟩`, where `y := g x g⁻¹`. -/
+        noncomputable def twistedDrinfeldDoubleAntipode (G : Type*) [Group G] [DecidableEq G] (N : ℕ)
+            (e : Fin N ≃ G) (F : Type*) [Field F] (ω : G → G → G → Fˣ) :
+            TwistedDrinfeldDoubles G N e F ω →ₗ[F] TwistedDrinfeldDoubles G N e F ω :=
+          (TwistedDrinfeldDoubles.basis G N e F ω).constr F fun a =>
+            let g := (TwistedDrinfeldDoubles.pairOf e a).1
+            let x := (TwistedDrinfeldDoubles.pairOf e a).2
+            let y := g * x * g⁻¹
+            ((ω g x⁻¹ g⁻¹ * ω y g x⁻¹ / (ω g x x⁻¹ * ω y y⁻¹ g * ω y⁻¹ g g⁻¹ * ω g g⁻¹ y⁻¹) : Fˣ) : F) •
+              TwistedDrinfeldDoubles.basis G N e F ω (finProdFinEquiv (e.symm g⁻¹, e.symm y⁻¹))

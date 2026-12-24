@@ -12,6 +12,7 @@ tags:
   - algebra
   - associative-algebra
   - local-algebra
+structure: algebra
 
 families: [F000143]
 
@@ -49,6 +50,7 @@ properties:
   - property: unital
     value: true
     justification: The monomial $1$ is the identity.
+    proof: {graph: local-algebras-properties, node: qci-unital}
   - property: associative
     value: true
     justification: >-
@@ -56,12 +58,14 @@ properties:
       $K\langle x, y \rangle/(yx - qxy)$, which has basis $x^iy^j$, by the span
       of the $x^iy^j$ with $i \ge n$ or $j \ge n$, which is a two-sided ideal
       because $x^n$ and $y^n$ are normal elements.
+    proof: {graph: local-algebras-properties, node: qci-associative}
   - property: local
     value: true
     justification: >-
       The monomials other than $1$ span a nilpotent two-sided ideal whose
       quotient is the field $K$, so this ideal is the Jacobson radical and the
       quotient by the radical is a field.
+    proof: {graph: local-algebras-properties, node: qci-local}
   - property: frobenius
     value: true
     justification: >-
@@ -69,6 +73,7 @@ properties:
       $x^iy^j$ with $x^ky^l$ to $q^{jk} \neq 0$ when $(k, l) = (n-1-i, n-1-j)$
       and to $0$ otherwise, which is nondegenerate.
     references: [P000330]
+    proof: {graph: local-algebras-properties, node: qci-frobenius}
   - property: commutative
     value: false
     assumptions:
@@ -77,3 +82,62 @@ properties:
         predicate: custom
         condition: q is not equal to 1.
     justification: The product $yx = qxy$ differs from $xy$, which is a basis element.
+    proof: {graph: local-algebras-properties, node: qci-not-commutative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.QuantumCompleteIntersections
+  path: definitions/Catalogue/QuantumCompleteIntersections.lean
+  declarations:
+    - name: Catalogue.QuantumCompleteIntersections
+      lines: [27, 31]
+      source: |-
+        /-- The quantum complete intersection `K⟨x, y⟩/(x^n, y^n, yx - qxy)` over a field `K`: the
+        algebra with basis `x^i y^j` for `0 ≤ i, j < n` and the product
+        `(x^i y^j)(x^k y^l) := q^(jk) x^(i+k) y^(j+l)`, read as `0` when `i + k ≥ n` or `j + l ≥ n`. -/
+        abbrev QuantumCompleteIntersections (n : ℕ) (K : Type*) [Field K] (q : K) : Type _ :=
+          StructAlg K (QuantumCompleteIntersections.tensor n K q)
+    - name: Catalogue.QuantumCompleteIntersections.basis
+      lines: [33, 37]
+      source: |-
+        /-- The basis `x^i y^j` of `K⟨x, y⟩/(x^n, y^n, yx - qxy)`, ordered lexicographically by
+        `(i, j)`: the element with index `n i + j` is `x^i y^j`. -/
+        noncomputable def QuantumCompleteIntersections.basis (n : ℕ) (K : Type*) [Field K] (q : K) :
+            Basis (Fin (n * n)) K (QuantumCompleteIntersections n K q) :=
+          StructAlg.basis
+    - name: Catalogue.QuantumCompleteIntersections.tensor
+      lines: [18, 25]
+      source: |-
+        /-- The structure constants of `K⟨x, y⟩/(x^n, y^n, yx - qxy)` in the basis `x^i y^j`, where
+        `x^i y^j` has the index `n i + j`: `(x^i y^j)(x^k y^l) := q^(jk) x^(i+k) y^(j+l)`, read as `0`
+        when `i + k ≥ n` or `j + l ≥ n`. -/
+        def QuantumCompleteIntersections.tensor (n : ℕ) (K : Type*) [Field K] (q : K) :
+            Tensor (n * n) (n * n) (n * n) K :=
+          numbered finProdFinEquiv.symm
+            (relTensor (fun (a b c : Fin n × Fin n) => (a.1 : ℕ) + b.1 = c.1 ∧ (a.2 : ℕ) + b.2 = c.2)
+              fun a b => q ^ ((a.2 : ℕ) * b.1))
+    - name: Catalogue.QuantumCompleteIntersections.one
+      lines: [59, 62]
+      source: |-
+        /-- The coordinates of the identity `x^0 y^0`. -/
+        def one (n : ℕ) (K : Type*) [Field K] : Fin (n * n) → K :=
+          fun a => if (finProdFinEquiv.symm a : Fin n × Fin n).1 = (0 : ℕ) ∧
+            ((finProdFinEquiv.symm a : Fin n × Fin n).2 : ℕ) = 0 then 1 else 0
+    - name: Catalogue.QuantumCompleteIntersections.instRing
+      lines: [88, 94]
+      source: |-
+        /-- The quantum complete intersection is an associative ring with identity `x^0 y^0`. -/
+        noncomputable instance QuantumCompleteIntersections.instRing (n : ℕ) (K : Type*) [Field K]
+            (q : K) : Ring (QuantumCompleteIntersections n K q) :=
+          StructAlg.ring (show StructAlg _ _ from QuantumCompleteIntersections.one n K)
+            (StructAlg.mul_of_isLeftUnit QuantumCompleteIntersections.one_isLeftUnit)
+            (StructAlg.mul_of_isRightUnit QuantumCompleteIntersections.one_isRightUnit)
+            (StructAlg.mul_assoc_of_isAssoc QuantumCompleteIntersections.tensor_assoc)
+    - name: Catalogue.QuantumCompleteIntersections.instAlgebra
+      lines: [96, 99]
+      source: |-
+        /-- The quantum complete intersection is an associative unital `K`-algebra. -/
+        noncomputable instance QuantumCompleteIntersections.instAlgebra (n : ℕ) (K : Type*) [Field K]
+            (q : K) : Algebra K (QuantumCompleteIntersections n K q) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

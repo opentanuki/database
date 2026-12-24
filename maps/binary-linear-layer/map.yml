@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001400
+kind: multilinear
+name: Binary linear layer
+slug: binary-linear-layer
+symbol: 'x \mapsto Ax'
+
+aliases:
+  - Linear layer
+  - Multiplication by a fixed binary matrix
+  - XOR network
+
+summary: >-
+  The linear map of n bits to m bits given by a fixed binary matrix, the form
+  of the linear layer of a block cipher or a hash function, computed with
+  exclusive ors alone.
+
+tags: [linear-algebra, characteristic-two]
+
+operation: linear-layer
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of input bits.
+  m:
+    type: positive-integer
+    description: The number of output bits.
+  A:
+    type: matrix
+    description: A fixed $m \times n$ matrix over $K$.
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: The input bits $x_1, \ldots, x_n$.
+output:
+  symbol: y
+  dimension: {expression: 'm'}
+  description: The output bits $y_1, \ldots, y_m$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $A = (A_{ij})$ with entries in the field $K$ with two elements, so
+    that each output bit is the exclusive or of the input bits selected by a
+    row of $A$:
+  expression: >-
+    y_i \coloneqq \sum_{j=1}^{n} A_{ij}\,x_j\,, \qquad 1 \le i \le m\,.
+
+references: [P000876]
+
+links:
+  Rijndael MixColumns, Wikipedia: https://en.wikipedia.org/wiki/Rijndael_MixColumns
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.BinaryLinearLayer
+  path: definitions/Catalogue/Maps/BinaryLinearLayer.lean
+  declarations:
+    - name: Catalogue.binaryLinearLayer
+      lines: [8, 13]
+      source: |-
+        /-- The binary linear layer of the fixed `m × n` matrix `A` over the field with two elements, the
+        linear map `x ↦ y` with `y_i := ∑ j, A_{ij} x_j`. The record asks for `n, m ≥ 1`; the definition
+        also accepts `0`. -/
+        def binaryLinearLayer (n m : ℕ) (A : Matrix (Fin m) (Fin n) (ZMod 2)) :
+            (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin m → ZMod 2) :=
+          A.mulVecLin

@@ -58,3 +58,18 @@ relationships:
 links:
   Group ring § Group algebra over a finite group, Wikipedia: https://en.wikipedia.org/wiki/Group_ring#Group_algebra_over_a_finite_group
   Group Ring, Wolfram MathWorld: https://mathworld.wolfram.com/GroupRing.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GroupAlgebras
+  path: definitions/Catalogue/GroupAlgebras.lean
+  declarations:
+    - name: Catalogue.groupAlgebraSquaring
+      lines: [54, 59]
+      source: |-
+        /-- Squaring `x ↦ x^2 := xx` in `R[G]`, with the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}`: the
+        coordinates of `x^2` in the basis listed by `e` as polynomials in the coordinates of `x`. -/
+        noncomputable def groupAlgebraSquaring (G : Type*) [Group G] [Fintype G] (R : Type*) [CommRing R]
+            {N : ℕ} (e : G ≃ Fin N) : Fin N → MvPolynomial (Fin N) R :=
+          diagonalPolynomial (GroupAlgebras.basis G R e) (GroupAlgebras.basis G R e)
+            (LinearMap.mul R (GroupAlgebras G R))

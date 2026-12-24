@@ -18,6 +18,8 @@ tags:
 
 operation: matrix-vector-product
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -73,3 +75,29 @@ references: [P000102]
 links:
   Hankel matrix, Wikipedia: https://en.wikipedia.org/wiki/Hankel_matrix
   Hankel Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/HankelMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.HankelMatrixVectorProduct
+  path: definitions/Catalogue/Maps/HankelMatrixVectorProduct.lean
+  declarations:
+    - name: Catalogue.hankelMatrixVectorProduct
+      lines: [9, 25]
+      source: |-
+        /-- The product `w := Hv` of the `m × n` Hankel matrix `H = (h_{i+j})` over `R`, given by its
+        antidiagonal values `h_2, …, h_{m+n}`, and a vector `v ∈ R^n`: `w_i := ∑ j, h_{i+j} v_j`. -/
+        def hankelMatrixVectorProduct (R : Type*) [CommRing R] (m n : ℕ) :
+            (Fin (m + n - 1) → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin m → R) :=
+          LinearMap.mk₂ R (fun h v i => ∑ j : Fin n, h ⟨i + j, by omega⟩ * v j)
+            (fun h h' v => by
+              funext i
+              simp [add_mul, Finset.sum_add_distrib])
+            (fun c h v => by
+              funext i
+              simp [Finset.mul_sum, mul_assoc])
+            (fun h v v' => by
+              funext i
+              simp [mul_add, Finset.sum_add_distrib])
+            (fun c h v => by
+              funext i
+              simp [Finset.mul_sum, mul_left_comm])

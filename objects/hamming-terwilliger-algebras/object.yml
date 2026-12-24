@@ -9,6 +9,7 @@ summary: >-
   are invariant under the automorphisms of the Hamming scheme fixing the zero
   word, written in the basis of orbit matrices.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000176]
 
 parameters:
@@ -44,7 +45,8 @@ construction:
     the algebra is their span under matrix multiplication, which is the
     algebra of matrices invariant under $\mathrm{Aut}_0(q, n)$, and the
     dimension is $\binom{n+3}{3}$ for $q = 2$ and $\binom{n+4}{4}$ for
-    $q \geq 3$. Gijswijt, Proposition 12, shows that over the complex numbers
+    $q \geq 3$. The basis is ordered lexicographically by $(i, j, t, p)$.
+    Gijswijt, Proposition 12, shows that over the complex numbers
     it coincides with the Terwilliger algebra of the Hamming scheme with
     respect to the zero word.
 
@@ -56,3 +58,77 @@ properties:
     value: true
     justification: The identity matrix is invariant under every permutation of the words.
 references: [P000281, P000424, P000425]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HammingTerwilligerAlgebras
+  path: definitions/Catalogue/HammingTerwilligerAlgebras.lean
+  declarations:
+    - name: Catalogue.HammingTerwilligerAlgebras
+      lines: [72, 77]
+      source: |-
+        /-- The Terwilliger algebra `𝒜_{q,n}` of the Hamming scheme over a field `F`, for an alphabet of
+        size `q ≥ 2`: the span of the nonzero matrices `M^{t,p}_{i,j}` under matrix multiplication, given by
+        its structure constants in that basis. The record takes `n ≥ 1`; the definition also accepts
+        `n = 0`. -/
+        abbrev HammingTerwilligerAlgebras (n q : ℕ) (_hq : 2 ≤ q) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (HammingTerwilligerAlgebras.tensor n q F)
+    - name: Catalogue.HammingTerwilligerAlgebras.basis
+      lines: [79, 84]
+      source: |-
+        /-- The basis of nonzero matrices `M^{t,p}_{i,j}` of `𝒜_{q,n}`, in the lexicographic order of
+        `(i, j, t, p)`. -/
+        noncomputable def HammingTerwilligerAlgebras.basis (n q : ℕ) (hq : 2 ≤ q) (F : Type*) [Field F] :
+            Basis (Fin (HammingTerwilligerAlgebras.quads n q).length) F
+              (HammingTerwilligerAlgebras n q hq F) :=
+          StructAlg.basis
+    - name: Catalogue.HammingTerwilligerAlgebras.tensor
+      lines: [57, 61]
+      source: |-
+        /-- The structure constants of the Terwilliger algebra in the basis of nonzero matrices
+        `M^{t,p}_{i,j}`. -/
+        def tensor (n q : ℕ) (F : Type*) [Field F] :
+            Tensor (quads n q).length (quads n q).length (quads n q).length F :=
+          fun a b c => (structureConstant n q a b c : F)
+    - name: Catalogue.HammingTerwilligerAlgebras.structureConstant
+      lines: [50, 55]
+      source: |-
+        /-- The coefficient of `M_c` in `M_a M_b`: the number of words `w` with `(u, w)` in `M_a` and
+        `(w, v)` in `M_b` for the representative pair `(u, v)` of `M_c`. -/
+        def structureConstant (n q a b c : ℕ) : ℕ :=
+          let uv := representative n q ((quads n q).getD c [])
+          ((words (List.range q) n).filter fun w =>
+            params uv.1 w == (quads n q).getD a [] && params w uv.2 == (quads n q).getD b []).length
+    - name: Catalogue.HammingTerwilligerAlgebras.representative
+      lines: [46, 48]
+      source: |-
+        /-- The first pair of words, in lexicographic order, whose parameters are `s`. -/
+        def representative (n q : ℕ) (s : List ℕ) : List ℕ × List ℕ :=
+          ((wordPairs n q).find? fun uv => params uv.1 uv.2 == s).getD ([], [])
+    - name: Catalogue.HammingTerwilligerAlgebras.quads
+      lines: [41, 44]
+      source: |-
+        /-- The parameters `[i, j, t, p]` of the nonzero matrices `M^{t,p}_{i,j}`, those that occur for
+        some pair of words, in lexicographic order. -/
+        def quads (n q : ℕ) : List (List ℕ) :=
+          (words (List.range (n + 1)) 4).filter fun s => (wordPairs n q).any fun uv => params uv.1 uv.2 == s
+    - name: Catalogue.HammingTerwilligerAlgebras.wordPairs
+      lines: [37, 39]
+      source: |-
+        /-- The pairs of words of length `n` over `{0, …, q - 1}`, in lexicographic order. -/
+        def wordPairs (n q : ℕ) : List (List ℕ × List ℕ) :=
+          (words (List.range q) n).flatMap fun u => (words (List.range q) n).map fun v => (u, v)
+    - name: Catalogue.HammingTerwilligerAlgebras.params
+      lines: [31, 35]
+      source: |-
+        /-- The parameters `[i, j, t, p]` of a pair of words: `i := |S(u)|`, `j := |S(v)|`,
+        `t := |S(u) ∩ S(v)|`, and `p := |{k : u_k = v_k ≠ 0}|`. -/
+        def params (u v : List ℕ) : List ℕ :=
+          [suppSize u, suppSize v, ((List.zipWith (fun a b => a != 0 && b != 0) u v).filter id).length,
+            ((List.zipWith (fun a b => a != 0 && a == b) u v).filter id).length]
+    - name: Catalogue.HammingTerwilligerAlgebras.suppSize
+      lines: [27, 29]
+      source: |-
+        /-- The size `|S(u)|` of the support of a word `u`, its number of nonzero letters. -/
+        def suppSize (u : List ℕ) : ℕ :=
+          (u.filter (· != 0)).length

@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001460
+kind: polynomial
+name: Power series logarithm
+slug: power-series-logarithm
+symbol: 'f \mapsto \log(f) \bmod x^n'
+
+aliases:
+  - Logarithm of a truncated power series
+
+summary: >-
+  The first n coefficients of log(f) for a truncated power series f with
+  constant coefficient 1, over a ring in which 1, 2, ..., n - 1 are
+  invertible.
+
+tags:
+  - polynomial
+  - polynomial-quotient
+  - local-algebra
+
+objects: [O000110]
+
+polynomial:
+  equality: formal
+  degree: {expression: 'n-1', latex: 'n-1'}
+  multidegree:
+    - {expression: 'n-1', latex: 'n-1'}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of coefficients kept.
+    constraints:
+      - The number n is at least 2.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+    constraints:
+      - Every integer from 1 to n - 1 is invertible in R.
+
+base_ring: R
+
+inputs:
+  - symbol: f
+    dimension: {expression: 'n-1', latex: 'n-1'}
+    description: >-
+      The coefficients $f_1, \ldots, f_{n-1}$ of an element
+      $f = 1 + f_1x + \cdots + f_{n-1}x^{n-1}$ of $R[x]/(x^n)$ with constant
+      coefficient $1$.
+output:
+  symbol: L
+  dimension: {expression: 'n-1', latex: 'n-1'}
+  description: >-
+    The coefficients $L_1, \ldots, L_{n-1}$ of
+    $\log(f) = L_1x + \cdots + L_{n-1}x^{n-1}$, whose constant coefficient is
+    $0$.
+
+definition:
+  type: formula
+  description: >-
+    The difference $f - 1$ lies in the ideal $(x)$, so its powers vanish in
+    $R[x]/(x^n)$ from the exponent $n$ on, and the logarithm series becomes a
+    finite sum. It is the unique element of $(x)$ whose exponential is $f$,
+    and its formal derivative is $f'/f$:
+  expression: >-
+    \log(f) \coloneqq \sum_{k=1}^{n-1} \frac{(-1)^{k+1}}{k}\,(f - 1)^k = \sum_{i=1}^{n-1} L_i\,x^i\,.
+
+relationships:
+  - type: uses
+    map: M000662
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      Since the derivative of $\log(f)$ is $f'/f$, one power series inverse and
+      one product followed by formal integration give the logarithm.
+    references: [P000901]
+
+references: [P000901, P000319]
+
+links:
+  Formal power series, Wikipedia: https://en.wikipedia.org/wiki/Formal_power_series
+  Formal Power Series, Wolfram MathWorld: https://mathworld.wolfram.com/FormalPowerSeries.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.powerSeriesLogarithm
+      lines: [108, 114]
+      source: |-
+        /-- The power series logarithm: for `f = 1 + f_1x + ⋯ + f_{n-1}x^(n-1)` in `R[x]/(x^n)`, the
+        coefficients `L_1, …, L_{n-1}` of `log(f) := ∑ 1 ≤ k < n, (-1)^(k+1) (f - 1)^k / k`, where every
+        integer from `1` to `n - 1` is invertible in `R`. -/
+        noncomputable def powerSeriesLogarithm (n : ℕ) (R : Type*) [CommRing R]
+            (_h : ∀ k : ℕ, 0 < k → k < n → IsUnit (k : R)) : Fin (n - 1) → MvPolynomial (Fin (n - 1)) R :=
+          TruncatedPolynomialAlgebras.seriesCoords n R fun k =>
+            if k = 0 then 0 else (-1) ^ (k + 1) * Ring.inverse (k : R)
+    - name: Catalogue.TruncatedPolynomialAlgebras.seriesCoords
+      lines: [71, 77]
+      source: |-
+        /-- The coefficients `1, …, n - 1` of `∑ k < n, a_k g^k` in `R[x]/(x^n)`, for the generic element
+        `g = g_1x + ⋯ + g_{n-1}x^(n-1)` of the ideal `(x)`, as polynomials in `g_1, …, g_{n-1}`. -/
+        noncomputable def TruncatedPolynomialAlgebras.seriesCoords (n : ℕ) (R : Type*) [CommRing R]
+            (a : ℕ → R) : Fin (n - 1) → MvPolynomial (Fin (n - 1)) R :=
+          fun o => ∑ k ∈ range n, C (a k) *
+            coordPow (TruncatedPolynomialAlgebras.basis n R) (MvPolynomial (Fin (n - 1)) R)
+              (TruncatedPolynomialAlgebras.idealElement n fun j => X j) k ⟨o + 1, by omega⟩
+    - name: Catalogue.TruncatedPolynomialAlgebras.idealElement
+      lines: [65, 69]
+      source: |-
+        /-- The coordinates `(0, g_1, …, g_{n-1})` in the basis `1, x, …, x^(n - 1)` of the element
+        `g_1x + ⋯ + g_{n-1}x^(n-1)` of the ideal `(x)`. -/
+        def TruncatedPolynomialAlgebras.idealElement (n : ℕ) {S : Type*} [Zero S] (g : Fin (n - 1) → S) :
+            Fin n → S :=
+          fun j => if h : (j : ℕ) = 0 then 0 else g ⟨j - 1, by omega⟩

@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../schemas/verification.schema.json
+
+id: V000006
+name: Lean proofs of the tensor ranks of the octonions and the split octonions
+summary: >-
+  The check builds the libraries OctonionRank, specs, and proofs of the
+  formalization with Lake and audits the axioms of every public theorem in the
+  octonion modules.
+method: proof-assistant
+targets:
+  - result: R004997
+    path: proofs/Octonions/LowerBound.lean
+    declaration: MachineProofs.Octonions.Proofs.split_rank_ge_twenty
+    formal_statement: >-
+      theorem split_rank_ge_twenty (h : ringChar F ≠ 2) : 20 ≤ bilinearTensorRank (splitMultiplicationTensor F)
+    scope:
+      coverage: full
+      statement: >-
+        Over every field of characteristic other than $2$, the tensor rank of split octonion multiplication is at least $20$.
+      correspondence: >-
+        splitMultiplicationTensor is the structure tensor of Zorn's product in the coordinates (a, u, v, b), which is the catalogue's split octonion multiplication in its basis, and bilinearTensorRank is its tensor rank; the hypothesis ringChar F ≠ 2 says that the characteristic is not 2.
+  - result: R004998
+    path: proofs/Octonions/Rank.lean
+    declaration: MachineProofs.Octonions.Proofs.split_rank_le_twenty_one
+    formal_statement: >-
+      theorem split_rank_le_twenty_one (h : ringChar F ≠ 2) : bilinearTensorRank (splitMultiplicationTensor F) ≤ 21
+    scope:
+      coverage: full
+      statement: >-
+        Over every field of characteristic other than $2$, the tensor rank of split octonion multiplication is at most $21$.
+      correspondence: >-
+        splitMultiplicationTensor is the structure tensor of Zorn's product in the coordinates (a, u, v, b), which is the catalogue's split octonion multiplication in its basis, and bilinearTensorRank is its tensor rank; the hypothesis ringChar F ≠ 2 says that the characteristic is not 2.
+  - result: R004999
+    path: proofs/Octonions/Rank.lean
+    declaration: MachineProofs.Octonions.Proofs.split_rank_eq_twenty
+    formal_statement: >-
+      theorem split_rank_eq_twenty (h : ringChar F ≠ 2) (hcard : 5 < ENat.card F) (hsquare : IsSquare (-1 : F)) : bilinearTensorRank (splitMultiplicationTensor F) = 20
+    scope:
+      coverage: full
+      statement: >-
+        Over every field of characteristic other than $2$ with more than $5$ elements in which $-1$ is a square, such as the complex numbers and the finite fields $\mathbb{F}_q$ with $q \equiv 1 \pmod 4$ and $q > 5$, the tensor rank of split octonion multiplication is exactly $20$.
+      correspondence: >-
+        splitMultiplicationTensor is the structure tensor of Zorn's product in the coordinates (a, u, v, b), which is the catalogue's split octonion multiplication in its basis, and bilinearTensorRank is its tensor rank; the hypothesis ringChar F ≠ 2 says that the characteristic is not 2.
+  - result: R005000
+    path: proofs/Octonions/Rank.lean
+    declaration: MachineProofs.Octonions.Proofs.real_division_octonion_rank_ge_twenty
+    formal_statement: >-
+      theorem real_division_octonion_rank_ge_twenty : 20 ≤ bilinearTensorRank (CayleyDickson.multiplicationTensor (fun _ => (-1 : ℝ)) 3)
+    scope:
+      coverage: full
+      statement: >-
+        Over the real numbers, the tensor rank of octonion multiplication is at least $20$.
+      correspondence: >-
+        multiplicationTensor (fun _ => -1) 3 is the structure tensor of the Cayley-Dickson algebra A_3 with every doubling parameter -1, which is the catalogue's octonion multiplication.
+  - result: R005001
+    path: proofs/Octonions/DivisionUpperBound.lean
+    declaration: MachineProofs.Octonions.Proofs.standard_octonion_has_bilinear_rank_at_most_twenty_four
+    formal_statement: >-
+      theorem standard_octonion_has_bilinear_rank_at_most_twenty_four {F : Type u} [Field F] (hscale : (1200 : F) ≠ 0) : HasBilinearRankAtMost (R := F) (multiply (fun _ => (-1 : F)) 3) 24
+    scope:
+      coverage: full
+      statement: >-
+        Over every field of characteristic other than $2$, $3$, and $5$, including the real and the complex numbers, the tensor rank of octonion multiplication is at most $24$.
+      correspondence: >-
+        multiplicationTensor (fun _ => -1) 3 is the structure tensor of the Cayley-Dickson algebra A_3 with every doubling parameter -1, which is the catalogue's octonion multiplication. The theorem gives a bilinear algorithm with 24 products over every field in which 1200 is nonzero, that is, of characteristic other than 2, 3, and 5, and such an algorithm exists exactly when the tensor rank is at most 24.
+source:
+  reference: P000800
+  revision: 8cc46bae2849a8578b942cf06967b361c9522824
+checker:
+  name: Lean
+  version: 4.35.0
+formalization:
+  dependencies:
+    - name: Mathlib
+      version: v4.35.0
+      repository: https://github.com/leanprover-community/mathlib4
+      revision: 56a005855ea17e0b0958f73ec801ae140b0a1679
+replay:
+  commands:
+    - lake exe cache get
+    - lake build OctonionRank specs proofs
+  success: >-
+    Every module of the three libraries builds.
+runs:
+  - date: '2026-12-22'
+    origin: opentanuki
+    environment: >-
+      Lean 4.35.0 with at most three worker processes, each capped at 14 GB.
+      All 4,237 build jobs succeeded without warnings, and an axiom audit of
+      the 37 public theorems of the octonion modules found only propext,
+      Classical.choice, and Quot.sound. No kernel replay was run.
+    outcomes:
+      R004997: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R004998: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R004999: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R005000: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}
+      R005001: {outcome: passed, observed_axioms: [propext, Classical.choice, Quot.sound]}

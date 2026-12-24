@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001046
+kind: polynomial
+name: Split-quaternion squaring
+slug: split-quaternion-squaring
+symbol: 'q \mapsto q^2'
+
+summary: >-
+  The square of a split quaternion, the diagonal of split-quaternion multiplication.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000310
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'q^2'
+  object: O000310
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000310
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $q = a + bi + cj + dk$ in the basis $1, i, j, k$. The mixed terms among $i$, $j$, and $k$
+    cancel in pairs, so the square of $q$ is
+  expression: >-
+    q^2 \coloneqq qq = (a^2 - b^2 + c^2 + d^2) + 2ab\,i + 2ac\,j + 2ad\,k\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001045
+    bindings: {R: {parameter: R}}
+    description: >-
+      Substitute the same split quaternion for both inputs of multiplication.
+  - type: isomorphic-to
+    map: M000691
+    bindings: {p: 1, q: 1, R: {parameter: R}}
+    description: >-
+      Under the basis change $i = e_2$, $j = e_1$, and $k = -e_{\{1,2\}}$ it is squaring in
+      $Cl_{1,1}(R)$.
+
+references: [P000804]
+
+links:
+  Split-quaternion § Definition, Wikipedia: https://en.wikipedia.org/wiki/Split-quaternion#Definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitQuaternions
+  path: definitions/Catalogue/SplitQuaternions.lean
+  declarations:
+    - name: Catalogue.splitQuaternionSquaring
+      lines: [32, 37]
+      source: |-
+        /-- Split-quaternion squaring `q ↦ q^2 := qq`: the coordinates of `q^2` in the basis `1, i, j, k`
+        as polynomials in the coordinates of `q`. -/
+        noncomputable def splitQuaternionSquaring (R : Type*) [CommRing R] :
+            Fin 4 → MvPolynomial (Fin 4) R :=
+          diagonalPolynomial (SplitQuaternions.basis R) (SplitQuaternions.basis R)
+            (LinearMap.mul R (SplitQuaternions R))

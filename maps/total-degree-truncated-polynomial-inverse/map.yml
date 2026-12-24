@@ -26,7 +26,7 @@ parameters:
     type: nonnegative-integer
     description: The largest total degree kept.
   R:
-    type: commutative-unital-ring
+    type: field
     description: The base ring.
 
 base_ring: R
@@ -55,3 +55,26 @@ definition:
 
 links:
   Formal power series § Power series in several variables, Wikipedia: https://en.wikipedia.org/wiki/Formal_power_series#Power_series_in_several_variables
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TotalDegreeTruncatedPolynomialAlgebras
+  path: definitions/Catalogue/TotalDegreeTruncatedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.totalDegreeTruncatedPolynomialInverse
+      lines: [80, 93]
+      source: |-
+        /-- The total-degree truncated polynomial inverse over a field `F`, as rational functions of the
+        coordinates of `u = u_0 + w` with `u_0` the coefficient of `x^0` (index `0`) and `w ∈ 𝔪` the rest:
+        `u⁻¹ := ∑ j ≤ d, (-1)^j u_0^(-j-1) w^j`, where `w^0` has the coordinates of `x^0` and
+        `w^(j+1) := w^j w`. -/
+        noncomputable def totalDegreeTruncatedPolynomialInverse (r d : ℕ) (F : Type*) [Field F] :
+            Fin (totalDegreeMonomials r d).length →
+              StraightLine.Division.RatFun (totalDegreeMonomials r d).length F :=
+          let N := (totalDegreeMonomials r d).length
+          let x := StraightLine.Division.vars N F
+          let w : Fin N → StraightLine.Division.RatFun N F := fun i => if (i : ℕ) = 0 then 0 else x i
+          fun o => ∑ j ∈ range (d + 1),
+            (-1) ^ j * (x ⟨0, totalDegreeMonomials_length_pos r d⟩)⁻¹ ^ (j + 1) *
+              coordPowFrom (TotalDegreeTruncatedPolynomialAlgebras.basis r d F) _
+                (Pi.single ⟨0, totalDegreeMonomials_length_pos r d⟩ 1) w j o

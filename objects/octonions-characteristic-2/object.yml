@@ -15,6 +15,7 @@ tags:
   - cayley-dickson
   - octonions
   - characteristic-two
+structure: algebra
 
 families: [F000005]
 
@@ -47,28 +48,101 @@ construction:
 dimension: 8
 basis: ['e_1', 'u_1', 'u_2', 'u_3', 'v_1', 'v_2', 'v_3', 'e_2']
 
+relationships:
+  - type: specialization-of
+    object: O000303
+    bindings: {R: {parameter: F}}
+    description: It is the split octonion algebra over a field of characteristic 2.
+
 references: [P000305, P000306]
 
 properties:
   - property: unital
     value: true
     justification: The vector matrix $e_1 + e_2$, with $a = b = 1$ and $u = v = 0$, is the identity.
+    proof: {graph: cayley-dickson-properties, node: oct2-unital}
   - property: associative
     value: false
     justification: >-
       The product $(e_1 u_1) u_2 = u_1 u_2 = v_3$ differs from
       $e_1 (u_1 u_2) = e_1 v_3 = 0$.
     references: [P000306]
+    proof: {graph: cayley-dickson-properties, node: oct2-not-associative}
   - property: alternative
     value: true
     justification: Zorn's vector-matrix algebra is an octonion algebra, and octonion algebras are alternative.
     references: [P000306]
+    proof: {graph: cayley-dickson-properties, node: oct2-alternative}
   - property: commutative
     value: false
     justification: The product $e_1 u_1 = u_1$ differs from $u_1 e_1 = 0$.
+    proof: {graph: cayley-dickson-properties, node: oct2-not-commutative}
   - property: division-algebra
     value: false
     justification: The product $e_1 e_2$ is zero although neither factor is.
+    proof: {graph: cayley-dickson-properties, node: oct2-not-division}
 
 links:
   Split-octonion, Wikipedia: https://en.wikipedia.org/wiki/Split-octonion
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.OctonionsCharacteristic2
+  path: definitions/Catalogue/OctonionsCharacteristic2.lean
+  declarations:
+    - name: Catalogue.OctonionsCharacteristic2
+      lines: [49, 53]
+      source: |-
+        /-- The octonions over a field `F` of characteristic 2, the split octonion algebra of Zorn's
+        vector matrices `(a, u; v, b)` with `a, b ∈ F` and `u, v ∈ F^3`, under the product
+        `(a, u; v, b)(c, x; y, d) := (ac + u ⬝ᵥ y, ax + du + v ⨯₃ y; cv + by + u ⨯₃ x, v ⬝ᵥ x + bd)`. -/
+        abbrev OctonionsCharacteristic2 (F : Type*) [Field F] [CharP F 2] : Type _ :=
+          StructAlg F (OctonionsCharacteristic2.tensor F)
+    - name: Catalogue.OctonionsCharacteristic2.basis
+      lines: [55, 60]
+      source: |-
+        /-- The basis `e_1, u_1, u_2, u_3, v_1, v_2, v_3, e_2`, where `e_1` and `e_2` are the vector
+        matrices with `a = 1` and with `b = 1`, and `u_i` and `v_i` those whose vector `u` or `v` is the
+        `i`-th unit vector. -/
+        noncomputable def OctonionsCharacteristic2.basis (F : Type*) [Field F] [CharP F 2] :
+            Basis (Fin 8) F (OctonionsCharacteristic2 F) :=
+          StructAlg.basis
+    - name: Catalogue.OctonionsCharacteristic2.tensor
+      lines: [44, 47]
+      source: |-
+        /-- The structure constants of the octonions in characteristic 2 in the basis
+        `e_1, u_1, u_2, u_3, v_1, v_2, v_3, e_2`, those of Zorn's product of the record. -/
+        def OctonionsCharacteristic2.tensor (F : Type*) [Field F] : Tensor 8 8 8 F :=
+          Hypercomplex.tensorOfBilin (OctonionsCharacteristic2.zornProduct F)
+    - name: Catalogue.OctonionsCharacteristic2.zornProduct
+      lines: [24, 42]
+      source: |-
+        /-- Zorn's product in the form of the record,
+        `(a, u; v, b)(c, x; y, d) := (ac + u ⬝ᵥ y, ax + du + v ⨯₃ y; cv + by + u ⨯₃ x, v ⬝ᵥ x + bd)`, on
+        the coordinates `(a, u₁, u₂, u₃, v₁, v₂, v₃, b)`. -/
+        def OctonionsCharacteristic2.zornProduct (F : Type*) [Field F] :
+            (Fin 8 → F) →ₗ[F] (Fin 8 → F) →ₗ[F] (Fin 8 → F) :=
+          LinearMap.mk₂ F (fun p q =>
+            let a := p 0; let u := ![p 1, p 2, p 3]; let v := ![p 4, p 5, p 6]; let b := p 7
+            let c := q 0; let x := ![q 1, q 2, q 3]; let y := ![q 4, q 5, q 6]; let d := q 7
+            let s := a • x + d • u + v ⨯₃ y
+            let t := c • v + b • y + u ⨯₃ x
+            ![a * c + u ⬝ᵥ y, s 0, s 1, s 2, t 0, t 1, t 2, v ⬝ᵥ x + b * d])
+            (fun p p' q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun c p q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun p q q' => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun c p q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+    - name: Catalogue.Hypercomplex.tensorOfBilin
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [75, 79]
+      source: |-
+        /-- The structure tensor `T i j k := B e_i e_j k` of a bilinear product `B` on `Fin d → R`,
+        where `e_i` is the `i`-th standard basis vector. -/
+        def tensorOfBilin {R : Type*} [CommRing R] {d : ℕ}
+            (B : (Fin d → R) →ₗ[R] (Fin d → R) →ₗ[R] (Fin d → R)) : Tensor d d d R :=
+          fun i j k => B (Pi.single i 1) (Pi.single j 1) k

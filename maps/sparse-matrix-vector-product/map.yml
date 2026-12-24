@@ -21,6 +21,8 @@ tags:
 
 operation: matrix-vector-product
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -75,3 +77,36 @@ references: [P000102]
 links:
   Sparse matrix–vector multiplication, Wikipedia: https://en.wikipedia.org/wiki/Sparse_matrix%E2%80%93vector_multiplication
   Sparse Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/SparseMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.SparseMatrixVectorProduct
+  path: definitions/Catalogue/Maps/SparseMatrixVectorProduct.lean
+  declarations:
+    - name: Catalogue.sparseMatrixVectorProduct
+      lines: [11, 16]
+      source: |-
+        /-- The product `w := Av` of an `m × n` matrix `A` over `R` that vanishes outside the positions `S`,
+        given by its entries `a_ij` with `(i, j) ∈ S` in the order of `S`, and a vector `v ∈ R^n`:
+        `w_i := ∑_{j : (i, j) ∈ S} a_ij v_j`. -/
+        def sparseMatrixVectorProduct (R : Type*) [CommRing R] (m n N : ℕ) (S : Fin N → Fin m × Fin n) :
+            (Fin N → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin m → R) :=
+          tensorBilin (sparseMatVecTensor R S)
+    - name: Catalogue.sparseMatrixVectorProduct_apply
+      lines: [18, 23]
+      source: |-
+        /-- Entry `i` of the product sums `a v_j` over the coordinates `a` at positions `(i, j)`. -/
+        theorem sparseMatrixVectorProduct_apply (R : Type*) [CommRing R] (m n N : ℕ)
+            (S : Fin N → Fin m × Fin n) (A : Fin N → R) (v : Fin n → R) (i : Fin m) :
+            sparseMatrixVectorProduct R m n N S A v i =
+              ∑ a, if (S a).1 = i then A a * v (S a).2 else 0 :=
+          eval_sparseMatVecTensor S A v i
+    - name: Catalogue.sparseMatVecTensor
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [862, 865]
+      source: |-
+        /-- The tensor of the product of an `m × n` matrix that vanishes outside the positions `S a`, whose
+        coordinate `a` is its entry at `S a`, with a vector of length `n`. -/
+        def sparseMatVecTensor {N m n : ℕ} (S : Fin N → Fin m × Fin n) : Tensor N n m R :=
+          fun a b o => if S a = (o, b) then 1 else 0

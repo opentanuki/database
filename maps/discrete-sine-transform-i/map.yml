@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001267
+kind: multilinear
+name: Discrete sine transform of type I
+slug: discrete-sine-transform-i
+symbol: '\mathrm{DST{-}I}_n'
+
+aliases:
+  - DST-I
+  - DST-1
+
+summary: >-
+  The discrete sine transform of type I of a real sequence of length n, which
+  corresponds to the odd extension of the sequence around both of its ends and
+  diagonalizes the second-difference matrix with zero boundary values.
+
+tags:
+  - linear-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the sequence.
+  K:
+    type: field
+    domain: D000001
+    description: The field of real numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: A real sequence $x_0, \ldots, x_{n-1}$.
+output:
+  symbol: X
+  dimension: {expression: 'n'}
+  description: The coefficients $X_0, \ldots, X_{n-1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000001
+  description: >-
+    For $0 \le k < n$, the coefficient $X_k$ samples a sine of frequency $k + 1$
+    at the points $1, \ldots, n$,
+  expression: >-
+    X_k \coloneqq \sum_{j=0}^{n-1} x_j\sin\Bigl(\frac{\pi(j + 1)(k + 1)}{n + 1}\Bigr)\,, \qquad 0 \le k < n\,.
+
+references: [P000860]
+
+links:
+  Discrete sine transform § DST-I, Wikipedia: https://en.wikipedia.org/wiki/Discrete_sine_transform#DST-I
+  Discrete Sine Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteSineTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DiscreteSineTransformI
+  path: definitions/Catalogue/Maps/DiscreteSineTransformI.lean
+  declarations:
+    - name: Catalogue.discreteSineTransformI
+      lines: [10, 15]
+      source: |-
+        /-- The type-I discrete sine transform of length `n` over the real numbers:
+        `X_k := ∑ j < n, x_j sin(π(j + 1)(k + 1)/(n + 1))` for `0 ≤ k < n`. The definition also accepts
+        `n = 0`, which the record excludes, and agrees with the record for `n ≥ 1`. -/
+        noncomputable def discreteSineTransformI (n : ℕ) : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ) :=
+          (Matrix.of fun k j : Fin n =>
+            Real.sin (Real.pi * ((j : ℝ) + 1) * ((k : ℝ) + 1) / (n + 1))).mulVecLin

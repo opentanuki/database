@@ -52,3 +52,25 @@ references: [P000013]
 
 links:
   Taft Hopf algebra § Construction, Wikipedia: https://en.wikipedia.org/wiki/Taft_Hopf_algebra#Construction
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TaftAlgebras
+  path: definitions/Catalogue/TaftAlgebras.lean
+  declarations:
+    - name: Catalogue.taftAntipode
+      lines: [169, 181]
+      source: |-
+        /-- The antipode of `T_n(ζ)`, the linear map with
+        `S(g^i x^j) := (-1)^j ζ^(-ij - j(j+1)/2) g^(-i-j) x^j`, exponents of `g` taken modulo `n`. The record
+        gives it as the algebra antiautomorphism with `S(g) = g^{-1}` and `S(x) = -x g^{-1}`; this is not
+        proved here, and the tests compare it with that antiautomorphism on every basis element for
+        `n = 3`. -/
+        noncomputable def taftAntipode (n : ℕ) (F : Type*) [Field F] (ζ : F) (hζ : IsPrimitiveRoot ζ n) :
+            TaftAlgebras n F ζ hζ →ₗ[F] TaftAlgebras n F ζ hζ :=
+          (TaftAlgebras.basis n F ζ hζ).constr F fun a =>
+            let i : Fin n := (finProdFinEquiv.symm a : Fin n × Fin n).1
+            let j : Fin n := (finProdFinEquiv.symm a : Fin n × Fin n).2
+            ((-1) ^ (j : ℕ) * ζ⁻¹ ^ ((i : ℕ) * j + (j : ℕ) * (j + 1) / 2)) •
+              TaftAlgebras.basis n F ζ hζ
+                (finProdFinEquiv (⟨(n - ((i : ℕ) + j) % n) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.isLt)⟩, j))

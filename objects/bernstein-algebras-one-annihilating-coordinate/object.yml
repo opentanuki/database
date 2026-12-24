@@ -9,6 +9,7 @@ summary: >-
   acts by one half, and an annihilating element that receives a symmetric
   bilinear form on the Peirce space.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000169]
 
 parameters:
@@ -45,8 +46,64 @@ properties:
   - property: commutative
     value: true
     justification: The form $\beta$ is symmetric, and the other products are defined symmetrically.
+    proof: {graph: genetic-algebras-properties, node: bernstein-commutative}
 
 references: [P000393, P000392]
 
 links:
   Genetic algebra § Bernstein algebras, Wikipedia: https://en.wikipedia.org/wiki/Genetic_algebra#Bernstein_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate
+  path: definitions/Catalogue/BernsteinAlgebrasOneAnnihilatingCoordinate.lean
+  declarations:
+    - name: Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate
+      lines: [54, 59]
+      source: |-
+        /-- The Bernstein algebra `B(m, β) := F e ⊕ U ⊕ F z` over a field `F`, with `U := F^m` and a
+        bilinear form `β` on `U`: the algebra with the products `e e := e`, `e u = u e := u / 2`,
+        `u v := β(u, v) z` for `u, v ∈ U`, and `z a = a z := 0`. -/
+        abbrev BernsteinAlgebrasOneAnnihilatingCoordinate (m : ℕ) (F : Type*) [Field F] [Invertible (2 : F)]
+            (β : Matrix (Fin m) (Fin m) F) : Type _ :=
+          StructAlg F (BernsteinAlgebrasOneAnnihilatingCoordinate.tensor m F β)
+    - name: Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate.basis
+      lines: [61, 66]
+      source: |-
+        /-- The basis `e, u_1, …, u_m, z` of `B(m, β)`. -/
+        noncomputable def BernsteinAlgebrasOneAnnihilatingCoordinate.basis (m : ℕ) (F : Type*) [Field F]
+            [Invertible (2 : F)]
+            (β : Matrix (Fin m) (Fin m) F) :
+            Basis (Fin (m + 2)) F (BernsteinAlgebrasOneAnnihilatingCoordinate m F β) :=
+          StructAlg.basis
+    - name: Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate.tensor
+      lines: [40, 50]
+      source: |-
+        /-- The structure constants of `B(m, β)` in the basis `e, u_1, …, u_m, z`: `e e := e`,
+        `e u_i = u_i e := u_i / 2`, `u_i u_j := β(u_i, u_j) z`, and all other products of basis elements,
+        those with `z` among them, are `0`. -/
+        def tensor (m : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] (β : Matrix (Fin m) (Fin m) F) :
+            Tensor (m + 2) (m + 2) (m + 2) F :=
+          fun a b c =>
+            if (a : ℕ) = 0 ∧ (b : ℕ) = 0 then (if (c : ℕ) = 0 then 1 else 0)
+            else if (a : ℕ) = 0 ∧ IsPeirce m b then (if c = b then ⅟2 else 0)
+            else if IsPeirce m a ∧ (b : ℕ) = 0 then (if c = a then ⅟2 else 0)
+            else if IsPeirce m a ∧ IsPeirce m b ∧ (c : ℕ) = m + 1 then form m F β a b
+            else 0
+    - name: Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate.form
+      lines: [31, 38]
+      source: |-
+        /-- The value `β(u_a, u_b)` for the indices `a` and `b` of two basis elements of `U`, and `0`
+        for other indices. -/
+        def form (m : ℕ) (F : Type*) [Field F]
+            [Invertible (2 : F)] (β : Matrix (Fin m) (Fin m) F) (a b : Fin (m + 2)) : F :=
+          if h : IsPeirce m a ∧ IsPeirce m b then
+            β ⟨a - 1, by have := h.1.2; have := h.1.1; omega⟩
+              ⟨b - 1, by have := h.2.2; have := h.2.1; omega⟩
+          else 0
+    - name: Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate.IsPeirce
+      lines: [24, 26]
+      source: |-
+        /-- The index `a` is that of a basis element `u_a` of `U`, that is, `1 ≤ a ≤ m`. -/
+        def IsPeirce (m : ℕ) (a : Fin (m + 2)) : Prop :=
+          1 ≤ (a : ℕ) ∧ (a : ℕ) ≤ m

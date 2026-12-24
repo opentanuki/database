@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001555
+kind: polynomial
+name: Symmetric matrix Jordan algebra determinant
+slug: symmetric-matrix-jordan-determinant
+symbol: 'x \mapsto \det(x)'
+
+summary: >-
+  The determinant of the Jordan algebra of symmetric matrices, the constant
+  term of the generic minimal polynomial, which equals the matrix determinant
+  and whose logarithm is the barrier of semidefinite programming.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, polynomial]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    description: The base field.
+    constraints: [The characteristic of F is not 2.]
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000228
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: D
+  dimension: 1
+  description: >-
+    The determinant, as an element of $F$.
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000228
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: determinant
+  description: >-
+    The generic minimal polynomial of an element $x$ of $\mathrm{Sym}_n(F)^{+}$
+    is its characteristic polynomial $\det(\lambda I - x)$, of degree $n$, and
+    the determinant of $x$ is $(-1)^n$ times its constant term. With $x_{ij}$
+    the entries of $x$, so that $x_{ji} = x_{ij}$, and with $S_n$ the group of
+    permutations of $\{1, \ldots, n\}$, this is the matrix determinant:
+  expression: >-
+    \det(x) \coloneqq \sum_{\pi \in S_n} \operatorname{sgn}(\pi) \prod_{i=1}^{n} x_{i\pi(i)}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000638
+    bindings: {n: {parameter: n}, R: {parameter: F}}
+    description: It is the determinant of $n \times n$ matrices restricted to the symmetric matrices.
+
+references: [P000910, P000912]
+
+links:
+  Determinant, Wikipedia: https://en.wikipedia.org/wiki/Determinant
+  Determinant, Wolfram MathWorld: https://mathworld.wolfram.com/Determinant.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasSymmetricMatrices
+  path: definitions/Catalogue/JordanAlgebrasSymmetricMatrices.lean
+  declarations:
+    - name: Catalogue.symmetricMatrixJordanDeterminant
+      lines: [108, 114]
+      source: |-
+        /-- The determinant `det(x) := ∑_π sgn(π) ∏ i, x_{iπ(i)}` of a symmetric matrix `x` in
+        `Sym_n(F)^+`, as a polynomial in the coordinates of `x`. -/
+        noncomputable def symmetricMatrixJordanDeterminant (n : ℕ) (F : Type*) [Field F]
+            [Invertible (2 : F)] :
+            Fin 1 → MvPolynomial (Fin (n * (n + 1) / 2)) F :=
+          fun _ => (JordanAlgebrasSymmetricMatrices.toMatrix n (MvPolynomial (Fin (n * (n + 1) / 2)) F)
+            fun a => X a).det
+    - name: Catalogue.JordanAlgebrasSymmetricMatrices.toMatrix
+      lines: [37, 41]
+      source: |-
+        /-- The symmetric matrix `∑ a, x a • E_a` with coordinates `x` in the basis of `Sym_n(R)^+`, over a
+        commutative ring `R`. -/
+        noncomputable def toMatrix (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n * (n + 1) / 2) → R) →ₗ[R] Matrix (Fin n) (Fin n) R :=
+          Fintype.linearCombination R fun a => basisMatrix n R a

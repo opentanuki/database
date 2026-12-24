@@ -57,3 +57,51 @@ definition:
 links:
   Determinant, Wikipedia: https://en.wikipedia.org/wiki/Determinant
   Determinant, Wolfram MathWorld: https://mathworld.wolfram.com/Determinant.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverTruncatedPolynomialRings
+  path: definitions/Catalogue/MatrixAlgebrasOverTruncatedPolynomialRings.lean
+  declarations:
+    - name: Catalogue.matrixDeterminantOverTruncatedPolynomials
+      lines: [78, 82]
+      source: |-
+        /-- The determinant `det(X) := ∑_π sgn(π) ∏ i, x_iπ(i)` of an `n × n` matrix over `R[t]/(t^d)`: its
+        coordinates in the basis `1, t, …, t^(d-1)` as polynomials in the coordinates of `X`. -/
+        noncomputable def matrixDeterminantOverTruncatedPolynomials (n d : ℕ) (R : Type*) [CommRing R] :
+            Fin d → MvPolynomial (Fin (d * (n * n))) R :=
+          quotientDeterminant R (X ^ d) d n (degree_X_pow_le d) (coeff_X_pow_self d)
+    - name: Catalogue.quotientDeterminant
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [767, 773]
+      source: |-
+        /-- The coordinates in the basis `1, y, …, y^(d-1)` of the determinant of the `n × n` matrix over
+        `R[y]/(g)` whose entry `(i, j)` has the coordinates `x (n² k + n i + j)`, as polynomials in these
+        coordinates, for `g` monic of degree `d`. -/
+        noncomputable def quotientDeterminant (R : Type*) [CommRing R] (g : R[X]) (d n : ℕ)
+            (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) : Fin d → MvPolynomial (Fin (d * (n * n))) R :=
+          fun k => (mapQuotientBasis (MvPolynomial (Fin (d * (n * n))) R) g d hdeg hcoeff).repr
+            (quotientMatrixOfCoords _ d n MvPolynomial.X).det k
+    - name: Catalogue.quotientMatrixOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [761, 765]
+      source: |-
+        /-- The `n × n` matrix over `S[y]/(g)` whose entry `(i, j)` is `∑ k, v (n² k + n i + j) y^k`. -/
+        noncomputable def quotientMatrixOfCoords {S : Type*} [CommRing S] (g : S[X]) (d n : ℕ)
+            (v : Fin (d * (n * n)) → S) : Matrix (Fin n) (Fin n) (AdjoinRoot g) :=
+          Matrix.of fun i j =>
+            ∑ k : Fin d, v (finProdFinEquiv (k, finProdFinEquiv (i, j))) • AdjoinRoot.root g ^ (k : ℕ)
+    - name: Catalogue.mapQuotientBasis
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [753, 759]
+      source: |-
+        /-- The basis `1, y, …, y^(d-1)` of `S[y]/(g)` for the image over an `R`-algebra `S` of a polynomial
+        `g` over `R` that is monic of degree `d`. -/
+        noncomputable def mapQuotientBasis (S : Type*) [CommRing S] [Algebra R S] (g : R[X]) (d : ℕ)
+            (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) :
+            Basis (Fin d) S (AdjoinRoot (g.map (algebraMap R S))) :=
+          monicQuotientBasis _ d (Polynomial.degree_map_le.trans hdeg)
+            (by rw [Polynomial.coeff_map, hcoeff, map_one])

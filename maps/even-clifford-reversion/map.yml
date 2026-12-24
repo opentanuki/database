@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001208
+kind: multilinear
+name: Even Clifford reversion
+slug: even-clifford-reversion
+symbol: 'x \mapsto \tilde{x}'
+aliases:
+  - Reverse
+
+summary: >-
+  The reversion of the even subalgebra of a degenerate Clifford algebra, which
+  inverts unit rotors and motors.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q + r is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000341
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: '\tilde{x}'
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  operation: reversion
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, p + q + r\}$
+    of even size, and write $|S|$ for the number of elements of $S$. Reversing
+    the order of the generators in $e_S$ multiplies it by $(-1)^{|S|(|S|-1)/2} =
+    (-1)^{|S|/2}$, so the reversion of $x$ is
+  expression: >-
+    \tilde{x} \coloneqq \sum_S (-1)^{|S|/2}\,x_Se_S\,.
+
+relationships:
+  - type: restriction-of
+    map: M001202
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It is the reversion of $Cl_{p,q,r}(R)$ restricted to the even subalgebra.
+
+references: [P000843]
+
+links:
+  Clifford algebra § Antiautomorphisms, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms
+  Geometric algebra § Rotations, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Rotations
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.EvenCliffordAlgebras
+  path: definitions/Catalogue/EvenCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.evenCliffordReversion
+      lines: [102, 109]
+      source: |-
+        /-- The reversion `x̃ := ∑_S (-1)^(|S|/2) x_S e_S` of `Cl⁺_{p,q,r}(R)`, the linear map that
+        multiplies each blade `e_S` of even grade by `(-1)^(|S|/2)`, where `|S|` is the number of binary
+        digits of its index `Blade.even (p + q + r) k`. -/
+        noncomputable def evenCliffordReversion (p q r : ℕ) (R : Type*) [CommRing R] :
+            EvenCliffordAlgebras p q r R →ₗ[R] EvenCliffordAlgebras p q r R :=
+          (EvenCliffordAlgebras.basis p q r R).constr R fun k =>
+            (-1 : R) ^ ((univ.filter fun s : Fin (p + q + r) =>
+              (Blade.even (p + q + r) k).testBit s).card / 2) • EvenCliffordAlgebras.basis p q r R k

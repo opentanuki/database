@@ -58,6 +58,12 @@ definition:
   expression: >-
     w_k \coloneqq \sum_{i=0}^{k} u_i\,v_{k-i} + c\sum_{i=k+1}^{n-1} u_i\,v_{n+k-i}\,.
 
+relationships:
+  - type: specialization-of
+    map: M001454
+    bindings: {n: {parameter: n}, f: {literal: 'x^n - c'}, R: {parameter: R}}
+    description: It is multiplication modulo the monic polynomial $x^n - c$.
+
 links:
   Circular convolution, Wikipedia: https://en.wikipedia.org/wiki/Circular_convolution
   Circular Convolution, Wolfram MathWorld: https://mathworld.wolfram.com/CircularConvolution.html
@@ -67,3 +73,18 @@ featured_specializations:
     name: Cyclic convolution
   - parameters: {c: -1}
     name: Negacyclic convolution
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConstacyclicConvolutionAlgebras
+  path: definitions/Catalogue/ConstacyclicConvolutionAlgebras.lean
+  declarations:
+    - name: Catalogue.constacyclicConvolution
+      lines: [30, 35]
+      source: |-
+        /-- Constacyclic convolution, the bilinear map `(u, v) ↦ uv` of `R[x]/(x^n - c)`, whose
+        coefficients are `w_k := ∑ i ≤ k, u_i v_{k-i} + c ∑ k < i < n, u_i v_{n+k-i}`. -/
+        noncomputable def constacyclicConvolution (n : ℕ) (R : Type*) [CommRing R] (c : Rˣ) :
+            ConstacyclicConvolutionAlgebras n R c →ₗ[R] ConstacyclicConvolutionAlgebras n R c →ₗ[R]
+              ConstacyclicConvolutionAlgebras n R c :=
+          LinearMap.mul R (ConstacyclicConvolutionAlgebras n R c)

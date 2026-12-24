@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001018
+kind: polynomial
+name: Complex norm
+slug: complex-norm
+symbol: 'z \mapsto z\bar{z}'
+aliases:
+  - Squared modulus
+  - Absolute square
+
+summary: >-
+  The norm of a complex number, the product of it with its conjugate, which is the sum of the
+  squares of its two coordinates.
+
+tags: [algebra, hypercomplex, cayley-dickson, clifford-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000304
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  dimension: 1
+  description: >-
+    The norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000304
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + bi$ in the basis $1, i$. The product of $z$ with its conjugate is the scalar
+  expression: >-
+    N(z) \coloneqq z\bar{z} = a^2 + b^2\,.
+
+relationships:
+  - type: specialization-of
+    map: M000610
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is the Cayley-Dickson norm with one doubling.
+  - type: specialization-of
+    map: M001040
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is the multicomplex norm with one imaginary unit.
+
+references: [P000342]
+
+links:
+  Complex number § Complex conjugate, absolute value, argument and division, Wikipedia: https://en.wikipedia.org/wiki/Complex_number#Complex_conjugate,_absolute_value,_argument_and_division
+  Complex Modulus, Wolfram MathWorld: https://mathworld.wolfram.com/ComplexModulus.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ComplexNumbers
+  path: definitions/Catalogue/ComplexNumbers.lean
+  declarations:
+    - name: Catalogue.complexNorm
+      lines: [41, 43]
+      source: |-
+        /-- The complex norm `N(z) := z z̄ = a^2 + b^2` of `z = a + bi`. -/
+        noncomputable def complexNorm (R : Type*) [CommRing R] : Fin 1 → MvPolynomial (Fin 2) R :=
+          fun _ => X 0 ^ 2 + X 1 ^ 2

@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000347
+name: Conformal geometric algebra
+slug: conformal-geometric-algebra
+symbol: 'Cl_{4,1}(R)'
+aliases:
+  - CGA
+  - Conformal model of Euclidean space
+summary: >-
+  The 32-dimensional Clifford algebra with four generators of square 1 and one
+  of square -1, which represents the points, spheres, and planes of Euclidean
+  three-space and its conformal transformations.
+tags:
+  - algebra
+  - associative-algebra
+  - clifford-algebra
+structure: algebra
+
+families: [F000182]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: generators-and-relations
+  coefficient_ring: D000002
+  definition: |
+    Let $\varepsilon_1 = \varepsilon_2 = \varepsilon_3 = \varepsilon_4 \coloneqq 1$ and
+    $\varepsilon_5 \coloneqq -1$, and for a subset $A$ of $\{1, \ldots, 5\}$ let
+    $\varepsilon(A) \coloneqq \prod_{i \in A}\varepsilon_i$. For subsets $S$ and $T$,
+    let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$,
+    and write $S \mathbin{\triangle} T$ for their symmetric difference. The
+    conformal geometric algebra $Cl_{4,1}(R)$ is the free $R$-module with basis
+    $e_S$ for $S \subseteq \{1, \ldots, 5\}$, ordered by the integer
+    $\sum_{s \in S} 2^{s-1}$, and with the product
+
+    $$e_Se_T \coloneqq (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,e_{S \mathbin{\triangle} T}\,.$$
+
+    The generators satisfy $e_1^2 = e_2^2 = e_3^2 = e_4^2 = 1$, $e_5^2 = -1$,
+    and $e_ie_j = -e_je_i$ for $i \neq j$, and $e_S$ is the product of the $e_s$
+    for $s \in S$ in increasing order. The vectors $e_1$, $e_2$, and $e_3$
+    span Euclidean three-space, and $e_4$ and $e_5$ are often written $e_+$
+    and $e_-$.
+
+    When $2$ is invertible in $R$, the null vectors
+    $n_\infty \coloneqq e_5 + e_4$ and $n_o \coloneqq \tfrac{1}{2}(e_5 - e_4)$
+    satisfy $n_\infty^2 = n_o^2 = 0$ and $n_\infty n_o + n_o n_\infty = -2$, and
+    a point $x = x_1e_1 + x_2e_2 + x_3e_3$ is represented by the null vector
+    $n_o + x + \tfrac{1}{2}(x_1^2 + x_2^2 + x_3^2)\,n_\infty$. Spheres and planes are
+    vectors as well, and rotations, translations, dilations, and inversions act
+    on all of these through sandwich products with versors.
+
+dimension: 32
+basis: ['1', 'e_1', 'e_2', 'e_{12}', 'e_3', 'e_{13}', 'e_{23}', 'e_{123}', 'e_4', 'e_{14}', 'e_{24}', 'e_{124}', 'e_{34}', 'e_{134}', 'e_{234}', 'e_{1234}', 'e_5', 'e_{15}', 'e_{25}', 'e_{125}', 'e_{35}', 'e_{135}', 'e_{235}', 'e_{1235}', 'e_{45}', 'e_{145}', 'e_{245}', 'e_{1245}', 'e_{345}', 'e_{1345}', 'e_{2345}', 'e_{12345}']
+
+references: [P000846, P000844, P000849, P000334, P000335]
+
+properties:
+  - property: unital
+    value: true
+    justification: The empty blade $1$ is the identity.
+    proof: {graph: geometric-algebras-properties, node: cga-unital}
+  - property: associative
+    value: true
+    justification: It is a Clifford algebra, which is associative.
+    proof: {graph: geometric-algebras-properties, node: cga-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $e_1e_2 = e_{12}$ differs from $e_2e_1 = -e_{12}$.
+    proof: {graph: geometric-algebras-properties, node: cga-not-commutative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two every sign in the product is $1$, so any two basis elements commute.
+    proof: {graph: geometric-algebras-properties, node: cga-commutative-char-two}
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The product $(1 + e_1)(1 - e_1) = 1 - e_1^2$ is zero, while neither
+      factor is zero.
+    proof: {graph: geometric-algebras-properties, node: cga-not-division}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      When $2 \neq 0$ the quadratic form is nondegenerate of odd dimension 5,
+      and the Clifford algebra of such a form over a field is the tensor
+      product of its even subalgebra, which is central simple, with its center,
+      which is a field or a product of two copies of the base field, so it is a
+      simple algebra or a product of two simple algebras.
+    references: [P000335]
+    proof: {graph: geometric-algebras-properties, node: cga-semisimple}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      Over the real numbers it is isomorphic to the algebra of complex
+      $4 \times 4$ matrices, which is simple.
+    references: [P000334]
+    proof: {graph: geometric-algebras-properties, node: cga-simple}
+
+relationships:
+  - type: specialization-of
+    object: O000127
+    bindings: {p: 4, q: 1, R: {parameter: R}}
+    description: >-
+      It is the Clifford algebra $Cl_{p,q}(R)$ with $p = 4$ and $q = 1$, with the
+      same basis and product.
+  - type: isomorphic-to
+    object: O000105
+    bindings: {n: 4, d: 2, g: {literal: 'y^2 + 1'}, K: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    description: >-
+      Over the real numbers it is isomorphic to the complex $4 \times 4$
+      matrices, viewed as an algebra over the real numbers, since its
+      pseudoscalar $e_{12345}$ is central with square $-1$.
+    references: [P000334]
+
+featured_specializations:
+  - domain: D000001
+    name: Real conformal geometric algebra
+
+links:
+  Conformal geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Conformal_geometric_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConformalGeometricAlgebra
+  path: definitions/Catalogue/ConformalGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.ConformalGeometricAlgebra
+      lines: [24, 28]
+      source: |-
+        /-- Conformal geometric algebra `Cl_{4,1}(R)` over a commutative ring `R`: the free `R`-module with
+        basis `e_S`, `S ⊆ {1, …, 5}`, and the product `e_S e_T := (-1)^N(S, T) ε(S ∩ T) e_{S △ T}`, where
+        `e_1^2 = e_2^2 = e_3^2 = e_4^2 = 1` and `e_5^2 = -1`. -/
+        abbrev ConformalGeometricAlgebra (R : Type*) [CommRing R] : Type _ :=
+          CliffordAlgebras 4 1 R
+    - name: Catalogue.ConformalGeometricAlgebra.basis
+      lines: [30, 34]
+      source: |-
+        /-- The basis of blades `e_S` of conformal geometric algebra, `S ⊆ {1, …, 5}`, ordered by
+        `∑ s ∈ S, 2^(s-1)`. -/
+        noncomputable def ConformalGeometricAlgebra.basis (R : Type*) [CommRing R] :
+            Basis (Fin 32) R (ConformalGeometricAlgebra R) :=
+          CliffordAlgebras.basis 4 1 R
+    - name: Catalogue.ConformalGeometricAlgebra.structureTensor_basis
+      lines: [36, 44]
+      source: |-
+        /-- The structure constants of conformal geometric algebra in the basis of blades are those of the
+        Clifford algebra whose generators `e_1, …, e_5` square to `1, 1, 1, 1, -1`. -/
+        theorem ConformalGeometricAlgebra.structureTensor_basis (R : Type*) [CommRing R] :
+            structureTensor (ConformalGeometricAlgebra.basis R) = Blade.tensor ![(1 : R), 1, 1, 1, -1] := by
+          rw [ConformalGeometricAlgebra.basis, CliffordAlgebras.structureTensor_basis',
+            CliffordAlgebras.tensor_eq_blade]
+          congr 1
+          funext i
+          fin_cases i <;> simp

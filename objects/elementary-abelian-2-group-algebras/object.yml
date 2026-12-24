@@ -12,6 +12,7 @@ families: [F000144]
 tags:
   - algebra
   - group-algebra
+structure: algebra
 
 parameters:
   n:
@@ -31,8 +32,19 @@ construction:
     multiply by the bitwise exclusive or $g \oplus h$. The group algebra
     $R[C_2^n]$ is the free $R$-module with basis $e_g$, for $g \in \mathbb{F}_2^n$,
     and with the product $e_g e_h \coloneqq e_{g \oplus h}$, extended bilinearly.
+    The basis is ordered lexicographically by the bit strings, so that, counting
+    from $0$, the basis element $e_g$ has the index
+    $g_1 2^{n-1} + g_2 2^{n-2} + \cdots + g_n$.
 
 dimension: {expression: '2^n'}
+
+relationships:
+  - type: specialization-of
+    object: O000356
+    bindings: {d: {parameter: n}, sizes: {literal: '(2, ..., 2)'}, R: {parameter: R}}
+    description: >-
+      It is the group algebra of the product of $n$ cyclic groups of order
+      $2$, with the bit string $g$ as the index vector.
 
 references: [P000314, P000453]
 
@@ -40,10 +52,43 @@ properties:
   - property: unital
     value: true
     justification: The basis element $e_0$ of the identity element is the identity.
+    proof: {graph: group-and-representation-algebras-properties, node: ea2-unital}
   - property: associative
     value: true
     justification: The group $C_2^n$ is associative.
+    proof: {graph: group-and-representation-algebras-properties, node: ea2-associative}
   - property: commutative
     value: true
     justification: The group $C_2^n$ is abelian.
     references: [P000314]
+    proof: {graph: group-and-representation-algebras-properties, node: ea2-commutative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ElementaryAbelian2GroupAlgebras
+  path: definitions/Catalogue/ElementaryAbelian2GroupAlgebras.lean
+  declarations:
+    - name: Catalogue.ElementaryAbelian2GroupAlgebras
+      lines: [20, 24]
+      source: |-
+        /-- The group algebra `R[C_2^n]` of the elementary abelian group of order `2^n` over a
+        commutative ring `R`: the free `R`-module with basis `e_g` for the bit strings `g ∈ 𝔽_2^n` and
+        product `e_g e_h := e_{g ⊕ h}`. -/
+        abbrev ElementaryAbelian2GroupAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (Multiplicative (Fin n → ZMod 2))
+    - name: Catalogue.ElementaryAbelian2GroupAlgebras.basis
+      lines: [31, 35]
+      source: |-
+        /-- The basis `e_g` of `R[C_2^n]`, with the bit strings `g` in lexicographic order. -/
+        noncomputable def ElementaryAbelian2GroupAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (2 ^ n)) R (ElementaryAbelian2GroupAlgebras n R) :=
+          (MonoidAlgebra.basis _ R).reindex
+            (Multiplicative.toAdd.trans (ElementaryAbelian2GroupAlgebras.index n))
+    - name: Catalogue.ElementaryAbelian2GroupAlgebras.index
+      lines: [26, 29]
+      source: |-
+        /-- The numbering of the bit strings `g = (g_1, …, g_n)` in lexicographic order, in which `g` has
+        the number `∑ k, g_k 2^{n-k}`. -/
+        def ElementaryAbelian2GroupAlgebras.index (n : ℕ) : (Fin n → ZMod 2) ≃ Fin (2 ^ n) :=
+          (Tensor.powerIndex 2 n).symm

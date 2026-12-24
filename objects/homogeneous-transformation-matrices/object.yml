@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000326
+name: Homogeneous transformation matrices
+slug: homogeneous-transformation-matrices
+symbol: 'T_{3,1}(R)'
+aliases:
+  - Affine transformation matrices of three-space
+  - Augmented matrices of affine maps
+  - 4 by 4 transformation matrices
+summary: >-
+  The algebra of 4 by 4 matrices over a commutative ring R whose last row
+  vanishes outside its last entry, whose elements with last entry 1 are the
+  homogeneous transformation matrices of the affine maps of three-dimensional
+  space.
+tags: [algebra, associative-algebra, matrix-algebra]
+structure: algebra
+families: [F000141]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    Let $E_{ij}$ be the matrix units of $M_4(R)$. The algebra $T_{3,1}(R)$ is
+    the subalgebra of $M_4(R)$ spanned by the $E_{ij}$ with $i \le 3$ or
+    $j = 4$, ordered by rows, so that it consists of the matrices
+
+    $$\begin{pmatrix} A & t \\ 0 & c \end{pmatrix}\,,$$
+
+    in which $A$ is a $3 \times 3$ matrix, $t \in R^3$ is a column, and
+    $c \in R$. Its product is the matrix product,
+
+    $$\begin{pmatrix} A & t \\ 0 & c \end{pmatrix}
+      \begin{pmatrix} A' & t' \\ 0 & c' \end{pmatrix}
+      = \begin{pmatrix} AA' & At' + c't \\ 0 & cc' \end{pmatrix}\,.$$
+
+    An element with $c = 1$ is the homogeneous transformation matrix of the
+    affine map $p \mapsto Ap + t$ of $R^3$, since it sends the homogeneous
+    coordinates $(p, 1)$ of a point $p$ to $(Ap + t, 1)$, and the product of
+    two such matrices is the matrix of the composite map. The elements with
+    $c = 1$ and $A$ invertible form the affine group of $R^3$, and those with
+    $A^{\mathsf T}A = I$ and $\det A = 1$ form the group of rigid motions.
+
+dimension: 13
+basis: [E_11, E_12, E_13, E_14, E_21, E_22, E_23, E_24, E_31, E_32, E_33, E_34, E_44]
+
+properties:
+  - property: unital
+    value: true
+    justification: The identity matrix has this form and is the identity.
+    proof: {graph: algebras-of-matrices-properties, node: htm-unital}
+  - property: associative
+    value: true
+    justification: Matrix multiplication is associative.
+    proof: {graph: algebras-of-matrices-properties, node: htm-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $E_{11}E_{14} = E_{14}$ differs from $E_{14}E_{11} = 0$.
+    proof: {graph: algebras-of-matrices-properties, node: htm-not-commutative}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The matrices whose only nonzero block is the column $t$ form a nonzero
+      two-sided ideal with zero square, and such an ideal lies in the
+      Jacobson radical.
+    proof: {graph: algebras-of-matrices-properties, node: htm-not-semisimple}
+  - property: local
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The matrix $E_{11}$ is an idempotent other than $0$ and $1$, while a local
+      ring has no such idempotents.
+    proof: {graph: algebras-of-matrices-properties, node: htm-not-local}
+
+relationships:
+  - type: specialization-of
+    object: O000103
+    bindings: {a: 3, b: 1, R: {parameter: R}}
+    description: >-
+      It is the algebra of block upper triangular matrices with diagonal
+      blocks of sizes 3 and 1, with the same ordered basis.
+  - type: subalgebra-of
+    object: O000100
+    bindings: {n: 4, R: {parameter: R}}
+    description: It is a unital subalgebra of $M_4(R)$.
+
+references: [P000833, P000834, P000835]
+
+links:
+  Affine transformation § Augmented matrix, Wikipedia: https://en.wikipedia.org/wiki/Affine_transformation#Augmented_matrix
+  Transformation matrix § Affine transformations, Wikipedia: https://en.wikipedia.org/wiki/Transformation_matrix#Affine_transformations
+  Affine Transformation, Wolfram MathWorld: https://mathworld.wolfram.com/AffineTransformation.html
+  Homogeneous Coordinates, Wolfram MathWorld: https://mathworld.wolfram.com/HomogeneousCoordinates.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HomogeneousTransformationMatrices
+  path: definitions/Catalogue/HomogeneousTransformationMatrices.lean
+  declarations:
+    - name: Catalogue.HomogeneousTransformationMatrices
+      lines: [17, 21]
+      source: |-
+        /-- The algebra `T_{3,1}(R)` of `4 × 4` matrices `((A, t), (0, c))` over a commutative ring `R`,
+        with `A` a `3 × 3` matrix, `t` a column of length `3`, and `c ∈ R`: the two-block upper triangular
+        algebra with diagonal blocks of sizes `3` and `1`. -/
+        abbrev HomogeneousTransformationMatrices (R : Type*) [CommRing R] : Type _ :=
+          TwoBlockUpperTriangularMatrixAlgebras 3 1 R
+    - name: Catalogue.HomogeneousTransformationMatrices.basis
+      lines: [23, 27]
+      source: |-
+        /-- The basis `E_11, E_12, E_13, E_14, E_21, E_22, E_23, E_24, E_31, E_32, E_33, E_34, E_44` of
+        `T_{3,1}(R)`. -/
+        noncomputable def HomogeneousTransformationMatrices.basis (R : Type*) [CommRing R] :
+            Basis (Fin 13) R (HomogeneousTransformationMatrices R) :=
+          (TwoBlockUpperTriangularMatrixAlgebras.basis 3 1 R).reindex (finCongr (by norm_num))

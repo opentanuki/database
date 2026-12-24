@@ -9,6 +9,7 @@ summary: >-
   alphabet, which multiply by concatenation followed by deletion of repeated
   letters.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -30,16 +31,96 @@ construction:
     word. The product $u \cdot v$ is the concatenation $uv$ with every letter
     that already occurred deleted. The algebra has basis $e_u$ for
     $u \in \mathcal F_n$, and $e_u e_v \coloneqq e_{u \cdot v}$, so its
-    dimension is $\sum_{j=0}^{n} n!/(n-j)!$.
+    dimension is $\sum_{j=0}^{n} n!/(n-j)!$. The basis is ordered by the
+    length of the words, and words of equal length lexicographically.
 
 properties:
   - property: associative
     value: true
     references: [P000434]
     justification: Both $(u \cdot v) \cdot w$ and $u \cdot (v \cdot w)$ list the letters of $uvw$ in order of first occurrence.
+    proof: {graph: semigroup-algebras-properties, node: flrb-associative}
   - property: unital
     value: true
     references: [P000434]
     justification: The empty word is the identity.
+    proof: {graph: semigroup-algebras-properties, node: flrb-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The monoid $\mathcal{F}_1$ consists of the empty word and the word $1$, which commute.
+    proof: {graph: semigroup-algebras-properties, node: flrb-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The product $1 \cdot 2 = 12$ differs from $2 \cdot 1 = 21$.
+    proof: {graph: semigroup-algebras-properties, node: flrb-not-commutative}
 
 references: [P000434]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FreeLeftRegularBandAlgebras
+  path: definitions/Catalogue/FreeLeftRegularBandAlgebras.lean
+  declarations:
+    - name: Catalogue.FreeLeftRegularBandAlgebras
+      lines: [93, 97]
+      source: |-
+        /-- The free left regular band algebra `F[𝓕_n]` over a field `F`: the algebra with basis `e_u` for
+        the words `u ∈ 𝓕_n` and product `e_u e_v := e_{u · v}`. The record takes `n ≥ 1`; the definition
+        also accepts `n = 0`. -/
+        abbrev FreeLeftRegularBandAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          MonoidAlgebra F (FreeLeftRegularBandAlgebras.monoid n).Carrier
+    - name: Catalogue.FreeLeftRegularBandAlgebras.basis
+      lines: [99, 103]
+      source: |-
+        /-- The basis `e_u` of `F[𝓕_n]`, the words ordered by length and then lexicographically. -/
+        noncomputable def FreeLeftRegularBandAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (FreeLeftRegularBandAlgebras.monoid n).elems.length) F
+              (FreeLeftRegularBandAlgebras n F) :=
+          (FreeLeftRegularBandAlgebras.monoid n).basis F
+    - name: Catalogue.FreeLeftRegularBandAlgebras.monoid
+      lines: [68, 91]
+      source: |-
+        /-- The free left regular band monoid `𝓕_n`: the words in the letters `1, …, n` with no repeated
+        letter, including the empty word, under the product `u · v` that concatenates `u` and `v` and
+        deletes every letter that already occurred. -/
+        def FreeLeftRegularBandAlgebras.monoid (n : ℕ) : ListMonoid (List ℕ) where
+          elems := FreeLeftRegularBandAlgebras.elems n
+          mul := FreeLeftRegularBandAlgebras.mul
+          one := []
+          nodup := FreeLeftRegularBandAlgebras.nodup_elems n
+          one_mem := FreeLeftRegularBandAlgebras.mem_elems.mpr ⟨List.nodup_nil, by simp⟩
+          mul_mem := by
+            intro u hu v hv
+            rw [FreeLeftRegularBandAlgebras.mem_elems] at hu hv ⊢
+            refine ⟨hu.1.append (hv.1.filter _) ?_, fun a ha => ?_⟩
+            · rw [List.disjoint_iff_ne]
+              intro a ha b hb hab
+              subst hab
+              simp only [List.mem_filter] at hb
+              simp_all
+            · rcases List.mem_append.mp ha with h | h
+              · exact hu.2 a h
+              · exact hv.2 a (List.mem_of_mem_filter h)
+          one_mul := fun v _ => by simp [FreeLeftRegularBandAlgebras.mul]
+          mul_one := fun u _ => by simp [FreeLeftRegularBandAlgebras.mul]
+          mul_assoc := fun u _ v _ w _ => FreeLeftRegularBandAlgebras.mul_assoc u v w
+    - name: Catalogue.FreeLeftRegularBandAlgebras.elems
+      lines: [24, 27]
+      source: |-
+        /-- The words in the letters `1, …, n` without a repeated letter, by length and then
+        lexicographically. -/
+        def elems (n : ℕ) : List (List ℕ) :=
+          (List.range (n + 1)).flatMap fun j => (words (pid n) j).filter fun w => decide w.Nodup
+    - name: Catalogue.FreeLeftRegularBandAlgebras.mul
+      lines: [19, 22]
+      source: |-
+        /-- The product `u · v` of the free left regular band: the concatenation `uv` with every letter
+        of `v` that already occurs in `u` deleted. -/
+        def mul (u v : List ℕ) : List ℕ :=
+          u ++ v.filter fun a => !u.contains a

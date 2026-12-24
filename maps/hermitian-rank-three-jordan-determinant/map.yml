@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001564
+kind: polynomial
+name: Rank-three Hermitian Jordan algebra determinant
+slug: hermitian-rank-three-jordan-determinant
+symbol: 'x \mapsto \det(x)'
+
+aliases:
+  - Freudenthal cubic norm
+  - Determinant of the Albert algebra
+
+summary: >-
+  The determinant of the Hermitian Jordan algebra of rank three over a real
+  composition algebra, a cubic form in the real coordinates, which for the
+  octonions is the cubic norm of the Albert algebra.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, polynomial]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The real dimension of the composition algebra A.
+    constraints: ['The dimension m is 1, 2, 4, or 8.']
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000231
+    bindings: {m: {parameter: m}, F: {parameter: F}}
+output:
+  symbol: D
+  dimension: 1
+  description: >-
+    The determinant, as a real number.
+
+polynomial:
+  equality: formal
+  degree: 3
+  multidegree: [3]
+  homogeneous: true
+
+definition:
+  type: object-operation
+  object: O000231
+  bindings: {m: {parameter: m}, F: {parameter: F}}
+  operation: determinant
+  description: >-
+    Write an element of $H_3(A)$ as the Hermitian matrix $x$ with real
+    diagonal entries $\xi_1, \xi_2, \xi_3$ and entries $x_{12}, x_{13}, x_{23}$
+    of $A$ above the diagonal, so that $x_{ji} = \bar{x}_{ij}$, and for
+    $a \in A$ let $n(a) \coloneqq a\bar{a}$ and
+    $\operatorname{Re}(a) \coloneqq (a + \bar{a})/2$, where the real part of a
+    product of three elements of $A$ does not depend on its bracketing, even
+    for the octonions. The algebra has rank $3$, and the determinant of $x$,
+    the constant term of its generic minimal polynomial, which for $m \le 2$ is
+    the determinant of a real symmetric or a complex Hermitian matrix, is
+  expression: >-
+    \det(x) \coloneqq \xi_1\xi_2\xi_3 - \xi_1\,n(x_{23}) - \xi_2\,n(x_{13}) - \xi_3\,n(x_{12}) + 2\operatorname{Re}(x_{12}x_{23}x_{31})\,.
+
+references: [P000910, P000304]
+
+links:
+  Symmetric cone § List of all simple Euclidean Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Symmetric_cone#List_of_all_simple_Euclidean_Jordan_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HermitianJordanAlgebrasRankThree
+  path: definitions/Catalogue/HermitianJordanAlgebrasRankThree.lean
+  declarations:
+    - name: Catalogue.hermitianRankThreeJordanDeterminant
+      lines: [356, 361]
+      source: |-
+        /-- The determinant
+        `det(x) := ξ_1 ξ_2 ξ_3 - ξ_1 n(x_23) - ξ_2 n(x_13) - ξ_3 n(x_12) + 2 Re(x_12 x_23 x_31)` of `x` in
+        `H_3(A)`, with `n(a) := a ā`, as a polynomial in the coordinates of `x`. -/
+        noncomputable def hermitianRankThreeJordanDeterminant (m : ℕ) (F : Type*) [Field F] :
+            Fin 1 → MvPolynomial (Fin (3 + 3 * m)) F :=
+          fun _ => HermitianJordanAlgebrasRankThree.det m _ fun a => X a
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.det
+      lines: [100, 107]
+      source: |-
+        /-- The determinant
+        `det(x) := ξ_1 ξ_2 ξ_3 - ξ_1 n(x_23) - ξ_2 n(x_13) - ξ_3 n(x_12) + 2 Re(x_12 x_23 x_31)` of the
+        Hermitian matrix with coordinates `x`, where `Re(a)` is the `e_0`-coordinate of `a` and the product
+        `x_12 x_23 x_31` is bracketed as `(x_12 x_23) x_31`. -/
+        def det (m : ℕ) (R : Type*) [CommRing R] (x : Fin (3 + 3 * m) → R) : R :=
+          coordAt x 0 * coordAt x 1 * coordAt x 2 - coordAt x 0 * norm m R (entry m R x 1 2) -
+            coordAt x 1 * norm m R (entry m R x 0 2) - coordAt x 2 * norm m R (entry m R x 0 1) +
+            2 * coordAt (cdMul m R (cdMul m R (entry m R x 0 1) (entry m R x 1 2)) (entry m R x 2 0)) 0
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.norm
+      lines: [95, 98]
+      source: |-
+        /-- The norm `n(a) := a ā` of `a ∈ A`, an element of the base ring: the `e_0`-coordinate of
+        `a ā`. -/
+        def norm (m : ℕ) (R : Type*) [CommRing R] (a : Fin m → R) : R :=
+          coordAt (cdMul m R a (cdConj m R a)) 0
+    - name: Catalogue.HermitianJordanAlgebrasRankThree.entry
+      lines: [57, 64]
+      source: |-
+        /-- The entry `x_ij ∈ A` of the Hermitian matrix with coordinates `x` (indices from `0`): the real
+        diagonal entry `ξ_{i+1} e_0` for `i = j`, the entry of the position `p := i + j - 1` above the
+        diagonal, whose coordinates have the indices `3 + p m, …, 3 + p m + m - 1`, for `i < j`, and the
+        conjugate of `x_ji` for `i > j`. -/
+        def entry (m : ℕ) (R : Type*) [CommRing R] (x : Fin (3 + 3 * m) → R) (i j : Fin 3) : Fin m → R :=
+          if i = j then fun u => if (u : ℕ) = 0 then coordAt x i else 0
+          else if i < j then fun u => coordAt x (3 + ((i : ℕ) + j - 1) * m + u)
+          else cdConj m R fun u => coordAt x (3 + ((i : ℕ) + j - 1) * m + u)

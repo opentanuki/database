@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001114
+kind: multilinear
+name: Lie bracket of su(3)
+slug: su3-lie-bracket
+symbol: '[\cdot,\cdot]_{\mathfrak{su}(3)}'
+
+summary: >-
+  The bracket of the real Lie algebra su(3), the commutator of two traceless
+  skew-Hermitian 3 by 3 complex matrices, written in the basis of Gell-Mann
+  matrices multiplied by -i/2 with the Gell-Mann structure constants.
+
+tags: [algebra, lie-algebra, matrix-algebra]
+
+parameters:
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000323
+    bindings: {F: {parameter: F}}
+  - symbol: y
+    object: O000323
+    bindings: {F: {parameter: F}}
+output:
+  symbol: z
+  object: O000323
+  bindings: {F: {parameter: F}}
+
+definition:
+  type: object-operation
+  object: O000323
+  bindings: {F: {parameter: F}}
+  operation: bracket
+  coefficient_ring: D000001
+  description: >-
+    Write $x = \sum_a x_a T_a$ and $y = \sum_b y_b T_b$ for two elements of
+    $\mathfrak{su}(3)$, where $T_a = -\tfrac{\mathrm{i}}{2}\lambda_a$ and
+    $\lambda_1, \ldots, \lambda_8$ are the Gell-Mann matrices, and let
+    $f_{abc}$ be the totally antisymmetric Gell-Mann structure constants, with
+    $f_{123} = 1$, $f_{147} = f_{246} = f_{257} = f_{345} = \tfrac12$,
+    $f_{156} = f_{367} = -\tfrac12$, and $f_{458} = f_{678} = \tfrac{\sqrt3}{2}$.
+    The bracket of $x$ and $y$ is
+  expression: >-
+    z \coloneqq [x, y] = \sum_{c=1}^{8} \Bigl(\sum_{a,b=1}^{8} f_{abc}\, x_a y_b\Bigr) T_c\,.
+
+references: [P000830, P000829]
+
+links:
+  Gell-Mann matrices, Wikipedia: https://en.wikipedia.org/wiki/Gell-Mann_matrices
+  Special unitary group § Lie algebra (n = 3), Wikipedia: https://en.wikipedia.org/wiki/Special_unitary_group#Lie_algebra_3
+  Gell-Mann Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/Gell-MannMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Su3LieAlgebra
+  path: definitions/Catalogue/Su3LieAlgebra.lean
+  declarations:
+    - name: Catalogue.su3LieBracket
+      lines: [232, 235]
+      source: |-
+        /-- The bracket of `su(3)`, the bilinear map with
+        `[x, y] = ∑_c (∑_{a,b} f_abc x_a y_b) T_c`. -/
+        noncomputable def su3LieBracket : Su3LieAlgebra →ₗ[ℝ] Su3LieAlgebra →ₗ[ℝ] Su3LieAlgebra :=
+          LinearMap.mul ℝ Su3LieAlgebra

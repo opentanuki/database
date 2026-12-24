@@ -57,3 +57,28 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TwoStepNilpotentAlgebrasOneDimensionalSquare
+  path: definitions/Catalogue/TwoStepNilpotentAlgebrasOneDimensionalSquare.lean
+  declarations:
+    - name: Catalogue.twoStepNilpotentCommutator
+      lines: [85, 92]
+      source: |-
+        /-- The commutator of `N(B)`, the bilinear map `(x, y) ↦ [x, y] := xy - yx`, which is
+        `(B(u, v) - B(v, u)) z` for `x = u + az` and `y = v + bz`. -/
+        noncomputable def twoStepNilpotentCommutator (d : ℕ) (F : Type*) [Field F]
+            (B : Matrix (Fin (d - 1)) (Fin (d - 1)) F) :
+            TwoStepNilpotentAlgebrasOneDimensionalSquare d F B →ₗ[F]
+              TwoStepNilpotentAlgebrasOneDimensionalSquare d F B →ₗ[F]
+                TwoStepNilpotentAlgebrasOneDimensionalSquare d F B :=
+          commutatorMap F (TwoStepNilpotentAlgebrasOneDimensionalSquare d F B)
+    - name: Catalogue.commutatorMap
+      module: Catalogue.Support.LeibnizNilpotent
+      path: definitions/Catalogue/Support/LeibnizNilpotent.lean
+      lines: [33, 35]
+      source: |-
+        /-- The commutator of an algebra `A`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def commutatorMap : A →ₗ[R] A →ₗ[R] A :=
+          LinearMap.mul R A - (LinearMap.mul R A).flip

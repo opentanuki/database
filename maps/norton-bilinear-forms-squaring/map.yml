@@ -64,3 +64,21 @@ relationships:
     map: M000476
     bindings: {d: {parameter: d}, e: {parameter: e}, i: {parameter: i}, q: {parameter: q}, F: {parameter: F}}
     description: Squaring substitutes the same element for both inputs of the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NortonAlgebrasBilinearFormsGraphs
+  path: definitions/Catalogue/NortonAlgebrasBilinearFormsGraphs.lean
+  declarations:
+    - name: Catalogue.nortonBilinearFormsSquaring
+      lines: [86, 94]
+      source: |-
+        /-- Squaring in `N(H_q(d, e), V_i)`, `x ↦ x^2 := x ⋆ x = π(x ∘ x)`: the coordinates of `x^2` as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def nortonBilinearFormsSquaring (d e i q : ℕ) (K : Type*) [Field K] [DecidableEq K]
+            (σ : Fin q ≃ K) (F : Type*) [Field F] :
+            Fin (NortonAlgebrasBilinearFormsGraphs.dim d e i q σ) →
+              MvPolynomial (Fin (NortonAlgebrasBilinearFormsGraphs.dim d e i q σ)) F :=
+          diagonalPolynomial (NortonAlgebrasBilinearFormsGraphs.basis d e i q K σ F)
+            (NortonAlgebrasBilinearFormsGraphs.basis d e i q K σ F)
+            (LinearMap.mul F (NortonAlgebrasBilinearFormsGraphs d e i q K σ F))

@@ -9,6 +9,7 @@ summary: >-
   scheme of words of length n over an alphabet of size q, written in the basis
   of these matrices.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000176]
 
 parameters:
@@ -49,16 +50,19 @@ properties:
   - property: associative
     value: true
     justification: The products are matrix products.
+    proof: {graph: association-scheme-algebras-properties, node: bm-associative}
   - property: commutative
     value: true
     references: [P000281]
     justification: >-
       The matrices $A_i$ are symmetric and their products lie in their span,
       so $A_i A_j = (A_i A_j)^T = A_j A_i$.
+    proof: {graph: association-scheme-algebras-properties, node: bm-commutative}
   - property: unital
     value: true
     references: [P000281]
     justification: The matrix $A_0$ is the identity matrix.
+    proof: {graph: association-scheme-algebras-properties, node: bm-unital}
   - property: semisimple
     value: true
     assumptions:
@@ -69,9 +73,61 @@ properties:
       matrices, which has no nonzero nilpotent elements, so it is a product of
       fields of characteristic zero, and this persists under extension of
       scalars.
+    proof: {graph: association-scheme-algebras-properties, node: bm-semisimple}
 
 references: [P000423, P000281]
 
 links:
   Bose–Mesner algebra, Wikipedia: https://en.wikipedia.org/wiki/Bose%E2%80%93Mesner_algebra
   Bose-Mesner Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/Bose-MesnerAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HammingSchemeBoseMesnerAlgebras
+  path: definitions/Catalogue/HammingSchemeBoseMesnerAlgebras.lean
+  declarations:
+    - name: Catalogue.HammingSchemeBoseMesnerAlgebras
+      lines: [44, 49]
+      source: |-
+        /-- The Bose-Mesner algebra `𝒜(H(n, q))` of the Hamming scheme over a field `F`, for an alphabet of
+        size `q ≥ 2`: the span of the distance matrices `A_0, …, A_n` of the words of length `n`, given by
+        its structure constants `A_i A_j = ∑_k p^k_{ij} A_k`. The record takes `n ≥ 1`; the definition also
+        accepts `n = 0`. -/
+        abbrev HammingSchemeBoseMesnerAlgebras (n q : ℕ) (_hq : 2 ≤ q) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (HammingSchemeBoseMesnerAlgebras.tensor n q F)
+    - name: Catalogue.HammingSchemeBoseMesnerAlgebras.basis
+      lines: [51, 55]
+      source: |-
+        /-- The basis `A_0, …, A_n` of `𝒜(H(n, q))`, where `A_i` is the matrix of the pairs of words at
+        distance `i`. -/
+        noncomputable def HammingSchemeBoseMesnerAlgebras.basis (n q : ℕ) (hq : 2 ≤ q) (F : Type*)
+            [Field F] : Basis (Fin (n + 1)) F (HammingSchemeBoseMesnerAlgebras n q hq F) :=
+          StructAlg.basis
+    - name: Catalogue.HammingSchemeBoseMesnerAlgebras.tensor
+      lines: [37, 40]
+      source: |-
+        /-- The structure constants of the Bose-Mesner algebra in the basis `A_0, …, A_n`:
+        `A_i A_j = ∑_k p^k_{ij} A_k`. -/
+        def tensor (n q : ℕ) (F : Type*) [Field F] : Tensor (n + 1) (n + 1) (n + 1) F :=
+          fun i j k => (intersectionNumber n q i j k : F)
+    - name: Catalogue.HammingSchemeBoseMesnerAlgebras.intersectionNumber
+      lines: [30, 35]
+      source: |-
+        /-- The intersection number `p^k_{ij}` of the Hamming scheme `H(n, q)`: the number of words `z` of
+        length `n` over `{0, …, q - 1}` at distance `i` from `0 ⋯ 0` and at distance `j` from the word
+        `wordAt n k`, which lies at distance `k` from `0 ⋯ 0`. -/
+        def intersectionNumber (n q i j k : ℕ) : ℕ :=
+          ((words (List.range q) n).filter fun z =>
+            dist (List.replicate n 0) z == i && dist z (wordAt n k) == j).length
+    - name: Catalogue.HammingSchemeBoseMesnerAlgebras.dist
+      lines: [22, 24]
+      source: |-
+        /-- The Hamming distance of two words, the number of positions in which they differ. -/
+        def dist (u v : List ℕ) : ℕ :=
+          ((List.zipWith (fun a b => a != b) u v).filter id).length
+    - name: Catalogue.HammingSchemeBoseMesnerAlgebras.wordAt
+      lines: [26, 28]
+      source: |-
+        /-- The word `1 ⋯ 1 0 ⋯ 0` of length `n` with `k` letters `1`, at distance `k` from `0 ⋯ 0`. -/
+        def wordAt (n k : ℕ) : List ℕ :=
+          List.replicate k 1 ++ List.replicate (n - k) 0

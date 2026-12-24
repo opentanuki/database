@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001393
+kind: multilinear
+name: Systematic Reed-Solomon encoding
+slug: reed-solomon-systematic-encoding
+symbol: 'u \mapsto x^{n-k}u - (x^{n-k}u \bmod g)'
+
+aliases:
+  - Reed-Solomon encoding with parity symbols
+
+summary: >-
+  The systematic encoding map of a cyclic Reed-Solomon code, which keeps the
+  message symbols and appends the n - k parity symbols given by a remainder on
+  division by the generator polynomial.
+
+tags: [algebra, polynomial, finite-field, linear-algebra]
+
+operation: encoding
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the code, which divides the order of the multiplicative group of K.
+  k:
+    type: positive-integer
+    description: The dimension of the code, less than n.
+  alpha:
+    type: scalar
+    description: An element of $K$ of multiplicative order $n$.
+  b:
+    type: nonnegative-integer
+    description: The exponent of the first of the consecutive roots of the generator polynomial.
+  K:
+    type: finite-field
+    description: The field of symbols.
+
+base_ring: K
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'k'}
+    description: The message $u_0, \ldots, u_{k-1}$, the coefficients of a polynomial of degree less than $k$.
+output:
+  symbol: c
+  dimension: {expression: 'n'}
+  description: The codeword $c_0, \ldots, c_{n-1}$, whose last $k$ coordinates are the message.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $\mathfrak{g} \coloneqq \prod_{i=b}^{b+n-k-1} (x - \alpha^i)$ be the
+    generator polynomial of degree $n - k$, and write the message as
+    $u = \sum_{i<k} u_ix^i$. The codeword is the multiple of $\mathfrak{g}$
+    whose coefficients of $x^{n-k}, \ldots, x^{n-1}$ are the message, so that
+    $c_{n-k+i} = u_i$ for $0 \le i < k$, and its other coefficients are the
+    parity symbols, the negated remainder
+  expression: >-
+    c \coloneqq x^{n-k}u - \bigl(x^{n-k}u \bmod \mathfrak{g}\bigr)\,.
+
+relationships:
+  - type: derived-from
+    map: M001392
+    bindings: {n: {parameter: n}, k: {parameter: k}, alpha: {parameter: alpha}, b: {parameter: b}, K: {parameter: K}}
+    description: >-
+      It encodes into the same code as multiplication by the generator
+      polynomial, composed with an invertible linear map of the messages.
+
+references: [P000890, P000325]
+
+links:
+  Reed-Solomon error correction, Wikipedia: https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction
+  Reed-Solomon Code, Wolfram MathWorld: https://mathworld.wolfram.com/Reed-SolomonCode.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.ReedSolomonSystematicEncoding
+  path: definitions/Catalogue/Maps/ReedSolomonSystematicEncoding.lean
+  declarations:
+    - name: Catalogue.reedSolomonSystematicEncoding
+      lines: [8, 22]
+      source: |-
+        /-- Systematic Reed-Solomon encoding: the message `u = ∑ i < k, u_i x^i` goes to the coefficients
+        `c_0, …, c_{n-1}` of `c := x^(n-k)u - (x^(n-k)u mod 𝔤)`, the multiple of the generator polynomial
+        `𝔤 := ∏ b ≤ i < b + n - k, (x - α^i)` whose coefficients of `x^(n-k), …, x^(n-1)` are the message,
+        where `α` has multiplicative order `n`. The record asks for a finite field and `k < n`; the
+        definition accepts every field and every `k`. -/
+        noncomputable def reedSolomonSystematicEncoding (n k b : ℕ) (K : Type*) [Field K] (α : K)
+            (_hα : orderOf α = n) : (Fin k → K) →ₗ[K] (Fin n → K) :=
+          let g := reedSolomonGenerator n k b α
+          let toPoly : (Fin k → K) →ₗ[K] Polynomial K :=
+            { toFun := fun u => ∑ i : Fin k, Polynomial.monomial i (u i)
+              map_add' := fun u v => by simp [Finset.sum_add_distrib]
+              map_smul' := fun c u => by simp [Finset.smul_sum, Polynomial.smul_monomial] }
+          let shift : Polynomial K →ₗ[K] Polynomial K := LinearMap.mulLeft K (Polynomial.X ^ (n - k))
+          LinearMap.pi fun j : Fin n => Polynomial.lcoeff K j ∘ₗ
+            (shift - Polynomial.modByMonicHom g ∘ₗ shift) ∘ₗ toPoly

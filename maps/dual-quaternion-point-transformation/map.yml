@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001064
+kind: polynomial
+name: Dual quaternion transformation of points
+slug: dual-quaternion-point-transformation
+symbol: '(\sigma, x) \mapsto \sigma(1 + \varepsilon x)\sigma^{\sharp}'
+aliases:
+  - Dual quaternion sandwich product
+
+summary: >-
+  The action of a dual quaternion on a point of space, which a unit dual quaternion moves by a
+  rotation followed by a translation.
+
+tags: [algebra, hypercomplex, quaternion-algebra]
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: false}
+operation: rigid-motion
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: '\sigma'
+    object: O000312
+    bindings: {R: {parameter: R}}
+  - symbol: 'x'
+    dimension: 3
+    basis: ['i', 'j', 'k']
+    description: >-
+      A point of space, given as the pure quaternion $x = x_1i + x_2j + x_3k$.
+output:
+  symbol: 'w'
+  dimension: 3
+  basis: ['i', 'j', 'k']
+  description: >-
+    The transformed point, again a pure quaternion.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $\sigma = p + \varepsilon q$ with quaternions $p$ and $q$, and let $\sigma^{\sharp} =
+    \bar{p} - \varepsilon\bar{q}$ be its combined conjugate. The product $\sigma(1 + \varepsilon
+    x)\sigma^{\sharp}$ equals $p\bar{p} + \varepsilon w$ with a pure quaternion $w$. When $p\bar{p}
+    = 1$ and $q = \tfrac{1}{2}tp$ for a pure quaternion $t$, the point $w$ is $x$ rotated by $p$ and
+    then translated by $t$. The map returns
+  expression: >-
+    w \coloneqq p\,x\,\bar{p} + q\bar{p} - p\bar{q}\,.
+
+relationships:
+  - type: derived-from
+    map: M001057
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is a product of three dual quaternions.
+  - type: has-restriction
+    map: M000036
+    bindings: {R: {parameter: R}}
+    description: >-
+      Setting $q = 0$ gives the quaternion sandwich product $px\bar{p}$.
+
+references: [P000814]
+
+links:
+  Dual quaternion, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualQuaternions
+  path: definitions/Catalogue/DualQuaternions.lean
+  declarations:
+    - name: Catalogue.dualQuaternionPointTransformation
+      lines: [95, 105]
+      source: |-
+        /-- The transformation of points by a dual quaternion, `(σ, x) ↦ w := p x p̄ + q p̄ - p q̄` for
+        `σ = p + εq` and a pure quaternion `x = x₁i + x₂j + x₃k`, so that `σ(1 + εx)σ^♯ = pp̄ + εw`: the
+        coordinates of `w` in `i, j, k` as polynomials in the coordinates `X 0, …, X 7` of `σ` and
+        `X 8, X 9, X 10` of `x`. -/
+        noncomputable def dualQuaternionPointTransformation (R : Type*) [CommRing R] :
+            Fin 3 → MvPolynomial (Fin (8 + 3)) R :=
+          let p : Quaternions (MvPolynomial (Fin (8 + 3)) R) := ⟨X 0, X 1, X 2, X 3⟩
+          let q : Quaternions (MvPolynomial (Fin (8 + 3)) R) := ⟨X 4, X 5, X 6, X 7⟩
+          let x : Quaternions (MvPolynomial (Fin (8 + 3)) R) := ⟨0, X 8, X 9, X 10⟩
+          Quaternions.imPart _ (p * x * quaternionConjugation _ p + q * quaternionConjugation _ p -
+            p * quaternionConjugation _ q)
+    - name: Catalogue.quaternionConjugation
+      module: Catalogue.Quaternions
+      path: definitions/Catalogue/Quaternions.lean
+      lines: [58, 63]
+      source: |-
+        /-- Quaternion conjugation, which negates the three imaginary coordinates:
+        `a + bi + cj + dk ↦ a - bi - cj - dk`. -/
+        def quaternionConjugation (R : Type*) [CommRing R] : Quaternions R →ₗ[R] Quaternions R where
+          toFun x := ⟨x.re, -x.imI, -x.imJ, -x.imK⟩
+          map_add' x y := by ext <;> simp [add_comm]
+          map_smul' c x := by ext <;> simp
+    - name: Catalogue.Quaternions.imPart
+      module: Catalogue.Quaternions
+      path: definitions/Catalogue/Quaternions.lean
+      lines: [42, 46]
+      source: |-
+        /-- The imaginary part of a quaternion, its coordinates in `i, j, k`. -/
+        def Quaternions.imPart (R : Type*) [CommRing R] : Quaternions R →ₗ[R] (Fin 3 → R) where
+          toFun x := ![x.imI, x.imJ, x.imK]
+          map_add' x y := by ext i; fin_cases i <;> simp
+          map_smul' c x := by ext i; fin_cases i <;> simp

@@ -15,6 +15,8 @@ parameters:
   n:
     type: positive-integer
     description: "The number of vertices."
+    constraints:
+      - "The number n is at least 2."
   F:
     type: field
     description: "The base field."
@@ -42,3 +44,16 @@ definition:
     The product of two elements $x$ and $y$ of $\Pi(A_n)$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PreprojectiveAlgebrasTypeA
+  path: definitions/Catalogue/PreprojectiveAlgebrasTypeA.lean
+  declarations:
+    - name: Catalogue.preprojectiveTypeAMultiplication
+      lines: [95, 98]
+      source: |-
+        /-- The multiplication `(x, y) ↦ xy` of `Π(A_n)`. -/
+        noncomputable def preprojectiveTypeAMultiplication (n : ℕ) (F : Type*) [Field F] :
+            PreprojectiveAlgebrasTypeA n F →ₗ[F] PreprojectiveAlgebrasTypeA n F →ₗ[F] PreprojectiveAlgebrasTypeA n F :=
+          LinearMap.mul F (PreprojectiveAlgebrasTypeA n F)

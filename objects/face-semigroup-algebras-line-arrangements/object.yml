@@ -8,6 +8,7 @@ summary: >-
   The semigroup algebra of the faces of an arrangement of c lines through the
   origin of the real plane, multiplied by the Tits product of faces.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -25,17 +26,23 @@ construction:
   type: multiplication-table
   coefficient_ring: D000002
   definition: |
-    Fix $c$ distinct lines through the origin of $\mathbb R^2$, each with a
-    chosen positive side. A face of the arrangement is a nonempty set of
-    points with a common sign vector in $\{+, 0, -\}^c$ relative to the lines:
-    the origin, the $2c$ open rays, and the $2c$ open sectors. Following
-    Saliola, the product of faces $A$ and $B$ is the face with sign vector
+    Fix $c$ distinct lines $L_1, \ldots, L_c$ through the origin of
+    $\mathbb R^2$, each with a chosen positive side. A face of the arrangement
+    is a nonempty set of points with a common sign vector in
+    $\{+, 0, -\}^c$ relative to the lines: the origin, the $2c$ open rays, and
+    the $2c$ open sectors. Number the rays $R_0, \ldots, R_{2c-1}$
+    counterclockwise, starting from a ray of $L_1$, and let $S_j$ be the open
+    sector between $R_j$ and $R_{j+1}$, where $R_{2c} \coloneqq R_0$.
+    Following Saliola, the product of faces $A$ and $B$ is the face with sign
+    vector
 
     $$(AB)_i \coloneqq \begin{cases} A_i & \text{if } A_i \neq 0\,, \\ B_i & \text{if } A_i = 0\,. \end{cases}$$
 
     The algebra has basis $e_A$ for the faces, with $e_A e_B \coloneqq e_{AB}$,
-    so its dimension is $4c + 1$. The isomorphism type does not depend on
-    the choice of lines.
+    so its dimension is $4c + 1$. The basis is ordered as
+    $e_O, e_{R_0}, \ldots, e_{R_{2c-1}}, e_{S_0}, \ldots, e_{S_{2c-1}}$, where
+    $O$ is the origin, and in this order the structure constants do not
+    depend on the lines, so neither does the isomorphism type.
 
 dimension:
   expression: '4*c+1'
@@ -46,8 +53,81 @@ properties:
     value: true
     references: [P000284]
     justification: The product of sign vectors takes the first nonzero entry in each coordinate, which is associative.
+    proof: {graph: semigroup-algebras-properties, node: face-associative}
   - property: unital
     value: true
     references: [P000284]
     justification: The origin, with all signs zero, is the identity.
+    proof: {graph: semigroup-algebras-properties, node: face-unital}
+  - property: commutative
+    value: false
+    justification: >-
+      The opposite rays $R_0$ and $R_c$ on the line $L_1$ satisfy $R_0R_c = R_0$ and $R_cR_0 = R_c$.
+    proof: {graph: semigroup-algebras-properties, node: face-not-commutative}
+
 references: [P000284]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FaceSemigroupAlgebrasLineArrangements
+  path: definitions/Catalogue/FaceSemigroupAlgebrasLineArrangements.lean
+  declarations:
+    - name: Catalogue.FaceSemigroupAlgebrasLineArrangements
+      lines: [63, 68]
+      source: |-
+        /-- The face semigroup algebra `F[𝓕_c]` of the arrangement of `c ≥ 2` lines through the origin
+        of `ℝ^2` over a field `F`: the algebra with basis `e_A` for the faces `A` and product
+        `e_A e_B := e_{AB}`, where `AB` takes the signs of `A` and, where `A` has sign `0`, those of `B`. -/
+        abbrev FaceSemigroupAlgebrasLineArrangements (c : ℕ) (_hc : 2 ≤ c) (F : Type*) [Field F] :
+            Type _ :=
+          StructAlg F (FaceSemigroupAlgebrasLineArrangements.tensor c F)
+    - name: Catalogue.FaceSemigroupAlgebrasLineArrangements.basis
+      lines: [70, 75]
+      source: |-
+        /-- The basis `e_O, e_{R_0}, …, e_{R_{2c-1}}, e_{S_0}, …, e_{S_{2c-1}}` of `F[𝓕_c]`. -/
+        noncomputable def FaceSemigroupAlgebrasLineArrangements.basis (c : ℕ) (hc : 2 ≤ c) (F : Type*)
+            [Field F] :
+            Basis (Fin (FaceSemigroupAlgebrasLineArrangements.faces c).length) F
+              (FaceSemigroupAlgebrasLineArrangements c hc F) :=
+          StructAlg.basis
+    - name: Catalogue.FaceSemigroupAlgebrasLineArrangements.tensor
+      lines: [51, 54]
+      source: |-
+        /-- The structure constants `e_A e_B := e_{AB}` in the basis of faces. -/
+        def tensor (c : ℕ) (F : Type*) [Field F] :
+            Tensor (faces c).length (faces c).length (faces c).length F :=
+          listMonoidTensor (faces c) mul F
+    - name: Catalogue.FaceSemigroupAlgebrasLineArrangements.faces
+      lines: [40, 45]
+      source: |-
+        /-- The sign vectors of the faces: the origin, the rays `R_0, …, R_{2c-1}`, and the sectors
+        `S_0, …, S_{2c-1}`. -/
+        def faces (c : ℕ) : List (List ℤ) :=
+          List.replicate c 0 ::
+            (((List.range (2 * c)).map fun j => (List.range c).map (raySign c j)) ++
+              (List.range (2 * c)).map fun j => (List.range c).map (sectorSign c j))
+    - name: Catalogue.FaceSemigroupAlgebrasLineArrangements.mul
+      lines: [47, 49]
+      source: |-
+        /-- The product of faces, `(AB)_i := A_i` if `A_i ≠ 0` and `B_i` if `A_i = 0`. -/
+        def mul (A B : List ℤ) : List ℤ :=
+          List.zipWith (fun a b => if a = 0 then b else a) A B
+    - name: Catalogue.FaceSemigroupAlgebrasLineArrangements.raySign
+      lines: [31, 33]
+      source: |-
+        /-- The sign of the ray `R_j` relative to the line `L_k`, the sign of `sin((j - k)π/c)`. -/
+        def raySign (c j k : ℕ) : ℤ :=
+          if angleDiff c j k = 0 ∨ angleDiff c j k = c then 0 else if angleDiff c j k < c then 1 else -1
+    - name: Catalogue.FaceSemigroupAlgebrasLineArrangements.sectorSign
+      lines: [35, 38]
+      source: |-
+        /-- The sign of the sector `S_j` relative to the line `L_k`, the sign of
+        `sin((j - k + 1/2)π/c)`. -/
+        def sectorSign (c j k : ℕ) : ℤ :=
+          if angleDiff c j k < c then 1 else -1
+    - name: Catalogue.FaceSemigroupAlgebrasLineArrangements.angleDiff
+      lines: [27, 29]
+      source: |-
+        /-- The residue `m := (j - k) mod 2c` of the ray or sector `j` relative to the line `L_k`. -/
+        def angleDiff (c j k : ℕ) : ℕ :=
+          (j + 2 * c - k) % (2 * c)

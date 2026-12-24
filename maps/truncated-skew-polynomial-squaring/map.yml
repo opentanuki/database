@@ -64,3 +64,20 @@ relationships:
     bindings: {m: {parameter: m}, n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
     description: >-
       It is the multiplication applied to two equal factors.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedSkewPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedSkewPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.truncatedSkewPolynomialSquaring
+      lines: [66, 73]
+      source: |-
+        /-- Truncated skew polynomial squaring `u ↦ uu`: the coordinates of `w_k := ∑_{i=0}^{k} u_i σ^i(u_{k-i})`
+        in the basis `y^a x^b`, as polynomials in the coordinates of `u`. -/
+        noncomputable def truncatedSkewPolynomialSquaring (m n : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) (hg : g.Monic) (hdeg : g.natDegree = m) :
+            Fin (m * n) → MvPolynomial (Fin (m * n)) K :=
+          diagonalPolynomial (TruncatedSkewPolynomialAlgebras.basis m n K g hg hdeg)
+            (TruncatedSkewPolynomialAlgebras.basis m n K g hg hdeg)
+            (LinearMap.mul K (TruncatedSkewPolynomialAlgebras m n K g hg hdeg))

@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001352
+kind: rational
+name: AES field inverse
+slug: aes-field-inverse
+symbol: 'a \mapsto a^{-1}'
+
+aliases:
+  - Inversion in GF(2^8)
+
+summary: >-
+  The inverse of a nonzero byte as an element of the AES field, the
+  nonlinear core of the AES S-box.
+
+tags: [algebra, finite-field, field-extension, characteristic-two]
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000375
+    bindings: {K: {parameter: K}}
+output:
+  symbol: 'a^{-1}'
+  object: O000375
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000375
+  bindings: {K: {parameter: K}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    For an element $a$ of the AES field, let $L_a$ be the matrix of multiplication
+    by $a$ in the basis $1, y, \ldots, y^7$, and let $e_0$ be the coordinate
+    vector of $1$. The inverse is the rational map whose coordinates are those of
+    $\operatorname{adj}(L_a)\, e_0$ divided by $\det L_a$, defined at every
+    nonzero $a$. Over $K$ the determinant $\det L_a$ is the norm of $a$, which is
+    $1$ at every nonzero $a$, and since $a^{255} = 1$ the inverse agrees pointwise
+    with $a^{254}$, the form in which implementations compute it.
+  expression: >-
+    a^{-1} \coloneqq (\det L_a)^{-1} \operatorname{adj}(L_a)\, e_0\,.
+
+relationships:
+  - type: specialization-of
+    map: M001363
+    bindings: {n: 8, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: It is the binary field inverse of degree 8 with the field polynomial of AES.
+  - type: specialization-of
+    map: M000676
+    bindings: {n: 8, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: It is the finite field inverse in the extension of degree 8 of the field with two elements.
+
+references: [P000875, P000876]
+
+links:
+  Finite field arithmetic § Multiplicative inverse, Wikipedia: https://en.wikipedia.org/wiki/Finite_field_arithmetic#Multiplicative_inverse
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesField
+  path: definitions/Catalogue/AesField.lean
+  declarations:
+    - name: Catalogue.aesFieldInverse
+      lines: [41, 44]
+      source: |-
+        /-- The inverse in the AES field `a ↦ a⁻¹`, as rational functions of the bits of `a`: the
+        coordinates of the inverse of the generic element. -/
+        noncomputable def aesFieldInverse : Fin 8 → StraightLine.Division.RatFun 8 (ZMod 2) :=
+          inverseRational AesField.basis

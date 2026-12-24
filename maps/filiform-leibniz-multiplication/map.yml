@@ -15,6 +15,8 @@ parameters:
   n:
     type: positive-integer
     description: "The dimension."
+    constraints:
+      - "The dimension n is at least 3."
   theta:
     type: scalar
     description: "The parameter, an element of F."
@@ -45,3 +47,17 @@ definition:
     The product of two elements $x$ and $y$ of $F_n(\theta)$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.OneParametricFiliformLeibnizAlgebras
+  path: definitions/Catalogue/OneParametricFiliformLeibnizAlgebras.lean
+  declarations:
+    - name: Catalogue.filiformLeibnizMultiplication
+      lines: [47, 51]
+      source: |-
+        /-- The multiplication of `F_n(θ)`, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def filiformLeibnizMultiplication (n : ℕ) (F : Type*) [Field F] (θ : F) :
+            OneParametricFiliformLeibnizAlgebras n F θ →ₗ[F]
+              OneParametricFiliformLeibnizAlgebras n F θ →ₗ[F] OneParametricFiliformLeibnizAlgebras n F θ :=
+          LinearMap.mul F (OneParametricFiliformLeibnizAlgebras n F θ)

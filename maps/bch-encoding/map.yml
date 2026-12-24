@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001395
+kind: multilinear
+name: BCH encoding
+slug: bch-encoding
+symbol: 'u \mapsto u\,g'
+
+aliases:
+  - Nonsystematic BCH encoding
+
+summary: >-
+  The encoding map of a BCH code over a finite field, which multiplies the
+  message polynomial by the generator polynomial, the least common multiple of
+  the minimal polynomials of consecutive powers of an element of an extension
+  field.
+
+tags: [algebra, multiplication, polynomial, finite-field, linear-algebra]
+
+operation: encoding
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the code.
+  e:
+    type: positive-integer
+    description: The degree of the extension field L over K, so that n divides q^e - 1.
+  h:
+    type: element
+    description: A monic irreducible polynomial of degree e over K, which defines L.
+  alpha:
+    type: element
+    description: An element of $L \coloneqq K[y]/(h)$ of multiplicative order $n$.
+  b:
+    type: nonnegative-integer
+    description: The exponent of the first consecutive root.
+  delta:
+    type: positive-integer
+    description: The designed distance, at least 2.
+  k:
+    type: positive-integer
+    description: The dimension of the code, n minus the degree of the generator polynomial.
+  K:
+    type: finite-field
+    description: The field of symbols, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'k'}
+    description: The message $u_0, \ldots, u_{k-1}$, the coefficients of a polynomial over $K$ of degree less than $k$.
+output:
+  symbol: c
+  dimension: {expression: 'n'}
+  description: The codeword $c_0, \ldots, c_{n-1}$, the coefficients of a polynomial over $K$ of degree less than $n$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $L \coloneqq K[y]/(h)$, and let $\mathfrak{g} = \sum_l \mathfrak{g}_lx^l$
+    be the monic least common multiple over $K$ of the minimal polynomials of
+    $\alpha^b, \alpha^{b+1}, \ldots, \alpha^{b+\delta-2}$, the generator
+    polynomial, of degree $n - k$. Writing the message as
+    $u = \sum_{i<k} u_ix^i$, the codeword is the product $u\,\mathfrak{g}$,
+    whose coefficients are, for $0 \le j < n$,
+  expression: >-
+    c_j \coloneqq \sum_{i+l=j} u_i\,\mathfrak{g}_l\,.
+
+relationships:
+  - type: restriction-of
+    map: M000020
+    bindings: {m: {parameter: k}, n: {expression: 'n - k + 1'}, R: {parameter: K}}
+    description: Fix the second factor of polynomial multiplication to the generator polynomial.
+
+references: [P000891, P000325]
+
+links:
+  BCH code, Wikipedia: https://en.wikipedia.org/wiki/BCH_code
+  BCH Code, Wolfram MathWorld: https://mathworld.wolfram.com/BCHCode.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.BchEncoding
+  path: definitions/Catalogue/Maps/BchEncoding.lean
+  declarations:
+    - name: Catalogue.bchEncoding
+      lines: [16, 26]
+      source: |-
+        /-- BCH encoding: the message `u = ∑ i < k, u_i x^i` over the field `K` of symbols goes to the
+        coefficients `c_j := ∑ i + l = j, u_i 𝔤_l`, `j < n`, of `u𝔤`, where `𝔤` is the generator
+        polynomial `bchGenerator b δ h α`, of degree `n - k`, for an element `α` of multiplicative order `n`
+        in `L := K[y]/(h)` with `h` monic irreducible of degree `e`. The record asks for `δ ≥ 2`; the
+        definition accepts every `δ`, and for `δ ≤ 1` the generator polynomial is `1`. -/
+        noncomputable def bchEncoding (n e : ℕ) (K : Type*) [Field K] [Fintype K] [DecidableEq K]
+            (h : Polynomial K)
+            (_hh : h.Monic ∧ Irreducible h ∧ h.natDegree = e) (α : AdjoinRoot h) (_hα : orderOf α = n)
+            (b δ k : ℕ) (_hk : k + (bchGenerator b δ h α).natDegree = n) :
+            (Fin k → K) →ₗ[K] (Fin n → K) :=
+          polyMulEncoding (bchGenerator b δ h α) k n
+    - name: Catalogue.bchGenerator
+      lines: [9, 14]
+      source: |-
+        /-- The generator polynomial of the BCH code with designed distance `δ` and first root `α^b`: the
+        least common multiple over `K` of the minimal polynomials of `α^b, α^(b+1), …, α^(b+δ-2)`, for an
+        element `α` of `L := K[y]/(h)`. -/
+        noncomputable def bchGenerator (b δ : ℕ) {K : Type*} [Field K] [DecidableEq K]
+            (h : Polynomial K) (α : AdjoinRoot h) : Polynomial K :=
+          (Finset.range (δ - 1)).lcm fun i => minpoly K (α ^ (b + i))

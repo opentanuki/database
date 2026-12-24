@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001385
+kind: multilinear
+name: ML-DSA inverse number-theoretic transform
+slug: ml-dsa-inverse-ntt
+symbol: '\hat{w} \mapsto w'
+
+aliases:
+  - Dilithium inverse NTT
+
+summary: >-
+  The inverse of the ML-DSA number-theoretic transform, which interpolates a
+  polynomial modulo X²⁵⁶ + 1 over the integers modulo 8380417 from its values
+  at the 256 roots of X²⁵⁶ + 1.
+
+tags: [algebra, transform, polynomial, polynomial-quotient]
+
+operation: transform
+
+parameters:
+  K:
+    type: finite-field
+    description: The field of integers modulo the prime $q \coloneqq 8380417$.
+    constraints: [K is the field with 8380417 elements.]
+
+base_ring: K
+
+inputs:
+  - symbol: '\hat{w}'
+    dimension: 256
+    description: The values $\hat{w}_0, \ldots, \hat{w}_{255}$ at the roots $\zeta^{2\,\mathrm{BitRev}_8(i)+1}$ of $X^{256} + 1$.
+output:
+  symbol: w
+  object: O000383
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $\zeta \coloneqq 1753$ and $r_i \coloneqq \zeta^{2\,\mathrm{BitRev}_8(i)+1}$
+    for $0 \le i < 256$, as in the forward transform. Since the $r_i$ are
+    the 256 roots of $X^{256} + 1$, the inverse is, with
+    $256^{-1} = 8347681$ in $K$ and for $0 \le j < 256$,
+  expression: >-
+    w_j \coloneqq 256^{-1}\sum_{i=0}^{255} \hat{w}_i\,r_i^{-j}\,.
+
+relationships:
+  - type: uses
+    map: M001384
+    bindings: {K: {parameter: K}}
+    description: It inverts the forward transform.
+
+references: [P000885, P000319]
+
+links:
+  ML-DSA, Wikipedia: https://en.wikipedia.org/wiki/ML-DSA
+  Number Theoretic Transform, Wolfram MathWorld: https://mathworld.wolfram.com/NumberTheoreticTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.MlDsaInverseNtt
+  path: definitions/Catalogue/Maps/MlDsaInverseNtt.lean
+  declarations:
+    - name: Catalogue.mlDsaInverseNtt
+      lines: [10, 17]
+      source: |-
+        /-- The ML-DSA inverse number-theoretic transform `ŵ ↦ w`, with
+        `w_j := 256⁻¹ ∑ i < 256, ŵ_i r_i^(-j)` for `j < 256`, where `r_i := 1753^(2 BitRev_8(i) + 1)` and
+        `256⁻¹ = 8347681` in the field of integers modulo `8380417`: the matrix with entries
+        `256⁻¹ (r_i⁻¹)^j`, followed by the coefficients of the ring element. -/
+        noncomputable def mlDsaInverseNtt : (Fin 256 → ZMod 8380417) →ₗ[ZMod 8380417] MlDsaPolynomialRing :=
+          MlDsaPolynomialRing.basis.equivFun.symm.toLinearMap ∘ₗ
+            (Matrix.of fun j i : Fin 256 =>
+              (256 : ZMod 8380417)⁻¹ * (MlDsaPolynomialRing.root i)⁻¹ ^ (j : ℕ)).mulVecLin

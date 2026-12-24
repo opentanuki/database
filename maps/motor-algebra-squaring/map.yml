@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001240
+kind: polynomial
+name: Motor algebra squaring
+slug: motor-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the motor algebra.
+
+tags: [algebra, associative-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000346
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000346
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000346
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets of $\{0, 1, 2, 3\}$ of even size,
+    let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$,
+    and let $\varepsilon(A)$ be $0$ when $0 \in A$ and $1$ otherwise, the
+    product of the squares of the generators $e_i$ with $i \in A$. The
+    coefficients of the square of $x$ are, for every subset $U$ of even size,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,x_T\,.
+
+relationships:
+  - type: derived-from
+    map: M001239
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+  - type: specialization-of
+    map: M001207
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the square in $Cl^{+}_{p,q,r}(R)$ with $p = 3$, $q = 0$, and $r = 1$.
+
+references: [P000850]
+
+links:
+  Dual quaternion § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Multiplication
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MotorAlgebra
+  path: definitions/Catalogue/MotorAlgebra.lean
+  declarations:
+    - name: Catalogue.motorAlgebraSquaring
+      lines: [47, 52]
+      source: |-
+        /-- Squaring in the motor algebra, `x ↦ x^2 := xx`: the coordinates of `x^2` as polynomials in the
+        coordinates of `x`. -/
+        noncomputable def motorAlgebraSquaring (R : Type*) [CommRing R] :
+            Fin 8 → MvPolynomial (Fin 8) R :=
+          diagonalPolynomial (MotorAlgebra.basis R) (MotorAlgebra.basis R)
+            (LinearMap.mul R (MotorAlgebra R))

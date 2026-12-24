@@ -64,3 +64,19 @@ relationships:
     map: M000477
     bindings: {n: {parameter: n}, q: {parameter: q}, i: {parameter: i}, F: {parameter: F}}
     description: Squaring substitutes the same element for both inputs of the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NortonAlgebrasHammingGraphs
+  path: definitions/Catalogue/NortonAlgebrasHammingGraphs.lean
+  declarations:
+    - name: Catalogue.nortonHammingSquaring
+      lines: [84, 90]
+      source: |-
+        /-- Squaring in `N(H(n, q), V_i)`, `x ↦ x^2 := x ⋆ x = π(x ∘ x)`: the coordinates of `x^2` as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def nortonHammingSquaring (n q i : ℕ) (F : Type*) [Field F] :
+            Fin (n.choose i * (q - 1) ^ i) → MvPolynomial (Fin (n.choose i * (q - 1) ^ i)) F :=
+          diagonalPolynomial (NortonAlgebrasHammingGraphs.basis n q i F)
+            (NortonAlgebrasHammingGraphs.basis n q i F)
+            (LinearMap.mul F (NortonAlgebrasHammingGraphs n q i F))

@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001051
+kind: polynomial
+name: Biquaternion squaring
+slug: biquaternion-squaring
+symbol: 'q \mapsto q^2'
+
+summary: >-
+  The square of a biquaternion, the diagonal of biquaternion multiplication.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000311
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'q^2'
+  object: O000311
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000311
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $q = q_r + hq_i$ with quaternions $q_r, q_i \in \mathbb{H}_R$, which hold the coordinates
+    of $q$ on $1, i, j, k$ and on $h, hi, hj, hk$. The square of $q$ is
+  expression: >-
+    q^2 \coloneqq qq = (q_r^2 - q_i^2) + h\,(q_rq_i + q_iq_r)\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001050
+    bindings: {R: {parameter: R}}
+    description: >-
+      Substitute the same biquaternion for both inputs of multiplication.
+  - type: isomorphic-to
+    map: M000691
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      Under the basis change $i = e_3e_2$, $j = e_1e_3$, $k = e_2e_1$, and $h = e_1e_2e_3$, which
+      gives $hi = e_1$, $hj = e_2$, and $hk = e_3$, it is squaring in $Cl_{3,0}(R)$.
+
+references: [P000813]
+
+links:
+  Biquaternion § Definition, Wikipedia: https://en.wikipedia.org/wiki/Biquaternion#Definition
+  Biquaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Biquaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Biquaternions
+  path: definitions/Catalogue/Biquaternions.lean
+  declarations:
+    - name: Catalogue.biquaternionSquaring
+      lines: [50, 56]
+      source: |-
+        /-- Biquaternion squaring `q ↦ q^2 := qq = (q_r^2 - q_i^2) + h (q_r q_i + q_i q_r)`: the
+        coordinates of `q^2` in the basis `1, i, j, k, h, hi, hj, hk` as polynomials in the coordinates of
+        `q`. -/
+        noncomputable def biquaternionSquaring (R : Type*) [CommRing R] :
+            Fin 8 → MvPolynomial (Fin 8) R :=
+          diagonalPolynomial (Biquaternions.basis R) (Biquaternions.basis R)
+            (LinearMap.mul R (Biquaternions R))

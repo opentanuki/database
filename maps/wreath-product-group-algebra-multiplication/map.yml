@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001283
+kind: multilinear
+name: Group algebra multiplication for wreath products
+slug: wreath-product-group-algebra-multiplication
+symbol: 'x \ast_{G \wr S_n} y'
+
+aliases:
+  - Convolution over a wreath product
+
+summary: >-
+  The convolution of two functions on the wreath product of a finite group G
+  by the symmetric group S_n, which is the multiplication of its group
+  algebra.
+
+tags:
+  - algebra
+  - multiplication
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  n:
+    type: positive-integer
+    description: The number of copies of $G$ that are permuted.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000360
+    bindings: {G: {parameter: G}, n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000360
+    bindings: {G: {parameter: G}, n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000360
+  bindings: {G: {parameter: G}, n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000360
+  bindings: {G: {parameter: G}, n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{v \in G \wr S_n} x_ve_v$ and
+    $y = \sum_{v \in G \wr S_n} y_ve_v$. The coefficients of their product
+    are, for $w \in G \wr S_n$,
+  expression: >-
+    z_w \coloneqq \sum_{v \in G \wr S_n} x_v\,y_{v^{-1}w}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the wreath product G wr S_n'}, R: {parameter: R}}
+    description: It is group algebra multiplication for the wreath product of $G$ by $S_n$.
+
+links:
+  Wreath product, Wikipedia: https://en.wikipedia.org/wiki/Wreath_product
+  Wreath Product, Wolfram MathWorld: https://mathworld.wolfram.com/WreathProduct.html
+
+featured_specializations:
+  - parameters: {G: {literal: 'the cyclic group C_2'}}
+    name: Convolution over the hyperoctahedral group
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.WreathProductGroupAlgebras
+  path: definitions/Catalogue/WreathProductGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.wreathProductGroupAlgebraMultiplication
+      lines: [70, 76]
+      source: |-
+        /-- Wreath product group algebra multiplication `(x, y) ↦ xy`, whose coordinates are
+        `z_w := ∑ v, x_v y_{v⁻¹w}`. The definition also accepts `n = 0`, which the record excludes, and
+        agrees with the record for `n ≥ 1`. -/
+        noncomputable def wreathProductGroupAlgebraMultiplication (G : Type*) [Group G] [Fintype G] (n : ℕ) (R : Type*) [CommRing R] :
+            WreathProductGroupAlgebras G n R →ₗ[R] WreathProductGroupAlgebras G n R →ₗ[R]
+              WreathProductGroupAlgebras G n R :=
+          LinearMap.mul R (WreathProductGroupAlgebras G n R)

@@ -58,6 +58,11 @@ definition:
     Let $G$ be the extraspecial group of order $p^{2m+1}$ and exponent $p$,
     whose center has order $p$ and whose commutator pairing on
     $G/Z(G) \cong \mathbb{F}_p^{2m}$ is a nondegenerate alternating form.
+    Take $G$ to be the Heisenberg group of the triples $(a, b, c)$ with
+    $a, b \in \mathbb{F}_p^m$ and $c \in \mathbb{F}_p$, with the product
+    $(a, b, c)(a', b', c') \coloneqq (a + a', b + b', c + c' + a \cdot b')$,
+    and list its elements in the lexicographic order of
+    $(a_1, \ldots, a_m, b_1, \ldots, b_m, c)$, with entries $0, \ldots, p - 1$.
     Write $x = \sum_{g \in G} x_g e_g$ and $y = \sum_{g \in G} y_g e_g$. The
     coefficients of their product are, for $h \in G$,
   expression: >-
@@ -73,3 +78,56 @@ relationships:
 
 links:
   Extra special group, Wikipedia: https://en.wikipedia.org/wiki/Extra_special_group
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GroupAlgebras
+  path: definitions/Catalogue/GroupAlgebras.lean
+  declarations:
+    - name: Catalogue.extraspecialGroupAlgebraMultiplication
+      lines: [251, 258]
+      source: |-
+        /-- Multiplication `(x, y) ↦ xy` in the group algebra `R[G]` of the extraspecial group `G` of
+        order `p^{2m+1}` and exponent `p`, for an odd prime `p` and `m ≥ 1`, with the coordinates
+        `z_h := ∑ g, x_g y_{g⁻¹h}` in the basis `GroupAlgebras.basis G R (ExtraspecialGroup.order p m)`. -/
+        noncomputable def extraspecialGroupAlgebraMultiplication (p m : ℕ) [Fact p.Prime] (_hp : p ≠ 2)
+            (_hm : 0 < m) (R : Type*) [CommRing R] :
+            GroupAlgebras (ExtraspecialGroup p m) R →ₗ[R] GroupAlgebras (ExtraspecialGroup p m) R →ₗ[R]
+              GroupAlgebras (ExtraspecialGroup p m) R :=
+          LinearMap.mul R (GroupAlgebras (ExtraspecialGroup p m) R)
+    - name: Catalogue.ExtraspecialGroup
+      lines: [85, 99]
+      source: |-
+        /-- The Heisenberg group of the triples `(a, b, c)` with `a, b ∈ 𝔽_p^m` and `c ∈ 𝔽_p`, with the
+        product `(a, b, c)(a', b', c') := (a + a', b + b', c + c' + a · b')`. Its order is `p^{2m+1}`
+        (`ExtraspecialGroup.card_eq`), its commutators are `(0, 0, a · b' - a' · b)`
+        (`ExtraspecialGroup.commutator_eq`), its center consists of the elements `(0, 0, c)`
+        (`ExtraspecialGroup.mem_center_iff`), and for an odd prime `p` its elements have order dividing
+        `p` (`ExtraspecialGroup.pow_prime_eq_one`). For `m ≥ 1` these are the defining properties of the
+        extraspecial group of order `p^{2m+1}` and exponent `p`. -/
+        @[ext]
+        structure ExtraspecialGroup (p m : ℕ) where
+          /-- The first vector `a ∈ 𝔽_p^m`. -/
+          a : Fin m → ZMod p
+          /-- The second vector `b ∈ 𝔽_p^m`. -/
+          b : Fin m → ZMod p
+          /-- The central coordinate `c ∈ 𝔽_p`. -/
+          c : ZMod p
+    - name: Catalogue.ExtraspecialGroup.order
+      lines: [241, 247]
+      source: |-
+        /-- The numbering of the elements `(a, b, c)` in lexicographic order of
+        `(a_1, …, a_m, b_1, …, b_m, c)`, with entries `0, …, p - 1`. -/
+        def order (p m : ℕ) [NeZero p] : ExtraspecialGroup p m ≃ Fin (p ^ (2 * m + 1)) :=
+          equivTriple.trans <|
+            ((vectorIndex p m).prodCongr ((vectorIndex p m).prodCongr (ZMod.finEquiv p).toEquiv.symm)).trans <|
+              ((Equiv.refl _).prodCongr finProdFinEquiv).trans <|
+                finProdFinEquiv.trans (finCongr (by ring))
+    - name: Catalogue.ExtraspecialGroup.vectorIndex
+      lines: [235, 239]
+      source: |-
+        /-- The numbering of the vectors `a ∈ 𝔽_p^m`, with entries `0, …, p - 1`, in lexicographic
+        order. -/
+        def vectorIndex (p m : ℕ) [NeZero p] : (Fin m → ZMod p) ≃ Fin (p ^ m) :=
+          (Equiv.arrowCongr (Equiv.refl (Fin m)) (ZMod.finEquiv p).toEquiv.symm).trans
+            (Tensor.powerIndex p m).symm

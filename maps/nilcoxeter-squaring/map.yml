@@ -17,7 +17,7 @@ polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
 parameters:
   W:
     type: other
-    description: A finite Coxeter system (W, S).
+    description: A finite Coxeter system $(W, S)$ with an enumeration of $W$.
   F:
     type: field
     description: The base field.
@@ -51,3 +51,19 @@ relationships:
 
 links:
   Nil-Coxeter algebra § Definition, Wikipedia: https://en.wikipedia.org/wiki/Nil-Coxeter_algebra#Definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NilcoxeterAlgebras
+  path: definitions/Catalogue/NilcoxeterAlgebras.lean
+  declarations:
+    - name: Catalogue.nilcoxeterSquaring
+      lines: [113, 119]
+      source: |-
+        /-- Squaring in `NC(W)`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis `u_{e a}` as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def nilcoxeterSquaring {B : Type*} {M : CoxeterMatrix B} {W : Type*} [Group W]
+            [DecidableEq W] (cs : CoxeterSystem M W) {d : ℕ} (e : Fin d ≃ W) (F : Type*) [Field F] :
+            Fin d → MvPolynomial (Fin d) F :=
+          diagonalPolynomial (NilcoxeterAlgebras.basis cs e F) (NilcoxeterAlgebras.basis cs e F)
+            (LinearMap.mul F (NilcoxeterAlgebras cs e F))

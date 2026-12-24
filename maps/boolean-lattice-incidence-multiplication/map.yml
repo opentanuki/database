@@ -48,7 +48,9 @@ definition:
   description: >-
     Let $B_n$ be the set of subsets of $\{1, \ldots, n\}$ ordered by
     inclusion, so that $I(B_n, F)$ has the basis $e_{S,T}$ for $S \subseteq T$
-    with $e_{S,T}\, e_{U,V} = \delta_{T,U}\, e_{S,V}$. The product of two
+    with $e_{S,T}\, e_{U,V} = \delta_{T,U}\, e_{S,V}$. Number each subset by
+    $\nu(S) \coloneqq \sum_{s \in S} 2^{s-1}$, and order the basis
+    lexicographically by $(\nu(S), \nu(T))$. The product of two
     elements $x$ and $y$ of $I(B_n, F)$ is
   expression: >-
     z \coloneqq xy\,.
@@ -64,3 +66,36 @@ relationships:
 
 links:
   Incidence algebra § Definition, Wikipedia: https://en.wikipedia.org/wiki/Incidence_algebra#Definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IncidenceAlgebrasPreorders
+  path: definitions/Catalogue/IncidenceAlgebrasPreorders.lean
+  declarations:
+    - name: Catalogue.booleanLatticeIncidenceMultiplication
+      lines: [241, 258]
+      source: |-
+        /-- Multiplication of the incidence algebra `I(B_n, F)` of the Boolean lattice of subsets of
+        `{1, …, n}` ordered by inclusion, the bilinear map `(x, y) ↦ xy`, whose basis `e_{S,T}` for `S ⊆ T`
+        multiplies by `e_{S,T} e_{U,V} = δ_{T,U} e_{S,V}`. The record takes `n ≥ 1`; the definition also
+        accepts `n = 0`. -/
+        noncomputable def booleanLatticeIncidenceMultiplication (n : ℕ) (F : Type*) [Field F] :
+            IncidenceAlgebrasPreorders (2 ^ n) (IncidenceAlgebrasPreorders.subsetRel n)
+                (IncidenceAlgebrasPreorders.subsetRel_refl n) (IncidenceAlgebrasPreorders.subsetRel_trans n)
+                F →ₗ[F]
+              IncidenceAlgebrasPreorders (2 ^ n) (IncidenceAlgebrasPreorders.subsetRel n)
+                  (IncidenceAlgebrasPreorders.subsetRel_refl n)
+                  (IncidenceAlgebrasPreorders.subsetRel_trans n) F →ₗ[F]
+                IncidenceAlgebrasPreorders (2 ^ n) (IncidenceAlgebrasPreorders.subsetRel n)
+                  (IncidenceAlgebrasPreorders.subsetRel_refl n)
+                  (IncidenceAlgebrasPreorders.subsetRel_trans n) F :=
+          LinearMap.mul F
+            (IncidenceAlgebrasPreorders (2 ^ n) (IncidenceAlgebrasPreorders.subsetRel n)
+              (IncidenceAlgebrasPreorders.subsetRel_refl n) (IncidenceAlgebrasPreorders.subsetRel_trans n)
+              F)
+    - name: Catalogue.IncidenceAlgebrasPreorders.subsetRel
+      lines: [221, 223]
+      source: |-
+        /-- Inclusion of subsets of `{1, …, n}` written as binary numbers: `S ⊆ T` when `S ||| T = T`. -/
+        def subsetRel (n : ℕ) (S T : Fin (2 ^ n)) : Prop :=
+          (S : ℕ) ||| T = T

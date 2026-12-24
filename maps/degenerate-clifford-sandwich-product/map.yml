@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001205
+kind: polynomial
+name: Degenerate Clifford sandwich product
+slug: degenerate-clifford-sandwich-product
+symbol: '(V, x) \mapsto \langle V x \tilde{V} \rangle_1'
+
+summary: >-
+  The vector part of the product of an even element, a vector, and the
+  reversion of the even element in a degenerate Clifford algebra, which
+  applies a rotor or a motor to a vector.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+objects: [O000340, O000341]
+
+operation: sandwich-product
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q + r is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: V
+    dimension: {expression: '2^(p+q+r-1)', latex: '2^{p+q+r-1}'}
+    description: >-
+      An element of the even subalgebra, given by its coordinates in the blades
+      $e_S$ with $|S|$ even, ordered by the integer $\sum_{s \in S} 2^{s-1}$.
+  - symbol: x
+    dimension: {expression: 'p+q+r', latex: 'p+q+r'}
+    description: A vector, given by its coordinates in the generators $e_1, \ldots, e_{p+q+r}$.
+output:
+  symbol: w
+  dimension: {expression: 'p+q+r', latex: 'p+q+r'}
+  description: The vector part of the product, in the same coordinates as $x$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an even element $V$ and a vector $x$, write $\tilde{V}$ for the
+    reversion of $V$, which multiplies each blade $e_S$ by
+    $(-1)^{|S|(|S|-1)/2}$. The map takes the part of grade one of the geometric
+    product of $V$, $x$, and $\tilde{V}$, which is the whole product when $p + q
+    + r \le 4$ and whenever $V$ is a product of invertible vectors:
+  expression: >-
+    w \coloneqq \langle V\,x\,\tilde{V} \rangle_1\,.
+
+relationships:
+  - type: derived-from
+    map: M001200
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It multiplies three elements with the geometric product and keeps the part
+      of grade one.
+
+references: [P000843, P000847, P000848]
+
+links:
+  Geometric algebra § Versor, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Versor
+  Rotor (mathematics) § Action as rotation on the vector space, Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)#Action_as_rotation_on_the_vector_space
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DegenerateCliffordAlgebras
+  path: definitions/Catalogue/DegenerateCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.degenerateCliffordSandwichProduct
+      lines: [162, 176]
+      source: |-
+        /-- The sandwich product `w := ⟨V x Ṽ⟩_1` of `Cl_{p,q,r}(R)` for an even element
+        `V = ∑_k V_k e_{S_k}`, where `S_k` is the `k`-th subset of even size in increasing order, and a
+        vector `x = ∑_i x_i e_i`: the coordinates of `w` in `e_1, …, e_{p+q+r}` as polynomials in the
+        coordinates of `V` followed by those of `x`. The product is computed in `Cl_{p,q,r}` over the
+        polynomial ring, and `⟨y⟩_1` keeps the coordinates of `y` at the generators. The record asks for
+        `p + q + r ≥ 1`; the definition also allows `p + q + r = 0`, where there is no vector coordinate. -/
+        noncomputable def degenerateCliffordSandwichProduct (p q r : ℕ) (R : Type*) [CommRing R] :
+            Fin (p + q + r) → MvPolynomial (Fin (2 ^ (p + q + r - 1) + (p + q + r))) R :=
+          let S := MvPolynomial (Fin (2 ^ (p + q + r - 1) + (p + q + r))) R
+          let V : DegenerateCliffordAlgebras p q r S := ∑ k, (X (Fin.castAdd (p + q + r) k) : S) •
+            DegenerateCliffordAlgebras.basis p q r S (Blade.evenIndex (p + q + r) k)
+          let x : DegenerateCliffordAlgebras p q r S := ∑ i, (X (Fin.natAdd (2 ^ (p + q + r - 1)) i) : S) •
+            DegenerateCliffordAlgebras.basis p q r S (Blade.vector (p + q + r) i)
+          fun i => (DegenerateCliffordAlgebras.basis p q r S).repr
+            (V * x * degenerateCliffordReversion p q r S V) (Blade.vector (p + q + r) i)
+    - name: Catalogue.degenerateCliffordReversion
+      lines: [129, 136]
+      source: |-
+        /-- The reversion `x̃ := ∑_S (-1)^(|S|(|S|-1)/2) x_S e_S` of `Cl_{p,q,r}(R)`, the linear map that
+        multiplies each blade `e_S` by `(-1)^(|S|(|S|-1)/2)`, where `|S|` is the number of binary digits
+        of its index. -/
+        noncomputable def degenerateCliffordReversion (p q r : ℕ) (R : Type*) [CommRing R] :
+            DegenerateCliffordAlgebras p q r R →ₗ[R] DegenerateCliffordAlgebras p q r R :=
+          (DegenerateCliffordAlgebras.basis p q r R).constr R fun a =>
+            let k := (univ.filter fun s : Fin (p + q + r) => (a : ℕ).testBit s).card
+            (-1 : R) ^ (k * (k - 1) / 2) • DegenerateCliffordAlgebras.basis p q r R a

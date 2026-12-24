@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001616
+kind: polynomial
+name: Projective geometric algebra squared bulk norm
+slug: projective-geometric-algebra-squared-bulk-norm
+symbol: 'x \mapsto \|x\|_\bullet^2'
+aliases:
+  - Squared bulk norm
+  - Squared Euclidean norm
+
+summary: >-
+  The squared bulk norm of an element of projective geometric algebra, the sum
+  of the squares of its eight coordinates on the blades without the null
+  generator, which normalizes planes, lines, points, and motors.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000345
+    bindings: {R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared bulk norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000345
+  bindings: {R: {parameter: R}}
+  operation: norm
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{0, 1, 2, 3\}$, where
+    $e_0$ is the null generator, and write $\tilde{x}$ for the reversion of $x$
+    and $\langle y \rangle_0$ for the coefficient of $1$ in an element $y$. The
+    bulk of $x$ is its part on the eight blades without $e_0$. Since
+    $e_S\tilde{e}_S$ is $0$ when $0 \in S$ and $1$ otherwise, the squared bulk
+    norm of $x$, the dot product of $x$ with itself in the degenerate metric,
+    is
+  expression: >-
+    \|x\|_\bullet^2 \coloneqq \langle x\tilde{x} \rangle_0 = \sum_{S \subseteq \{1, 2, 3\}} x_S^2\,.
+
+relationships:
+  - type: specialization-of
+    map: M001606
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the squared bulk norm of $Cl_{p,q,r}(R)$ with $p = 3$, $q = 0$, and
+      $r = 1$.
+  - type: uses
+    map: M001233
+    bindings: {R: {parameter: R}}
+    description: It multiplies an element by its reversion.
+
+references: [P000929, P000850, P000848]
+
+links:
+  Plane-based geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.projectiveGeometricAlgebraSquaredBulkNorm
+      lines: [143, 147]
+      source: |-
+        /-- The squared bulk norm `‖x‖² := ⟨x x̃⟩_0 = ∑_{S ⊆ {1, 2, 3}} x_S^2` of projective geometric
+        algebra, as a polynomial in the coordinates of `x`: the squared bulk norm of `Cl_{3,0,1}(R)`. -/
+        noncomputable def projectiveGeometricAlgebraSquaredBulkNorm (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin 16) R :=
+          degenerateCliffordSquaredBulkNorm 3 0 1 R

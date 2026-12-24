@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001209
+kind: multilinear
+name: Clifford outer product
+slug: clifford-outer-product
+symbol: 'x \wedge y'
+aliases:
+  - Wedge product
+  - Exterior product
+
+summary: >-
+  The outer product of the Clifford algebra with p generators of square 1 and
+  q generators of square -1, which keeps the products of blades with disjoint
+  index sets.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: outer-product
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000127
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{1,
+    \ldots, p + q\}$, and let $N(S, T)$ be the number of pairs $(s, t) \in S
+    \times T$ with $s > t$. The outer product keeps the products of blades whose
+    index sets are disjoint, which do not depend on the squares of the
+    generators, so its coefficients are, for $U \subseteq \{1, \ldots, p + q\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \cup T = U,\ S \cap T = \emptyset} (-1)^{N(S, T)}\,x_S\,y_T\,.
+
+relationships:
+  - type: specialization-of
+    map: M001203
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: 0, R: {parameter: R}}
+    description: >-
+      It is the outer product of $Cl_{p,q,r}(R)$ with $r = 0$.
+
+references: [P000843, P000844]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+  Wedge Product, Wolfram MathWorld: https://mathworld.wolfram.com/WedgeProduct.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CliffordOuterProduct
+  path: definitions/Catalogue/Maps/CliffordOuterProduct.lean
+  declarations:
+    - name: Catalogue.cliffordOuterProduct
+      lines: [12, 21]
+      source: |-
+        /-- The outer product of `Cl_{p,q}(R)`, the bilinear map with coordinates
+        `z_U := ∑_{S ∪ T = U, S ∩ T = ∅} (-1)^N(S, T) x_S y_T`, where `N(S, T)` counts the pairs
+        `(s, t) ∈ S × T` with `s > t`: the products of blades with disjoint index sets. -/
+        noncomputable def cliffordOuterProduct (p q : ℕ) (R : Type*) [CommRing R] :
+            CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R :=
+          tensorBilin fun a b c =>
+            if (a : ℕ) &&& (b : ℕ) = 0 ∧ (a : ℕ) ||| (b : ℕ) = c then
+              (-1) ^ (univ.filter fun st : Fin (p + q) × Fin (p + q) =>
+                st.2 < st.1 ∧ (a : ℕ).testBit st.1 ∧ (b : ℕ).testBit st.2).card
+            else 0

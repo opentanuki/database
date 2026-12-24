@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001624
+kind: polynomial
+name: Norm modulo a monic polynomial
+slug: univariate-polynomial-quotient-norm
+symbol: 'g \mapsto N(g)'
+
+aliases:
+  - Norm in R[x]/(f)
+  - Resultant with the modulus
+
+summary: >-
+  The norm of an element g of R[x]/(f), the determinant of multiplication by g,
+  which equals the resultant of f and g and decides whether g is invertible.
+
+tags:
+  - algebra
+  - polynomial
+  - polynomial-quotient
+  - associative-algebra
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of $f$, which is the dimension of the algebra.
+  f:
+    type: element
+    description: A monic polynomial of degree $n$ in $R[x]$.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: g
+    object: O000395
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000395
+  bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+  operation: norm
+  description: >-
+    Write $g = \sum_{i<n} g_ix^i$, and let $M_g$ be the $n \times n$ matrix
+    over $R$ of multiplication by $g$ in the basis $1, x, \ldots, x^{n-1}$,
+    whose column $j$ holds the coefficients of $x^jg$ for $0 \le j < n$ and
+    whose entries are linear in the coordinates of $g$. The norm of $g$ is the
+    determinant of $M_g$, which for the monic $f$ equals the resultant
+    $\operatorname{Res}(f, g)$, the product of the values of $g$ at the $n$
+    roots of $f$ in any ring over which $f$ splits into linear factors:
+  expression: >-
+    N(g) \coloneqq \det(M_g) = \operatorname{Res}(f, g)\,.
+
+relationships:
+  - type: derived-from
+    map: M001454
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+    description: >-
+      The matrix $M_g$ holds the products of $g$ with the basis elements.
+  - type: has-specialization
+    map: M000675
+    bindings: {n: {parameter: n}, g: {parameter: f}, K: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: custom, condition: R is a finite field.}
+      - {parameter: f, predicate: custom, condition: f is irreducible over R.}
+    description: >-
+      When $R$ is a finite field and $f$ is irreducible, the quotient is a
+      finite field extension of $R$, and the norm is the field norm.
+
+references: [P000319, P000325]
+
+links:
+  Resultant, Wikipedia: https://en.wikipedia.org/wiki/Resultant
+  Resultant, Wolfram MathWorld: https://mathworld.wolfram.com/Resultant.html
+  Field norm, Wikipedia: https://en.wikipedia.org/wiki/Field_norm
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.UnivariatePolynomialQuotients
+  path: definitions/Catalogue/UnivariatePolynomialQuotients.lean
+  declarations:
+    - name: Catalogue.univariatePolynomialQuotientNorm
+      lines: [57, 63]
+      source: |-
+        /-- The norm modulo a monic `f` of degree `n`, `N(g) := det(M_g)`, where `M_g` is the matrix of
+        multiplication by `g` in the basis `1, x, …, x^(n - 1)`, as a polynomial in the coordinates of
+        `g`. -/
+        noncomputable def univariatePolynomialQuotientNorm (n : ℕ) (R : Type*) [CommRing R]
+            (f : Polynomial R) (hdeg : f.degree ≤ n) (hcoeff : f.coeff n = 1) :
+            Fin 1 → MvPolynomial (Fin n) R :=
+          normPolynomial (UnivariatePolynomialQuotients.basis n R f hdeg hcoeff)

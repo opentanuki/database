@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001229
+kind: polynomial
+name: Dirac algebra squaring
+slug: dirac-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the Dirac algebra.
+
+tags: [algebra, associative-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, such as the complex numbers.
+    constraints: [R contains an element i with i^2 = -1.]
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000344
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000344
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000344
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_S x_S\gamma^S$ over the subsets of $\{0, 1, 2, 3\}$, let
+    $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$, and
+    let $\eta(A) \coloneqq (-1)^{|A \setminus \{0\}|}$. The coefficients of the
+    square of $x$ are, for $U \subseteq \{0, 1, 2, 3\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\eta(S \cap T)\,x_S\,x_T\,.
+
+relationships:
+  - type: derived-from
+    map: M001228
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+  - type: specialization-of
+    map: M000691
+    bindings: {p: 1, q: 3, R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: square, value: -1}
+    description: >-
+      It is the square in $Cl_{p,q}(R)$ with $p = 1$ and $q = 3$ over a ring
+      containing a square root of $-1$.
+
+references: [P000841]
+
+links:
+  Dirac algebra, Wikipedia: https://en.wikipedia.org/wiki/Dirac_algebra
+  Dirac Matrices, Wolfram MathWorld: https://mathworld.wolfram.com/DiracMatrices.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DiracAlgebra
+  path: definitions/Catalogue/DiracAlgebra.lean
+  declarations:
+    - name: Catalogue.diracAlgebraSquaring
+      lines: [47, 52]
+      source: |-
+        /-- Squaring in the Dirac algebra, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis `γ^S`
+        as polynomials in the coordinates of `x`. -/
+        noncomputable def diracAlgebraSquaring (R : Type*) [CommRing R] :
+            Fin 16 → MvPolynomial (Fin 16) R :=
+          diagonalPolynomial (DiracAlgebra.basis R) (DiracAlgebra.basis R)
+            (LinearMap.mul R (DiracAlgebra R))

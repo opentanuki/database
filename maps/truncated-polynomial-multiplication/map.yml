@@ -57,9 +57,30 @@ definition:
   expression: >-
     w_k \coloneqq \sum_{i=0}^{k} u_i\,v_{k-i}\,.
 
+relationships:
+  - type: specialization-of
+    map: M001454
+    bindings: {n: {parameter: n}, f: {literal: 'x^n'}, R: {parameter: R}}
+    description: It is multiplication modulo the monic polynomial $x^n$.
+
 links:
   Formal power series § Ring structure, Wikipedia: https://en.wikipedia.org/wiki/Formal_power_series#Ring_structure
 
 featured_specializations:
   - parameters: {n: 2}
     name: Dual number multiplication
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.truncatedPolynomialMultiplication
+      lines: [35, 40]
+      source: |-
+        /-- Truncated polynomial multiplication, the bilinear map `(u, v) ↦ uv` of `R[x]/(x^n)`, whose
+        coefficients are `w_k := ∑ i ≤ k, u_i v_{k-i}`. -/
+        noncomputable def truncatedPolynomialMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            TruncatedPolynomialAlgebras n R →ₗ[R] TruncatedPolynomialAlgebras n R →ₗ[R]
+              TruncatedPolynomialAlgebras n R :=
+          LinearMap.mul R (TruncatedPolynomialAlgebras n R)

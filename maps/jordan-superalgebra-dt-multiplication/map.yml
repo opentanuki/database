@@ -18,6 +18,7 @@ parameters:
   F:
     type: field
     description: "The base field."
+    constraints: [The characteristic of F is not 2.]
 
 base_ring: F
 
@@ -42,3 +43,17 @@ definition:
     The product of two elements $x$ and $y$ of $D_t$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanSuperalgebrasDt
+  path: definitions/Catalogue/JordanSuperalgebrasDt.lean
+  declarations:
+    - name: Catalogue.jordanSuperalgebraDtMultiplication
+      lines: [46, 50]
+      source: |-
+        /-- The multiplication of `D_t`, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def jordanSuperalgebraDtMultiplication (F : Type*) [Field F]
+            [Invertible (2 : F)] (t : F) :
+            JordanSuperalgebrasDt F t →ₗ[F] JordanSuperalgebrasDt F t →ₗ[F] JordanSuperalgebrasDt F t :=
+          LinearMap.mul F (JordanSuperalgebrasDt F t)

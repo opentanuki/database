@@ -49,3 +49,30 @@ definition:
 
 links:
   Split-octonion § Conjugate, norm and inverse, Wikipedia: https://en.wikipedia.org/wiki/Split-octonion#Conjugate,_norm_and_inverse
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.OctonionsCharacteristic2
+  path: definitions/Catalogue/OctonionsCharacteristic2.lean
+  declarations:
+    - name: Catalogue.octonionConjugationCharacteristic2
+      lines: [85, 92]
+      source: |-
+        /-- Octonion conjugation in characteristic 2, `(a, u; v, b) ↦ (b, u; v, a)`: Zorn's conjugation
+        `(b, -u; -v, a)`, in which `-1 = 1`. -/
+        def octonionConjugationCharacteristic2 (F : Type*) [Field F] [CharP F 2] :
+            OctonionsCharacteristic2 F →ₗ[F] OctonionsCharacteristic2 F :=
+          Hypercomplex.structAlgLinear
+            { toFun := fun x => ![x 7, x 1, x 2, x 3, x 4, x 5, x 6, x 0]
+              map_add' := fun x y => by funext k; fin_cases k <;> simp
+              map_smul' := fun c x => by funext k; fin_cases k <;> simp }
+    - name: Catalogue.Hypercomplex.structAlgLinear
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [100, 104]
+      source: |-
+        /-- A linear map of `Fin d → R` as a linear map of `StructAlg R T`, whose elements are their
+        coordinate vectors. -/
+        def structAlgLinear {R : Type*} [CommRing R] {d : ℕ} {T : Tensor d d d R}
+            (f : (Fin d → R) →ₗ[R] (Fin d → R)) : StructAlg R T →ₗ[R] StructAlg R T :=
+          f

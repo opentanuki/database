@@ -9,6 +9,7 @@ summary: >-
   rectangular matrix bimodules between them, in which the product of two
   bimodule elements vanishes.
 tags: [algebra, associative-algebra, matrix-algebra, quiver-algebra]
+structure: algebra
 families: [F000173]
 
 parameters:
@@ -40,8 +41,12 @@ construction:
     $M_{b_j}(F)$ multiplies it on the right by matrix multiplication, distinct
     simple factors multiply to zero, a simple factor acts by zero on the blocks
     that do not match its index, and the product of any two bimodule elements
-    is zero. The basis consists of the matrix units of each summand, so the
-    dimension is $\sum_i b_i^2 + \sum_{i,j} m_{ij} b_i b_j$. With all $b_i = 1$
+    is zero. The basis consists of the matrix units $E_{pq}$ of each summand,
+    so the dimension is $\sum_i b_i^2 + \sum_{i,j} m_{ij} b_i b_j$. The simple
+    factors come first, ordered by $i$, then the bimodule summands, ordered
+    lexicographically by $(i, j)$ and then by the copy $c$ of
+    $F^{b_i \times b_j}$, where $1 \leq c \leq m_{ij}$; within each summand the
+    matrix units $E_{pq}$ are ordered by $p$ and then by $q$. With all $b_i = 1$
     it is the radical-square-zero path algebra of the quiver with $m_{ij}$
     arrows from $i$ to $j$ (record O000265).
 
@@ -52,3 +57,117 @@ properties:
   - property: unital
     value: true
     justification: The sum of the identity matrices of the simple factors is the identity.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors
+  path: definitions/Catalogue/RadicalSquareZeroAlgebrasMatrixFactors.lean
+  declarations:
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors
+      lines: [101, 108]
+      source: |-
+        /-- The split algebra with radical square zero `R(b, M)` over a field `F`: the simple factors
+        `M_{b_i}(F)` and `m_ij` copies of the bimodules `F^{b_i × b_j}`, in which `M_{b_i}(F)` acts on
+        `F^{b_i × b_j}` on the left and `M_{b_j}(F)` on the right by matrix multiplication, distinct simple
+        factors multiply to zero, a simple factor acts by zero on the blocks that do not match its index,
+        and the product of two bimodule elements is zero. -/
+        abbrev RadicalSquareZeroAlgebrasMatrixFactors (t : ℕ) (b : Fin t → ℕ) (M : Fin t → Fin t → ℕ)
+            (F : Type*) [Field F] : Type _ :=
+          StructAlg F (RadicalSquareZeroAlgebrasMatrixFactors.tensor t b M F)
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.basis
+      lines: [110, 116]
+      source: |-
+        /-- The basis of matrix units of `R(b, M)`, numbered by
+        `RadicalSquareZeroAlgebrasMatrixFactors.indexEquiv`. -/
+        noncomputable def RadicalSquareZeroAlgebrasMatrixFactors.basis (t : ℕ) (b : Fin t → ℕ)
+            (M : Fin t → Fin t → ℕ) (F : Type*) [Field F] :
+            Basis (Fin (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j)) F
+              (RadicalSquareZeroAlgebrasMatrixFactors t b M F) :=
+          StructAlg.basis
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.tensor
+      lines: [92, 97]
+      source: |-
+        /-- The structure constants of `R(b, M)` in the basis of matrix units: the product of two matrix
+        units is `1` times their product when `IsProduct` holds, and `0` otherwise. -/
+        def tensor (t : ℕ) (b : Fin t → ℕ) (M : Fin t → Fin t → ℕ) (F : Type*) [Field F] :
+            Tensor (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j) (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j)
+              (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j) F :=
+          numbered (indexEquiv t b M) (relTensor IsProduct fun _ _ => 1)
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.IsProduct
+      lines: [48, 54]
+      source: |-
+        /-- The relation `IsProduct x y z` that the product of the matrix units `x = E_pq` of `β` and
+        `y = E_q'r` of `β'` is `z`: the column block of `β` is the row block of `β'`, `q = q'`, not both
+        `β` and `β'` are bimodule summands, and `z` is the unit `E_pr` of `β` when `β` is a bimodule
+        summand and of `β'` otherwise. -/
+        def IsProduct {t : ℕ} {b : Fin t → ℕ} {M : Fin t → Fin t → ℕ} (x y z : Index t b M) : Prop :=
+          colBlock x.1 = rowBlock y.1 ∧ (x.2.2 : ℕ) = y.2.1 ∧ ¬ (x.1.isRight ∧ y.1.isRight) ∧
+            z.1 = (if x.1.isRight then x.1 else y.1) ∧ (z.2.1 : ℕ) = x.2.1 ∧ (z.2.2 : ℕ) = y.2.2
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.IsProduct.decidable
+      lines: [56, 60]
+      source: |-
+        /-- Whether a matrix unit is the product of two others is decidable. -/
+        instance IsProduct.decidable {t : ℕ} {b : Fin t → ℕ} {M : Fin t → Fin t → ℕ}
+            (x y z : Index t b M) :
+            Decidable (IsProduct x y z) := by
+          unfold IsProduct; infer_instance
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.Kind
+      lines: [30, 32]
+      source: |-
+        /-- The summands: `inl i` is the simple factor `M_{b_i}(F)`, and `inr ⟨(i, j), c⟩` the copy `c` of
+        the bimodule `F^{b_i × b_j}`. -/
+        abbrev Kind (t : ℕ) (M : Fin t → Fin t → ℕ) : Type := Fin t ⊕ (Σ ij : Fin t × Fin t, Fin (M ij.1 ij.2))
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.rowBlock
+      lines: [34, 37]
+      source: |-
+        /-- The block of the rows of a summand. -/
+        def rowBlock {t : ℕ} {M : Fin t → Fin t → ℕ} : Kind t M → Fin t
+          | .inl i => i
+          | .inr ⟨ij, _⟩ => ij.1
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.colBlock
+      lines: [39, 42]
+      source: |-
+        /-- The block of the columns of a summand. -/
+        def colBlock {t : ℕ} {M : Fin t → Fin t → ℕ} : Kind t M → Fin t
+          | .inl i => i
+          | .inr ⟨ij, _⟩ => ij.2
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.Index
+      lines: [44, 46]
+      source: |-
+        /-- The basis elements: the matrix unit `E_pq` of the summand `β` is `⟨β, (p, q)⟩`. -/
+        abbrev Index (t : ℕ) (b : Fin t → ℕ) (M : Fin t → Fin t → ℕ) : Type :=
+          Σ β : Kind t M, Fin (b (rowBlock β)) × Fin (b (colBlock β))
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.indexEquiv
+      lines: [74, 90]
+      source: |-
+        /-- The numbering of the basis: the simple factors `M_{b_i}(F)` in the order of `i`, then the
+        bimodule summands ordered by `(i, j)` and then by the copy `c`, the matrix units of each summand
+        in row-major order. -/
+        def indexEquiv (t : ℕ) (b : Fin t → ℕ) (M : Fin t → Fin t → ℕ) :
+            Fin (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j) ≃ Index t b M :=
+          (finCongr (dim_eq t b M)).trans <| finSumFinEquiv.symm.trans <|
+            (Equiv.sumCongr
+              (finSigmaFinEquiv.symm.trans (Equiv.sigmaCongrRight fun _ => finProdFinEquiv.symm))
+              (finSigmaFinEquiv.symm.trans <|
+                (Equiv.sigmaCongrLeft (β := fun ij : Fin t × Fin t => Fin (M ij.1 ij.2 * (b ij.1 * b ij.2)))
+                  finProdFinEquiv.symm).trans <|
+                (Equiv.sigmaCongrRight fun _ => finProdFinEquiv.symm.trans <|
+                  (Equiv.prodCongr (Equiv.refl _) finProdFinEquiv.symm).trans
+                    (Equiv.sigmaEquivProd _ _).symm).trans
+                  (Equiv.sigmaAssoc fun (ij : Fin t × Fin t) (_ : Fin (M ij.1 ij.2)) =>
+                    Fin (b ij.1) × Fin (b ij.2)).symm)).trans
+              (Equiv.sumSigmaDistrib fun β : Kind t M => Fin (b (rowBlock β)) × Fin (b (colBlock β))).symm
+    - name: Catalogue.RadicalSquareZeroAlgebrasMatrixFactors.dim_eq
+      lines: [62, 72]
+      source: |-
+        /-- The dimension `∑_i b_i^2 + ∑_{i,j} m_ij b_i b_j`, written as the sum over the simple factors and
+        the sum over the pairs `(i, j)` numbered by `finProdFinEquiv`. -/
+        theorem dim_eq (t : ℕ) (b : Fin t → ℕ) (M : Fin t → Fin t → ℕ) :
+            ∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j =
+              ∑ i, b i * b i + ∑ k : Fin (t * t), M (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 *
+                (b (finProdFinEquiv.symm k).1 * b (finProdFinEquiv.symm k).2) := by
+          congr 1
+          · exact sum_congr rfl fun i _ => sq (b i)
+          · rw [finProdFinEquiv.symm.sum_comp (fun ij : Fin t × Fin t => M ij.1 ij.2 * (b ij.1 * b ij.2)),
+              Fintype.sum_prod_type]
+            exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => mul_assoc _ _ _

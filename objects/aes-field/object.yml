@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000375
+name: AES field
+slug: aes-field
+symbol: '\mathrm{GF}(2^8)'
+aliases:
+  - Rijndael field
+  - GF(2^8) modulo x^8 + x^4 + x^3 + x + 1
+summary: >-
+  The field with 256 elements in the polynomial basis defined by
+  x⁸ + x⁴ + x³ + x + 1, whose elements are the bytes of the AES block cipher.
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient, characteristic-two]
+structure: algebra
+
+families: [F000185]
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be the field with two elements, and let
+    $m \coloneqq y^8 + y^4 + y^3 + y + 1$, an irreducible polynomial over $K$.
+    The AES field is the quotient $K[y]/(m)$, with basis
+    $1, y, \ldots, y^7$. The byte with bits $b_7b_6 \cdots b_0$, read from the
+    most significant bit, is the element $\sum_{i=0}^{7} b_iy^i$, so that
+    addition is the exclusive or of bytes. The product of $y^i$ and $y^j$ is
+    the remainder of $y^{i+j}$ on division by $m$, which follows from
+    $y^8 = y^4 + y^3 + y + 1$; for example, the bytes $\{57\}$ and $\{83\}$
+    multiply to $\{c1\}$.
+
+dimension: 8
+basis: ['1', 'y', 'y^2', 'y^3', 'y^4', 'y^5', 'y^6', 'y^7']
+
+relationships:
+  - type: specialization-of
+    object: O000378
+    bindings: {n: 8, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: It is the binary field of degree 8 with the field polynomial of AES.
+  - type: specialization-of
+    object: O000118
+    bindings: {n: 8, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: >-
+      It is the extension of degree 8 of the field with two elements, in the
+      polynomial basis of $y^8 + y^4 + y^3 + y + 1$.
+
+references: [P000875, P000876, P000325]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aes-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $K[y]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aes-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $K[y]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aes-commutative}
+  - property: field
+    value: true
+    justification: >-
+      The polynomial $m$ has no root in $K$ and is divisible by none of the
+      irreducible polynomials of degree 2, 3, or 4 over $K$, so it is
+      irreducible and $(m)$ is a maximal ideal.
+    references: [P000875]
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aes-field}
+  - property: simple
+    value: true
+    justification: A field has no ideals other than $0$ and itself.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: aes-simple}
+
+featured_maps: [M001350, M001351, M001352, M001353]
+
+links:
+  "Finite field arithmetic § Rijndael's (AES) finite field, Wikipedia": "https://en.wikipedia.org/wiki/Finite_field_arithmetic#Rijndael's_(AES)_finite_field"
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesField
+  path: definitions/Catalogue/AesField.lean
+  declarations:
+    - name: Catalogue.AesField
+      lines: [17, 21]
+      source: |-
+        /-- The AES field `K[y]/(m)`, where `K` is the field with two elements and
+        `m := y^8 + y^4 + y^3 + y + 1`. -/
+        abbrev AesField : Type :=
+          AdjoinRoot (Polynomial.X ^ 8 + Polynomial.X ^ 4 + Polynomial.X ^ 3 + Polynomial.X + 1 :
+            Polynomial (ZMod 2))
+    - name: Catalogue.AesField.basis
+      lines: [23, 25]
+      source: |-
+        /-- The basis `1, y, …, y^7` of the AES field. -/
+        noncomputable def AesField.basis : Basis (Fin 8) (ZMod 2) AesField :=
+          monicQuotientBasis _ 8 (by compute_degree!) (by simp [Polynomial.coeff_X, Polynomial.coeff_one])
+    - name: Catalogue.AesField.ofByte
+      lines: [27, 30]
+      source: |-
+        /-- The element `∑ b_i y^i` of the AES field for the byte with bits `b_7 ⋯ b_0`, the binary
+        digits of `b`. -/
+        noncomputable def AesField.ofByte (b : ℕ) : AesField :=
+          AesField.basis.equivFun.symm fun i => if b.testBit i then 1 else 0

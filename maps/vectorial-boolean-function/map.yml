@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001397
+kind: polynomial
+name: Vectorial Boolean function
+slug: vectorial-boolean-function
+symbol: 'S\colon \mathbb{F}_2^n \to \mathbb{F}_2^m'
+
+aliases:
+  - S-box
+  - Substitution box
+  - (n, m)-function
+
+summary: >-
+  A fixed map from n bits to m bits, given by its table of values, such as the
+  substitution box of a block cipher, regarded as the polynomial map whose
+  coordinates are its algebraic normal forms.
+
+tags: [algebra, polynomial, characteristic-two]
+
+operation: s-box
+
+polynomial: {equality: pointwise}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of input bits.
+  m:
+    type: positive-integer
+    description: The number of output bits.
+  S:
+    type: other
+    description: >-
+      A function from $K^n$ to $K^m$, given by its table of $2^n$ values.
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: The input bits $x_1, \ldots, x_n$.
+output:
+  symbol: 'S(x)'
+  dimension: {expression: 'm'}
+  description: The output bits $S(x)_1, \ldots, S(x)_m$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Over the field $K$ with two elements, every function from $K^n$ to $K$ is
+    the value of a unique polynomial of degree at most one in each variable,
+    its algebraic normal form, and the equality of polynomial maps is
+    pointwise. For $u, v \in K^n$ write $v \preceq u$ when $v_i \le u_i$ for
+    every $i$, and $x^u \coloneqq x_1^{u_1} \cdots x_n^{u_n}$. The coordinates of
+    $S$ are the polynomials, for $1 \le j \le m$,
+  expression: >-
+    S(x)_j \coloneqq \sum_{u \in K^n} a_{j,u}\,x^u\,, \qquad a_{j,u} \coloneqq \sum_{v \preceq u} S(v)_j\,.
+
+references: [P000894]
+
+links:
+  Rijndael S-box, Wikipedia: https://en.wikipedia.org/wiki/Rijndael_S-box
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.VectorialBooleanFunction
+  path: definitions/Catalogue/Maps/VectorialBooleanFunction.lean
+  declarations:
+    - name: Catalogue.vectorialBooleanFunction
+      lines: [15, 21]
+      source: |-
+        /-- The vectorial Boolean function `S : K^n → K^m` over the field `K` with two elements, given by
+        its table, as the function computed by its algebraic normal form: coordinate `j` is
+        `S(x)_j := ∑_u a_{j,u} x^u` with `x^u := x_1^{u_1} ⋯ x_n^{u_n}` and
+        `a_{j,u} := ∑_{v ⪯ u} S(v)_j`. The record asks for `n, m ≥ 1`; the definition also accepts `0`. -/
+        def vectorialBooleanFunction (n m : ℕ) (S : (Fin n → ZMod 2) → (Fin m → ZMod 2)) :
+            (Fin n → ZMod 2) → (Fin m → ZMod 2) :=
+          fun x j => ∑ u : Fin n → ZMod 2, anfCoeff S j u * ∏ i, x i ^ (u i).val
+    - name: Catalogue.anfCoeff
+      lines: [9, 13]
+      source: |-
+        /-- The coefficient `a_{j,u} := ∑_{v ⪯ u} S(v)_j` of the monomial `x^u` in the algebraic normal
+        form of coordinate `j` of `S`, where `v ⪯ u` when `v_i ≤ u_i` for every `i`. -/
+        def anfCoeff {n m : ℕ} (S : (Fin n → ZMod 2) → (Fin m → ZMod 2)) (j : Fin m)
+            (u : Fin n → ZMod 2) : ZMod 2 :=
+          ∑ v ∈ Finset.univ.filter (fun v : Fin n → ZMod 2 => ∀ i, (v i).val ≤ (u i).val), S v j

@@ -9,12 +9,13 @@ summary: >-
   arrows carry labels from a finite group, composed by composing the maps and
   multiplying the labels.
 tags: [algebra, associative-algebra, combinatorial-algebra, group-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
   G:
     type: other
-    description: A finite group.
+    description: A finite group with an enumeration of its elements.
   n:
     type: positive-integer
     description: The size of the set.
@@ -36,19 +37,188 @@ construction:
 
     defined on the domain of $\sigma\tau$. The algebra has basis $e_m$ for
     $m \in G \wr R_n$, and $e_m e_{m'} \coloneqq e_{m m'}$, so the dimension
-    is $\sum_{k=0}^{n} \binom{n}{k}^2 k!\, |G|^k$.
+    is $\sum_{k=0}^{n} \binom{n}{k}^2 k!\, |G|^k$. Let
+    $\gamma_1, \ldots, \gamma_{|G|}$ be the given enumeration of $G$. Write
+    $(\sigma, g)$ as the word $w_1 \cdots w_n$ with
+    $w_x \coloneqq (\sigma(x), g(x))$ on the domain of $\sigma$ and
+    $w_x \coloneqq \varnothing$ outside it, order the letters with
+    $\varnothing$ first and then the pairs $(v, \gamma_k)$ by $v$ and then by
+    $k$, and order the basis lexicographically by these words.
 
 properties:
   - property: associative
     value: true
     justification: The product is composition of labelled partial maps, which is associative.
+    proof: {graph: semigroup-algebras-properties, node: wrook-associative}
   - property: unital
     value: true
     justification: The identity bijection with all labels equal to the identity of $G$ is the identity.
+    proof: {graph: semigroup-algebras-properties, node: wrook-unital}
   - property: semisimple
     value: true
     assumptions:
       - {parameter: F, predicate: custom, condition: F is the field of complex numbers.}
     references: [P000283, P000431]
     justification: The monoid is a finite inverse monoid, and Malandro, Section 3, recalls Munn's theorem that the complex algebra of a finite inverse semigroup is semisimple.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+      - {parameter: G, predicate: custom, condition: "$G$ is abelian."}
+    justification: >-
+      The monoid $G \wr R_1$ consists of the empty map and the maps $1 \mapsto 1$ with a label in
+      $G$, which multiply as in $G$.
+    proof: {graph: semigroup-algebras-properties, node: wrook-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The partial maps $1 \mapsto 1$ and $1 \mapsto 2$, undefined elsewhere, compose to the empty
+      map in one order and to $1 \mapsto 2$ in the other.
+    proof: {graph: semigroup-algebras-properties, node: wrook-not-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: G, predicate: custom, condition: "$G$ is not abelian."}
+    justification: >-
+      The maps $1 \mapsto 1$ with labels $g$ and $h$ with $gh \ne hg$ compose to the maps with
+      labels $gh$ and $hg$.
+    proof: {graph: semigroup-algebras-properties, node: wrook-not-commutative-group}
+
 references: [P000283]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.WreathRookMonoidAlgebras
+  path: definitions/Catalogue/WreathRookMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.WreathRookMonoidAlgebras
+      lines: [210, 215]
+      source: |-
+        /-- The wreath rook monoid algebra `F[G ≀ R_n]` over a field `F`: the algebra with basis `e_m` for
+        `m ∈ G ≀ R_n` and product `e_m e_{m'} := e_{m m'}`. The record takes `n ≥ 1`; the definition also
+        accepts `n = 0`. -/
+        abbrev WreathRookMonoidAlgebras {G : Type*} [Group G] [DecidableEq G] (n : ℕ) {m : ℕ}
+            (eG : Fin m ≃ G) (F : Type*) [Field F] : Type _ :=
+          MonoidAlgebra F (WreathRookMonoidAlgebras.monoid n eG).Carrier
+    - name: Catalogue.WreathRookMonoidAlgebras.basis
+      lines: [217, 222]
+      source: |-
+        /-- The basis `e_m` of `F[G ≀ R_n]`, in the lexicographic order of the words. -/
+        noncomputable def WreathRookMonoidAlgebras.basis {G : Type*} [Group G] [DecidableEq G] (n : ℕ)
+            {m : ℕ} (eG : Fin m ≃ G) (F : Type*) [Field F] :
+            Basis (Fin (WreathRookMonoidAlgebras.monoid n eG).elems.length) F
+              (WreathRookMonoidAlgebras n eG F) :=
+          (WreathRookMonoidAlgebras.monoid n eG).basis F
+    - name: Catalogue.WreathRookMonoidAlgebras.monoid
+      lines: [130, 208]
+      source: |-
+        /-- The wreath product monoid `G ≀ R_n` of a finite group `G`, enumerated by `eG`, and the rook
+        monoid: the pairs `(σ, g)` of a partial bijection `σ` of `{1, …, n}` and a function `g` from the
+        domain of `σ` to `G`, with the product `(σ, g)(τ, h) := (στ, x ↦ g(τ(x)) h(x))`, as the words of
+        length `n` over `letters n eG` whose partial maps are injective, in lexicographic order. -/
+        def WreathRookMonoidAlgebras.monoid {G : Type*} [Group G] [DecidableEq G] (n : ℕ) {m : ℕ}
+            (eG : Fin m ≃ G) : ListMonoid (List (ℕ × G)) where
+          elems := (words (WreathRookMonoidAlgebras.letters n eG) n).filter
+            WreathRookMonoidAlgebras.IsInjective
+          mul := WreathRookMonoidAlgebras.mul
+          one := (pid n).map fun v => (v, 1)
+          nodup := (nodup_words (WreathRookMonoidAlgebras.nodup_letters n eG) n).filter _
+          one_mem := by
+            refine List.mem_filter.mpr ⟨mem_words.mpr ⟨by simp [pid], fun p hp => ?_⟩, ?_⟩
+            · obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hp
+              exact WreathRookMonoidAlgebras.mem_letters.mpr (Or.inr hv)
+            · simp only [WreathRookMonoidAlgebras.IsInjective, List.map_map, decide_eq_true_eq]
+              simp only [Function.comp_def, List.map_id']
+              rw [filter_pid]
+              exact (pid_pairwise_lt n).imp Nat.ne_of_lt
+          mul_mem := by
+            intro f hf g hg
+            simp only [List.mem_filter, mem_words] at hf hg ⊢
+            refine ⟨⟨by simp [WreathRookMonoidAlgebras.mul, hg.1.1], fun p hp => ?_⟩, ?_⟩
+            · obtain ⟨q, -, rfl⟩ := List.mem_map.mp hp
+              simp only [WreathRookMonoidAlgebras.act]
+              split_ifs with h₁ h₂
+              · exact WreathRookMonoidAlgebras.mem_letters.mpr (Or.inl rfl)
+              · exact WreathRookMonoidAlgebras.mem_letters.mpr (Or.inl rfl)
+              · refine WreathRookMonoidAlgebras.mem_letters.mpr (Or.inr ?_)
+                rw [List.getD_eq_getElem?_getD] at h₂ ⊢
+                cases hr : f[q.1 - 1]? with
+                | none => simp [hr] at h₂
+                | some r =>
+                  have := hf.1.2 r (List.mem_of_getElem? hr)
+                  simp only [Option.getD_some]
+                  rcases WreathRookMonoidAlgebras.mem_letters.mp this with h | h
+                  · simp [hr, h] at h₂
+                  · exact h
+            · simp only [WreathRookMonoidAlgebras.IsInjective, decide_eq_true_eq] at hf hg ⊢
+              rw [WreathRookMonoidAlgebras.map_fst_mul]
+              refine pairwise_pmul hg.2 fun u v _ _ huv hfu hfv => ?_
+              rcases Nat.lt_or_gt_of_ne huv with h | h
+              · exact getD_rel_of_pairwise hf.2 (by omega) hfu hfv
+              · exact (getD_rel_of_pairwise hf.2 (by omega) hfv hfu).symm
+          one_mul := by
+            intro f hf
+            simp only [List.mem_filter, mem_words] at hf
+            conv_rhs => rw [← List.map_id f]
+            refine List.map_congr_left fun p hp => ?_
+            have hpl := hf.1.2 p hp
+            simp only [WreathRookMonoidAlgebras.act, id]
+            by_cases h0 : p.1 = 0
+            · simp [WreathRookMonoidAlgebras.eq_of_mem_letters hpl h0]
+            · rcases WreathRookMonoidAlgebras.mem_letters.mp hpl with h | h
+              · exact absurd (by rw [h]) h0
+              · have hn : p.1 - 1 < n := by
+                  simp only [pid, List.mem_map, List.mem_range] at h
+                  omega
+                have hget : ((pid n).map fun v => (v, (1 : G))).getD (p.1 - 1) (0, 1) = (p.1, 1) := by
+                  have hlen : p.1 - 1 < ((pid n).map fun v => (v, (1 : G))).length := by simp [pid, hn]
+                  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen, Option.getD_some]
+                  simp only [List.getElem_map, pid, List.getElem_range, Prod.mk.injEq, and_true]
+                  omega
+                rw [hget]
+                simp [h0]
+          mul_one := by
+            intro f hf
+            simp only [List.mem_filter, mem_words] at hf
+            apply List.ext_getElem
+            · simp [WreathRookMonoidAlgebras.mul, pid, hf.1.1]
+            · intro i h₁ h₂
+              simp only [WreathRookMonoidAlgebras.mul, pid, List.map_map, List.getElem_map,
+                List.getElem_range, Function.comp_apply, WreathRookMonoidAlgebras.act,
+                Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel, List.getD_eq_getElem?_getD,
+                List.getElem?_eq_getElem h₂, Option.getD_some, _root_.mul_one]
+              split_ifs with h
+              · exact (WreathRookMonoidAlgebras.eq_of_mem_letters (hf.1.2 _ (List.getElem_mem _)) h).symm
+              · rfl
+          mul_assoc := fun f _ g _ h _ => WreathRookMonoidAlgebras.mul_assoc f g h
+    - name: Catalogue.WreathRookMonoidAlgebras.letters
+      lines: [22, 25]
+      source: |-
+        /-- The letters of the words: `(0, 1)` for a point outside the domain, then the pairs `(v, eG k)`
+        for `1 ≤ v ≤ n` and `k < m`, by `v` and then by `k`. -/
+        def letters {G : Type*} [Group G] (n : ℕ) {m : ℕ} (eG : Fin m ≃ G) : List (ℕ × G) :=
+          (0, 1) :: (pid n).flatMap fun v => (List.finRange m).map fun k => (v, eG k)
+    - name: Catalogue.WreathRookMonoidAlgebras.mul
+      lines: [34, 36]
+      source: |-
+        /-- The product `(σ, g)(τ, h) := (στ, x ↦ g(τ(x)) h(x))` of words. -/
+        def mul {G : Type*} [Group G] (f g : List (ℕ × G)) : List (ℕ × G) :=
+          g.map (act f)
+    - name: Catalogue.WreathRookMonoidAlgebras.act
+      lines: [27, 32]
+      source: |-
+        /-- The image of a letter `(τ(x), h(x))` under left multiplication by `(σ, g)`: `(0, 1)` when
+        `τ(x)` is undefined or not in the domain of `σ`, and `(σ(τ(x)), g(τ(x)) h(x))` otherwise. -/
+        def act {G : Type*} [Group G] (f : List (ℕ × G)) (p : ℕ × G) : ℕ × G :=
+          if p.1 = 0 then (0, 1) else
+            let r := f.getD (p.1 - 1) (0, 1)
+            if r.1 = 0 then (0, 1) else (r.1, r.2 * p.2)
+    - name: Catalogue.WreathRookMonoidAlgebras.IsInjective
+      lines: [38, 41]
+      source: |-
+        /-- The condition that the partial map of a word is injective: its nonzero first components are
+        distinct. -/
+        def IsInjective {G : Type*} (f : List (ℕ × G)) : Bool :=
+          decide ((f.map Prod.fst).filter (· ≠ 0)).Nodup

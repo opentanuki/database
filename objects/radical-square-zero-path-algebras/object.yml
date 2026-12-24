@@ -9,6 +9,7 @@ summary: >-
   by the vertices and the arrows, in which every product of two arrows
   vanishes.
 tags: [algebra, associative-algebra, quiver-algebra]
+structure: algebra
 families: [F000173]
 
 parameters:
@@ -27,10 +28,12 @@ construction:
   definition: |
     Let $Q$ have vertex set $Q_0$ and arrow set $Q_1$, with source and target
     maps $s$ and $t$, and let $J$ be the ideal of the path algebra $FQ$
-    spanned by the paths of positive length. The algebra is $FQ/J^2$. Its basis
-    consists of the trivial paths $e_i$ for $i \in Q_0$ followed by the arrows,
-    so its dimension is $|Q_0| + |Q_1|$. Reading paths from left to right, the
-    nonzero products of basis elements are
+    spanned by the paths of positive length. The algebra is $FQ/J^2$. Number
+    the vertices $1, \ldots, v$ and the arrows $\alpha_1, \ldots, \alpha_a$,
+    and write $e_i$ for the trivial path at the vertex $i$; the basis is
+    $e_1, \ldots, e_v, \alpha_1, \ldots, \alpha_a$, so the dimension is
+    $|Q_0| + |Q_1|$. Reading paths from left to right, the nonzero products of
+    basis elements are
 
     $$e_i e_i \coloneqq e_i\,, \qquad e_{s(\alpha)}\, \alpha \coloneqq \alpha\,, \qquad \alpha\, e_{t(\alpha)} \coloneqq \alpha\,,$$
 
@@ -44,9 +47,102 @@ properties:
     value: true
     references: [P000411]
     justification: The algebra is a quotient of the associative path algebra by a two-sided ideal.
+    proof: {graph: quiver-algebras-properties, node: rsz-associative}
   - property: unital
     value: true
     references: [P000411]
     justification: The sum of the trivial paths is the identity.
+    proof: {graph: quiver-algebras-properties, node: rsz-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: Q, predicate: custom, condition: "Every arrow of Q is a loop."}
+    justification: >-
+      When every arrow is a loop, $e_i\alpha = \alpha e_i$ for every arrow $\alpha$ and vertex $i$,
+      and every product of two arrows is $0$.
+    proof: {graph: quiver-algebras-properties, node: rsz-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: Q, predicate: custom, condition: "Some arrow of Q joins two distinct vertices."}
+    justification: >-
+      An arrow $\alpha$ from $s(\alpha)$ to $t(\alpha) \neq s(\alpha)$ satisfies
+      $e_{s(\alpha)}\alpha = \alpha$ and $\alpha e_{s(\alpha)} = 0$.
+    proof: {graph: quiver-algebras-properties, node: rsz-not-commutative}
 
 references: [P000411]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.RadicalSquareZeroPathAlgebras
+  path: definitions/Catalogue/RadicalSquareZeroPathAlgebras.lean
+  declarations:
+    - name: Catalogue.RadicalSquareZeroPathAlgebras
+      lines: [45, 52]
+      source: |-
+        /-- The radical-square-zero path algebra `FQ/J²` of the quiver `Q` with `v` vertices, `a` arrows,
+        and source and target maps `s` and `t`, over a field `F`: the quotient of the path algebra by the
+        square of the ideal of paths of positive length, with the basis of trivial paths and arrows, in
+        which `e_i e_i = e_i`, `e_{s(α)} α = α`, `α e_{t(α)} = α`, and every other product of basis
+        elements is zero. -/
+        abbrev RadicalSquareZeroPathAlgebras (v a : ℕ) (s t : Fin a → Fin v) (F : Type*) [Field F] :
+            Type _ :=
+          StructAlg F (RadicalSquareZeroPathAlgebras.tensor v a s t F)
+    - name: Catalogue.RadicalSquareZeroPathAlgebras.basis
+      lines: [54, 58]
+      source: |-
+        /-- The basis of `FQ/J²`: the trivial path `e_i` has the index `i`, and the arrow `α` the index
+        `v + α`. -/
+        noncomputable def RadicalSquareZeroPathAlgebras.basis (v a : ℕ) (s t : Fin a → Fin v) (F : Type*)
+            [Field F] : Basis (Fin (v + a)) F (RadicalSquareZeroPathAlgebras v a s t F) :=
+          StructAlg.basis
+    - name: Catalogue.RadicalSquareZeroPathAlgebras.tensor
+      lines: [36, 41]
+      source: |-
+        /-- The structure constants of `FQ/J²` in the basis of trivial paths followed by arrows: the
+        product of two basis paths is `1` times their product when `IsProduct` holds, and `0`
+        otherwise. -/
+        def tensor (v a : ℕ) (s t : Fin a → Fin v) (F : Type*) [Field F] :
+            Tensor (v + a) (v + a) (v + a) F :=
+          numbered finSumFinEquiv.symm (relTensor (IsProduct s t) fun _ _ => 1)
+    - name: Catalogue.RadicalSquareZeroPathAlgebras.IsProduct
+      lines: [22, 29]
+      source: |-
+        /-- The relation `IsProduct s t p q r` that the product of the basis paths `p` and `q` is the
+        basis path `r`, for trivial paths `inl i` and arrows `inr α`: `e_i e_i = e_i`, `e_{s(α)} α = α`,
+        and `α e_{t(α)} = α`. -/
+        def IsProduct {v a : ℕ} (s t : Fin a → Fin v) : Fin v ⊕ Fin a → Fin v ⊕ Fin a → Fin v ⊕ Fin a → Prop
+          | .inl i, .inl j, r => i = j ∧ r = .inl i
+          | .inl i, .inr β, r => s β = i ∧ r = .inr β
+          | .inr α, .inl j, r => t α = j ∧ r = .inr α
+          | .inr _, .inr _, _ => False
+    - name: Catalogue.RadicalSquareZeroPathAlgebras.IsProduct.decidable
+      lines: [31, 34]
+      source: |-
+        /-- Whether a basis path is the product of two others is decidable. -/
+        instance IsProduct.decidable {v a : ℕ} (s t : Fin a → Fin v) (p q r : Fin v ⊕ Fin a) :
+            Decidable (IsProduct s t p q r) := by
+          cases p <;> cases q <;> unfold IsProduct <;> infer_instance
+    - name: Catalogue.RadicalSquareZeroPathAlgebras.one
+      lines: [75, 77]
+      source: |-
+        /-- The coordinates of the identity, the sum of the trivial paths. -/
+        def one (v a : ℕ) (F : Type*) [Field F] : Fin (v + a) → F :=
+          fun x => if (x : ℕ) < v then 1 else 0
+    - name: Catalogue.RadicalSquareZeroPathAlgebras.instRing
+      lines: [110, 116]
+      source: |-
+        /-- `FQ/J²` is an associative ring whose identity is the sum of the trivial paths. -/
+        noncomputable instance RadicalSquareZeroPathAlgebras.instRing (v a : ℕ) (s t : Fin a → Fin v)
+            (F : Type*) [Field F] : Ring (RadicalSquareZeroPathAlgebras v a s t F) :=
+          StructAlg.ring (show StructAlg _ _ from RadicalSquareZeroPathAlgebras.one v a F)
+            (StructAlg.mul_of_isLeftUnit RadicalSquareZeroPathAlgebras.one_isLeftUnit)
+            (StructAlg.mul_of_isRightUnit RadicalSquareZeroPathAlgebras.one_isRightUnit)
+            (StructAlg.mul_assoc_of_isAssoc RadicalSquareZeroPathAlgebras.tensor_assoc)
+    - name: Catalogue.RadicalSquareZeroPathAlgebras.instAlgebra
+      lines: [118, 121]
+      source: |-
+        /-- `FQ/J²` is an associative unital `F`-algebra. -/
+        noncomputable instance RadicalSquareZeroPathAlgebras.instAlgebra (v a : ℕ) (s t : Fin a → Fin v)
+            (F : Type*) [Field F] : Algebra F (RadicalSquareZeroPathAlgebras v a s t F) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

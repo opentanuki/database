@@ -13,6 +13,7 @@ tags:
   - algebra
   - associative-algebra
   - clifford-algebra
+structure: algebra
 
 families: [F000145]
 
@@ -59,6 +60,7 @@ properties:
   - property: unital
     value: true
     justification: The basis element $e_\emptyset$ is the identity.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: cl-unital}
   - property: associative
     value: true
     justification: >-
@@ -66,11 +68,13 @@ properties:
       difference, and $\varepsilon$ is multiplicative under symmetric
       difference, so both bracketings of $e_Se_Te_U$ equal
       $(-1)^{N(S,T) + N(S,U) + N(T,U)}\varepsilon(S \cap T)\varepsilon(S \cap U)\varepsilon(T \cap U)\,e_{S \triangle T \triangle U}$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: cl-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: R, predicate: characteristic-equal, value: 2}
     justification: In characteristic two every sign in the product is $1$, so $e_Se_T = e_Te_S$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: cl-commutative-char-two}
   - property: commutative
     value: false
     assumptions:
@@ -80,6 +84,7 @@ properties:
       - {parameter: R, predicate: characteristic-not-equal, value: 2}
       - {parameter: R, predicate: nonzero-ring}
     justification: The product $e_1e_2 = e_{\{1,2\}}$ differs from $e_2e_1 = -e_{\{1,2\}}$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: cl-not-commutative}
   - property: simple
     value: true
     assumptions:
@@ -96,6 +101,15 @@ properties:
       $Cl_{p+1,q+1}(R) \cong Cl_{p,q}(R) \otimes Cl_{1,1}(R)$, so that
       $Cl_{p,p}(R) \cong M_{2^p}(R)$, which is simple over a field.
     references: [P000335, P000336]
+    proof: {graph: clifford-and-exterior-algebras-properties, node: cl-simple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_{\{1, \ldots, p+q\}}$ pairs $e_S$ with $e_T$ to
+      $\pm 1$ when $T$ is the complement of $S$ and to $0$ otherwise, which is nondegenerate.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: cl-frobenius}
 
 relationships:
   - type: isomorphic-to
@@ -121,3 +135,61 @@ relationships:
 links:
   Clifford algebra, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra
   Clifford Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/CliffordAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CliffordAlgebras
+  path: definitions/Catalogue/CliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.CliffordAlgebras
+      lines: [32, 36]
+      source: |-
+        /-- The Clifford algebra `Cl_{p,q}(R)` of the quadratic form
+        `x_1^2 + ⋯ + x_p^2 - x_{p+1}^2 - ⋯ - x_{p+q}^2` over a commutative ring `R`, with the basis of
+        blades `e_S` and the product `e_S e_T := (-1)^N(S, T) ε(S ∩ T) e_{S △ T}`. -/
+        abbrev CliffordAlgebras (p q : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (CliffordAlgebras.tensor p q R)
+    - name: Catalogue.CliffordAlgebras.basis
+      lines: [38, 41]
+      source: |-
+        /-- The basis of blades `e_S` of `Cl_{p,q}(R)`, where `e_S` has the index `∑ s ∈ S, 2^(s-1)`. -/
+        noncomputable def CliffordAlgebras.basis (p q : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (2 ^ (p + q))) R (CliffordAlgebras p q R) :=
+          StructAlg.basis
+    - name: Catalogue.CliffordAlgebras.tensor
+      lines: [25, 30]
+      source: |-
+        /-- The structure constants of `Cl_{p,q}(R)` in the basis of blades:
+        `e_S e_T := (-1)^N(S, T) ε(S ∩ T) e_{S △ T}`, where the index of `S △ T` is the exclusive or of
+        the indices of `S` and `T`. -/
+        def CliffordAlgebras.tensor (p q : ℕ) (R : Type*) [CommRing R] :
+            Tensor (2 ^ (p + q)) (2 ^ (p + q)) (2 ^ (p + q)) R :=
+          fun a b c => if (a : ℕ) ^^^ (b : ℕ) = c then CliffordAlgebras.sign p q R a b else 0
+    - name: Catalogue.CliffordAlgebras.sign
+      lines: [16, 23]
+      source: |-
+        /-- The sign `(-1)^N(S, T) ε(S ∩ T)` of the product `e_S e_T`, where `S` and `T` are the sets of
+        binary digits of `a` and `b` (digit `s` standing for the generator `e_{s+1}`): `N(S, T)` counts
+        the pairs `(s, t) ∈ S × T` with `s > t`, and `ε(S ∩ T)` is `-1` raised to the number of elements
+        of `S ∩ T` whose generators square to `-1`, the digits `s ≥ p`. -/
+        def CliffordAlgebras.sign (p q : ℕ) (R : Type*) [CommRing R] (a b : ℕ) : R :=
+          (-1) ^ (univ.filter fun st : Fin (p + q) × Fin (p + q) =>
+              st.2 < st.1 ∧ a.testBit st.1 ∧ b.testBit st.2).card *
+            (-1) ^ (univ.filter fun s : Fin (p + q) => p ≤ (s : ℕ) ∧ a.testBit s ∧ b.testBit s).card
+    - name: Catalogue.CliffordAlgebras.instRing
+      lines: [106, 112]
+      source: |-
+        /-- `Cl_{p,q}(R)` is an associative ring with identity `e_∅`. -/
+        noncomputable instance CliffordAlgebras.instRing (p q : ℕ) (R : Type*) [CommRing R] :
+            Ring (CliffordAlgebras p q R) :=
+          StructAlg.ring (StructAlg.basis ⟨0, Nat.two_pow_pos _⟩)
+            (StructAlg.basis_mul_of_tensor CliffordAlgebras.tensor_zero_left)
+            (StructAlg.mul_basis_of_tensor CliffordAlgebras.tensor_zero_right)
+            (StructAlg.mul_assoc_of_tensor CliffordAlgebras.tensor_assoc)
+    - name: Catalogue.CliffordAlgebras.instAlgebra
+      lines: [114, 117]
+      source: |-
+        /-- `Cl_{p,q}(R)` is an associative unital `R`-algebra. -/
+        noncomputable instance CliffordAlgebras.instAlgebra (p q : ℕ) (R : Type*) [CommRing R] :
+            Algebra R (CliffordAlgebras p q R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

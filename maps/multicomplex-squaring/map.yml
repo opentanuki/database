@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001038
+kind: polynomial
+name: Multicomplex squaring
+slug: multicomplex-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of a multicomplex number, the diagonal of multicomplex multiplication.
+
+tags: [algebra, hypercomplex, associative-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The number of imaginary units.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'x'
+    object: O000308
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000308
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000308
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, n\}$, where $e_S$ is the product
+    of the units $i_s$ for $s \in S$, and write $S \mathbin{\triangle} T$ for the symmetric
+    difference. The coefficients of the square of $x$ are, for $U \subseteq \{1, \ldots, n\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{|S \cap T|}\,x_S\,x_T\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001037
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      Substitute the same multicomplex number for both inputs of multiplication.
+
+references: [P000806]
+
+links:
+  Multicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Multicomplex_number
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MulticomplexNumbers
+  path: definitions/Catalogue/MulticomplexNumbers.lean
+  declarations:
+    - name: Catalogue.multicomplexSquaring
+      lines: [115, 120]
+      source: |-
+        /-- Multicomplex squaring `x ↦ x^2 := xx`: the coordinates `∑_{S △ T = U} (-1)^|S ∩ T| x_S x_T` of
+        `x^2` in the basis `e_S` as polynomials in the coordinates of `x`. -/
+        noncomputable def multicomplexSquaring (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (2 ^ n) → MvPolynomial (Fin (2 ^ n)) R :=
+          diagonalPolynomial (MulticomplexNumbers.basis n R) (MulticomplexNumbers.basis n R)
+            (LinearMap.mul R (MulticomplexNumbers n R))

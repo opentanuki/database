@@ -14,7 +14,7 @@ tags: [algebra, associative-algebra, combinatorial-algebra, group-algebra]
 parameters:
   G:
     type: other
-    description: "A finite group."
+    description: "A finite group with an enumeration of its elements."
   n:
     type: positive-integer
     description: "The size of the set."
@@ -45,3 +45,20 @@ definition:
     The product of two elements $x$ and $y$ of $F[G \wr R_n]$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.WreathRookMonoidAlgebras
+  path: definitions/Catalogue/WreathRookMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.wreathRookMonoidMultiplication
+      lines: [224, 231]
+      source: |-
+        /-- Multiplication of the wreath rook monoid algebra, the bilinear map `(x, y) ↦ xy` of
+        `F[G ≀ R_n]`, whose coordinates are `z_p := ∑_{m m' = p} x_m y_{m'}`. The record takes `n ≥ 1`; the
+        definition also accepts `n = 0`. -/
+        noncomputable def wreathRookMonoidMultiplication {G : Type*} [Group G] [DecidableEq G] (n : ℕ)
+            {m : ℕ} (eG : Fin m ≃ G) (F : Type*) [Field F] :
+            WreathRookMonoidAlgebras n eG F →ₗ[F] WreathRookMonoidAlgebras n eG F →ₗ[F]
+              WreathRookMonoidAlgebras n eG F :=
+          LinearMap.mul F (WreathRookMonoidAlgebras n eG F)

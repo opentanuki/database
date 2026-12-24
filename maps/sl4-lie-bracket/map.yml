@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001013
+kind: multilinear
+name: Lie bracket of sl₄
+slug: sl4-lie-bracket
+symbol: '[\cdot,\cdot]_{\mathfrak{sl}_4}'
+
+summary: >-
+  The bilinear bracket of two elements of $\mathfrak{sl}_4(F)$.
+
+tags: [algebra, lie-algebra, matrix-algebra]
+
+parameters:
+  F:
+    type: field
+    description: "The base field."
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000302
+    bindings: {F: {parameter: F}}
+  - symbol: y
+    object: O000302
+    bindings: {F: {parameter: F}}
+output:
+  symbol: z
+  object: O000302
+  bindings: {F: {parameter: F}}
+
+definition:
+  type: object-operation
+  object: O000302
+  bindings: {F: {parameter: F}}
+  operation: bracket
+  description: >-
+    The bracket of two elements $x$ and $y$ of $\mathfrak{sl}_4(F)$ is
+  expression: >-
+    z \coloneqq [x, y]\,.
+
+relationships:
+  - type: specialization-of
+    map: M000450
+    bindings: {n: 4, F: {parameter: F}}
+    description: It is the special linear Lie bracket for $n = 4$.
+
+links:
+  Special linear Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/Special_linear_Lie_algebra
+  Special Linear Lie Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/SpecialLinearLieAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Sl4LieAlgebra
+  path: definitions/Catalogue/Sl4LieAlgebra.lean
+  declarations:
+    - name: Catalogue.sl4LieBracket
+      lines: [24, 27]
+      source: |-
+        /-- The bracket of `sl_4(F)`, the bilinear map `(x, y) ↦ [x, y]`. -/
+        noncomputable def sl4LieBracket (F : Type*) [Field F] :
+            Sl4LieAlgebra F →ₗ[F] Sl4LieAlgebra F →ₗ[F] Sl4LieAlgebra F :=
+          specialLinearLieBracket 4 F

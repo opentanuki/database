@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001559
+kind: rational
+name: Jordan spin factor inverse
+slug: jordan-spin-factor-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an element of the Jordan spin factor with invertible
+  determinant, its reflection in the scalar axis divided by the determinant,
+  as used in the Newton systems of second-order cone programming.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of vector coordinates.
+  F:
+    type: field
+    description: The base field.
+    constraints: [The characteristic of F is not 2.]
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000232
+    bindings: {m: {parameter: m}, F: {parameter: F}}
+output:
+  symbol: 'x^{-1}'
+  object: O000232
+  bindings: {m: {parameter: m}, F: {parameter: F}}
+
+definition:
+  type: object-operation
+  object: O000232
+  bindings: {m: {parameter: m}, F: {parameter: F}}
+  operation: inverse
+  description: >-
+    Write an element of $J(F^m)$ as $x = (x_0, \bar{x})$ with $x_0 \in F$ and
+    $\bar{x} \in F^m$, let $e \coloneqq (1, 0)$ be the identity, and let
+    $\operatorname{tr}(x) \coloneqq 2x_0$ and
+    $\det(x) \coloneqq x_0^2 - \bar{x} \cdot \bar{x}$. When $\det(x) \neq 0$,
+    the inverse of $x$ is the unique element $y$ of the subalgebra generated
+    by $x$ and $e$ with $x \circ y = e$, namely
+  expression: >-
+    x^{-1} \coloneqq \det(x)^{-1}\,(x_0, -\bar{x}) = \frac{\operatorname{tr}(x)\,e - x}{\det(x)}\,.
+
+relationships:
+  - type: uses
+    map: M001558
+    bindings: {m: {parameter: m}, F: {parameter: F}}
+    description: It divides the reflection $(x_0, -\bar{x})$ by the determinant.
+
+references: [P000910, P000911]
+
+links:
+  Symmetric cone § Quadratic representation, Wikipedia: https://en.wikipedia.org/wiki/Symmetric_cone#Quadratic_representation
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.JordanSpinFactorInverse
+  path: definitions/Catalogue/Maps/JordanSpinFactorInverse.lean
+  declarations:
+    - name: Catalogue.jordanSpinFactorInverse
+      lines: [9, 18]
+      source: |-
+        /-- The inverse `x⁻¹ := det(x)⁻¹ (x_0, -x̄) = (tr(x) e - x) / det(x)` of `x = (x_0, x̄)` in the spin
+        factor `J(F^m)`, with `tr(x) := 2 x_0` and `det(x) := x_0^2 - x̄ · x̄`: its coordinates in the basis
+        `(1, 0), (0, e_1), …, (0, e_m)` as rational functions of the coordinates `x_0, x_1, …, x_m` of `x`
+        over a field `F`. The record assumes that the characteristic of `F` is not `2`; the definition is
+        stated over every field and agrees with the record under that condition. -/
+        noncomputable def jordanSpinFactorInverse (m : ℕ) (F : Type*) [Field F] :
+            Fin (m + 1) → StraightLine.Division.RatFun (m + 1) F :=
+          let x := StraightLine.Division.vars (m + 1) F
+          let D := x 0 ^ 2 - ∑ i : Fin m, x i.succ ^ 2
+          fun k => (if k = 0 then x 0 else -x k) / D

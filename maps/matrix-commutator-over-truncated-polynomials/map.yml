@@ -61,3 +61,23 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverTruncatedPolynomialRings
+  path: definitions/Catalogue/MatrixAlgebrasOverTruncatedPolynomialRings.lean
+  declarations:
+    - name: Catalogue.matrixCommutatorOverTruncatedPolynomials
+      lines: [55, 65]
+      source: |-
+        /-- The commutator `[X, Y] := XY - YX` of two `n × n` matrices over `R[t]/(t^d)`. -/
+        noncomputable def matrixCommutatorOverTruncatedPolynomials (n d : ℕ) (R : Type*)
+            [CommRing R] :
+            MatrixAlgebrasOverTruncatedPolynomialRings n d R →ₗ[R]
+              MatrixAlgebrasOverTruncatedPolynomialRings n d R →ₗ[R]
+                MatrixAlgebrasOverTruncatedPolynomialRings n d R :=
+          LinearMap.mk₂ R (fun x y => x * y - y * x)
+            (fun x x' y => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])
+            (fun x y y' => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])

@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001350
+kind: multilinear
+name: AES field multiplication
+slug: aes-field-multiplication
+symbol: 'a \bullet b'
+
+aliases:
+  - Multiplication in GF(2^8)
+  - Rijndael field multiplication
+
+summary: >-
+  The product of two bytes as elements of the AES field, the polynomial product
+  over the field with two elements reduced modulo x⁸ + x⁴ + x³ + x + 1.
+
+tags: [algebra, multiplication, finite-field, field-extension, characteristic-two]
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000375
+    bindings: {K: {parameter: K}}
+  - symbol: b
+    object: O000375
+    bindings: {K: {parameter: K}}
+output:
+  symbol: c
+  object: O000375
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000375
+  bindings: {K: {parameter: K}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $a = \sum_{i<8} a_iy^i$ and $b = \sum_{j<8} b_jy^j$ with bits
+    $a_i, b_j \in K$. Their product is the remainder of the polynomial product
+    on division by $m \coloneqq y^8 + y^4 + y^3 + y + 1$,
+  expression: >-
+    c \coloneqq \Bigl(\sum_{i,j=0}^{7} a_i\,b_j\,y^{i+j}\Bigr) \bmod m\,.
+
+relationships:
+  - type: specialization-of
+    map: M001361
+    bindings: {n: 8, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: It is binary field multiplication of degree 8 with the field polynomial of AES.
+  - type: specialization-of
+    map: M000318
+    bindings: {n: 8, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: It is finite field multiplication in the extension of degree 8 of the field with two elements.
+
+references: [P000875, P000876]
+
+links:
+  "Finite field arithmetic § Rijndael's (AES) finite field, Wikipedia": "https://en.wikipedia.org/wiki/Finite_field_arithmetic#Rijndael's_(AES)_finite_field"
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesField
+  path: definitions/Catalogue/AesField.lean
+  declarations:
+    - name: Catalogue.aesFieldMultiplication
+      lines: [32, 34]
+      source: |-
+        /-- Multiplication in the AES field, the bilinear map `(a, b) ↦ ab`. -/
+        noncomputable def aesFieldMultiplication : AesField →ₗ[ZMod 2] AesField →ₗ[ZMod 2] AesField :=
+          LinearMap.mul (ZMod 2) AesField

@@ -16,7 +16,7 @@ tags:
 
 parameters:
   R:
-    type: commutative-unital-ring
+    type: field
 
 base_ring: R
 
@@ -38,3 +38,19 @@ definition:
     For a trionion $x$ whose norm $N(x) = x\bar{x}$ is invertible in $R$, the element $\bar{x}/N(x)$ satisfies $x\,\bar{x}/N(x) = \bar{x}x/N(x) = 1$. The inverse is
   expression: >-
     x^{-1} \coloneqq N(x)^{-1}\,\bar{x}\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Trionions
+  path: definitions/Catalogue/Trionions.lean
+  declarations:
+    - name: Catalogue.trionionInverse
+      lines: [76, 82]
+      source: |-
+        /-- The trionion inverse `x⁻¹ := N(x)⁻¹ x̄` with `x̄ = 2a - x` and `N(x) = a^2 + 6b^2 + 2c^2`, as
+        rational functions of the coordinates of `x` over a field `F`. -/
+        noncomputable def trionionInverse (F : Type*) [Field F] :
+            Fin 3 → StraightLine.Division.RatFun 3 F :=
+          let x := StraightLine.Division.vars 3 F
+          let N := x 0 ^ 2 + 6 * x 1 ^ 2 + 2 * x 2 ^ 2
+          fun k => ((Pi.single 0 (2 * x 0) : Fin 3 → StraightLine.Division.RatFun 3 F) - x) k / N

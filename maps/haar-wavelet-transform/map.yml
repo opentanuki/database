@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001274
+kind: multilinear
+name: Haar wavelet transform
+slug: haar-wavelet-transform
+symbol: 'x \mapsto H_{2^m}x'
+
+aliases:
+  - Haar transform
+  - Discrete Haar wavelet transform
+
+summary: >-
+  The full orthonormal discrete wavelet transform of a real sequence of length
+  2^m with the Haar wavelet, which replaces pairs of coefficients by their
+  normalized sums and differences, level by level.
+
+tags:
+  - linear-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  m:
+    type: nonnegative-integer
+    description: The number of levels, so that the length of the sequence is $2^m$.
+  K:
+    type: field
+    domain: D000001
+    description: The field of real numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: {expression: '2^m', latex: '2^m'}
+    description: A real sequence $x_0, \ldots, x_{2^m-1}$.
+output:
+  symbol: y
+  dimension: {expression: '2^m', latex: '2^m'}
+  description: >-
+    The approximation coefficient $a^{(m)}_0$ of the coarsest level, followed
+    by the detail coefficients $d^{(m)}, d^{(m-1)}, \ldots, d^{(1)}$ from the
+    coarsest level to the finest, each level in increasing order of its index.
+
+definition:
+  type: recurrence
+  coefficient_ring: D000001
+  description: >-
+    Set $a^{(0)}_t \coloneqq x_t$ for $0 \le t < 2^m$. For $1 \le l \le m$,
+    level $l$ turns the $2^{m-l+1}$ approximation coefficients of level
+    $l - 1$ into $2^{m-l}$ approximation coefficients and $2^{m-l}$ detail
+    coefficients, for $0 \le t < 2^{m-l}$,
+  expression: >-
+    a^{(l)}_t \coloneqq \frac{a^{(l-1)}_{2t} + a^{(l-1)}_{2t+1}}{\sqrt{2}}\,, \qquad d^{(l)}_t \coloneqq \frac{a^{(l-1)}_{2t} - a^{(l-1)}_{2t+1}}{\sqrt{2}}\,.
+
+references: [P000864, P000865]
+
+links:
+  Haar wavelet § Haar transform, Wikipedia: https://en.wikipedia.org/wiki/Haar_wavelet#Haar_transform
+  Discrete wavelet transform § Haar wavelets, Wikipedia: https://en.wikipedia.org/wiki/Discrete_wavelet_transform#Haar_wavelets
+  Haar Function, Wolfram MathWorld: https://mathworld.wolfram.com/HaarFunction.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.HaarWaveletTransform
+  path: definitions/Catalogue/Maps/HaarWaveletTransform.lean
+  declarations:
+    - name: Catalogue.haarWaveletTransform
+      lines: [31, 36]
+      source: |-
+        /-- The Haar wavelet transform with `m` levels of a real sequence of length `2^m`: the output
+        `a^{(m)}_0, d^{(m)}, d^{(m-1)}, …, d^{(1)}`, whose entry of index `p ≥ 1` is
+        `d^{(m-q)}_{p - 2^q}` for `q := ⌊log_2 p⌋`. -/
+        noncomputable def haarWaveletTransform (m : ℕ) : (Fin (2 ^ m) → ℝ) →ₗ[ℝ] (Fin (2 ^ m) → ℝ) :=
+          LinearMap.pi fun p => if (p : ℕ) = 0 then LinearMap.proj 0 ∘ₗ haarApproximation m m
+            else LinearMap.proj ((p : ℕ) - 2 ^ Nat.log 2 p) ∘ₗ haarDetail m (m - Nat.log 2 p)
+    - name: Catalogue.haarApproximation
+      lines: [17, 23]
+      source: |-
+        /-- The approximation coefficients `a^{(l)}` of the Haar wavelet transform of a sequence of length
+        `2^m`: `a^{(0)}_t := x_t` for `t < 2^m` and `0` otherwise, and
+        `a^{(l+1)}_t := (a^{(l)}_{2t} + a^{(l)}_{2t+1})/√2`. -/
+        noncomputable def haarApproximation (m : ℕ) : ℕ → (Fin (2 ^ m) → ℝ) →ₗ[ℝ] (ℕ → ℝ)
+          | 0 => LinearMap.pi fun t => if h : t < 2 ^ m then LinearMap.proj ⟨t, h⟩ else 0
+          | l + 1 => (Real.sqrt 2)⁻¹ • (LinearMap.funLeft ℝ ℝ (fun t => 2 * t) +
+              LinearMap.funLeft ℝ ℝ (fun t => 2 * t + 1)) ∘ₗ haarApproximation m l
+    - name: Catalogue.haarDetail
+      lines: [25, 29]
+      source: |-
+        /-- The detail coefficients `d^{(l)}_t := (a^{(l-1)}_{2t} - a^{(l-1)}_{2t+1})/√2` of level
+        `1 ≤ l ≤ m` of the Haar wavelet transform of a sequence of length `2^m`. -/
+        noncomputable def haarDetail (m l : ℕ) : (Fin (2 ^ m) → ℝ) →ₗ[ℝ] (ℕ → ℝ) :=
+          (Real.sqrt 2)⁻¹ • (LinearMap.funLeft ℝ ℝ (fun t => 2 * t) -
+            LinearMap.funLeft ℝ ℝ (fun t => 2 * t + 1)) ∘ₗ haarApproximation m (l - 1)

@@ -17,6 +17,11 @@
     "symbol": {"$ref": "common.schema.json#/$defs/text", "description": "Conventional notation for the object in LaTeX without math delimiters."},
     "aliases": {"$ref": "common.schema.json#/$defs/textList", "description": "Other names for this object."},
     "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "structure": {
+      "description": "Kind of algebraic structure the record defines, which fixes the vocabulary of its properties and how its maps are formed: an algebra over a base ring (the default), a set with one operation (magma, semigroup, monoid, group, quasigroup, loop, quandle, rack), a ring or field, a field extension, or an affine algebraic group (a Lie group given by polynomial equations over a base ring).",
+      "enum": ["algebra", "magma", "semigroup", "monoid", "group", "quasigroup", "loop", "quandle", "rack", "ring", "field", "field-extension", "algebraic-group"],
+      "default": "algebra"
+    },
     "families": {
       "type": "array",
       "minItems": 1,
@@ -52,6 +57,7 @@
     },
     "base_ring": { "$ref": "common.schema.json#/$defs/identifier", "description": "Name of the declared scalar parameter over which the object is defined, required when any parameter has a scalar type, and fixed by a featured specialization that gives a domain." },
     "dimension": {"$ref": "common.schema.json#/$defs/dimension"},
+    "order": {"$ref": "common.schema.json#/$defs/dimension", "description": "Number of elements of a finite structure as a function of the parameters, for a structure with one operation, a finite ring, or a finite field; omitted when the structure is infinite."},
     "basis": {"$ref": "common.schema.json#/$defs/basis"},
     "properties": {"$ref": "common.schema.json#/$defs/properties"},
     "relationships": {
@@ -64,10 +70,20 @@
         "properties": {
           "type": {
             "$ref": "common.schema.json#/$defs/slug",
-            "description": "Relation from this object to the target, such as subalgebra-of."
+            "description": "Relation from this object to the target, such as subalgebra-of. The relation algebra-of states that this record is the algebra R[S] of the structure S (its group, loop, quasigroup, magma, semigroup, monoid, quandle, or rack algebra), and lie-algebra-of that this record is the Lie algebra of the algebraic group; the website shows both directions of every relationship."
           },
           "object": {"$ref": "common.schema.json#/$defs/objectId", "description": "Identifier of the target object."},
           "bindings": { "$ref": "common.schema.json#/$defs/bindings", "description": "Substitution for the parameters of the related record, expressed in terms of this record." },
+          "proof": {
+            "description": "Node of a proof graph whose Lean theorem proves the relationship, such as an isomorphism between the Lie algebra of a group and this record.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["graph", "node"],
+            "properties": {
+              "graph": {"$ref": "common.schema.json#/$defs/slug", "description": "Slug of the proof graph."},
+              "node": {"$ref": "common.schema.json#/$defs/slug", "description": "Identifier of the node in the graph's manifest."}
+            }
+          },
           "assumptions": {"$ref": "common.schema.json#/$defs/assumptions"},
           "description": {
             "$ref": "common.schema.json#/$defs/text",
@@ -98,6 +114,10 @@
       "description": "Maps to list on the object's overview page, in display order, chosen from the maps that use this object.",
       "uniqueItems": true,
       "items": {"$ref": "common.schema.json#/$defs/mapId"}
+    },
+    "formalization": {
+      "$ref": "common.schema.json#/$defs/leanDefinition",
+      "description": "The Lean definition of the algebra in a formalization."
     },
     "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
     "lifecycle": {

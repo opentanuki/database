@@ -78,3 +78,21 @@ references: [P000343]
 
 links:
   Fourier transform on finite groups, Wikipedia: https://en.wikipedia.org/wiki/Fourier_transform_on_finite_groups
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GroupAlgebras
+  path: definitions/Catalogue/GroupAlgebras.lean
+  declarations:
+    - name: Catalogue.groupAlgebraFourierTransform
+      lines: [73, 81]
+      source: |-
+        /-- The Fourier transform `x ↦ (ρ_1(x), …, ρ_k(x))` of `R[G]` over a field `F` for matrix
+        representations `ρ_l : G → M_{n_l}(F)`, with `ρ_l(x) := ∑ g, x_g ρ_l(g)`. The record takes the
+        `ρ_l` to be pairwise nonisomorphic irreducible representations that make `F[G]` split
+        semisimple; the definition applies to every family of representations and agrees with the
+        record under these conditions. -/
+        noncomputable def groupAlgebraFourierTransform (G : Type*) [Group G] [Fintype G] (F : Type*)
+            [Field F] (k : ℕ) (n : Fin k → ℕ) (ρ : (l : Fin k) → G →* Matrix (Fin (n l)) (Fin (n l)) F) :
+            GroupAlgebras G F →ₗ[F] ((l : Fin k) → Matrix (Fin (n l)) (Fin (n l)) F) :=
+          matrixValuesExtension n fun l g => ρ l g

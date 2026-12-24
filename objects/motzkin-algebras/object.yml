@@ -9,6 +9,7 @@ summary: >-
   diagrams multiply by stacking, closed loops are replaced by the parameter x,
   and isolated middle vertices are deleted.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000171]
 
 parameters:
@@ -43,7 +44,12 @@ construction:
     whenever a path through the middle row connects them. This is their
     algebra $M_n(x) = M_n(x, 1)$, in which isolated middle vertices contribute
     the factor $1$. The basis consists of the Motzkin diagrams, so the
-    dimension is the Motzkin number $M_{2n}$.
+    dimension is the Motzkin number $M_{2n}$. Number the top points
+    $0, \ldots, n-1$ from left to right and the bottom points
+    $n, \ldots, 2n-1$ from right to left, and write each diagram as the word
+    of length $2n$ with $U$ at the smaller and $D$ at the larger end of each
+    edge and $F$ at each point on no edge. The basis is ordered
+    lexicographically by these words, with $U$ before $F$ before $D$.
 
 properties:
   - property: associative
@@ -54,7 +60,161 @@ properties:
     value: true
     references: [P000270]
     justification: The diagram with $n$ vertical edges is the identity.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      For $n = 1$ the algebra is spanned by the identity and the diagram without edges.
+    proof: {graph: diagram-algebras-properties, node: mot-commutative-small}
+
 references: [P000270]
 
 links:
   Partition algebra § Eight subalgebras, Wikipedia: https://en.wikipedia.org/wiki/Partition_algebra#Eight_subalgebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MotzkinAlgebras
+  path: definitions/Catalogue/MotzkinAlgebras.lean
+  declarations:
+    - name: Catalogue.MotzkinAlgebras
+      lines: [133, 138]
+      source: |-
+        /-- The Motzkin algebra `M_n(x)` over a field `F` with loop parameter `x`: the algebra with the
+        basis of Motzkin diagrams on `n` strands, in which `d₁ d₂ := x^κ(d₁, d₂) d₃` for the diagram `d₃`
+        obtained by stacking `d₁` above `d₂` and deleting the middle row, and the number `κ(d₁, d₂)` of
+        closed loops formed. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        abbrev MotzkinAlgebras (n : ℕ) (F : Type*) [Field F] (x : F) : Type _ :=
+          StructAlg F (MotzkinAlgebras.tensor n F x)
+    - name: Catalogue.MotzkinAlgebras.basis
+      lines: [140, 143]
+      source: |-
+        /-- The basis of diagrams of `M_n(x)`, in the lexicographic order of their Motzkin words. -/
+        noncomputable def MotzkinAlgebras.basis (n : ℕ) (F : Type*) [Field F] (x : F) :
+            Basis (Fin (motzkinNumber (2 * n))) F (MotzkinAlgebras n F x) :=
+          StructAlg.basis
+    - name: Catalogue.MotzkinAlgebras.tensor
+      lines: [121, 129]
+      source: |-
+        /-- The structure constants of `M_n(x)` in the basis of diagrams: `d_a d_b := x^κ(d_a, d_b) d_c`,
+        where `d_c` is the diagram obtained by stacking `d_a` above `d_b` and `κ(d_a, d_b)` is the number
+        of closed loops formed in the middle row. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] (x : F) :
+            Tensor (motzkinNumber (2 * n)) (motzkinNumber (2 * n)) (motzkinNumber (2 * n)) F :=
+          fun a b c =>
+            if stack n (diagram n a) (diagram n b) = diagram n c then
+              x ^ loops n (diagram n a) (diagram n b)
+            else 0
+    - name: Catalogue.MotzkinAlgebras.diagram
+      lines: [80, 82]
+      source: |-
+        /-- The basis diagram with index `a` of `M_n(x)`. -/
+        def diagram (n a : ℕ) : List ℕ :=
+          diagramOfWord n ((words (2 * n)).getD a [])
+    - name: Catalogue.MotzkinAlgebras.stack
+      lines: [98, 102]
+      source: |-
+        /-- The diagram `d₃` obtained by placing `d₁` above `d₂`: two outer points are joined when a path
+        through the middle row connects them, and an outer point whose path ends in the middle row lies on
+        no edge. -/
+        def stack (n : ℕ) (d₁ d₂ : List ℕ) : List ℕ :=
+          (List.range (2 * n)).map fun x => (follow n d₁ d₂ (2 * n + 1) (decide (x < n)) x).getD x
+    - name: Catalogue.MotzkinAlgebras.follow
+      lines: [84, 96]
+      source: |-
+        /-- The end of the strand through the diagram `d₁` placed above `d₂`, entered at the point `x`
+        of `d₁` (when `upper` holds) or of `d₂`, followed for at most `f` crossings of the middle row:
+        `some y` for the outer point `y` it reaches, a top point of `d₁` or a bottom point of `d₂`, and
+        `none` when it ends at a point on no further edge. The bottom points of `d₁` are the top points of
+        `d₂`. -/
+        def follow (n : ℕ) (d₁ d₂ : List ℕ) : ℕ → Bool → ℕ → Option ℕ
+          | 0, _, _ => none
+          | f + 1, true, x =>
+            let y := d₁.getD x 0
+            if y = x then none else if y < n then some y else follow n d₁ d₂ f false (y - n)
+          | f + 1, false, x =>
+            let z := d₂.getD x 0
+            if z = x then none else if n ≤ z then some z else follow n d₁ d₂ f true (n + z)
+    - name: Catalogue.MotzkinAlgebras.loops
+      lines: [116, 119]
+      source: |-
+        /-- The number `κ(d₁, d₂)` of closed loops formed in the middle row when `d₁` is placed above
+        `d₂`: the number of middle points that are the least point of their loop. -/
+        def loops (n : ℕ) (d₁ d₂ : List ℕ) : ℕ :=
+          ((List.range n).filter fun j => loopMin n d₁ d₂ (2 * n) true j j = some j).length
+    - name: Catalogue.MotzkinAlgebras.loopMin
+      lines: [104, 114]
+      source: |-
+        /-- Walking around the middle row of `d₁` placed above `d₂` from the middle point `j`, alternately
+        through `d₁` (when `upper` holds) and `d₂`, for `f` steps: the least middle point met, or `none`
+        when the walk reaches an outer point or a point on no further edge. -/
+        def loopMin (n : ℕ) (d₁ d₂ : List ℕ) : ℕ → Bool → ℕ → ℕ → Option ℕ
+          | 0, _, _, m => some m
+          | f + 1, true, j, m =>
+            let y := d₁.getD (n + j) 0
+            if y = n + j ∨ y < n then none else loopMin n d₁ d₂ f false (y - n) (min m (y - n))
+          | f + 1, false, j, m =>
+            let z := d₂.getD j 0
+            if z = j ∨ n ≤ z then none else loopMin n d₁ d₂ f true z (min m z)
+    - name: Catalogue.MotzkinAlgebras.words
+      lines: [57, 60]
+      source: |-
+        /-- The Motzkin words of length `k` in lexicographic order with `U = 0` before `F = 1` before
+        `D = 2`. -/
+        def words (k : ℕ) : List (List ℕ) :=
+          (wordsAux k k).insertionSort fun u v => wordLE u v
+    - name: Catalogue.MotzkinAlgebras.wordLE
+      lines: [50, 55]
+      source: |-
+        /-- The lexicographic order of words of natural numbers: `wordLE u v` holds when `u` comes before
+        `v` or equals it. -/
+        def wordLE : List ℕ → List ℕ → Bool
+          | [], _ => true
+          | _ :: _, [] => false
+          | a :: u, b :: v => if a = b then wordLE u v else decide (a < b)
+    - name: Catalogue.MotzkinAlgebras.wordsAux
+      lines: [39, 48]
+      source: |-
+        /-- The Motzkin words of length `k` in the letters `U = 0`, `F = 1`, `D = 2`, computed with
+        `f ≥ k` steps of the first-letter decomposition `F w` or `U w₁ D w₂`. -/
+        def wordsAux : ℕ → ℕ → List (List ℕ)
+          | _, 0 => [[]]
+          | 0, _ + 1 => []
+          | f + 1, k + 1 =>
+            (wordsAux f k).map (1 :: ·) ++
+              (List.range k).flatMap fun i =>
+                (wordsAux f (k - 1 - i)).flatMap fun w₁ =>
+                  (wordsAux f i).map fun w₂ => 0 :: w₁ ++ 2 :: w₂
+    - name: Catalogue.MotzkinAlgebras.diagramOfWord
+      lines: [70, 78]
+      source: |-
+        /-- The diagram of a Motzkin word `w` of length `2n`: the list whose entry `x` is the point
+        matched with the point `x`, or `x` when the letter at the position of `x` around the boundary is
+        `F`. -/
+        def diagramOfWord (n : ℕ) (w : List ℕ) : List ℕ :=
+          (List.range (2 * n)).map fun x =>
+            let p := TemperleyLiebAlgebras.boundary n x
+            match (arcsAux w 0 []).find? (fun a => decide (a.1 = p ∨ a.2 = p)) with
+            | some a => TemperleyLiebAlgebras.boundary n (if a.1 = p then a.2 else a.1)
+            | none => x
+    - name: Catalogue.MotzkinAlgebras.arcsAux
+      lines: [62, 68]
+      source: |-
+        /-- The pairs `(i, j)` of positions of a Motzkin word `w` at which a `U` at `i` is matched with
+        the `D` at `j`, read from position `i` with the unmatched positions `s` of earlier letters `U`. -/
+        def arcsAux : List ℕ → ℕ → List ℕ → List (ℕ × ℕ)
+          | [], _, _ => []
+          | 0 :: w, i, s => arcsAux w (i + 1) (i :: s)
+          | 2 :: w, i, o :: s => (o, i) :: arcsAux w (i + 1) s
+          | _ :: w, i, s => arcsAux w (i + 1) s
+    - name: Catalogue.motzkinNumber
+      lines: [29, 35]
+      source: |-
+        /-- The Motzkin numbers, `M_0 := 1` and `M_{k+1} := M_k + ∑_{i < k} M_{k-1-i} M_i`, the numbers of
+        Motzkin words of length `k`. -/
+        def motzkinNumber : ℕ → ℕ
+          | 0 => 1
+          | k + 1 => motzkinNumber k + ∑ i : Fin k,
+              have := i.2
+              motzkinNumber (k - 1 - i) * motzkinNumber i

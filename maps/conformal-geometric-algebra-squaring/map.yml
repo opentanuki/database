@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001243
+kind: polynomial
+name: Conformal geometric algebra squaring
+slug: conformal-geometric-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the conformal geometric algebra.
+
+tags: [algebra, associative-algebra, clifford-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000347
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000347
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000347
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets of $\{1, \ldots, 5\}$, let $N(S,
+    T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$, and let
+    $\varepsilon(A)$ be $-1$ when $5 \in A$ and $1$ otherwise, the product of
+    the squares of the generators $e_i$ with $i \in A$. The coefficients of the
+    square of $x$ are, for $U \subseteq \{1, \ldots, 5\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,x_T\,.
+
+relationships:
+  - type: derived-from
+    map: M001242
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the multiplication applied to two equal factors.
+  - type: specialization-of
+    map: M000691
+    bindings: {p: 4, q: 1, R: {parameter: R}}
+    description: >-
+      It is the square in $Cl_{p,q}(R)$ with $p = 4$ and $q = 1$.
+
+references: [P000846]
+
+links:
+  Geometric algebra § Geometric product, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Geometric_product
+  Geometric Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/GeometricAlgebra.html
+  Conformal geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Conformal_geometric_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConformalGeometricAlgebra
+  path: definitions/Catalogue/ConformalGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.conformalGeometricAlgebraSquaring
+      lines: [53, 58]
+      source: |-
+        /-- Squaring in conformal geometric algebra, `x ↦ x^2 := xx`: the coordinates of `x^2` in the
+        basis of blades as polynomials in the coordinates of `x`. -/
+        noncomputable def conformalGeometricAlgebraSquaring (R : Type*) [CommRing R] :
+            Fin 32 → MvPolynomial (Fin 32) R :=
+          diagonalPolynomial (ConformalGeometricAlgebra.basis R) (ConformalGeometricAlgebra.basis R)
+            (LinearMap.mul R (ConformalGeometricAlgebra R))

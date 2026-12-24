@@ -70,3 +70,36 @@ relationships:
       It is multiplication in a product of $k = a + b$ matrix algebras whose
       sizes are $1$ for the first $a$ factors and $2$ for the last $b$
       factors.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProductsOfMatrixAlgebras
+  path: definitions/Catalogue/ProductsOfMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.multiplicationInProductsOfScalarAnd2x2MatrixAlgebras
+      lines: [109, 117]
+      source: |-
+        /-- The multiplication of `R^a × M_2(R)^b`, which sends `(x_1, …, x_a, X_1, …, X_b)` and
+        `(y_1, …, y_a, Y_1, …, Y_b)` to `(x_1 y_1, …, x_a y_a, X_1 Y_1, …, X_b Y_b)`, the product of
+        matrix algebras with the sizes `(1, …, 1, 2, …, 2)`. -/
+        noncomputable def multiplicationInProductsOfScalarAnd2x2MatrixAlgebras (a b : ℕ) (R : Type*)
+            [CommRing R] :
+            ProductsOfMatrixAlgebras (a + b) (scalarAndTwoByTwoSizes a b) R →ₗ[R]
+              ProductsOfMatrixAlgebras (a + b) (scalarAndTwoByTwoSizes a b) R →ₗ[R]
+                ProductsOfMatrixAlgebras (a + b) (scalarAndTwoByTwoSizes a b) R :=
+          LinearMap.mul R (ProductsOfMatrixAlgebras (a + b) (scalarAndTwoByTwoSizes a b) R)
+    - name: Catalogue.scalarAndTwoByTwoSizes
+      lines: [105, 107]
+      source: |-
+        /-- The sizes `(1, …, 1, 2, …, 2)` with `a` ones and `b` twos. -/
+        def scalarAndTwoByTwoSizes (a b : ℕ) : Fin (a + b) → ℕ :=
+          fun l => if (l : ℕ) < a then 1 else 2
+    - name: Catalogue.sum_scalarAndTwoByTwoSizes
+      lines: [119, 124]
+      source: |-
+        /-- The products of scalar and two by two matrix algebras have dimension `a + 4b`. -/
+        theorem sum_scalarAndTwoByTwoSizes (a b : ℕ) :
+            ∑ l, scalarAndTwoByTwoSizes a b l * scalarAndTwoByTwoSizes a b l = a + 4 * b := by
+          rw [Fin.sum_univ_add]
+          simp [scalarAndTwoByTwoSizes]
+          ring

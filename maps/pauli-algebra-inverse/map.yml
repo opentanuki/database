@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001611
+kind: rational
+name: Pauli algebra inverse
+slug: pauli-algebra-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of the Pauli algebra, given by the
+  formula of Hitzer and Sangwine for Clifford algebras of three generators.
+
+tags: [algebra, associative-algebra, clifford-algebra, hypercomplex]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000342
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000342
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000342
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, 2, 3\}$, and let
+    $\hat{x} \coloneqq \sum_S (-1)^{|S|}x_Se_S$,
+    $\tilde{x} \coloneqq \sum_S (-1)^{|S|(|S|-1)/2}x_Se_S$, and
+    $\bar{x} \coloneqq \sum_S (-1)^{|S|(|S|+1)/2}x_Se_S$ be its grade
+    involution, reversion, and Clifford conjugate. The product
+    $D(x) \coloneqq x\bar{x}\hat{x}\tilde{x}$ is a scalar, which over the real
+    numbers is $|\det X|^2$ for the complex $2 \times 2$ matrix $X$ of $x$, and
+    $x$ is invertible exactly when $D(x)$ is invertible in $R$, with inverse
+  expression: >-
+    x^{-1} \coloneqq D(x)^{-1}\,\bar{x}\hat{x}\tilde{x}\,.
+
+relationships:
+  - type: specialization-of
+    map: M001605
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      It is the inverse of $Cl_{p,q}(R)$ with $p = 3$ and $q = 0$.
+  - type: uses
+    map: M001218
+    bindings: {R: {parameter: R}}
+    description: It multiplies by the reversion $\tilde{x}$.
+
+references: [P000928]
+
+links:
+  Algebra of physical space, Wikipedia: https://en.wikipedia.org/wiki/Algebra_of_physical_space
+  Pauli matrices, Wikipedia: https://en.wikipedia.org/wiki/Pauli_matrices
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PauliAlgebra
+  path: definitions/Catalogue/PauliAlgebra.lean
+  declarations:
+    - name: Catalogue.pauliAlgebraInverse
+      lines: [104, 110]
+      source: |-
+        /-- The inverse `x⁻¹ := D(x)⁻¹ x̄ x̂ x̃` in the Pauli algebra over a field `F`, where `D(x)` is the
+        coefficient of `1` in `x x̄ x̂ x̃`: its coordinates as rational functions of the coordinates of `x`,
+        the formula `PauliAlgebra.inverseFormula` at the generic element. That `x x̄ x̂ x̃` has no other
+        part is as checked symbolically outside Lean, not in Lean. -/
+        noncomputable def pauliAlgebraInverse (F : Type*) [Field F] :
+            Fin 8 → StraightLine.Division.RatFun 8 F :=
+          PauliAlgebra.inverseFormula _ (StructAlg.equivFun.symm (StraightLine.Division.vars 8 F))
+    - name: Catalogue.PauliAlgebra.inverseFormula
+      lines: [96, 102]
+      source: |-
+        /-- The inverse formula of the Pauli algebra over a field `K`: `D(x)⁻¹ x̄ x̂ x̃`, where `x̄`, `x̂`,
+        and `x̃` are the Clifford conjugate, grade involution, and reversion of `x`, and `D(x)` is the
+        coefficient of `1` in `x x̄ x̂ x̃`. -/
+        noncomputable def PauliAlgebra.inverseFormula (K : Type*) [Field K] (x : PauliAlgebra K) :
+            PauliAlgebra K :=
+          let y := cliffordConjugation 3 0 K x * cliffordGradeInvolution 3 0 K x * cliffordReversion 3 0 K x
+          ((x * y) 0)⁻¹ • y

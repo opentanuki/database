@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001020
+kind: multilinear
+name: Dual number multiplication
+slug: dual-number-multiplication
+symbol: '\mu_{R[\varepsilon]/(\varepsilon^2)}'
+
+summary: >-
+  The bilinear multiplication of two dual numbers.
+
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra, multiplication]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000305
+    bindings: {R: {parameter: R}}
+  - symbol: 'w'
+    object: O000305
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'zw'
+  object: O000305
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000305
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + b\varepsilon$ and $w = c + d\varepsilon$ in the basis $1, \varepsilon$. Since
+    $\varepsilon^2 = 0$, their product is
+  expression: >-
+    zw \coloneqq ac + (ad + bc)\,\varepsilon\,.
+
+relationships:
+  - type: specialization-of
+    map: M000310
+    bindings: {n: 2, R: {parameter: R}}
+    description: >-
+      It is truncated polynomial multiplication of length 2, with $\varepsilon = x$.
+  - type: specialization-of
+    map: M000326
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is the exterior product on one generator, with $\varepsilon = e_1$.
+
+references: [P000342, P000802]
+
+links:
+  Dual number, Wikipedia: https://en.wikipedia.org/wiki/Dual_number
+  Dual Number, Wolfram MathWorld: https://mathworld.wolfram.com/DualNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualNumbers
+  path: definitions/Catalogue/DualNumbers.lean
+  declarations:
+    - name: Catalogue.dualNumberMultiplication
+      lines: [24, 28]
+      source: |-
+        /-- Dual number multiplication, the bilinear map `(z, w) ↦ zw`, which is
+        `(a + bε)(c + dε) = ac + (ad + bc)ε`. -/
+        noncomputable def dualNumberMultiplication (R : Type*) [CommRing R] :
+            DualNumbers R →ₗ[R] DualNumbers R →ₗ[R] DualNumbers R :=
+          LinearMap.mul R (DualNumbers R)

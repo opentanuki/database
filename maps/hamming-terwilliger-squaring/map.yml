@@ -53,3 +53,21 @@ relationships:
     map: M000534
     bindings: {n: {parameter: n}, q: {parameter: q}, F: {parameter: F}}
     description: It is built from the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HammingTerwilligerAlgebras
+  path: definitions/Catalogue/HammingTerwilligerAlgebras.lean
+  declarations:
+    - name: Catalogue.hammingTerwilligerSquaring
+      lines: [100, 108]
+      source: |-
+        /-- Squaring in `𝒜_{q,n}`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis of nonzero
+        matrices as polynomials in the coordinates of `x`. The record takes `n ≥ 1`; the definition also
+        accepts `n = 0`. -/
+        noncomputable def hammingTerwilligerSquaring (n q : ℕ) (hq : 2 ≤ q) (F : Type*) [Field F] :
+            Fin (HammingTerwilligerAlgebras.quads n q).length →
+              MvPolynomial (Fin (HammingTerwilligerAlgebras.quads n q).length) F :=
+          diagonalPolynomial (HammingTerwilligerAlgebras.basis n q hq F)
+            (HammingTerwilligerAlgebras.basis n q hq F)
+            (LinearMap.mul F (HammingTerwilligerAlgebras n q hq F))

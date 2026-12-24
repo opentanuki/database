@@ -9,6 +9,7 @@ summary: >-
   matrices over the field with q elements, in which two matrices are adjacent
   when their difference has rank one.
 tags: [algebra, nonassociative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000168]
 
 parameters:
@@ -44,7 +45,11 @@ construction:
     The eigenspace $V_i$ of the bilinear forms graph is spanned by the
     characters $\psi_B$ with $\operatorname{rank} B = i$, which form its basis,
     and its dimension is the number of such matrices,
-    $\prod_{j=0}^{i-1} (q^d - q^j)(q^e - q^j)/(q^i - q^j)$. With $\pi$ the
+    $\prod_{j=0}^{i-1} (q^d - q^j)(q^e - q^j)/(q^i - q^j)$. Fix a listing
+    $a_0, \ldots, a_{q-1}$ of $\mathbb F_q$. The characters $\psi_B$ are ordered
+    by the lexicographic order of the entries $B_{11}, \ldots, B_{1e}, B_{21},
+    \ldots, B_{de}$ of $B$, read row by row, with $a_s$ before $a_t$ when
+    $s < t$. With $\pi$ the
     orthogonal projection onto $V_i$ for the standard dot product, the Norton
     product is $f \star g \coloneqq \pi(f \circ g)$, where $\circ$ is the
     entrywise product. Huang's Theorem 1.4 gives it in the character basis:
@@ -58,4 +63,76 @@ properties:
     value: true
     references: [P000262]
     justification: The entrywise product is commutative.
+    proof: {graph: norton-algebras-properties, node: bilinear-commutative}
+
 references: [P000262]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NortonAlgebrasBilinearFormsGraphs
+  path: definitions/Catalogue/NortonAlgebrasBilinearFormsGraphs.lean
+  declarations:
+    - name: Catalogue.NortonAlgebrasBilinearFormsGraphs
+      lines: [63, 69]
+      source: |-
+        /-- The Norton algebra `N(H_q(d, e), V_i)` of the eigenspace `V_i` of the bilinear forms graph
+        `H_q(d, e)` over a field `F`, with `𝔽_q` given as the field `K` with the listing `σ`: the algebra
+        with the basis of characters `ψ_B`, `rank B = i`, and the product `ψ_B ⋆ ψ_C := ψ_{B+C}` if
+        `rank(B + C) = i` and `0` otherwise. -/
+        abbrev NortonAlgebrasBilinearFormsGraphs (d e i q : ℕ) (K : Type*) [Field K] [DecidableEq K]
+            (σ : Fin q ≃ K) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (NortonAlgebrasBilinearFormsGraphs.tensor d e i q K σ F)
+    - name: Catalogue.NortonAlgebrasBilinearFormsGraphs.basis
+      lines: [71, 76]
+      source: |-
+        /-- The basis of characters `ψ_B` of `N(H_q(d, e), V_i)`, in the order of `rankMatrices`. -/
+        noncomputable def NortonAlgebrasBilinearFormsGraphs.basis (d e i q : ℕ) (K : Type*) [Field K]
+            [DecidableEq K] (σ : Fin q ≃ K) (F : Type*) [Field F] :
+            Basis (Fin (NortonAlgebrasBilinearFormsGraphs.dim d e i q σ)) F
+              (NortonAlgebrasBilinearFormsGraphs d e i q K σ F) :=
+          StructAlg.basis
+    - name: Catalogue.NortonAlgebrasBilinearFormsGraphs.tensor
+      lines: [53, 59]
+      source: |-
+        /-- The structure constants of the Norton algebra in the basis of characters:
+        `ψ_B ⋆ ψ_C := ψ_{B+C}` if `rank(B + C) = i`, and `0` otherwise. -/
+        noncomputable def tensor (d e i q : ℕ) (K : Type*) [Field K] [DecidableEq K] (σ : Fin q ≃ K)
+            (F : Type*) [Field F] : Tensor (dim d e i q σ) (dim d e i q σ) (dim d e i q σ) F :=
+          fun a b c =>
+            if (matrix d e i q σ a + matrix d e i q σ b).rank = i ∧
+              matrix d e i q σ a + matrix d e i q σ b = matrix d e i q σ c then 1 else 0
+    - name: Catalogue.NortonAlgebrasBilinearFormsGraphs.matrix
+      lines: [47, 51]
+      source: |-
+        /-- The matrix `B` of the character `ψ_B` with index `c`, the `c`-th matrix of
+        `rankMatrices d e i q σ`. -/
+        noncomputable def matrix (d e i q : ℕ) {K : Type*} [Field K] (σ : Fin q ≃ K) (c : ℕ) :
+            Matrix (Fin d) (Fin e) K :=
+          (rankMatrices d e i q σ).getD c 0
+    - name: Catalogue.NortonAlgebrasBilinearFormsGraphs.dim
+      lines: [43, 45]
+      source: |-
+        /-- The dimension of `V_i`, the number of `d × e` matrices of rank `i` over `K`. -/
+        noncomputable def dim (d e i q : ℕ) {K : Type*} [Field K] (σ : Fin q ≃ K) : ℕ :=
+          (rankMatrices d e i q σ).length
+    - name: Catalogue.NortonAlgebrasBilinearFormsGraphs.rankMatrices
+      lines: [37, 41]
+      source: |-
+        /-- The `d × e` matrices of rank `i` over `K`, in the lexicographic order of their entries in
+        row-major order for the listing `σ` of `K`. -/
+        noncomputable def rankMatrices (d e i q : ℕ) {K : Type*} [Field K] (σ : Fin q ≃ K) :
+            List (Matrix (Fin d) (Fin e) K) :=
+          ((entryLists σ (d * e)).map (ofList d e)).filter fun B => B.rank = i
+    - name: Catalogue.NortonAlgebrasBilinearFormsGraphs.ofList
+      lines: [33, 35]
+      source: |-
+        /-- The `d × e` matrix whose entries, in row-major order, are the elements of the list `L`. -/
+        def ofList {K : Type*} [Zero K] (d e : ℕ) (L : List K) : Matrix (Fin d) (Fin e) K :=
+          fun r s => L.getD (e * r + s) 0
+    - name: Catalogue.NortonAlgebrasBilinearFormsGraphs.entryLists
+      lines: [28, 31]
+      source: |-
+        /-- The lists of length `k` of elements of `K`, in lexicographic order for the listing `σ`. -/
+        def entryLists {q : ℕ} {K : Type*} (σ : Fin q ≃ K) : ℕ → List (List K)
+          | 0 => [[]]
+          | k + 1 => (List.finRange q).flatMap fun a => (entryLists σ k).map (σ a :: ·)

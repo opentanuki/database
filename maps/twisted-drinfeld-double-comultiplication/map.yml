@@ -15,7 +15,7 @@ tags: [algebra, associative-algebra, hopf-algebra, group-algebra]
 parameters:
   G:
     type: other
-    description: A finite group.
+    description: A finite group, together with an enumeration of its elements.
   N:
     type: positive-integer
     description: The order of G.
@@ -64,3 +64,58 @@ references: [P000014, P000278]
 
 links:
   Coalgebra § Formal definition, Wikipedia: https://en.wikipedia.org/wiki/Coalgebra#Formal_definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TwistedDrinfeldDoubles
+  path: definitions/Catalogue/TwistedDrinfeldDoubles.lean
+  declarations:
+    - name: Catalogue.twistedDrinfeldDoubleComultiplication
+      lines: [98, 107]
+      source: |-
+        /-- The comultiplication of the quasi-Hopf algebra `D^ω(G)` of Dijkgraaf, Pasquier, and Roche, the
+        linear map to `D^ω(G) ⊗ D^ω(G)` with
+        `Δ(⟨g, x⟩) := ∑_{x_1 x_2 = x} ω(g, x_1, x_2) ω(y_1, y_2, g) / ω(y_1, g, x_2) ⟨g, x_1⟩ ⊗ ⟨g, x_2⟩`,
+        where `y_i := g x_i g⁻¹`. -/
+        noncomputable def twistedDrinfeldDoubleComultiplication (G : Type*) [Group G] [DecidableEq G]
+            (N : ℕ) (e : Fin N ≃ G) (F : Type*) [Field F] (ω : G → G → G → Fˣ) :
+            TwistedDrinfeldDoubles G N e F ω →ₗ[F]
+              TwistedDrinfeldDoubles G N e F ω ⊗[F] TwistedDrinfeldDoubles G N e F ω :=
+          tensorSquareMap (TwistedDrinfeldDoubles.basis G N e F ω)
+            (TwistedDrinfeldDoubles.comulCoeff G N e F ω)
+    - name: Catalogue.TwistedDrinfeldDoubles.comulCoeff
+      lines: [84, 96]
+      source: |-
+        /-- The coefficients of the comultiplication of `D^ω(G)`: the coefficient of
+        `⟨g_1, x_1⟩ ⊗ ⟨g_2, x_2⟩` in `Δ(⟨g, x⟩)` is `ω(g, x_1, x_2) ω(y_1, y_2, g) / ω(y_1, g, x_2)` with
+        `y_i := g x_i g⁻¹` when `g_1 = g_2 = g` and `x_1 x_2 = x`, and `0` otherwise. -/
+        def TwistedDrinfeldDoubles.comulCoeff (G : Type*) [Group G] [DecidableEq G] (N : ℕ) (e : Fin N ≃ G)
+            (F : Type*) [Field F] (ω : G → G → G → Fˣ) (a b c : Fin (N * N)) : F :=
+          let g := (TwistedDrinfeldDoubles.pairOf e a).1
+          let x := (TwistedDrinfeldDoubles.pairOf e a).2
+          let x₁ := (TwistedDrinfeldDoubles.pairOf e b).2
+          let x₂ := (TwistedDrinfeldDoubles.pairOf e c).2
+          if (TwistedDrinfeldDoubles.pairOf e b).1 = g ∧ (TwistedDrinfeldDoubles.pairOf e c).1 = g ∧
+              x₁ * x₂ = x then
+            ((ω g x₁ x₂ * ω (g * x₁ * g⁻¹) (g * x₂ * g⁻¹) g / ω (g * x₁ * g⁻¹) g x₂ : Fˣ) : F)
+          else 0
+    - name: Catalogue.HopfQuiverLocal.tensorSquareMap
+      module: Catalogue.Support.HopfQuiverLocal
+      path: definitions/Catalogue/Support/HopfQuiverLocal.lean
+      lines: [303, 307]
+      source: |-
+        /-- The linear map `A → A ⊗ A` that sends `b i` to `∑ j k, D i j k • b j ⊗ b k`. -/
+        noncomputable def tensorSquareMap {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+            [Module R A] {d : ℕ} (b : Basis (Fin d) R A) (D : Fin d → Fin d → Fin d → R) :
+            A →ₗ[R] A ⊗[R] A :=
+          b.constr R fun i => ∑ j, ∑ k, D i j k • (b j ⊗ₜ[R] b k)
+    - name: Catalogue.HopfQuiverLocal.tensorSquareBasis
+      module: Catalogue.Support.HopfQuiverLocal
+      path: definitions/Catalogue/Support/HopfQuiverLocal.lean
+      lines: [285, 289]
+      source: |-
+        /-- The basis `b i ⊗ b j` of `A ⊗ A`, ordered lexicographically by `(i, j)`: the element with
+        index `d i + j` is `b i ⊗ b j`. -/
+        noncomputable def tensorSquareBasis {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+            [Module R A] {d : ℕ} (b : Basis (Fin d) R A) : Basis (Fin (d * d)) R (A ⊗[R] A) :=
+          (b.tensorProduct b).reindex finProdFinEquiv

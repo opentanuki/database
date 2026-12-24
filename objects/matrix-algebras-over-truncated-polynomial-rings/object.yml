@@ -13,6 +13,7 @@ tags:
   - associative-algebra
   - matrix-algebra
   - local-algebra
+structure: algebra
 
 families: [F000141]
 
@@ -52,20 +53,24 @@ properties:
   - property: unital
     value: true
     justification: The identity matrix $E_{11} + \cdots + E_{nn}$ is the identity.
+    proof: {graph: algebras-of-matrices-properties, node: mtp-unital}
   - property: associative
     value: true
     justification: Matrix multiplication over a commutative ring is associative.
+    proof: {graph: algebras-of-matrices-properties, node: mtp-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: n, predicate: at-most, value: 1}
     justification: The algebra is the commutative ring $R[t]/(t^d)$ when $n = 1$.
+    proof: {graph: algebras-of-matrices-properties, node: mtp-commutative-small}
   - property: commutative
     value: false
     assumptions:
       - {parameter: n, predicate: at-least, value: 2}
       - {parameter: R, predicate: nonzero-ring}
     justification: The product $E_{12}E_{21} = E_{11}$ differs from $E_{21}E_{12} = E_{22}$.
+    proof: {graph: algebras-of-matrices-properties, node: mtp-not-commutative}
   - property: semisimple
     value: false
     assumptions:
@@ -75,6 +80,7 @@ properties:
       The matrices with every entry in the ideal $(t)$ form a nonzero two-sided
       ideal whose $d$th power is zero, and such an ideal lies in the Jacobson
       radical.
+    proof: {graph: algebras-of-matrices-properties, node: mtp-not-semisimple}
   - property: local
     value: true
     assumptions:
@@ -83,6 +89,7 @@ properties:
     justification: >-
       For $n = 1$ the algebra is $R[t]/(t^d)$, in which the ideal $(t)$ is
       nilpotent with quotient the field $R$.
+    proof: {graph: algebras-of-matrices-properties, node: mtp-local-small}
   - property: local
     value: false
     assumptions:
@@ -91,6 +98,7 @@ properties:
     justification: >-
       The matrix $E_{11}$ is an idempotent other than $0$ and $1$, while a local
       ring has no such idempotents.
+    proof: {graph: algebras-of-matrices-properties, node: mtp-not-local}
 
 relationships:
   - type: has-subalgebra
@@ -101,3 +109,69 @@ relationships:
 links:
   Matrix ring, Wikipedia: https://en.wikipedia.org/wiki/Matrix_ring
   Matrix Ring, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixRing.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverTruncatedPolynomialRings
+  path: definitions/Catalogue/MatrixAlgebrasOverTruncatedPolynomialRings.lean
+  declarations:
+    - name: Catalogue.MatrixAlgebrasOverTruncatedPolynomialRings
+      lines: [27, 30]
+      source: |-
+        /-- The algebra `M_n(R[t]/(t^d))` of `n × n` matrices whose entries are truncated polynomials of
+        length `d` over a commutative ring `R`, viewed as an algebra over `R`. -/
+        abbrev MatrixAlgebrasOverTruncatedPolynomialRings (n d : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          Matrix (Fin n) (Fin n) (TruncatedCoefficients d R)
+    - name: Catalogue.MatrixAlgebrasOverTruncatedPolynomialRings.basis
+      lines: [32, 36]
+      source: |-
+        /-- The basis `t^k E_ij` of `M_n(R[t]/(t^d))`, ordered first by `k` and then by rows: the element
+        with index `n² k + n i + j` is `t^k E_ij`. -/
+        noncomputable def MatrixAlgebrasOverTruncatedPolynomialRings.basis (n d : ℕ) (R : Type*)
+            [CommRing R] : Basis (Fin (d * (n * n))) R (MatrixAlgebrasOverTruncatedPolynomialRings n d R) :=
+          matrixBasisOver (TruncatedCoefficients.basis d R) n
+    - name: Catalogue.TruncatedCoefficients
+      lines: [18, 20]
+      source: |-
+        /-- The truncated polynomial ring `R[t]/(t^d)`. -/
+        abbrev TruncatedCoefficients (d : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          AdjoinRoot (X ^ d : R[X])
+    - name: Catalogue.TruncatedCoefficients.basis
+      lines: [22, 25]
+      source: |-
+        /-- The basis `1, t, …, t^(d-1)` of `R[t]/(t^d)`. -/
+        noncomputable def TruncatedCoefficients.basis (d : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin d) R (TruncatedCoefficients d R) :=
+          monicQuotientBasis (X ^ d) d (degree_X_pow_le d) (coeff_X_pow_self d)
+    - name: Catalogue.matrixBasisOver
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [689, 715]
+      source: |-
+        /-- The basis `b_k E_ij` of the `n × n` matrices over an `R`-module `B` with basis
+        `b_0, …, b_(d-1)`, ordered first by `k` and then by rows: the element with index `n² k + n i + j` is
+        the matrix with `b_k` in row `i` and column `j` and zero elsewhere. -/
+        noncomputable def matrixBasisOver {B : Type*} [AddCommGroup B] [Module R B] {d : ℕ}
+            (b : Basis (Fin d) R B) (n : ℕ) : Basis (Fin (d * (n * n))) R (Matrix (Fin n) (Fin n) B) :=
+          Basis.ofEquivFun
+            { toFun := fun M o =>
+                b.repr (M (finProdFinEquiv.symm (finProdFinEquiv.symm o).2).1
+                  (finProdFinEquiv.symm (finProdFinEquiv.symm o).2).2) (finProdFinEquiv.symm o).1
+              invFun := fun v => Matrix.of fun i j =>
+                b.equivFun.symm fun k => v (finProdFinEquiv (k, finProdFinEquiv (i, j)))
+              map_add' := fun M N => by
+                funext o
+                simp
+              map_smul' := fun t M => by
+                funext o
+                simp
+              left_inv := fun M => by
+                ext i j
+                simp only [Equiv.symm_apply_apply, Matrix.of_apply]
+                rw [← b.equivFun_apply, LinearEquiv.symm_apply_apply]
+              right_inv := fun v => by
+                funext o
+                obtain ⟨⟨k, ij⟩, rfl⟩ := finProdFinEquiv.surjective o
+                obtain ⟨⟨i, j⟩, rfl⟩ := finProdFinEquiv.surjective ij
+                simp only [Equiv.symm_apply_apply, Matrix.of_apply]
+                rw [← b.equivFun_apply, LinearEquiv.apply_symm_apply] }

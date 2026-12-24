@@ -9,6 +9,7 @@ summary: >-
   group, in which two basis elements multiply to the basis element of their
   product in the Alexander quandle of an automorphism.
 tags: [algebra, nonassociative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000177]
 
 parameters:
@@ -36,7 +37,77 @@ construction:
 
     $$e_x e_y \coloneqq e_{x * y}\,.$$
 
-    For example, the dihedral quandle of order $m$ is
+    The basis is ordered by an enumeration $x_0, \ldots, x_{|A|-1}$ of $A$,
+    which is part of the data, so that $e_{x_i}$ has index $i$. For example, the dihedral quandle of order $m$ is
     $\mathrm{Alex}(\mathbb Z/m, -\mathrm{id})$, with $x * y = 2y - x$.
 
 references: [P000279, P000422, P000421]
+properties:
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: A, predicate: custom, condition: "A has at least two elements."}
+    justification: >-
+      Every element of the quandle satisfies $y * y = y$ and every map $x \mapsto x * y$ is
+      injective, so an identity $u$ would have the coefficients $u_x = [x = y]$ for every $y$.
+    proof: {graph: quandle-algebras-properties, node: alex-not-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: phi, predicate: custom, condition: "phi(a) + phi(a) = a for every a in A."}
+    justification: >-
+      The difference $x * y - y * x = (2\varphi - 1)(x - y)$ vanishes, so $e_x e_y = e_y e_x$.
+    proof: {graph: quandle-algebras-properties, node: alex-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: phi, predicate: custom, condition: "phi(a) + phi(a) is not a for some a in A."}
+    justification: >-
+      For such an $a$, $a * 0 = \varphi(a)$ differs from $0 * a = a - \varphi(a)$.
+    proof: {graph: quandle-algebras-properties, node: alex-not-commutative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: phi, predicate: custom, condition: "phi is the identity of A."}
+    justification: >-
+      For $\varphi = 1$ the operation is $x * y = x$, which is associative.
+    proof: {graph: quandle-algebras-properties, node: alex-associative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: phi, predicate: custom, condition: "phi is not the identity of A."}
+    justification: >-
+      For $a$ with $\varphi(a) \neq a$, $(a * 0) * 0 = \varphi(\varphi(a))$ differs from $a * (0 *
+      0) = \varphi(a)$.
+    proof: {graph: quandle-algebras-properties, node: alex-not-associative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AlexanderQuandleAlgebras
+  path: definitions/Catalogue/AlexanderQuandleAlgebras.lean
+  declarations:
+    - name: Catalogue.AlexanderQuandleAlgebras
+      lines: [49, 54]
+      source: |-
+        /-- The algebra `F[Alex(A, φ)]` of the Alexander quandle of a finite abelian group `A` and an
+        automorphism `φ`, over a field `F`: the vector space with basis `e_x` for `x ∈ A` and product
+        `e_x e_y := e_{x * y}` with `x * y := φ(x) + (id - φ)(y)`. -/
+        abbrev AlexanderQuandleAlgebras (A : Type*) [AddCommGroup A] [Fintype A] (φ : A ≃+ A) (F : Type*)
+            [Field F] : Type _ :=
+          MonoidAlgebra F (AlexanderQuandle A φ)
+    - name: Catalogue.AlexanderQuandleAlgebras.basis
+      lines: [56, 61]
+      source: |-
+        /-- The basis `e_x`, `x ∈ A`, of `F[Alex(A, φ)]` in the order of a listing `e : A ≃ Fin N`, with
+        `e_x` at the index `e x`. -/
+        noncomputable def AlexanderQuandleAlgebras.basis (A : Type*) [AddCommGroup A] [Fintype A]
+            (φ : A ≃+ A) (F : Type*) [Field F] {N : ℕ} (e : A ≃ Fin N) :
+            Basis (Fin N) F (AlexanderQuandleAlgebras A φ F) :=
+          (MonoidAlgebra.basis (AlexanderQuandle A φ) F).reindex (AlexanderQuandle.equiv φ e)
+    - name: Catalogue.AlexanderQuandle
+      lines: [18, 20]
+      source: |-
+        /-- The Alexander quandle `Alex(A, φ)` of an abelian group `A` and an automorphism `φ` of `A`: a
+        copy of `A` with the operation `x * y := φ(x) + (id - φ)(y)`. -/
+        def AlexanderQuandle (A : Type*) [AddCommGroup A] (_φ : A ≃+ A) : Type _ := A

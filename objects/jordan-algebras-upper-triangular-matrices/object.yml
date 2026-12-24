@@ -8,6 +8,7 @@ summary: >-
   The space of upper triangular n by n matrices with the symmetrized matrix
   product, the special Jordan algebra of the upper triangular matrix algebra.
 tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra]
+structure: algebra
 families: [F000165]
 
 parameters:
@@ -44,22 +45,80 @@ properties:
   - property: commutative
     value: true
     justification: The symmetrized product is symmetric in its two factors.
+    proof: {graph: jordan-algebras-properties, node: jtri-commutative}
   - property: unital
     value: true
     justification: The identity matrix is the identity for the symmetrized product.
+    proof: {graph: jordan-algebras-properties, node: jtri-unital}
   - property: jordan
     value: true
     assumptions:
       - {parameter: F, predicate: characteristic-not-equal, value: 2}
     references: [P000365]
     justification: The symmetrization of an associative algebra satisfies the Jordan identity when 2 is invertible.
+    proof: {graph: jordan-algebras-properties, node: jtri-jordan}
+
 relationships:
   - type: subalgebra-of
     object: O000229
     bindings: {n: {parameter: n}, F: {parameter: F}}
-    description: The upper triangular matrices form a subalgebra of the Jordan algebra of all n by n matrices.
+    description: >-
+      The upper triangular matrices form a subalgebra of the Jordan algebra of
+      all $n \times n$ matrices.
 
 references: [P000366]
 
 links:
   Jordan algebra § Special Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Jordan_algebra#Special_Jordan_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasUpperTriangularMatrices
+  path: definitions/Catalogue/JordanAlgebrasUpperTriangularMatrices.lean
+  declarations:
+    - name: Catalogue.JordanAlgebrasUpperTriangularMatrices
+      lines: [47, 51]
+      source: |-
+        /-- The Jordan algebra `T_n(F)^+` of the upper triangular `n × n` matrices over a field `F` with
+        the symmetrized product `X ∘ Y := (XY + YX) / 2`. -/
+        abbrev JordanAlgebrasUpperTriangularMatrices (n : ℕ) (F : Type*) [Field F]
+            [Invertible (2 : F)] : Type _ :=
+          StructAlg F (JordanAlgebrasUpperTriangularMatrices.tensor n F)
+    - name: Catalogue.JordanAlgebrasUpperTriangularMatrices.basis
+      lines: [53, 57]
+      source: |-
+        /-- The basis of matrix units `E_ij`, `i ≤ j`, of `T_n(F)^+`, in lexicographic order of `(i, j)`. -/
+        noncomputable def JordanAlgebrasUpperTriangularMatrices.basis (n : ℕ) (F : Type*) [Field F]
+            [Invertible (2 : F)] :
+            Basis (Fin (n * (n + 1) / 2)) F (JordanAlgebrasUpperTriangularMatrices n F) :=
+          StructAlg.basis
+    - name: Catalogue.JordanAlgebrasUpperTriangularMatrices.tensor
+      lines: [38, 43]
+      source: |-
+        /-- The structure constants of `T_n(F)^+` in the basis of matrix units: the coordinates of
+        `E_a ∘ E_b = (E_a E_b + E_b E_a) / 2`. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] :
+            Tensor (n * (n + 1) / 2) (n * (n + 1) / 2) (n * (n + 1) / 2) F :=
+          fun a b c => coord n F c (⅟(2 : F) •
+            (basisMatrix n F a * basisMatrix n F b + basisMatrix n F b * basisMatrix n F a))
+    - name: Catalogue.JordanAlgebrasUpperTriangularMatrices.basisMatrix
+      lines: [28, 31]
+      source: |-
+        /-- The basis element with index `a` of `T_n(R)^+`, the matrix unit `E_ij` for the `a`-th position
+        `(i, j)` of `positions n`. -/
+        def basisMatrix (n : ℕ) (R : Type*) [CommRing R] (a : ℕ) : Matrix (Fin n) (Fin n) R :=
+          fun i j => if ((i : ℕ), (j : ℕ)) = (positions n).getD a (0, 0) then 1 else 0
+    - name: Catalogue.JordanAlgebrasUpperTriangularMatrices.coord
+      lines: [33, 36]
+      source: |-
+        /-- The coordinate with index `c` of an upper triangular matrix `M`, its entry at the `c`-th
+        position of `positions n`. -/
+        def coord (n : ℕ) (R : Type*) [CommRing R] (c : ℕ) (M : Matrix (Fin n) (Fin n) R) : R :=
+          ∑ i : Fin n, ∑ j : Fin n, if ((i : ℕ), (j : ℕ)) = (positions n).getD c (0, 0) then M i j else 0
+    - name: Catalogue.JordanAlgebrasUpperTriangularMatrices.positions
+      lines: [23, 26]
+      source: |-
+        /-- The positions `(i, j)` with `i ≤ j < n` of an upper triangular matrix, in lexicographic
+        order. -/
+        def positions (n : ℕ) : List (ℕ × ℕ) :=
+          (List.range n).flatMap fun i => ((List.range n).filter (i ≤ ·)).map fun j => (i, j)

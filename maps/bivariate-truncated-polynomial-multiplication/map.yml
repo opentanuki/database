@@ -58,7 +58,8 @@ definition:
   description: >-
     Write $u = \sum_{i < a,\, j < b} u_{ij}\, x^i y^j$ and
     $v = \sum_{i < a,\, j < b} v_{ij}\, x^i y^j$. The coefficients of their
-    product are, for $0 \le k < a$ and $0 \le l < b$,
+    product are, for $0 \le k < a$ and $0 \le l < b$, with the coefficient
+    $u_{ij}$ of $x^iy^j$ at the coordinate of index $bi + j$, counting from $0$,
   expression: >-
     w_{kl} \coloneqq \sum_{i + i' = k} \sum_{j + j' = l} u_{ij}\, v_{i'j'}\,.
 
@@ -69,3 +70,20 @@ relationships:
     description: >-
       It is multivariate truncated polynomial multiplication in two variables
       with truncation lengths $a$ and $b$.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MultivariateTruncatedPolynomialAlgebras
+  path: definitions/Catalogue/MultivariateTruncatedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.bivariateTruncatedPolynomialMultiplication
+      lines: [56, 63]
+      source: |-
+        /-- Bivariate truncated polynomial multiplication in `R[x, y]/(x^a, y^b)`, the bilinear map
+        `(u, v) ↦ uv` with `w_{kl} := ∑_{i + i' = k} ∑_{j + j' = l} u_{ij} v_{i'j'}`, where `u_{ij}` is the
+        coefficient of `x^i y^j`, of index `b i + j`. -/
+        noncomputable def bivariateTruncatedPolynomialMultiplication (a b : ℕ) (R : Type*) [CommRing R] :
+            MultivariateTruncatedPolynomialAlgebras 2 ![a, b] R →ₗ[R]
+              MultivariateTruncatedPolynomialAlgebras 2 ![a, b] R →ₗ[R]
+                MultivariateTruncatedPolynomialAlgebras 2 ![a, b] R :=
+          LinearMap.mul R (MultivariateTruncatedPolynomialAlgebras 2 ![a, b] R)

@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001210
+kind: multilinear
+name: Clifford left contraction
+slug: clifford-left-contraction
+symbol: 'x \rfloor y'
+
+summary: >-
+  The left contraction of the Clifford algebra with p generators of square 1
+  and q generators of square -1, which takes the part of grade s - r of the
+  product of blades of grades r and s.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: left-contraction
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000127
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{1,
+    \ldots, p + q\}$, let $N(S, T)$ be the number of pairs $(s, t) \in S \times
+    T$ with $s > t$, and let $\varepsilon(A)$ be $-1$ raised to the number of
+    elements of $A$ greater than $p$. The left contraction of $e_S$ onto $e_T$
+    is the part of $e_Se_T$ of grade $|T| - |S|$, which is $e_Se_T$ itself when
+    $S \subseteq T$ and is $0$ otherwise, so the coefficients of the left
+    contraction of $x$ onto $y$ are, for $U \subseteq \{1, \ldots, p + q\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \subseteq T,\ T \setminus S = U} (-1)^{N(S, T)}\,\varepsilon(S)\,x_S\,y_T\,.
+
+references: [P000845, P000844]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CliffordLeftContraction
+  path: definitions/Catalogue/Maps/CliffordLeftContraction.lean
+  declarations:
+    - name: Catalogue.cliffordLeftContraction
+      lines: [13, 24]
+      source: |-
+        /-- The left contraction of `Cl_{p,q}(R)`, the bilinear map with coordinates
+        `z_U := ∑_{S ⊆ T, T ∖ S = U} (-1)^N(S, T) ε(S) x_S y_T`, where `N(S, T)` counts the pairs
+        `(s, t) ∈ S × T` with `s > t` and `ε(S)` is `-1` raised to the number of elements of `S` greater
+        than `p`, the binary digits `s ≥ p` of the index of `S`. -/
+        noncomputable def cliffordLeftContraction (p q : ℕ) (R : Type*) [CommRing R] :
+            CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R :=
+          tensorBilin fun a b c =>
+            if (a : ℕ) &&& (b : ℕ) = a ∧ (a : ℕ) ^^^ (b : ℕ) = c then
+              (-1) ^ (univ.filter fun st : Fin (p + q) × Fin (p + q) =>
+                  st.2 < st.1 ∧ (a : ℕ).testBit st.1 ∧ (b : ℕ).testBit st.2).card *
+                (-1) ^ (univ.filter fun s : Fin (p + q) => p ≤ (s : ℕ) ∧ (a : ℕ).testBit s).card
+            else 0

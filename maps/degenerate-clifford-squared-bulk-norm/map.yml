@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001606
+kind: polynomial
+name: Degenerate Clifford squared bulk norm
+slug: degenerate-clifford-squared-bulk-norm
+symbol: 'x \mapsto \|x\|_\bullet^2'
+aliases:
+  - Squared bulk norm
+  - Squared Euclidean norm of projective geometric algebra
+
+summary: >-
+  The squared bulk norm of an element of a degenerate Clifford algebra, the
+  scalar part of its product with its reversion, which only involves the
+  blades without a null generator.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared bulk norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000340
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  operation: norm
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of
+    $\{1, \ldots, p + q + r\}$, whose first $r$ generators square to $0$, and
+    let $\varepsilon(S)$ be the product of the squares of the generators in
+    $S$, which is $0$ when $S$ contains a null generator and otherwise $-1$
+    raised to the number of elements of $S$ greater than $r + p$. The bulk of
+    $x$ is its part on the blades without a null generator. Write $\tilde{x}$
+    for the reversion of $x$ and $\langle y \rangle_0$ for the coefficient of
+    $1$ in an element $y$. The dot product of the degenerate metric pairs
+    $e_S$ with itself to $\varepsilon(S)$ and distinct blades to $0$, and
+    since $e_S\tilde{e}_S = \varepsilon(S)$ it agrees with the scalar part of
+    $x\tilde{x}$, so the squared bulk norm of $x$ is
+  expression: >-
+    \|x\|_\bullet^2 \coloneqq \langle x\tilde{x} \rangle_0 = \sum_{S \cap \{1, \ldots, r\} = \emptyset} \varepsilon(S)\,x_S^2\,.
+
+relationships:
+  - type: has-specialization
+    map: M001604
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    assumptions:
+      - {parameter: r, predicate: equal, value: 0}
+    description: >-
+      With $r = 0$ every blade belongs to the bulk, and it is the squared norm
+      of $Cl_{p,q}(R)$.
+  - type: uses
+    map: M001202
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: It multiplies an element by its reversion.
+
+references: [P000929, P000850, P000848]
+
+links:
+  Plane-based geometric algebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DegenerateCliffordAlgebras
+  path: definitions/Catalogue/DegenerateCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.degenerateCliffordSquaredBulkNorm
+      lines: [178, 188]
+      source: |-
+        /-- The squared bulk norm `‖x‖² := ∑_{S ∩ {1, …, r} = ∅} ε(S) x_S^2` of `Cl_{p,q,r}(R)`, where
+        `ε(S)` is the product of the squares of the generators in `S`, as a polynomial in the coordinates
+        of `x`; the sum runs over the blades without a null generator, whose indices have no binary digit
+        below `r`. -/
+        noncomputable def degenerateCliffordSquaredBulkNorm (p q r : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ (p + q + r))) R :=
+          fun _ => ∑ a : Fin (2 ^ (p + q + r)),
+            if ∀ s : Fin (p + q + r), (s : ℕ) < r → (a : ℕ).testBit s = false then
+              C (∏ s : Fin (p + q + r),
+                if (a : ℕ).testBit s then DegenerateCliffordAlgebras.square p q r R s else 1) * X a ^ 2
+            else 0
+    - name: Catalogue.DegenerateCliffordAlgebras.square
+      lines: [26, 30]
+      source: |-
+        /-- The square `ε_{i+1}` of the generator `e_{i+1}` of `Cl_{p,q,r}(R)`: `0` for the first `r`
+        generators, `1` for the next `p`, and `-1` for the last `q`. -/
+        def DegenerateCliffordAlgebras.square (p q r : ℕ) (R : Type*) [CommRing R] (i : Fin (p + q + r)) :
+            R :=
+          if (i : ℕ) < r then 0 else if (i : ℕ) < r + p then 1 else -1

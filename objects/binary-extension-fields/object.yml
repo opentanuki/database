@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000378
+name: Binary extension fields
+slug: binary-extension-fields
+symbol: '\mathrm{GF}(2^n)'
+aliases:
+  - Binary fields
+  - Fields of characteristic two in a polynomial basis
+summary: >-
+  The field with 2ⁿ elements in the polynomial basis of an irreducible
+  polynomial over the field with two elements, as used by binary elliptic
+  curves, Goppa and BCH codes, and Classic McEliece.
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient, characteristic-two]
+structure: algebra
+
+families: [F000185]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of the extension.
+  g:
+    type: element
+    description: >-
+      A monic irreducible polynomial of degree $n$ over $K$, in practice a
+      trinomial or a pentanomial.
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be the field with two elements and $g$ a monic irreducible
+    polynomial of degree $n$ over $K$. The binary field is the quotient
+    $K[y]/(g)$, with basis $1, y, \ldots, y^{n-1}$, so that an element is a
+    string of $n$ bits $a_{n-1} \cdots a_1a_0$ standing for
+    $\sum_{i<n} a_iy^i$, and addition is the exclusive or of bit strings. The
+    product of $y^i$ and $y^j$ is the remainder of $y^{i+j}$ on division by
+    $g$. Standards choose $g$ with few terms, such as $y^{233} + y^{74} + 1$,
+    so that the reduction costs few shifts and exclusive ors.
+
+dimension: {expression: 'n'}
+
+relationships:
+  - type: specialization-of
+    object: O000118
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+    description: It is the finite field extension of degree $n$ of the field with two elements.
+
+references: [P000325, P000879, P000880]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: bef-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $K[y]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: bef-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $K[y]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: bef-commutative}
+  - property: field
+    value: true
+    justification: The polynomial $g$ is irreducible, so $(g)$ is a maximal ideal of $K[y]$.
+    references: [P000325]
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: bef-field}
+  - property: simple
+    value: true
+    justification: A field has no ideals other than $0$ and itself.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: bef-simple}
+
+featured_specializations:
+  - parameters: {n: 12, g: {literal: 'y^12 + y^3 + 1'}}
+    name: Classic McEliece field GF(2^12)
+  - parameters: {n: 13, g: {literal: 'y^13 + y^4 + y^3 + y + 1'}}
+    name: Classic McEliece field GF(2^13)
+  - parameters: {n: 233, g: {literal: 'y^233 + y^74 + 1'}}
+    name: NIST binary field GF(2^233)
+  - parameters: {n: 283, g: {literal: 'y^283 + y^12 + y^7 + y^5 + 1'}}
+    name: NIST binary field GF(2^283)
+  - parameters: {n: 409, g: {literal: 'y^409 + y^87 + 1'}}
+    name: NIST binary field GF(2^409)
+  - parameters: {n: 571, g: {literal: 'y^571 + y^10 + y^5 + y^2 + 1'}}
+    name: NIST binary field GF(2^571)
+
+featured_maps: [M001361, M001362, M001363, M001364]
+
+links:
+  Finite field arithmetic, Wikipedia: https://en.wikipedia.org/wiki/Finite_field_arithmetic
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BinaryExtensionFields
+  path: definitions/Catalogue/BinaryExtensionFields.lean
+  declarations:
+    - name: Catalogue.BinaryExtensionFields
+      lines: [19, 22]
+      source: |-
+        /-- The binary field `K[y]/(g)` over the field `K` with two elements, the field with `2^n`
+        elements when `g` is irreducible of degree `n`. -/
+        abbrev BinaryExtensionFields (g : Polynomial (ZMod 2)) : Type :=
+          AdjoinRoot g
+    - name: Catalogue.BinaryExtensionFields.basis
+      lines: [24, 29]
+      source: |-
+        /-- The basis `1, y, …, y^(n - 1)` of `K[y]/(g)` for a monic `g` of degree `n`, given by
+        `g.degree ≤ n` and `g.coeff n = 1`. -/
+        noncomputable def BinaryExtensionFields.basis (n : ℕ) (g : Polynomial (ZMod 2))
+            (hdeg : g.degree ≤ n) (hcoeff : g.coeff n = 1) :
+            Basis (Fin n) (ZMod 2) (BinaryExtensionFields g) :=
+          monicQuotientBasis g n hdeg hcoeff

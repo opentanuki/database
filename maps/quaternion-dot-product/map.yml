@@ -47,3 +47,26 @@ references: [P000451, P000450]
 links:
   Dot product, Wikipedia: https://en.wikipedia.org/wiki/Dot_product
   Dot Product, Wolfram MathWorld: https://mathworld.wolfram.com/DotProduct.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Quaternions
+  path: definitions/Catalogue/Quaternions.lean
+  declarations:
+    - name: Catalogue.quaternionDotProduct
+      lines: [75, 80]
+      source: |-
+        /-- The quaternion dot product `⟨x, y⟩ := Re(x̄ y)`, the sum of the products of the coordinates
+        of `x` and `y`. -/
+        noncomputable def quaternionDotProduct (R : Type*) [CommRing R] :
+            Quaternions R →ₗ[R] Quaternions R →ₗ[R] (Fin 1 → R) :=
+          ((LinearMap.mul R (Quaternions R)).compl₁₂ (quaternionConjugation R) LinearMap.id).compr₂
+            (Quaternions.rePart R)
+    - name: Catalogue.Quaternions.rePart
+      lines: [36, 40]
+      source: |-
+        /-- The real part of a quaternion, as a vector with one coordinate. -/
+        def Quaternions.rePart (R : Type*) [CommRing R] : Quaternions R →ₗ[R] (Fin 1 → R) where
+          toFun x := ![x.re]
+          map_add' x y := by ext; simp
+          map_smul' c x := by ext; simp

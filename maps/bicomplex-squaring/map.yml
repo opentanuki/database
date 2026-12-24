@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001031
+kind: polynomial
+name: Bicomplex squaring
+slug: bicomplex-squaring
+symbol: 'Z \mapsto Z^2'
+
+summary: >-
+  The square of a bicomplex number, the diagonal of bicomplex multiplication.
+
+tags: [algebra, hypercomplex, associative-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000307
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'Z^2'
+  object: O000307
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000307
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $Z = x_0 + x_1i_1 + x_2i_2 + x_3j$ as $Z = z_1 + z_2i_2$ with $z_1 \coloneqq x_0 + x_1i_1$
+    and $z_2 \coloneqq x_2 + x_3i_1$ in the complex numbers $R[i_1]/(i_1^2 + 1)$. The square of $Z$
+    is
+  expression: >-
+    Z^2 \coloneqq ZZ = (z_1^2 - z_2^2) + 2z_1z_2\,i_2\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001030
+    bindings: {R: {parameter: R}}
+    description: >-
+      Substitute the same bicomplex number for both inputs of multiplication.
+  - type: specialization-of
+    map: M001038
+    bindings: {n: 2, R: {parameter: R}}
+    description: >-
+      It is multicomplex squaring with two imaginary units.
+
+references: [P000807]
+
+links:
+  Bicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Bicomplex_number
+  Bicomplex Number, Wolfram MathWorld: https://mathworld.wolfram.com/BicomplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BicomplexNumbers
+  path: definitions/Catalogue/BicomplexNumbers.lean
+  declarations:
+    - name: Catalogue.bicomplexSquaring
+      lines: [35, 39]
+      source: |-
+        /-- Bicomplex squaring `Z ↦ Z^2 := ZZ = (z₁^2 - z₂^2) + 2z₁z₂i₂`: the coordinates of `Z^2` in the
+        basis `1, i₁, i₂, j` as polynomials in the coordinates of `Z`. -/
+        noncomputable def bicomplexSquaring (R : Type*) [CommRing R] : Fin 4 → MvPolynomial (Fin 4) R :=
+          diagonalPolynomial (BicomplexNumbers.basis R) (BicomplexNumbers.basis R)
+            (LinearMap.mul R (BicomplexNumbers R))

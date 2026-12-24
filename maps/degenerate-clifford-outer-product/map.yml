@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001203
+kind: multilinear
+name: Degenerate Clifford outer product
+slug: degenerate-clifford-outer-product
+symbol: 'x \wedge y'
+aliases:
+  - Wedge product
+  - Exterior product
+
+summary: >-
+  The outer product of a degenerate Clifford algebra, which keeps the products
+  of blades with disjoint index sets and does not depend on the squares of the
+  generators.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: outer-product
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  - symbol: y
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000340
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{1,
+    \ldots, p + q + r\}$, and let $N(S, T)$ be the number of pairs $(s, t) \in S
+    \times T$ with $s > t$. The outer product keeps the products of blades whose
+    index sets are disjoint, which do not depend on the squares of the
+    generators, so its coefficients are, for $U \subseteq \{1, \ldots, p + q +
+    r\}$,
+  expression: >-
+    z_U \coloneqq \sum_{S \cup T = U,\ S \cap T = \emptyset} (-1)^{N(S, T)}\,x_S\,y_T\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000326
+    bindings: {n: {expression: 'p+q+r'}, R: {parameter: R}}
+    description: >-
+      In the basis of blades its coefficients are those of the exterior product on
+      $\Lambda(R^{p+q+r})$, so the two maps coincide once the blades $e_S$ of the
+      two algebras are identified.
+
+references: [P000843, P000848]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+  Wedge Product, Wolfram MathWorld: https://mathworld.wolfram.com/WedgeProduct.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DegenerateCliffordAlgebras
+  path: definitions/Catalogue/DegenerateCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.degenerateCliffordOuterProduct
+      lines: [138, 148]
+      source: |-
+        /-- The outer product of `Cl_{p,q,r}(R)`, the bilinear map with coordinates
+        `z_U := ∑_{S ∪ T = U, S ∩ T = ∅} (-1)^N(S, T) x_S y_T`: the products of blades with disjoint index
+        sets, whose indices `a` and `b` have no common binary digit. -/
+        noncomputable def degenerateCliffordOuterProduct (p q r : ℕ) (R : Type*) [CommRing R] :
+            DegenerateCliffordAlgebras p q r R →ₗ[R] DegenerateCliffordAlgebras p q r R →ₗ[R]
+              DegenerateCliffordAlgebras p q r R :=
+          tensorBilin fun a b c =>
+            if (a : ℕ) &&& (b : ℕ) = 0 ∧ (a : ℕ) ||| (b : ℕ) = c then
+              (-1) ^ (univ.filter fun st : Fin (p + q + r) × Fin (p + q + r) =>
+                st.2 < st.1 ∧ (a : ℕ).testBit st.1 ∧ (b : ℕ).testBit st.2).card
+            else 0

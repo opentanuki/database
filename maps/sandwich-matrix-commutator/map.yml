@@ -66,3 +66,22 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SandwichMatrixAlgebras
+  path: definitions/Catalogue/SandwichMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.sandwichMatrixCommutator
+      lines: [95, 104]
+      source: |-
+        /-- The commutator `X ∘ Y - Y ∘ X = XPY - YPX` of two `a × b` matrices. -/
+        noncomputable def sandwichMatrixCommutator (a b : ℕ) (R : Type*) [CommRing R]
+            (P : Matrix (Fin b) (Fin a) R) :
+            SandwichMatrixAlgebras a b R P →ₗ[R] SandwichMatrixAlgebras a b R P →ₗ[R]
+              SandwichMatrixAlgebras a b R P :=
+          LinearMap.mk₂ R (fun x y => x * y - y * x)
+            (fun x x' y => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])
+            (fun x y y' => by simp only [add_mul, mul_add]; abel)
+            (fun c x y => by simp only [smul_mul_assoc, mul_smul_comm, smul_sub])

@@ -9,6 +9,7 @@ summary: >-
   which the product of two basis elements is the basis element of the first
   group element conjugated by the second.
 tags: [algebra, nonassociative-algebra, combinatorial-algebra, group-algebra]
+structure: algebra
 families: [F000177]
 
 parameters:
@@ -32,4 +33,67 @@ construction:
 
     $$e_a e_b \coloneqq e_{b^{-1} a b}\,.$$
 
+    The basis is ordered by an enumeration $g_0, \ldots, g_{|G|-1}$ of $G$,
+    which is part of the data, so that $e_{g_i}$ has index $i$.
+
 references: [P000280, P000422, P000421]
+properties:
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: G, predicate: custom, condition: "G has at least two elements."}
+    justification: >-
+      Every element of the quandle satisfies $b \triangleleft b = b$ and every map $a \mapsto b^{-1}
+      a b$ is injective, so an identity $u$ would have the coefficients $u_a = [a = b]$ for every
+      $b$.
+    proof: {graph: quandle-algebras-properties, node: conj-not-unital}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: G, predicate: custom, condition: "G has at least two elements."}
+    justification: >-
+      For $b \neq 1$, $e_1 e_b = e_1$ differs from $e_b e_1 = e_b$.
+    proof: {graph: quandle-algebras-properties, node: conj-not-commutative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: G, predicate: custom, condition: "G is abelian."}
+    justification: >-
+      In an abelian group $b^{-1} a b = a$, so the product $e_a e_b = e_a$ is associative.
+    proof: {graph: quandle-algebras-properties, node: conj-associative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: G, predicate: custom, condition: "G is not abelian."}
+    justification: >-
+      For $ab \neq ba$, $(e_a e_1) e_b = e_{b^{-1} a b}$ differs from $e_a (e_1 e_b) = e_a$.
+    proof: {graph: quandle-algebras-properties, node: conj-not-associative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ConjugationQuandleAlgebras
+  path: definitions/Catalogue/ConjugationQuandleAlgebras.lean
+  declarations:
+    - name: Catalogue.ConjugationQuandleAlgebras
+      lines: [49, 53]
+      source: |-
+        /-- The algebra `F[Conj(G)]` of the conjugation quandle of a finite group `G` over a field `F`: the
+        vector space with basis `e_a` for `a ∈ G` and product `e_a e_b := e_{b⁻¹ a b}`. -/
+        abbrev ConjugationQuandleAlgebras (G : Type*) [Group G] [Fintype G] (F : Type*) [Field F] :
+            Type _ :=
+          MonoidAlgebra F (ConjugationQuandle G)
+    - name: Catalogue.ConjugationQuandleAlgebras.basis
+      lines: [55, 59]
+      source: |-
+        /-- The basis `e_a`, `a ∈ G`, of `F[Conj(G)]` in the order of a listing `e : G ≃ Fin N`, with `e_a`
+        at the index `e a`. -/
+        noncomputable def ConjugationQuandleAlgebras.basis (G : Type*) [Group G] [Fintype G] (F : Type*)
+            [Field F] {N : ℕ} (e : G ≃ Fin N) : Basis (Fin N) F (ConjugationQuandleAlgebras G F) :=
+          (MonoidAlgebra.basis (ConjugationQuandle G) F).reindex (ConjugationQuandle.equiv e)
+    - name: Catalogue.ConjugationQuandle
+      lines: [18, 20]
+      source: |-
+        /-- The conjugation quandle `Conj(G)` of a group `G`: a copy of `G` with the operation
+        `a ◁ b := b⁻¹ a b`. -/
+        def ConjugationQuandle (G : Type*) [Group G] : Type _ := G

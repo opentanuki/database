@@ -17,7 +17,7 @@ polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
 parameters:
   G:
     type: other
-    description: A finite group.
+    description: A finite group with an enumeration of its elements.
   n:
     type: positive-integer
     description: The size of the set.
@@ -51,3 +51,21 @@ relationships:
     map: M000542
     bindings: {G: {parameter: G}, n: {parameter: n}, F: {parameter: F}}
     description: It is built from the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.WreathRookMonoidAlgebras
+  path: definitions/Catalogue/WreathRookMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.wreathRookMonoidSquaring
+      lines: [233, 241]
+      source: |-
+        /-- Squaring in `F[G ≀ R_n]`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis `e_m` as
+        polynomials in the coordinates of `x`. The record takes `n ≥ 1`; the definition also accepts
+        `n = 0`. -/
+        noncomputable def wreathRookMonoidSquaring {G : Type*} [Group G] [DecidableEq G] (n : ℕ) {m : ℕ}
+            (eG : Fin m ≃ G) (F : Type*) [Field F] :
+            Fin (WreathRookMonoidAlgebras.monoid n eG).elems.length →
+              MvPolynomial (Fin (WreathRookMonoidAlgebras.monoid n eG).elems.length) F :=
+          diagonalPolynomial (WreathRookMonoidAlgebras.basis n eG F) (WreathRookMonoidAlgebras.basis n eG F)
+            (LinearMap.mul F (WreathRookMonoidAlgebras n eG F))

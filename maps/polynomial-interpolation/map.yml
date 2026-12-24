@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001453
+kind: rational
+name: Polynomial interpolation
+slug: polynomial-interpolation
+symbol: '(x, y) \mapsto V(x)^{-1}y'
+
+aliases:
+  - Lagrange interpolation
+  - Inverse Vandermonde map
+  - Computation of interpolation coefficients
+
+summary: >-
+  The coefficients of the polynomial of degree less than n that takes n given
+  values at n given nodes, defined when the differences of the nodes are
+  invertible.
+
+tags:
+  - polynomial
+  - linear-algebra
+  - structured-matrix
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of nodes, which is the number of coefficients.
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: The nodes $x_1, \ldots, x_n$ in $R$.
+  - symbol: y
+    dimension: {expression: 'n'}
+    description: The values $y_1, \ldots, y_n$ in $R$.
+output:
+  symbol: c
+  dimension: {expression: 'n'}
+  description: The coefficients $c_0, \ldots, c_{n-1}$ of the interpolating polynomial.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let the nodes $x_1, \ldots, x_n$ have invertible differences $x_i - x_j$
+    for $i \neq j$, let $y \in R^n$, and let $V(x)$ be the Vandermonde matrix
+    with entries $x_i^{j-1}$, whose determinant
+    $\prod_{i<j}(x_j - x_i)$ is then invertible. There is exactly one
+    polynomial $c(t) = c_0 + c_1t + \cdots + c_{n-1}t^{n-1}$ with
+    $c(x_i) = y_i$ for every $i$, whose coefficient vector is $V(x)^{-1}y$,
+    and Lagrange's formula writes it as
+  expression: >-
+    c(t) \coloneqq \sum_{i=1}^{n} y_i \prod_{j \neq i} \frac{t - x_j}{x_i - x_j}\,.
+
+relationships:
+  - type: derived-from
+    map: M000110
+    bindings: {R: {parameter: R}, n: {parameter: n}}
+    description: >-
+      For fixed nodes it inverts the Vandermonde map $v \mapsto V(x)\,v$,
+      which evaluates the polynomial with coefficients $v$ at every node.
+
+references: [P000900, P000319, P000003]
+
+links:
+  Polynomial interpolation, Wikipedia: https://en.wikipedia.org/wiki/Polynomial_interpolation
+  Lagrange polynomial, Wikipedia: https://en.wikipedia.org/wiki/Lagrange_polynomial
+  Lagrange Interpolating Polynomial, Wolfram MathWorld: https://mathworld.wolfram.com/LagrangeInterpolatingPolynomial.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.PolynomialInterpolation
+  path: definitions/Catalogue/Maps/PolynomialInterpolation.lean
+  declarations:
+    - name: Catalogue.polynomialInterpolation
+      lines: [9, 18]
+      source: |-
+        /-- Polynomial interpolation through `n` nodes over a field `F`: the coefficients `c_0, …, c_{n-1}`
+        of Lagrange's polynomial `c(t) := ∑ i, y_i ∏_{j ≠ i} (t - x_j)/(x_i - x_j)`, as rational functions
+        of the nodes `x_1, …, x_n` (variables `0, …, n - 1`) and the values `y_1, …, y_n` (variables
+        `n, …, 2n - 1`). -/
+        noncomputable def polynomialInterpolation (n : ℕ) (F : Type*) [Field F] :
+            Fin n → RatFun (n + n) F :=
+          let x : Fin n → RatFun (n + n) F := fun i => vars (n + n) F (Fin.castAdd n i)
+          let y : Fin n → RatFun (n + n) F := fun i => vars (n + n) F (Fin.natAdd n i)
+          fun k => (∑ i : Fin n, Polynomial.C (y i) * ∏ j ∈ Finset.univ.erase i,
+            Polynomial.C (x i - x j)⁻¹ * (Polynomial.X - Polynomial.C (x j))).coeff k

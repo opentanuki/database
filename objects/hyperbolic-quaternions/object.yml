@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000313
+name: Hyperbolic quaternions
+slug: hyperbolic-quaternions
+symbol: '\mathbb{H}^{\mathrm{h}}_R'
+aliases:
+  - Macfarlane's hyperbolic quaternions
+summary: >-
+  The four-dimensional nonassociative algebra over R on the basis 1, i, j, k, in which i, j, and k
+  square to 1 and anticommute with Hamilton's cyclic products ij = k, jk = i, and ki = j.
+tags: [algebra, hypercomplex, nonassociative-algebra]
+structure: algebra
+
+families: [F000179]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    In the ordered basis below, $1$ is the identity, $i^2 = j^2 = k^2 = 1$, and $ij = k$, $jk = i$,
+    $ki = j$. Reversing any of these three products negates its value. Extend the table by
+    $R$-bilinearity.
+
+    For $x = a + u$ and $y = b + v$ with scalars $a, b$ and vectors $u, v$ in the span of $i, j, k$,
+    and with $u \cdot v$ and $u \times v$ the dot and cross products of their coordinates, the product
+    is
+
+    $$xy = (ab + u \cdot v) + (av + bu + u \times v)\,,$$
+
+    which differs from the product of quaternions in the sign of $u \cdot v$.
+
+dimension: 4
+basis: ['1', 'i', 'j', 'k']
+
+references: [P000812]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: quaternion-variants-properties, node: hquat-unital}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The commutator of $i$ and $j$ is $2k$.
+    proof: {graph: quaternion-variants-properties, node: hquat-not-commutative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two every sign in the table is $1$.
+    proof: {graph: quaternion-variants-properties, node: hquat-commutative-char2}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The associator $(ij)j - i(jj) = kj - i$ equals $-2i$.
+    references: [P000812]
+    proof: {graph: quaternion-variants-properties, node: hquat-not-associative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: >-
+      In characteristic two the product of distinct units is the third unit and every unit squares to
+      $1$, which is the group algebra of the Klein four-group.
+    proof: {graph: quaternion-variants-properties, node: hquat-associative-char2}
+  - property: alternative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The left associator $(ii)j - i(ij) = j - ik$ equals $2j$.
+    proof: {graph: quaternion-variants-properties, node: hquat-not-alternative}
+  - property: alternative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two the algebra is associative.
+    proof: {graph: quaternion-variants-properties, node: hquat-alternative-char2}
+  - property: flexible
+    value: true
+    justification: >-
+      Expanding $(xy)x - x(yx)$ in coordinates gives zero as a polynomial with integer coefficients, so
+      the flexible identity holds over every commutative ring.
+    proof: {graph: quaternion-variants-properties, node: hquat-flexible}
+  - property: power-associative
+    value: true
+    justification: >-
+      With $\bar{x} \coloneqq a - u$ and $N(x) \coloneqq x\bar{x} = a^2 - u \cdot u$, every element
+      satisfies $x^2 = 2ax - N(x)$, so the span of $1$ and $x$ is a commutative and associative
+      subalgebra that contains every power of $x$.
+    proof: {graph: quaternion-variants-properties, node: hquat-power-associative}
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: The nonzero elements $1 + i$ and $1 - i$ have the product $1 - i^2 = 0$.
+    proof: {graph: quaternion-variants-properties, node: hquat-not-division}
+
+links:
+  Hyperbolic quaternion, Wikipedia: https://en.wikipedia.org/wiki/Hyperbolic_quaternion
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HyperbolicQuaternions
+  path: definitions/Catalogue/HyperbolicQuaternions.lean
+  declarations:
+    - name: Catalogue.HyperbolicQuaternions
+      lines: [43, 47]
+      source: |-
+        /-- The hyperbolic quaternions over a commutative ring `R`: the free `R`-module with basis
+        `1, i, j, k`, where `1` is the identity, `i^2 = j^2 = k^2 = 1`, `ij = k`, `jk = i`, `ki = j`, and
+        reversed products are negated; equivalently `(a + u)(b + v) = (ab + u ⬝ᵥ v) + (av + bu + u ⨯₃ v)`. -/
+        abbrev HyperbolicQuaternions (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (HyperbolicQuaternions.tensor R)
+    - name: Catalogue.HyperbolicQuaternions.basis
+      lines: [49, 52]
+      source: |-
+        /-- The basis `1, i, j, k` of the hyperbolic quaternions. -/
+        noncomputable def HyperbolicQuaternions.basis (R : Type*) [CommRing R] :
+            Basis (Fin 4) R (HyperbolicQuaternions R) :=
+          StructAlg.basis
+    - name: Catalogue.HyperbolicQuaternions.tensor
+      lines: [39, 41]
+      source: |-
+        /-- The structure constants of the hyperbolic quaternions in the basis `1, i, j, k`. -/
+        def HyperbolicQuaternions.tensor (R : Type*) [CommRing R] : Tensor 4 4 4 R :=
+          Hypercomplex.tensorOfBilin (HyperbolicQuaternions.product R)
+    - name: Catalogue.HyperbolicQuaternions.product
+      lines: [22, 37]
+      source: |-
+        /-- The product of the hyperbolic quaternions on the coordinates `(a, u₁, u₂, u₃)` of `a + u`:
+        `(a + u)(b + v) := (ab + u ⬝ᵥ v) + (av + bu + u ⨯₃ v)`. -/
+        def HyperbolicQuaternions.product (R : Type*) [CommRing R] :
+            (Fin 4 → R) →ₗ[R] (Fin 4 → R) →ₗ[R] (Fin 4 → R) :=
+          LinearMap.mk₂ R (fun p q =>
+            let a := p 0; let u := ![p 1, p 2, p 3]; let b := q 0; let v := ![q 1, q 2, q 3]
+            let w := a • v + b • u + u ⨯₃ v
+            ![a * b + u ⬝ᵥ v, w 0, w 1, w 2])
+            (fun p p' q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun c p q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun p q q' => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun c p q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+    - name: Catalogue.Hypercomplex.tensorOfBilin
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [75, 79]
+      source: |-
+        /-- The structure tensor `T i j k := B e_i e_j k` of a bilinear product `B` on `Fin d → R`,
+        where `e_i` is the `i`-th standard basis vector. -/
+        def tensorOfBilin {R : Type*} [CommRing R] {d : ℕ}
+            (B : (Fin d → R) →ₗ[R] (Fin d → R) →ₗ[R] (Fin d → R)) : Tensor d d d R :=
+          fun i j k => B (Pi.single i 1) (Pi.single j 1) k

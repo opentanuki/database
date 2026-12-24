@@ -15,7 +15,7 @@ tags: [algebra, associative-algebra, combinatorial-algebra, group-algebra]
 parameters:
   G:
     type: other
-    description: A finite group.
+    description: A finite group with an enumeration of its elements.
   n:
     type: positive-integer
     description: The size of the set.
@@ -52,3 +52,32 @@ references: [P000283]
 
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.WreathRookMonoidAlgebras
+  path: definitions/Catalogue/WreathRookMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.wreathRookMonoidAntiInvolution
+      lines: [261, 269]
+      source: |-
+        /-- The anti-involution `x* := ∑_m x_m e_{m⁻¹}` of `F[G ≀ R_n]`: the linear map that sends `e_m` to
+        the sum of the basis elements `e_{m'}` with `m' = m⁻¹`, which is `e_{m⁻¹}`. The record takes
+        `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def wreathRookMonoidAntiInvolution {G : Type*} [Group G] [DecidableEq G] (n : ℕ)
+            {m : ℕ} (eG : Fin m ≃ G) (F : Type*) [Field F] :
+            WreathRookMonoidAlgebras n eG F →ₗ[F] WreathRookMonoidAlgebras n eG F :=
+          basisRelabel (WreathRookMonoidAlgebras.basis n eG F) fun a c =>
+            decide (WreathRookMonoidAlgebras.inv n ((WreathRookMonoidAlgebras.monoid n eG).elems.get a) =
+              (WreathRookMonoidAlgebras.monoid n eG).elems.get c)
+    - name: Catalogue.WreathRookMonoidAlgebras.inv
+      lines: [252, 259]
+      source: |-
+        /-- The inverse `m⁻¹ := (σ⁻¹, y ↦ g(σ⁻¹(y))⁻¹)` of `m = (σ, g)` written as a word: the entry at
+        position `y` is `(x, g(x)⁻¹)` when `σ(x) = y + 1`, and `(0, 1)` when `y + 1` is not in the image. -/
+        def WreathRookMonoidAlgebras.inv {G : Type*} [Group G] (n : ℕ) (f : List (ℕ × G)) :
+            List (ℕ × G) :=
+          (List.range n).map fun y =>
+            match f.findIdx? fun p => p.1 == y + 1 with
+            | some x => (x + 1, (f.getD x (0, 1)).2⁻¹)
+            | none => (0, 1)

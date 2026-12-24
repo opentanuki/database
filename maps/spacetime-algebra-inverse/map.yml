@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001613
+kind: rational
+name: Spacetime algebra inverse
+slug: spacetime-algebra-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of the spacetime algebra, given by the
+  formula of Hitzer and Sangwine for Clifford algebras of four generators.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000343
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000343
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000343
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Write $x = \sum_S x_S\gamma_S$ over the subsets $S$ of $\{0, 1, 2, 3\}$, let
+    $\bar{x} \coloneqq \sum_S (-1)^{|S|(|S|+1)/2}x_S\gamma_S$ be its Clifford
+    conjugate, and for an element $y$ let $m(y)$ negate the parts of $y$ of
+    grades $3$ and $4$. The product $x\bar{x}$ has parts of grades $0$, $3$,
+    and $4$ only, and $D(x) \coloneqq x\bar{x}\,m(x\bar{x})$ is a scalar. The
+    element $x$ is invertible exactly when $D(x)$ is invertible in $R$, with
+    inverse
+  expression: >-
+    x^{-1} \coloneqq D(x)^{-1}\,\bar{x}\,m(x\bar{x})\,.
+
+relationships:
+  - type: specialization-of
+    map: M001605
+    bindings: {p: 1, q: 3, R: {parameter: R}}
+    description: >-
+      It is the inverse of $Cl_{p,q}(R)$ with $p = 1$ and $q = 3$.
+
+references: [P000928, P000844]
+
+links:
+  Spacetime algebra, Wikipedia: https://en.wikipedia.org/wiki/Spacetime_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SpacetimeAlgebra
+  path: definitions/Catalogue/SpacetimeAlgebra.lean
+  declarations:
+    - name: Catalogue.spacetimeAlgebraInverse
+      lines: [112, 118]
+      source: |-
+        /-- The inverse `x⁻¹ := D(x)⁻¹ x̄ m(x x̄)` in the spacetime algebra over a field `F`, where `D(x)`
+        is the coefficient of `1` in `x x̄ m(x x̄)`: its coordinates as rational functions of the
+        coordinates of `x`, the formula `SpacetimeAlgebra.inverseFormula` at the generic element. That
+        `x x̄ m(x x̄)` has no other part is as checked symbolically outside Lean, not in Lean. -/
+        noncomputable def spacetimeAlgebraInverse (F : Type*) [Field F] :
+            Fin 16 → StraightLine.Division.RatFun 16 F :=
+          SpacetimeAlgebra.inverseFormula _ (StructAlg.equivFun.symm (StraightLine.Division.vars 16 F))
+    - name: Catalogue.SpacetimeAlgebra.inverseFormula
+      lines: [101, 110]
+      source: |-
+        /-- The inverse formula of the spacetime algebra over a field `K`: `D(x)⁻¹ x̄ m(x x̄)`, where `x̄`
+        is the Clifford conjugate of `x`, `m` negates the parts of grades `3` and `4`, and `D(x)` is the
+        coefficient of `1` in `x x̄ m(x x̄)`. -/
+        noncomputable def SpacetimeAlgebra.inverseFormula (K : Type*) [Field K] (x : SpacetimeAlgebra K) :
+            SpacetimeAlgebra K :=
+          let y := x * cliffordConjugation 1 3 K x
+          let my := StructAlg.diagMap (fun a : Fin 16 =>
+            if (univ.filter fun s : Fin 4 => (a : ℕ).testBit s).card = 3 ∨
+                (univ.filter fun s : Fin 4 => (a : ℕ).testBit s).card = 4 then (-1 : K) else 1) y
+          ((y * my) 0)⁻¹ • (cliffordConjugation 1 3 K x * my)

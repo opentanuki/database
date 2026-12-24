@@ -52,7 +52,53 @@ relationships:
     bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: n}}
     description: >-
       It is the multiplication applied to two equal factors.
+  - type: specialization-of
+    map: M001468
+    bindings: {n: {parameter: n}, d: 2, R: {parameter: R}}
+    description: It is the matrix power with exponent $d = 2$.
 
 links:
   Matrix multiplication § Powers of a matrix, Wikipedia: https://en.wikipedia.org/wiki/Matrix_multiplication#Powers_of_a_matrix
   Matrix Ring, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixRing.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.MatrixSquaring
+  path: definitions/Catalogue/Maps/MatrixSquaring.lean
+  declarations:
+    - name: Catalogue.matrixSquaring
+      lines: [11, 16]
+      source: |-
+        /-- Matrix squaring `X ↦ Z := XX` on `M_n(R)`: the entries of `Z` in row-major order as polynomials
+        in the entries of `X` in row-major order. -/
+        noncomputable def matrixSquaring (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n) → MvPolynomial (Fin (n * n)) R :=
+          diagonalPolynomial (MatrixAlgebras.basis n R) (MatrixAlgebras.basis n R)
+            (LinearMap.mul R (MatrixAlgebras n R))
+    - name: Catalogue.matrixSquaring_eq
+      lines: [18, 41]
+      source: |-
+        /-- The coordinates of matrix squaring are the entries of `XX` for the matrix `X` whose entry
+        `(i, j)` is the variable `X (n i + j)`. -/
+        theorem matrixSquaring_eq (n : ℕ) (R : Type*) [CommRing R] :
+            matrixSquaring n R =
+              vecOfMatrix ((Matrix.of fun i j => X (finProdFinEquiv (i, j))) *
+                Matrix.of fun i j => (X (finProdFinEquiv (i, j)) : MvPolynomial (Fin (n * n)) R)) := by
+          funext o
+          obtain ⟨⟨a, c⟩, rfl⟩ := finProdFinEquiv.surjective o
+          have hT : bilinearTensor (MatrixAlgebras.basis n R) (MatrixAlgebras.basis n R)
+              (MatrixAlgebras.basis n R) (LinearMap.mul R (MatrixAlgebras n R)) = Tensor.matMul n n n :=
+            MatrixAlgebras.structureTensor_basis n R
+          simp only [matrixSquaring, diagonalPolynomial, hT]
+          rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+          simp_rw [← finProdFinEquiv.sum_comp (fun j => C (Tensor.matMul n n n _ j _) * _ * X j),
+            Fintype.sum_prod_type]
+          simp only [vecOfMatrix, Matrix.mul_apply, Matrix.of_apply, Equiv.symm_apply_apply,
+            Tensor.matMul_apply, ite_and, apply_ite (C : R →+* MvPolynomial (Fin (n * n)) R), map_one,
+            map_zero, ite_mul, one_mul, zero_mul]
+          rw [Fintype.sum_eq_single a (fun x hx => by simp [hx])]
+          simp only [ite_true]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [Fintype.sum_eq_single j (fun x hx => by simp [Ne.symm hx]),
+            Fintype.sum_eq_single c (fun x hx => by simp [hx])]
+          simp

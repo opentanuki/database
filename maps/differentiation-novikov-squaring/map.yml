@@ -52,3 +52,20 @@ relationships:
     map: M000493
     bindings: {p: {parameter: p}, F: {parameter: F}}
     description: Squaring substitutes the same element for both inputs of the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DifferentiationNovikovAlgebras
+  path: definitions/Catalogue/DifferentiationNovikovAlgebras.lean
+  declarations:
+    - name: Catalogue.differentiationNovikovSquaring
+      lines: [44, 51]
+      source: |-
+        /-- Squaring in the differentiation Novikov algebra, `f ↦ f ∘ f`, which is `f f'`: the coordinates
+        of `f ∘ f` in the basis `1, x, …, x^{p-1}` as polynomials in the coordinates of `f`. -/
+        noncomputable def differentiationNovikovSquaring (p : ℕ) [Fact p.Prime]
+            (F : Type*) [Field F] [CharP F p] :
+            Fin (p) → MvPolynomial (Fin (p)) F :=
+          diagonalPolynomial (DifferentiationNovikovAlgebras.basis p F)
+            (DifferentiationNovikovAlgebras.basis p F)
+            (LinearMap.mul F (DifferentiationNovikovAlgebras p F))

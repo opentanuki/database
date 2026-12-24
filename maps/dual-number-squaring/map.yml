@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001021
+kind: polynomial
+name: Dual number squaring
+slug: dual-number-squaring
+symbol: 'z \mapsto z^2'
+
+summary: >-
+  The square of a dual number, the diagonal of dual number multiplication.
+
+tags: [algebra, hypercomplex, polynomial-quotient, local-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000305
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'z^2'
+  object: O000305
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000305
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + b\varepsilon$ in the basis $1, \varepsilon$. The square of $z$ is
+  expression: >-
+    z^2 \coloneqq zz = a^2 + 2ab\,\varepsilon\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001020
+    bindings: {R: {parameter: R}}
+    description: >-
+      Substitute the same dual number for both inputs of multiplication.
+  - type: specialization-of
+    map: M000661
+    bindings: {n: 2, R: {parameter: R}}
+    description: >-
+      It is truncated polynomial squaring of length 2, with $\varepsilon = x$.
+  - type: specialization-of
+    map: M000690
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is exterior algebra squaring on one generator, with $\varepsilon = e_1$.
+
+references: [P000342]
+
+links:
+  Dual number, Wikipedia: https://en.wikipedia.org/wiki/Dual_number
+  Dual Number, Wolfram MathWorld: https://mathworld.wolfram.com/DualNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualNumbers
+  path: definitions/Catalogue/DualNumbers.lean
+  declarations:
+    - name: Catalogue.dualNumberSquaring
+      lines: [30, 33]
+      source: |-
+        /-- Dual number squaring `z ↦ z^2 := zz`: the coordinates of `z^2` in the basis `1, ε` as
+        polynomials in the coordinates of `z`. -/
+        noncomputable def dualNumberSquaring (R : Type*) [CommRing R] : Fin 2 → MvPolynomial (Fin 2) R :=
+          diagonalPolynomial (DualNumbers.basis R) (DualNumbers.basis R) (LinearMap.mul R (DualNumbers R))

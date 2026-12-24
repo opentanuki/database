@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001236
+kind: multilinear
+name: Projective geometric algebra regressive product
+slug: projective-geometric-algebra-regressive-product
+symbol: 'x \vee y'
+aliases:
+  - Join
+  - Vee product
+  - Antiwedge product
+
+summary: >-
+  The regressive product of projective geometric algebra, the outer product
+  transported by the complement, which joins points into lines and planes.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: regressive-product
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000345
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000345
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000345
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For a subset $S$ of $\{0, 1, 2, 3\}$ write $S^c$ for its complement, let
+    $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$, and
+    let $J$ be the linear map with $J(e_S) \coloneqq (-1)^{N(S, S^c)}e_{S^c}$,
+    so that the outer product of $e_S$ and $J(e_S)$ is $e_{0123}$. The
+    regressive product transports the outer product by $J$, and on blades $e_S
+    \vee e_T$ vanishes unless $S \cup T = \{0, 1, 2, 3\}$, when it is $\pm e_{S
+    \cap T}$:
+  expression: >-
+    x \vee y \coloneqq J^{-1}\bigl(J(x) \wedge J(y)\bigr)\,.
+
+relationships:
+  - type: derived-from
+    map: M001234
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the outer product conjugated by the complement $J$.
+  - type: isomorphic-to
+    map: M000326
+    bindings: {n: 4, R: {parameter: R}}
+    description: >-
+      Since $J$ permutes the blades up to sign, conjugating by $J$ turns it into
+      the exterior product on $\Lambda(R^4)$.
+
+references: [P000847, P000848]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+  Plane-based geometric algebra § Projective Geometric Algebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra#Projective_Geometric_Algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.projectiveGeometricAlgebraRegressiveProduct
+      lines: [104, 110]
+      source: |-
+        /-- The regressive product `x ∨ y := J⁻¹(J(x) ∧ J(y))` of projective geometric algebra, the outer
+        product transported by the complement map `J`. -/
+        noncomputable def projectiveGeometricAlgebraRegressiveProduct (R : Type*) [CommRing R] :
+            ProjectiveGeometricAlgebra R →ₗ[R] ProjectiveGeometricAlgebra R →ₗ[R]
+              ProjectiveGeometricAlgebra R :=
+          ((projectiveGeometricAlgebraOuterProduct R).compl₁₂ (ProjectiveGeometricAlgebra.complement R)
+            (ProjectiveGeometricAlgebra.complement R)).compr₂ (ProjectiveGeometricAlgebra.complementInv R)
+    - name: Catalogue.ProjectiveGeometricAlgebra.complement
+      lines: [87, 94]
+      source: |-
+        /-- The linear map `J` with `J(e_S) := (-1)^N(S, S^c) e_{S^c}`, where `S^c` is the complement of
+        `S` in `{0, 1, 2, 3}`, so that the outer product of `e_S` and `J(e_S)` is `e_{0123}`. -/
+        noncomputable def ProjectiveGeometricAlgebra.complement (R : Type*) [CommRing R] :
+            ProjectiveGeometricAlgebra R →ₗ[R] ProjectiveGeometricAlgebra R :=
+          (ProjectiveGeometricAlgebra.basis R).constr R fun a =>
+            (-1 : R) ^ (univ.filter fun st : Fin 4 × Fin 4 =>
+              st.2 < st.1 ∧ (a : ℕ).testBit st.1 ∧ (15 - (a : ℕ)).testBit st.2).card •
+            ProjectiveGeometricAlgebra.basis R (ProjectiveGeometricAlgebra.complementIndex a)
+    - name: Catalogue.ProjectiveGeometricAlgebra.complementInv
+      lines: [96, 102]
+      source: |-
+        /-- The inverse `J⁻¹` of the complement map, with `J⁻¹(e_U) := (-1)^N(U^c, U) e_{U^c}`. -/
+        noncomputable def ProjectiveGeometricAlgebra.complementInv (R : Type*) [CommRing R] :
+            ProjectiveGeometricAlgebra R →ₗ[R] ProjectiveGeometricAlgebra R :=
+          (ProjectiveGeometricAlgebra.basis R).constr R fun a =>
+            (-1 : R) ^ (univ.filter fun st : Fin 4 × Fin 4 =>
+              st.2 < st.1 ∧ (15 - (a : ℕ)).testBit st.1 ∧ (a : ℕ).testBit st.2).card •
+            ProjectiveGeometricAlgebra.basis R (ProjectiveGeometricAlgebra.complementIndex a)
+    - name: Catalogue.ProjectiveGeometricAlgebra.complementIndex
+      lines: [83, 85]
+      source: |-
+        /-- The index `15 - a` of the complement `S^c` of the blade `e_S` with index `a`. -/
+        def ProjectiveGeometricAlgebra.complementIndex (a : Fin 16) : Fin 16 :=
+          ⟨15 - a, by omega⟩

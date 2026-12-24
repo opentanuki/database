@@ -23,7 +23,7 @@ parameters:
     type: positive-integer
     description: The length, which is the dimension of the algebra.
   R:
-    type: commutative-unital-ring
+    type: field
     description: The base ring.
 
 base_ring: R
@@ -52,3 +52,29 @@ definition:
 
 links:
   Formal power series § Multiplicative inverse, Wikipedia: https://en.wikipedia.org/wiki/Formal_power_series#Multiplicative_inverse
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.truncatedPolynomialInverse
+      lines: [58, 63]
+      source: |-
+        /-- The truncated polynomial inverse over a field `F`, as rational functions of the coordinates
+        `u_0, …, u_{n-1}`: the coefficients `v_0 := u_0⁻¹` and `v_k := -u_0⁻¹ ∑ 1 ≤ i ≤ k, u_i v_{k-i}` of
+        the inverse of `u`. -/
+        noncomputable def truncatedPolynomialInverse (n : ℕ) (F : Type*) [Field F] :
+            Fin n → StraightLine.Division.RatFun n F :=
+          fun k => truncatedInverseCoeff (StraightLine.Division.vars n F) k
+    - name: Catalogue.truncatedInverseCoeff
+      lines: [49, 56]
+      source: |-
+        /-- The coefficients of the inverse of `u = ∑ i < n, u_i x^i` in a field `K`, by the recurrence
+        `v_0 := u_0⁻¹` and `v_k := -u_0⁻¹ ∑ 1 ≤ i ≤ k, u_i v_{k-i}`, where `u_i := 0` for `i ≥ n`. -/
+        noncomputable def truncatedInverseCoeff {K : Type*} [Field K] {n : ℕ} (u : Fin n → K) : ℕ → K
+          | 0 => (if h : 0 < n then u ⟨0, h⟩ else 0)⁻¹
+          | k + 1 => -(if h : 0 < n then u ⟨0, h⟩ else 0)⁻¹ *
+              ∑ i : Fin (k + 1), (if h : (i : ℕ) + 1 < n then u ⟨i + 1, h⟩ else 0) *
+                truncatedInverseCoeff u (k - i)
+        decreasing_by omega

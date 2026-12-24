@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001466
+kind: polynomial
+name: Iterated matrix multiplication
+slug: iterated-matrix-multiplication
+symbol: '(X_1, \ldots, X_d) \mapsto X_1X_2 \cdots X_d'
+
+aliases:
+  - Product of d matrices
+  - Matrix chain product
+
+summary: >-
+  The product of d square matrices of size n, a polynomial map of degree d
+  that is linear in each of the d matrices.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - polynomial
+
+polynomial:
+  equality: formal
+  degree: {expression: 'd'}
+  multidegree:
+    - {expression: 'd'}
+  homogeneous: true
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns of each matrix.
+  d:
+    type: positive-integer
+    description: The number of factors.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: (X_1, \ldots, X_d)
+    dimension: {expression: 'd*n^2', latex: 'dn^2'}
+    description: >-
+      The matrices $X_1, \ldots, X_d$ in $M_n(R)$, one after another, each
+      with its entries in row-major order. The map is linear in each $X_s$
+      when the others are fixed, and the $d$ matrices form a single input
+      because their number $d$ is a parameter.
+output:
+  symbol: Z
+  object: O000100
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x^{(s)}_{ij}$ for the entry in row $i$ and column $j$ of $X_s$. The
+    product of the $d$ matrices, which does not depend on the bracketing, has
+    the entries
+  expression: >-
+    z_{ij} \coloneqq \sum_{k_1, \ldots, k_{d-1} = 1}^{n} x^{(1)}_{i k_1}\, x^{(2)}_{k_1 k_2} \cdots x^{(d)}_{k_{d-1} j}\,, \qquad 1 \le i, j \le n\,.
+
+relationships:
+  - type: uses
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: {parameter: n}}
+    description: >-
+      Multiplying the factors one at a time takes $d - 1$ products of
+      $n \times n$ matrices, and for $d = 2$ the map is the product
+      $\langle n, n, n \rangle$ with its two factors written as one input.
+
+references: [P000905, P000906, P000907]
+
+links:
+  Matrix multiplication § Associativity, Wikipedia: https://en.wikipedia.org/wiki/Matrix_multiplication#Associativity
+  Matrix Multiplication, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixMultiplication.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.IteratedMatrixMultiplication
+  path: definitions/Catalogue/Maps/IteratedMatrixMultiplication.lean
+  declarations:
+    - name: Catalogue.iteratedMatrixMultiplication
+      lines: [15, 24]
+      source: |-
+        /-- Iterated matrix multiplication of `d ≥ 1` matrices of size `n × n`: the entries
+        `z_{ij} := ∑ k_1, …, k_{d-1}, x^{(1)}_{i k_1} x^{(2)}_{k_1 k_2} ⋯ x^{(d)}_{k_{d-1} j}` of the
+        product `X_1 X_2 ⋯ X_d`, in row-major order, as polynomials in the entries of the factors. The
+        definition also accepts `n = 0` and `d = 0`, which the record excludes (for `d = 0` the empty
+        product is the identity matrix), and agrees with the record for `n, d ≥ 1`. -/
+        noncomputable def iteratedMatrixMultiplication (n d : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n) → MvPolynomial (Fin (d * (n * n))) R :=
+          let factor : Fin d → Matrix (Fin n) (Fin n) (MvPolynomial (Fin (d * (n * n))) R) :=
+            fun s => Matrix.of fun i j => X (finProdFinEquiv (s, finProdFinEquiv (i, j)))
+          vecOfMatrix (List.ofFn factor).prod

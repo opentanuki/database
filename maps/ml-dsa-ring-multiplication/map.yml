@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001383
+kind: multilinear
+name: ML-DSA ring multiplication
+slug: ml-dsa-ring-multiplication
+symbol: 'a \cdot b'
+
+aliases:
+  - Dilithium polynomial multiplication
+  - Negacyclic convolution of length 256 modulo 8380417
+
+summary: >-
+  The product of two polynomials modulo X²⁵⁶ + 1 over the integers modulo
+  8380417, the negacyclic convolution at the core of ML-DSA.
+
+tags: [algebra, multiplication, polynomial, polynomial-quotient]
+
+parameters:
+  K:
+    type: finite-field
+    description: The field of integers modulo the prime $q \coloneqq 8380417$.
+    constraints: [K is the field with 8380417 elements.]
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000383
+    bindings: {K: {parameter: K}}
+  - symbol: b
+    object: O000383
+    bindings: {K: {parameter: K}}
+output:
+  symbol: c
+  object: O000383
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000383
+  bindings: {K: {parameter: K}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $a = \sum_{i<256} a_iX^i$ and $b = \sum_{i<256} b_iX^i$ with
+    coefficients in $K$. Since $X^{256} = -1$ in the quotient, the
+    coefficients of their product are, for $0 \le k < 256$,
+  expression: >-
+    c_k \coloneqq \sum_{i=0}^{k} a_i\,b_{k-i} - \sum_{i=k+1}^{255} a_i\,b_{256+k-i}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000311
+    bindings: {n: 256, c: -1, R: {parameter: K}}
+    description: It is the negacyclic convolution of length 256 over the integers modulo 8380417.
+
+references: [P000885, P000319]
+
+links:
+  ML-DSA, Wikipedia: https://en.wikipedia.org/wiki/ML-DSA
+  Circular Convolution, Wolfram MathWorld: https://mathworld.wolfram.com/CircularConvolution.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MlDsaPolynomialRing
+  path: definitions/Catalogue/MlDsaPolynomialRing.lean
+  declarations:
+    - name: Catalogue.mlDsaRingMultiplication
+      lines: [27, 32]
+      source: |-
+        /-- ML-DSA ring multiplication, the bilinear map `(a, b) ↦ ab`, whose coefficients are
+        `c_k := ∑ i ≤ k, a_i b_{k-i} - ∑ k < i < 256, a_i b_{256+k-i}`. -/
+        noncomputable def mlDsaRingMultiplication :
+            MlDsaPolynomialRing →ₗ[ZMod 8380417] MlDsaPolynomialRing →ₗ[ZMod 8380417]
+              MlDsaPolynomialRing :=
+          LinearMap.mul (ZMod 8380417) MlDsaPolynomialRing

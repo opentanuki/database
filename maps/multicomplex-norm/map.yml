@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001040
+kind: polynomial
+name: Multicomplex norm
+slug: multicomplex-norm
+symbol: 'Z \mapsto ZZ^{\dagger}'
+
+summary: >-
+  The norm of a multicomplex number with n units, its product with its conjugation, which lies in
+  the multicomplex numbers with n - 1 units.
+
+tags: [algebra, hypercomplex, associative-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of imaginary units.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000308
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'N'
+  object: O000308
+  bindings: {n: {expression: 'n-1'}, R: {parameter: R}}
+  description: >-
+    The norm, an element of $\mathbb{C}_{n-1}(R)$.
+
+definition:
+  type: object-operation
+  object: O000308
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write an element of $\mathbb{C}_n(R)$ as $Z = z_1 + z_2i_n$ with $z_1$ and $z_2$ in
+    $\mathbb{C}_{n-1}(R)$, so that $z_1$ collects the terms $x_Se_S$ with $n \notin S$ and $z_2i_n$
+    those with $n \in S$. The product of $Z$ with its conjugation $Z^{\dagger} = z_1 - z_2i_n$ lies
+    in $\mathbb{C}_{n-1}(R)$:
+  expression: >-
+    N(Z) \coloneqq ZZ^{\dagger} = z_1^2 + z_2^2\,.
+
+references: [P000806, P000808]
+
+links:
+  Multicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Multicomplex_number
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MulticomplexNumbers
+  path: definitions/Catalogue/MulticomplexNumbers.lean
+  declarations:
+    - name: Catalogue.multicomplexNorm
+      lines: [129, 139]
+      source: |-
+        /-- The multicomplex norm `N(Z) := Z Z† = z₁^2 + z₂^2` of `Z = z₁ + z₂ i_n` for `n ≥ 1`, an element
+        of `ℂ_{n-1}(R)`: its coordinates in the basis of `ℂ_{n-1}(R)` as polynomials in the coordinates of
+        `Z`, where `z₁` and `z₂` have the first and the second half of the coordinates of `Z`, so that
+        `N_k = ∑ a b, T a b k (z₁_a z₁_b + z₂_a z₂_b)` with the structure constants `T` of `ℂ_{n-1}(R)`. -/
+        noncomputable def multicomplexNorm (n : ℕ) (R : Type*) [CommRing R] (hn : 0 < n) :
+            Fin (2 ^ (n - 1)) → MvPolynomial (Fin (2 ^ n)) R :=
+          have h : 2 ^ n = 2 ^ (n - 1) * 2 := by rw [← pow_succ, Nat.sub_add_cancel hn]
+          let z₁ : Fin (2 ^ (n - 1)) → MvPolynomial (Fin (2 ^ n)) R := fun a => X ⟨a, by have := a.2; omega⟩
+          let z₂ : Fin (2 ^ (n - 1)) → MvPolynomial (Fin (2 ^ n)) R :=
+            fun a => X ⟨2 ^ (n - 1) + a, by have := a.2; omega⟩
+          fun k => ∑ a, ∑ b, C (MulticomplexNumbers.tensor (n - 1) R a b k) * (z₁ a * z₁ b + z₂ a * z₂ b)

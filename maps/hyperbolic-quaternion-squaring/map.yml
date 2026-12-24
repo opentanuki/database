@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001066
+kind: polynomial
+name: Hyperbolic quaternion squaring
+slug: hyperbolic-quaternion-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of a hyperbolic quaternion, the diagonal of hyperbolic quaternion multiplication.
+
+tags: [algebra, hypercomplex, nonassociative-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'x'
+    object: O000313
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^2'
+  object: O000313
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000313
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = a + bi + cj + dk$ in the basis $1, i, j, k$. The mixed terms among $i$, $j$, and $k$
+    cancel in pairs, so the square of $x$ is
+  expression: >-
+    x^2 \coloneqq xx = (a^2 + b^2 + c^2 + d^2) + 2ab\,i + 2ac\,j + 2ad\,k\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001065
+    bindings: {R: {parameter: R}}
+    description: >-
+      Substitute the same hyperbolic quaternion for both inputs of multiplication.
+
+references: [P000812]
+
+links:
+  Hyperbolic quaternion § Algebraic structure, Wikipedia: https://en.wikipedia.org/wiki/Hyperbolic_quaternion#Algebraic_structure
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HyperbolicQuaternions
+  path: definitions/Catalogue/HyperbolicQuaternions.lean
+  declarations:
+    - name: Catalogue.hyperbolicQuaternionSquaring
+      lines: [59, 64]
+      source: |-
+        /-- Hyperbolic quaternion squaring `x ↦ xx`: the coordinates of `xx` in the basis `1, i, j, k`
+        as polynomials in the coordinates of `x`. -/
+        noncomputable def hyperbolicQuaternionSquaring (R : Type*) [CommRing R] :
+            Fin 4 → MvPolynomial (Fin 4) R :=
+          diagonalPolynomial (HyperbolicQuaternions.basis R) (HyperbolicQuaternions.basis R)
+            (LinearMap.mul R (HyperbolicQuaternions R))

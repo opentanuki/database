@@ -60,3 +60,20 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AlgebrasWithStructureConstants
+  path: definitions/Catalogue/AlgebrasWithStructureConstants.lean
+  declarations:
+    - name: Catalogue.structureConstantCommutator
+      lines: [45, 52]
+      source: |-
+        /-- The commutator with structure constants `c`, the bilinear map `(x, y) ↦ xy - yx` with
+        coordinates `z_k := ∑ i j, (c i j k - c j i k) x_i y_j`. -/
+        noncomputable def structureConstantCommutator (d : ℕ) (R : Type*) [CommRing R]
+            (c : Fin d → Fin d → Fin d → R) :
+            AlgebrasWithStructureConstants d R c →ₗ[R] AlgebrasWithStructureConstants d R c →ₗ[R]
+              AlgebrasWithStructureConstants d R c :=
+          LinearMap.mul R (AlgebrasWithStructureConstants d R c) -
+            (LinearMap.mul R (AlgebrasWithStructureConstants d R c)).flip

@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001230
+kind: multilinear
+name: Dirac representation
+slug: dirac-representation
+symbol: 'x \mapsto \Gamma(x)'
+aliases:
+  - Gamma matrix representation
+  - Dirac basis
+
+summary: >-
+  The linear map that sends an element of the Dirac algebra to the four by
+  four matrix obtained by substituting the gamma matrices of the Dirac
+  representation.
+
+tags: [algebra, clifford-algebra, transform, matrix-algebra]
+
+objects: [O000344, O000100]
+
+operation: fourier-transform
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, such as the complex numbers.
+    constraints: [R contains an element i with i^2 = -1.]
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000344
+    bindings: {R: {parameter: R}}
+output:
+  symbol: M
+  dimension: 16
+  description: A $4 \times 4$ matrix over $R$, with its entries in row-major order.
+
+definition:
+  type: formula
+  description: >-
+    The matrices depend on the chosen element $i$ of $R$ with $i^2 = -1$, which
+    is part of the data of the map: replacing $i$ by $-i$ negates $\sigma_2$, and
+    with it every $\Gamma_S$ with $2 \in S$. Let $I$ be the $2 \times 2$ identity matrix, and let $\sigma_1$, $\sigma_2$,
+    and $\sigma_3$ be the Pauli matrices $\left(\begin{smallmatrix} 0 & 1 \\ 1 &
+    0 \end{smallmatrix}\right)$, $\left(\begin{smallmatrix} 0 & -i \\ i & 0
+    \end{smallmatrix}\right)$, and $\left(\begin{smallmatrix} 1 & 0 \\ 0 & -1
+    \end{smallmatrix}\right)$. The gamma matrices of the Dirac representation
+    are the $4 \times 4$ matrices $\Gamma_0 \coloneqq \left(\begin{smallmatrix}
+    I & 0 \\ 0 & -I \end{smallmatrix}\right)$ and $\Gamma_k \coloneqq
+    \left(\begin{smallmatrix} 0 & \sigma_k \\ -\sigma_k & 0
+    \end{smallmatrix}\right)$ for $k = 1, 2, 3$, and for $S \subseteq \{0, 1, 2,
+    3\}$ the matrix $\Gamma_S$ is their product in increasing order of index,
+    with $\Gamma_\emptyset$ the identity matrix. The Dirac representation sends
+    $x = \sum_S x_S\gamma^S$ to the matrix
+  expression: >-
+    \Gamma(x) \coloneqq \sum_{S \subseteq \{0, 1, 2, 3\}} x_S\,\Gamma_S\,.
+
+references: [P000841, P000334]
+
+links:
+  Gamma matrices § Dirac basis, Wikipedia: https://en.wikipedia.org/wiki/Gamma_matrices#Dirac_basis
+  Dirac Matrices, Wolfram MathWorld: https://mathworld.wolfram.com/DiracMatrices.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DiracAlgebra
+  path: definitions/Catalogue/DiracAlgebra.lean
+  declarations:
+    - name: Catalogue.diracRepresentation
+      lines: [82, 94]
+      source: |-
+        /-- The Dirac representation `Γ(x) := ∑_S x_S Γ_S` of the Dirac algebra over a commutative ring `R`
+        with an element `i` such that `i^2 = -1`, with values `4 × 4` matrices given by their entries in
+        row-major order. -/
+        def diracRepresentation (R : Type*) [CommRing R] (i : R) (_hi : i ^ 2 = -1) :
+            DiracAlgebra R →ₗ[R] (Fin 16 → R) where
+          toFun x k := (∑ S : Fin 16, x S • diracBladeMatrix R i S)
+            ((finProdFinEquiv : Fin 4 × Fin 4 ≃ Fin (4 * 4)).symm k).1
+            ((finProdFinEquiv : Fin 4 × Fin 4 ≃ Fin (4 * 4)).symm k).2
+          map_add' x y := funext fun k => by
+            simp only [StructAlg.add_apply, add_smul, sum_add_distrib, Matrix.add_apply, Pi.add_apply]
+          map_smul' c x := funext fun k => by
+            simp only [StructAlg.smul_apply, mul_smul, ← smul_sum, Matrix.smul_apply, smul_eq_mul,
+              RingHom.id_apply, Pi.smul_apply]
+    - name: Catalogue.diracBladeMatrix
+      lines: [77, 80]
+      source: |-
+        /-- The matrix `Γ_S` of the blade `γ^S`: the product of the gamma matrices `Γ_s` for `s ∈ S` in
+        increasing order, the identity for `S = ∅`. -/
+        def diracBladeMatrix (R : Type*) [CommRing R] (i : R) (S : Fin 16) : Matrix (Fin 4) (Fin 4) R :=
+          (((List.finRange 4).filter fun s : Fin 4 => (S : ℕ).testBit s).map (diracGammaMatrix R i)).prod
+    - name: Catalogue.diracGammaMatrix
+      lines: [68, 75]
+      source: |-
+        /-- The gamma matrices `Γ_0 := (I, 0; 0, -I)` and `Γ_k := (0, σ_k; -σ_k, 0)` of the Dirac
+        representation, as `4 × 4` matrices of `2 × 2` blocks, where `I` is the identity and
+        `σ_1 = (0, 1; 1, 0)`, `σ_2 = (0, -i; i, 0)`, `σ_3 = (1, 0; 0, -1)` are the Pauli matrices. -/
+        def diracGammaMatrix (R : Type*) [CommRing R] (i : R) (μ : Fin 4) : Matrix (Fin 4) (Fin 4) R :=
+          let σ : Fin 3 → Matrix (Fin 2) (Fin 2) R := ![!![0, 1; 1, 0], !![0, -i; i, 0], !![1, 0; 0, -1]]
+          Matrix.reindex finSumFinEquiv finSumFinEquiv <|
+            if h : (μ : ℕ) = 0 then Matrix.fromBlocks 1 0 0 (-1)
+            else Matrix.fromBlocks 0 (σ ⟨μ - 1, by omega⟩) (-σ ⟨μ - 1, by omega⟩) 0

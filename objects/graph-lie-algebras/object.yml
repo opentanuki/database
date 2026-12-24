@@ -8,6 +8,7 @@ summary: >-
   The two-step nilpotent Lie algebra of a finite simple graph, with one
   generator for each vertex and one central element for each edge.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000161]
 
 parameters:
@@ -44,12 +45,84 @@ properties:
     justification: >-
       The bracket is alternating, and every bracket of three elements vanishes
       because the elements $z_{ij}$ are central, so the Jacobi identity holds.
+    proof: {graph: nilpotent-lie-algebras-properties, node: graph-lie}
   - property: nilpotent
     value: true
     references: [P000252]
     justification: Every product of three elements vanishes.
+    proof: {graph: nilpotent-lie-algebras-properties, node: graph-nilpotent}
+
 relationships:
   - type: specialization-of
     object: O000207
-    description: The free two-step nilpotent Lie algebra on n generators is the Lie algebra of the complete graph on n vertices.
+    description: >-
+      The free two-step nilpotent Lie algebra on $n$ generators is the Lie
+      algebra of the complete graph on $n$ vertices.
 references: [P000252]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GraphLieAlgebras
+  path: definitions/Catalogue/GraphLieAlgebras.lean
+  declarations:
+    - name: Catalogue.GraphLieAlgebras
+      lines: [46, 52]
+      source: |-
+        /-- The Lie algebra `𝔫_G(F)` of a finite simple graph `G` on the vertices `1, …, n` over a field
+        `F`: the Lie algebra with basis `v_1, …, v_n` followed by `z_{ij}` for the edges `{i, j}` with
+        `i < j` in lexicographic order, whose only nonzero brackets of basis elements are
+        `[v_i, v_j] := z_{ij}` and `[v_j, v_i] := -z_{ij}`, the product of this type. -/
+        abbrev GraphLieAlgebras {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (F : Type*)
+            [Field F] : Type _ :=
+          StructAlg F (GraphLieAlgebras.tensor G F)
+    - name: Catalogue.GraphLieAlgebras.basis
+      lines: [54, 58]
+      source: |-
+        /-- The basis `v_1, …, v_n, z_{ij}, …` of `𝔫_G(F)`, with the edges in lexicographic order. -/
+        noncomputable def GraphLieAlgebras.basis {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+            (F : Type*) [Field F] :
+            Basis (Fin (n + (GraphLieAlgebras.edges G).length)) F (GraphLieAlgebras G F) :=
+          StructAlg.basis
+    - name: Catalogue.GraphLieAlgebras.tensor
+      lines: [33, 42]
+      source: |-
+        /-- The structure constants of `𝔫_G`: with `v_i` at the index `i - 1` and `z_{ij}` at the index
+        `n + t` for the position `t` of `{i, j}` in `edges G`, the only nonzero brackets of basis
+        elements are `[v_i, v_j] := z_{ij}` and `[v_j, v_i] := -z_{ij}`, with coefficients given by
+        `edgeSign`. -/
+        def tensor {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (R : Type*) [CommRing R] :
+            Tensor (n + (edges G).length) (n + (edges G).length) (n + (edges G).length) R :=
+          fun a b c =>
+            if (a : ℕ) < n ∧ (b : ℕ) < n ∧ n ≤ (c : ℕ) then
+              edgeSign R ((edges G).getD (c - n) (0, 0)) a b
+            else 0
+    - name: Catalogue.GraphLieAlgebras.edges
+      lines: [21, 25]
+      source: |-
+        /-- The edges `{i, j}` of `G` with `i < j` in lexicographic order, each given by the indices
+        `(i - 1, j - 1)` of its vertices. -/
+        def edges {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : List (ℕ × ℕ) :=
+          (List.finRange n).flatMap fun i =>
+            ((List.finRange n).filter fun j => decide (i < j ∧ G.Adj i j)).map fun j => ((i : ℕ), (j : ℕ))
+    - name: Catalogue.GraphLieAlgebras.edgeSign
+      lines: [27, 31]
+      source: |-
+        /-- The coefficient of `z_e` in the bracket of the basis elements `v_a` and `v_b`, at the indices
+        `a` and `b`, for an edge `e = (i, j)`: `1` when `(a, b) = (i, j)`, `-1` when `(a, b) = (j, i)`,
+        and `0` otherwise. -/
+        def edgeSign (R : Type*) [CommRing R] (e : ℕ × ℕ) (a b : ℕ) : R :=
+          (if (a, b) = e then 1 else 0) - (if (b, a) = e then 1 else 0)
+    - name: Catalogue.GraphLieAlgebras.instLieRing
+      lines: [115, 118]
+      source: |-
+        /-- `𝔫_G(F)` is a Lie ring whose bracket is its product. -/
+        instance GraphLieAlgebras.instLieRing {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+            (F : Type*) [Field F] : LieRing (GraphLieAlgebras G F) :=
+          StructAlg.lieRing (GraphLieAlgebras.mul_self G F) (GraphLieAlgebras.leibniz G F)
+    - name: Catalogue.GraphLieAlgebras.instLieAlgebra
+      lines: [120, 123]
+      source: |-
+        /-- `𝔫_G(F)` is a Lie algebra over `F`. -/
+        instance GraphLieAlgebras.instLieAlgebra {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+            (F : Type*) [Field F] : LieAlgebra F (GraphLieAlgebras G F) :=
+          StructAlg.lieAlgebra (GraphLieAlgebras.mul_self G F) (GraphLieAlgebras.leibniz G F)

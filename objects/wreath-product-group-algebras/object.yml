@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000360
+name: Group algebras of wreath products
+slug: wreath-product-group-algebras
+symbol: 'R[G \wr S_n]'
+aliases:
+  - Wreath product group algebras
+summary: >-
+  The group algebras of the wreath products in which the symmetric group S_n
+  permutes n copies of a finite group G, such as the hyperoctahedral groups of
+  signed permutations when G has order 2.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+structure: algebra
+
+families: [F000144]
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  n:
+    type: positive-integer
+    description: The number of copies of $G$ that are permuted.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $G$ be a finite group, and let $S_n$ be the symmetric group on
+    $\{1, \ldots, n\}$, with $(\sigma\tau)(i) \coloneqq \sigma(\tau(i))$. The
+    wreath product $G \wr S_n$ is the set of pairs $(g; \sigma)$ of a tuple
+    $g = (g_1, \ldots, g_n) \in G^n$ and a permutation $\sigma \in S_n$, with
+    the product
+
+    $$(g; \sigma)(h; \tau) \coloneqq \bigl(g_1h_{\sigma^{-1}(1)}, \ldots, g_nh_{\sigma^{-1}(n)};\ \sigma\tau\bigr)\,,$$
+
+    which is the semidirect product $G^n \rtimes S_n$ for the action of $S_n$
+    that permutes the coordinates, and its order is $|G|^n\,n!$. The group
+    algebra $R[G \wr S_n]$ is the free $R$-module with basis $e_w$ for
+    $w \in G \wr S_n$, ordered lexicographically by $(g_1, \ldots, g_n, \sigma)$
+    for a fixed order of $G$ and the lexicographic order of the one-line
+    notations $(\sigma(1), \ldots, \sigma(n))$ of $S_n$, and with the product
+    $e_ve_w \coloneqq e_{vw}$ extended bilinearly.
+
+relationships:
+  - type: specialization-of
+    object: O000124
+    bindings: {G: {literal: 'the wreath product G wr S_n'}, R: {parameter: R}}
+    description: It is the group algebra of the wreath product of $G$ by $S_n$.
+
+references: [P000870, P000314]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element of the identity $(1, \ldots, 1;\ \mathrm{id})$ is the identity.
+    proof: {graph: group-and-representation-algebras-properties, node: wr-unital}
+  - property: associative
+    value: true
+    justification: >-
+      The action $(\sigma \cdot h)_i \coloneqq h_{\sigma^{-1}(i)}$ of $S_n$ on
+      $G^n$ preserves products and satisfies
+      $\sigma \cdot (\tau \cdot h) = (\sigma\tau) \cdot h$, so the product,
+      which is $(g; \sigma)(h; \tau) = (g\,(\sigma \cdot h);\ \sigma\tau)$, is
+      the associative product of a semidirect product.
+    proof: {graph: group-and-representation-algebras-properties, node: wr-associative}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - parameter: R
+        predicate: custom
+        condition: The characteristic of R does not divide the order of the wreath product.
+    justification: This is Maschke's theorem for the group $G \wr S_n$.
+    references: [P000314]
+    proof: {graph: group-and-representation-algebras-properties, node: wr-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of the identity pairs $e_v$ with
+      $e_w$ to $1$ when $w = v^{-1}$ and to $0$ otherwise, which is
+      nondegenerate.
+    proof: {graph: group-and-representation-algebras-properties, node: wr-frobenius}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: G, predicate: custom, condition: "n = 1 and G is abelian, or n = 2 and G is trivial."}
+    justification: >-
+      For $n = 1$ the group $G \wr S_1$ is $G$, and for $n = 2$ and trivial $G$ it is $S_2$, so in
+      both cases the group is abelian.
+    proof: {graph: group-and-representation-algebras-properties, node: wr-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+      - {parameter: G, predicate: custom, condition: "$n \\geq 3$, or $n = 2$ and $G$ is nontrivial, or $n = 1$ and $G$ is not abelian."}
+    justification: >-
+      Two elements of $G \wr S_n$ do not commute, the transpositions $(1\,2)$ and $(2\,3)$ for $n
+      \ge 3$, the elements $(g, 1;\ \mathrm{id})$ and $(1, 1;\ (1\,2))$ for $n = 2$ and $g \ne 1$,
+      and two noncommuting elements of $G$ for $n = 1$, so the corresponding products of basis
+      elements are different basis elements.
+    proof: {graph: group-and-representation-algebras-properties, node: wr-not-commutative}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: custom, condition: "The characteristic of R divides the order of the wreath product."}
+    justification: >-
+      The sum $N$ of the basis elements is a nonzero central element with $N^2 = |G \wr S_n|\,N =
+      0$, which lies in the Jacobson radical.
+    proof: {graph: group-and-representation-algebras-properties, node: wr-not-semisimple}
+
+links:
+  Wreath product, Wikipedia: https://en.wikipedia.org/wiki/Wreath_product
+  Wreath Product, Wolfram MathWorld: https://mathworld.wolfram.com/WreathProduct.html
+  Hyperoctahedral group, Wikipedia: https://en.wikipedia.org/wiki/Hyperoctahedral_group
+
+featured_specializations:
+  - parameters: {G: {literal: 'the cyclic group C_2'}}
+    name: Hyperoctahedral group algebras
+
+featured_maps: [M001283, M001284]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.WreathProductGroupAlgebras
+  path: definitions/Catalogue/WreathProductGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.WreathProductGroupAlgebras
+      lines: [34, 40]
+      source: |-
+        /-- The group algebra `R[G ≀ S_n]` of the wreath product of a finite group `G` by `S_n` over a
+        commutative ring `R`: the free `R`-module with basis `e_w` for `w ∈ G ≀ S_n` and product
+        `e_v e_w := e_{vw}`. The definition also accepts `n = 0`, which the record excludes, and agrees with
+        the record for `n ≥ 1`. -/
+        abbrev WreathProductGroupAlgebras (G : Type*) [Group G] [Fintype G] (n : ℕ)
+            (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (WreathProduct G n)
+    - name: Catalogue.WreathProductGroupAlgebras.basis
+      lines: [58, 62]
+      source: |-
+        /-- The basis `e_w` of `R[G ≀ S_n]`, with the elements `w = (g_1, …, g_n; σ)` in lexicographic
+        order for the order `e` of `G`. -/
+        noncomputable def WreathProductGroupAlgebras.basis (G : Type*) [Group G] [Fintype G] (n : ℕ) (R : Type*) [CommRing R] {m : ℕ} (e : G ≃ Fin m) :
+            Basis (Fin (m ^ n * n.factorial)) R (WreathProductGroupAlgebras G n R) :=
+          (MonoidAlgebra.basis _ R).reindex (WreathProductGroupAlgebras.order G n e)
+    - name: Catalogue.WreathProductGroupAlgebras.order
+      lines: [42, 49]
+      source: |-
+        /-- The numbering of the elements `(g_1, …, g_n; σ)` of `G ≀ S_n` in lexicographic order, for the
+        order `e : G ≃ Fin m` of `G` and the lexicographic order of the permutations: the element has the
+        number `(∑ i, e(g_i) m^{n-i}) n! + (number of σ)`. -/
+        noncomputable def WreathProductGroupAlgebras.order (G : Type*) [Group G] (n : ℕ) {m : ℕ}
+            (e : G ≃ Fin m) : WreathProduct G n ≃ Fin (m ^ n * n.factorial) :=
+          SemidirectProduct.equivProd.trans <|
+            (((Equiv.arrowCongr (Equiv.refl (Fin n)) e).trans (Tensor.powerIndex m n).symm).prodCongr
+              (SymmetricGroupAlgebras.order n)).trans finProdFinEquiv
+    - name: Catalogue.WreathProduct
+      lines: [19, 22]
+      source: |-
+        /-- The wreath product `G ≀ S_n := G^n ⋊ S_n` of a group `G` by the symmetric group on `n`
+        letters, with the product `(g; σ)(h; τ) := (g_1 h_{σ⁻¹(1)}, …, g_n h_{σ⁻¹(n)}; στ)`. -/
+        abbrev WreathProduct (G : Type*) [Group G] (n : ℕ) : Type _ :=
+          (Fin n → G) ⋊[mulAutArrow] Equiv.Perm (Fin n)

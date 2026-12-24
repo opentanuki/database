@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001379
+kind: multilinear
+name: ML-KEM ring multiplication
+slug: ml-kem-ring-multiplication
+symbol: 'f \cdot g'
+
+aliases:
+  - Kyber polynomial multiplication
+  - Negacyclic convolution of length 256 modulo 3329
+
+summary: >-
+  The product of two polynomials modulo X²⁵⁶ + 1 over the integers modulo
+  3329, the negacyclic convolution that dominates the arithmetic of ML-KEM.
+
+tags: [algebra, multiplication, polynomial, polynomial-quotient]
+
+parameters:
+  K:
+    type: finite-field
+    description: The field of integers modulo the prime $q \coloneqq 3329$.
+    constraints: [K is the field with 3329 elements.]
+
+base_ring: K
+
+inputs:
+  - symbol: f
+    object: O000382
+    bindings: {K: {parameter: K}}
+  - symbol: g
+    object: O000382
+    bindings: {K: {parameter: K}}
+output:
+  symbol: h
+  object: O000382
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000382
+  bindings: {K: {parameter: K}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $f = \sum_{i<256} f_iX^i$ and $g = \sum_{i<256} g_iX^i$ with
+    coefficients in $K$. Since $X^{256} = -1$ in the quotient, the
+    coefficients of their product are, for $0 \le k < 256$,
+  expression: >-
+    h_k \coloneqq \sum_{i=0}^{k} f_i\,g_{k-i} - \sum_{i=k+1}^{255} f_i\,g_{256+k-i}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000311
+    bindings: {n: 256, c: -1, R: {parameter: K}}
+    description: It is the negacyclic convolution of length 256 over the integers modulo 3329.
+
+references: [P000884, P000319]
+
+links:
+  ML-KEM, Wikipedia: https://en.wikipedia.org/wiki/ML-KEM
+  Circular Convolution, Wolfram MathWorld: https://mathworld.wolfram.com/CircularConvolution.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MlKemPolynomialRing
+  path: definitions/Catalogue/MlKemPolynomialRing.lean
+  declarations:
+    - name: Catalogue.mlKemRingMultiplication
+      lines: [28, 32]
+      source: |-
+        /-- ML-KEM ring multiplication, the bilinear map `(f, g) ↦ fg`, whose coefficients are
+        `h_k := ∑ i ≤ k, f_i g_{k-i} - ∑ k < i < 256, f_i g_{256+k-i}`. -/
+        noncomputable def mlKemRingMultiplication :
+            MlKemPolynomialRing →ₗ[ZMod 3329] MlKemPolynomialRing →ₗ[ZMod 3329] MlKemPolynomialRing :=
+          LinearMap.mul (ZMod 3329) MlKemPolynomialRing

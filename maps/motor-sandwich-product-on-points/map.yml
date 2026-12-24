@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001238
+kind: polynomial
+name: Motor sandwich product on points
+slug: motor-sandwich-product-on-points
+symbol: '(M, P) \mapsto M P \tilde{M}'
+aliases:
+  - Motor action on points
+
+summary: >-
+  The product of an element of the motor algebra, a point of projective
+  geometric algebra, and the reversion of the first element, which moves the
+  point rigidly when that element is a motor.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+objects: [O000345, O000346]
+
+operation: sandwich-product
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: M
+    dimension: 8
+    basis: ['1', 'e_{01}', 'e_{02}', 'e_{12}', 'e_{03}', 'e_{13}', 'e_{23}', 'e_{0123}']
+    description: >-
+      An element $M$ of the motor algebra, given by its coordinates in the even
+      blades.
+  - symbol: P
+    dimension: 4
+    basis: ['e_{012}', 'e_{013}', 'e_{023}', 'e_{123}']
+    description: >-
+      A point $P$, given by its coordinates in the trivectors, where the point
+      $(x, y, z)$ is $e_{123} - xe_{023} + ye_{013} - ze_{012}$.
+output:
+  symbol: w
+  dimension: 4
+  basis: ['e_{012}', 'e_{013}', 'e_{023}', 'e_{123}']
+  description: >-
+    The product, which is again a trivector.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an even element $M$ and a trivector $P$ of projective geometric algebra,
+    write $\tilde{M}$ for the reversion of $M$, which negates its bivector part.
+    The product of $M$, $P$, and $\tilde{M}$ is again a trivector, which for a
+    motor, with $M\tilde{M} = 1$, is the image of the point $P$ under the rigid
+    motion that $M$ represents:
+  expression: >-
+    w \coloneqq M\,P\,\tilde{M}\,.
+
+relationships:
+  - type: derived-from
+    map: M001231
+    bindings: {R: {parameter: R}}
+    description: >-
+      It multiplies three elements with the geometric product of projective
+      geometric algebra.
+
+references: [P000848, P000847]
+
+links:
+  Plane-based geometric algebra § Practical usage, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra#Practical_usage
+  Plane-based geometric algebra § Rotations and translations as even subalgebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra#Rotations_and_translations_as_even_subalgebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProjectiveGeometricAlgebra
+  path: definitions/Catalogue/ProjectiveGeometricAlgebra.lean
+  declarations:
+    - name: Catalogue.motorSandwichProductOnPoints
+      lines: [126, 141]
+      source: |-
+        /-- The motor sandwich product on points, `w := M P M̃` for an even element `M`, given by its
+        coordinates in `1, e_{01}, e_{02}, e_{12}, e_{03}, e_{13}, e_{23}, e_{0123}`, and a trivector `P`,
+        given by its coordinates in `e_{012}, e_{013}, e_{023}, e_{123}`: the coordinates in these
+        trivectors of the part of grade three `⟨M P M̃⟩_3`, as polynomials in the coordinates of `M`
+        followed by those of `P`. The product is computed in projective geometric algebra over the
+        polynomial ring. The definition keeps the part of grade three; that the other parts of `M P M̃`
+        vanish is as checked symbolically outside Lean, not in Lean. -/
+        noncomputable def motorSandwichProductOnPoints (R : Type*) [CommRing R] :
+            Fin 4 → MvPolynomial (Fin 12) R :=
+          let S := MvPolynomial (Fin 12) R
+          let M : ProjectiveGeometricAlgebra S := ∑ k : Fin 8, (X (Fin.castAdd 4 k) : S) •
+            ProjectiveGeometricAlgebra.basis S (Blade.evenIndex 4 k)
+          let P : ProjectiveGeometricAlgebra S := ∑ j : Fin 4, (X (Fin.natAdd 8 j) : S) •
+            ProjectiveGeometricAlgebra.basis S (ProjectiveGeometricAlgebra.trivectorIndex j)
+          fun i => (ProjectiveGeometricAlgebra.basis S).repr
+            (M * P * projectiveGeometricAlgebraReversion S M) (ProjectiveGeometricAlgebra.trivectorIndex i)
+    - name: Catalogue.ProjectiveGeometricAlgebra.trivectorIndex
+      lines: [122, 124]
+      source: |-
+        /-- The indices `7, 11, 13, 14` of the trivectors `e_{012}, e_{013}, e_{023}, e_{123}`. -/
+        def ProjectiveGeometricAlgebra.trivectorIndex : Fin 4 → Fin 16 :=
+          ![7, 11, 13, 14]

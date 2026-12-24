@@ -48,3 +48,26 @@ references: [P000450]
 links:
   Quaternion § Scalar and vector parts, Wikipedia: https://en.wikipedia.org/wiki/Quaternion#Scalar_and_vector_parts
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Quaternions
+  path: definitions/Catalogue/Quaternions.lean
+  declarations:
+    - name: Catalogue.quaternionCommutator
+      lines: [95, 100]
+      source: |-
+        /-- The quaternion commutator `[x, y] := Im(xy - yx)`, the three imaginary coordinates of
+        `xy - yx`. -/
+        noncomputable def quaternionCommutator (R : Type*) [CommRing R] :
+            Quaternions R →ₗ[R] Quaternions R →ₗ[R] (Fin 3 → R) :=
+          (LinearMap.mul R (Quaternions R) - (LinearMap.mul R (Quaternions R)).flip).compr₂
+            (Quaternions.imPart R)
+    - name: Catalogue.Quaternions.imPart
+      lines: [42, 46]
+      source: |-
+        /-- The imaginary part of a quaternion, its coordinates in `i, j, k`. -/
+        def Quaternions.imPart (R : Type*) [CommRing R] : Quaternions R →ₗ[R] (Fin 3 → R) where
+          toFun x := ![x.imI, x.imJ, x.imK]
+          map_add' x y := by ext i; fin_cases i <;> simp
+          map_smul' c x := by ext i; fin_cases i <;> simp

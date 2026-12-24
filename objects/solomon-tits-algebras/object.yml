@@ -9,6 +9,7 @@ summary: >-
   which multiply by ordered intersection, the face semigroup algebra of the
   braid arrangement.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -35,16 +36,88 @@ construction:
     with the empty intersections deleted. The algebra has basis $e_A$ for the
     ordered set partitions, with $e_A e_B \coloneqq e_{AB}$, so its dimension
     is the Fubini number $\sum_{k=1}^{n} k!\, S(n, k)$, where $S(n, k)$ is a
-    Stirling number of the second kind.
+    Stirling number of the second kind. Write an ordered set partition
+    $(A_1, \ldots, A_k)$ as the word $w_1 \cdots w_n$ with $w_x \coloneqq i$
+    for $x \in A_i$, and order the basis lexicographically by these words.
 
 properties:
   - property: associative
     value: true
     references: [P000441]
     justification: Both bracketings of a triple product list the nonempty intersections $A_i \cap B_j \cap C_k$ in lexicographic order of $(i, j, k)$.
+    proof: {graph: semigroup-algebras-properties, node: st-associative}
   - property: unital
     value: true
     references: [P000441]
     justification: The partition with the single block $\{1, \ldots, n\}$ is the identity.
+    proof: {graph: semigroup-algebras-properties, node: st-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The algebra $\Sigma_1$ has a single basis element.
+    proof: {graph: semigroup-algebras-properties, node: st-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The partitions $A \coloneqq (\{1\}, \{2, \ldots, n\})$ and $B \coloneqq (\{2, \ldots, n\},
+      \{1\})$ satisfy $AB = A$ and $BA = B$.
+    proof: {graph: semigroup-algebras-properties, node: st-not-commutative}
 
 references: [P000441, P000440]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SolomonTitsAlgebras
+  path: definitions/Catalogue/SolomonTitsAlgebras.lean
+  declarations:
+    - name: Catalogue.SolomonTitsAlgebras
+      lines: [57, 62]
+      source: |-
+        /-- The Solomon-Tits algebra `Σ_n` over a field `F`: the algebra with basis `e_A` for the ordered
+        set partitions `A` of `{1, …, n}` and product `e_A e_B := e_{AB}`, where `AB` lists the nonempty
+        intersections `A_i ∩ B_j` in the lexicographic order of `(i, j)`. The record takes `n ≥ 1`; the
+        definition also accepts `n = 0`. -/
+        abbrev SolomonTitsAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (SolomonTitsAlgebras.tensor n F)
+    - name: Catalogue.SolomonTitsAlgebras.basis
+      lines: [64, 67]
+      source: |-
+        /-- The basis `e_A` of `Σ_n`, in the lexicographic order of the words of block indices. -/
+        noncomputable def SolomonTitsAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (SolomonTitsAlgebras.elems n).length) F (SolomonTitsAlgebras n F) :=
+          StructAlg.basis
+    - name: Catalogue.SolomonTitsAlgebras.tensor
+      lines: [44, 47]
+      source: |-
+        /-- The structure constants `e_A e_B := e_{AB}` in the basis of ordered set partitions. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] :
+            Tensor (elems n).length (elems n).length (elems n).length F :=
+          listMonoidTensor (elems n) mul F
+    - name: Catalogue.SolomonTitsAlgebras.elems
+      lines: [31, 34]
+      source: |-
+        /-- The ordered set partitions of `{1, …, n}` as words of block indices, in lexicographic
+        order. -/
+        def elems (n : ℕ) : List (List ℕ) :=
+          (words (pid n) n).filter IsPacked
+    - name: Catalogue.SolomonTitsAlgebras.IsPacked
+      lines: [26, 29]
+      source: |-
+        /-- The condition that a word of block indices is an ordered set partition: every index from `1`
+        to the largest index occurs. -/
+        def IsPacked (w : List ℕ) : Bool :=
+          (List.range' 1 (w.foldr max 0)).all fun v => w.contains v
+    - name: Catalogue.SolomonTitsAlgebras.mul
+      lines: [36, 42]
+      source: |-
+        /-- The product `AB := (A_1 ∩ B_1, …, A_1 ∩ B_l, A_2 ∩ B_1, …, A_k ∩ B_l)` with the empty
+        intersections deleted: the pair `(a_x, b_x)` of block indices of `x` is encoded as
+        `(n + 1) a_x + b_x`, which orders the pairs lexicographically, and the new index of `x` is one more
+        than the number of distinct encoded pairs below that of `x`. -/
+        def mul (a b : List ℕ) : List ℕ :=
+          let keys := List.zipWith (fun x y => (a.length + 1) * x + y) a b
+          keys.map fun k => ((keys.filter (· < k)).eraseDups).length + 1

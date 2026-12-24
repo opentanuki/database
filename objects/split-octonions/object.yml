@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000303
+name: Split octonions
+slug: split-octonions
+symbol: '\mathbb{O}^{\mathrm{s}}_R'
+aliases:
+  - Zorn's vector-matrix algebra
+summary: >-
+  The eight-dimensional split octonion algebra over a commutative ring R, given
+  by Zorn's vector-matrix product.
+tags: [algebra, hypercomplex, cayley-dickson, octonions]
+structure: algebra
+
+families: [F000005]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: matrix
+  coefficient_ring: D000002
+  definition: |
+    The elements are the vector matrices
+    $\begin{pmatrix} a & u \\ v & b \end{pmatrix}$ with scalars $a, b \in R$
+    and vectors $u, v \in R^3$, and the product is
+
+    $$\begin{pmatrix} a & u \\ v & b \end{pmatrix}
+    \begin{pmatrix} c & x \\ y & d \end{pmatrix}
+    \coloneqq \begin{pmatrix} ac + u \cdot y & ax + du - v \times y \\
+    cv + by + u \times x & v \cdot x + bd \end{pmatrix}\,,$$
+
+    where $\cdot$ and $\times$ are the dot and cross products on $R^3$. The
+    basis consists of $e_1$ and $e_2$, the vector matrices with $a = 1$ and with
+    $b = 1$, and of $u_i$ and $v_i$, those with the $i$-th coordinate of $u$ or
+    of $v$ equal to $1$.
+
+dimension: 8
+basis: ['e_1', 'u_1', 'u_2', 'u_3', 'v_1', 'v_2', 'v_3', 'e_2']
+
+references: [P000305, P000306]
+
+properties:
+  - property: unital
+    value: true
+    justification: The element $e_1 + e_2$, the vector matrix with $a = b = 1$ and $u = v = 0$, is the identity.
+    proof: {graph: cayley-dickson-properties, node: soct-unital}
+  - property: alternative
+    value: true
+    justification: >-
+      Expanding the product in coordinates shows that $(xx)y = x(xy)$ and $(yx)x = y(xx)$ are
+      polynomial identities with integer coefficients in the coordinates of $x$ and $y$, so they
+      hold over every commutative ring.
+    proof: {graph: cayley-dickson-properties, node: soct-alternative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The products $e_1 u_1 = u_1$ and $u_1 e_1 = 0$ differ.
+    proof: {graph: cayley-dickson-properties, node: soct-not-commutative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The products $(e_1 u_1) u_2 = u_1 u_2 = v_3$ and $e_1 (u_1 u_2) = e_1 v_3 = 0$ differ.
+    proof: {graph: cayley-dickson-properties, node: soct-not-associative}
+  - property: division-algebra
+    value: false
+    justification: >-
+      The product $e_1 e_2$ of the vector matrices with $a = 1$ and with $b = 1$ is zero although
+      neither factor is.
+    proof: {graph: cayley-dickson-properties, node: soct-not-division}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitOctonions
+  path: definitions/Catalogue/SplitOctonions.lean
+  declarations:
+    - name: Catalogue.SplitOctonions
+      lines: [48, 52]
+      source: |-
+        /-- The split octonions over a commutative ring `R`: the vector matrices `(a, u; v, b)` with
+        `a, b ∈ R` and `u, v ∈ R^3`, under Zorn's product
+        `(a, u; v, b)(c, x; y, d) := (ac + u ⬝ᵥ y, ax + du - v ⨯₃ y; cv + by + u ⨯₃ x, v ⬝ᵥ x + bd)`. -/
+        abbrev SplitOctonions (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (SplitOctonions.tensor R)
+    - name: Catalogue.SplitOctonions.basis
+      lines: [54, 59]
+      source: |-
+        /-- The basis `e_1, u_1, u_2, u_3, v_1, v_2, v_3, e_2` of the split octonions, where `e_1` and
+        `e_2` are the vector matrices with `a = 1` and with `b = 1`, and `u_i` and `v_i` those whose
+        vector `u` or `v` is the `i`-th unit vector. -/
+        noncomputable def SplitOctonions.basis (R : Type*) [CommRing R] :
+            Basis (Fin 8) R (SplitOctonions R) :=
+          StructAlg.basis
+    - name: Catalogue.SplitOctonions.tensor
+      lines: [43, 46]
+      source: |-
+        /-- The structure constants of the split octonions in the basis
+        `e_1, u_1, u_2, u_3, v_1, v_2, v_3, e_2`, those of Zorn's product. -/
+        def SplitOctonions.tensor (R : Type*) [CommRing R] : Tensor 8 8 8 R :=
+          Hypercomplex.tensorOfBilin (SplitOctonions.zornProduct R)
+    - name: Catalogue.SplitOctonions.zornProduct
+      lines: [23, 41]
+      source: |-
+        /-- Zorn's product of vector matrices,
+        `(a, u; v, b)(c, x; y, d) := (ac + u ⬝ᵥ y, ax + du - v ⨯₃ y; cv + by + u ⨯₃ x, v ⬝ᵥ x + bd)`, on
+        the coordinates `(a, u₁, u₂, u₃, v₁, v₂, v₃, b)`. -/
+        def SplitOctonions.zornProduct (R : Type*) [CommRing R] :
+            (Fin 8 → R) →ₗ[R] (Fin 8 → R) →ₗ[R] (Fin 8 → R) :=
+          LinearMap.mk₂ R (fun p q =>
+            let a := p 0; let u := ![p 1, p 2, p 3]; let v := ![p 4, p 5, p 6]; let b := p 7
+            let c := q 0; let x := ![q 1, q 2, q 3]; let y := ![q 4, q 5, q 6]; let d := q 7
+            let s := a • x + d • u - v ⨯₃ y
+            let t := c • v + b • y + u ⨯₃ x
+            ![a * c + u ⬝ᵥ y, s 0, s 1, s 2, t 0, t 1, t 2, v ⬝ᵥ x + b * d])
+            (fun p p' q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun c p q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun p q q' => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+            (fun c p q => by
+              ext k; fin_cases k <;> simp [cross_apply, dotProduct, Fin.sum_univ_three] <;> ring)
+    - name: Catalogue.Hypercomplex.tensorOfBilin
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [75, 79]
+      source: |-
+        /-- The structure tensor `T i j k := B e_i e_j k` of a bilinear product `B` on `Fin d → R`,
+        where `e_i` is the `i`-th standard basis vector. -/
+        def tensorOfBilin {R : Type*} [CommRing R] {d : ℕ}
+            (B : (Fin d → R) →ₗ[R] (Fin d → R) →ₗ[R] (Fin d → R)) : Tensor d d d R :=
+          fun i j k => B (Pi.single i 1) (Pi.single j 1) k

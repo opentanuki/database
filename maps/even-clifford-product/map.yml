@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001206
+kind: multilinear
+name: Even Clifford product
+slug: even-clifford-product
+symbol: 'xy'
+aliases:
+  - Rotor product
+  - Motor product
+
+summary: >-
+  The product of the even subalgebra of a degenerate Clifford algebra, which
+  composes rotors and motors.
+
+tags: [algebra, multiplication, clifford-algebra, associative-algebra]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q + r is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000341
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  - symbol: y
+    object: O000341
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{1,
+    \ldots, p + q + r\}$ of even size, let $N(S, T)$ be the number of pairs $(s,
+    t) \in S \times T$ with $s > t$, and let $\varepsilon(A)$ be the product of
+    the squares $\varepsilon_i$ of the generators $e_i$ with $i \in A$, where
+    the first $r$ generators square to $0$, the next $p$ to $1$, and the last
+    $q$ to $-1$. The coefficients of their product are, for every subset $U$ of
+    even size,
+  expression: >-
+    z_U \coloneqq \sum_{S \mathbin{\triangle} T = U} (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,x_S\,y_T\,.
+
+relationships:
+  - type: restriction-of
+    map: M001200
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It is the product of $Cl_{p,q,r}(R)$ restricted to the even subalgebra.
+  - type: has-specialization
+    map: M000329
+    bindings: {n: {parameter: r}, R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 0}
+      - {parameter: q, predicate: equal, value: 0}
+      - {parameter: r, predicate: at-least, value: 1}
+    description: >-
+      With $p = q = 0$ it is the product of the even exterior algebra on $r$
+      generators.
+
+references: [P000843, P000844]
+
+links:
+  Geometric algebra § Geometric product, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Geometric_product
+  Geometric Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/GeometricAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.EvenCliffordAlgebras
+  path: definitions/Catalogue/EvenCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.evenCliffordProduct
+      lines: [88, 93]
+      source: |-
+        /-- The product of `Cl⁺_{p,q,r}(R)`, the bilinear map `(x, y) ↦ xy`, whose coordinates are
+        `z_U := ∑_{S △ T = U} (-1)^N(S, T) ε(S ∩ T) x_S y_T` for the subsets `U` of even size. -/
+        noncomputable def evenCliffordProduct (p q r : ℕ) (R : Type*) [CommRing R] :
+            EvenCliffordAlgebras p q r R →ₗ[R] EvenCliffordAlgebras p q r R →ₗ[R]
+              EvenCliffordAlgebras p q r R :=
+          LinearMap.mul R (EvenCliffordAlgebras p q r R)

@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001256
+kind: multilinear
+name: Discrete Fourier transform of length 5
+slug: discrete-fourier-transform-of-length-5
+symbol: '\mathrm{DFT}_{5}'
+
+aliases:
+  - DFT-5
+  - 5-point DFT
+
+summary: >-
+  The complex discrete Fourier transform of length 5, a short module of
+  mixed-radix and prime-factor fast Fourier transforms.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  K:
+    type: field
+    domain: D000013
+    description: The field of complex numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: 5, R: {parameter: K}}
+output:
+  symbol: '\hat{x}'
+  dimension: 5
+  description: The values $\hat{x}_0, \ldots, \hat{x}_{4}$ of the transform.
+
+definition:
+  type: formula
+  description: >-
+    Write $x = \sum_{j<5} x_je_j$, and let $\omega \coloneqq e^{-2\pi i/5}$. The
+    transform of $x$ is the vector with the coordinates
+  expression: >-
+    \hat{x}_k \coloneqq \sum_{j=0}^{4} \omega^{jk}\,x_j\,, \qquad 0 \le k < 5\,.
+
+relationships:
+  - type: specialization-of
+    map: M001251
+    bindings: {n: 5, R: {parameter: K}, omega: {literal: 'e^(-2 pi i/5)'}}
+    description: It is the complex discrete Fourier transform of length $5$.
+
+references: [P000856, P000857]
+
+links:
+  Discrete Fourier transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform
+  Discrete Fourier Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteFourierTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DiscreteFourierTransformOfLength5
+  path: definitions/Catalogue/Maps/DiscreteFourierTransformOfLength5.lean
+  declarations:
+    - name: Catalogue.discreteFourierTransformOfLength5
+      lines: [14, 17]
+      source: |-
+        /-- The complex discrete Fourier transform of length 5, with `ω := e^{-2πi/5}`:
+        `x̂_k := ∑ j < 5, ω^{jk} x_j` for `0 ≤ k < 5`. -/
+        noncomputable def discreteFourierTransformOfLength5 : CyclicGroupAlgebras 5 ℂ →ₗ[ℂ] (Fin 5 → ℂ) :=
+          discreteFourierTransform 5 ℂ (Complex.exp (-2 * Real.pi * Complex.I / 5)) isPrincipalRoot_exp_neg_5
+    - name: Catalogue.isPrincipalRoot_exp_neg_5
+      lines: [9, 12]
+      source: |-
+        /-- `e^{-2πi/5}` is a principal 5-th root of unity. -/
+        theorem isPrincipalRoot_exp_neg_5 :
+            IsPrincipalRoot (Complex.exp (-2 * Real.pi * Complex.I / 5)) 5 := by
+          simpa using isPrincipalRoot_exp_neg 5 (by norm_num)

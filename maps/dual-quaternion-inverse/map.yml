@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001063
+kind: rational
+name: Dual quaternion inverse
+slug: dual-quaternion-inverse
+symbol: '\sigma \mapsto \sigma^{-1}'
+
+summary: >-
+  The inverse of a dual quaternion whose real part has an invertible norm.
+
+tags: [algebra, hypercomplex, quaternion-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: '\sigma'
+    object: O000312
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\sigma^{-1}'
+  object: O000312
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000312
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Write $\sigma = p + \varepsilon q$ with quaternions $p, q \in \mathbb{H}_R$, which hold the
+    coordinates of $\sigma$ on $1, i, j, k$ and on $\varepsilon, \varepsilon i, \varepsilon j,
+    \varepsilon k$, and write $\bar{x}$ for the quaternion conjugate of a quaternion $x$. When the
+    norm $p\bar{p}$ of the real part is invertible in $R$, so that $p^{-1} =
+    (p\bar{p})^{-1}\bar{p}$, the inverse of $\sigma$ is
+  expression: >-
+    \sigma^{-1} \coloneqq p^{-1} - \varepsilon\,p^{-1}qp^{-1} = N(\sigma)^{-1}\,\bar{\sigma}\,.
+
+relationships:
+  - type: uses
+    map: M001059
+    bindings: {R: {parameter: R}}
+    description: >-
+      It multiplies the conjugate by the inverse of the norm.
+
+references: [P000814]
+
+links:
+  Dual quaternion § Inverse, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Inverse
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualQuaternions
+  path: definitions/Catalogue/DualQuaternions.lean
+  declarations:
+    - name: Catalogue.dualQuaternionInverse
+      lines: [83, 93]
+      source: |-
+        /-- The dual quaternion inverse `σ⁻¹ := p⁻¹ - ε p⁻¹ q p⁻¹` with `p⁻¹ := (pp̄)⁻¹ p̄`, as rational
+        functions of the coordinates `p₀, …, p₃, q₀, …, q₃` of `σ = p + εq` over a field `F`: the
+        coordinates of `p⁻¹` on `1, i, j, k`, then those of `-p⁻¹ q p⁻¹` on `ε, εi, εj, εk`. -/
+        noncomputable def dualQuaternionInverse (F : Type*) [Field F] :
+            Fin 8 → StraightLine.Division.RatFun 8 F :=
+          let x := StraightLine.Division.vars 8 F
+          let p : Quaternions (StraightLine.Division.RatFun 8 F) := ⟨x 0, x 1, x 2, x 3⟩
+          let q : Quaternions (StraightLine.Division.RatFun 8 F) := ⟨x 4, x 5, x 6, x 7⟩
+          let pinv := (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2)⁻¹ • quaternionConjugation _ p
+          let d := -(pinv * q * pinv)
+          ![pinv.re, pinv.imI, pinv.imJ, pinv.imK, d.re, d.imI, d.imJ, d.imK]
+    - name: Catalogue.quaternionConjugation
+      module: Catalogue.Quaternions
+      path: definitions/Catalogue/Quaternions.lean
+      lines: [58, 63]
+      source: |-
+        /-- Quaternion conjugation, which negates the three imaginary coordinates:
+        `a + bi + cj + dk ↦ a - bi - cj - dk`. -/
+        def quaternionConjugation (R : Type*) [CommRing R] : Quaternions R →ₗ[R] Quaternions R where
+          toFun x := ⟨x.re, -x.imI, -x.imJ, -x.imK⟩
+          map_add' x y := by ext <;> simp [add_comm]
+          map_smul' c x := by ext <;> simp

@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001354
+kind: polynomial
+name: AES inverse S-box
+slug: aes-inverse-s-box
+symbol: 'S_{\mathrm{AES}}^{-1}'
+
+aliases:
+  - InvSubBytes
+
+summary: >-
+  The inverse of the AES S-box, which undoes the affine map over the field with
+  two elements and then inverts the result in the AES field, sending zero to
+  zero.
+
+tags: [algebra, finite-field, characteristic-two]
+
+operation: s-box
+
+polynomial: {equality: pointwise, degree: 7, multidegree: [7], homogeneous: false}
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: b
+    object: O000375
+    bindings: {K: {parameter: K}}
+output:
+  symbol: "b'"
+  object: O000375
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For a byte $b = \sum_{i<8} b_iy^i$ of the AES field, let $d_0, \ldots, d_7$
+    be the bits of the constant byte $\{05\}$, and with indices taken modulo 8
+    let $\tilde{b} \coloneqq \sum_{i<8} \tilde{b}_iy^i$ with
+    $\tilde{b}_i \coloneqq b_{i+2} + b_{i+5} + b_{i+7} + d_i$, the inverse of
+    the affine map of the S-box. The output is the power below, which is the
+    inverse of $\tilde{b}$ when $\tilde{b} \neq 0$ and is $0$ otherwise. The
+    equality of polynomial maps is pointwise, and each output bit, written in
+    algebraic normal form, has degree 7.
+  expression: >-
+    b' \coloneqq \tilde{b}^{254}\,.
+
+relationships:
+  - type: uses
+    map: M001352
+    bindings: {K: {parameter: K}}
+    description: It inverts in the AES field, extended by sending zero to zero, after the inverse affine map.
+  - type: specialization-of
+    map: M001397
+    bindings: {n: 8, m: 8, S: {literal: 'the inverse of the AES S-box'}, K: {parameter: K}}
+    description: It is the vectorial Boolean function of the inverse AES S-box on eight bits.
+
+references: [P000875, P000876]
+
+links:
+  Rijndael S-box, Wikipedia: https://en.wikipedia.org/wiki/Rijndael_S-box
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesField
+  path: definitions/Catalogue/AesField.lean
+  declarations:
+    - name: Catalogue.aesInverseSBox
+      lines: [55, 62]
+      source: |-
+        /-- The AES inverse S-box. With indices modulo 8 and `d_i` the bits of the byte `{05}`, let
+        `b̃_i := b_{i+2} + b_{i+5} + b_{i+7} + d_i`; the output is `b̃^254`, the inverse of `b̃` when
+        `b̃ ≠ 0` and `0` otherwise. -/
+        noncomputable def aesInverseSBox : AesField → AesField :=
+          fun b =>
+            let s := AesField.basis.repr b
+            let d := AesField.basis.repr (AesField.ofByte 0x05)
+            (AesField.basis.equivFun.symm fun i => s (i + 2) + s (i + 5) + s (i + 7) + d i) ^ 254
+    - name: Catalogue.AesField.ofByte
+      lines: [27, 30]
+      source: |-
+        /-- The element `∑ b_i y^i` of the AES field for the byte with bits `b_7 ⋯ b_0`, the binary
+        digits of `b`. -/
+        noncomputable def AesField.ofByte (b : ℕ) : AesField :=
+          AesField.basis.equivFun.symm fun i => if b.testBit i then 1 else 0

@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001551
+kind: multilinear
+name: Quaternion matrix-vector product
+slug: quaternion-matrix-vector-product
+symbol: '(W, v) \mapsto Wv'
+
+aliases:
+  - Quaternion dense layer
+  - Quaternion fully connected layer
+
+summary: >-
+  The product of an m by n quaternion matrix and a quaternion vector of length
+  n, the action of quaternion matrices on quaternion vectors computed by the
+  dense layers of quaternion neural networks and by quaternion linear filters.
+
+tags:
+  - algebra
+  - linear-algebra
+  - matrix-algebra
+  - quaternion-algebra
+  - bilinear-complexity
+
+operation: matrix-vector-product
+objects: [O000410, O000004]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of rows of the matrix and the length of the product.
+  n:
+    type: positive-integer
+    description: The number of columns of the matrix and the length of the vector.
+  R:
+    type: commutative-unital-ring
+    description: The base ring of the quaternions.
+
+base_ring: R
+
+inputs:
+  - symbol: W
+    dimension: {expression: '4*m*n', latex: '4mn'}
+    description: >-
+      An $m \times n$ matrix $W = W_0 + W_1i + W_2j + W_3k$ over
+      $\mathbb{H}_R$, with coordinates the entries of its component matrices
+      $W_0, W_1, W_2, W_3 \in R^{m \times n}$, each in row-major order, in
+      this order.
+  - symbol: v
+    dimension: {expression: '4*n', latex: '4n'}
+    description: >-
+      A vector $v = v_0 + v_1i + v_2j + v_3k$ in $\mathbb{H}_R^n$, with
+      coordinates the entries of $v_0, v_1, v_2, v_3 \in R^n$, in this order.
+output:
+  symbol: z
+  dimension: {expression: '4*m', latex: '4m'}
+  description: >-
+    The vector $z = Wv$ in $\mathbb{H}_R^m$, with coordinates the entries of its
+    four parts $z_0, z_1, z_2, z_3 \in R^m$, in this order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $w_{pq}$ for the quaternion entry of $W$ in row $p$ and column $q$,
+    and $v_q$ for the quaternion entries of $v$. The product $z = Wv$ has the
+    entries below, in which each product $w_{pq}v_q$ is a Hamilton product
+    with the matrix entry on the left:
+  expression: >-
+    z_p \coloneqq \sum_{q=1}^{n} w_{pq}\,v_q\,, \qquad 1 \le p \le m\,.
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {expression: '4*m'}, n: {expression: '4*n'}, p: 1}
+    description: >-
+      It is the matrix-vector product $\langle 4m, 4n, 1 \rangle$ over $R$
+      restricted in its first input to the block matrices
+      $\left(\begin{smallmatrix} W_0 & -W_1 & -W_2 & -W_3 \\ W_1 & W_0 & -W_3 & W_2 \\ W_2 & W_3 & W_0 & -W_1 \\ W_3 & -W_2 & W_1 & W_0 \end{smallmatrix}\right)$,
+      written in the entries of $W_0, W_1, W_2, W_3$, which is how quaternion
+      layers are often implemented with real matrix products.
+    references: [P000914]
+  - type: has-specialization
+    map: M000001
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: m, predicate: equal, value: 1}
+      - {parameter: n, predicate: equal, value: 1}
+    description: For $m = n = 1$ the map is the multiplication of two quaternions.
+
+references: [P000914, P000915, P000913]
+
+links:
+  Quaternionic matrix § Matrix operations, Wikipedia: https://en.wikipedia.org/wiki/Quaternionic_matrix#Matrix_operations
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverQuaternions
+  path: definitions/Catalogue/MatrixAlgebrasOverQuaternions.lean
+  declarations:
+    - name: Catalogue.quaternionMatrixVectorProduct
+      lines: [49, 64]
+      source: |-
+        /-- The product `z := Wv` of an `m × n` quaternion matrix `W = W_0 + W_1 i + W_2 j + W_3 k` and a
+        quaternion vector `v = v_0 + v_1 i + v_2 j + v_3 k` of length `n`: `z_p := ∑ q, w_pq v_q`, each a
+        Hamilton product with the matrix entry on the left. The coordinates of `W` are the entries of
+        `W_0, W_1, W_2, W_3`, each in row-major order (index `mn s + n p + q`), those of `v` the entries of
+        `v_0, …, v_3` (index `n s + q`), and those of `z` the entries of `z_0, …, z_3` (index `m s + p`). -/
+        noncomputable def quaternionMatrixVectorProduct (m n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (4 * (m * n)) → R) →ₗ[R] (Fin (4 * n) → R) →ₗ[R] (Fin (4 * m) → R) :=
+          ((Matrix.mulVecBilin R R).compl₁₂
+            (LinearMap.pi fun p : Fin m => LinearMap.pi fun q : Fin n =>
+              (Quaternions.basis R).equivFun.symm.toLinearMap ∘ₗ
+                LinearMap.funLeft R R fun s : Fin 4 => finProdFinEquiv (s, finProdFinEquiv (p, q)))
+            (LinearMap.pi fun q : Fin n => (Quaternions.basis R).equivFun.symm.toLinearMap ∘ₗ
+              LinearMap.funLeft R R fun s : Fin 4 => finProdFinEquiv (s, q))).compr₂
+            (LinearMap.pi fun o : Fin (4 * m) =>
+              (LinearMap.proj (finProdFinEquiv.symm o).1 ∘ₗ (Quaternions.basis R).equivFun.toLinearMap) ∘ₗ
+                LinearMap.proj (finProdFinEquiv.symm o).2)
+    - name: Catalogue.quaternionMatrixVectorProduct_apply
+      lines: [66, 77]
+      source: |-
+        /-- The coordinate `m s + p` of the product is the coordinate `s` of `z_p = ∑ q, w_pq v_q`, where
+        `w_pq` and `v_q` have the coordinates `W (mn s + n p + q)` and `v (n s + q)`. -/
+        theorem quaternionMatrixVectorProduct_apply (m n : ℕ) (R : Type*) [CommRing R]
+            (W : Fin (4 * (m * n)) → R) (v : Fin (4 * n) → R) (s : Fin 4) (p : Fin m) :
+            quaternionMatrixVectorProduct m n R W v (finProdFinEquiv (s, p)) =
+              (Quaternions.basis R).repr ((Matrix.of fun p q => (Quaternions.basis R).equivFun.symm
+                  fun t => W (finProdFinEquiv (t, finProdFinEquiv (p, q)))).mulVec
+                (fun q => (Quaternions.basis R).equivFun.symm fun t => v (finProdFinEquiv (t, q))) p)
+                s := by
+          simp only [quaternionMatrixVectorProduct, LinearMap.compr₂_apply, LinearMap.pi_apply,
+            LinearMap.comp_apply, LinearMap.proj_apply, Equiv.symm_apply_apply]
+          rfl

@@ -69,3 +69,20 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedSkewPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedSkewPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.truncatedSkewPolynomialCommutator
+      lines: [75, 82]
+      source: |-
+        /-- The truncated skew polynomial commutator `(u, v) ↦ uv - vu`, with coefficients
+        `w_k := ∑_{i=0}^{k} (u_i σ^i(v_{k-i}) - v_i σ^i(u_{k-i}))`. -/
+        noncomputable def truncatedSkewPolynomialCommutator (m n : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) (hg : g.Monic) (hdeg : g.natDegree = m) :
+            TruncatedSkewPolynomialAlgebras m n K g hg hdeg →ₗ[K] TruncatedSkewPolynomialAlgebras m n K g hg hdeg →ₗ[K]
+              TruncatedSkewPolynomialAlgebras m n K g hg hdeg :=
+          LinearMap.mul K (TruncatedSkewPolynomialAlgebras m n K g hg hdeg) -
+            (LinearMap.mul K (TruncatedSkewPolynomialAlgebras m n K g hg hdeg)).flip

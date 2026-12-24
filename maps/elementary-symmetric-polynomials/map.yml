@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001465
+kind: polynomial
+name: Elementary symmetric polynomials
+slug: elementary-symmetric-polynomials
+symbol: 'a \mapsto (e_{n,1}(a), \ldots, e_{n,n}(a))'
+
+aliases:
+  - All elementary symmetric polynomials
+  - Polynomial from its roots
+  - Expansion of a product of linear factors
+
+summary: >-
+  All n elementary symmetric polynomials of n variables at once, which are the
+  coefficients of the product of the n linear factors t + a_i.
+
+tags:
+  - polynomial
+
+polynomial:
+  equality: formal
+  degree: {expression: 'n'}
+  multidegree:
+    - {expression: 'n'}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of variables.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    dimension: {expression: 'n'}
+    description: The variables $a_1, \ldots, a_n$.
+output:
+  symbol: e
+  dimension: {expression: 'n'}
+  description: The values $e_{n,1}(a), \ldots, e_{n,n}(a)$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For $a = (a_1, \ldots, a_n)$ and $1 \le k \le n$, the elementary symmetric
+    polynomial $e_{n,k}$ adds the products of the coordinates over all subsets
+    of $k$ indices. Together they are the coefficients of the monic
+    polynomial with roots $-a_1, \ldots, -a_n$, and up to the signs $(-1)^k$
+    the coefficients of the monic polynomial with roots $a_1, \ldots, a_n$:
+  expression: >-
+    e_{n,k}(a) \coloneqq \sum_{1 \le i_1 < \cdots < i_k \le n} a_{i_1} \cdots a_{i_k}\,,
+    \qquad \prod_{i=1}^{n} (t + a_i) = t^n + \sum_{k=1}^{n} e_{n,k}(a)\,t^{n-k}\,.
+
+references: [P000900, P000907, P000319, P000003]
+
+links:
+  Elementary symmetric polynomial, Wikipedia: https://en.wikipedia.org/wiki/Elementary_symmetric_polynomial
+  Vieta's formulas, Wikipedia: https://en.wikipedia.org/wiki/Vieta%27s_formulas
+  Elementary Symmetric Polynomial, Wolfram MathWorld: https://mathworld.wolfram.com/ElementarySymmetricPolynomial.html
+  Vieta's Formulas, Wolfram MathWorld: https://mathworld.wolfram.com/VietasFormulas.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.ElementarySymmetricPolynomials
+  path: definitions/Catalogue/Maps/ElementarySymmetricPolynomials.lean
+  declarations:
+    - name: Catalogue.elementarySymmetricPolynomials
+      lines: [10, 15]
+      source: |-
+        /-- The elementary symmetric polynomials `e_{n,1}, …, e_{n,n}` in the `n` variables
+        `a_1, …, a_n`, with `e_{n,k}(a) := ∑_{i₁ < ⋯ < i_k} a_{i₁} ⋯ a_{i_k}` (Mathlib's `esymm`); output
+        `k - 1` is `e_{n,k}`. -/
+        noncomputable def elementarySymmetricPolynomials (n : ℕ) (R : Type*) [CommRing R] :
+            Fin n → MvPolynomial (Fin n) R :=
+          fun k => esymm (Fin n) R (k + 1)

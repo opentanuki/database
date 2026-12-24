@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001554
+kind: multilinear
+name: Symmetric matrix Jordan algebra trace
+slug: symmetric-matrix-jordan-trace
+symbol: 'x \mapsto \operatorname{tr}(x)'
+
+summary: >-
+  The trace of the Jordan algebra of symmetric matrices, a coefficient of the
+  generic minimal polynomial that equals the matrix trace, used in the
+  objective and the barrier of semidefinite programming.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, linear-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    description: The base field.
+    constraints: [The characteristic of F is not 2.]
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000228
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: t
+  dimension: 1
+  description: >-
+    The trace, as an element of $F$.
+
+definition:
+  type: object-operation
+  object: O000228
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: trace
+  description: >-
+    The generic minimal polynomial of an element $x$ of $\mathrm{Sym}_n(F)^{+}$
+    is its characteristic polynomial $\det(\lambda I - x)$, of degree $n$, and
+    the trace of $x$ is the coefficient of $-\lambda^{n-1}$ in it. With
+    $x_{ij}$ the entries of $x$, the trace is the sum of the diagonal entries:
+  expression: >-
+    \operatorname{tr}(x) \coloneqq \sum_{i=1}^{n} x_{ii}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000637
+    bindings: {n: {parameter: n}, R: {parameter: F}}
+    description: It is the trace of $n \times n$ matrices restricted to the symmetric matrices.
+
+references: [P000910, P000912]
+
+links:
+  Trace (linear algebra), Wikipedia: https://en.wikipedia.org/wiki/Trace_(linear_algebra)
+  Matrix Trace, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixTrace.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasSymmetricMatrices
+  path: definitions/Catalogue/JordanAlgebrasSymmetricMatrices.lean
+  declarations:
+    - name: Catalogue.symmetricMatrixJordanTrace
+      lines: [101, 106]
+      source: |-
+        /-- The trace `tr(x) := ∑ i, x_ii` of a symmetric matrix `x` in `Sym_n(F)^+`, the sum of its
+        diagonal entries, as a vector with one coordinate. -/
+        noncomputable def symmetricMatrixJordanTrace (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] :
+            JordanAlgebrasSymmetricMatrices n F →ₗ[F] (Fin 1 → F) :=
+          LinearMap.pi fun _ => Matrix.traceLinearMap (Fin n) F F ∘ₗ
+            JordanAlgebrasSymmetricMatrices.toMatrix n F ∘ₗ StructAlg.equivFun.toLinearMap
+    - name: Catalogue.JordanAlgebrasSymmetricMatrices.toMatrix
+      lines: [37, 41]
+      source: |-
+        /-- The symmetric matrix `∑ a, x a • E_a` with coordinates `x` in the basis of `Sym_n(R)^+`, over a
+        commutative ring `R`. -/
+        noncomputable def toMatrix (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n * (n + 1) / 2) → R) →ₗ[R] Matrix (Fin n) (Fin n) R :=
+          Fintype.linearCombination R fun a => basisMatrix n R a

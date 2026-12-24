@@ -9,6 +9,7 @@ summary: >-
   symmetrized matrix product, a Euclidean Jordan algebra whose
   complexification is the full matrix Jordan algebra.
 tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra]
+structure: algebra
 families: [F000165]
 
 parameters:
@@ -45,9 +46,11 @@ properties:
   - property: commutative
     value: true
     justification: The symmetrized product is symmetric in its two factors.
+    proof: {graph: jordan-algebras-properties, node: jcherm-commutative}
   - property: unital
     value: true
     justification: The identity matrix is Hermitian and is the identity for the symmetrized product.
+    proof: {graph: jordan-algebras-properties, node: jcherm-unital}
   - property: jordan
     value: true
     references: [P000365]
@@ -55,8 +58,114 @@ properties:
       The Hermitian matrices are closed under the symmetrized product, so the
       algebra is a real subalgebra of the special Jordan algebra of complex
       matrices.
+    proof: {graph: jordan-algebras-properties, node: jcherm-jordan}
 
 references: [P000365]
 
 links:
   Jordan algebra § Hermitian Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Jordan_algebra#Hermitian_Jordan_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasComplexHermitianMatrices
+  path: definitions/Catalogue/JordanAlgebrasComplexHermitianMatrices.lean
+  declarations:
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices
+      lines: [70, 74]
+      source: |-
+        /-- The Jordan algebra `H_n(F[i])` of the Hermitian `n × n` matrices over `F[i]`, as a vector space
+        over the field `F`, with the symmetrized product `X ∘ Y := (XY + YX) / 2`; for `F = ℝ` it is the
+        real Jordan algebra `H_n(ℂ)` of complex Hermitian matrices. -/
+        abbrev JordanAlgebrasComplexHermitianMatrices (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (JordanAlgebrasComplexHermitianMatrices.tensor n F)
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices.basis
+      lines: [76, 80]
+      source: |-
+        /-- The basis `E_11, …, E_nn`, then `E_ij + E_ji` for `i < j`, then `i (E_ij - E_ji)` for `i < j`,
+        each in lexicographic order, of `H_n(F[i])`. -/
+        noncomputable def JordanAlgebrasComplexHermitianMatrices.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (n * n)) F (JordanAlgebrasComplexHermitianMatrices n F) :=
+          StructAlg.basis
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices.tensor
+      lines: [62, 66]
+      source: |-
+        /-- The structure constants of `H_n(F[i])` in its basis: the coordinates of
+        `E_a ∘ E_b = (E_a E_b + E_b E_a) / 2`. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] : Tensor (n * n) (n * n) (n * n) F :=
+          fun a b c => coord n F c ((2 : F)⁻¹ •
+            (basisMatrix n F a * basisMatrix n F b + basisMatrix n F b * basisMatrix n F a))
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices.basisMatrix
+      lines: [43, 47]
+      source: |-
+        /-- The basis element with index `a` of `H_n(R[i])`: `E_ii` for `a = i < n`, then `E_ij + E_ji` and
+        then `i (E_ij - E_ji)` for the pairs `i < j`. -/
+        def basisMatrix (n : ℕ) (R : Type*) [CommRing R] (a : ℕ) :
+            Matrix (Fin n) (Fin n) (QuadraticAlgebra R (-1) 0) :=
+          hermitianBasisMatrix n (unit R) star a
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices.coord
+      lines: [49, 54]
+      source: |-
+        /-- The coordinate with index `c` of a Hermitian matrix `M` over `R[i]`: the real part of its
+        diagonal entry `M_ii` for `c = i < n`, and then the real and the imaginary parts of its entries
+        `M_ij` for the pairs `i < j`. -/
+        def coord (n : ℕ) (R : Type*) [CommRing R] (c : ℕ)
+            (M : Matrix (Fin n) (Fin n) (QuadraticAlgebra R (-1) 0)) : R :=
+          hermitianCoord n (component R) c M
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices.unit
+      lines: [34, 36]
+      source: |-
+        /-- The units `1` (for `t = 0`) and `i` (for `t ≠ 0`) of `R[i] := QuadraticAlgebra R (-1) 0`. -/
+        def unit (R : Type*) [CommRing R] (t : ℕ) : QuadraticAlgebra R (-1) 0 :=
+          if t = 0 then 1 else ⟨0, 1⟩
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices.component
+      lines: [38, 41]
+      source: |-
+        /-- The coefficient of the unit `1` (for `t = 0`) or `i` (for `t ≠ 0`) in `z ∈ R[i]`: its real or
+        imaginary part. -/
+        def component (R : Type*) [CommRing R] (t : ℕ) (z : QuadraticAlgebra R (-1) 0) : R :=
+          if t = 0 then z.re else z.im
+    - name: Catalogue.hermitianBasisMatrix
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [208, 218]
+      source: |-
+        /-- The basis element with index `a` of the Hermitian `n × n` matrices over an algebra `D` with
+        units `u t` (where `u 0 = 1`) and conjugation `conj`: the matrix `u_t E_ij + conj(u_t) E_ji` for the
+        position `(i, j, t) := hermitianPosition n a`, which is the matrix unit `E_ii` when `i = j`. -/
+        def hermitianBasisMatrix {D : Type*} [Zero D] (n : ℕ) (u : ℕ → D) (conj : D → D) (a : ℕ) :
+            Matrix (Fin n) (Fin n) D :=
+          fun i j =>
+            if (i : ℕ) = (hermitianPosition n a).1 ∧ (j : ℕ) = (hermitianPosition n a).2.1 then
+              u (hermitianPosition n a).2.2
+            else if (j : ℕ) = (hermitianPosition n a).1 ∧ (i : ℕ) = (hermitianPosition n a).2.1 then
+              conj (u (hermitianPosition n a).2.2)
+            else 0
+    - name: Catalogue.hermitianCoord
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [220, 228]
+      source: |-
+        /-- The coordinate with index `a` of a Hermitian matrix `M` over an algebra `D`: the component
+        `comp t` of the entry of `M` at the position `(i, j, t) := hermitianPosition n a`, where `comp t`
+        is the coefficient of the unit `u t`. -/
+        def hermitianCoord {D R : Type*} [AddCommMonoid R] (n : ℕ) (comp : ℕ → D → R) (a : ℕ)
+            (M : Matrix (Fin n) (Fin n) D) : R :=
+          ∑ i : Fin n, ∑ j : Fin n,
+            if (i : ℕ) = (hermitianPosition n a).1 ∧ (j : ℕ) = (hermitianPosition n a).2.1 then
+              comp (hermitianPosition n a).2.2 (M i j)
+            else 0
+    - name: Catalogue.hermitianPosition
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [197, 206]
+      source: |-
+        /-- The row `i`, the column `j`, and the unit `t` of the basis element with index `a` of the
+        Hermitian `n × n` matrices over an algebra with units `u_0 = 1, u_1, …`: the indices `a < n` are
+        the diagonal matrix units `E_aa` (with `t = 0`), and the following indices run, for each unit
+        `u_t` in turn, through the pairs `i < j` in lexicographic order, the element of a pair being
+        `u_t E_ij + ū_t E_ji`. -/
+        def hermitianPosition (n a : ℕ) : ℕ × ℕ × ℕ :=
+          if a < n then (a, a, 0)
+          else
+            let p := (upperPairs n).getD ((a - n) % (upperPairs n).length) (0, 0)
+            (p.1, p.2, (a - n) / (upperPairs n).length)

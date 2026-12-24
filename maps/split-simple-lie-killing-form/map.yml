@@ -54,3 +54,20 @@ definition:
 links:
   Killing form, Wikipedia: https://en.wikipedia.org/wiki/Killing_form
   Killing Form, Wolfram MathWorld: https://mathworld.wolfram.com/KillingForm.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitSimpleLieAlgebras
+  path: definitions/Catalogue/SplitSimpleLieAlgebras.lean
+  declarations:
+    - name: Catalogue.splitSimpleLieKillingForm
+      lines: [376, 383]
+      source: |-
+        /-- The Killing form `κ(x, y) := tr(ad_x ad_y)` of `𝔤_Φ(F)`, where `ad_x` is the linear map
+        `y ↦ [x, y]`, as a bilinear map to vectors with one coordinate. -/
+        noncomputable def splitSimpleLieKillingForm (Φ : CartanType) (F : Type*) [Field F] [CharZero F] :
+            SplitSimpleLieAlgebras Φ F →ₗ[F] SplitSimpleLieAlgebras Φ F →ₗ[F] (Fin 1 → F) :=
+          ((LinearMap.mul F (Module.End F (SplitSimpleLieAlgebras Φ F))).compl₁₂
+              (LinearMap.mul F (SplitSimpleLieAlgebras Φ F))
+              (LinearMap.mul F (SplitSimpleLieAlgebras Φ F))).compr₂
+            ((LinearMap.pi fun _ => LinearMap.id).comp (LinearMap.trace F (SplitSimpleLieAlgebras Φ F)))

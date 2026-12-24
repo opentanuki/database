@@ -13,6 +13,7 @@ tags:
   - algebra
   - associative-algebra
   - group-algebra
+structure: algebra
 
 families: [F000144]
 
@@ -56,12 +57,15 @@ properties:
   - property: unital
     value: true
     justification: The basis element $v_1 = 1$ is the identity.
+    proof: {graph: group-and-representation-algebras-properties, node: green-unital}
   - property: associative
     value: true
     justification: Associativity passes from $R[x]$ to the quotient.
+    proof: {graph: group-and-representation-algebras-properties, node: green-associative}
   - property: commutative
     value: true
     justification: Commutativity passes from $R[x]$ to the quotient.
+    proof: {graph: group-and-representation-algebras-properties, node: green-commutative}
   - property: semisimple
     value: true
     assumptions:
@@ -72,8 +76,55 @@ properties:
       $1 \le j < p$, which are distinct and differ from $2$, so the defining
       polynomial is separable over the rationals and the quotient is a product
       of fields.
+    proof: {graph: group-and-representation-algebras-properties, node: green-semisimple}
 
 references: [P000201, P000333]
 
 links:
   Representation ring, Wikipedia: https://en.wikipedia.org/wiki/Representation_ring
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GreenAlgebrasCyclicPrimeOrder
+  path: definitions/Catalogue/GreenAlgebrasCyclicPrimeOrder.lean
+  declarations:
+    - name: Catalogue.GreenAlgebrasCyclicPrimeOrder
+      lines: [63, 66]
+      source: |-
+        /-- The Green algebra `A_p(R) := R[x]/((x - 2) U_{p-1}(x/2))` of the cyclic group of prime order
+        `p`, with coefficients in a commutative ring `R`. -/
+        abbrev GreenAlgebrasCyclicPrimeOrder (p : ℕ) [Fact p.Prime] (R : Type*) [CommRing R] : Type _ :=
+          AdjoinRoot (GreenAlgebrasCyclicPrimeOrder.modulus p R)
+    - name: Catalogue.GreenAlgebrasCyclicPrimeOrder.basis
+      lines: [87, 95]
+      source: |-
+        /-- The basis `v_1, …, v_p` of `A_p(R)` with `v_m := U_{m-1}(x/2)`; the element of index `i` is
+        `v_{i+1}`, the class of `S_i`. -/
+        noncomputable def GreenAlgebrasCyclicPrimeOrder.basis (p : ℕ) [Fact p.Prime] (R : Type*)
+            [CommRing R] : Basis (Fin p) R (GreenAlgebrasCyclicPrimeOrder p R) :=
+          (Pi.basisFun R (Fin p)).map
+            ((Matrix.toLinearEquiv' (GreenAlgebrasCyclicPrimeOrder.coeffMatrix p R)
+              (Matrix.invertibleOfIsUnitDet _ (by
+                rw [GreenAlgebrasCyclicPrimeOrder.det_coeffMatrix]; exact isUnit_one))).trans
+              (GreenAlgebrasCyclicPrimeOrder.powerBasis p R).equivFun.symm)
+    - name: Catalogue.GreenAlgebrasCyclicPrimeOrder.modulus
+      lines: [40, 42]
+      source: |-
+        /-- The defining polynomial `(x - 2) U_{p-1}(x/2)` of the Green algebra. -/
+        noncomputable def GreenAlgebrasCyclicPrimeOrder.modulus (p : ℕ) (R : Type*) [CommRing R] : R[X] :=
+          (X - C 2) * Chebyshev.S R ((p - 1 : ℕ) : ℤ)
+    - name: Catalogue.GreenAlgebrasCyclicPrimeOrder.powerBasis
+      lines: [68, 72]
+      source: |-
+        /-- The basis `1, x, …, x^{p-1}` of `A_p(R)`. -/
+        noncomputable def GreenAlgebrasCyclicPrimeOrder.powerBasis (p : ℕ) [Fact p.Prime] (R : Type*)
+            [CommRing R] : Basis (Fin p) R (GreenAlgebrasCyclicPrimeOrder p R) :=
+          monicQuotientBasis _ p (GreenAlgebrasCyclicPrimeOrder.modulus_degree_le p R)
+            (GreenAlgebrasCyclicPrimeOrder.modulus_coeff p R)
+    - name: Catalogue.GreenAlgebrasCyclicPrimeOrder.coeffMatrix
+      lines: [74, 77]
+      source: |-
+        /-- The matrix whose column `i` holds the coefficients of `S_i = U_i(x/2)` in `1, x, …, x^{p-1}`. -/
+        noncomputable def GreenAlgebrasCyclicPrimeOrder.coeffMatrix (p : ℕ) (R : Type*) [CommRing R] :
+            Matrix (Fin p) (Fin p) R :=
+          Matrix.of fun j i => (Chebyshev.S R (i : ℕ)).coeff j

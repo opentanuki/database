@@ -52,3 +52,22 @@ relationships:
     map: M000545
     bindings: {n: {parameter: n}, ordered: {parameter: ordered}, F: {parameter: F}}
     description: It is built from the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PartialTransformationMonoidAlgebras
+  path: definitions/Catalogue/PartialTransformationMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.partialTransformationMonoidSquaring
+      lines: [87, 96]
+      source: |-
+        /-- Squaring in `F[PT_n]` or `F[PO_n]`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis `e_f`
+        as polynomials in the coordinates of `x`. The record takes `n ≥ 1`; the definition also accepts
+        `n = 0`. -/
+        noncomputable def partialTransformationMonoidSquaring (n : ℕ) (ordered : Bool) (F : Type*)
+            [Field F] :
+            Fin (PartialTransformationMonoidAlgebras.monoid n ordered).elems.length →
+              MvPolynomial (Fin (PartialTransformationMonoidAlgebras.monoid n ordered).elems.length) F :=
+          diagonalPolynomial (PartialTransformationMonoidAlgebras.basis n ordered F)
+            (PartialTransformationMonoidAlgebras.basis n ordered F)
+            (LinearMap.mul F (PartialTransformationMonoidAlgebras n ordered F))

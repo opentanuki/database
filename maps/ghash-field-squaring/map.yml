@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001359
+kind: polynomial
+name: GHASH field squaring
+slug: ghash-field-squaring
+symbol: 'X \mapsto X^2'
+
+summary: >-
+  The square of a 128-bit block in the GHASH field, which in characteristic two
+  spreads the bits to the even powers before the reduction.
+
+tags: [algebra, squaring, finite-field, field-extension, characteristic-two]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: X
+    object: O000377
+    bindings: {K: {parameter: K}}
+output:
+  symbol: Z
+  object: O000377
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000377
+  bindings: {K: {parameter: K}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $X = \sum_{i<128} x_iy^i$ with bits $x_i \in K$, and let
+    $g \coloneqq y^{128} + y^7 + y^2 + y + 1$. Since $2 = 0$ in $K$, the mixed
+    terms of the square cancel in pairs, and the square of $X$ is
+  expression: >-
+    Z \coloneqq X^2 = \Bigl(\sum_{i=0}^{127} x_i^2\,y^{2i}\Bigr) \bmod g\,.
+
+relationships:
+  - type: derived-from
+    map: M001358
+    bindings: {K: {parameter: K}}
+    description: It is the multiplication applied to two equal factors.
+  - type: specialization-of
+    map: M001362
+    bindings: {n: 128, g: {literal: 'y^128 + y^7 + y^2 + y + 1'}, K: {parameter: K}}
+    description: It is binary field squaring of degree 128 with the field polynomial of GCM.
+  - type: specialization-of
+    map: M000672
+    bindings: {n: 128, g: {literal: 'y^128 + y^7 + y^2 + y + 1'}, K: {parameter: K}}
+    description: It is finite field squaring in the extension of degree 128 of the field with two elements.
+
+references: [P000877, P000325]
+
+links:
+  Galois/Counter Mode § Mathematical basis, Wikipedia: https://en.wikipedia.org/wiki/Galois/Counter_Mode#Mathematical_basis
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GhashField
+  path: definitions/Catalogue/GhashField.lean
+  declarations:
+    - name: Catalogue.ghashFieldSquaring
+      lines: [37, 40]
+      source: |-
+        /-- GHASH field squaring `X ↦ X^2`: the coordinates of `X^2` in the basis `1, y, …, y^127` as
+        polynomials in the bits of `X`. -/
+        noncomputable def ghashFieldSquaring : Fin 128 → MvPolynomial (Fin 128) (ZMod 2) :=
+          diagonalPolynomial GhashField.basis GhashField.basis (LinearMap.mul (ZMod 2) GhashField)

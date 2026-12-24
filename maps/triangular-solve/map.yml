@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001105
+kind: rational
+name: Triangular solve
+slug: triangular-solve
+symbol: '(U, B) \mapsto U^{-1}B'
+aliases:
+  - Back substitution
+  - Triangular system solution
+  - Triangular solve with multiple right-hand sides
+
+summary: >-
+  The solution X of the triangular system UX = B, for an upper triangular n by
+  n matrix U with invertible diagonal entries and an n by p matrix B of
+  right-hand sides, computed by back substitution.
+
+tags:
+  - linear-algebra
+  - matrix-algebra
+  - structured-matrix
+
+operation: triangular-solve
+objects: [O000100]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns of the triangular matrix.
+  p:
+    type: positive-integer
+    description: The number of right-hand sides.
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: U
+    object: O000101
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: B
+    dimension: {expression: 'n*p', latex: 'np'}
+    description: An $n \times p$ matrix over $R$, with its entries $b_{ik}$ in row-major order.
+output:
+  symbol: X
+  dimension: {expression: 'n*p', latex: 'np'}
+  description: The $n \times p$ solution matrix, with its entries $x_{ik}$ in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $U$ be an upper triangular $n \times n$ matrix over $R$ with entries
+    $u_{ij}$ for $i \le j$, whose diagonal entries $u_{11}, \ldots, u_{nn}$
+    are invertible in $R$, and let $B$ be an $n \times p$ matrix with entries
+    $b_{ik}$. The solution of $UX = B$ is the $n \times p$ matrix $X$ whose
+    rows back substitution computes from the last to the first:
+  expression: >-
+    X \coloneqq U^{-1}B\,, \qquad x_{ik} = u_{ii}^{-1}\Bigl(b_{ik} - \sum_{j=i+1}^{n} u_{ij}\, x_{jk}\Bigr)\,, \quad i = n, n-1, \ldots, 1,\ 1 \le k \le p\,.
+
+relationships:
+  - type: derived-from
+    map: M000642
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the product of the inverse of $U$ with $B$. A lower triangular
+      system, solved by forward substitution, becomes an upper triangular one
+      after the order of the rows and of the columns is reversed.
+
+references: [P000827, P000828, P000455, P000826]
+
+links:
+  Triangular matrix § Forward and back substitution, Wikipedia: https://en.wikipedia.org/wiki/Triangular_matrix#Forward_and_back_substitution
+  Triangular Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/TriangularMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.UpperTriangularMatrixAlgebras
+  path: definitions/Catalogue/UpperTriangularMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.triangularSolve
+      lines: [109, 117]
+      source: |-
+        /-- The solution `X := U⁻¹B` of `UX = B` for an upper triangular `n × n` matrix `U` and an `n × p`
+        matrix `B` over a field `F`: the entries of `X` in row-major order as rational functions of
+        `d + np` variables, `d := n (n + 1) / 2`, of which the first `d` are the entries of `U` on and above
+        the diagonal in row-major order and the last `np` the entries of `B` in row-major order. -/
+        noncomputable def triangularSolve (n p : ℕ) (F : Type*) [Field F] :
+            Fin (n * p) → StraightLine.Division.RatFun (n * (n + 1) / 2 + n * p) F :=
+          let x := StraightLine.Division.vars (n * (n + 1) / 2 + n * p) F
+          vecOfMatrix ((upperOfCoords n fun a => x (Fin.castAdd (n * p) a))⁻¹ *
+            denseOfCoords n p fun b => x (Fin.natAdd (n * (n + 1) / 2) b))
+    - name: Catalogue.upperOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [335, 338]
+      source: |-
+        /-- The upper triangular `n × n` matrix with the entries `x` on and above the diagonal in row-major
+        order. -/
+        def upperOfCoords (n : ℕ) (x : Fin (n * (n + 1) / 2) → A) : Matrix (Fin n) (Fin n) A :=
+          Matrix.of fun i j => if h : i ≤ j then x (upperCoord n i j h) else 0
+    - name: Catalogue.denseOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [289, 291]
+      source: |-
+        /-- The `r × c` matrix with the entries `x` in row-major order. -/
+        def denseOfCoords (r c : ℕ) (x : Fin (r * c) → A) : Matrix (Fin r) (Fin c) A :=
+          Matrix.of fun i j => x (finProdFinEquiv (i, j))

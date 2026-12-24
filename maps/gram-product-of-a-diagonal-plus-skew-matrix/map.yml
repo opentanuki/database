@@ -23,6 +23,8 @@ polynomial:
   homogeneous: true
 operation: gram-product
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -53,7 +55,7 @@ definition:
     $W_{ij} = w_{ij}$ and $W_{ji} = -w_{ij}$ for $i < j$.
 
     When $2 = 0$ in $R$, the matrix $W$ is an arbitrary symmetric matrix in the same
-    coordinates, so the map then coincides with the gram product of a symmetric matrix.
+    coordinates, so the map then coincides with the Gram product of a symmetric matrix.
 
     The product $WW^{\mathsf{T}}$ is symmetric, so the map records its entries on and
     above the diagonal, in row-major order:
@@ -75,3 +77,37 @@ relationships:
     description: >-
       In characteristic 2 a diagonal-plus-skew matrix is a symmetric matrix written in
       the same coordinates, so the two maps coincide.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.GramProductOfADiagonalPlusSkewMatrix
+  path: definitions/Catalogue/Maps/GramProductOfADiagonalPlusSkewMatrix.lean
+  declarations:
+    - name: Catalogue.gramProductOfADiagonalPlusSkewMatrix
+      lines: [11, 16]
+      source: |-
+        /-- The Gram product `W ↦ WWᵀ` of a diagonal-plus-skew `n × n` matrix `W`, given by its entries
+        `w_ij`, `i ≤ j`, in row-major order, with `W_ji = -w_ij` for `i < j`: the entries
+        `C_ij := ∑ k, W_ik W_jk`, `i ≤ j`, in row-major order, as polynomials in the coordinates of `W`. -/
+        noncomputable def gramProductOfADiagonalPlusSkewMatrix (R : Type*) [CommRing R] (n : ℕ) :
+            Fin (n * (n + 1) / 2) → MvPolynomial (Fin (n * (n + 1) / 2)) R :=
+          upperEntries n (diagSkewOfCoords n X * (diagSkewOfCoords n X).transpose)
+    - name: Catalogue.diagSkewOfCoords
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [357, 361]
+      source: |-
+        /-- The sum of a diagonal and a zero-diagonal skew-symmetric `n × n` matrix with the entries `x` on
+        and above the diagonal in row-major order. -/
+        def diagSkewOfCoords (n : ℕ) (x : Fin (n * (n + 1) / 2) → A) : Matrix (Fin n) (Fin n) A :=
+          Matrix.of fun i j => if h : i ≤ j then x (upperCoord n i j h) else
+            -x (upperCoord n j i (le_of_not_ge h))
+    - name: Catalogue.upperEntries
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [363, 366]
+      source: |-
+        /-- The entries of an `n × n` matrix on and above the diagonal, in row-major order. -/
+        def upperEntries (n : ℕ) (M : Matrix (Fin n) (Fin n) A) : Fin (n * (n + 1) / 2) → A :=
+          fun o => M ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).1
+            ((MatrixShape.upper.positions n n).get (Fin.cast (MatrixShape.dim_upper n).symm o)).2

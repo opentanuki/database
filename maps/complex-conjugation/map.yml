@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001017
+kind: multilinear
+name: Complex conjugation
+slug: complex-conjugation
+symbol: 'z \mapsto \bar{z}'
+
+summary: >-
+  The conjugate of a complex number, which negates its imaginary part.
+
+tags: [algebra, hypercomplex, cayley-dickson, clifford-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000304
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\bar{z}'
+  object: O000304
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000304
+  bindings: {R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + bi$ in the basis $1, i$. The conjugate of $z$ negates the coefficient of $i$:
+  expression: >-
+    \bar{z} \coloneqq a - bi\,.
+
+relationships:
+  - type: specialization-of
+    map: M000609
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is Cayley-Dickson conjugation with one doubling.
+  - type: specialization-of
+    map: M000695
+    bindings: {p: 0, q: 1, R: {parameter: R}}
+    description: >-
+      It is the Clifford conjugation of $Cl_{0,1}(R)$, which there coincides with the grade
+      involution.
+  - type: specialization-of
+    map: M001039
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is multicomplex conjugation with one imaginary unit.
+
+references: [P000342]
+
+links:
+  Complex number § Complex conjugate, absolute value, argument and division, Wikipedia: https://en.wikipedia.org/wiki/Complex_number#Complex_conjugate,_absolute_value,_argument_and_division
+  Complex Conjugate, Wolfram MathWorld: https://mathworld.wolfram.com/ComplexConjugate.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ComplexNumbers
+  path: definitions/Catalogue/ComplexNumbers.lean
+  declarations:
+    - name: Catalogue.complexConjugation
+      lines: [36, 39]
+      source: |-
+        /-- Complex conjugation `a + bi ↦ a - bi`, the linear map that fixes `1` and sends `i` to `-i`. -/
+        noncomputable def complexConjugation (R : Type*) [CommRing R] :
+            ComplexNumbers R →ₗ[R] ComplexNumbers R :=
+          (ComplexNumbers.basis R).constr R ![ComplexNumbers.basis R 0, -ComplexNumbers.basis R 1]

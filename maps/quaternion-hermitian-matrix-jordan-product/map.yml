@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001626
+kind: multilinear
+name: Jordan product of quaternion Hermitian matrices
+slug: quaternion-hermitian-matrix-jordan-product
+symbol: 'x \circ y'
+
+summary: >-
+  The bilinear product of two elements of $H_n(\mathbb{H})$, the symmetrized
+  product of two quaternion Hermitian matrices.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, quaternion-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000411
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+  - symbol: y
+    object: O000411
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: z
+  object: O000411
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+
+definition:
+  type: object-operation
+  object: O000411
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: multiplication
+  description: >-
+    Write $xy$ for the matrix product of quaternion matrices, formed with the
+    Hamilton product of the entries. The Jordan product of two elements $x$
+    and $y$ of $H_n(\mathbb{H})$ is
+  expression: >-
+    z \coloneqq x \circ y = \tfrac12 (xy + yx)\,.
+
+relationships:
+  - type: derived-from
+    map: M001550
+    bindings: {n: {parameter: n}, R: {parameter: F}}
+    description: >-
+      It symmetrizes the product of real quaternion matrices, restricted to
+      Hermitian matrices.
+  - type: has-restriction
+    map: M000480
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+    description: >-
+      Restricted to the complex Hermitian matrices, it is the Jordan product of
+      $H_n(\mathbb{C})$.
+  - type: isomorphic-to
+    map: M000481
+    bindings: {m: 4, F: {parameter: F}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 3}
+    description: >-
+      For $n = 3$ it is the Jordan product of $H_3(A)$ for the quaternions,
+      $m = 4$, in a reordered basis.
+
+references: [P000365, P000910]
+
+links:
+  Jordan algebra § Hermitian Jordan algebras, Wikipedia: https://en.wikipedia.org/wiki/Jordan_algebra#Hermitian_Jordan_algebras
+  Quaternionic matrix, Wikipedia: https://en.wikipedia.org/wiki/Quaternionic_matrix
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasQuaternionHermitianMatrices
+  path: definitions/Catalogue/JordanAlgebrasQuaternionHermitianMatrices.lean
+  declarations:
+    - name: Catalogue.quaternionHermitianMatrixJordanProduct
+      lines: [145, 150]
+      source: |-
+        /-- The Jordan product of `H_n(ℍ[F])`, the bilinear map `(x, y) ↦ x ∘ y = (xy + yx) / 2`. -/
+        noncomputable def quaternionHermitianMatrixJordanProduct (n : ℕ) (F : Type*) [Field F] :
+            JordanAlgebrasQuaternionHermitianMatrices n F →ₗ[F]
+              JordanAlgebrasQuaternionHermitianMatrices n F →ₗ[F]
+                JordanAlgebrasQuaternionHermitianMatrices n F :=
+          LinearMap.mul F (JordanAlgebrasQuaternionHermitianMatrices n F)

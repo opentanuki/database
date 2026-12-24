@@ -9,6 +9,7 @@ summary: >-
   vanish to second order at the origin by the fields that vanish to order more
   than n + 1.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000161]
 
 parameters:
@@ -44,8 +45,58 @@ properties:
       The vector fields vanishing to order more than $n + 1$ form an ideal of
       the Lie algebra of vector fields vanishing to second order, and $V_n$ is
       the quotient (Millionschikov, Example 2.5).
+    proof: {graph: nilpotent-lie-algebras-properties, node: vn-lie}
   - property: nilpotent
     value: true
     references: [P000253]
     justification: Every bracket of basis elements raises the index, so products of $n + 1$ elements vanish.
+    proof: {graph: nilpotent-lie-algebras-properties, node: vn-nilpotent}
+
 references: [P000253]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedPositiveWittAlgebras
+  path: definitions/Catalogue/TruncatedPositiveWittAlgebras.lean
+  declarations:
+    - name: Catalogue.TruncatedPositiveWittAlgebras
+      lines: [22, 26]
+      source: |-
+        /-- The truncated positive Witt algebra `V_n` over a field `F`: the Lie algebra with basis
+        `e_1, …, e_n`, where `e_i` is the class of `x^{i+1} d/dx`, and bracket
+        `[e_i, e_j] := (j - i) e_{i+j}` when `i + j ≤ n` and zero otherwise, the product of this type. -/
+        abbrev TruncatedPositiveWittAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (TruncatedPositiveWittAlgebras.tensor n F)
+    - name: Catalogue.TruncatedPositiveWittAlgebras.basis
+      lines: [28, 31]
+      source: |-
+        /-- The basis `e_1, …, e_n` of `V_n`. -/
+        noncomputable def TruncatedPositiveWittAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin n) F (TruncatedPositiveWittAlgebras n F) :=
+          StructAlg.basis
+    - name: Catalogue.TruncatedPositiveWittAlgebras.tensor
+      lines: [14, 20]
+      source: |-
+        /-- The structure constants of `V_n`: with `e_i` at index `i - 1`, `[e_i, e_j] := (j - i) e_{i+j}`
+        when `i + j ≤ n`, and zero otherwise. -/
+        def TruncatedPositiveWittAlgebras.tensor (n : ℕ) (R : Type*) [CommRing R] : Tensor n n n R :=
+          fun a b c =>
+            let i := (a : ℕ) + 1
+            let j := (b : ℕ) + 1
+            if (c : ℕ) + 1 = i + j then ((j : ℕ) : R) - ((i : ℕ) : R) else 0
+    - name: Catalogue.TruncatedPositiveWittAlgebras.instLieRing
+      lines: [64, 68]
+      source: |-
+        /-- `V_n` is a Lie ring whose bracket is its product. -/
+        instance TruncatedPositiveWittAlgebras.instLieRing (n : ℕ) (F : Type*) [Field F] :
+            LieRing (TruncatedPositiveWittAlgebras n F) :=
+          StructAlg.lieRing (TruncatedPositiveWittAlgebras.mul_self n F)
+            (TruncatedPositiveWittAlgebras.leibniz n F)
+    - name: Catalogue.TruncatedPositiveWittAlgebras.instLieAlgebra
+      lines: [70, 74]
+      source: |-
+        /-- `V_n` is a Lie algebra over `F`. -/
+        instance TruncatedPositiveWittAlgebras.instLieAlgebra (n : ℕ) (F : Type*) [Field F] :
+            LieAlgebra F (TruncatedPositiveWittAlgebras n F) :=
+          StructAlg.lieAlgebra (TruncatedPositiveWittAlgebras.mul_self n F)
+            (TruncatedPositiveWittAlgebras.leibniz n F)

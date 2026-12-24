@@ -10,6 +10,7 @@ summary: >-
   The naturally graded filiform Lie algebras of even dimension other than the
   model algebras, in which pairs of basis elements bracket into the centre.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000161]
 
 parameters:
@@ -54,8 +55,65 @@ properties:
       only Jacobi sums of basis elements to check are those of $e_1$, $e_i$,
       and $e_j$ with $2 \leq i < j$ and $i + j = 2k$, which equal
       $[e_j, e_{i+1}] - [e_i, e_{j+1}] = ((-1)^{j+1} - (-1)^{i+1})\, e_{2k} = 0$.
+    proof: {graph: nilpotent-lie-algebras-properties, node: m1-lie}
   - property: nilpotent
     value: true
     references: [P000253]
     justification: Every bracket of basis elements raises the index, so products of $2k$ elements vanish.
+    proof: {graph: nilpotent-lie-algebras-properties, node: m1-nilpotent}
+
 references: [P000253]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiliformLieAlgebrasM1
+  path: definitions/Catalogue/FiliformLieAlgebrasM1.lean
+  declarations:
+    - name: Catalogue.FiliformLieAlgebrasM1
+      lines: [35, 40]
+      source: |-
+        /-- The filiform Lie algebra `𝔪_1(2k)` over a field `F`: the Lie algebra with basis
+        `e_1, …, e_{2k}` whose nonzero brackets of basis elements are, up to antisymmetry,
+        `[e_1, e_i] := e_{i+1}` for `2 ≤ i ≤ 2k - 1` and `[e_j, e_{2k+1-j}] := (-1)^{j+1} e_{2k}` for
+        `2 ≤ j ≤ k`, the product of this type. -/
+        abbrev FiliformLieAlgebrasM1 (k : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (FiliformLieAlgebrasM1.tensor k F)
+    - name: Catalogue.FiliformLieAlgebrasM1.basis
+      lines: [42, 45]
+      source: |-
+        /-- The basis `e_1, …, e_{2k}` of `𝔪_1(2k)`. -/
+        noncomputable def FiliformLieAlgebrasM1.basis (k : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (2 * k)) F (FiliformLieAlgebrasM1 k F) :=
+          StructAlg.basis
+    - name: Catalogue.FiliformLieAlgebrasM1.tensor
+      lines: [27, 31]
+      source: |-
+        /-- The structure constants of `𝔪_1(2k)`: the listed brackets `[e_1, e_i] := e_{i+1}` for
+        `2 ≤ i ≤ 2k - 1` and `[e_j, e_{2k+1-j}] := (-1)^{j+1} e_{2k}` for `2 ≤ j ≤ k`, extended by
+        antisymmetry. -/
+        def tensor (k : ℕ) (R : Type*) [CommRing R] : Tensor (2 * k) (2 * k) (2 * k) R :=
+          fun a b c => listed k R a b c - listed k R b a c
+    - name: Catalogue.FiliformLieAlgebrasM1.listed
+      lines: [19, 25]
+      source: |-
+        /-- The listed brackets of `𝔪_1(2k)` before antisymmetry, with `e_i` at index `i - 1`:
+        `[e_1, e_i] := e_{i+1}` for `2 ≤ i ≤ 2k - 1` and `[e_j, e_{2k+1-j}] := (-1)^{j+1} e_{2k}` for
+        `2 ≤ j ≤ k`. -/
+        def listed (k : ℕ) (R : Type*) [CommRing R] (a b c : ℕ) : R :=
+          (if a + 1 = 1 ∧ 2 ≤ b + 1 ∧ b + 1 ≤ 2 * k - 1 ∧ c + 1 = b + 1 + 1 then 1 else 0) +
+            (if 2 ≤ a + 1 ∧ a + 1 ≤ k ∧ b + 1 = 2 * k + 1 - (a + 1) ∧ c + 1 = 2 * k then
+              (-1) ^ (a + 1 + 1) else 0)
+    - name: Catalogue.FiliformLieAlgebrasM1.instLieRing
+      lines: [197, 200]
+      source: |-
+        /-- `𝔪_1(2k)` is a Lie ring whose bracket is its product. -/
+        instance FiliformLieAlgebrasM1.instLieRing (k : ℕ) (F : Type*) [Field F] :
+            LieRing (FiliformLieAlgebrasM1 k F) :=
+          StructAlg.lieRing (FiliformLieAlgebrasM1.mul_self k F) (FiliformLieAlgebrasM1.leibniz k F)
+    - name: Catalogue.FiliformLieAlgebrasM1.instLieAlgebra
+      lines: [202, 205]
+      source: |-
+        /-- `𝔪_1(2k)` is a Lie algebra over `F`. -/
+        instance FiliformLieAlgebrasM1.instLieAlgebra (k : ℕ) (F : Type*) [Field F] :
+            LieAlgebra F (FiliformLieAlgebrasM1 k F) :=
+          StructAlg.lieAlgebra (FiliformLieAlgebrasM1.mul_self k F) (FiliformLieAlgebrasM1.leibniz k F)

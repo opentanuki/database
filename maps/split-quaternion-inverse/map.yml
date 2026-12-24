@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001049
+kind: rational
+name: Split-quaternion inverse
+slug: split-quaternion-inverse
+symbol: 'q \mapsto q^{-1}'
+
+summary: >-
+  The inverse of a split quaternion whose norm is invertible, its conjugate divided by its norm.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000310
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'q^{-1}'
+  object: O000310
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000310
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Write $q = a + bi + cj + dk$ in the basis $1, i, j, k$. When $N(q) \coloneqq q\bar{q} = a^2 +
+    b^2 - c^2 - d^2$ is invertible in $R$, the inverse of $q$ is
+  expression: >-
+    q^{-1} \coloneqq N(q)^{-1}\,\bar{q}\,.
+
+relationships:
+  - type: uses
+    map: M001047
+    bindings: {R: {parameter: R}}
+    description: >-
+      It divides the conjugate by the norm.
+
+references: [P000450]
+
+links:
+  Split-quaternion § Properties, Wikipedia: https://en.wikipedia.org/wiki/Split-quaternion#Properties
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitQuaternions
+  path: definitions/Catalogue/SplitQuaternions.lean
+  declarations:
+    - name: Catalogue.splitQuaternionInverse
+      lines: [51, 57]
+      source: |-
+        /-- The split-quaternion inverse `q⁻¹ := N(q)⁻¹ q̄` with `N(q) = a^2 + b^2 - c^2 - d^2`, as rational
+        functions of the coordinates `a, b, c, d` of `q` over a field `F`. -/
+        noncomputable def splitQuaternionInverse (F : Type*) [Field F] :
+            Fin 4 → StraightLine.Division.RatFun 4 F :=
+          let x := StraightLine.Division.vars 4 F
+          let N := x 0 ^ 2 + x 1 ^ 2 - x 2 ^ 2 - x 3 ^ 2
+          ![x 0 / N, -x 1 / N, -x 2 / N, -x 3 / N]

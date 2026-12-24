@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001351
+kind: polynomial
+name: AES field squaring
+slug: aes-field-squaring
+symbol: 'a \mapsto a^2'
+
+summary: >-
+  The square of a byte as an element of the AES field, which in characteristic
+  two spreads the bits to the even powers before the reduction.
+
+tags: [algebra, squaring, finite-field, field-extension, characteristic-two]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000375
+    bindings: {K: {parameter: K}}
+output:
+  symbol: c
+  object: O000375
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000375
+  bindings: {K: {parameter: K}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $a = \sum_{i<8} a_iy^i$ with bits $a_i \in K$, and let
+    $m \coloneqq y^8 + y^4 + y^3 + y + 1$. Since $2 = 0$ in $K$, the mixed
+    terms of the square cancel in pairs, and the square of $a$ is
+  expression: >-
+    c \coloneqq a^2 = \Bigl(\sum_{i=0}^{7} a_i^2\,y^{2i}\Bigr) \bmod m\,.
+
+relationships:
+  - type: derived-from
+    map: M001350
+    bindings: {K: {parameter: K}}
+    description: It is the multiplication applied to two equal factors.
+  - type: specialization-of
+    map: M001362
+    bindings: {n: 8, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: It is binary field squaring of degree 8 with the field polynomial of AES.
+  - type: specialization-of
+    map: M000672
+    bindings: {n: 8, g: {literal: 'y^8 + y^4 + y^3 + y + 1'}, K: {parameter: K}}
+    description: It is finite field squaring in the extension of degree 8 of the field with two elements.
+
+references: [P000875, P000325]
+
+links:
+  "Finite field arithmetic § Rijndael's (AES) finite field, Wikipedia": "https://en.wikipedia.org/wiki/Finite_field_arithmetic#Rijndael's_(AES)_finite_field"
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesField
+  path: definitions/Catalogue/AesField.lean
+  declarations:
+    - name: Catalogue.aesFieldSquaring
+      lines: [36, 39]
+      source: |-
+        /-- Squaring in the AES field `a ↦ a^2 := aa`: the coordinates of `a^2` in the basis
+        `1, y, …, y^7` as polynomials in the bits of `a`. -/
+        noncomputable def aesFieldSquaring : Fin 8 → MvPolynomial (Fin 8) (ZMod 2) :=
+          diagonalPolynomial AesField.basis AesField.basis (LinearMap.mul (ZMod 2) AesField)

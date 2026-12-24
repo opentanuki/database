@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001560
+kind: multilinear
+name: Complex Hermitian matrix Jordan algebra trace
+slug: hermitian-matrix-jordan-trace
+symbol: 'x \mapsto \operatorname{tr}(x)'
+
+summary: >-
+  The trace of the Euclidean Jordan algebra of complex Hermitian matrices, the
+  real sum of the diagonal entries, as used in complex semidefinite
+  programming.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, linear-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000230
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: t
+  dimension: 1
+  description: >-
+    The trace, as a real number.
+
+definition:
+  type: object-operation
+  object: O000230
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: trace
+  description: >-
+    Write $x_{ij}$ for the entries of a Hermitian matrix $x$ in
+    $H_n(\mathbb{C})$, so that $x_{ji} = \bar{x}_{ij}$ and the diagonal entries
+    are real. The generic minimal polynomial of $x$ is its characteristic
+    polynomial $\det(\lambda I - x)$, which has real coefficients, and the
+    trace of $x$, the coefficient of $-\lambda^{n-1}$, is the sum of the
+    diagonal entries:
+  expression: >-
+    \operatorname{tr}(x) \coloneqq \sum_{i=1}^{n} x_{ii}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000041
+    description: >-
+      It is the trace of complex $n \times n$ matrices over the real numbers,
+      with $d = 2$ and $g = y^2 + 1$, restricted to the Hermitian matrices,
+      whose traces are real.
+
+references: [P000910, P000912]
+
+links:
+  Trace (linear algebra), Wikipedia: https://en.wikipedia.org/wiki/Trace_(linear_algebra)
+  Matrix Trace, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixTrace.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasComplexHermitianMatrices
+  path: definitions/Catalogue/JordanAlgebrasComplexHermitianMatrices.lean
+  declarations:
+    - name: Catalogue.hermitianMatrixJordanTrace
+      lines: [122, 129]
+      source: |-
+        /-- The trace `tr(x) := ∑ i, x_ii` of a Hermitian matrix `x` in `H_n(F[i])`, the sum of its
+        diagonal entries, which are in `F`: the real part of the matrix trace, as a vector with one
+        coordinate. -/
+        noncomputable def hermitianMatrixJordanTrace (n : ℕ) (F : Type*) [Field F] :
+            JordanAlgebrasComplexHermitianMatrices n F →ₗ[F] (Fin 1 → F) :=
+          LinearMap.pi fun _ => QuadraticAlgebra.reₗ (-1) 0 ∘ₗ
+            Matrix.traceLinearMap (Fin n) F (QuadraticAlgebra F (-1) 0) ∘ₗ
+            JordanAlgebrasComplexHermitianMatrices.toMatrix n F ∘ₗ StructAlg.equivFun.toLinearMap
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices.toMatrix
+      lines: [56, 60]
+      source: |-
+        /-- The Hermitian matrix `∑ a, x a • E_a` with coordinates `x` in the basis of `H_n(R[i])`, over a
+        commutative ring `R`. -/
+        noncomputable def toMatrix (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n * n) → R) →ₗ[R] Matrix (Fin n) (Fin n) (QuadraticAlgebra R (-1) 0) :=
+          Fintype.linearCombination R fun a => basisMatrix n R a

@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001398
+kind: polynomial
+name: PRESENT S-box
+slug: present-s-box
+symbol: 'S_{\mathrm{PRESENT}}'
+
+summary: >-
+  The 4-bit substitution box of the lightweight block cipher PRESENT, a
+  permutation of the sixteen nibbles whose coordinates have algebraic degree
+  at most three.
+
+tags: [algebra, polynomial, characteristic-two, low-dimensional]
+
+operation: s-box
+
+polynomial: {equality: pointwise, degree: 3, multidegree: [3], homogeneous: false}
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: 4
+    description: The bits $x_0, x_1, x_2, x_3$ of a nibble, from the least significant.
+output:
+  symbol: 'S(x)'
+  dimension: 4
+  description: The bits of the output nibble, from the least significant.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write a nibble as the hexadecimal digit $x = x_0 + 2x_1 + 4x_2 + 8x_3$.
+    The coordinates of the S-box, written in algebraic normal form, have
+    degrees 2, 3, 3, and 3 from the least significant bit, and the S-box is
+    the permutation with the values
+  expression: >-
+    \bigl(S(0), S(1), \ldots, S(\mathrm{F})\bigr) \coloneqq (\mathrm{C}, 5, 6, \mathrm{B}, 9, 0, \mathrm{A}, \mathrm{D}, 3, \mathrm{E}, \mathrm{F}, 8, 4, 7, 1, 2)\,.
+
+relationships:
+  - type: specialization-of
+    map: M001397
+    bindings: {n: 4, m: 4, S: {literal: 'the PRESENT S-box'}, K: {parameter: K}}
+    description: It is a vectorial Boolean function on four bits.
+
+references: [P000893, P000894]
+
+links:
+  PRESENT, Wikipedia: https://en.wikipedia.org/wiki/PRESENT
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.PresentSBox
+  path: definitions/Catalogue/Maps/PresentSBox.lean
+  declarations:
+    - name: Catalogue.presentSBox
+      lines: [13, 18]
+      source: |-
+        /-- The PRESENT S-box on the bits `x_0, x_1, x_2, x_3` of a nibble, from the least significant:
+        output bit `j` is bit `j` of `S(x_0 + 2x_1 + 4x_2 + 8x_3)`, as the function it computes over the
+        field with two elements. -/
+        def presentSBox : (Fin 4 → ZMod 2) → (Fin 4 → ZMod 2) :=
+          fun x j => if (presentSBoxTable.getD (∑ i : Fin 4, (x i).val * 2 ^ (i : ℕ)) 0).testBit j then 1
+            else 0
+    - name: Catalogue.presentSBoxTable
+      lines: [8, 11]
+      source: |-
+        /-- The values `S(0), …, S(15)` of the PRESENT S-box,
+        `C, 5, 6, B, 9, 0, A, D, 3, E, F, 8, 4, 7, 1, 2` in hexadecimal. -/
+        def presentSBoxTable : List ℕ :=
+          [0xC, 0x5, 0x6, 0xB, 0x9, 0x0, 0xA, 0xD, 0x3, 0xE, 0xF, 0x8, 0x4, 0x7, 0x1, 0x2]

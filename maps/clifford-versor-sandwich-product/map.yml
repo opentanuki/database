@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001214
+kind: polynomial
+name: Clifford versor sandwich product
+slug: clifford-versor-sandwich-product
+symbol: '(V, x) \mapsto \langle V x \tilde{V} \rangle_1'
+aliases:
+  - Versor action
+
+summary: >-
+  The vector part of the product of an element, a vector, and the reversion of
+  the element in the Clifford algebra with p generators of square 1 and q of
+  square -1, which applies a versor to a vector.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+objects: [O000127]
+
+operation: sandwich-product
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: V
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: x
+    dimension: {expression: 'p+q', latex: 'p+q'}
+    description: A vector, given by its coordinates in the generators $e_1, \ldots, e_{p+q}$.
+output:
+  symbol: w
+  dimension: {expression: 'p+q', latex: 'p+q'}
+  description: The vector part of the product, in the same coordinates as $x$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an element $V$ and a vector $x$, write $\tilde{V}$ for the reversion of
+    $V$, which multiplies each blade $e_S$ by $(-1)^{|S|(|S|-1)/2}$. When $V$ is
+    a versor, a product of invertible vectors, the product $V x \tilde{V}$ is a
+    vector, a scalar multiple of the image of $x$ under the orthogonal
+    transformation that $V$ represents, and in general the map takes its part of
+    grade one:
+  expression: >-
+    w \coloneqq \langle V\,x\,\tilde{V} \rangle_1\,.
+
+relationships:
+  - type: derived-from
+    map: M000327
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      It multiplies three elements with the geometric product and keeps the part
+      of grade one.
+
+references: [P000843, P000844]
+
+links:
+  Geometric algebra § Versor, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Versor
+  Rotor (mathematics) § Action as rotation on the vector space, Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)#Action_as_rotation_on_the_vector_space
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CliffordVersorSandwichProduct
+  path: definitions/Catalogue/Maps/CliffordVersorSandwichProduct.lean
+  declarations:
+    - name: Catalogue.cliffordVersorSandwichProduct
+      lines: [16, 28]
+      source: |-
+        /-- The sandwich product `w := ⟨V x Ṽ⟩_1` of `Cl_{p,q}(R)` for an element `V = ∑_S V_S e_S` and a
+        vector `x = ∑_i x_i e_i`, where `Ṽ` is the reversion of `V` and `⟨y⟩_1` keeps the coordinates of `y`
+        at the generators: the coordinates of `w` in `e_1, …, e_{p+q}` as polynomials in the coordinates of
+        `V` followed by those of `x`. -/
+        noncomputable def cliffordVersorSandwichProduct (p q : ℕ) (R : Type*) [CommRing R] :
+            Fin (p + q) → MvPolynomial (Fin (2 ^ (p + q) + (p + q))) R :=
+          let S := MvPolynomial (Fin (2 ^ (p + q) + (p + q))) R
+          let V : CliffordAlgebras p q S := ∑ k, (X (Fin.castAdd (p + q) k) : S) •
+            CliffordAlgebras.basis p q S (k)
+          let x : CliffordAlgebras p q S := ∑ i, (X (Fin.natAdd (2 ^ (p + q)) i) : S) •
+            CliffordAlgebras.basis p q S (Blade.vector (p + q) i)
+          fun i => (CliffordAlgebras.basis p q S).repr (V * x * cliffordReversion p q S V)
+            (Blade.vector (p + q) i)

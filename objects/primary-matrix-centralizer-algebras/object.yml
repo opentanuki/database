@@ -14,6 +14,7 @@ tags:
   - algebra
   - associative-algebra
   - matrix-algebra
+structure: algebra
 
 families: [F000141]
 
@@ -47,8 +48,8 @@ construction:
     $\varphi^k_{ij}$ be the $L[t]$-linear endomorphism of $M$ that sends $1_j$
     to $t^k1_i$ and every other generator to $0$. The algebra $A$ is
     $\operatorname{End}_{L[t]}(M)$, viewed over $K$, with basis the elements
-    $y^a\varphi^k_{ij}$ for $0 \le a < d$, ordered by $a$, then by $(i, j)$,
-    and then by $k$. Write $\delta_{js}$ for $1$ when $j = s$ and for $0$
+    $y^a\varphi^k_{ij}$ for $0 \le a < d$, ordered by $a$, then by $i$, then
+    by $j$, and then by $k$. Write $\delta_{js}$ for $1$ when $j = s$ and for $0$
     otherwise, and read $\varphi^m_{it}$ as $0$ when $m \ge \lambda_i$. The
     product is composition,
 
@@ -72,14 +73,17 @@ properties:
   - property: unital
     value: true
     justification: The sum $\varphi^0_{11} + \cdots + \varphi^0_{rr}$ is the identity of $M$.
+    proof: {graph: algebras-of-matrices-properties, node: pmc-unital}
   - property: associative
     value: true
     justification: Composition of endomorphisms is associative.
+    proof: {graph: algebras-of-matrices-properties, node: pmc-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: r, predicate: at-most, value: 1}
     justification: For $r = 1$ the algebra is the commutative ring $L[t]/(t^{\lambda_1})$.
+    proof: {graph: algebras-of-matrices-properties, node: pmc-commutative-small}
   - property: commutative
     value: false
     assumptions:
@@ -88,6 +92,7 @@ properties:
       With $k \coloneqq \max(0, \lambda_1 - \lambda_2)$, the product
       $\varphi^0_{11}\varphi^k_{12} = \varphi^k_{12}$ differs from
       $\varphi^k_{12}\varphi^0_{11} = 0$.
+    proof: {graph: algebras-of-matrices-properties, node: pmc-not-commutative}
   - property: local
     value: true
     assumptions:
@@ -95,6 +100,7 @@ properties:
     justification: >-
       For $r = 1$ the algebra is $L[t]/(t^{\lambda_1})$, in which the ideal
       $(t)$ is nilpotent with quotient the field $L$.
+    proof: {graph: algebras-of-matrices-properties, node: pmc-local-small}
   - property: local
     value: false
     assumptions:
@@ -102,3 +108,64 @@ properties:
     justification: >-
       The endomorphism $\varphi^0_{11}$ is an idempotent other than $0$ and
       $1$, while a local ring has no such idempotents.
+    proof: {graph: algebras-of-matrices-properties, node: pmc-not-local}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PrimaryMatrixCentralizerAlgebras
+  path: definitions/Catalogue/PrimaryMatrixCentralizerAlgebras.lean
+  declarations:
+    - name: Catalogue.PrimaryMatrixCentralizerAlgebras
+      lines: [54, 58]
+      source: |-
+        /-- The centralizer algebra `C(X) ≅ End_{L[t]}(⊕_i L[t]/(t^{λ_i}))` over the field `K`, with
+        `L := K[y]/(g)`, given by its structure constants in the basis `y^a φ^k_ij`. -/
+        abbrev PrimaryMatrixCentralizerAlgebras (K : Type*) [Field K] (g : K[X]) (d r : ℕ)
+            (parts : Fin r → ℕ) : Type _ :=
+          StructAlg K (PrimaryMatrixCentralizerAlgebras.tensor K g d r parts)
+    - name: Catalogue.PrimaryMatrixCentralizerAlgebras.basis
+      lines: [60, 66]
+      source: |-
+        /-- The basis `y^a φ^k_ij` of the centralizer algebra, in the order of
+        `PrimaryMatrixCentralizerAlgebras.indices`, indexed by its dimension `d ∑_{i,j} min(λ_i, λ_j)`. -/
+        noncomputable def PrimaryMatrixCentralizerAlgebras.basis (K : Type*) [Field K] (g : K[X])
+            (d r : ℕ) (parts : Fin r → ℕ) :
+            Basis (Fin (d * ∑ i, ∑ j, min (parts i) (parts j))) K
+              (PrimaryMatrixCentralizerAlgebras K g d r parts) :=
+          StructAlg.basis.reindex (finCongr (length_indices d r parts))
+    - name: Catalogue.PrimaryMatrixCentralizerAlgebras.tensor
+      lines: [40, 52]
+      source: |-
+        /-- The structure constants `(y^a φ^k_ij)(y^b φ^l_st) := δ_js y^{a+b} φ^{k+l}_it`, with `y^{a+b}`
+        reduced modulo `g`: the coefficient of `y^c φ^m_ut` is that of `y^c` in `y^{a+b} mod g` when
+        `j = s`, `u = i`, and `m = k + l`, and zero otherwise. -/
+        noncomputable def PrimaryMatrixCentralizerAlgebras.tensor (K : Type*) [Field K] (g : K[X])
+            (d r : ℕ) (parts : Fin r → ℕ) :
+            Tensor (indices d r parts).length (indices d r parts).length (indices d r parts).length K :=
+          fun x y z =>
+            let p := (indices d r parts).get x
+            let q := (indices d r parts).get y
+            let o := (indices d r parts).get z
+            if p.2.2.1 = q.2.1 ∧ o.2.1 = p.2.1 ∧ o.2.2.1 = q.2.2.1 ∧ o.2.2.2 = p.2.2.2 + q.2.2.2 then
+              ((X ^ ((p.1 : ℕ) + q.1)) %ₘ g).coeff o.1
+            else 0
+    - name: Catalogue.PrimaryMatrixCentralizerAlgebras.indices
+      lines: [25, 31]
+      source: |-
+        /-- The indices `(a, i, j, k)` of the basis elements `y^a φ^k_ij` in their order: first by `a`, then
+        by `i`, then by `j`, and then by `k`, with `max(0, λ_i - λ_j) ≤ k < λ_i`. -/
+        def PrimaryMatrixCentralizerAlgebras.indices (d r : ℕ) (parts : Fin r → ℕ) :
+            List (Fin d × Fin r × Fin r × ℕ) :=
+          (List.finRange d).flatMap fun a => (List.finRange r).flatMap fun i =>
+            (List.finRange r).flatMap fun j =>
+              (List.range' (parts i - parts j) (min (parts i) (parts j))).map fun k => (a, i, j, k)
+    - name: Catalogue.PrimaryMatrixCentralizerAlgebras.length_indices
+      lines: [33, 38]
+      source: |-
+        /-- The algebra has dimension `d ∑_{i,j} min(λ_i, λ_j)`. -/
+        theorem PrimaryMatrixCentralizerAlgebras.length_indices (d r : ℕ) (parts : Fin r → ℕ) :
+            (indices d r parts).length = d * ∑ i, ∑ j, min (parts i) (parts j) := by
+          simp only [indices, List.length_flatMap, List.length_map, List.length_range']
+          simp only [← List.ofFn_id, List.map_ofFn, List.sum_ofFn, Function.comp_def, id]
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]

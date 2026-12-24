@@ -49,3 +49,20 @@ references: [P000283]
 
 links:
   Involution (mathematics) § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Involution_(mathematics)#Ring_theory
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PartialCyclicShiftMonoidAlgebras
+  path: definitions/Catalogue/PartialCyclicShiftMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.partialCyclicShiftMonoidAntiInvolution
+      lines: [88, 95]
+      source: |-
+        /-- The anti-involution `x* := ∑_σ x_σ e_{σ⁻¹}` of `F[PCS_n]`: the linear map that sends `e_σ` to
+        the sum of the basis elements `e_τ` with `τ = σ⁻¹`, the inverse partial bijection computed by
+        `pinv`. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        noncomputable def partialCyclicShiftMonoidAntiInvolution (n : ℕ) (F : Type*) [Field F] :
+            PartialCyclicShiftMonoidAlgebras n F →ₗ[F] PartialCyclicShiftMonoidAlgebras n F :=
+          basisRelabel (PartialCyclicShiftMonoidAlgebras.basis n F) fun a c =>
+            pinv n ((PartialCyclicShiftMonoidAlgebras.elems n).get a) ==
+              (PartialCyclicShiftMonoidAlgebras.elems n).get c

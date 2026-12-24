@@ -8,6 +8,7 @@ summary: >-
   The ten-dimensional exceptional simple Jordan superalgebra of Kac, with a
   six-dimensional even part and a four-dimensional odd part.
 tags: [algebra, nonassociative-algebra, jordan-algebra, superalgebra]
+structure: algebra
 families: [F000166]
 
 parameters:
@@ -53,4 +54,76 @@ properties:
     value: true
     references: [P000263]
     justification: Kaygorodov, Remark A, states that $e_1 + e_2$ is the unity.
+    proof: {graph: jordan-superalgebras-properties, node: k10-unital}
+
 references: [P000263, P000368]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.KacJordanSuperalgebraK10
+  path: definitions/Catalogue/KacJordanSuperalgebraK10.lean
+  declarations:
+    - name: Catalogue.KacJordanSuperalgebraK10
+      lines: [66, 70]
+      source: |-
+        /-- The Kac Jordan superalgebra `K_10` over a field `F`, with even part spanned by
+        `e_1, uz, uw, vz, vw, e_2`, odd part spanned by `z, w, u, v`, and the products of Kaygorodov's
+        Remark A. -/
+        abbrev KacJordanSuperalgebraK10 (F : Type*) [Field F] [Invertible (2 : F)] : Type _ :=
+          StructAlg F (KacJordanSuperalgebraK10.tensor F)
+    - name: Catalogue.KacJordanSuperalgebraK10.basis
+      lines: [72, 75]
+      source: |-
+        /-- The basis `e_1, uz, uw, vz, vw, e_2, z, w, u, v` of `K_10`. -/
+        noncomputable def KacJordanSuperalgebraK10.basis (F : Type*) [Field F] [Invertible (2 : F)] :
+            Basis (Fin 10) F (KacJordanSuperalgebraK10 F) :=
+          StructAlg.basis
+    - name: Catalogue.KacJordanSuperalgebraK10.parity
+      lines: [21, 24]
+      source: |-
+        /-- The grading of the basis `e_1, uz, uw, vz, vw, e_2, z, w, u, v` of `K_10`: the first six
+        elements are even (`0`), and `z, w, u, v` are odd (`1`). -/
+        def parity : Fin 10 → ZMod 2 :=
+          ![0, 0, 0, 0, 0, 0, 1, 1, 1, 1]
+    - name: Catalogue.KacJordanSuperalgebraK10.tensor
+      lines: [56, 62]
+      source: |-
+        /-- The structure constants of `K_10`: the listed products together with those obtained from them
+        by the symmetries, `b · a := (-1)^(p(a) p(b)) a · b` for basis elements `a ≠ b` of parities
+        `p(a)` and `p(b)`. -/
+        def tensor (F : Type*) [Field F] [Invertible (2 : F)] : Tensor 10 10 10 F :=
+          fun a b c =>
+            listed F a b c + if a ≠ b then (if 6 ≤ (a : ℕ) ∧ 6 ≤ (b : ℕ) then -1 else 1) * listed F b a c
+              else 0
+    - name: Catalogue.KacJordanSuperalgebraK10.listed
+      lines: [26, 54]
+      source: |-
+        /-- The coefficient of the basis element with index `c` in the products `a · b` of basis elements
+        that the record lists, in the basis `e_1, uz, uw, vz, vw, e_2, z, w, u, v` (indices `0` to `9`):
+        `e_1 e_1 := e_1`, `e_2 e_2 := e_2`, `e_1 a := a` for `a ∈ {uz, uw, vz, vw}`,
+        `e_1 m = e_2 m := m / 2` for odd `m`, `u · z := uz`, `u · w := uw`, `v · z := vz`, `v · w := vw`,
+        `z · w = u · v := e_1 - 3 e_2`, `uz · vw := 2 e_1`, `uw · vz := -2 e_1`, `uz · w := -u`,
+        `uz · v := z`, `uw · z := u`, `uw · v := w`, `vz · w := -v`, `vz · u := -z`, `vw · z := v`, and
+        `vw · u := -w`; it is `0` for the pairs `(a, b)` that the record does not list. -/
+        def listed (F : Type*) [Field F] [Invertible (2 : F)] (a b c : ℕ) : F :=
+          match a, b with
+          | 0, 0 => if c = 0 then 1 else 0
+          | 5, 5 => if c = 5 then 1 else 0
+          | 0, 1 | 0, 2 | 0, 3 | 0, 4 => if c = b then 1 else 0
+          | 0, 6 | 0, 7 | 0, 8 | 0, 9 | 5, 6 | 5, 7 | 5, 8 | 5, 9 => if c = b then ⅟2 else 0
+          | 8, 6 => if c = 1 then 1 else 0
+          | 8, 7 => if c = 2 then 1 else 0
+          | 9, 6 => if c = 3 then 1 else 0
+          | 9, 7 => if c = 4 then 1 else 0
+          | 6, 7 | 8, 9 => if c = 0 then 1 else if c = 5 then -3 else 0
+          | 1, 4 => if c = 0 then 2 else 0
+          | 2, 3 => if c = 0 then -2 else 0
+          | 1, 7 => if c = 8 then -1 else 0
+          | 1, 9 => if c = 6 then 1 else 0
+          | 2, 6 => if c = 8 then 1 else 0
+          | 2, 9 => if c = 7 then 1 else 0
+          | 3, 7 => if c = 9 then -1 else 0
+          | 3, 8 => if c = 6 then -1 else 0
+          | 4, 6 => if c = 9 then 1 else 0
+          | 4, 8 => if c = 7 then -1 else 0
+          | _, _ => 0

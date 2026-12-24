@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000346
+name: Motor algebra
+slug: motor-algebra
+symbol: 'Cl^{+}_{3,0,1}(R)'
+aliases:
+  - Even projective geometric algebra
+  - Even subalgebra of projective geometric algebra
+summary: >-
+  The eight-dimensional even subalgebra of projective geometric algebra,
+  isomorphic to the dual quaternions, whose normalized elements, the motors,
+  represent the rigid motions of Euclidean three-space.
+tags:
+  - algebra
+  - associative-algebra
+  - clifford-algebra
+  - hypercomplex
+structure: algebra
+
+families: [F000182]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $\varepsilon_0 \coloneqq 0$ and $\varepsilon_1 = \varepsilon_2 = \varepsilon_3 \coloneqq 1$,
+    and for a subset $A$ of $\{0, 1, 2, 3\}$ let
+    $\varepsilon(A) \coloneqq \prod_{i \in A}\varepsilon_i$. For subsets $S$ and $T$,
+    let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with $s > t$,
+    and write $S \mathbin{\triangle} T$ for their symmetric difference. The motor
+    algebra $Cl^{+}_{3,0,1}(R)$ is the free $R$-module with basis $e_S$ for the
+    subsets $S \subseteq \{0, 1, 2, 3\}$ of even size, written $1$, $e_{01}$,
+    $e_{02}$, $e_{12}$, $e_{03}$, $e_{13}$, $e_{23}$, and $e_{0123}$ in the order
+    of the integer $\sum_{s \in S} 2^s$, and with the product of projective
+    geometric algebra,
+
+    $$e_Se_T \coloneqq (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,e_{S \mathbin{\triangle} T}\,.$$
+
+    The bivectors $e_{12}$, $e_{13}$, and $e_{23}$ square to $-1$ and generate
+    rotations, the bivectors $e_{01}$, $e_{02}$, and $e_{03}$ square to $0$ and
+    generate translations, and the pseudoscalar $e_{0123}$ is central with
+    square $0$. Sending the quaternion units $i$, $j$, and $k$ to $-e_{23}$,
+    $e_{13}$, and $-e_{12}$ and the dual unit $\epsilon$ to $e_{0123}$ is an
+    isomorphism from the dual quaternions
+    $\mathbb{H}_R \otimes_R R[\epsilon]/(\epsilon^2)$, under which $\epsilon i$,
+    $\epsilon j$, and $\epsilon k$ go to $e_{01}$, $e_{02}$, and $e_{03}$.
+
+dimension: 8
+basis: ['1', 'e_{01}', 'e_{02}', 'e_{12}', 'e_{03}', 'e_{13}', 'e_{23}', 'e_{0123}']
+
+references: [P000847, P000848, P000850]
+
+properties:
+  - property: unital
+    value: true
+    justification: The empty blade $1$ is the identity.
+    proof: {graph: geometric-algebras-properties, node: motor-unital}
+  - property: associative
+    value: true
+    justification: It is a subalgebra of the associative projective geometric algebra.
+    proof: {graph: geometric-algebras-properties, node: motor-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The product $e_{12}e_{13} = -e_{23}$ differs from $e_{13}e_{12} = e_{23}$.
+    proof: {graph: geometric-algebras-properties, node: motor-not-commutative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two every sign in the product is $1$, so any two basis elements commute.
+    proof: {graph: geometric-algebras-properties, node: motor-commutative-char-two}
+  - property: division-algebra
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: The pseudoscalar $e_{0123}$ is nonzero, and its square is zero.
+    proof: {graph: geometric-algebras-properties, node: motor-not-division}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The elements $e_{01}$, $e_{02}$, $e_{03}$, and $e_{0123}$ span a nonzero
+      proper two-sided ideal whose square is zero.
+    proof: {graph: geometric-algebras-properties, node: motor-not-simple}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The nonzero ideal spanned by $e_{01}$, $e_{02}$, $e_{03}$, and $e_{0123}$
+      has zero square, so it lies in the Jacobson radical.
+    proof: {graph: geometric-algebras-properties, node: motor-not-semisimple}
+
+relationships:
+  - type: specialization-of
+    object: O000341
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the even Clifford algebra $Cl^{+}_{p,q,r}(R)$ with $p = 3$, $q = 0$,
+      and $r = 1$, whose null generator is written $e_0$, with the same basis
+      order and product.
+  - type: subalgebra-of
+    object: O000345
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is spanned by the blades of even grade of projective geometric algebra,
+      with the same product.
+  - type: isomorphic-to
+    object: O000312
+    bindings: {R: {parameter: R}}
+    description: >-
+      Sending $i$, $j$, and $k$ to $-e_{23}$, $e_{13}$, and $-e_{12}$ and the
+      dual unit $\varepsilon$ to $e_{0123}$ identifies the dual quaternions with
+      the motor algebra, and sends $\varepsilon i$, $\varepsilon j$, and
+      $\varepsilon k$ to $e_{01}$, $e_{02}$, and $e_{03}$.
+
+featured_specializations:
+  - domain: D000001
+    name: Real motor algebra
+
+links:
+  Dual quaternion, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion
+  Clifford algebra § Dual quaternions, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Dual_quaternions
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MotorAlgebra
+  path: definitions/Catalogue/MotorAlgebra.lean
+  declarations:
+    - name: Catalogue.MotorAlgebra
+      lines: [21, 25]
+      source: |-
+        /-- The motor algebra `Cl⁺_{3,0,1}(R)` over a commutative ring `R`: the free `R`-module with basis
+        the blades `e_S` of even size, `S ⊆ {0, 1, 2, 3}`, and the product of projective geometric algebra,
+        `e_S e_T := (-1)^N(S, T) ε(S ∩ T) e_{S △ T}` with `e_0^2 = 0` and `e_1^2 = e_2^2 = e_3^2 = 1`. -/
+        abbrev MotorAlgebra (R : Type*) [CommRing R] : Type _ :=
+          EvenCliffordAlgebras 3 0 1 R
+    - name: Catalogue.MotorAlgebra.basis
+      lines: [27, 29]
+      source: |-
+        /-- The basis `1, e_{01}, e_{02}, e_{12}, e_{03}, e_{13}, e_{23}, e_{0123}` of the motor algebra. -/
+        noncomputable def MotorAlgebra.basis (R : Type*) [CommRing R] : Basis (Fin 8) R (MotorAlgebra R) :=
+          EvenCliffordAlgebras.basis 3 0 1 R
+    - name: Catalogue.MotorAlgebra.structureTensor_basis
+      lines: [31, 39]
+      source: |-
+        /-- The structure constants of the motor algebra in its basis are those of the even subalgebra of
+        the Clifford algebra whose generators `e_0, e_1, e_2, e_3` square to `0, 1, 1, 1`. -/
+        theorem MotorAlgebra.structureTensor_basis (R : Type*) [CommRing R] :
+            structureTensor (MotorAlgebra.basis R) = Blade.evenTensor ![(0 : R), 1, 1, 1] := by
+          rw [MotorAlgebra.basis, EvenCliffordAlgebras.structureTensor_basis,
+            EvenCliffordAlgebras.tensor_eq]
+          congr 1
+          funext i
+          fin_cases i <;> simp [DegenerateCliffordAlgebras.square]

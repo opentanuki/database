@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001388
+kind: multilinear
+name: Linearized polynomial composition
+slug: linearized-polynomial-composition
+symbol: 'A \circ B'
+
+aliases:
+  - Composition of q-polynomials
+  - Skew polynomial multiplication modulo x^m - 1
+
+summary: >-
+  The composition of two linearized polynomials over the field with qᵐ
+  elements modulo z^(qᵐ) - z, the product of the skew polynomial ring twisted
+  by the Frobenius automorphism, as used in decoding Gabidulin codes.
+
+tags: [algebra, multiplication, finite-field, field-extension]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The degree of the coefficient field over K.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree m over K.
+  K:
+    type: finite-field
+    description: The base field, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: A
+    object: O000385
+    bindings: {m: {parameter: m}, g: {parameter: g}, K: {parameter: K}}
+  - symbol: B
+    object: O000385
+    bindings: {m: {parameter: m}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: C
+  object: O000385
+  bindings: {m: {parameter: m}, g: {parameter: g}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000385
+  bindings: {m: {parameter: m}, g: {parameter: g}, K: {parameter: K}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Let $q$ be the number of elements of $K$, let $L \coloneqq K[y]/(g)$, and
+    let $\sigma(a) \coloneqq a^q$. Write $A = \sum_{i<m} a_iz^{q^i}$ and
+    $B = \sum_{j<m} b_jz^{q^j}$ with coefficients in $L$. Since
+    $(b\,z^{q^j})^{q^i} = \sigma^i(b)\,z^{q^{i+j}}$ and $z^{q^m} = z$ modulo
+    $z^{q^m} - z$, the composition is $C = \sum_{k<m} c_kz^{q^k}$ with
+  expression: >-
+    c_k \coloneqq \sum_{i=0}^{m-1} a_i\,\sigma^i\bigl(b_{(k-i) \bmod m}\bigr)\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000100
+    bindings: {R: {parameter: K}, m: {parameter: m}, n: {parameter: m}, p: {parameter: m}}
+    description: >-
+      Evaluation identifies the algebra with the $m \times m$ matrices over
+      $K$, so after a change of basis in both inputs and the output the
+      composition is the product of two $m \times m$ matrices.
+
+references: [P000888, P000332, P000325]
+
+links:
+  Linearised polynomial, Wikipedia: https://en.wikipedia.org/wiki/Linearised_polynomial
+  Linearized Polynomial, Wolfram MathWorld: https://mathworld.wolfram.com/LinearizedPolynomial.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.LinearizedPolynomialAlgebras
+  path: definitions/Catalogue/LinearizedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.linearizedPolynomialComposition
+      lines: [53, 59]
+      source: |-
+        /-- The composition `A ∘ B` of linearized polynomials modulo `z^{q^m} - z`, the bilinear map of the
+        algebra, with `c_k = ∑ i, a_i σ^i(b_{(k-i) mod m})`. -/
+        noncomputable def linearizedPolynomialComposition (m : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) :
+            LinearizedPolynomialAlgebras m K g →ₗ[K] LinearizedPolynomialAlgebras m K g →ₗ[K]
+              LinearizedPolynomialAlgebras m K g :=
+          LinearMap.mul K (LinearizedPolynomialAlgebras m K g)

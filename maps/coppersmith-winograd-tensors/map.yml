@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001469
+kind: multilinear
+name: Coppersmith-Winograd tensors
+slug: coppersmith-winograd-tensors
+symbol: 'T_{CW,q}^{\boxtimes N}'
+
+aliases:
+  - Big Coppersmith-Winograd tensors
+  - Kronecker powers of the Coppersmith-Winograd tensor
+  - Coppersmith-Winograd product
+
+summary: >-
+  The bilinear maps whose coefficient tensors are the Kronecker powers of the
+  big Coppersmith-Winograd tensor, which the laser method uses to bound the
+  exponent of matrix multiplication.
+
+tags:
+  - bilinear-complexity
+  - tensor-rank
+  - border-rank
+  - matrix-multiplication
+
+parameters:
+  q:
+    type: positive-integer
+    description: The number of coordinates besides the two distinguished coordinates $0$ and $q + 1$.
+  N:
+    type: positive-integer
+    description: The Kronecker power.
+  R:
+    type: commutative-unital-ring
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    dimension: {expression: '(q+2)^N', latex: '(q+2)^N'}
+    description: >-
+      The tensor power $(R^{q+2})^{\otimes N}$, with coordinates indexed by the
+      tuples in $\{0, \ldots, q + 1\}^N$ in lexicographic order.
+  - symbol: y
+    dimension: {expression: '(q+2)^N', latex: '(q+2)^N'}
+    description: The same space as the first input.
+output:
+  symbol: z
+  dimension: {expression: '(q+2)^N', latex: '(q+2)^N'}
+  description: The same space as the inputs.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Index the coordinates of $R^{q+2}$ by $0, 1, \ldots, q + 1$. The
+    Coppersmith-Winograd product is the bilinear map
+    $\psi \colon R^{q+2} \times R^{q+2} \to R^{q+2}$ with
+    $\psi(x, y)_0 \coloneqq \sum_{i=1}^q x_iy_i + x_0y_{q+1} + x_{q+1}y_0$,
+    $\psi(x, y)_i \coloneqq x_0y_i + x_iy_0$ for $1 \le i \le q$, and
+    $\psi(x, y)_{q+1} \coloneqq x_0y_0$, whose coefficient tensor is
+    $T_{CW,q} = \sum_{i=1}^q (a_0 \otimes b_i \otimes c_i + a_i \otimes b_0 \otimes c_i + a_i \otimes b_i \otimes c_0) + a_0 \otimes b_0 \otimes c_{q+1} + a_0 \otimes b_{q+1} \otimes c_0 + a_{q+1} \otimes b_0 \otimes c_0$.
+    Let $\tau_{ijk}$ be the coefficient of $a_i \otimes b_j \otimes c_k$ in
+    $T_{CW,q}$, so that $\psi(x, y)_k = \sum_{i,j}\tau_{ijk}x_iy_j$. The
+    $N$th Kronecker power acts on tuples of indices
+    $i = (i_1, \ldots, i_N)$, $j$, and $k$ in $\{0, \ldots, q + 1\}^N$, and
+    its value is
+  expression: >-
+    z_k \coloneqq \sum_{i, j \in \{0, \ldots, q+1\}^N} \Bigl(\prod_{t=1}^{N} \tau_{i_tj_tk_t}\Bigr) x_i\,y_j\,.
+
+references: [P000454, P000105]
+
+featured_specializations:
+  - parameters: {N: 1}
+    name: Coppersmith-Winograd tensor
+  - parameters: {N: 2}
+    name: Kronecker square
+
+links:
+  Computational complexity of matrix multiplication § Matrix multiplication exponent, Wikipedia: https://en.wikipedia.org/wiki/Computational_complexity_of_matrix_multiplication#Matrix_multiplication_exponent
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CoppersmithWinogradTensors
+  path: definitions/Catalogue/Maps/CoppersmithWinogradTensors.lean
+  declarations:
+    - name: Catalogue.coppersmithWinogradTensors
+      lines: [26, 32]
+      source: |-
+        /-- The `N`-th Kronecker power of the Coppersmith-Winograd product on `R^{q+2}`:
+        `z_k := ∑ i, j, (∏ t, τ_{i_t j_t k_t}) x_i y_j` for tuples `i, j, k ∈ {0, …, q + 1}^N` in
+        lexicographic order, where `τ` is the coefficient tensor `T_{CW,q}`. The record takes
+        `q, N ≥ 1`. -/
+        def coppersmithWinogradTensors (q N : ℕ) (R : Type*) [CommRing R] :
+            (Fin ((q + 2) ^ N) → R) →ₗ[R] (Fin ((q + 2) ^ N) → R) →ₗ[R] (Fin ((q + 2) ^ N) → R) :=
+          tensorBilin ((coppersmithWinogradTensor q R).kronPow N)
+    - name: Catalogue.coppersmithWinogradTensor
+      lines: [17, 24]
+      source: |-
+        /-- The coefficient tensor `T_{CW,q}` of the Coppersmith-Winograd product: the coefficient of
+        `x_i y_j` in `ψ(x, y)_k` is `1` for the triples `(i, i, 0)`, `(0, i, i)`, and `(i, 0, i)` with
+        `1 ≤ i ≤ q` and for `(0, q + 1, 0)`, `(q + 1, 0, 0)`, and `(0, 0, q + 1)`, and `0` otherwise. -/
+        def coppersmithWinogradTensor (q : ℕ) (R : Type*) [CommRing R] : Tensor (q + 2) (q + 2) (q + 2) R :=
+          fun i j k =>
+            if (k = 0 ∧ i = j ∧ 1 ≤ (i : ℕ) ∧ (i : ℕ) ≤ q) ∨ (i = 0 ∧ j = k ∧ 1 ≤ (j : ℕ) ∧ (j : ℕ) ≤ q) ∨
+                (j = 0 ∧ i = k ∧ 1 ≤ (i : ℕ) ∧ (i : ℕ) ≤ q) ∨ (i = 0 ∧ (j : ℕ) = q + 1 ∧ k = 0) ∨
+                ((i : ℕ) = q + 1 ∧ j = 0 ∧ k = 0) ∨ (i = 0 ∧ j = 0 ∧ (k : ℕ) = q + 1) then 1 else 0

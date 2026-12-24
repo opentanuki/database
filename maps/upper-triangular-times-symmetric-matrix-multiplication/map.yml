@@ -18,6 +18,8 @@ tags:
 
 operation: multiplication
 
+objects: [O000100]
+
 parameters:
   R:
     type: commutative-unital-ring
@@ -72,3 +74,46 @@ relationships:
       Restrict the first factor of the product of two n by n matrices to upper
       triangular matrices and the second factor to symmetric matrices, both written in
       their independent entries.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.UpperTriangularTimesSymmetricMatrixMultiplication
+  path: definitions/Catalogue/Maps/UpperTriangularTimesSymmetricMatrixMultiplication.lean
+  declarations:
+    - name: Catalogue.upperTriangularTimesSymmetricMatrixMultiplication
+      lines: [13, 21]
+      source: |-
+        /-- The product `C := US` of an upper triangular `n × n` matrix `U`, given by its entries `u_ij`
+        with `i ≤ j`, on and above the diagonal, in row-major order, and a symmetric `n × n` matrix `S`,
+        given by its entries `s_ij` with `i ≤ j`, on and above the diagonal, in row-major order, so that
+        `S_ij = S_ji = s_ij`: the entries `C_ik = ∑ j, U_ij S_jk` in row-major order. -/
+        def upperTriangularTimesSymmetricMatrixMultiplication (R : Type*)
+            [CommRing R] (n : ℕ) :
+            (Fin (n * (n + 1) / 2) → R) →ₗ[R] (Fin (n * (n + 1) / 2) → R) →ₗ[R] (Fin (n * n) → R) :=
+          shapeProduct R .upper .symmetric n n n (MatrixShape.dim_upper n)
+            (MatrixShape.dim_symmetric n)
+    - name: Catalogue.upperTriangularTimesSymmetricMatrixMultiplication_apply
+      lines: [23, 30]
+      source: |-
+        /-- The map multiplies the matrix `U` with the coordinates `x` by the matrix `S` with the
+        coordinates `y`. -/
+        theorem upperTriangularTimesSymmetricMatrixMultiplication_apply (R : Type*)
+            [CommRing R] (n : ℕ) (x : Fin (n * (n + 1) / 2) → R) (y : Fin (n * (n + 1) / 2) → R) :
+            upperTriangularTimesSymmetricMatrixMultiplication R n x y =
+              vecOfMatrix (upperOfCoords n x * symmetricOfCoords n y) := by
+          rw [upperTriangularTimesSymmetricMatrixMultiplication, shapeProduct_apply,
+            shapeMatrix_upper, shapeMatrix_symmetric]
+    - name: Catalogue.bilinearTensor_upperTriangularTimesSymmetricMatrixMultiplication
+      lines: [32, 42]
+      source: |-
+        /-- The coordinate tensor of the map is the library's `structuredProduct .upper .symmetric n n n`,
+        with its first two modes indexed through the counts of coordinates. -/
+        theorem bilinearTensor_upperTriangularTimesSymmetricMatrixMultiplication (R : Type*)
+            [CommRing R] (n : ℕ) :
+            bilinearTensor (Pi.basisFun R (Fin (n * (n + 1) / 2))) (Pi.basisFun R (Fin (n * (n + 1) / 2)))
+                (Pi.basisFun R (Fin (n * n)))
+                (upperTriangularTimesSymmetricMatrixMultiplication R n) =
+              fun i j o => structuredProduct .upper .symmetric n n n
+                (Fin.cast (MatrixShape.dim_upper n).symm i)
+                (Fin.cast (MatrixShape.dim_symmetric n).symm j) o :=
+          bilinearTensor_shapeProduct _ _ _ _ _ _ _

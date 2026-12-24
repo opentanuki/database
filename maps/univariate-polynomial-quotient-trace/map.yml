@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001625
+kind: multilinear
+name: Trace modulo a monic polynomial
+slug: univariate-polynomial-quotient-trace
+symbol: 'g \mapsto \operatorname{Tr}(g)'
+
+aliases:
+  - Trace in R[x]/(f)
+
+summary: >-
+  The trace of an element g of R[x]/(f), the trace of multiplication by g,
+  which is linear in g with coefficients the power sums of the roots of f.
+
+tags:
+  - algebra
+  - polynomial
+  - polynomial-quotient
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of $f$, which is the dimension of the algebra.
+  f:
+    type: element
+    description: A monic polynomial of degree $n$ in $R[x]$.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: g
+    object: O000395
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+output:
+  symbol: t
+  dimension: 1
+  description: >-
+    The trace, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000395
+  bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+  operation: trace
+  coefficient_ring: D000002
+  description: >-
+    Write $g = \sum_{i<n} g_ix^i$ and
+    $f = x^n + f_{n-1}x^{n-1} + \cdots + f_0$, and let $M_g$ be the
+    $n \times n$ matrix over $R$ of multiplication by $g$ in the basis
+    $1, x, \ldots, x^{n-1}$. With $c_{m,k}$ the coefficient of $x^k$ in the
+    remainder of $x^m$ on division by $f$, as in the construction, the trace
+    of multiplication by $x^k$ is
+    $\tau_k \coloneqq \sum_{j=0}^{n-1} c_{k+j,j}$, which is the $k$-th power
+    sum of the roots of $f$, so that $\tau_0 = n$, $\tau_1 = -f_{n-1}$, and
+    Newton's identities give the others. The trace of $g$ is
+  expression: >-
+    \operatorname{Tr}(g) \coloneqq \operatorname{tr}(M_g) = \sum_{k=0}^{n-1} g_k\,\tau_k\,.
+
+relationships:
+  - type: has-specialization
+    map: M000674
+    bindings: {n: {parameter: n}, g: {parameter: f}, K: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: custom, condition: R is a finite field.}
+      - {parameter: f, predicate: custom, condition: f is irreducible over R.}
+    description: >-
+      When $R$ is a finite field and $f$ is irreducible, the quotient is a
+      finite field extension of $R$, and the trace is the field trace.
+
+references: [P000319, P000325]
+
+links:
+  Field trace, Wikipedia: https://en.wikipedia.org/wiki/Field_trace
+  Newton's identities, Wikipedia: https://en.wikipedia.org/wiki/Newton%27s_identities
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.UnivariatePolynomialQuotients
+  path: definitions/Catalogue/UnivariatePolynomialQuotients.lean
+  declarations:
+    - name: Catalogue.univariatePolynomialQuotientTrace
+      lines: [65, 70]
+      source: |-
+        /-- The trace modulo a monic `f` of degree `n`, `Tr(g) := tr(M_g)`, where `M_g` is the matrix of
+        multiplication by `g` in the basis `1, x, …, x^(n - 1)`, as a linear map to `R`. -/
+        noncomputable def univariatePolynomialQuotientTrace (n : ℕ) (R : Type*) [CommRing R]
+            (f : Polynomial R) (hdeg : f.degree ≤ n) (hcoeff : f.coeff n = 1) :
+            UnivariatePolynomialQuotients R f →ₗ[R] (Fin 1 → R) :=
+          traceForm (UnivariatePolynomialQuotients.basis n R f hdeg hcoeff)

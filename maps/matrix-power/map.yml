@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001468
+kind: polynomial
+name: Matrix power
+slug: matrix-power
+symbol: 'A \mapsto A^d'
+
+aliases:
+  - Matrix powering
+
+summary: >-
+  The d-th power of an n by n matrix, which repeated squaring computes with
+  O(log d) matrix products.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - polynomial
+  - matrix-algebra
+
+polynomial:
+  equality: formal
+  degree: {expression: 'd'}
+  multidegree:
+    - {expression: 'd'}
+  homogeneous: true
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  d:
+    type: positive-integer
+    description: The exponent.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: A
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: Z
+  object: O000100
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For a matrix $A \in M_n(R)$ and a positive integer $d$, the power of $A$
+    with exponent $d$ is the product of $d$ copies of $A$:
+  expression: >-
+    A^d \coloneqq \underbrace{A\,A \cdots A}_{d}\,.
+
+relationships:
+  - type: diagonal-of
+    map: M001466
+    bindings: {n: {parameter: n}, d: {parameter: d}, R: {parameter: R}}
+    description: Substitute the same matrix for all $d$ factors.
+
+references: [P000899]
+
+links:
+  Matrix multiplication § Powers of a matrix, Wikipedia: https://en.wikipedia.org/wiki/Matrix_multiplication#Powers_of_a_matrix
+  Exponentiation by squaring, Wikipedia: https://en.wikipedia.org/wiki/Exponentiation_by_squaring
+  Matrix Power, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixPower.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.MatrixPower
+  path: definitions/Catalogue/Maps/MatrixPower.lean
+  declarations:
+    - name: Catalogue.matrixPower
+      lines: [11, 15]
+      source: |-
+        /-- The power `A^d := A A ⋯ A` with `d` factors of an `n × n` matrix `A` over `R`: its entries in
+        row-major order as polynomials in the entries of `A` in row-major order. -/
+        noncomputable def matrixPower (n d : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n) → MvPolynomial (Fin (n * n)) R :=
+          vecOfMatrix ((Matrix.of fun i j => X (finProdFinEquiv (i, j)) : Matrix (Fin n) (Fin n) _) ^ d)

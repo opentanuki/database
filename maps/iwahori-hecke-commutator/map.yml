@@ -15,7 +15,7 @@ tags: [algebra, associative-algebra, hecke-algebra]
 parameters:
   W:
     type: other
-    description: A finite Coxeter system (W, S), such as the symmetric group with its adjacent transpositions.
+    description: A finite Coxeter system $(W, S)$, such as the symmetric group with its adjacent transpositions, with an enumeration of $W$.
   q:
     type: scalar
     description: The Hecke parameter, an element of F.
@@ -60,3 +60,20 @@ relationships:
 links:
   Commutator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Commutator#Ring_theory
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IwahoriHeckeAlgebras
+  path: definitions/Catalogue/IwahoriHeckeAlgebras.lean
+  declarations:
+    - name: Catalogue.iwahoriHeckeCommutator
+      lines: [94, 101]
+      source: |-
+        /-- The commutator of `H_q(W)`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def iwahoriHeckeCommutator {B : Type*} {M : CoxeterMatrix B} {W : Type*} [Group W]
+            [DecidableEq W] (cs : CoxeterSystem M W) {d : ℕ} (e : Fin d ≃ W) (F : Type*) [Field F]
+            (q : F) :
+            IwahoriHeckeAlgebras cs e F q →ₗ[F] IwahoriHeckeAlgebras cs e F q →ₗ[F]
+              IwahoriHeckeAlgebras cs e F q :=
+          LinearMap.mul F (IwahoriHeckeAlgebras cs e F q) -
+            (LinearMap.mul F (IwahoriHeckeAlgebras cs e F q)).flip

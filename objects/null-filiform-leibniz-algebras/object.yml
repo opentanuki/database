@@ -8,6 +8,7 @@ summary: >-
   The one-generated nilpotent Leibniz algebras, in which right multiplication
   by the first basis element shifts every basis element to the next.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000170]
 
 parameters:
@@ -42,9 +43,41 @@ properties:
     value: true
     references: [P000266]
     justification: Every product of basis elements raises the index, so products of $n + 1$ basis elements vanish.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: nfleibniz-nilpotent}
   - property: associative
     value: false
     assumptions:
       - {parameter: n, predicate: at-least, value: 3}
     justification: The product $(e_1 e_1) e_1 = e_3$ differs from $e_1 (e_1 e_1) = e_1 e_2 = 0$.
+    proof: {graph: leibniz-zinbiel-pre-lie-algebras-properties, node: nfleibniz-not-associative}
+
 references: [P000266]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NullFiliformLeibnizAlgebras
+  path: definitions/Catalogue/NullFiliformLeibnizAlgebras.lean
+  declarations:
+    - name: Catalogue.NullFiliformLeibnizAlgebras
+      lines: [25, 29]
+      source: |-
+        /-- The null-filiform Leibniz algebra `NF_n` over a field `F`: the algebra with basis
+        `e_1, …, e_n` whose only nonzero products of basis elements are `e_i e_1 := e_{i+1}` for
+        `1 ≤ i ≤ n - 1`. -/
+        abbrev NullFiliformLeibnizAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (NullFiliformLeibnizAlgebras.tensor n F)
+    - name: Catalogue.NullFiliformLeibnizAlgebras.basis
+      lines: [31, 34]
+      source: |-
+        /-- The basis `e_1, …, e_n` of `NF_n`. -/
+        noncomputable def NullFiliformLeibnizAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (n)) F (NullFiliformLeibnizAlgebras n F) :=
+          StructAlg.basis
+    - name: Catalogue.NullFiliformLeibnizAlgebras.tensor
+      lines: [19, 23]
+      source: |-
+        /-- The structure constants of `NF_n`: with `e_i` at index `i - 1`, the only nonzero products of
+        basis elements are `e_i e_1 := e_{i+1}` for `1 ≤ i ≤ n - 1`. -/
+        def NullFiliformLeibnizAlgebras.tensor (n : ℕ) (R : Type*) [CommRing R] : Tensor n n n R :=
+          fun a b c =>
+            if (b : ℕ) = 0 ∧ 1 ≤ (a : ℕ) + 1 ∧ (a : ℕ) + 1 ≤ n - 1 ∧ (c : ℕ) = a + 1 then 1 else 0

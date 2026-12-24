@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001387
+kind: rational
+name: NTRU ring inverse
+slug: ntru-ring-inverse
+symbol: 'a \mapsto a^{-1}'
+
+aliases:
+  - NTRU key inversion
+
+summary: >-
+  The inverse of a unit of the ring of polynomials modulo xⁿ - 1 over the
+  integers modulo a prime q, which the key generation of NTRU computes for the
+  private key modulo 2 and modulo 3.
+
+tags: [algebra, polynomial, polynomial-quotient]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length, a prime in the NTRU parameter sets.
+  q:
+    type: prime
+    description: >-
+      The prime modulus. Key generation inverts the private key modulo $2$ and
+      modulo $3$, and lifts the inverse modulo $2$ to one modulo the power of
+      two of the parameter set by Newton iteration.
+  R:
+    type: field
+    description: The field of integers modulo $q$.
+    constraints: [R is the field Z/qZ of integers modulo the prime q.]
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    object: O000384
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'a^{-1}'
+  object: O000384
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000384
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    For an element $a = \sum_{i<n} a_ix^i$, let $M_a$ be the $n \times n$
+    circulant matrix over $R$ of multiplication by $a$, whose column $j$
+    holds the coefficients of $x^ja$, and let $e_0$ be the coefficient vector
+    of $1$. The element $a$ is invertible exactly when $\det(M_a)$ is
+    invertible in $R$, and then the coefficient vector $v$ of its inverse is
+    the solution of $M_av = e_0$,
+  expression: >-
+    v \coloneqq \det(M_a)^{-1}\operatorname{adj}(M_a)\,e_0\,, \qquad a^{-1} \coloneqq \sum_{i=0}^{n-1} v_ix^i\,.
+
+relationships:
+  - type: specialization-of
+    map: M000042
+    bindings: {n: {parameter: n}, c: 1, R: {parameter: R}}
+    description: It is the cyclic convolution inverse of length $n$ over the integers modulo $q$.
+
+references: [P000886, P000887]
+
+links:
+  NTRUEncrypt § Public key generation, Wikipedia: https://en.wikipedia.org/wiki/NTRUEncrypt#Public_key_generation
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NtruConvolutionRings
+  path: definitions/Catalogue/NtruConvolutionRings.lean
+  declarations:
+    - name: Catalogue.ntruRingInverse
+      lines: [34, 39]
+      source: |-
+        /-- The NTRU ring inverse over the field `ZMod q` for a prime `q`, as rational functions of the
+        coordinates of `a`: the coefficient vector `det(M_a)⁻¹ adj(M_a) e_0` of `a⁻¹`, where `M_a` is the
+        circulant matrix of multiplication by `a` and `e_0` the coordinate vector of `1`. -/
+        noncomputable def ntruRingInverse (n q : ℕ) [NeZero n] [Fact q.Prime] :
+            Fin n → StraightLine.Division.RatFun n (ZMod q) :=
+          inverseRational (NtruConvolutionRings.basis n q)

@@ -51,3 +51,20 @@ relationships:
     map: M000514
     bindings: {n: {parameter: n}, r: {parameter: r}, F: {parameter: F}}
     description: It is built from the multiplication.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ZeroSchurAlgebras
+  path: definitions/Catalogue/ZeroSchurAlgebras.lean
+  declarations:
+    - name: Catalogue.zeroSchurSquaring
+      lines: [84, 91]
+      source: |-
+        /-- Squaring in `S_0(n, r)`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis `e_A` as
+        polynomials in the coordinates of `x`. The record takes `n, r ≥ 1`; the definition also accepts
+        `n = 0` and `r = 0`. -/
+        noncomputable def zeroSchurSquaring (n r : ℕ) (F : Type*) [Field F] :
+            Fin (SchurAlgebras.matrices n r).length →
+              MvPolynomial (Fin (SchurAlgebras.matrices n r).length) F :=
+          diagonalPolynomial (ZeroSchurAlgebras.basis n r F) (ZeroSchurAlgebras.basis n r F)
+            (LinearMap.mul F (ZeroSchurAlgebras n r F))

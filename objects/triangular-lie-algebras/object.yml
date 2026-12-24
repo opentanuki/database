@@ -9,6 +9,7 @@ summary: >-
   trace-zero upper triangular n by n matrices, the latter being the standard
   Borel subalgebra of the special linear Lie algebra.
 tags: [algebra, lie-algebra, matrix-algebra]
+structure: algebra
 families: [F000160]
 
 parameters:
@@ -35,7 +36,10 @@ construction:
     dimension $n(n-1)/2$. When $\mathit{strict}$ is false, the algebra
     $\mathfrak b_n(F)$ consists of the trace-zero upper triangular matrices,
     with the same basis followed by $E_{ii} - E_{i+1,i+1}$ for
-    $1 \leq i \leq n-1$, and dimension $n(n+1)/2 - 1$. In both cases the
+    $1 \leq i \leq n-1$, and dimension $n(n+1)/2 - 1$. The matrix units
+    $E_{ij}$ with $i < j$ are listed in lexicographic order of $(i, j)$, and
+    the elements $E_{ii} - E_{i+1,i+1}$ follow in increasing order of $i$.
+    In both cases the
     bracket of two matrices $X$ and $Y$ is
 
     $$[X, Y] \coloneqq XY - YX\,.$$
@@ -46,14 +50,88 @@ properties:
     justification: >-
       Both spaces are closed under the commutator, which is alternating and
       satisfies the Jacobi identity.
+    proof: {graph: lie-algebras-properties, node: tri-lie}
   - property: nilpotent
     value: true
     assumptions:
       - {parameter: strict, predicate: custom, condition: The parameter strict is true.}
     references: [P000355]
     justification: A product of $n$ strictly upper triangular matrices vanishes, and so does every bracket of $n$ of them.
+    proof: {graph: lie-algebras-properties, node: tri-nilpotent}
 
 references: [P000250, P000355]
 
 links:
   Triangular matrix § Borel subgroups and Borel subalgebras, Wikipedia: https://en.wikipedia.org/wiki/Triangular_matrix#Borel_subgroups_and_Borel_subalgebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TriangularLieAlgebras
+  path: definitions/Catalogue/TriangularLieAlgebras.lean
+  declarations:
+    - name: Catalogue.TriangularLieAlgebras
+      lines: [79, 83]
+      source: |-
+        /-- The Lie algebra `𝔱_n(F)` of upper triangular matrices over a field `F`: the strictly upper
+        triangular matrices `𝔫_n(F)` when `strict` is true and the trace-zero upper triangular matrices
+        `𝔟_n(F)` when it is false, with the bracket `[X, Y] := XY - YX`, the product of this type. -/
+        abbrev TriangularLieAlgebras (n : ℕ) (strict : Bool) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (TriangularLieAlgebras.tensor n strict F)
+    - name: Catalogue.TriangularLieAlgebras.basis
+      lines: [85, 89]
+      source: |-
+        /-- The basis of `𝔫_n(F)` or `𝔟_n(F)`: the `E_{ij}` for `i < j` in lexicographic order, followed for
+        `𝔟_n` by `E_{ii} - E_{i+1,i+1}` for `1 ≤ i ≤ n - 1`. -/
+        noncomputable def TriangularLieAlgebras.basis (n : ℕ) (strict : Bool) (F : Type*) [Field F] :
+            Basis (Fin (TriangularLieAlgebras.dim n strict)) F (TriangularLieAlgebras n strict F) :=
+          StructAlg.basis
+    - name: Catalogue.TriangularLieAlgebras.tensor
+      lines: [71, 75]
+      source: |-
+        /-- The structure constants of `𝔫_n` and `𝔟_n`: the coordinates of the commutator
+        `[X_a, X_b] := X_a X_b - X_b X_a` of the basis matrices at the indices `a` and `b`. -/
+        def tensor (n : ℕ) (strict : Bool) (R : Type*) [CommRing R] :
+            Tensor (dim n strict) (dim n strict) (dim n strict) R :=
+          fun a b c => coord c (basisMat n R a * basisMat n R b - basisMat n R b * basisMat n R a)
+    - name: Catalogue.TriangularLieAlgebras.dim
+      lines: [31, 32]
+      source: |-
+        /-- The dimension: `n(n - 1)/2` for `𝔫_n` and `n(n + 1)/2 - 1` for `𝔟_n`. -/
+        def dim (n : ℕ) (strict : Bool) : ℕ := if strict then n * (n - 1) / 2 else n * (n + 1) / 2 - 1
+    - name: Catalogue.TriangularLieAlgebras.pairs
+      lines: [27, 29]
+      source: |-
+        /-- The positions `(i, j)` with `i < j < n`, counted from zero, in lexicographic order. -/
+        def pairs (n : ℕ) : List (ℕ × ℕ) :=
+          (List.range n).flatMap fun i => ((List.range n).filter fun j => i < j).map fun j => (i, j)
+    - name: Catalogue.TriangularLieAlgebras.basisMat
+      lines: [38, 45]
+      source: |-
+        /-- The basis matrix at the index `a`: `E_{ij}` for the `a`-th position `(i, j)` of `pairs n`, and
+        `E_{tt} - E_{t+1,t+1}` at the index `n(n - 1)/2 + t` for `𝔟_n`. -/
+        def basisMat (n : ℕ) (R : Type*) [CommRing R] (a : ℕ) : Matrix (Fin n) (Fin n) R :=
+          if a < n * (n - 1) / 2 then
+            unitMat n R ((pairs n).getD a (0, 0)).1 ((pairs n).getD a (0, 0)).2
+          else
+            unitMat n R (a - n * (n - 1) / 2) (a - n * (n - 1) / 2) -
+              unitMat n R (a - n * (n - 1) / 2 + 1) (a - n * (n - 1) / 2 + 1)
+    - name: Catalogue.TriangularLieAlgebras.coord
+      lines: [51, 55]
+      source: |-
+        /-- The coordinate at the index `c` of a matrix of the algebra: its entry `(i, j)` along `E_{ij}`,
+        and the sum `M_{00} + ⋯ + M_{tt}` of diagonal entries along `E_{tt} - E_{t+1,t+1}`. -/
+        def coord {n : ℕ} {R : Type*} [CommRing R] (c : ℕ) (M : Matrix (Fin n) (Fin n) R) : R :=
+          if c < n * (n - 1) / 2 then entry M ((pairs n).getD c (0, 0)).1 ((pairs n).getD c (0, 0)).2
+          else ∑ l ∈ Finset.range (c - n * (n - 1) / 2 + 1), entry M l l
+    - name: Catalogue.TriangularLieAlgebras.unitMat
+      lines: [34, 36]
+      source: |-
+        /-- The matrix unit `E_{ij}` of size `n`, with `i` and `j` counted from zero. -/
+        def unitMat (n : ℕ) (R : Type*) [CommRing R] (i j : ℕ) : Matrix (Fin n) (Fin n) R :=
+          fun r s => if (r : ℕ) = i ∧ (s : ℕ) = j then 1 else 0
+    - name: Catalogue.TriangularLieAlgebras.entry
+      lines: [47, 49]
+      source: |-
+        /-- The entry of a matrix at the position `(i, j)`, read as zero outside the matrix. -/
+        def entry {n : ℕ} {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) (i j : ℕ) : R :=
+          ∑ r : Fin n, ∑ s : Fin n, if (r : ℕ) = i ∧ (s : ℕ) = j then M r s else 0

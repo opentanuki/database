@@ -12,6 +12,7 @@ tags:
   - algebra
   - associative-algebra
   - group-algebra
+structure: algebra
 
 families: [F000144]
 
@@ -45,9 +46,11 @@ properties:
   - property: unital
     value: true
     justification: The basis element $e_1$ of the identity of $G$ is the identity.
+    proof: {graph: group-and-representation-algebras-properties, node: ga-unital}
   - property: associative
     value: true
     justification: Multiplication in $G$ is associative.
+    proof: {graph: group-and-representation-algebras-properties, node: ga-associative}
   - property: commutative
     value: true
     assumptions:
@@ -56,6 +59,7 @@ properties:
         condition: G is abelian.
     justification: The product $e_ge_h = e_{gh}$ is symmetric when $G$ is abelian.
     references: [P000314]
+    proof: {graph: group-and-representation-algebras-properties, node: ga-commutative}
   - property: semisimple
     value: true
     assumptions:
@@ -69,6 +73,7 @@ properties:
       $|G|^{-1}\sum_g g\pi g^{-1}$ is a module projection onto $W$, whose
       kernel is a complement of $W$.
     references: [P000314, P000313]
+    proof: {graph: group-and-representation-algebras-properties, node: ga-semisimple}
   - property: frobenius
     value: true
     assumptions:
@@ -76,7 +81,38 @@ properties:
     justification: >-
       The linear form taking the coefficient of $e_1$ pairs $e_g$ with $e_h$ to
       $1$ when $h = g^{-1}$ and to $0$ otherwise, which is nondegenerate.
+    proof: {graph: group-and-representation-algebras-properties, node: ga-frobenius}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: custom, condition: "The characteristic of R divides the order of G."}
+    justification: >-
+      The element $N \coloneqq \sum_g e_g$ is central and nonzero, and $N^2 = |G|\,N = 0$, so it
+      lies in the Jacobson radical.
+    proof: {graph: group-and-representation-algebras-properties, node: ga-not-semisimple}
 
 links:
   Group ring § Group algebra over a finite group, Wikipedia: https://en.wikipedia.org/wiki/Group_ring#Group_algebra_over_a_finite_group
   Group Ring, Wolfram MathWorld: https://mathworld.wolfram.com/GroupRing.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GroupAlgebras
+  path: definitions/Catalogue/GroupAlgebras.lean
+  declarations:
+    - name: Catalogue.GroupAlgebras
+      lines: [24, 27]
+      source: |-
+        /-- The group algebra `R[G]` of a finite group `G` over a commutative ring `R`: the free
+        `R`-module with basis `e_g` for `g ∈ G` and product `e_g e_h := e_{gh}`. -/
+        abbrev GroupAlgebras (G : Type*) [Group G] [Fintype G] (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R G
+    - name: Catalogue.GroupAlgebras.basis
+      lines: [29, 33]
+      source: |-
+        /-- The basis `e_{g_0}, …, e_{g_{N-1}}` of `R[G]` for the elements of `G` listed in the order
+        `e : G ≃ Fin N`, so that `e_g` has the index `e g`. -/
+        noncomputable def GroupAlgebras.basis (G : Type*) [Group G] [Fintype G] (R : Type*) [CommRing R]
+            {N : ℕ} (e : G ≃ Fin N) : Basis (Fin N) R (GroupAlgebras G R) :=
+          (MonoidAlgebra.basis G R).reindex e

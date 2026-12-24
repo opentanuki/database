@@ -56,3 +56,25 @@ relationships:
 links:
   Octonion § Conjugate, norm, and inverse, Wikipedia: https://en.wikipedia.org/wiki/Octonion#Conjugate,_norm,_and_inverse
   Octonion, Wolfram MathWorld: https://mathworld.wolfram.com/Octonion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Octonions
+  path: definitions/Catalogue/Octonions.lean
+  declarations:
+    - name: Catalogue.octonionNorm
+      lines: [50, 52]
+      source: |-
+        /-- The octonion norm `N(x) := x x̄ = ∑ i, x_i^2`, as a polynomial in the coordinates of `x`. -/
+        noncomputable def octonionNorm (R : Type*) [CommRing R] : Fin 1 → MvPolynomial (Fin 8) R :=
+          cayleyDicksonNorm 3 R
+    - name: Catalogue.cayleyDicksonNorm
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [68, 72]
+      source: |-
+        /-- The Cayley-Dickson norm `N(x) := x x̄ = ∑ i, x_i^2`, as a polynomial in the coordinates of
+        `x`. -/
+        noncomputable def cayleyDicksonNorm (n : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ n)) R :=
+          fun _ => ∑ i, X i ^ 2

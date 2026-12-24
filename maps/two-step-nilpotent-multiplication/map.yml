@@ -15,6 +15,8 @@ parameters:
   d:
     type: positive-integer
     description: "The dimension."
+    constraints:
+      - "The dimension d is at least 2."
   B:
     type: other
     description: "A nonzero bilinear form on F^(d-1), given by its Gram matrix."
@@ -45,3 +47,19 @@ definition:
     The product of two elements $x$ and $y$ of $N(B)$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TwoStepNilpotentAlgebrasOneDimensionalSquare
+  path: definitions/Catalogue/TwoStepNilpotentAlgebrasOneDimensionalSquare.lean
+  declarations:
+    - name: Catalogue.twoStepNilpotentMultiplication
+      lines: [69, 75]
+      source: |-
+        /-- The multiplication of `N(B)`, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def twoStepNilpotentMultiplication (d : ℕ) (F : Type*) [Field F]
+            (B : Matrix (Fin (d - 1)) (Fin (d - 1)) F) :
+            TwoStepNilpotentAlgebrasOneDimensionalSquare d F B →ₗ[F]
+              TwoStepNilpotentAlgebrasOneDimensionalSquare d F B →ₗ[F]
+                TwoStepNilpotentAlgebrasOneDimensionalSquare d F B :=
+          LinearMap.mul F (TwoStepNilpotentAlgebrasOneDimensionalSquare d F B)

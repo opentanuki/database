@@ -8,6 +8,7 @@ summary: >-
   The fusion algebra of the integrable representations of affine sl2 at level
   k, the truncation of the Clebsch-Gordan rule for SU(2) to the labels 0 to k.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 
 parameters:
   k:
@@ -43,15 +44,48 @@ properties:
       Gannon and Walton write the fusion coefficients by Verlinde's formula,
       through a matrix that simultaneously diagonalizes the multiplication
       operators, which makes the product associative.
+    proof: {graph: other-algebras-properties, node: verlinde-associative}
   - property: commutative
     value: true
     references: [P000286]
     justification: The rule is symmetric in $i$ and $j$.
+    proof: {graph: other-algebras-properties, node: verlinde-commutative}
   - property: unital
     value: true
     references: [P000286]
     justification: The rule gives $V_0 V_j = V_j$.
+    proof: {graph: other-algebras-properties, node: verlinde-unital}
+
 references: [P000286, P000442]
 
 links:
   Verlinde algebra, Wikipedia: https://en.wikipedia.org/wiki/Verlinde_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.VerlindeFusionAlgebrasA1
+  path: definitions/Catalogue/VerlindeFusionAlgebrasA1.lean
+  declarations:
+    - name: Catalogue.VerlindeFusionAlgebrasA1
+      lines: [24, 28]
+      source: |-
+        /-- The Verlinde fusion algebra `V_k(sl_2)` of type `A1` at level `k` over a field `F`: the algebra
+        with basis `V_0, …, V_k` and the product `V_i V_j := ∑_l V_l` over `|i - j| ≤ l ≤ min(i + j,
+        2k - i - j)` with `i + j + l` even. The record takes `k ≥ 1`; the definition also allows `k = 0`. -/
+        abbrev VerlindeFusionAlgebrasA1 (k : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (VerlindeFusionAlgebrasA1.tensor k F)
+    - name: Catalogue.VerlindeFusionAlgebrasA1.basis
+      lines: [30, 33]
+      source: |-
+        /-- The basis `V_0, …, V_k` of `V_k(sl_2)`, in which `V_i` has the index `i`. -/
+        noncomputable def VerlindeFusionAlgebrasA1.basis (k : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (k + 1)) F (VerlindeFusionAlgebrasA1 k F) :=
+          StructAlg.basis
+    - name: Catalogue.VerlindeFusionAlgebrasA1.tensor
+      lines: [18, 22]
+      source: |-
+        /-- The fusion coefficients of `V_k(sl_2)`: the coefficient of `V_l` in `V_i V_j` is `1` when
+        `|i - j| ≤ l ≤ min(i + j, 2k - i - j)` and `i + j + l` is even, and `0` otherwise. -/
+        def VerlindeFusionAlgebrasA1.tensor (k : ℕ) (F : Type*) [Field F] : Tensor (k + 1) (k + 1) (k + 1) F :=
+          fun i j l => if (((i : ℤ) - j).natAbs ≤ (l : ℕ) ∧ (l : ℕ) ≤ min ((i : ℕ) + j) (2 * k - i - j) ∧
+            Even ((i : ℕ) + j + l)) then 1 else 0

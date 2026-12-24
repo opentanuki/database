@@ -11,6 +11,7 @@ summary: >-
   which is the incidence algebra of a finite poset when the preorder is a
   partial order.
 tags: [algebra, associative-algebra, combinatorial-algebra, matrix-algebra]
+structure: algebra
 
 parameters:
   P:
@@ -44,11 +45,107 @@ properties:
     value: true
     references: [P000427]
     justification: The algebra is a subalgebra of the full matrix algebra.
+    proof: {graph: other-algebras-properties, node: incidence-associative}
   - property: unital
     value: true
     justification: The identity matrix lies in the algebra because the preorder is reflexive.
+    proof: {graph: other-algebras-properties, node: incidence-unital}
 
 references: [P000426, P000427]
 
 links:
   Incidence algebra, Wikipedia: https://en.wikipedia.org/wiki/Incidence_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IncidenceAlgebrasPreorders
+  path: definitions/Catalogue/IncidenceAlgebrasPreorders.lean
+  declarations:
+    - name: Catalogue.IncidenceAlgebrasPreorders
+      lines: [68, 74]
+      source: |-
+        /-- The incidence algebra `I(P, F)` of a preorder `P` on `{1, …, N}` (with reflexivity `hrefl` and
+        transitivity `htrans`) over a field `F`: the span of the matrix units `E_ij` with `i ⪯ j` under
+        matrix multiplication, `E_ij E_kl := δ_jk E_il`. -/
+        abbrev IncidenceAlgebrasPreorders (N : ℕ) (P : Fin N → Fin N → Prop) [DecidableRel P]
+            (hrefl : ∀ i, P i i) (htrans : ∀ i j k, P i j → P j k → P i k) (F : Type*) [Field F] :
+            Type _ :=
+          IncidenceAlgebrasPreorders.subalgebra N P hrefl htrans F
+    - name: Catalogue.IncidenceAlgebrasPreorders.basis
+      lines: [109, 116]
+      source: |-
+        /-- The basis of `I(P, F)` of the matrix units `E_ij` with `i ⪯ j`, in the lexicographic order of
+        the pairs `(i, j)`. -/
+        noncomputable def IncidenceAlgebrasPreorders.basis (N : ℕ) (P : Fin N → Fin N → Prop)
+            [DecidableRel P] (hrefl : ∀ i, P i i) (htrans : ∀ i j k, P i j → P j k → P i k) (F : Type*)
+            [Field F] :
+            Basis (Fin (IncidenceAlgebrasPreorders.pairs N P).length) F
+              (IncidenceAlgebrasPreorders N P hrefl htrans F) :=
+          Basis.ofEquivFun IncidenceAlgebrasPreorders.equivFun
+    - name: Catalogue.IncidenceAlgebrasPreorders.subalgebra
+      lines: [42, 64]
+      source: |-
+        /-- The incidence algebra `I(P, F)` as a subalgebra of the `N × N` matrices: the matrices `x` with
+        `x i j = 0` whenever `i ⪯ j` fails. Reflexivity puts the identity in it, and transitivity makes it
+        closed under multiplication. -/
+        def subalgebra (N : ℕ) (P : Fin N → Fin N → Prop) [DecidableRel P] (hrefl : ∀ i, P i i)
+            (htrans : ∀ i j k, P i j → P j k → P i k) (F : Type*) [Field F] :
+            Subalgebra F (Matrix (Fin N) (Fin N) F) where
+          carrier := {x | ∀ i j, ¬P i j → x i j = 0}
+          mul_mem' := by
+            intro x y hx hy i j hij
+            simp only [Set.mem_ofPred_eq] at hx hy
+            rw [Matrix.mul_apply]
+            refine Finset.sum_eq_zero fun k _ => ?_
+            by_cases hik : P i k
+            · rw [hy k j fun hkj => hij (htrans i k j hik hkj), mul_zero]
+            · rw [hx i k hik, zero_mul]
+          add_mem' := by
+            intro x y hx hy i j hij
+            simp only [Set.mem_ofPred_eq] at hx hy
+            rw [Matrix.add_apply, hx i j hij, hy i j hij, add_zero]
+          algebraMap_mem' := by
+            intro c i j hij
+            have : i ≠ j := fun h => hij (h ▸ hrefl i)
+            simp [Algebra.algebraMap_eq_smul_one, this]
+    - name: Catalogue.IncidenceAlgebrasPreorders.pairs
+      lines: [25, 27]
+      source: |-
+        /-- The related pairs `(i, j)` with `P i j`, in lexicographic order. -/
+        def pairs (N : ℕ) (P : Fin N → Fin N → Prop) [DecidableRel P] : List (Fin N × Fin N) :=
+          (List.finRange N ×ˢ List.finRange N).filter fun p => P p.1 p.2
+    - name: Catalogue.IncidenceAlgebrasPreorders.equivFun
+      lines: [81, 105]
+      source: |-
+        /-- The coordinates of an element of `I(P, F)`: its entries at the related pairs, in order. -/
+        def equivFun {N : ℕ} {P : Fin N → Fin N → Prop} [DecidableRel P] {hrefl : ∀ i, P i i}
+            {htrans : ∀ i j k, P i j → P j k → P i k} {F : Type*} [Field F] :
+            IncidenceAlgebrasPreorders N P hrefl htrans F ≃ₗ[F] (Fin (pairs N P).length → F) where
+          toFun x k := (x : Matrix (Fin N) (Fin N) F) ((pairs N P).get k).1 ((pairs N P).get k).2
+          map_add' x y := funext fun k => rfl
+          map_smul' c x := funext fun k => rfl
+          invFun c := ⟨Matrix.of fun i j => if h : P i j then c (pairIndex h) else 0, fun i j hij => by
+            simp [hij]⟩
+          left_inv x := by
+            refine Subtype.ext (Matrix.ext fun i j => ?_)
+            by_cases h : P i j
+            · simp only [Matrix.of_apply, h, ↓reduceDIte, pairIndex]
+              have := List.getElem_idxOf (List.idxOf_lt_length_iff.mpr (mem_pairs.mpr h))
+              simp only [List.get_eq_getElem]
+              rw [this]
+            · simp only [Matrix.of_apply, h, ↓reduceDIte]
+              exact (x.2 i j h).symm
+          right_inv c := by
+            funext k
+            have hk : P ((pairs N P).get k).1 ((pairs N P).get k).2 :=
+              mem_pairs.mp (List.get_mem _ _)
+            simp only [Matrix.of_apply, hk, ↓reduceDIte, pairIndex]
+            congr 1
+            exact Fin.ext (by simpa using List.get_idxOf nodup_pairs k)
+    - name: Catalogue.IncidenceAlgebrasPreorders.pairIndex
+      lines: [37, 40]
+      source: |-
+        /-- The position of a related pair in the list of related pairs. -/
+        def pairIndex {N : ℕ} {P : Fin N → Fin N → Prop} [DecidableRel P] {i j : Fin N} (h : P i j) :
+            Fin (pairs N P).length :=
+          ⟨(pairs N P).idxOf (i, j), List.idxOf_lt_length_iff.mpr (mem_pairs.mpr h)⟩

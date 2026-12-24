@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001391
+kind: multilinear
+name: Reed-Solomon encoding by evaluation
+slug: reed-solomon-evaluation-encoding
+symbol: 'u \mapsto (u(\alpha_1), \ldots, u(\alpha_n))'
+
+aliases:
+  - Reed-Solomon encoding, original view
+  - Multipoint evaluation at fixed points
+
+summary: >-
+  The encoding map of a Reed-Solomon code in the original view of Reed and
+  Solomon, which evaluates the message polynomial of degree less than k at n
+  fixed distinct points of a finite field.
+
+tags: [algebra, polynomial, finite-field, linear-algebra, structured-matrix]
+
+operation: encoding
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the code, at most the number of elements of K.
+  k:
+    type: positive-integer
+    description: The dimension of the code, at most n.
+  alpha:
+    type: tuple
+    description: Distinct evaluation points $\alpha_1, \ldots, \alpha_n$ in $K$.
+  K:
+    type: finite-field
+    description: The field of symbols.
+
+base_ring: K
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'k'}
+    description: The message $u_0, \ldots, u_{k-1}$, the coefficients of a polynomial of degree less than $k$.
+output:
+  symbol: c
+  dimension: {expression: 'n'}
+  description: The codeword $c_1, \ldots, c_n$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write the message as the polynomial $u = \sum_{i<k} u_ix^i$ over $K$. Its
+    codeword is the vector of its values at the evaluation points, the product
+    of the $n \times k$ Vandermonde matrix of the points with the message:
+  expression: >-
+    c_j \coloneqq u(\alpha_j) = \sum_{i=0}^{k-1} u_i\,\alpha_j^{\,i}\,, \qquad 1 \le j \le n\,.
+
+relationships:
+  - type: restriction-of
+    map: M000110
+    bindings: {R: {parameter: K}, n: {parameter: n}}
+    description: >-
+      Fix the nodes of the $n \times n$ Vandermonde matrix-vector product to
+      $\alpha_1, \ldots, \alpha_n$ and restrict the vector to the first $k$
+      coordinates, setting the others to zero.
+
+references: [P000890, P000319]
+
+links:
+  Reed-Solomon error correction, Wikipedia: https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction
+  Reed-Solomon Code, Wolfram MathWorld: https://mathworld.wolfram.com/Reed-SolomonCode.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.ReedSolomonEvaluationEncoding
+  path: definitions/Catalogue/Maps/ReedSolomonEvaluationEncoding.lean
+  declarations:
+    - name: Catalogue.reedSolomonEvaluationEncoding
+      lines: [7, 14]
+      source: |-
+        /-- Reed-Solomon encoding by evaluation at the distinct points `α_1, …, α_n` of the field `K`
+        (here `α 0, …, α (n - 1)`): the message `u = ∑ i < k, u_i x^i` goes to the codeword
+        `c_j := u(α_j) = ∑ i < k, u_i α_j^i`, the product of the `n × k` Vandermonde matrix with `u`. The
+        record's field is finite with at least `n` elements and `k ≤ n`; the definition accepts every
+        field and `k`. -/
+        def reedSolomonEvaluationEncoding (n k : ℕ) (K : Type*) [Field K] (α : Fin n → K)
+            (_hα : Function.Injective α) : (Fin k → K) →ₗ[K] (Fin n → K) :=
+          (Matrix.of fun (j : Fin n) (i : Fin k) => α j ^ (i : ℕ)).mulVecLin

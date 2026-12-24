@@ -8,6 +8,7 @@ summary: >-
   The monoid algebra of all self-maps of an n-element set under composition,
   of dimension n^n.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -40,13 +41,69 @@ properties:
   - property: associative
     value: true
     justification: Composition of maps is associative.
+    proof: {graph: semigroup-algebras-properties, node: ft-associative}
   - property: unital
     value: true
     justification: The identity map is the identity.
+    proof: {graph: semigroup-algebras-properties, node: ft-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The monoid $T_1$ has a single element.
+    proof: {graph: semigroup-algebras-properties, node: ft-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The constant maps $c_1$ and $c_2$ with values $1$ and $2$ satisfy $c_1 \circ c_2 = c_1$ and
+      $c_2 \circ c_1 = c_2$.
+    proof: {graph: semigroup-algebras-properties, node: ft-not-commutative}
+
 relationships:
   - type: subalgebra-of
     object: O000295
     bindings: {n: {parameter: n}, ordered: false, F: {parameter: F}}
-    description: The total maps form a submonoid of the partial transformation monoid.
+    description: >-
+      The total maps form a submonoid of the partial transformation monoid, so
+      their monoid algebra is a subalgebra.
 
 references: [P000438, P000435]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FullTransformationMonoidAlgebras
+  path: definitions/Catalogue/FullTransformationMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.FullTransformationMonoidAlgebras
+      lines: [52, 56]
+      source: |-
+        /-- The full transformation monoid algebra `F[T_n]` over a field `F`: the algebra with basis `e_f`
+        for the maps `f : {1, …, n} → {1, …, n}` and product `e_g e_f := e_{g ∘ f}`. The record takes `n ≥
+        1`; the definition also accepts `n = 0`. -/
+        abbrev FullTransformationMonoidAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          MonoidAlgebra F (FullTransformationMonoidAlgebras.monoid n).Carrier
+    - name: Catalogue.FullTransformationMonoidAlgebras.basis
+      lines: [58, 62]
+      source: |-
+        /-- The basis `e_f` of `F[T_n]`, in the lexicographic order of `(f(1), …, f(n))`. -/
+        noncomputable def FullTransformationMonoidAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (n ^ n)) F (FullTransformationMonoidAlgebras n F) :=
+          (FullTransformationMonoidAlgebras.monoid n).basisOfLength F
+            (FullTransformationMonoidAlgebras.length_elems n)
+    - name: Catalogue.FullTransformationMonoidAlgebras.monoid
+      lines: [35, 39]
+      source: |-
+        /-- The full transformation monoid `T_n` of the maps `f : {1, …, n} → {1, …, n}` under
+        composition, `(g ∘ f)(x) := g(f(x))`, with `f` written as the word `f(1) ⋯ f(n)`: its elements
+        are the words of length `n` over `1, …, n` in lexicographic order. -/
+        def monoid (n : ℕ) : ListMonoid (List ℕ) :=
+          ListMonoid.partialMaps n IsTotal (isTotal_pid n) isTotal_pmul
+    - name: Catalogue.FullTransformationMonoidAlgebras.IsTotal
+      lines: [19, 21]
+      source: |-
+        /-- The condition that a word is a total map: no entry is `0`. -/
+        def IsTotal (f : List ℕ) : Bool :=
+          f.all fun v => v ≠ 0

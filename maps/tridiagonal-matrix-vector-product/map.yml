@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001110
+kind: multilinear
+name: Tridiagonal matrix-vector product
+slug: tridiagonal-matrix-vector-product
+symbol: '(A, v) \mapsto Av'
+
+summary: >-
+  The product of an n by n tridiagonal matrix, given by its 3n - 2 entries on
+  and next to the diagonal, with a vector of length n.
+
+tags:
+  - linear-algebra
+  - structured-matrix
+  - bilinear-complexity
+
+operation: matrix-vector-product
+objects: [O000100]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+    description: Number of rows and columns of the matrix and length of the vector.
+    constraints: [The size n is at least 2.]
+
+base_ring: R
+
+inputs:
+  - symbol: A
+    dimension: {expression: '3*n-2', latex: '3n-2'}
+    description: >-
+      A tridiagonal $n \times n$ matrix over $R$, with $a_{ij} = 0$ unless
+      $|i - j| \le 1$, given by its entries on and next to the diagonal in
+      row-major order.
+  - symbol: v
+    dimension: {expression: 'n'}
+    description: A vector in $R^n$.
+output:
+  symbol: w
+  dimension: {expression: 'n'}
+  description: A vector in $R^n$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ be a tridiagonal $n \times n$ matrix over $R$, whose entries
+    $a_{ij}$ vanish unless $|i - j| \le 1$, let $v \in R^n$, and set
+    $v_0 \coloneqq 0$, $v_{n+1} \coloneqq 0$, $a_{10} \coloneqq 0$, and
+    $a_{n,n+1} \coloneqq 0$. The product $w = Av$ has the entries
+  expression: >-
+    w_i \coloneqq a_{i,i-1}\, v_{i-1} + a_{ii}\, v_i + a_{i,i+1}\, v_{i+1}\,, \qquad 1 \le i \le n\,.
+
+relationships:
+  - type: specialization-of
+    map: M001108
+    bindings: {R: {parameter: R}, n: {parameter: n}, p: 1, q: 1}
+    description: It is the band matrix-vector product with both bandwidths equal to 1.
+
+references: [P000827]
+
+links:
+  Tridiagonal matrix, Wikipedia: https://en.wikipedia.org/wiki/Tridiagonal_matrix
+  Tridiagonal Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/TridiagonalMatrix.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.TridiagonalMatrixVectorProduct
+  path: definitions/Catalogue/Maps/TridiagonalMatrixVectorProduct.lean
+  declarations:
+    - name: Catalogue.tridiagonalMatrixVectorProduct
+      lines: [10, 16]
+      source: |-
+        /-- The product `w := Av` of an `n × n` tridiagonal matrix `A` over `R`, given by its entries `a_ij`
+        with `|i - j| ≤ 1` in row-major order, and a vector `v ∈ R^n`:
+        `w_i := a_{i,i-1} v_{i-1} + a_ii v_i + a_{i,i+1} v_{i+1}`, with the terms outside the matrix read as
+        `0`. -/
+        def tridiagonalMatrixVectorProduct (R : Type*) [CommRing R] (n : ℕ) :
+            (Fin (bandPositions n 1 1).length → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin n → R) :=
+          bandMatrixVectorProduct R n 1 1
+    - name: Catalogue.bandPositions
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [882, 885]
+      source: |-
+        /-- The positions `(i, j)` of an `n × n` matrix with `i - p ≤ j ≤ i + q`, the band with lower
+        bandwidth `p` and upper bandwidth `q`, in row-major order. -/
+        def bandPositions (n p q : ℕ) : List (Fin n × Fin n) :=
+          rowMajorPositions n n fun x => decide ((x.1 : ℕ) ≤ x.2 + p ∧ (x.2 : ℕ) ≤ x.1 + q)

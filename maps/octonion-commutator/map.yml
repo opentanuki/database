@@ -60,3 +60,25 @@ relationships:
 links:
   Octonion § Commutator and cross product, Wikipedia: https://en.wikipedia.org/wiki/Octonion#Commutator_and_cross_product
   Commutator, Wolfram MathWorld: https://mathworld.wolfram.com/Commutator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Octonions
+  path: definitions/Catalogue/Octonions.lean
+  declarations:
+    - name: Catalogue.octonionCommutator
+      lines: [35, 38]
+      source: |-
+        /-- The octonion commutator, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def octonionCommutator (R : Type*) [CommRing R] :
+            Octonions R →ₗ[R] Octonions R →ₗ[R] Octonions R :=
+          cayleyDicksonCommutator 3 R
+    - name: Catalogue.cayleyDicksonCommutator
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [51, 54]
+      source: |-
+        /-- The Cayley-Dickson commutator, the bilinear map `(x, y) ↦ xy - yx` of `A_n`. -/
+        noncomputable def cayleyDicksonCommutator (n : ℕ) (R : Type*) [CommRing R] :
+            CayleyDicksonAlgebras n R →ₗ[R] CayleyDicksonAlgebras n R →ₗ[R] CayleyDicksonAlgebras n R :=
+          LinearMap.mul R (CayleyDicksonAlgebras n R) - (LinearMap.mul R (CayleyDicksonAlgebras n R)).flip

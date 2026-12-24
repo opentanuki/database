@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000383
+name: ML-DSA polynomial ring
+slug: ml-dsa-polynomial-ring
+symbol: '\mathbb{Z}_{8380417}[X]/(X^{256} + 1)'
+aliases:
+  - Dilithium ring
+  - The ring R_q of ML-DSA
+summary: >-
+  The ring of polynomials modulo X²⁵⁶ + 1 over the integers modulo the prime
+  8380417, in which the lattice-based signature scheme ML-DSA, derived from
+  Dilithium, computes.
+tags: [algebra, associative-algebra, polynomial, polynomial-quotient, finite-field]
+structure: algebra
+
+families: [F000185]
+
+parameters:
+  K:
+    type: finite-field
+    description: The field of integers modulo the prime $q \coloneqq 8380417 = 2^{23} - 2^{13} + 1$.
+    constraints: [K is the field with 8380417 elements.]
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be the field of integers modulo the prime
+    $q \coloneqq 8380417 = 2^{23} - 2^{13} + 1$. The ring is the quotient
+    $K[X]/(X^{256} + 1)$, with basis $1, X, \ldots, X^{255}$, so that an
+    element is a polynomial $w = w_0 + w_1X + \cdots + w_{255}X^{255}$ with
+    $w_j \in K$. The product of $X^i$ and $X^j$ is $X^{i+j}$ when
+    $i + j < 256$ and $-X^{i+j-256}$ otherwise, since $X^{256} = -1$ in the
+    quotient.
+
+dimension: 256
+
+relationships:
+  - type: specialization-of
+    object: O000111
+    bindings: {n: 256, c: -1, R: {parameter: K}}
+    description: It is the negacyclic convolution algebra of length 256 over the integers modulo 8380417.
+
+references: [P000885, P000319]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mldsa-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $K[X]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mldsa-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $K[X]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mldsa-commutative}
+  - property: semisimple
+    value: true
+    justification: >-
+      Since 512 divides $q - 1$, the element $\zeta \coloneqq 1753$ is a
+      primitive 512-th root of unity in $K$, so $X^{256} + 1$ has the 256
+      distinct roots $\zeta^{2i+1}$, and evaluation at these roots is an
+      isomorphism onto the product $K^{256}$ of 256 copies of $K$.
+    references: [P000885]
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mldsa-semisimple}
+  - property: field
+    value: false
+    justification: The polynomial $X^{256} + 1$ has roots in $K$, so the quotient has zero divisors.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mldsa-not-field}
+  - property: frobenius
+    value: true
+    justification: >-
+      The linear form taking the coefficient of $X^{255}$ gives a
+      nondegenerate pairing, as for every quotient of $K[X]$ by a nonzero
+      polynomial.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: mldsa-frobenius}
+
+featured_maps: [M001383, M001384, M001385]
+
+links:
+  ML-DSA, Wikipedia: https://en.wikipedia.org/wiki/ML-DSA
+  Ideal lattice, Wikipedia: https://en.wikipedia.org/wiki/Ideal_lattice
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MlDsaPolynomialRing
+  path: definitions/Catalogue/MlDsaPolynomialRing.lean
+  declarations:
+    - name: Catalogue.MlDsaPolynomialRing
+      lines: [14, 17]
+      source: |-
+        /-- The ML-DSA polynomial ring `K[X]/(X^256 + 1)` over the field `K` of integers modulo
+        `q := 8380417 = 2^23 - 2^13 + 1`. -/
+        abbrev MlDsaPolynomialRing : Type :=
+          AdjoinRoot (Polynomial.X ^ 256 + 1 : Polynomial (ZMod 8380417))
+    - name: Catalogue.MlDsaPolynomialRing.basis
+      lines: [19, 21]
+      source: |-
+        /-- The basis `1, X, …, X^255` of the ML-DSA polynomial ring. -/
+        noncomputable def MlDsaPolynomialRing.basis : Basis (Fin 256) (ZMod 8380417) MlDsaPolynomialRing :=
+          monicQuotientBasis _ 256 (by compute_degree!) (by simp [Polynomial.coeff_one])

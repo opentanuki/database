@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001279
+kind: multilinear
+name: Fourier transform on the symmetric groups
+slug: symmetric-group-fourier-transform
+symbol: 'x \mapsto \hat{x}'
+
+aliases:
+  - Fourier transform of S_n
+  - Generalized discrete Fourier transform of the symmetric group
+
+summary: >-
+  The isomorphism of the group algebra of S_n over a field of characteristic
+  0 or greater than n onto a product of matrix algebras, one for each
+  partition of n, given by a complete list of irreducible representations.
+
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+  - transform
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of letters permuted.
+  R:
+    type: field
+    description: The base field.
+    constraints:
+      - The characteristic of R is 0 or greater than n.
+  k:
+    type: positive-integer
+    description: >-
+      The number of partitions of $n$, which is the number of irreducible
+      representations of $S_n$.
+  sizes:
+    type: tuple
+    description: >-
+      The degrees $(f^{\lambda_1}, \ldots, f^{\lambda_k})$ of these
+      representations, where $f^\lambda$ is the number of standard Young
+      tableaux of shape $\lambda$.
+  rho:
+    type: other
+    description: >-
+      A list $\rho_1, \ldots, \rho_k$ of pairwise nonisomorphic irreducible
+      matrix representations of $S_n$ over $R$, in which $\rho_l$ has degree
+      $f^{\lambda_l}$, such as Young's seminormal or orthogonal forms.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000357
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: '\hat{x}'
+  object: O000106
+  bindings: {k: {parameter: k}, sizes: {parameter: sizes}, R: {parameter: R}}
+  description: >-
+    The tuple $(\rho_1(x), \ldots, \rho_k(x))$ of matrices, in the basis of
+    matrix units of the factors.
+
+definition:
+  type: object-operation
+  object: O000357
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: fourier-transform
+  description: >-
+    List the partitions $\lambda_1, \ldots, \lambda_k$ of $n$ in a fixed order.
+    When the characteristic of $R$ is $0$ or greater than $n$, the algebra
+    $R[S_n]$ is split semisimple and its irreducible representations
+    correspond to the partitions of $n$. Write $x = \sum_\sigma x_\sigma
+    e_\sigma$ and $\rho_l(x) \coloneqq \sum_\sigma x_\sigma\,\rho_l(\sigma)$, an
+    $f^{\lambda_l} \times f^{\lambda_l}$ matrix over $R$. The transform depends
+    on the choice of the representations, and a cost stated without such a
+    choice is the least cost over all choices. The transform of $x$ is
+  expression: >-
+    \hat{x} \coloneqq \bigl(\rho_1(x), \ldots, \rho_k(x)\bigr)\,.
+
+relationships:
+  - type: specialization-of
+    map: M000688
+    bindings:
+      G: {literal: 'the symmetric group S_n'}
+      R: {parameter: R}
+      k: {parameter: k}
+      sizes: {parameter: sizes}
+      rho: {parameter: rho}
+    description: It is the group algebra Fourier transform for the symmetric group on $n$ letters.
+
+references: [P000868, P000869, P000343]
+
+links:
+  Representation theory of the symmetric group, Wikipedia: https://en.wikipedia.org/wiki/Representation_theory_of_the_symmetric_group
+  Fourier transform on finite groups, Wikipedia: https://en.wikipedia.org/wiki/Fourier_transform_on_finite_groups
+
+featured_specializations:
+  - parameters: {n: 3, k: 3, sizes: {literal: '(1, 2, 1)'}}
+    name: Fourier transform of S_3
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SymmetricGroupAlgebras
+  path: definitions/Catalogue/SymmetricGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.symmetricGroupFourierTransform
+      lines: [88, 97]
+      source: |-
+        /-- The Fourier transform `x ↦ (ρ_1(x), …, ρ_k(x))` of `F[S_n]` over a field `F` for matrix
+        representations `ρ_l` of degrees `f^{λ_l}`, with `ρ_l(x) := ∑ σ, x_σ ρ_l(σ)`: the group algebra
+        Fourier transform of `S_n`. The record takes a field of characteristic `0` or greater than `n` and
+        the irreducible representations of the partitions `λ_1, …, λ_k` of `n`; the definition applies to
+        every family of representations and agrees with the record under these conditions. It also
+        accepts `n = 0`, which the record excludes. -/
+        noncomputable def symmetricGroupFourierTransform (n : ℕ) (F : Type*) [Field F] (k : ℕ)
+            (sizes : Fin k → ℕ) (ρ : (l : Fin k) → Equiv.Perm (Fin n) →* Matrix (Fin (sizes l)) (Fin (sizes l)) F) :
+            SymmetricGroupAlgebras n F →ₗ[F] ((l : Fin k) → Matrix (Fin (sizes l)) (Fin (sizes l)) F) :=
+          groupAlgebraFourierTransform (Equiv.Perm (Fin n)) F k sizes ρ

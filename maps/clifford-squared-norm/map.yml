@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001604
+kind: polynomial
+name: Clifford squared norm
+slug: clifford-squared-norm
+symbol: 'x \mapsto \langle x\tilde{x} \rangle_0'
+aliases:
+  - Squared magnitude of a multivector
+
+summary: >-
+  The scalar part of the product of an element of the Clifford algebra with p
+  generators of square 1 and q generators of square -1 with its reversion, a
+  diagonal quadratic form in the blade coordinates.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000127
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  operation: norm
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, p + q\}$,
+    write $\tilde{x}$ for the reversion of $x$ and $\langle y \rangle_0$ for the
+    coefficient of $1$ in an element $y$, and let $\varepsilon(S)$ be $-1$
+    raised to the number of elements of $S$ greater than $p$. Each blade
+    satisfies $e_S\tilde{e}_S = \varepsilon(S)$, while $e_S\tilde{e}_T$ has no
+    scalar part for $S \neq T$, so the squared norm of $x$ is
+  expression: >-
+    N(x) \coloneqq \langle x\tilde{x} \rangle_0 = \sum_S \varepsilon(S)\,x_S^2\,.
+
+relationships:
+  - type: derived-from
+    map: M001212
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      It is the scalar product $x * \tilde{x}$ of an element with its
+      reversion.
+  - type: uses
+    map: M000693
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: It multiplies an element by its reversion.
+
+references: [P000845, P000850]
+
+links:
+  Clifford algebra § Clifford scalar product, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Clifford_scalar_product
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CliffordSquaredNorm
+  path: definitions/Catalogue/Maps/CliffordSquaredNorm.lean
+  declarations:
+    - name: Catalogue.cliffordSquaredNorm
+      lines: [11, 17]
+      source: |-
+        /-- The squared norm `N(x) := ⟨x x̃⟩_0 = ∑_S ε(S) x_S^2` of `Cl_{p,q}(R)`, where `ε(S)` is `-1`
+        raised to the number of elements of `S` greater than `p`, as a polynomial in the coordinates of
+        `x`. -/
+        noncomputable def cliffordSquaredNorm (p q : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ (p + q))) R :=
+          fun _ => ∑ a : Fin (2 ^ (p + q)),
+            C ((-1) ^ (univ.filter fun s : Fin (p + q) => p ≤ (s : ℕ) ∧ (a : ℕ).testBit s).card) * X a ^ 2

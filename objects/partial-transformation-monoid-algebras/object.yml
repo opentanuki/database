@@ -9,6 +9,7 @@ summary: >-
   order-preserving partial self-maps of an n-element chain, under
   composition.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -38,14 +39,77 @@ construction:
     $$e_g e_f \coloneqq e_{gf}\,,$$
 
     so its dimension is $(n+1)^n$ for $PT_n$ and the number of
-    order-preserving partial maps for $PO_n$.
+    order-preserving partial maps for $PO_n$. Write each map $f$ as the word
+    $(\bar f(1), \ldots, \bar f(n))$, where $\bar f(x) \coloneqq f(x)$ on the
+    domain of $f$ and $\bar f(x) \coloneqq 0$ outside it. The basis is ordered
+    lexicographically by these words.
 
 properties:
   - property: associative
     value: true
     justification: Composition of partial maps is associative.
+    proof: {graph: semigroup-algebras-properties, node: pt-associative}
   - property: unital
     value: true
     justification: The identity map is order preserving and is the identity.
+    proof: {graph: semigroup-algebras-properties, node: pt-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The monoid $PT_1$ consists of the empty map and the identity, which commute.
+    proof: {graph: semigroup-algebras-properties, node: pt-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The order-preserving partial maps $1 \mapsto 1$ and $1 \mapsto 2$, undefined elsewhere,
+      compose to the empty map in one order and to $1 \mapsto 2$ in the other.
+    proof: {graph: semigroup-algebras-properties, node: pt-not-commutative}
 
 references: [P000436, P000437, P000435]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PartialTransformationMonoidAlgebras
+  path: definitions/Catalogue/PartialTransformationMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.PartialTransformationMonoidAlgebras
+      lines: [62, 67]
+      source: |-
+        /-- The partial transformation monoid algebra `F[PT_n]` over a field `F`, or `F[PO_n]` when
+        `ordered` holds: the algebra with basis `e_f` for the maps `f` of the monoid and product
+        `e_g e_f := e_{gf}`. The record takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        abbrev PartialTransformationMonoidAlgebras (n : ℕ) (ordered : Bool) (F : Type*) [Field F] :
+            Type _ :=
+          MonoidAlgebra F (PartialTransformationMonoidAlgebras.monoid n ordered).Carrier
+    - name: Catalogue.PartialTransformationMonoidAlgebras.basis
+      lines: [69, 75]
+      source: |-
+        /-- The basis `e_f` of `F[PT_n]` or `F[PO_n]`, in the lexicographic order of the words
+        `(f(1), …, f(n))` with `0` for an undefined value. -/
+        noncomputable def PartialTransformationMonoidAlgebras.basis (n : ℕ) (ordered : Bool) (F : Type*)
+            [Field F] :
+            Basis (Fin (PartialTransformationMonoidAlgebras.monoid n ordered).elems.length) F
+              (PartialTransformationMonoidAlgebras n ordered F) :=
+          (PartialTransformationMonoidAlgebras.monoid n ordered).basis F
+    - name: Catalogue.PartialTransformationMonoidAlgebras.monoid
+      lines: [46, 52]
+      source: |-
+        /-- The monoid `PT_n` of the partial maps of `{1, …, n}` under composition,
+        `(g f)(x) := g(f(x))` on the `x` with `f(x)` in the domain of `g`, or its submonoid `PO_n` of the
+        order-preserving partial maps when `ordered` holds: its elements are the admissible words of
+        length `n` over `0, 1, …, n` in lexicographic order. -/
+        def monoid (n : ℕ) (ordered : Bool) : ListMonoid (List ℕ) :=
+          ListMonoid.partialMaps n (Admissible ordered) (admissible_pid ordered n)
+            (admissible_pmul ordered)
+    - name: Catalogue.PartialTransformationMonoidAlgebras.Admissible
+      lines: [22, 26]
+      source: |-
+        /-- The condition on a partial map written as a word: none when `ordered` is false, and when
+        `ordered` is true that `f(x) ≤ f(y)` whenever `x < y` in the domain, that is, the nonzero entries
+        increase weakly from left to right. -/
+        def Admissible (ordered : Bool) (f : List ℕ) : Bool :=
+          !ordered || decide ((f.filter (· ≠ 0)).Pairwise (· ≤ ·))

@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001119
+kind: polynomial
+name: Homogeneous transformation of a point
+slug: homogeneous-transformation-point-action
+symbol: '(T, p) \mapsto Ap + t'
+aliases:
+  - Action of an affine transformation on points
+  - Transforming a point by a 4 by 4 matrix
+
+summary: >-
+  The image of a point of three-dimensional space under an affine map given by
+  its homogeneous transformation matrix, the product of the matrix with the
+  homogeneous coordinates (p, 1) of the point.
+
+tags:
+  - algebra
+  - matrix-algebra
+  - linear-algebra
+  - structured-matrix
+
+polynomial: {equality: formal, degree: 2, multidegree: [1, 1], homogeneous: false}
+
+operation: action
+objects: [O000326]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: (A \mid t)
+    dimension: 12
+    description: >-
+      The transformation, given by the $3 \times 4$ matrix $(A \mid t)$ of its
+      linear part $A$ and its translation $t$, in row-major order.
+  - symbol: p
+    dimension: 3
+    description: A point of $R^3$, given by its three coordinates.
+output:
+  symbol: q
+  dimension: 3
+  description: The image point, given by its three coordinates.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A = (a_{ij})$ be a $3 \times 3$ matrix and $t \in R^3$ the
+    translation of the homogeneous transformation matrix
+    $\begin{pmatrix} A & t \\ 0 & 1 \end{pmatrix}$, and let $p \in R^3$. The
+    matrix sends the homogeneous coordinates $(p, 1)$ to $(q, 1)$ with
+  expression: >-
+    q \coloneqq Ap + t\,, \qquad q_i = a_{i1}p_1 + a_{i2}p_2 + a_{i3}p_3 + t_i\,, \quad i = 1, 2, 3\,.
+
+relationships:
+  - type: derived-from
+    map: M000100
+    bindings: {R: {parameter: R}, m: 3, n: 4, p: 1}
+    description: >-
+      It is the product of the $3 \times 4$ matrix $(A \mid t)$ with the
+      column $(p, 1)$, whose last entry is fixed to $1$.
+
+references: [P000833, P000835]
+
+links:
+  Affine transformation § Augmented matrix, Wikipedia: https://en.wikipedia.org/wiki/Affine_transformation#Augmented_matrix
+  Homogeneous Coordinates, Wolfram MathWorld: https://mathworld.wolfram.com/HomogeneousCoordinates.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HomogeneousTransformationMatrices
+  path: definitions/Catalogue/HomogeneousTransformationMatrices.lean
+  declarations:
+    - name: Catalogue.homogeneousTransformationPointAction
+      lines: [51, 57]
+      source: |-
+        /-- The image `q := Ap + t` of a point `p ∈ R^3` under the transformation `(A | t)`:
+        `q_i = a_i1 p_1 + a_i2 p_2 + a_i3 p_3 + t_i`, as polynomials in the variables `X 0, …, X 11` of
+        `(A | t)` in row-major order and `X 12, X 13, X 14` of `p`. -/
+        noncomputable def homogeneousTransformationPointAction (R : Type*) [CommRing R] :
+            Fin 3 → MvPolynomial (Fin (12 + 3)) R :=
+          fun i => (∑ j : Fin 3, X (Fin.castAdd 3 (finProdFinEquiv (i, (j.castSucc : Fin 4)))) *
+              X (Fin.natAdd 12 j)) + X (Fin.castAdd 3 (finProdFinEquiv (i, Fin.last 3)))

@@ -15,6 +15,8 @@ parameters:
   n:
     type: positive-integer
     description: "The order of the group-like generator."
+    constraints:
+      - "The order n is at least 2."
   zeta:
     type: scalar
     description: "A primitive n-th root of unity in F."
@@ -48,3 +50,17 @@ definition:
 
 links:
   Taft Hopf algebra § Construction, Wikipedia: https://en.wikipedia.org/wiki/Taft_Hopf_algebra#Construction
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TaftAlgebras
+  path: definitions/Catalogue/TaftAlgebras.lean
+  declarations:
+    - name: Catalogue.taftMultiplication
+      lines: [141, 145]
+      source: |-
+        /-- Taft multiplication, the bilinear map `(x, y) ↦ xy` of `T_n(ζ)`. -/
+        noncomputable def taftMultiplication (n : ℕ) (F : Type*) [Field F] (ζ : F)
+            (hζ : IsPrimitiveRoot ζ n) :
+            TaftAlgebras n F ζ hζ →ₗ[F] TaftAlgebras n F ζ hζ →ₗ[F] TaftAlgebras n F ζ hζ :=
+          LinearMap.mul F (TaftAlgebras n F ζ hζ)

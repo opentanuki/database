@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001221
+kind: polynomial
+name: Pauli algebra rotor sandwich product
+slug: pauli-algebra-rotor-sandwich-product
+symbol: '(V, v) \mapsto V v \tilde{V}'
+aliases:
+  - Rotor action
+
+summary: >-
+  The product of an even element of the Pauli algebra, a vector, and the
+  reversion of the even element, which rotates and scales the vector.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+objects: [O000342, O000341]
+
+operation: sandwich-product
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: V
+    dimension: 4
+    basis: ['1', 'e_{12}', 'e_{13}', 'e_{23}']
+    description: >-
+      An even element $V = a + be_{12} + ce_{13} + de_{23}$.
+  - symbol: v
+    dimension: 3
+    basis: ['e_1', 'e_2', 'e_3']
+    description: >-
+      A vector $v = v_1e_1 + v_2e_2 + v_3e_3$.
+output:
+  symbol: w
+  dimension: 3
+  basis: ['e_1', 'e_2', 'e_3']
+  description: >-
+    The product, which is again a vector.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an even element $V = a + be_{12} + ce_{13} + de_{23}$ and a vector $v$,
+    the reversion of $V$ is $\tilde{V} = a - be_{12} - ce_{13} - de_{23}$, and
+    the product of $V$, $v$, and $\tilde{V}$ is again a vector, which for
+    $V\tilde{V} = 1$ is the rotation of $v$ that $V$ represents:
+  expression: >-
+    w \coloneqq V\,v\,\tilde{V}\,.
+
+relationships:
+  - type: specialization-of
+    map: M001215
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      It is the rotor sandwich product of $Cl_{p,q}(R)$ with $p = 3$ and $q = 0$.
+  - type: isomorphic-to
+    map: M000036
+    bindings: {R: {parameter: R}}
+    description: >-
+      Sending $-e_{23}$, $e_{13}$, and $-e_{12}$ to $i$, $j$, and $k$ identifies
+      the even subalgebra with the quaternions, and multiplying by the central
+      pseudoscalar $e_{123}$ sends the vector $v$ to the bivector $ve_{123}$,
+      which corresponds to the pure quaternion $-(v_1i + v_2j + v_3k)$, so the two
+      maps differ only by signed permutations of the coordinates.
+
+references: [P000844, P000843]
+
+links:
+  Geometric algebra § Versor, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Versor
+  Rotor (mathematics) § Action as rotation on the vector space, Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)#Action_as_rotation_on_the_vector_space
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PauliAlgebra
+  path: definitions/Catalogue/PauliAlgebra.lean
+  declarations:
+    - name: Catalogue.pauliAlgebraRotorSandwichProduct
+      lines: [80, 88]
+      source: |-
+        /-- The rotor sandwich product `w := V v Ṽ` of the Pauli algebra for an even element
+        `V = a + b e_{12} + c e_{13} + d e_{23}` and a vector `v = v_1 e_1 + v_2 e_2 + v_3 e_3`: the
+        coordinates in `e_1, e_2, e_3` of the part of grade one `⟨V v Ṽ⟩_1`, as polynomials in
+        `a, b, c, d, v_1, v_2, v_3`, the rotor sandwich product of `Cl_{3,0}(R)`. The definition keeps the
+        part of grade one; that the other parts of `V v Ṽ` vanish is as checked symbolically outside Lean,
+        not in Lean. -/
+        noncomputable def pauliAlgebraRotorSandwichProduct (R : Type*) [CommRing R] :
+            Fin 3 → MvPolynomial (Fin 7) R :=
+          cliffordRotorSandwichProduct 3 0 R

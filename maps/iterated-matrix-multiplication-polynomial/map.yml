@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001467
+kind: polynomial
+name: Iterated matrix multiplication polynomial
+slug: iterated-matrix-multiplication-polynomial
+symbol: '\operatorname{IMM}_{n,d}'
+
+aliases:
+  - IMM polynomial
+  - Corner entry of a product of d matrices
+
+summary: >-
+  The entry in the first row and column of the product of d generic n by n
+  matrices, a homogeneous polynomial of degree d in d n² variables that an
+  algebraic branching program with d layers of width n computes.
+
+tags:
+  - linear-algebra
+  - matrix-multiplication
+  - polynomial
+
+objects: [O000100]
+
+polynomial:
+  equality: formal
+  degree: {expression: 'd'}
+  multidegree:
+    - {expression: 'd'}
+  homogeneous: true
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns of each matrix.
+  d:
+    type: positive-integer
+    description: The number of factors.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: (X_1, \ldots, X_d)
+    dimension: {expression: 'd*n^2', latex: 'dn^2'}
+    description: >-
+      The matrices $X_1, \ldots, X_d$ in $M_n(R)$, one after another, each
+      with its entries in row-major order.
+output:
+  symbol: y
+  dimension: 1
+  description: The entry in row $1$ and column $1$ of the product.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x^{(s)}_{ij}$ for the entry in row $i$ and column $j$ of $X_s$. The
+    polynomial is the entry in the first row and column of the product
+    $X_1X_2 \cdots X_d$, which some authors replace by the trace of the
+    product, and it is a sum over the paths $1, k_1, \ldots, k_{d-1}, 1$
+    through $d + 1$ layers of vertices:
+  expression: >-
+    \operatorname{IMM}_{n,d} \coloneqq \sum_{k_1, \ldots, k_{d-1} = 1}^{n} x^{(1)}_{1 k_1}\, x^{(2)}_{k_1 k_2} \cdots x^{(d)}_{k_{d-1} 1}\,.
+
+relationships:
+  - type: restriction-of
+    map: M001466
+    bindings: {n: {parameter: n}, d: {parameter: d}, R: {parameter: R}}
+    description: It keeps only the entry in the first row and column of the product.
+
+references: [P000905, P000906, P000907]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.IteratedMatrixMultiplicationPolynomial
+  path: definitions/Catalogue/Maps/IteratedMatrixMultiplicationPolynomial.lean
+  declarations:
+    - name: Catalogue.iteratedMatrixMultiplicationPolynomial
+      lines: [12, 20]
+      source: |-
+        /-- The iterated matrix multiplication polynomial `IMM_{n,d}`, the entry in the first row and column
+        of the product `X_1 X_2 ⋯ X_d` of `d` matrices in `M_n(R)`, whose variables are the entries of
+        `X_1, …, X_d`, one matrix after another, each in row-major order: the entry of `X_(s+1)` in row `i`
+        and column `j` is the variable `X (n² s + n i + j)`. -/
+        noncomputable def iteratedMatrixMultiplicationPolynomial (n d : ℕ) (R : Type*) [CommRing R]
+            (hn : 0 < n) : Fin 1 → MvPolynomial (Fin (d * (n * n))) R :=
+          fun _ => (List.ofFn fun s : Fin d =>
+            (Matrix.of fun i j => X (finProdFinEquiv (s, finProdFinEquiv (i, j))) :
+              Matrix (Fin n) (Fin n) (MvPolynomial (Fin (d * (n * n))) R))).prod ⟨0, hn⟩ ⟨0, hn⟩

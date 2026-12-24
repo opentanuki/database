@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001218
+kind: multilinear
+name: Pauli algebra reversion
+slug: pauli-algebra-reversion
+symbol: 'x \mapsto \tilde{x}'
+aliases:
+  - Reverse
+
+summary: >-
+  The reversion of the Pauli algebra, which reverses the order of the
+  generators in every blade and so negates the bivectors and trivectors.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000342
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\tilde{x}'
+  object: O000342
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000342
+  bindings: {R: {parameter: R}}
+  operation: reversion
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, 2, 3\}$, and write
+    $|S|$ for the number of elements of $S$. Reversing the order of the
+    generators in $e_S$ multiplies it by $(-1)^{|S|(|S|-1)/2}$, which is $-1$
+    exactly for the bivectors and the trivector, so the reversion of $x$ is
+  expression: >-
+    \tilde{x} \coloneqq x_\emptyset + x_1e_1 + x_2e_2 + x_3e_3 - x_{12}e_{12} - x_{13}e_{13} - x_{23}e_{23} - x_{123}e_{123}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000693
+    bindings: {p: 3, q: 0, R: {parameter: R}}
+    description: >-
+      It is the reversion of $Cl_{p,q}(R)$ with $p = 3$ and $q = 0$.
+
+references: [P000843]
+
+links:
+  Clifford algebra § Antiautomorphisms, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms
+  Geometric algebra § Rotations, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Rotations
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PauliAlgebra
+  path: definitions/Catalogue/PauliAlgebra.lean
+  declarations:
+    - name: Catalogue.pauliAlgebraReversion
+      lines: [60, 65]
+      source: |-
+        /-- The reversion `x̃ := ∑_S (-1)^(|S|(|S|-1)/2) x_S e_S` of the Pauli algebra, the reversion of
+        `Cl_{3,0}(R)`, which keeps `x_∅` and the vector coordinates `x_1, x_2, x_3` and negates
+        `x_{12}, x_{13}, x_{23}`, and `x_{123}`. -/
+        noncomputable def pauliAlgebraReversion (R : Type*) [CommRing R] :
+            PauliAlgebra R →ₗ[R] PauliAlgebra R :=
+          cliffordReversion 3 0 R

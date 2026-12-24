@@ -61,3 +61,43 @@ definition:
 
 links:
   Restricted Lie algebra § Definition, Wikipedia: https://en.wikipedia.org/wiki/Restricted_Lie_algebra#Definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TriangularLieAlgebras
+  path: definitions/Catalogue/TriangularLieAlgebras.lean
+  declarations:
+    - name: Catalogue.triangularLiePMap
+      lines: [106, 117]
+      source: |-
+        /-- The `p`-map `x ↦ x^{[p]} := x^p` of `𝔱_n(F)` over a field `F` of characteristic `p`: the
+        coordinates of the `p`-th matrix power of `x = ∑ a, x_a X_a` as polynomials in the coordinates `x_a`
+        of `x`. -/
+        noncomputable def triangularLiePMap (n : ℕ) (strict : Bool) (p : ℕ) [Fact p.Prime] (F : Type*)
+            [Field F] [CharP F p] :
+            Fin (TriangularLieAlgebras.dim n strict) →
+              MvPolynomial (Fin (TriangularLieAlgebras.dim n strict)) F :=
+          fun c => TriangularLieAlgebras.coord c
+            ((∑ a : Fin (TriangularLieAlgebras.dim n strict),
+              (MvPolynomial.X a : MvPolynomial (Fin (TriangularLieAlgebras.dim n strict)) F) •
+                TriangularLieAlgebras.basisMat n (MvPolynomial (Fin (TriangularLieAlgebras.dim n strict)) F)
+                  (a : ℕ)) ^ p)
+    - name: Catalogue.TriangularLieAlgebras.basisMat
+      lines: [38, 45]
+      source: |-
+        /-- The basis matrix at the index `a`: `E_{ij}` for the `a`-th position `(i, j)` of `pairs n`, and
+        `E_{tt} - E_{t+1,t+1}` at the index `n(n - 1)/2 + t` for `𝔟_n`. -/
+        def basisMat (n : ℕ) (R : Type*) [CommRing R] (a : ℕ) : Matrix (Fin n) (Fin n) R :=
+          if a < n * (n - 1) / 2 then
+            unitMat n R ((pairs n).getD a (0, 0)).1 ((pairs n).getD a (0, 0)).2
+          else
+            unitMat n R (a - n * (n - 1) / 2) (a - n * (n - 1) / 2) -
+              unitMat n R (a - n * (n - 1) / 2 + 1) (a - n * (n - 1) / 2 + 1)
+    - name: Catalogue.TriangularLieAlgebras.coord
+      lines: [51, 55]
+      source: |-
+        /-- The coordinate at the index `c` of a matrix of the algebra: its entry `(i, j)` along `E_{ij}`,
+        and the sum `M_{00} + ⋯ + M_{tt}` of diagonal entries along `E_{tt} - E_{t+1,t+1}`. -/
+        def coord {n : ℕ} {R : Type*} [CommRing R] (c : ℕ) (M : Matrix (Fin n) (Fin n) R) : R :=
+          if c < n * (n - 1) / 2 then entry M ((pairs n).getD c (0, 0)).1 ((pairs n).getD c (0, 0)).2
+          else ∑ l ∈ Finset.range (c - n * (n - 1) / 2 + 1), entry M l l

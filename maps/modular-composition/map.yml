@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001457
+kind: polynomial
+name: Modular composition
+slug: modular-composition
+symbol: '(a, g) \mapsto a(g) \bmod f'
+
+aliases:
+  - Composition modulo a polynomial
+  - Evaluation of a polynomial in R[x]/(f)
+
+summary: >-
+  The remainder of a(g) on division by a fixed monic polynomial f of degree n,
+  for a polynomial a of degree less than n and an element g of R[x]/(f).
+
+tags:
+  - polynomial
+  - polynomial-quotient
+
+polynomial:
+  equality: formal
+  degree: {expression: 'n'}
+  multidegree:
+    - 1
+    - {expression: 'n-1', latex: 'n-1'}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of $f$.
+  f:
+    type: element
+    description: A monic polynomial of degree $n$ in $R[x]$, fixed before the computation.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    dimension: {expression: 'n'}
+    description: >-
+      The coefficients $a_0, \ldots, a_{n-1}$ of a polynomial
+      $a(t) = a_0 + a_1t + \cdots + a_{n-1}t^{n-1}$.
+  - symbol: g
+    object: O000395
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000395
+  bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+
+definition:
+  type: formula
+  description: >-
+    Let $a(t) = \sum_{i<n} a_it^i$ be a polynomial in a new variable $t$, and
+    let $g$ be an element of $R[x]/(f)$. Substituting $g$ for $t$, with the
+    powers of $g$ taken in $R[x]/(f)$, gives the remainder of the polynomial
+    $a(g(x))$ on division by $f$:
+  expression: >-
+    a(g) \bmod f \coloneqq \sum_{i=0}^{n-1} a_i\,g^i \in R[x]/(f)\,.
+
+relationships:
+  - type: uses
+    map: M001454
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: R}}
+    description: >-
+      The powers $g^i$ are products in $R[x]/(f)$, and the method of Brent and
+      Kung arranges them into products of matrices of size about
+      $\sqrt{n}$.
+    references: [P000901]
+
+references: [P000901, P000902, P000319]
+
+links:
+  Polynomial ring § Polynomial evaluation, Wikipedia: https://en.wikipedia.org/wiki/Polynomial_ring#Polynomial_evaluation
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.UnivariatePolynomialQuotients
+  path: definitions/Catalogue/UnivariatePolynomialQuotients.lean
+  declarations:
+    - name: Catalogue.modularComposition
+      lines: [72, 79]
+      source: |-
+        /-- Modular composition `(a, g) ↦ a(g) mod f := ∑ i < n, a_i g^i`, with the powers of `g` taken in
+        `R[x]/(f)` for a monic `f` of degree `n`: the coordinates of `a(g)` as polynomials in the
+        coefficients `a_0, …, a_{n-1}` followed by the coordinates of `g`. -/
+        noncomputable def modularComposition (n : ℕ) (R : Type*) [CommRing R] (f : Polynomial R)
+            (hdeg : f.degree ≤ n) (hcoeff : f.coeff n = 1) : Fin n → MvPolynomial (Fin (n + n)) R :=
+          fun o => ∑ i : Fin n, X (Fin.castAdd n i) *
+            coordPow (UnivariatePolynomialQuotients.basis n R f hdeg hcoeff) (MvPolynomial (Fin (n + n)) R)
+              (fun j => X (Fin.natAdd n j)) i o

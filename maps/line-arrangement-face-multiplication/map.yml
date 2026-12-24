@@ -15,6 +15,8 @@ parameters:
   c:
     type: positive-integer
     description: "The number of lines."
+    constraints:
+      - "The number c is at least 2."
   F:
     type: field
     description: "The base field."
@@ -42,3 +44,19 @@ definition:
     The product of two elements $x$ and $y$ of $F[\mathcal{F}_c]$ is
   expression: >-
     z \coloneqq xy\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FaceSemigroupAlgebrasLineArrangements
+  path: definitions/Catalogue/FaceSemigroupAlgebrasLineArrangements.lean
+  declarations:
+    - name: Catalogue.lineArrangementFaceMultiplication
+      lines: [77, 83]
+      source: |-
+        /-- Multiplication of the face semigroup algebra, the bilinear map `(x, y) ↦ xy` of `F[𝓕_c]`,
+        whose coordinates are `z_C := ∑_{AB = C} x_A y_B`. -/
+        noncomputable def lineArrangementFaceMultiplication (c : ℕ) (hc : 2 ≤ c) (F : Type*) [Field F] :
+            FaceSemigroupAlgebrasLineArrangements c hc F →ₗ[F]
+              FaceSemigroupAlgebrasLineArrangements c hc F →ₗ[F]
+                FaceSemigroupAlgebrasLineArrangements c hc F :=
+          LinearMap.mul F (FaceSemigroupAlgebrasLineArrangements c hc F)

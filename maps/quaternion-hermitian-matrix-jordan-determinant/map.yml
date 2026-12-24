@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001630
+kind: polynomial
+name: Quaternion Hermitian matrix Jordan algebra determinant
+slug: quaternion-hermitian-matrix-jordan-determinant
+symbol: 'x \mapsto \det(x)'
+
+aliases:
+  - Moore determinant
+  - Generic norm of the quaternion Hermitian matrices
+
+summary: >-
+  The determinant of the Euclidean Jordan algebra of quaternion Hermitian
+  matrices, which is Moore's determinant, a real polynomial of degree n in
+  the real coordinates whose square is the determinant of the complex adjoint
+  matrix.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, quaternion-algebra, polynomial]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000411
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: D
+  dimension: 1
+  description: >-
+    The determinant, as a real number.
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000411
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: determinant
+  coefficient_ring: D000002
+  description: >-
+    Write $x_{pq}$ for the entries of a quaternion Hermitian matrix $x$ in
+    $H_n(\mathbb{H})$, so that $x_{qp} = \bar{x}_{pq}$, write
+    $\operatorname{Re}(a) \coloneqq (a + \bar{a})/2$ for the real part of a
+    quaternion $a$, and write $S_n$ for the group of permutations of
+    $\{1, \ldots, n\}$. Each permutation $\pi$ is a product of disjoint cycles,
+    fixed points included, and a cycle $c = (c_1\,c_2\,\cdots\,c_k)$ of $\pi$
+    contributes the real number
+    $\operatorname{Re}(x_{c_1c_2}x_{c_2c_3} \cdots x_{c_kc_1})$, which does not
+    depend on the starting point of the cycle, since
+    $\operatorname{Re}(ab) = \operatorname{Re}(ba)$. Grouping each cycle with
+    its reverse, whose product is the conjugate, shows that the sum below is
+    Moore's determinant, in which each cycle contributes its quaternion product
+    in a fixed order. It is the constant term of the generic minimal
+    polynomial up to the sign $(-1)^n$, the product of the $n$ real
+    eigenvalues of $x$, and its square is the determinant of the complex
+    adjoint matrix of $x$ in $M_{2n}(\mathbb{C})$:
+  expression: >-
+    \det(x) \coloneqq \sum_{\pi \in S_n} \operatorname{sgn}(\pi) \prod_{c \in \pi} \operatorname{Re}\bigl(x_{c_1c_2}x_{c_2c_3} \cdots x_{c_kc_1}\bigr)\,.
+
+relationships:
+  - type: has-restriction
+    map: M001561
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+    description: >-
+      Restricted to the complex Hermitian matrices, the Moore determinant is the
+      usual determinant, the determinant of $H_n(\mathbb{C})$.
+  - type: isomorphic-to
+    map: M001564
+    bindings: {m: 4, F: {parameter: F}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 3}
+    description: >-
+      For $n = 3$ it is the determinant of $H_3(A)$ for the quaternions,
+      $m = 4$, in a reordered basis.
+
+references: [P000931, P000910, P000913]
+
+links:
+  Moore determinant of a Hermitian matrix, Wikipedia: https://en.wikipedia.org/wiki/Moore_determinant_of_a_Hermitian_matrix
+  Quaternionic matrix § Determinants, Wikipedia: https://en.wikipedia.org/wiki/Quaternionic_matrix#Determinants
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasQuaternionHermitianMatrices
+  path: definitions/Catalogue/JordanAlgebrasQuaternionHermitianMatrices.lean
+  declarations:
+    - name: Catalogue.quaternionHermitianMatrixJordanDeterminant
+      lines: [179, 186]
+      source: |-
+        /-- The determinant of a Hermitian matrix `x` in `H_n(ℍ[F])`, its Moore determinant
+        `det(x) := ∑_π sgn(π) ∏_{c ∈ π} Re(x_{c_1c_2} x_{c_2c_3} ⋯ x_{c_kc_1})`, as a polynomial in the
+        coordinates of `x`. -/
+        noncomputable def quaternionHermitianMatrixJordanDeterminant (n : ℕ) (F : Type*) [Field F] :
+            Fin 1 → MvPolynomial (Fin (n * (2 * n - 1))) F :=
+          fun _ => JordanAlgebrasQuaternionHermitianMatrices.mooreDet
+            (JordanAlgebrasQuaternionHermitianMatrices.toMatrix n (MvPolynomial (Fin (n * (2 * n - 1))) F)
+              fun a => X a)
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.mooreDet
+      lines: [84, 91]
+      source: |-
+        /-- The sum `∑_π sgn(π) ∏_{c ∈ π} Re(x_{c_1c_2} x_{c_2c_3} ⋯ x_{c_kc_1})` for an `n × n` matrix `x`
+        over `ℍ[R]`, where `π` runs through the permutations of `{1, …, n}`, `c` through the cycles of `π`,
+        fixed points included, and each cycle is written from its least element `c_1`. For a Hermitian
+        matrix `x` it is Moore's determinant, and the choice of `c_1` does not matter; for other matrices
+        the value can depend on that choice. -/
+        def mooreDet {R : Type*} [CommRing R] {n : ℕ} (x : Matrix (Fin n) (Fin n) ℍ[R]) : R :=
+          ∑ π : Equiv.Perm (Fin n), ((Equiv.Perm.sign π : ℤ) : R) *
+            ∏ i ∈ univ.filter (IsCycleMin π), (cycleProduct x π i).re
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.cycleProduct
+      lines: [78, 82]
+      source: |-
+        /-- The quaternion product `x_{c_1 c_2} x_{c_2 c_3} ⋯ x_{c_k c_1}` along the cycle
+        `c = (c_1, …, c_k) := (i, π i, …, π^(k-1) i)` of `π` through `i`, for a matrix `x` over `ℍ[R]`. -/
+        def cycleProduct {R : Type*} [CommRing R] {n : ℕ} (x : Matrix (Fin n) (Fin n) ℍ[R])
+            (π : Equiv.Perm (Fin n)) (i : Fin n) : ℍ[R] :=
+          ((List.range (cycleLength π i)).map fun t => x ((π ^ t) i) ((π ^ (t + 1)) i)).prod
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.cycleLength
+      lines: [66, 69]
+      source: |-
+        /-- The length `k` of the cycle `(i, π i, …, π^(k-1) i)` of a permutation `π` through `i`: the
+        least `k ≥ 1` with `π^k i = i`, which is at most `n`. -/
+        def cycleLength {n : ℕ} (π : Equiv.Perm (Fin n)) (i : Fin n) : ℕ :=
+          ((List.range n).find? fun k => (π ^ (k + 1)) i = i).getD 0 + 1
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.IsCycleMin
+      lines: [71, 73]
+      source: |-
+        /-- `i` is the least element of its cycle `(i, π i, π^2 i, …)` under `π`. -/
+        def IsCycleMin {n : ℕ} (π : Equiv.Perm (Fin n)) (i : Fin n) : Prop :=
+          ∀ t : Fin n, i ≤ (π ^ (t : ℕ)) i
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.toMatrix
+      lines: [53, 57]
+      source: |-
+        /-- The Hermitian matrix `∑ a, x a • E_a` with coordinates `x` in the basis of `H_n(ℍ[R])`, over a
+        commutative ring `R`. -/
+        noncomputable def toMatrix (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n * (2 * n - 1)) → R) →ₗ[R] Matrix (Fin n) (Fin n) ℍ[R] :=
+          Fintype.linearCombination R fun a => basisMatrix n R a

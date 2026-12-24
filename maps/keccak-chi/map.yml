@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001399
+kind: polynomial
+name: Keccak chi
+slug: keccak-chi
+symbol: '\chi'
+
+aliases:
+  - Keccak chi step
+  - SHA-3 chi S-box
+
+summary: >-
+  The nonlinear step of the Keccak permutation underlying SHA-3, a quadratic
+  permutation of five bits applied to every row of the state.
+
+tags: [algebra, polynomial, characteristic-two, low-dimensional]
+
+operation: s-box
+
+polynomial: {equality: pointwise, degree: 2, multidegree: [2], homogeneous: false}
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    dimension: 5
+    description: The five bits $a_0, \ldots, a_4$ of one row of the state.
+output:
+  symbol: b
+  dimension: 5
+  description: The five bits $b_0, \ldots, b_4$ of the row after the step.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Take the indices modulo 5. Each output bit adds to the input bit the
+    product of the complement of the next bit with the bit after it, so that
+    for $0 \le i < 5$
+  expression: >-
+    b_i \coloneqq a_i + (a_{i+1} + 1)\,a_{i+2}\,.
+
+relationships:
+  - type: specialization-of
+    map: M001397
+    bindings: {n: 5, m: 5, S: {literal: 'the Keccak chi map on one row'}, K: {parameter: K}}
+    description: It is a vectorial Boolean function on five bits.
+
+references: [P000892, P000894]
+
+links:
+  SHA-3, Wikipedia: https://en.wikipedia.org/wiki/SHA-3
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.KeccakChi
+  path: definitions/Catalogue/Maps/KeccakChi.lean
+  declarations:
+    - name: Catalogue.keccakChi
+      lines: [7, 10]
+      source: |-
+        /-- Keccak chi on one row of five bits, `b_i := a_i + (a_{i+1} + 1) a_{i+2}` with the indices
+        modulo `5`, as the function it computes over the field with two elements. -/
+        def keccakChi : (Fin 5 → ZMod 2) → (Fin 5 → ZMod 2) :=
+          fun a i => a i + (a (i + 1) + 1) * a (i + 2)

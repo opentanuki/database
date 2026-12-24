@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001275
+kind: multilinear
+name: Linear cross-correlation
+slug: linear-cross-correlation
+symbol: 'x \star y'
+
+aliases:
+  - Full cross-correlation of sequences
+  - Aperiodic correlation
+
+summary: >-
+  The cross-correlation of a sequence of length m with a sequence of length n
+  at all m + n - 1 lags at which they overlap.
+
+tags:
+  - polynomial
+  - bilinear-complexity
+
+operation: correlation
+
+parameters:
+  m:
+    type: positive-integer
+    description: The length of the first sequence.
+  n:
+    type: positive-integer
+    description: The length of the second sequence.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'm'}
+    description: A sequence $x_0, \ldots, x_{m-1}$ in $R$.
+  - symbol: y
+    dimension: {expression: 'n'}
+    description: A sequence $y_0, \ldots, y_{n-1}$ in $R$.
+output:
+  symbol: c
+  dimension: {expression: 'm + n - 1'}
+  description: The values $c_{1-m}, \ldots, c_{n-1}$ of the correlation at the lags from $1 - m$ to $n - 1$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Set $y_i \coloneqq 0$ for $i < 0$ and for $i \ge n$. The correlation of $x$
+    with $y$ at the lag $l$ is
+  expression: >-
+    c_l \coloneqq \sum_{i=0}^{m-1} x_i\,y_{i+l}\,, \qquad 1 - m \le l \le n - 1\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000020
+    bindings: {m: {parameter: m}, n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      Reversing $x$ turns correlation into convolution: with
+      $x'_i \coloneqq x_{m-1-i}$, the value $c_l$ is the coefficient of index
+      $m - 1 + l$ of the product of the polynomials with coefficients $x'$ and
+      $y$, so that the two maps differ only by a permutation of the coordinates
+      of the first input.
+
+references: [P000858]
+
+links:
+  Cross-correlation, Wikipedia: https://en.wikipedia.org/wiki/Cross-correlation
+  Cross-Correlation, Wolfram MathWorld: https://mathworld.wolfram.com/Cross-Correlation.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.LinearCrossCorrelation
+  path: definitions/Catalogue/Maps/LinearCrossCorrelation.lean
+  declarations:
+    - name: Catalogue.linearCrossCorrelation
+      lines: [21, 27]
+      source: |-
+        /-- Linear cross-correlation `(x, y) ↦ c` of sequences of lengths `m` and `n`:
+        `c_l := ∑ i < m, x_i y_{i+l}` for the lags `1 - m ≤ l ≤ n - 1`, listed in increasing order. The
+        definition accepts all lengths, including `0`, which the record excludes, and agrees with the
+        record for `m, n ≥ 1`. -/
+        def linearCrossCorrelation (m n : ℕ) (R : Type*) [CommRing R] :
+            (Fin m → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin (m + n - 1) → R) :=
+          tensorBilin (linearCrossCorrelationTensor m n R)
+    - name: Catalogue.linearCrossCorrelationTensor
+      lines: [15, 19]
+      source: |-
+        /-- The coefficient tensor of linear cross-correlation: the coefficient of `x_i y_j` in the
+        output of index `o`, the lag `o - (m - 1)`, is `1` when `j + (m - 1) = i + o` and `0` otherwise. -/
+        def linearCrossCorrelationTensor (m n : ℕ) (R : Type*) [CommRing R] :
+            Tensor m n (m + n - 1) R :=
+          fun i j o => if (j : ℕ) + (m - 1) = i + o then 1 else 0

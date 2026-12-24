@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001015
+kind: multilinear
+name: Complex multiplication
+slug: complex-multiplication
+symbol: '\mu_{\mathbb{C}}'
+
+summary: >-
+  The bilinear multiplication of two complex numbers.
+
+tags: [algebra, hypercomplex, cayley-dickson, clifford-algebra, multiplication]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'z'
+    object: O000304
+    bindings: {R: {parameter: R}}
+  - symbol: 'w'
+    object: O000304
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'zw'
+  object: O000304
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000304
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + bi$ and $w = c + di$ in the basis $1, i$. Since $i^2 = -1$, their product is
+  expression: >-
+    zw \coloneqq (ac - bd) + (ad + bc)\,i\,.
+
+relationships:
+  - type: specialization-of
+    map: M000013
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is Cayley-Dickson multiplication with one doubling.
+  - type: specialization-of
+    map: M000327
+    bindings: {p: 0, q: 1, R: {parameter: R}}
+    description: >-
+      It is the Clifford product of $Cl_{0,1}(R)$, with $i = e_1$.
+  - type: specialization-of
+    map: M000311
+    bindings: {n: 2, c: -1, R: {parameter: R}}
+    description: >-
+      It is negacyclic convolution of length 2, with $i = x$.
+  - type: specialization-of
+    map: M001037
+    bindings: {n: 1, R: {parameter: R}}
+    description: >-
+      It is multicomplex multiplication with one imaginary unit.
+
+references: [P000342, P000304]
+
+links:
+  Complex number § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Complex_number#Multiplication
+  Complex Multiplication, Wolfram MathWorld: https://mathworld.wolfram.com/ComplexMultiplication.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ComplexNumbers
+  path: definitions/Catalogue/ComplexNumbers.lean
+  declarations:
+    - name: Catalogue.complexMultiplication
+      lines: [25, 28]
+      source: |-
+        /-- Complex multiplication, the bilinear map `(z, w) ↦ zw`. -/
+        noncomputable def complexMultiplication (R : Type*) [CommRing R] :
+            ComplexNumbers R →ₗ[R] ComplexNumbers R →ₗ[R] ComplexNumbers R :=
+          LinearMap.mul R (ComplexNumbers R)

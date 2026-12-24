@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001618
+kind: polynomial
+name: Motor algebra squared bulk norm
+slug: motor-algebra-squared-bulk-norm
+symbol: 'x \mapsto \|x\|_\bullet^2'
+aliases:
+  - Squared norm of a motor
+
+summary: >-
+  The squared bulk norm of an element of the motor algebra, the sum of the
+  squares of its coordinates on 1 and the three Euclidean bivectors, which is
+  1 for a normalized motor.
+
+tags: [algebra, associative-algebra, clifford-algebra, hypercomplex]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000346
+    bindings: {R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared bulk norm, as an element of $R$.
+
+definition:
+  type: object-operation
+  object: O000346
+  bindings: {R: {parameter: R}}
+  operation: norm
+  description: >-
+    Write
+    $x = x_\emptyset + x_{01}e_{01} + x_{02}e_{02} + x_{12}e_{12} + x_{03}e_{03} + x_{13}e_{13} + x_{23}e_{23} + x_{0123}e_{0123}$,
+    and write $\tilde{x}$ for the reversion of $x$. The product $x\tilde{x}$
+    lies in the span of $1$ and the pseudoscalar $e_{0123}$, and its scalar
+    part, the squared bulk norm of $x$, is
+  expression: >-
+    \|x\|_\bullet^2 \coloneqq \langle x\tilde{x} \rangle_0 = x_\emptyset^2 + x_{12}^2 + x_{13}^2 + x_{23}^2\,.
+
+relationships:
+  - type: specialization-of
+    map: M001608
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the squared norm of $Cl^{+}_{p,q,r}(R)$ with $p = 3$, $q = 0$, and
+      $r = 1$.
+  - type: restriction-of
+    map: M001616
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the squared bulk norm of projective geometric algebra restricted to
+      the even subalgebra.
+  - type: uses
+    map: M001241
+    bindings: {R: {parameter: R}}
+    description: It multiplies an element by its reversion.
+
+references: [P000929, P000850, P000848]
+
+links:
+  Dual quaternion § Norm, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Norm
+  Plane-based geometric algebra § Rotations and translations as even subalgebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra#Rotations_and_translations_as_even_subalgebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MotorAlgebra
+  path: definitions/Catalogue/MotorAlgebra.lean
+  declarations:
+    - name: Catalogue.motorAlgebraSquaredBulkNorm
+      lines: [62, 67]
+      source: |-
+        /-- The squared bulk norm `‖x‖² := ⟨x x̃⟩_0 = x_∅^2 + x_{12}^2 + x_{13}^2 + x_{23}^2` of the motor
+        algebra, as a polynomial in the coordinates of `x`: the squared norm of `Cl⁺_{3,0,1}(R)`, in which
+        the blades containing `e_0` have square norm `0`. -/
+        noncomputable def motorAlgebraSquaredBulkNorm (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin 8) R :=
+          evenCliffordSquaredNorm 3 0 1 R

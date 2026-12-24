@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001374
+kind: multilinear
+name: Fp¹² multiplication
+slug: fp12-multiplication
+symbol: '\mu_{\mathbb{F}_{p^{12}}}'
+
+aliases:
+  - Fp12 multiplication
+
+summary: >-
+  The product of two elements of the degree-12 pairing field, written as
+  polynomials of degree less than two in w over the sextic pairing field and
+  reduced with w² = v, as in the Miller loop of a pairing.
+
+tags: [algebra, multiplication, finite-field, field-extension]
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints: [The prime p is greater than 3.]
+  beta:
+    type: scalar
+    description: A non-square in $K$.
+  xi:
+    type: element
+    description: >-
+      An element $\xi = \xi_0 + \xi_1u$ of $K[u]/(u^2 - \beta)$ that is neither
+      a square nor a cube.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints: [K is the field of integers modulo p.]
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000381
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+  - symbol: b
+    object: O000381
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+output:
+  symbol: c
+  object: O000381
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000381
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Let $E$ be the sextic pairing field, and write $a = g_0 + g_1w$ and
+    $b = h_0 + h_1w$ with coefficients in $E$, each in the basis of $E$.
+    Since $w^2 = v$, their product is
+  expression: >-
+    c \coloneqq (g_0h_0 + v\,g_1h_1) + (g_0h_1 + g_1h_0)\,w\,.
+
+relationships:
+  - type: uses
+    map: M001371
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+    description: It multiplies coefficients in the sextic pairing field.
+  - type: isomorphic-to
+    map: M000318
+    bindings: {n: 12, g: {literal: 'y^12 - 2 xi_0 y^6 + xi_0^2 - beta xi_1^2'}, K: {parameter: K}}
+    description: >-
+      After the change of basis that sends $y$ to $w$, it is finite field
+      multiplication in the polynomial basis of the minimal polynomial of $w$.
+
+references: [P000883, P000881]
+
+links:
+  Pairing-based cryptography, Wikipedia: https://en.wikipedia.org/wiki/Pairing-based_cryptography
+  Extension Field, Wolfram MathWorld: https://mathworld.wolfram.com/ExtensionField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PairingDegree12ExtensionFields
+  path: definitions/Catalogue/PairingDegree12ExtensionFields.lean
+  declarations:
+    - name: Catalogue.fp12Multiplication
+      lines: [59, 65]
+      source: |-
+        /-- `Fp¹²` multiplication, the bilinear map `(a, b) ↦ ab` over `K`, which for `a = g_0 + g_1w`
+        and `b = h_0 + h_1w` with coefficients in `E` is `(g_0h_0 + vg_1h_1) + (g_0h_1 + g_1h_0)w`. -/
+        noncomputable def fp12Multiplication (p : ℕ) (β : ZMod p)
+            (ξ : PairingQuadraticExtensionFields p β) :
+            PairingDegree12ExtensionFields p β ξ →ₗ[ZMod p] PairingDegree12ExtensionFields p β ξ →ₗ[ZMod p]
+              PairingDegree12ExtensionFields p β ξ :=
+          LinearMap.mul (ZMod p) (PairingDegree12ExtensionFields p β ξ)

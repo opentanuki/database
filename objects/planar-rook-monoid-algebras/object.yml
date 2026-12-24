@@ -9,6 +9,7 @@ summary: >-
   n-element chain under composition, whose number is the central binomial
   coefficient.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -29,7 +30,11 @@ construction:
     $\sigma$ of $\{1, \ldots, n\}$ (record O000288) with $\sigma(x) < \sigma(y)$
     whenever $x < y$ in the domain, under the composition of the rook monoid.
     The algebra has basis $e_\sigma$ for $\sigma \in \mathcal P_n$, and
-    $e_\sigma e_\tau \coloneqq e_{\sigma\tau}$. A planar partial bijection is
+    $e_\sigma e_\tau \coloneqq e_{\sigma\tau}$. Write each map $\sigma$ as the
+    word $(\bar\sigma(1), \ldots, \bar\sigma(n))$, where
+    $\bar\sigma(x) \coloneqq \sigma(x)$ on the domain of $\sigma$ and
+    $\bar\sigma(x) \coloneqq 0$ outside it. The basis is ordered
+    lexicographically by these words. A planar partial bijection is
     determined by its domain and image, so the dimension is
     $\sum_k \binom{n}{k}^2 = \binom{2n}{n}$.
 
@@ -37,21 +42,81 @@ properties:
   - property: associative
     value: true
     justification: Composition of partial maps is associative.
+    proof: {graph: semigroup-algebras-properties, node: prook-associative}
   - property: unital
     value: true
     justification: The identity bijection of the whole chain is the identity.
+    proof: {graph: semigroup-algebras-properties, node: prook-unital}
   - property: semisimple
     value: true
     assumptions:
       - {parameter: F, predicate: custom, condition: F is the field of complex numbers.}
     references: [P000283, P000432, P000431]
     justification: The monoid is a finite inverse monoid, and Malandro, Section 3, recalls Munn's theorem that the complex algebra of a finite inverse semigroup is semisimple.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The monoid $\mathcal{P}_1$ consists of the empty map and the identity, which commute.
+    proof: {graph: semigroup-algebras-properties, node: prook-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The partial maps $1 \mapsto 1$ and $1 \mapsto 2$, undefined elsewhere, compose to the empty
+      map in one order and to $1 \mapsto 2$ in the other.
+    proof: {graph: semigroup-algebras-properties, node: prook-not-commutative}
+
 relationships:
   - type: subalgebra-of
     object: O000288
     bindings: {n: {parameter: n}, F: {parameter: F}}
-    description: The planar partial bijections form a submonoid of the rook monoid.
+    description: >-
+      The planar partial bijections form a submonoid of the rook monoid, so
+      their monoid algebra is a subalgebra.
 references: [P000283, P000432]
 
 links:
   Partition algebra § Eight subalgebras, Wikipedia: https://en.wikipedia.org/wiki/Partition_algebra#Eight_subalgebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PlanarRookMonoidAlgebras
+  path: definitions/Catalogue/PlanarRookMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.PlanarRookMonoidAlgebras
+      lines: [53, 57]
+      source: |-
+        /-- The planar rook monoid algebra `F[𝒫_n]` over a field `F`: the algebra with basis `e_σ` for the
+        planar partial bijections `σ ∈ 𝒫_n` and product `e_σ e_τ := e_{στ}`. The record takes `n ≥ 1`; the
+        definition also accepts `n = 0`. -/
+        abbrev PlanarRookMonoidAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          MonoidAlgebra F (PlanarRookMonoidAlgebras.monoid n).Carrier
+    - name: Catalogue.PlanarRookMonoidAlgebras.basis
+      lines: [59, 64]
+      source: |-
+        /-- The basis `e_σ` of `F[𝒫_n]`, in the lexicographic order of the words `(σ(1), …, σ(n))` with
+        `0` for an undefined value. -/
+        noncomputable def PlanarRookMonoidAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (PlanarRookMonoidAlgebras.monoid n).elems.length) F
+              (PlanarRookMonoidAlgebras n F) :=
+          (PlanarRookMonoidAlgebras.monoid n).basis F
+    - name: Catalogue.PlanarRookMonoidAlgebras.monoid
+      lines: [40, 45]
+      source: |-
+        /-- The planar rook monoid `𝒫_n` of the partial bijections `σ` of `{1, …, n}` with `σ(x) < σ(y)`
+        whenever `x < y` in the domain, under the composition of the rook monoid: its elements are the
+        words of length `n` over `0, 1, …, n` whose nonzero entries increase strictly, in lexicographic
+        order. -/
+        def monoid (n : ℕ) : ListMonoid (List ℕ) :=
+          ListMonoid.partialMaps n IsPlanar (isPlanar_pid n) isPlanar_pmul
+    - name: Catalogue.PlanarRookMonoidAlgebras.IsPlanar
+      lines: [21, 25]
+      source: |-
+        /-- The condition that a partial map written as a word is a planar partial bijection:
+        `σ(x) < σ(y)` whenever `x < y` in the domain, that is, the nonzero entries increase strictly from
+        left to right. -/
+        def IsPlanar (f : List ℕ) : Bool :=
+          decide ((f.filter (· ≠ 0)).Pairwise (· < ·))

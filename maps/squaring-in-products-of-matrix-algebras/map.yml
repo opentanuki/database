@@ -57,3 +57,18 @@ relationships:
     bindings: {k: {parameter: k}, sizes: {parameter: sizes}, R: {parameter: R}}
     description: >-
       It is the multiplication applied to two equal factors.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProductsOfMatrixAlgebras
+  path: definitions/Catalogue/ProductsOfMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.squaringInProductsOfMatrixAlgebras
+      lines: [71, 76]
+      source: |-
+        /-- Squaring `X ↦ XX = (X_1², …, X_k²)` in `M_{n_1}(R) × ⋯ × M_{n_k}(R)`: the coordinates of the
+        square in the basis of matrix units as polynomials in the coordinates of `X`. -/
+        noncomputable def squaringInProductsOfMatrixAlgebras (k : ℕ) (n : Fin k → ℕ) (R : Type*)
+            [CommRing R] : Fin (∑ l, n l * n l) → MvPolynomial (Fin (∑ l, n l * n l)) R :=
+          diagonalPolynomial (ProductsOfMatrixAlgebras.basis k n R) (ProductsOfMatrixAlgebras.basis k n R)
+            (LinearMap.mul R (ProductsOfMatrixAlgebras k n R))

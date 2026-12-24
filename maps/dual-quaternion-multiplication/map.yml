@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001057
+kind: multilinear
+name: Dual quaternion multiplication
+slug: dual-quaternion-multiplication
+symbol: '\mu_{\mathbb{H}[\varepsilon]}'
+
+summary: >-
+  The bilinear multiplication of two dual quaternions, which composes the rigid motions that unit
+  dual quaternions represent.
+
+tags: [algebra, hypercomplex, quaternion-algebra, multiplication]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: '\sigma'
+    object: O000312
+    bindings: {R: {parameter: R}}
+  - symbol: '\tau'
+    object: O000312
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\sigma\tau'
+  object: O000312
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000312
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $\sigma = p + \varepsilon q$ and $\tau = p' + \varepsilon q'$ with quaternions $p, q, p',
+    q' \in \mathbb{H}_R$, which hold the coordinates on $1, i, j, k$ and on $\varepsilon,
+    \varepsilon i, \varepsilon j, \varepsilon k$. Since $\varepsilon$ is central with $\varepsilon^2
+    = 0$, the product is
+  expression: >-
+    \sigma\tau \coloneqq pp' + \varepsilon\,(pq' + qp')\,.
+
+relationships:
+  - type: derived-from
+    map: M000001
+    bindings: {R: {parameter: R}}
+    description: >-
+      It consists of the three quaternion products $pp'$, $pq'$, and $qp'$, since the term
+      $\varepsilon^2qq'$ vanishes.
+
+references: [P000802, P000814]
+
+links:
+  Dual quaternion § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Multiplication
+  Dual Quaternion, Wolfram MathWorld: https://mathworld.wolfram.com/DualQuaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DualQuaternions
+  path: definitions/Catalogue/DualQuaternions.lean
+  declarations:
+    - name: Catalogue.dualQuaternionMultiplication
+      lines: [44, 48]
+      source: |-
+        /-- Dual quaternion multiplication, the bilinear map `(σ, τ) ↦ στ`, which is
+        `(p + εq)(p' + εq') = pp' + ε(pq' + qp')`. -/
+        noncomputable def dualQuaternionMultiplication (R : Type*) [CommRing R] :
+            DualQuaternions R →ₗ[R] DualQuaternions R →ₗ[R] DualQuaternions R :=
+          LinearMap.mul R (DualQuaternions R)

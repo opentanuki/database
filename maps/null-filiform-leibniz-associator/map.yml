@@ -57,3 +57,28 @@ relationships:
 links:
   Associator § Ring theory, Wikipedia: https://en.wikipedia.org/wiki/Associator#Ring_theory
   Associator, Wolfram MathWorld: https://mathworld.wolfram.com/Associator.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.NullFiliformLeibnizAlgebras
+  path: definitions/Catalogue/NullFiliformLeibnizAlgebras.lean
+  declarations:
+    - name: Catalogue.nullFiliformLeibnizAssociator
+      lines: [71, 76]
+      source: |-
+        /-- The associator of `NF_n`, the trilinear map
+        `(x, y, z) ↦ (x, y, z) := (xy)z - x(yz)`. -/
+        noncomputable def nullFiliformLeibnizAssociator (n : ℕ) (F : Type*) [Field F] :
+            NullFiliformLeibnizAlgebras n F →ₗ[F] NullFiliformLeibnizAlgebras n F →ₗ[F]
+              NullFiliformLeibnizAlgebras n F →ₗ[F] NullFiliformLeibnizAlgebras n F :=
+          associatorMap F (NullFiliformLeibnizAlgebras n F)
+    - name: Catalogue.associatorMap
+      module: Catalogue.Support.JordanNonassociative
+      path: definitions/Catalogue/Support/JordanNonassociative.lean
+      lines: [33, 37]
+      source: |-
+        /-- The associator `(x, y, z) := (xy)z - x(yz)` of an algebra `A` over `R`, a trilinear map. -/
+        noncomputable def associatorMap (R : Type*) [CommRing R] (A : Type*) [NonUnitalNonAssocRing A]
+            [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] : A →ₗ[R] A →ₗ[R] A →ₗ[R] A :=
+          (LinearMap.mul R A).compr₂ (LinearMap.mul R A) -
+            (LinearMap.llcomp R A A A).compl₁₂ (LinearMap.mul R A) (LinearMap.mul R A)

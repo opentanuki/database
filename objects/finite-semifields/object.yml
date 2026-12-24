@@ -12,6 +12,7 @@ summary: >-
   isotopy class, or for order 81 their Knuth orbit, in the published
   classifications.
 tags: [algebra, nonassociative-algebra, finite-field, semifield]
+structure: algebra
 
 parameters:
   p:
@@ -63,16 +64,53 @@ properties:
     value: true
     references: [P000268]
     justification: A presemifield has no zero divisors, so multiplication by a nonzero element on either side is injective and hence bijective on the finite space.
+    proof: {graph: other-algebras-properties, node: semifield-division}
   - property: unital
     value: true
     justification: The representative is chosen to be a semifield, which has an identity element.
+    proof: {graph: other-algebras-properties, node: semifield-unital}
   - property: associative
     value: false
     justification: >-
       An associative semifield is a finite division ring, hence a field by
       Wedderburn's theorem, and the label names a class that contains no
       field.
+    proof: {graph: other-algebras-properties, node: semifield-not-associative}
+
 references: [P000268, P000251, P000375]
 
 links:
   Semifield, Wikipedia: https://en.wikipedia.org/wiki/Semifield
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.FiniteSemifields
+  path: definitions/Catalogue/FiniteSemifields.lean
+  declarations:
+    - name: Catalogue.FiniteSemifields
+      lines: [28, 35]
+      source: |-
+        /-- The finite semifield of order `p^N`, for a prime `p`, with structure tensor `T` over the field
+        `ZMod p`: the space `(ZMod p)^N` with the bilinear product
+        `(x ⋆ y) k := ∑ i j, T i j k * x i * y j`, where `T` is the product of a semifield. For the
+        record, `T` is the structure tensor of the semifield representative of the class with the given
+        label. -/
+        abbrev FiniteSemifields (p N : ℕ) [Fact p.Prime] (T : Tensor N N N (ZMod p))
+            (_hT : IsSemifieldTensor p N T) : Type :=
+          StructAlg (ZMod p) T
+    - name: Catalogue.FiniteSemifields.basis
+      lines: [37, 40]
+      source: |-
+        /-- The standard basis `e_0, …, e_{N-1}` of the finite semifield with structure tensor `T`. -/
+        noncomputable def FiniteSemifields.basis (p N : ℕ) [Fact p.Prime] (T : Tensor N N N (ZMod p))
+            (hT : IsSemifieldTensor p N T) : Basis (Fin N) (ZMod p) (FiniteSemifields p N T hT) :=
+          StructAlg.basis
+    - name: Catalogue.IsSemifieldTensor
+      lines: [21, 26]
+      source: |-
+        /-- The structure tensor `T` over `ZMod p` is the product of a semifield: the product
+        `(x ⋆ y) k = ∑ i j, T i j k * x i * y j` on `(ZMod p)^N` has a two-sided identity and
+        `x ⋆ y = 0` only when `x = 0` or `y = 0`. -/
+        def IsSemifieldTensor (p N : ℕ) (T : Tensor N N N (ZMod p)) : Prop :=
+          (∃ e : Fin N → ZMod p, ∀ x : Fin N → ZMod p, T.eval e x = x ∧ T.eval x e = x) ∧
+            ∀ x y : Fin N → ZMod p, T.eval x y = 0 → x = 0 ∨ y = 0

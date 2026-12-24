@@ -10,6 +10,7 @@ summary: >-
   The Lie algebra of all derivations of the truncated polynomial algebra in n
   variables whose p-th powers vanish, over a field of characteristic p.
 tags: [algebra, lie-algebra]
+structure: algebra
 families: [F000163]
 
 parameters:
@@ -61,3 +62,65 @@ references: [P000258, P000357]
 
 links:
   Witt algebra § Over finite fields, Wikipedia: https://en.wikipedia.org/wiki/Witt_algebra#Over_finite_fields
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JacobsonWittAlgebras
+  path: definitions/Catalogue/JacobsonWittAlgebras.lean
+  declarations:
+    - name: Catalogue.JacobsonWittAlgebras
+      lines: [47, 52]
+      source: |-
+        /-- The Jacobson-Witt algebra `W(n; 1)` over a field `F` of characteristic `p`: the Lie algebra of
+        derivations of `F[x_1, …, x_n]/(x_1^p, …, x_n^p)` with basis `x^α ∂_i` and bracket
+        `[f ∂_i, g ∂_j] := f ∂_i(g) ∂_j - g ∂_j(f) ∂_i`, the product of this type. For `n = 0` it is the
+        zero algebra; the record takes `n ≥ 1`. -/
+        abbrev JacobsonWittAlgebras (n p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [CharP F p] : Type _ :=
+          StructAlg F (JacobsonWittAlgebras.tensor n p F)
+    - name: Catalogue.JacobsonWittAlgebras.basis
+      lines: [54, 57]
+      source: |-
+        /-- The basis `x^α ∂_i` of `W(n; 1)`, ordered by `i` and then lexicographically by `α`. -/
+        noncomputable def JacobsonWittAlgebras.basis (n p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
+            [CharP F p] : Basis (Fin (n * p ^ n)) F (JacobsonWittAlgebras n p F) :=
+          StructAlg.basis
+    - name: Catalogue.JacobsonWittAlgebras.tensor
+      lines: [36, 43]
+      source: |-
+        /-- The structure constants of `W(n; 1)`:
+        `[x^α ∂_i, x^β ∂_j] := x^α ∂_i(x^β) ∂_j - x^β ∂_j(x^α) ∂_i`, with `∂_i(x^β) = β_i x^{β - ε_i}` and
+        monomials with an exponent `p` or more read as zero. -/
+        def tensor (n p : ℕ) (R : Type*) [CommRing R] :
+            Tensor (n * p ^ n) (n * p ^ n) (n * p ^ n) R :=
+          fun a b c =>
+            part n R (der n p a) (der n p b) (der n p c) (expo n p a) (expo n p b) (expo n p c) -
+              part n R (der n p b) (der n p a) (der n p c) (expo n p b) (expo n p a) (expo n p c)
+    - name: Catalogue.JacobsonWittAlgebras.part
+      lines: [28, 34]
+      source: |-
+        /-- The coefficient of `x^γ ∂_l` in `x^α ∂_i(x^β) ∂_j = β_i x^{α+β-ε_i} ∂_j`, which is `β_i` when
+        `β_i ≥ 1`, `l = j`, and `γ + ε_i = α + β`, and zero otherwise; `ε_i` is the `i`-th unit vector. -/
+        def part (n : ℕ) (R : Type*) [CommRing R] (i j l : ℕ) (α β γ : Fin n → ℕ) : R :=
+          if l = j ∧ ∃ t : Fin n, (t : ℕ) = i ∧ 1 ≤ β t ∧
+              ∀ s : Fin n, γ s + (if (s : ℕ) = i then 1 else 0) = α s + β s then
+            ((∑ t : Fin n, if (t : ℕ) = i then β t else 0 : ℕ) : R)
+          else 0
+    - name: Catalogue.JacobsonWittAlgebras.der
+      lines: [22, 23]
+      source: |-
+        /-- The index `i - 1` of the derivation `∂_i` of the basis element `x^α ∂_i` at the index `a`. -/
+        def der (n p a : ℕ) : ℕ := a / p ^ n
+    - name: Catalogue.JacobsonWittAlgebras.expo
+      lines: [25, 26]
+      source: |-
+        /-- The exponent vector `α` of the basis element `x^α ∂_i` at the index `a`. -/
+        def expo (n p a : ℕ) : Fin n → ℕ := digitsVec p n (a % p ^ n)
+    - name: Catalogue.digitsVec
+      module: Catalogue.Support.LeibnizNilpotent
+      path: definitions/Catalogue/Support/LeibnizNilpotent.lean
+      lines: [88, 91]
+      source: |-
+        /-- The base-`b` digits of `t` as a vector of length `len`, most significant first: the entry at
+        `i` is `⌊t / b^(len - 1 - i)⌋ mod b`. For `t < b^len` this lists the vectors of digits in
+        lexicographic order as `t` increases. -/
+        def digitsVec (b len t : ℕ) : Fin len → ℕ := fun i => t / b ^ (len - 1 - i) % b

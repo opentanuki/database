@@ -9,6 +9,7 @@ summary: >-
   space that commute with the permutations of the tensor factors, written in
   its basis of orbits of pairs of multi-indices.
 tags: [algebra, associative-algebra, hecke-algebra]
+structure: algebra
 families: [F000172]
 
 parameters:
@@ -41,7 +42,11 @@ construction:
     where the sum runs over representatives of the orbits and $\sim$ means
     lying in the same orbit. The orbits correspond to the $n \times n$ matrices
     of nonnegative integers with entry sum $r$, so the dimension is
-    $\binom{n^2 + r - 1}{r}$.
+    $\binom{n^2 + r - 1}{r}$. The orbit of $(\mathbf i, \mathbf j)$, with
+    $\mathbf i = (i_1, \ldots, i_r)$ and $\mathbf j = (j_1, \ldots, j_r)$, is
+    labelled by the matrix $A$ with
+    $A_{ab} \coloneqq \#\{t : i_t = a,\ j_t = b\}$, and the basis is ordered
+    lexicographically by the entries of $A$ read row by row.
 
 properties:
   - property: associative
@@ -64,3 +69,68 @@ references: [P000273, P000409]
 links:
   Schur algebra, Wikipedia: https://en.wikipedia.org/wiki/Schur_algebra
   Schur Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/SchurAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SchurAlgebras
+  path: definitions/Catalogue/SchurAlgebras.lean
+  declarations:
+    - name: Catalogue.SchurAlgebras
+      lines: [68, 73]
+      source: |-
+        /-- The Schur algebra `S_F(n, r) = End_{F S_r}((F^n)^{⊗r})` over a field `F`, with Green's basis
+        `ξ_A` indexed by the orbits of `S_r` on `I × I`, given by the structure constants `ξ_A ξ_B := ∑_C
+        #{s ∈ I : (p, s) ∼ A, (s, q) ∼ B} ξ_C`. The record takes `n, r ≥ 1`; the definition also accepts
+        `n = 0` and `r = 0`. -/
+        abbrev SchurAlgebras (n r : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (SchurAlgebras.tensor n r F)
+    - name: Catalogue.SchurAlgebras.basis
+      lines: [75, 79]
+      source: |-
+        /-- The basis `ξ_A` of `S_F(n, r)`, in the lexicographic order of the entries of the matrices `A`
+        read row by row. -/
+        noncomputable def SchurAlgebras.basis (n r : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (SchurAlgebras.matrices n r).length) F (SchurAlgebras n r F) :=
+          StructAlg.basis
+    - name: Catalogue.SchurAlgebras.tensor
+      lines: [50, 54]
+      source: |-
+        /-- The structure constants of `S_F(n, r)` in the basis `ξ_A`:
+        `ξ_A ξ_B = ∑_C #{s ∈ I : (p, s) ∼ A, (s, q) ∼ B} ξ_C` with `(p, q)` a representative of `C`. -/
+        def tensor (n r : ℕ) (F : Type*) [Field F] :
+            Tensor (matrices n r).length (matrices n r).length (matrices n r).length F :=
+          fun a b c => (structureConstant n r a b c : F)
+    - name: Catalogue.SchurAlgebras.structureConstant
+      lines: [42, 48]
+      source: |-
+        /-- The coefficient of `ξ_C` in `ξ_A ξ_B`: the number of `s ∈ I` with `(p, s)` in the orbit of
+        `A` and `(s, q)` in the orbit of `B`, for the representative pair `(p, q)` of `C`. -/
+        def structureConstant (n r a b c : ℕ) : ℕ :=
+          let pq := representative n ((matrices n r).getD c [])
+          ((words (List.range n) r).filter fun s =>
+            orbitMatrix n pq.1 s == (matrices n r).getD a [] &&
+              orbitMatrix n s pq.2 == (matrices n r).getD b []).length
+    - name: Catalogue.SchurAlgebras.representative
+      lines: [35, 40]
+      source: |-
+        /-- The representative pair `(i, j)` of the orbit of the matrix `A`: the pairs `(a, b)` listed row
+        by row, each `A_ab` times. -/
+        def representative (n : ℕ) (A : List ℕ) : List ℕ × List ℕ :=
+          let ps := (List.range n).flatMap fun a => (List.range n).flatMap fun b =>
+            List.replicate (A.getD (n * a + b) 0) (a, b)
+          (ps.map Prod.fst, ps.map Prod.snd)
+    - name: Catalogue.SchurAlgebras.matrices
+      lines: [30, 33]
+      source: |-
+        /-- The `n × n` matrices of nonnegative integers with entry sum `r`, written row by row, in
+        lexicographic order. -/
+        def matrices (n r : ℕ) : List (List ℕ) :=
+          (words (List.range (r + 1)) (n * n)).filter fun A => A.sum == r
+    - name: Catalogue.SchurAlgebras.orbitMatrix
+      lines: [24, 28]
+      source: |-
+        /-- The matrix of the orbit of the pair `(i, j)` of words: the list, row by row, of the numbers of
+        positions `t` with `i_t = a` and `j_t = b`, for `0 ≤ a, b < n`. -/
+        def orbitMatrix (n : ℕ) (i j : List ℕ) : List ℕ :=
+          (List.range n).flatMap fun a => (List.range n).map fun b =>
+            ((List.zip i j).filter fun p => p.1 == a && p.2 == b).length

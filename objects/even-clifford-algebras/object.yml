@@ -1,0 +1,203 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000341
+name: Even Clifford algebras
+slug: even-clifford-algebras
+symbol: 'Cl^{+}_{p,q,r}(R)'
+aliases:
+  - Even subalgebras of Clifford algebras
+  - Even geometric algebras
+summary: >-
+  The subalgebras of the degenerate Clifford algebras spanned by the blades of
+  even grade, of dimension 2^(p+q+r-1), which contain the rotors and motors.
+tags:
+  - algebra
+  - associative-algebra
+  - clifford-algebra
+structure: algebra
+
+families: [F000145]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q + r is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $m \coloneqq p + q + r$, and set $\varepsilon_i \coloneqq 0$ for
+    $1 \le i \le r$, $\varepsilon_i \coloneqq 1$ for $r < i \le r + p$, and
+    $\varepsilon_i \coloneqq -1$ for $r + p < i \le m$, the squares of the
+    generators of the degenerate Clifford algebra $Cl_{p,q,r}(R)$. For a subset
+    $A$ of $\{1, \ldots, m\}$ let
+    $\varepsilon(A) \coloneqq \prod_{i \in A}\varepsilon_i$, for subsets $S$ and
+    $T$ let $N(S, T)$ be the number of pairs $(s, t) \in S \times T$ with
+    $s > t$, and write $S \mathbin{\triangle} T$ for their symmetric
+    difference. The even Clifford algebra $Cl^{+}_{p,q,r}(R)$ is the free
+    $R$-module with basis $e_S$ for the subsets $S \subseteq \{1, \ldots, m\}$
+    of even size, ordered by the integer $\sum_{s \in S} 2^{s-1}$, and with the
+    product of $Cl_{p,q,r}(R)$,
+
+    $$e_Se_T \coloneqq (-1)^{N(S, T)}\,\varepsilon(S \cap T)\,e_{S \mathbin{\triangle} T}\,,$$
+
+    which stays in this span, since $|S \mathbin{\triangle} T| = |S| + |T| - 2|S \cap T|$
+    is even. The algebra contains the rotors of the Euclidean and
+    pseudo-Euclidean geometric algebras and the motors of projective geometric
+    algebra, which act on vectors through the sandwich product
+    $x \mapsto Rx\tilde{R}$, where $\tilde{R}$ is the reversion of $R$.
+
+dimension: {expression: '2^(p+q+r-1)'}
+
+references: [P000843, P000844, P000334]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $e_\emptyset$ is the identity.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ecl-unital}
+  - property: associative
+    value: true
+    justification: It is a subalgebra of the associative algebra $Cl_{p,q,r}(R)$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ecl-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: R, predicate: characteristic-equal, value: 2}
+    justification: In characteristic two every sign in the product is $1$, so $e_Se_T = e_Te_S$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ecl-commutative-char-two}
+  - property: commutative
+    value: false
+    assumptions:
+      - parameter: p
+        predicate: custom
+        condition: p + q is at least 1 and p + q + r is at least 3.
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      Let $g$ be a generator whose square $\varepsilon_g$ is not $0$, and let
+      $h$ and $k$ be two further generators. The products of
+      $e_{\{g,h\}}$ and $e_{\{g,k\}}$ in the two orders are
+      $\varepsilon_g e_{\{h,k\}}$ and $-\varepsilon_g e_{\{h,k\}}$ up to a common
+      sign, and these differ when $2 \neq 0$.
+    proof: {graph: clifford-and-exterior-algebras-properties, node: ecl-not-commutative}
+
+relationships:
+  - type: subalgebra-of
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It is spanned by the blades of even grade of $Cl_{p,q,r}(R)$, with the
+      same product.
+  - type: has-specialization
+    object: O000129
+    bindings: {n: {parameter: r}, R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 0}
+      - {parameter: q, predicate: equal, value: 0}
+      - {parameter: r, predicate: at-least, value: 1}
+    description: >-
+      With $p = q = 0$ it is the even exterior algebra on $r$ generators, with
+      the same basis and product.
+  - type: isomorphic-to
+    object: O000004
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 3}
+      - {parameter: q, predicate: equal, value: 0}
+      - {parameter: r, predicate: equal, value: 0}
+    description: >-
+      Sending $i$, $j$, and $k$ to $-e_{\{2,3\}}$, $e_{\{1,3\}}$, and
+      $-e_{\{1,2\}}$ identifies the quaternions with $Cl^{+}_{3,0,0}(R)$, the
+      algebra of rotors of Euclidean three-space.
+  - type: isomorphic-to
+    object: O000342
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 1}
+      - {parameter: q, predicate: equal, value: 3}
+      - {parameter: r, predicate: equal, value: 0}
+    description: >-
+      Sending the generators $e_1$, $e_2$, and $e_3$ of the Pauli algebra to
+      $-e_{\{1,2\}}$, $-e_{\{1,3\}}$, and $-e_{\{1,4\}}$, the
+      products of the generators of square $-1$ with the generator of square
+      $1$, identifies it with $Cl^{+}_{1,3,0}(R)$, the algebra of Lorentz rotors.
+  - type: isomorphic-to
+    object: O000343
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 4}
+      - {parameter: q, predicate: equal, value: 1}
+      - {parameter: r, predicate: equal, value: 0}
+    description: >-
+      Sending $\gamma_0$ to $-e_{\{1,5\}}$ and $\gamma_k$ to
+      $-e_{\{1,k+1\}}$ for $k = 1, 2, 3$ identifies the spacetime algebra
+      with $Cl^{+}_{4,1,0}(R)$, the algebra of conformal rotors.
+
+links:
+  Clifford algebra § Grading, Wikipedia: https://en.wikipedia.org/wiki/Clifford_algebra#Grading
+  Rotor (mathematics), Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.EvenCliffordAlgebras
+  path: definitions/Catalogue/EvenCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.EvenCliffordAlgebras
+      lines: [34, 38]
+      source: |-
+        /-- The even Clifford algebra `Cl⁺_{p,q,r}(R)` over a commutative ring `R`: the span of the blades
+        of even grade of the degenerate Clifford algebra `Cl_{p,q,r}(R)`, in increasing order of their
+        indices, with the product of `Cl_{p,q,r}(R)`. -/
+        abbrev EvenCliffordAlgebras (p q r : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (EvenCliffordAlgebras.tensor p q r R)
+    - name: Catalogue.EvenCliffordAlgebras.basis
+      lines: [40, 44]
+      source: |-
+        /-- The basis of blades `e_S` of even grade of `Cl⁺_{p,q,r}(R)`, ordered by
+        `∑ s ∈ S, 2^(s-1)`; the `k`-th is the blade with index `Blade.even (p + q + r) k`. -/
+        noncomputable def EvenCliffordAlgebras.basis (p q r : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (2 ^ (p + q + r - 1))) R (EvenCliffordAlgebras p q r R) :=
+          StructAlg.basis
+    - name: Catalogue.EvenCliffordAlgebras.tensor
+      lines: [24, 32]
+      source: |-
+        /-- The structure constants of `Cl⁺_{p,q,r}(R)` in its basis of blades of even grade: the `k`-th
+        basis element is the blade with index `Blade.even (p + q + r) k`, and
+        `e_S e_T := (-1)^N(S, T) ε(S ∩ T) e_{S △ T}` as in `Cl_{p,q,r}(R)`. -/
+        def EvenCliffordAlgebras.tensor (p q r : ℕ) (R : Type*) [CommRing R] :
+            Tensor (2 ^ (p + q + r - 1)) (2 ^ (p + q + r - 1)) (2 ^ (p + q + r - 1)) R :=
+          fun a b c =>
+            if Blade.even (p + q + r) a ^^^ Blade.even (p + q + r) b = Blade.even (p + q + r) c then
+              DegenerateCliffordAlgebras.sign p q r R (Blade.even (p + q + r) a) (Blade.even (p + q + r) b)
+            else 0
+    - name: Catalogue.EvenCliffordAlgebras.instRing
+      lines: [75, 81]
+      source: |-
+        /-- `Cl⁺_{p,q,r}(R)` is an associative ring with identity `e_∅`. -/
+        noncomputable instance EvenCliffordAlgebras.instRing (p q r : ℕ) (R : Type*) [CommRing R] :
+            Ring (EvenCliffordAlgebras p q r R) :=
+          StructAlg.ring (StructAlg.basis ⟨0, Nat.two_pow_pos _⟩)
+            (StructAlg.basis_mul_of_tensor (Blade.evenTensor_zero_left _))
+            (StructAlg.mul_basis_of_tensor (Blade.evenTensor_zero_right _))
+            (StructAlg.mul_assoc_of_tensor (Blade.evenTensor_assoc _))
+    - name: Catalogue.EvenCliffordAlgebras.instAlgebra
+      lines: [83, 86]
+      source: |-
+        /-- `Cl⁺_{p,q,r}(R)` is an associative unital `R`-algebra. -/
+        noncomputable instance EvenCliffordAlgebras.instAlgebra (p q r : ℕ) (R : Type*) [CommRing R] :
+            Algebra R (EvenCliffordAlgebras p q r R) :=
+          Algebra.ofModule smul_mul_assoc mul_smul_comm

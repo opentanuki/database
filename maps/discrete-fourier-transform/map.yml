@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001251
+kind: multilinear
+name: Discrete Fourier transform
+slug: discrete-fourier-transform
+symbol: 'x \mapsto \hat{x}'
+
+aliases:
+  - DFT
+  - Fourier transform over the cyclic group C_n
+  - Number-theoretic transform
+
+summary: >-
+  The evaluation of a sequence of length n, read as a polynomial, at the
+  powers of a principal n-th root of unity, which is the Fourier transform of
+  the cyclic group of order n.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the transform.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+  omega:
+    type: scalar
+    description: A principal $n$-th root of unity in $R$.
+    constraints:
+      - >-
+        omega^n = 1, and the sum of omega^(jl) over 0 <= j < n is 0 for every
+        0 < l < n. Over a field in which n is nonzero, this means that omega is a
+        primitive n-th root of unity.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: '\hat{x}'
+  dimension: {expression: 'n'}
+  description: >-
+    The values $\hat{x}_0, \ldots, \hat{x}_{n-1}$ of the transform, in the
+    coordinate space $R^n$.
+
+definition:
+  type: formula
+  description: >-
+    Write $x = \sum_{j<n} x_je_j$, so that $\hat{x}_k$ is the value at
+    $\omega^k$ of the polynomial $\sum_j x_jt^j$. The transform of $x$ is the
+    vector with the coordinates
+  expression: >-
+    \hat{x}_k \coloneqq \sum_{j=0}^{n-1} \omega^{jk}\,x_j\,, \qquad 0 \le k < n\,.
+
+relationships:
+  - type: specialization-of
+    map: M000688
+    bindings:
+      G: {literal: 'the cyclic group C_n of order n'}
+      R: {parameter: R}
+      k: {parameter: n}
+      sizes: {literal: '(1, ..., 1)'}
+      rho: {literal: 'the characters e_j -> omega^(jk) for 0 <= k < n'}
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: invertible, value: {expression: 'n'}}
+    description: >-
+      When $R$ is a field in which $n$ is invertible, the characters
+      $e_j \mapsto \omega^{jk}$ for $0 \le k < n$ are the $n$ irreducible
+      representations of $C_n$, all of degree one, and the transform is the
+      group algebra Fourier transform for this choice.
+  - type: specialization-of
+    map: M001262
+    bindings:
+      d: 1
+      sizes: {literal: '(n)'}
+      N: {parameter: n}
+      R: {parameter: R}
+      roots: {literal: '(omega)'}
+    description: It is the multidimensional discrete Fourier transform with a single dimension.
+
+references: [P000855, P000319, P000858]
+
+links:
+  Discrete Fourier transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform
+  Discrete Fourier transform over a ring, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring
+  Discrete Fourier Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteFourierTransform.html
+
+featured_specializations:
+  - domain: D000013
+    parameters: {omega: {literal: 'e^(-2 pi i/n)'}}
+    name: Complex discrete Fourier transform
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CyclicGroupAlgebras
+  path: definitions/Catalogue/CyclicGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.discreteFourierTransform
+      lines: [53, 58]
+      source: |-
+        /-- The discrete Fourier transform of length `n` for a principal `n`-th root of unity `ω`:
+        `x ↦ x̂` with `x̂_k := ∑ j < n, ω^(jk) x_j`. -/
+        noncomputable def discreteFourierTransform (n : ℕ) (R : Type*) [CommRing R] (ω : R)
+            (_hω : IsPrincipalRoot ω n) : CyclicGroupAlgebras n R →ₗ[R] (Fin n → R) :=
+          (Matrix.of fun k j : Fin n => ω ^ ((j : ℕ) * k)).mulVecLin ∘ₗ
+            (CyclicGroupAlgebras.basis n R).equivFun.toLinearMap

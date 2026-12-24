@@ -14,6 +14,7 @@ tags:
   - associative-algebra
   - matrix-algebra
   - matrix-multiplication
+structure: algebra
 
 families: [F000141]
 
@@ -53,9 +54,11 @@ properties:
   - property: unital
     value: true
     justification: The tuple of identity matrices is the identity.
+    proof: {graph: algebras-of-matrices-properties, node: pma-unital}
   - property: associative
     value: true
     justification: The product is associative in each factor.
+    proof: {graph: algebras-of-matrices-properties, node: pma-associative}
   - property: semisimple
     value: true
     assumptions:
@@ -64,3 +67,64 @@ properties:
       Each factor $M_{n_l}(R)$ is a direct sum of simple left modules, its
       columns, and hence so is their product.
     references: [P000314]
+    proof: {graph: algebras-of-matrices-properties, node: pma-semisimple}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: sizes, predicate: custom, condition: "Every size $n_l$ is at most 1."}
+    justification: >-
+      Each factor $M_{n_l}(R)$ with $n_l \le 1$ is commutative, and hence so is their product.
+    proof: {graph: algebras-of-matrices-properties, node: pma-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: sizes, predicate: custom, condition: "Some size $n_l$ is at least 2."}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The matrix units $E_{12}$ and $E_{21}$ of a factor with $n_l \ge 2$ do not commute.
+    proof: {graph: algebras-of-matrices-properties, node: pma-not-commutative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ProductsOfMatrixAlgebras
+  path: definitions/Catalogue/ProductsOfMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.ProductsOfMatrixAlgebras
+      lines: [21, 24]
+      source: |-
+        /-- The algebra `M_{n_1}(R) × ⋯ × M_{n_k}(R)` of `k`-tuples of square matrices of the sizes `n l`
+        over a commutative ring `R`, multiplied factor by factor. -/
+        abbrev ProductsOfMatrixAlgebras (k : ℕ) (n : Fin k → ℕ) (R : Type*) [CommRing R] : Type _ :=
+          (l : Fin k) → Matrix (Fin (n l)) (Fin (n l)) R
+    - name: Catalogue.ProductsOfMatrixAlgebras.basis
+      lines: [26, 31]
+      source: |-
+        /-- The basis of matrix units of the factors, ordered first by factor and then by rows: counting
+        factors, rows, and columns from `0`, the element with index `n_0² + ⋯ + n_{l-1}² + n_l i + j` is the
+        matrix unit `E_ij` of the factor `l`. -/
+        noncomputable def ProductsOfMatrixAlgebras.basis (k : ℕ) (n : Fin k → ℕ) (R : Type*)
+            [CommRing R] : Basis (Fin (∑ l, n l * n l)) R (ProductsOfMatrixAlgebras k n R) :=
+          (Pi.basis fun l => MatrixAlgebras.basis (n l) R).reindex finSigmaFinEquiv
+    - name: Catalogue.ProductsOfMatrixAlgebras.basis_apply
+      lines: [33, 40]
+      source: |-
+        /-- The basis element of the index of `(l, n_l i + j)` is the tuple with the matrix unit `E_ij` in
+        the factor `l` and zero in the others. -/
+        theorem ProductsOfMatrixAlgebras.basis_apply (k : ℕ) (n : Fin k → ℕ) (R : Type*) [CommRing R]
+            (l : Fin k) (i j : Fin (n l)) :
+            ProductsOfMatrixAlgebras.basis k n R (finSigmaFinEquiv ⟨l, finProdFinEquiv (i, j)⟩) =
+              Pi.single l (Matrix.single i j 1) := by
+          rw [ProductsOfMatrixAlgebras.basis, Basis.reindex_apply, Equiv.symm_apply_apply,
+            Pi.basis_apply, MatrixAlgebras.basis_apply]
+    - name: Catalogue.ProductsOfMatrixAlgebras.basis_repr
+      lines: [42, 49]
+      source: |-
+        /-- The coordinate of index `n_0² + ⋯ + n_{l-1}² + n_l i + j` of a tuple is the entry `(i, j)` of
+        its factor `l`, counting from `0`. -/
+        theorem ProductsOfMatrixAlgebras.basis_repr (k : ℕ) (n : Fin k → ℕ) (R : Type*) [CommRing R]
+            (x : ProductsOfMatrixAlgebras k n R) (l : Fin k) (i j : Fin (n l)) :
+            (ProductsOfMatrixAlgebras.basis k n R).repr x (finSigmaFinEquiv ⟨l, finProdFinEquiv (i, j)⟩) =
+              x l i j := by
+          rw [ProductsOfMatrixAlgebras.basis, Basis.repr_reindex_apply, Equiv.symm_apply_apply,
+            Pi.basis_repr, MatrixAlgebras.basis_repr]

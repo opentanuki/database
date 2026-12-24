@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001041
+kind: rational
+name: Multicomplex inverse
+slug: multicomplex-inverse
+symbol: 'Z \mapsto Z^{-1}'
+
+summary: >-
+  The inverse of an invertible multicomplex number, computed by dividing its conjugation by its
+  norm, which has one unit fewer.
+
+tags: [algebra, hypercomplex, associative-algebra]
+
+operation: inverse
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The number of imaginary units.
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000308
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'Z^{-1}'
+  object: O000308
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: recurrence
+  coefficient_ring: D000002
+  description: >-
+    Let $Z$ be an element of $\mathbb{C}_n(R)$. For $n = 0$ it lies in $R$, and its inverse is its
+    inverse in $R$. For $n \ge 1$, let $Z^{\dagger}$ be its conjugation and $N(Z) \coloneqq
+    ZZ^{\dagger}$ its norm in $\mathbb{C}_{n-1}(R)$, invert $N(Z)$ in $\mathbb{C}_{n-1}(R)$ by the
+    same rule, and set
+  expression: >-
+    Z^{-1} \coloneqq N(Z)^{-1}\,Z^{\dagger}\,.
+
+relationships:
+  - type: uses
+    map: M001039
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    description: >-
+      It multiplies the conjugation by the inverse of the norm.
+
+references: [P000806, P000807]
+
+links:
+  Multicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Multicomplex_number
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MulticomplexNumbers
+  path: definitions/Catalogue/MulticomplexNumbers.lean
+  declarations:
+    - name: Catalogue.multicomplexInverse
+      lines: [158, 163]
+      source: |-
+        /-- The multicomplex inverse `Z⁻¹ := N(Z)⁻¹ Z†`, with `N(Z)` inverted in `ℂ_{n-1}` by the same
+        rule and the inverse in the field for `n = 0` (`MulticomplexNumbers.inv`), as rational functions of
+        the coordinates of `Z` over a field `F`. -/
+        noncomputable def multicomplexInverse (n : ℕ) (F : Type*) [Field F] :
+            Fin (2 ^ n) → StraightLine.Division.RatFun (2 ^ n) F :=
+          MulticomplexNumbers.inv n (StraightLine.Division.vars (2 ^ n) F)
+    - name: Catalogue.MulticomplexNumbers.inv
+      lines: [141, 156]
+      source: |-
+        /-- The inverse in `ℂ_n(K)` over a field `K`, on coordinates, by recursion on `n`: for `n = 0` the
+        inverse in `K`, and for `Z = z₁ + z₂ i_{n+1}` the element
+        `Z⁻¹ := N(Z)⁻¹ Z† = N(Z)⁻¹ z₁ - (N(Z)⁻¹ z₂) i_{n+1}`, where `N(Z) := z₁^2 + z₂^2` is inverted in
+        `ℂ_n(K)` by the same rule and the products are computed with the structure constants of
+        `ℂ_n(K)`. -/
+        noncomputable def MulticomplexNumbers.inv {K : Type*} [Field K] :
+            (n : ℕ) → (Fin (2 ^ n) → K) → (Fin (2 ^ n) → K)
+          | 0, z => fun _ => (z ⟨0, Nat.two_pow_pos 0⟩)⁻¹
+          | n + 1, z =>
+            have h : 2 ^ (n + 1) = 2 ^ n * 2 := pow_succ 2 n
+            let z₁ : Fin (2 ^ n) → K := fun a => z ⟨a, by have := a.2; omega⟩
+            let z₂ : Fin (2 ^ n) → K := fun a => z ⟨2 ^ n + a, by have := a.2; omega⟩
+            let T := MulticomplexNumbers.tensor n K
+            let w := MulticomplexNumbers.inv n (T.eval z₁ z₁ + T.eval z₂ z₂)
+            fun c => if hc : (c : ℕ) < 2 ^ n then T.eval w z₁ ⟨c, hc⟩
+              else -T.eval w z₂ ⟨c - 2 ^ n, by have := c.2; omega⟩

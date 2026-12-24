@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001265
+kind: multilinear
+name: Discrete cosine transform of type III
+slug: discrete-cosine-transform-iii
+symbol: '\mathrm{DCT{-}III}_n'
+
+aliases:
+  - DCT-III
+  - DCT-3
+  - Inverse DCT
+
+summary: >-
+  The discrete cosine transform of type III of a real sequence of length n,
+  which up to the factor 2/n is the inverse of the DCT-II.
+
+tags:
+  - linear-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the sequence.
+  K:
+    type: field
+    domain: D000001
+    description: The field of real numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: A real sequence $x_0, \ldots, x_{n-1}$.
+output:
+  symbol: X
+  dimension: {expression: 'n'}
+  description: The coefficients $X_0, \ldots, X_{n-1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000001
+  description: >-
+    For $0 \le k < n$, the coefficient $X_k$ samples the cosines of frequencies
+    $0, \ldots, n - 1$ at the midpoint $k + \tfrac{1}{2}$, with the constant
+    term halved,
+  expression: >-
+    X_k \coloneqq \tfrac{1}{2}x_0 + \sum_{j=1}^{n-1} x_j\cos\Bigl(\frac{\pi}{n}j\bigl(k + \tfrac{1}{2}\bigr)\Bigr)\,, \qquad 0 \le k < n\,.
+
+relationships:
+  - type: derived-from
+    map: M001264
+    bindings: {n: {parameter: n}, K: {parameter: K}}
+    description: >-
+      Its matrix is the transpose of the matrix of the DCT-II with the first
+      column halved, and $\frac{2}{n}$ times the DCT-III is the inverse of the
+      DCT-II.
+
+references: [P000860, P000861]
+
+links:
+  Discrete cosine transform § DCT-III, Wikipedia: https://en.wikipedia.org/wiki/Discrete_cosine_transform#DCT-III
+  Discrete Cosine Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteCosineTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DiscreteCosineTransformIII
+  path: definitions/Catalogue/Maps/DiscreteCosineTransformIII.lean
+  declarations:
+    - name: Catalogue.discreteCosineTransformIII
+      lines: [12, 18]
+      source: |-
+        /-- The type-III discrete cosine transform of length `n` over the real numbers:
+        `X_k := x_0/2 + ∑ j = 1, …, n - 1, x_j cos((π/n) j (k + 1/2))` for `0 ≤ k < n`, whose matrix has
+        the entry `1/2` in column `0` and `cos((π/n) j (k + 1/2))` in column `j ≥ 1`. The definition also
+        accepts `n = 0`, which the record excludes, and agrees with the record for `n ≥ 1`. -/
+        noncomputable def discreteCosineTransformIII (n : ℕ) : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ) :=
+          (Matrix.of fun k j : Fin n =>
+            if (j : ℕ) = 0 then 1 / 2 else Real.cos (Real.pi / n * j * ((k : ℝ) + 1 / 2))).mulVecLin

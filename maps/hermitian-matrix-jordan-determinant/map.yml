@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001561
+kind: polynomial
+name: Complex Hermitian matrix Jordan algebra determinant
+slug: hermitian-matrix-jordan-determinant
+symbol: 'x \mapsto \det(x)'
+
+summary: >-
+  The determinant of the Euclidean Jordan algebra of complex Hermitian
+  matrices, the real determinant of the matrix, written as a polynomial in the
+  real coordinates of the algebra.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, polynomial]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000230
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: D
+  dimension: 1
+  description: >-
+    The determinant, as a real number.
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000230
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: determinant
+  description: >-
+    Write $x_{ij}$ for the entries of a Hermitian matrix $x$ in
+    $H_n(\mathbb{C})$, so that $x_{ji} = \bar{x}_{ij}$, and $S_n$ for the group
+    of permutations of $\{1, \ldots, n\}$. The determinant of $x$ is $(-1)^n$
+    times the constant term of its generic minimal polynomial
+    $\det(\lambda I - x)$, and it is real, since it equals its own complex
+    conjugate $\det(\bar{x}^{\mathsf T})$:
+  expression: >-
+    \det(x) \coloneqq \sum_{\pi \in S_n} \operatorname{sgn}(\pi) \prod_{i=1}^{n} x_{i\pi(i)}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000653
+    description: >-
+      It is the determinant of complex $n \times n$ matrices over the real
+      numbers, with $d = 2$ and $g = y^2 + 1$, restricted to the Hermitian
+      matrices, whose determinants are real.
+
+references: [P000910, P000912]
+
+links:
+  Determinant, Wikipedia: https://en.wikipedia.org/wiki/Determinant
+  Determinant, Wolfram MathWorld: https://mathworld.wolfram.com/Determinant.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasComplexHermitianMatrices
+  path: definitions/Catalogue/JordanAlgebrasComplexHermitianMatrices.lean
+  declarations:
+    - name: Catalogue.hermitianMatrixJordanDeterminant
+      lines: [131, 137]
+      source: |-
+        /-- The determinant `det(x) := ∑_π sgn(π) ∏ i, x_{iπ(i)}` of a Hermitian matrix `x` in
+        `H_n(F[i])`, which lies in `F`: the real part of the determinant of the Hermitian matrix with
+        polynomial entries, as a polynomial in the coordinates of `x`. -/
+        noncomputable def hermitianMatrixJordanDeterminant (n : ℕ) (F : Type*) [Field F] :
+            Fin 1 → MvPolynomial (Fin (n * n)) F :=
+          fun _ => (JordanAlgebrasComplexHermitianMatrices.toMatrix n (MvPolynomial (Fin (n * n)) F)
+            fun a => X a).det.re
+    - name: Catalogue.JordanAlgebrasComplexHermitianMatrices.toMatrix
+      lines: [56, 60]
+      source: |-
+        /-- The Hermitian matrix `∑ a, x a • E_a` with coordinates `x` in the basis of `H_n(R[i])`, over a
+        commutative ring `R`. -/
+        noncomputable def toMatrix (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n * n) → R) →ₗ[R] Matrix (Fin n) (Fin n) (QuadraticAlgebra R (-1) 0) :=
+          Fintype.linearCombination R fun a => basisMatrix n R a

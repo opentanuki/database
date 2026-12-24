@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001462
+kind: polynomial
+name: Power series power
+slug: power-series-power
+symbol: 'f \mapsto f^{\alpha} \bmod x^n'
+
+aliases:
+  - Power of a truncated power series
+  - Binomial series of a truncated power series
+
+summary: >-
+  The power, with an exponent α from the base ring, of a truncated power series
+  with constant coefficient 1, over a ring in which 1, 2, ..., n - 1 are
+  invertible.
+
+tags:
+  - polynomial
+  - polynomial-quotient
+  - local-algebra
+
+objects: [O000110]
+
+polynomial:
+  equality: formal
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of coefficients kept.
+    constraints:
+      - The number n is at least 2.
+  alpha:
+    type: scalar
+    description: The exponent $\alpha$, an element of $R$.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+    constraints:
+      - Every integer from 1 to n - 1 is invertible in R.
+
+base_ring: R
+
+inputs:
+  - symbol: f
+    dimension: {expression: 'n-1', latex: 'n-1'}
+    description: >-
+      The coefficients $f_1, \ldots, f_{n-1}$ of an element
+      $f = 1 + f_1x + \cdots + f_{n-1}x^{n-1}$ of $R[x]/(x^n)$ with constant
+      coefficient $1$.
+output:
+  symbol: P
+  dimension: {expression: 'n-1', latex: 'n-1'}
+  description: >-
+    The coefficients $P_1, \ldots, P_{n-1}$ of
+    $f^{\alpha} = 1 + P_1x + \cdots + P_{n-1}x^{n-1}$.
+
+definition:
+  type: formula
+  description: >-
+    For $0 \le k < n$ let
+    $\binom{\alpha}{k} \coloneqq \alpha(\alpha - 1)\cdots(\alpha - k + 1)/k!$,
+    which is defined because $k!$ is invertible. The power of $f$ with
+    exponent $\alpha$ is the binomial series of $f - 1$, which equals
+    $\exp(\alpha\log(f))$ and, for a nonnegative integer $\alpha$, the
+    ordinary power of $f$ in $R[x]/(x^n)$:
+  expression: >-
+    f^{\alpha} \coloneqq \sum_{k=0}^{n-1} \binom{\alpha}{k} (f - 1)^k = 1 + \sum_{i=1}^{n-1} P_i\,x^i\,.
+
+relationships:
+  - type: uses
+    map: M001460
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: The power is $\exp(\alpha\log(f))$, which takes one logarithm.
+    references: [P000901]
+  - type: uses
+    map: M001459
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: The power is $\exp(\alpha\log(f))$, which takes one exponential.
+    references: [P000901]
+
+references: [P000901, P000319]
+
+links:
+  Formal power series § Power series raised to powers, Wikipedia: https://en.wikipedia.org/wiki/Formal_power_series#Power_series_raised_to_powers
+  Formal Power Series, Wolfram MathWorld: https://mathworld.wolfram.com/FormalPowerSeries.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.powerSeriesPower
+      lines: [116, 123]
+      source: |-
+        /-- The power series power with exponent `α ∈ R`: for `f = 1 + f_1x + ⋯ + f_{n-1}x^(n-1)` in
+        `R[x]/(x^n)`, the coefficients `P_1, …, P_{n-1}` of `f^α := ∑ k < n, (α choose k) (f - 1)^k` with
+        `(α choose k) := α(α - 1)⋯(α - k + 1)/k!`, where every integer from `1` to `n - 1` is invertible in
+        `R`. -/
+        noncomputable def powerSeriesPower (n : ℕ) (R : Type*) [CommRing R] (α : R)
+            (_h : ∀ k : ℕ, 0 < k → k < n → IsUnit (k : R)) : Fin (n - 1) → MvPolynomial (Fin (n - 1)) R :=
+          TruncatedPolynomialAlgebras.seriesCoords n R fun k =>
+            (∏ i ∈ range k, (α - i)) * Ring.inverse (k.factorial : R)
+    - name: Catalogue.TruncatedPolynomialAlgebras.seriesCoords
+      lines: [71, 77]
+      source: |-
+        /-- The coefficients `1, …, n - 1` of `∑ k < n, a_k g^k` in `R[x]/(x^n)`, for the generic element
+        `g = g_1x + ⋯ + g_{n-1}x^(n-1)` of the ideal `(x)`, as polynomials in `g_1, …, g_{n-1}`. -/
+        noncomputable def TruncatedPolynomialAlgebras.seriesCoords (n : ℕ) (R : Type*) [CommRing R]
+            (a : ℕ → R) : Fin (n - 1) → MvPolynomial (Fin (n - 1)) R :=
+          fun o => ∑ k ∈ range n, C (a k) *
+            coordPow (TruncatedPolynomialAlgebras.basis n R) (MvPolynomial (Fin (n - 1)) R)
+              (TruncatedPolynomialAlgebras.idealElement n fun j => X j) k ⟨o + 1, by omega⟩
+    - name: Catalogue.TruncatedPolynomialAlgebras.idealElement
+      lines: [65, 69]
+      source: |-
+        /-- The coordinates `(0, g_1, …, g_{n-1})` in the basis `1, x, …, x^(n - 1)` of the element
+        `g_1x + ⋯ + g_{n-1}x^(n-1)` of the ideal `(x)`. -/
+        def TruncatedPolynomialAlgebras.idealElement (n : ℕ) {S : Type*} [Zero S] (g : Fin (n - 1) → S) :
+            Fin n → S :=
+          fun j => if h : (j : ℕ) = 0 then 0 else g ⟨j - 1, by omega⟩

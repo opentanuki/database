@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+
+id: O000379
+name: Quadratic extension fields for pairings
+slug: pairing-quadratic-extension-fields
+symbol: '\mathbb{F}_{p^2}'
+aliases:
+  - Fp2
+  - Base of the pairing extension tower
+summary: >-
+  The quadratic extension of a prime field obtained by adjoining a square root
+  of a non-square, the first step of the extension tower in which pairings are
+  computed.
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient]
+structure: algebra
+
+families: [F000185]
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints: [The prime p is greater than 3.]
+  beta:
+    type: scalar
+    description: >-
+      A non-square in $K$, such as $-1$ when $p \equiv 3 \pmod 4$.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints: [K is the field of integers modulo p.]
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be the prime field with $p$ elements and $\beta$ a non-square
+    in $K$. The field is the quotient $K[u]/(u^2 - \beta)$, with basis
+    $1, u$, so that $u^2 = \beta$. For $a_0, a_1, b_0, b_1 \in K$ the
+    product is
+
+    $$(a_0 + a_1u)(b_0 + b_1u) \coloneqq (a_0b_0 + \beta a_1b_1) + (a_0b_1 + a_1b_0)\,u\,.$$
+
+dimension: 2
+basis: ['1', 'u']
+
+relationships:
+  - type: specialization-of
+    object: O000118
+    bindings: {n: 2, g: {literal: 'y^2 - beta'}, K: {parameter: K}}
+    description: >-
+      It is the extension of degree 2 of the prime field, in the polynomial
+      basis of $y^2 - \beta$, with $u$ corresponding to $y$.
+
+references: [P000883, P000881, P000325]
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: pq-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $K[u]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: pq-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $K[u]$ to the quotient.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: pq-commutative}
+  - property: field
+    value: true
+    justification: >-
+      Since $\beta$ is not a square, $u^2 - \beta$ has no root in $K$ and is
+      irreducible, so $(u^2 - \beta)$ is a maximal ideal.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: pq-field}
+  - property: simple
+    value: true
+    justification: A field has no ideals other than $0$ and itself.
+    proof: {graph: fields-and-rings-of-cryptography-properties, node: pq-simple}
+
+featured_specializations:
+  - parameters: {p: 4002409555221667393417789825735904156556882819939007885332058136124031650490837864442687629129015664037894272559787, beta: -1}
+    name: BLS12-381 field Fp2
+  - parameters: {p: 6701817056313037086248947066310538444882082605308124576230408038843357549886356779857393369967010764802541005796711440355753503701056323603, beta: -1}
+    name: BN462 field Fp2
+
+featured_maps: [M001366, M001367, M001368, M001369, M001370]
+
+links:
+  Pairing-based cryptography, Wikipedia: https://en.wikipedia.org/wiki/Pairing-based_cryptography
+  Field extension, Wikipedia: https://en.wikipedia.org/wiki/Field_extension
+  Extension Field, Wolfram MathWorld: https://mathworld.wolfram.com/ExtensionField.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PairingQuadraticExtensionFields
+  path: definitions/Catalogue/PairingQuadraticExtensionFields.lean
+  declarations:
+    - name: Catalogue.PairingQuadraticExtensionFields
+      lines: [19, 23]
+      source: |-
+        /-- The quadratic extension `K[u]/(u^2 - β)` of `K := ZMod p` (the prime field when `p` is prime),
+        in which
+        `(a_0 + a_1u)(b_0 + b_1u) = (a_0b_0 + βa_1b_1) + (a_0b_1 + a_1b_0)u`. -/
+        abbrev PairingQuadraticExtensionFields (p : ℕ) (β : ZMod p) : Type :=
+          AdjoinRoot (Polynomial.X ^ 2 - Polynomial.C β)
+    - name: Catalogue.PairingQuadraticExtensionFields.basis
+      lines: [25, 28]
+      source: |-
+        /-- The basis `1, u` of `K[u]/(u^2 - β)`. -/
+        noncomputable def PairingQuadraticExtensionFields.basis (p : ℕ) (β : ZMod p) :
+            Basis (Fin 2) (ZMod p) (PairingQuadraticExtensionFields p β) :=
+          monicQuotientBasis _ 2 (by compute_degree!) (by simp)

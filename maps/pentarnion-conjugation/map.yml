@@ -38,3 +38,29 @@ definition:
     Write $x = a + bI + cJ + dK + eL$. Its conjugate is
   expression: >-
     \bar{x} \coloneqq 2a - x\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Pentarnions
+  path: definitions/Catalogue/Pentarnions.lean
+  declarations:
+    - name: Catalogue.pentarnionConjugation
+      lines: [74, 80]
+      source: |-
+        /-- Pentarnion conjugation `x ↦ x̄ := 2a - x` for `x = a + bI + cJ + dK + eL`, which is
+        `a - bI - cJ - dK - eL`. -/
+        def pentarnionConjugation (R : Type*) [CommRing R] : Pentarnions R →ₗ[R] Pentarnions R :=
+          Hypercomplex.structAlgLinear
+            { toFun := fun x => Pi.single 0 (2 * x 0) - x
+              map_add' := fun x y => by funext k; fin_cases k <;> simp <;> ring
+              map_smul' := fun c x => by funext k; fin_cases k <;> simp; ring }
+    - name: Catalogue.Hypercomplex.structAlgLinear
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [100, 104]
+      source: |-
+        /-- A linear map of `Fin d → R` as a linear map of `StructAlg R T`, whose elements are their
+        coordinate vectors. -/
+        def structAlgLinear {R : Type*} [CommRing R] {d : ℕ} {T : Tensor d d d R}
+            (f : (Fin d → R) →ₗ[R] (Fin d → R)) : StructAlg R T →ₗ[R] StructAlg R T :=
+          f

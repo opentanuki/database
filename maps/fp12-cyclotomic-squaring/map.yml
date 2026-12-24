@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001376
+kind: polynomial
+name: Fp¹² cyclotomic squaring
+slug: fp12-cyclotomic-squaring
+symbol: 'a \mapsto a'''
+
+aliases:
+  - Fp12 cyclotomic squaring
+  - Granger-Scott squaring
+
+summary: >-
+  The squaring formula of Granger and Scott for the degree-12 pairing field,
+  a polynomial map with three squarings in the field with p⁴ elements that
+  agrees with squaring on the cyclotomic subgroup, where the final
+  exponentiation of a pairing works.
+
+tags: [algebra, squaring, finite-field, field-extension]
+
+operation: cyclotomic-squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: false}
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints: [The prime p is greater than 3.]
+  beta:
+    type: scalar
+    description: A non-square in $K$.
+  xi:
+    type: element
+    description: >-
+      An element $\xi = \xi_0 + \xi_1u$ of $K[u]/(u^2 - \beta)$ that is neither
+      a square nor a cube.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints: [K is the field of integers modulo p.]
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000381
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+output:
+  symbol: "a'"
+  object: O000381
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $F \coloneqq K[u]/(u^2 - \beta)$, and write the input as
+    $a = c_0 + c_1v + c_2v^2 + (d_0 + d_1v + d_2v^2)\,w$ with $c_i, d_i \in F$.
+    The element $s \coloneqq vw$ satisfies $s^2 = v^3 = \xi$, so
+    $F[s] = F + Fs$ is the subfield with $p^4$ elements, and its conjugation
+    over $F$ is $\overline{t_0 + t_1s} \coloneqq t_0 - t_1s$. Let
+    $A \coloneqq c_0 + d_1s$, $B \coloneqq d_0 + c_2s$, and $C \coloneqq c_1 + d_2s$,
+    so that $a = A + Bw + Cw^2$. The output is
+    $a' \coloneqq A' + B'w + C'w^2$, read back in the same way as
+    $A' = c'_0 + d'_1s$, $B' = d'_0 + c'_2s$, and $C' = c'_1 + d'_2s$, where the
+    formulas below are computed in $F[s]$. On the cyclotomic subgroup, the
+    elements $a$ with $a^{p^4 - p^2 + 1} = 1$, which contains every value of
+    a pairing after the easy part of the final exponentiation, $a'$ equals
+    $a^2$, whereas outside it the two maps can differ.
+  expression: >-
+    A' \coloneqq 3A^2 - 2\bar{A}\,, \qquad B' \coloneqq 3s\,C^2 + 2\bar{B}\,, \qquad C' \coloneqq 3B^2 - 2\bar{C}\,.
+
+relationships:
+  - type: derived-from
+    map: M001375
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+    description: >-
+      It agrees with squaring in the degree-12 pairing field on the cyclotomic
+      subgroup.
+
+references: [P000882, P000883]
+
+links:
+  Pairing-based cryptography, Wikipedia: https://en.wikipedia.org/wiki/Pairing-based_cryptography
+  Cyclotomic polynomial, Wikipedia: https://en.wikipedia.org/wiki/Cyclotomic_polynomial
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PairingDegree12ExtensionFields
+  path: definitions/Catalogue/PairingDegree12ExtensionFields.lean
+  declarations:
+    - name: Catalogue.fp12CyclotomicSquaring
+      lines: [103, 126]
+      source: |-
+        /-- `Fp¹²` cyclotomic squaring. Write `a = c_0 + c_1v + c_2v^2 + (d_0 + d_1v + d_2v^2)w` with
+        `c_k, d_k ∈ F`, whose coordinates are those of index `2k + i` and `6 + 2k + i`, let `s := vw` with
+        `s^2 = ξ`, and let `A := c_0 + d_1s`, `B := d_0 + c_2s`, `C := c_1 + d_2s`. With
+        `(x_0 + x_1s)^2 = (x_0^2 + ξx_1^2) + 2x_0x_1s` and the conjugation `t_0 + t_1s ↦ t_0 - t_1s`, the
+        output is read back from `A' := 3A^2 - 2Ā = c'_0 + d'_1s`, `B' := 3sC^2 + 2B̄ = d'_0 + c'_2s`, and
+        `C' := 3B^2 - 2C̄ = c'_1 + d'_2s`, so that
+        `c'_0 = 3(c_0^2 + ξd_1^2) - 2c_0`, `d'_1 = 6c_0d_1 + 2d_1`, `d'_0 = 6ξc_1d_2 + 2d_0`,
+        `c'_2 = 3(c_1^2 + ξd_2^2) - 2c_2`, `c'_1 = 3(d_0^2 + ξc_2^2) - 2c_1`, and `d'_2 = 6d_0c_2 + 2d_2`,
+        with the products in `F`. The coordinates of `a'` are given as polynomials in those of `a`. -/
+        noncomputable def fp12CyclotomicSquaring (p : ℕ) (β : ZMod p)
+            (ξ : PairingQuadraticExtensionFields p β) : Fin 12 → MvPolynomial (Fin 12) (ZMod p) :=
+          let S := MvPolynomial (Fin 12) (ZMod p)
+          let m : (Fin 2 → S) → (Fin 2 → S) → Fin 2 → S :=
+            coordMul (PairingQuadraticExtensionFields.basis p β) S
+          let x : Fin 2 → S := fun i => C ((PairingQuadraticExtensionFields.basis p β).repr ξ i)
+          let c : Fin 3 → Fin 2 → S := fun k i => X ⟨2 * k + i, by omega⟩
+          let d : Fin 3 → Fin 2 → S := fun k i => X ⟨6 + 2 * k + i, by omega⟩
+          let c' : Fin 3 → Fin 2 → S := ![3 • (m (c 0) (c 0) + m x (m (d 1) (d 1))) - 2 • c 0,
+            3 • (m (d 0) (d 0) + m x (m (c 2) (c 2))) - 2 • c 1,
+            3 • (m (c 1) (c 1) + m x (m (d 2) (d 2))) - 2 • c 2]
+          let d' : Fin 3 → Fin 2 → S := ![6 • m x (m (c 1) (d 2)) + 2 • d 0,
+            6 • m (c 0) (d 1) + 2 • d 1, 6 • m (d 0) (c 2) + 2 • d 2]
+          fun o => (if (o : ℕ) < 6 then c' ⟨o / 2 % 3, by omega⟩ else d' ⟨o / 2 % 3, by omega⟩)
+            ⟨o % 2, by omega⟩

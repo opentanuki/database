@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001108
+kind: multilinear
+name: Band matrix-vector product
+slug: band-matrix-vector-product
+symbol: '(A, v) \mapsto Av'
+aliases:
+  - Banded matrix-vector multiplication
+
+summary: >-
+  The product of an n by n band matrix with lower bandwidth p and upper
+  bandwidth q, given by its entries in the band, with a vector of length n.
+
+tags:
+  - linear-algebra
+  - structured-matrix
+  - bilinear-complexity
+
+operation: matrix-vector-product
+objects: [O000100]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+  n:
+    type: positive-integer
+    description: Number of rows and columns of the matrix and length of the vector.
+  p:
+    type: nonnegative-integer
+    description: Lower bandwidth, the number of nonzero diagonals below the main diagonal.
+    constraints: [The lower bandwidth p is at most n - 1.]
+  q:
+    type: nonnegative-integer
+    description: Upper bandwidth, the number of nonzero diagonals above the main diagonal.
+    constraints: [The upper bandwidth q is at most n - 1.]
+
+base_ring: R
+
+inputs:
+  - symbol: A
+    dimension: {expression: 'n*(p+q+1) - p*(p+1)/2 - q*(q+1)/2', latex: 'n(p+q+1) - \tfrac{p(p+1)}{2} - \tfrac{q(q+1)}{2}'}
+    description: >-
+      An $n \times n$ matrix over $R$ with $a_{ij} = 0$ unless
+      $-p \le j - i \le q$, given by its entries in the band in row-major
+      order.
+  - symbol: v
+    dimension: {expression: 'n'}
+    description: A vector in $R^n$.
+output:
+  symbol: w
+  dimension: {expression: 'n'}
+  description: A vector in $R^n$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ be an $n \times n$ matrix over $R$ whose entries $a_{ij}$ vanish
+    unless $i - p \le j \le i + q$, so that its band holds
+    $\sum_{d=-p}^{q} (n - |d|)$ entries, and let $v \in R^n$. The product
+    $w = Av$ has the entries
+  expression: >-
+    w_i \coloneqq \sum_{j = \max(1,\, i-p)}^{\min(n,\, i+q)} a_{ij}\, v_j\,, \qquad 1 \le i \le n\,.
+
+relationships:
+  - type: restriction-of
+    map: M000100
+    bindings: {R: {parameter: R}, m: {parameter: n}, n: {parameter: n}, p: 1}
+    description: >-
+      It is the matrix-vector product $\langle n,n,1 \rangle$ restricted in
+      its first input to the band matrices, written in their entries in the
+      band.
+  - type: specialization-of
+    map: M000104
+    description: >-
+      It is the sparse matrix-vector product whose support is the band, the
+      positions $(i, j)$ with $i - p \le j \le i + q$, listed in row-major
+      order.
+
+references: [P000827, P000828]
+
+links:
+  Band matrix, Wikipedia: https://en.wikipedia.org/wiki/Band_matrix
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.BandMatrixVectorProduct
+  path: definitions/Catalogue/Maps/BandMatrixVectorProduct.lean
+  declarations:
+    - name: Catalogue.bandMatrixVectorProduct
+      lines: [12, 17]
+      source: |-
+        /-- The product `w := Av` of an `n × n` band matrix `A` over `R` with lower bandwidth `p` and upper
+        bandwidth `q`, given by its entries `a_ij` with `i - p ≤ j ≤ i + q` in row-major order, and a vector
+        `v ∈ R^n`: `w_i := ∑_{j = max(1, i-p)}^{min(n, i+q)} a_ij v_j`. -/
+        def bandMatrixVectorProduct (R : Type*) [CommRing R] (n p q : ℕ) :
+            (Fin (bandPositions n p q).length → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin n → R) :=
+          sparseMatrixVectorProduct R n n _ (bandPositions n p q).get
+    - name: Catalogue.bandPositions
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [882, 885]
+      source: |-
+        /-- The positions `(i, j)` of an `n × n` matrix with `i - p ≤ j ≤ i + q`, the band with lower
+        bandwidth `p` and upper bandwidth `q`, in row-major order. -/
+        def bandPositions (n p q : ℕ) : List (Fin n × Fin n) :=
+          rowMajorPositions n n fun x => decide ((x.1 : ℕ) ≤ x.2 + p ∧ (x.2 : ℕ) ≤ x.1 + q)

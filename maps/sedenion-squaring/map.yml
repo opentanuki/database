@@ -59,3 +59,27 @@ relationships:
 links:
   Sedenion § Multiplication, Wikipedia: https://en.wikipedia.org/wiki/Sedenion#Multiplication
   Sedenion, Wolfram MathWorld: https://mathworld.wolfram.com/Sedenion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Sedenions
+  path: definitions/Catalogue/Sedenions.lean
+  declarations:
+    - name: Catalogue.sedenionSquaring
+      lines: [30, 33]
+      source: |-
+        /-- Sedenion squaring `x ↦ xx`: the coordinates of `xx` in the basis `e_0, …, e_15` as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def sedenionSquaring (R : Type*) [CommRing R] : Fin 16 → MvPolynomial (Fin 16) R :=
+          cayleyDicksonSquaring 4 R
+    - name: Catalogue.cayleyDicksonSquaring
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [44, 49]
+      source: |-
+        /-- Cayley-Dickson squaring `x ↦ xx`: the coordinates of `xx` in the basis `e_0, …, e_{2^n - 1}`
+        as polynomials in the coordinates of `x`. -/
+        noncomputable def cayleyDicksonSquaring (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (2 ^ n) → MvPolynomial (Fin (2 ^ n)) R :=
+          diagonalPolynomial (CayleyDicksonAlgebras.basis n R) (CayleyDicksonAlgebras.basis n R)
+            (LinearMap.mul R (CayleyDicksonAlgebras n R))

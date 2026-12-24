@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001364
+kind: multilinear
+name: Binary field trace
+slug: binary-field-trace
+symbol: 'a \mapsto \operatorname{Tr}(a)'
+
+summary: >-
+  The trace of the field with 2ⁿ elements over the field with two elements, a
+  linear form that decides whether z² + z = a has a solution, as needed in
+  point compression on binary elliptic curves.
+
+tags: [algebra, finite-field, field-extension, characteristic-two]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of the extension.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree $n$ over $K$.
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000378
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: t
+  dimension: 1
+  description: The trace, as an element of $K$.
+
+definition:
+  type: object-operation
+  object: O000378
+  bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+  operation: field-trace
+  coefficient_ring: D000002
+  description: >-
+    The trace of an element $a$ of $K[y]/(g)$ is the sum of its $n$
+    conjugates, an element of $K$. Writing $a = \sum_{i<n} a_iy^i$, it equals
+    $\sum_{i<n} a_i\operatorname{Tr}(y^i)$, the sum of the bits $a_i$ over the
+    positions where $\operatorname{Tr}(y^i) = 1$. The trace is
+  expression: >-
+    \operatorname{Tr}(a) \coloneqq a + a^2 + a^4 + \cdots + a^{2^{n-1}}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000674
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+    description: It is the finite field trace over the field with two elements.
+
+references: [P000325, P000879]
+
+links:
+  Field trace § Finite fields, Wikipedia: https://en.wikipedia.org/wiki/Field_trace#Finite_fields
+  Field Trace, Wolfram MathWorld: https://mathworld.wolfram.com/FieldTrace.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BinaryExtensionFields
+  path: definitions/Catalogue/BinaryExtensionFields.lean
+  declarations:
+    - name: Catalogue.binaryFieldTrace
+      lines: [53, 58]
+      source: |-
+        /-- The binary field trace `Tr(a) := tr(M_a)`, the trace of the matrix of multiplication by `a`
+        in the basis `1, y, …, y^(n - 1)`, as a linear map to `K`; it is `∑ i < n, a_i Tr(y^i)`, and for
+        irreducible `g` it equals `a + a^2 + a^4 + ⋯ + a^(2^(n-1))`. -/
+        noncomputable def binaryFieldTrace (n : ℕ) (g : Polynomial (ZMod 2)) (hdeg : g.degree ≤ n)
+            (hcoeff : g.coeff n = 1) : BinaryExtensionFields g →ₗ[ZMod 2] (Fin 1 → ZMod 2) :=
+          traceForm (BinaryExtensionFields.basis n g hdeg hcoeff)

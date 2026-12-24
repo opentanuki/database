@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001615
+kind: rational
+name: Dirac algebra inverse
+slug: dirac-algebra-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of the Dirac algebra, given by the
+  formula of Hitzer and Sangwine for Clifford algebras of four generators,
+  which under the Dirac representation is the inverse of a complex four by
+  four matrix.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring, such as the complex numbers.
+    constraints: [R contains an element i with i^2 = -1.]
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000344
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000344
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000344
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Write $x = \sum_S x_S\gamma^S$ over the subsets $S$ of $\{0, 1, 2, 3\}$, let
+    $\bar{x} \coloneqq \sum_S (-1)^{|S|(|S|+1)/2}x_S\gamma^S$ be its Clifford
+    conjugate, and for an element $y$ let $m(y)$ negate the parts of $y$ of
+    grades $3$ and $4$. The product $x\bar{x}$ has parts of grades $0$, $3$,
+    and $4$ only, and $D(x) \coloneqq x\bar{x}\,m(x\bar{x})$ is a scalar. The
+    element $x$ is invertible exactly when $D(x)$ is invertible in $R$, with
+    inverse
+  expression: >-
+    x^{-1} \coloneqq D(x)^{-1}\,\bar{x}\,m(x\bar{x})\,.
+
+relationships:
+  - type: specialization-of
+    map: M001605
+    bindings: {p: 1, q: 3, R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: square, value: -1}
+    description: >-
+      It is the inverse of $Cl_{p,q}(R)$ with $p = 1$ and $q = 3$, over a ring
+      containing a square root of $-1$.
+  - type: specialization-of
+    map: M001613
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: square, value: -1}
+    description: >-
+      It is the inverse of the spacetime algebra over a ring containing a
+      square root of $-1$.
+
+references: [P000928]
+
+links:
+  Dirac algebra, Wikipedia: https://en.wikipedia.org/wiki/Dirac_algebra
+  Gamma matrices, Wikipedia: https://en.wikipedia.org/wiki/Gamma_matrices
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.DiracAlgebra
+  path: definitions/Catalogue/DiracAlgebra.lean
+  declarations:
+    - name: Catalogue.diracAlgebraInverse
+      lines: [60, 66]
+      source: |-
+        /-- The inverse `x⁻¹ := D(x)⁻¹ x̄ m(x x̄)` in the Dirac algebra over a field `F`, where `x̄` is the
+        Clifford conjugate, `m` negates the parts of grades `3` and `4`, and `D(x)` is the coefficient of
+        `1` in `x x̄ m(x x̄)`: the same formula as in the spacetime algebra, `spacetimeAlgebraInverse`. That
+        `x x̄ m(x x̄)` has no other part is as checked symbolically outside Lean, not in Lean. -/
+        noncomputable def diracAlgebraInverse (F : Type*) [Field F] :
+            Fin 16 → StraightLine.Division.RatFun 16 F :=
+          spacetimeAlgebraInverse F

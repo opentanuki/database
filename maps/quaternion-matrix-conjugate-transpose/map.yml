@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001552
+kind: multilinear
+name: Quaternion matrix conjugate transpose
+slug: quaternion-matrix-conjugate-transpose
+symbol: 'X \mapsto X^{*}'
+
+aliases:
+  - Quaternion Hermitian transpose
+  - Quaternion matrix adjoint
+
+summary: >-
+  The conjugate transpose of an n by n quaternion matrix, which transposes it
+  and conjugates every entry, an anti-involution that reverses the order of
+  products, since quaternion conjugation does.
+
+tags:
+  - algebra
+  - associative-algebra
+  - matrix-algebra
+  - quaternion-algebra
+  - linear-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring of the quaternions.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000410
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'X^{*}'
+  object: O000410
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000410
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: conjugate-transpose
+  description: >-
+    Write $x_{pq}$ for the quaternion entry of $X$ in row $p$ and column $q$,
+    and $\bar{x}$ for the conjugate of a quaternion $x$. The conjugate
+    transpose of $X$ is the matrix with the entries
+  expression: >-
+    (X^{*})_{pq} \coloneqq \bar{x}_{qp}\,, \qquad 1 \le p, q \le n\,.
+
+relationships:
+  - type: has-specialization
+    map: M000004
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    description: For $n = 1$ the map is the conjugation of a quaternion.
+
+references: [P000913, P000916]
+
+links:
+  Conjugate transpose, Wikipedia: https://en.wikipedia.org/wiki/Conjugate_transpose
+  Conjugate Transpose, Wolfram MathWorld: https://mathworld.wolfram.com/ConjugateTranspose.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverQuaternions
+  path: definitions/Catalogue/MatrixAlgebrasOverQuaternions.lean
+  declarations:
+    - name: Catalogue.quaternionMatrixConjugateTranspose
+      lines: [39, 47]
+      source: |-
+        /-- The conjugate transpose `(X*)_pq := x̄_qp` of an `n × n` quaternion matrix, with the conjugation
+        `a + bi + cj + dk ↦ a - bi - cj - dk` of record M000004. -/
+        def quaternionMatrixConjugateTranspose (n : ℕ) (R : Type*) [CommRing R] :
+            MatrixAlgebrasOverQuaternions n R →ₗ[R] MatrixAlgebrasOverQuaternions n R where
+          toFun X := Matrix.of fun p q => quaternionConjugation R (X q p)
+          map_add' X Y := Matrix.ext fun p q => by
+            simp only [Matrix.of_apply, Matrix.add_apply, map_add]
+          map_smul' c X := Matrix.ext fun p q => by
+            simp only [Matrix.of_apply, Matrix.smul_apply, map_smul, RingHom.id_apply]

@@ -29,10 +29,14 @@ base_ring: R
 inputs:
   - symbol: p
     dimension: {expression: '4*n'}
-    description: An $n$-tuple $(p_1, \ldots, p_n)$ of quaternions, given by their coordinates in $1, i, j, k$.
+    description: >-
+      An $n$-tuple $(p_1, \ldots, p_n)$ of quaternions, given by the coordinates of $p_1$ in
+      $1, i, j, k$, then those of $p_2$, and so on.
   - symbol: q
     dimension: {expression: '4*n'}
-    description: An $n$-tuple $(q_1, \ldots, q_n)$ of quaternions, given by their coordinates in $1, i, j, k$.
+    description: >-
+      An $n$-tuple $(q_1, \ldots, q_n)$ of quaternions, given by the coordinates of $q_1$ in
+      $1, i, j, k$, then those of $q_2$, and so on.
 output:
   symbol: z
   object: O000004
@@ -56,3 +60,41 @@ references: [P000452]
 
 links:
   Sesquilinear form § Over a division ring, Wikipedia: https://en.wikipedia.org/wiki/Sesquilinear_form#Over_a_division_ring
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.QuaternionicInnerProduct
+  path: definitions/Catalogue/Maps/QuaternionicInnerProduct.lean
+  declarations:
+    - name: Catalogue.quaternionicInnerProduct
+      lines: [21, 29]
+      source: |-
+        /-- The quaternionic inner product `z := ∑_{m=1}^{n} p̄_m q_m` of two `n`-tuples of quaternions,
+        each given by its `4n` coordinates in the basis `1, i, j, k`, the quaternions in order. The record
+        asks for `n ≥ 1`, where the two agree; the definition also accepts `n = 0`, where it is the zero
+        map. -/
+        noncomputable def quaternionicInnerProduct (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (4 * n) → R) →ₗ[R] (Fin (4 * n) → R) →ₗ[R] Quaternions R :=
+          ∑ m : Fin n, (LinearMap.mul R (Quaternions R)).compl₁₂
+            (quaternionConjugation R ∘ₗ QuaternionicInnerProduct.component n R m)
+            (QuaternionicInnerProduct.component n R m)
+    - name: Catalogue.QuaternionicInnerProduct.component
+      lines: [14, 19]
+      source: |-
+        /-- The quaternion `p_{m+1}` of an `n`-tuple of quaternions given by its coordinates
+        `p : Fin (4n) → R`, the one with the coordinates `p (4m), …, p (4m + 3)` in `1, i, j, k`. -/
+        def QuaternionicInnerProduct.component (n : ℕ) (R : Type*) [CommRing R] (m : Fin n) :
+            (Fin (4 * n) → R) →ₗ[R] Quaternions R :=
+          (QuaternionAlgebra.linearEquivTuple (-1 : R) 0 (-1)).symm.toLinearMap ∘ₗ
+            LinearMap.funLeft R R fun t : Fin 4 => finCongr (Nat.mul_comm n 4) (finProdFinEquiv (m, t))
+    - name: Catalogue.quaternionConjugation
+      module: Catalogue.Quaternions
+      path: definitions/Catalogue/Quaternions.lean
+      lines: [58, 63]
+      source: |-
+        /-- Quaternion conjugation, which negates the three imaginary coordinates:
+        `a + bi + cj + dk ↦ a - bi - cj - dk`. -/
+        def quaternionConjugation (R : Type*) [CommRing R] : Quaternions R →ₗ[R] Quaternions R where
+          toFun x := ⟨x.re, -x.imI, -x.imJ, -x.imK⟩
+          map_add' x y := by ext <;> simp [add_comm]
+          map_smul' c x := by ext <;> simp

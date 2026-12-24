@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001039
+kind: multilinear
+name: Multicomplex conjugation
+slug: multicomplex-conjugation
+symbol: 'Z \mapsto Z^{\dagger}'
+
+summary: >-
+  The conjugation of the last imaginary unit of a multicomplex number, which negates it and fixes
+  the other units.
+
+tags: [algebra, hypercomplex, associative-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of imaginary units.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000308
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'Z^{\dagger}'
+  object: O000308
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000308
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write an element of $\mathbb{C}_n(R)$ as $Z = z_1 + z_2i_n$ with $z_1$ and $z_2$ in
+    $\mathbb{C}_{n-1}(R)$, so that $z_1$ collects the terms $x_Se_S$ with $n \notin S$ and $z_2i_n$
+    those with $n \in S$. The conjugation negates $i_n$:
+  expression: >-
+    Z^{\dagger} \coloneqq z_1 - z_2i_n = \sum_{n \notin S} x_Se_S - \sum_{n \in S} x_Se_S\,.
+
+references: [P000806, P000808]
+
+links:
+  Multicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Multicomplex_number
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MulticomplexNumbers
+  path: definitions/Catalogue/MulticomplexNumbers.lean
+  declarations:
+    - name: Catalogue.multicomplexConjugation
+      lines: [122, 127]
+      source: |-
+        /-- The multicomplex conjugation `z₁ + z₂ i_n ↦ z₁ - z₂ i_n` for `n ≥ 1`, which negates the
+        coordinates of the `e_S` with `n ∈ S`, the indices whose binary digit `n - 1` is `1`. -/
+        noncomputable def multicomplexConjugation (n : ℕ) (R : Type*) [CommRing R] (_hn : 0 < n) :
+            MulticomplexNumbers n R →ₗ[R] MulticomplexNumbers n R :=
+          Hypercomplex.diagonalMap (MulticomplexNumbers.basis n R) fun a =>
+            if (a : ℕ).testBit (n - 1) then -1 else 1
+    - name: Catalogue.Hypercomplex.diagonalMap
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [46, 49]
+      source: |-
+        /-- The linear map that multiplies each basis element `b a` by the scalar `s a`. -/
+        noncomputable def diagonalMap {R A ι : Type*} [CommRing R] [AddCommGroup A] [Module R A]
+            (b : Basis ι R A) (s : ι → R) : A →ₗ[R] A :=
+          b.constr R fun a => s a • b a

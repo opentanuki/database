@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001115
+kind: multilinear
+name: Lie bracket of se(3)
+slug: se3-lie-bracket
+symbol: '[\cdot,\cdot]_{\mathfrak{se}(3)}'
+aliases:
+  - Lie bracket of twists
+  - Adjoint action of twists
+
+summary: >-
+  The bracket of two twists in the Lie algebra se(3) of rigid motions, which
+  combines three cross products of their angular and linear parts.
+
+tags: [algebra, lie-algebra, matrix-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: (\omega_1, v_1)
+    object: O000324
+    bindings: {R: {parameter: R}}
+  - symbol: (\omega_2, v_2)
+    object: O000324
+    bindings: {R: {parameter: R}}
+output:
+  symbol: (\omega, v)
+  object: O000324
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000324
+  bindings: {R: {parameter: R}}
+  operation: bracket
+  coefficient_ring: D000002
+  description: >-
+    Write a twist as $(\omega, v)$, with the angular part $\omega \in R^3$ as
+    its coordinates in $J_1, J_2, J_3$ and the linear part $v \in R^3$ as its
+    coordinates in $P_1, P_2, P_3$, and write $\times$ for the cross product.
+    The bracket of two twists is
+  expression: >-
+    (\omega, v) \coloneqq [(\omega_1, v_1), (\omega_2, v_2)] = (\omega_1 \times \omega_2,\ \omega_1 \times v_2 - \omega_2 \times v_1)\,.
+
+relationships:
+  - type: restriction-of
+    map: M000635
+    bindings: {n: 4, R: {parameter: R}}
+    description: >-
+      It is the commutator of $4 \times 4$ matrices restricted to the matrices
+      $\begin{pmatrix} [\omega]_\times & v \\ 0 & 0 \end{pmatrix}$, written in
+      the coordinates of $\omega$ and $v$.
+
+references: [P000833, P000829]
+
+links:
+  Screw theory § Twists as elements of a Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/Screw_theory#Twists_as_elements_of_a_Lie_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Se3LieAlgebra
+  path: definitions/Catalogue/Se3LieAlgebra.lean
+  declarations:
+    - name: Catalogue.se3LieBracket
+      lines: [94, 99]
+      source: |-
+        /-- The bracket of `se(3)_R`, the bilinear map whose value on twists `(ω_1, v_1)` and `(ω_2, v_2)`,
+        given by their coordinates in `J_1, J_2, J_3` and `P_1, P_2, P_3`, is
+        `(ω_1 × ω_2, ω_1 × v_2 - ω_2 × v_1)`. -/
+        noncomputable def se3LieBracket (R : Type*) [CommRing R] :
+            Se3LieAlgebra R →ₗ[R] Se3LieAlgebra R →ₗ[R] Se3LieAlgebra R :=
+          LinearMap.mul R (Se3LieAlgebra R)

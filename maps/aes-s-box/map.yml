@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001353
+kind: polynomial
+name: AES S-box
+slug: aes-s-box
+symbol: 'S_{\mathrm{AES}}'
+
+aliases:
+  - Rijndael S-box
+  - SubBytes
+
+summary: >-
+  The substitution box of AES, a permutation of the bytes that inverts an
+  element of the AES field, sending zero to zero, and then applies a fixed
+  affine map over the field with two elements.
+
+tags: [algebra, finite-field, characteristic-two]
+
+operation: s-box
+
+polynomial: {equality: pointwise, degree: 7, multidegree: [7], homogeneous: false}
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: b
+    object: O000375
+    bindings: {K: {parameter: K}}
+output:
+  symbol: "b'"
+  object: O000375
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For a byte $b$ of the AES field, let $\tilde{b} \coloneqq b^{254}$, which
+    is the inverse of $b$ when $b \neq 0$ and is $0$ when $b = 0$, and write
+    $\tilde{b} = \sum_{i<8} \tilde{b}_iy^i$ with bits $\tilde{b}_i \in K$. Let
+    $c_0, \ldots, c_7$ be the bits of the constant byte $\{63\}$, so that
+    $c_i = 1$ exactly for $i \in \{0, 1, 5, 6\}$. With indices taken modulo 8,
+    the bits of the output are given below. The equality of polynomial maps is
+    pointwise, and each output bit, written in algebraic normal form, that is,
+    as a polynomial of degree at most one in each input bit, has degree 7.
+  expression: >-
+    b'_i \coloneqq \tilde{b}_i + \tilde{b}_{i+4} + \tilde{b}_{i+5} + \tilde{b}_{i+6} + \tilde{b}_{i+7} + c_i\,, \qquad 0 \le i < 8\,.
+
+relationships:
+  - type: uses
+    map: M001352
+    bindings: {K: {parameter: K}}
+    description: It applies the affine map to the inverse in the AES field, extended by sending zero to zero.
+  - type: specialization-of
+    map: M001397
+    bindings: {n: 8, m: 8, S: {literal: 'the AES S-box'}, K: {parameter: K}}
+    description: It is the vectorial Boolean function of the AES S-box on eight bits.
+
+references: [P000875, P000876, P000894]
+
+links:
+  Rijndael S-box, Wikipedia: https://en.wikipedia.org/wiki/Rijndael_S-box
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AesField
+  path: definitions/Catalogue/AesField.lean
+  declarations:
+    - name: Catalogue.aesSBox
+      lines: [46, 53]
+      source: |-
+        /-- The AES S-box. For `b̃ := b^254`, the inverse of `b` when `b ≠ 0` and `0` when `b = 0`, output
+        bit `i` is `b̃_i + b̃_{i+4} + b̃_{i+5} + b̃_{i+6} + b̃_{i+7} + c_i` with indices modulo 8, where
+        `c_i` are the bits of the byte `{63}`. -/
+        noncomputable def aesSBox : AesField → AesField :=
+          fun b =>
+            let t := AesField.basis.repr (b ^ 254)
+            let c := AesField.basis.repr (AesField.ofByte 0x63)
+            AesField.basis.equivFun.symm fun i => t i + t (i + 4) + t (i + 5) + t (i + 6) + t (i + 7) + c i
+    - name: Catalogue.AesField.ofByte
+      lines: [27, 30]
+      source: |-
+        /-- The element `∑ b_i y^i` of the AES field for the byte with bits `b_7 ⋯ b_0`, the binary
+        digits of `b`. -/
+        noncomputable def AesField.ofByte (b : ℕ) : AesField :=
+          AesField.basis.equivFun.symm fun i => if b.testBit i then 1 else 0

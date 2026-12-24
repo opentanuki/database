@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001609
+kind: rational
+name: Even Clifford inverse
+slug: even-clifford-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of the even subalgebra of a degenerate
+  Clifford algebra, which is again even.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q + r is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000341
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000341
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Let $m \coloneqq p + q + r$, let $L_x$ be the $2^{m-1} \times 2^{m-1}$
+    matrix over $R$ of the left multiplication $y \mapsto xy$ on the even
+    subalgebra in its basis of blades, whose column $T$ holds the coordinates
+    of $xe_T$, and let $u$ be the coordinate vector of $1$. The element $x$ is
+    invertible exactly when $\det(L_x)$ is invertible in $R$, and its inverse,
+    the unique $y$ with $xy = yx = 1$, then has the coordinate vector
+  expression: >-
+    x^{-1} \coloneqq L_x^{-1}u = \det(L_x)^{-1}\operatorname{adj}(L_x)\,u\,.
+
+relationships:
+  - type: restriction-of
+    map: M001607
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      It is the inverse of $Cl_{p,q,r}(R)$ restricted to the even subalgebra,
+      since the grade involution fixes an invertible even element and hence
+      also its inverse, which is therefore even.
+  - type: derived-from
+    map: M001206
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+    description: >-
+      The inverse is the solution $y$ of the linear system $xy = 1$, whose
+      matrix is formed from the product.
+
+references: [P000928, P000843]
+
+links:
+  Geometric algebra § Rotations, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Rotations
+  Rotor (mathematics), Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.EvenCliffordAlgebras
+  path: definitions/Catalogue/EvenCliffordAlgebras.lean
+  declarations:
+    - name: Catalogue.evenCliffordInverse
+      lines: [120, 125]
+      source: |-
+        /-- The inverse `x⁻¹ := L_x⁻¹ u` in `Cl⁺_{p,q,r}(F)` over a field `F`, where `L_x` is the matrix of
+        left multiplication by `x` in the basis of blades of even grade and `u` the coordinate vector of
+        `1`: its coordinates as rational functions of the coordinates of `x`. -/
+        noncomputable def evenCliffordInverse (p q r : ℕ) (F : Type*) [Field F] :
+            Fin (2 ^ (p + q + r - 1)) → StraightLine.Division.RatFun (2 ^ (p + q + r - 1)) F :=
+          inverseRational (EvenCliffordAlgebras.basis p q r F)

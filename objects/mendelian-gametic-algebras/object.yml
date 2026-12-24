@@ -8,6 +8,7 @@ summary: >-
   The gametic algebra of simple Mendelian inheritance at one locus with n
   alleles, in which two alleles multiply to their average.
 tags: [algebra, nonassociative-algebra]
+structure: algebra
 families: [F000169]
 
 parameters:
@@ -37,6 +38,7 @@ properties:
     value: true
     references: [P000392]
     justification: The product of two basis elements is symmetric in them.
+    proof: {graph: genetic-algebras-properties, node: gametic-commutative}
   - property: associative
     value: false
     assumptions:
@@ -44,8 +46,38 @@ properties:
       - {parameter: F, predicate: characteristic-not-equal, value: 2}
     references: [P000392]
     justification: The product $(e_1 e_1) e_2 = \frac12 (e_1 + e_2)$ differs from $e_1 (e_1 e_2) = \frac34 e_1 + \frac14 e_2$.
+    proof: {graph: genetic-algebras-properties, node: gametic-not-associative}
 
 references: [P000392]
 
 links:
   Genetic algebra § Gametic algebras, Wikipedia: https://en.wikipedia.org/wiki/Genetic_algebra#Gametic_algebras
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MendelianGameticAlgebras
+  path: definitions/Catalogue/MendelianGameticAlgebras.lean
+  declarations:
+    - name: Catalogue.MendelianGameticAlgebras
+      lines: [21, 24]
+      source: |-
+        /-- The Mendelian gametic algebra `G(n)` of one locus with `n` alleles over a field `F`: the
+        algebra with basis `e_1, …, e_n` and the products `e_i e_j := (e_i + e_j) / 2`. -/
+        abbrev MendelianGameticAlgebras (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] : Type _ :=
+          StructAlg F (Tensor.gametic (R := F) n)
+    - name: Catalogue.MendelianGameticAlgebras.basis
+      lines: [26, 30]
+      source: |-
+        /-- The basis of alleles `e_1, …, e_n` of `G(n)`. -/
+        noncomputable def MendelianGameticAlgebras.basis (n : ℕ) (F : Type*) [Field F]
+            [Invertible (2 : F)] :
+            Basis (Fin n) F (MendelianGameticAlgebras n F) :=
+          StructAlg.basis
+    - name: OpenTanuki.Tensor.gametic
+      module: OpenTanuki.Catalogue.Gametic
+      path: lean/OpenTanuki/Catalogue/Gametic.lean
+      lines: [17, 19]
+      source: |-
+        /-- The structure tensor of the Mendelian gametic algebra with `n` alleles. -/
+        noncomputable def Tensor.gametic {R : Type*} [Field R] (n : ℕ) : Tensor n n n R :=
+          fun i j o => ((if o = i then 1 else 0) + (if o = j then 1 else 0)) / 2

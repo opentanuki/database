@@ -14,6 +14,7 @@ tags:
   - algebra
   - bilinear-complexity
   - low-dimensional
+structure: algebra
 
 parameters:
   d:
@@ -50,3 +51,70 @@ references: [P000338]
 links:
   Algebra over a field § Structure coefficients, Wikipedia: https://en.wikipedia.org/wiki/Algebra_over_a_field#Structure_coefficients
   Nonassociative Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/NonassociativeAlgebra.html
+properties:
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: c, predicate: custom, condition: "$c_{ijk} = c_{jik}$ for all $i, j, k$."}
+    justification: >-
+      The products of basis elements do not depend on their order.
+    proof: {graph: other-algebras-properties, node: structconst-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: c, predicate: custom, condition: "$c_{ijk} \\neq c_{jik}$ for some $i, j, k$."}
+    justification: >-
+      The coefficient of $e_k$ in $e_i e_j$ differs from that in $e_j e_i$.
+    proof: {graph: other-algebras-properties, node: structconst-not-commutative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: c, predicate: custom, condition: "$\\sum_m c_{ijm} c_{mkl} = \\sum_m c_{jkm} c_{iml}$ for all $i, j, k, l$."}
+    justification: >-
+      The equations say that $(e_i e_j) e_k = e_i (e_j e_k)$ for all basis elements, and both sides
+      are trilinear.
+    proof: {graph: other-algebras-properties, node: structconst-associative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: c, predicate: custom, condition: "$\\sum_m c_{ijm} c_{mkl} \\neq \\sum_m c_{jkm} c_{iml}$ for some $i, j, k, l$."}
+    justification: >-
+      The coefficient of $e_l$ in $(e_i e_j) e_k$ differs from that in $e_i (e_j e_k)$.
+    proof: {graph: other-algebras-properties, node: structconst-not-associative}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: c, predicate: custom, condition: "Some $u \\in R^d$ has $\\sum_i u_i c_{ijk} = \\sum_i u_i c_{jik}$ equal to $1$ when $j = k$ and to $0$ otherwise."}
+    justification: >-
+      The element $\sum_i u_i e_i$ multiplies every basis element to itself on either side.
+    proof: {graph: other-algebras-properties, node: structconst-unital}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: c, predicate: custom, condition: "No $u \\in R^d$ has $\\sum_i u_i c_{ijk} = \\sum_i u_i c_{jik}$ equal to $1$ when $j = k$ and to $0$ otherwise."}
+    justification: >-
+      The coordinates $u$ of an identity $\sum_i u_i e_i$ would satisfy these equations.
+    proof: {graph: other-algebras-properties, node: structconst-not-unital}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AlgebrasWithStructureConstants
+  path: definitions/Catalogue/AlgebrasWithStructureConstants.lean
+  declarations:
+    - name: Catalogue.AlgebrasWithStructureConstants
+      lines: [17, 21]
+      source: |-
+        /-- The algebra with structure constants `c`: the free `R`-module with basis `e_0, …, e_{d-1}`
+        and the bilinear product `e_i e_j := ∑ k, c i j k e_k`. -/
+        abbrev AlgebrasWithStructureConstants (d : ℕ) (R : Type*) [CommRing R]
+            (c : Fin d → Fin d → Fin d → R) : Type _ :=
+          StructAlg R (c : Tensor d d d R)
+    - name: Catalogue.AlgebrasWithStructureConstants.basis
+      lines: [23, 27]
+      source: |-
+        /-- The basis `e_0, …, e_{d-1}` of the algebra with structure constants `c`. -/
+        noncomputable def AlgebrasWithStructureConstants.basis (d : ℕ) (R : Type*) [CommRing R]
+            (c : Fin d → Fin d → Fin d → R) :
+            Basis (Fin d) R (AlgebrasWithStructureConstants d R c) :=
+          StructAlg.basis

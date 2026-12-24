@@ -9,12 +9,13 @@ summary: >-
   element for each pair of group elements, whose multiplication is the twisted
   groupoid algebra of the conjugation action.
 tags: [algebra, associative-algebra, hopf-algebra, group-algebra]
+structure: algebra
 families: [F000174]
 
 parameters:
   G:
     type: other
-    description: A finite group.
+    description: A finite group, together with an enumeration of its elements.
   omega:
     type: other
     description: A normalized 3-cocycle on G with values in the nonzero elements of F, trivial for the untwisted double.
@@ -36,8 +37,10 @@ construction:
     \frac{\omega(h, g, x)\, \omega(h g x (hg)^{-1}, h, g)}{\omega(h, g x g^{-1}, g)}\,
     \langle hg, x \rangle\,.$$
 
-    For the trivial cocycle this is the Drinfeld double $D(G)$, the groupoid
-    algebra of the action of $G$ on itself by conjugation.
+    Let $g_0, \ldots, g_{N-1}$ be the enumeration of $G$, where
+    $N \coloneqq |G|$; the basis element $\langle g_i, g_j \rangle$ has index
+    $Ni + j$. For the trivial cocycle this is the Drinfeld double $D(G)$, the
+    groupoid algebra of the action of $G$ on itself by conjugation.
 
 properties:
   - property: associative
@@ -51,7 +54,57 @@ properties:
       its twisting satisfies the 2-cocycle identity. That identity follows
       from the 3-cocycle identity of $\omega$ alone, so it holds as well for
       cocycles with values in the nonzero elements of any field $F$.
+    proof: {graph: hopf-and-nichols-algebras-properties, node: tdd-associative}
   - property: unital
     value: true
     justification: Since $\omega$ is normalized, $\sum_{x \in G} \langle 1, x \rangle$ is the identity.
+    proof: {graph: hopf-and-nichols-algebras-properties, node: tdd-unital}
+
 references: [P000278, P000014]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TwistedDrinfeldDoubles
+  path: definitions/Catalogue/TwistedDrinfeldDoubles.lean
+  declarations:
+    - name: Catalogue.TwistedDrinfeldDoubles
+      lines: [47, 53]
+      source: |-
+        /-- The twisted Drinfeld double `D^ω(G)` of a finite group `G` with the numbering `e : Fin N ≃ G`,
+        for `ω : G → G → G → Fˣ`, over a field `F`: the algebra with basis `⟨h, y⟩` for `h, y ∈ G` and the
+        product `⟨h, y⟩⟨g, x⟩ := δ_{y, gxg⁻¹} ω(h, g, x) ω(hgx(hg)⁻¹, h, g) / ω(h, gxg⁻¹, g) ⟨hg, x⟩`. For
+        trivial `ω` it is the Drinfeld double `D(G)`. -/
+        abbrev TwistedDrinfeldDoubles (G : Type*) [Group G] [DecidableEq G] (N : ℕ) (e : Fin N ≃ G)
+            (F : Type*) [Field F] (ω : G → G → G → Fˣ) : Type _ :=
+          StructAlg F (TwistedDrinfeldDoubles.tensor G N e F ω)
+    - name: Catalogue.TwistedDrinfeldDoubles.basis
+      lines: [55, 59]
+      source: |-
+        /-- The basis `⟨h, y⟩` of `D^ω(G)`: the element with index `N i + j` is `⟨e i, e j⟩`. -/
+        noncomputable def TwistedDrinfeldDoubles.basis (G : Type*) [Group G] [DecidableEq G] (N : ℕ)
+            (e : Fin N ≃ G) (F : Type*) [Field F] (ω : G → G → G → Fˣ) :
+            Basis (Fin (N * N)) F (TwistedDrinfeldDoubles G N e F ω) :=
+          StructAlg.basis
+    - name: Catalogue.TwistedDrinfeldDoubles.tensor
+      lines: [31, 43]
+      source: |-
+        /-- The structure constants of `D^ω(G)`: the coefficient of `⟨h', x'⟩` in `⟨h, y⟩⟨g, x⟩` is
+        `ω(h, g, x) ω(hgx(hg)⁻¹, h, g) / ω(h, gxg⁻¹, g)` when `y = gxg⁻¹`, `h' = hg`, and `x' = x`, and `0`
+        otherwise. -/
+        def tensor (G : Type*) [Group G] [DecidableEq G] (N : ℕ) (e : Fin N ≃ G) (F : Type*) [Field F]
+            (ω : G → G → G → Fˣ) : Tensor (N * N) (N * N) (N * N) F :=
+          fun a b c =>
+            let h := (pairOf e a).1
+            let y := (pairOf e a).2
+            let g := (pairOf e b).1
+            let x := (pairOf e b).2
+            if y = g * x * g⁻¹ ∧ (pairOf e c).1 = h * g ∧ (pairOf e c).2 = x then
+              ((ω h g x * ω (h * g * x * (h * g)⁻¹) h g / ω h (g * x * g⁻¹) g : Fˣ) : F)
+            else 0
+    - name: Catalogue.TwistedDrinfeldDoubles.pairOf
+      lines: [26, 29]
+      source: |-
+        /-- The pair `(h, y)` of the basis element `⟨h, y⟩` with index `N i + j`, where `h = e i` and
+        `y = e j`. -/
+        def pairOf {G : Type*} {N : ℕ} (e : Fin N ≃ G) (a : Fin (N * N)) : G × G :=
+          (e (finProdFinEquiv.symm a).1, e (finProdFinEquiv.symm a).2)

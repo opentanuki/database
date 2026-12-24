@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001056
+kind: rational
+name: Biquaternion inverse
+slug: biquaternion-inverse
+symbol: 'q \mapsto q^{-1}'
+
+summary: >-
+  The inverse of a biquaternion whose complex norm is invertible, its conjugate divided by its norm.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000311
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'q^{-1}'
+  object: O000311
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000311
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  coefficient_ring: D000002
+  description: >-
+    Let $N(q) \coloneqq q\bar{q} = u + vh$ be the complex norm of a biquaternion $q$, which is
+    invertible in $R[h]/(h^2 + 1)$ exactly when $u^2 + v^2$ is invertible in $R$. Then the inverse
+    of $q$ is
+  expression: >-
+    q^{-1} \coloneqq N(q)^{-1}\,\bar{q} = \frac{(u - vh)\,\bar{q}}{u^2 + v^2}\,.
+
+relationships:
+  - type: uses
+    map: M001052
+    bindings: {R: {parameter: R}}
+    description: >-
+      It multiplies the conjugate by the inverse of the norm.
+
+references: [P000813]
+
+links:
+  Biquaternion § Algebraic properties, Wikipedia: https://en.wikipedia.org/wiki/Biquaternion#Algebraic_properties
+  Biquaternion, Wolfram MathWorld: https://mathworld.wolfram.com/Biquaternion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Biquaternions
+  path: definitions/Catalogue/Biquaternions.lean
+  declarations:
+    - name: Catalogue.biquaternionInverse
+      lines: [85, 99]
+      source: |-
+        /-- The biquaternion inverse `q⁻¹ := N(q)⁻¹ q̄ = (u - vh) q̄ / (u^2 + v^2)`, where `u + vh := N(q)`
+        is the complex norm, as rational functions of the coordinates `a₀, …, a₃, b₀, …, b₃` of `q` over a
+        field `F`: with `q̄` of coordinates `s_t a_t` and `s_t b_t` for the signs `s = (1, -1, -1, -1)`,
+        the coordinates of `q⁻¹` are `s_t (u a_t + v b_t) / (u^2 + v^2)` on `1, i, j, k` and
+        `s_t (u b_t - v a_t) / (u^2 + v^2)` on `h, hi, hj, hk`, where
+        `u = ∑ t, (a_t^2 - b_t^2)` and `v = 2 ∑ t, a_t b_t`. -/
+        noncomputable def biquaternionInverse (F : Type*) [Field F] :
+            Fin 8 → StraightLine.Division.RatFun 8 F :=
+          let x := StraightLine.Division.vars 8 F
+          let u := x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2 - (x 4 ^ 2 + x 5 ^ 2 + x 6 ^ 2 + x 7 ^ 2)
+          let v := 2 * (x 0 * x 4 + x 1 * x 5 + x 2 * x 6 + x 3 * x 7)
+          let D := u ^ 2 + v ^ 2
+          ![(u * x 0 + v * x 4) / D, -(u * x 1 + v * x 5) / D, -(u * x 2 + v * x 6) / D,
+            -(u * x 3 + v * x 7) / D, (u * x 4 - v * x 0) / D, -(u * x 5 - v * x 1) / D,
+            -(u * x 6 - v * x 2) / D, -(u * x 7 - v * x 3) / D]

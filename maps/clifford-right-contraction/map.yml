@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001211
+kind: multilinear
+name: Clifford right contraction
+slug: clifford-right-contraction
+symbol: 'x \lfloor y'
+
+summary: >-
+  The right contraction of the Clifford algebra with p generators of square 1
+  and q generators of square -1, which takes the part of grade r - s of the
+  product of blades of grades r and s.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+operation: right-contraction
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000127
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ and $y = \sum_T y_Te_T$ over the subsets of $\{1,
+    \ldots, p + q\}$, let $N(S, T)$ be the number of pairs $(s, t) \in S \times
+    T$ with $s > t$, and let $\varepsilon(A)$ be $-1$ raised to the number of
+    elements of $A$ greater than $p$. The right contraction of $e_S$ by $e_T$ is
+    the part of $e_Se_T$ of grade $|S| - |T|$, which is $e_Se_T$ itself when $T
+    \subseteq S$ and is $0$ otherwise, so the coefficients of the right
+    contraction of $x$ by $y$ are, for $U \subseteq \{1, \ldots, p + q\}$,
+  expression: >-
+    z_U \coloneqq \sum_{T \subseteq S,\ S \setminus T = U} (-1)^{N(S, T)}\,\varepsilon(T)\,x_S\,y_T\,.
+
+references: [P000845]
+
+links:
+  Geometric algebra § Extensions of the inner and exterior products, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Extensions_of_the_inner_and_exterior_products
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CliffordRightContraction
+  path: definitions/Catalogue/Maps/CliffordRightContraction.lean
+  declarations:
+    - name: Catalogue.cliffordRightContraction
+      lines: [13, 24]
+      source: |-
+        /-- The right contraction of `Cl_{p,q}(R)`, the bilinear map with coordinates
+        `z_U := ∑_{T ⊆ S, S ∖ T = U} (-1)^N(S, T) ε(T) x_S y_T`, where `N(S, T)` counts the pairs
+        `(s, t) ∈ S × T` with `s > t` and `ε(T)` is `-1` raised to the number of elements of `T` greater
+        than `p`, the binary digits `t ≥ p` of the index of `T`. -/
+        noncomputable def cliffordRightContraction (p q : ℕ) (R : Type*) [CommRing R] :
+            CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R :=
+          tensorBilin fun a b c =>
+            if (a : ℕ) &&& (b : ℕ) = b ∧ (a : ℕ) ^^^ (b : ℕ) = c then
+              (-1) ^ (univ.filter fun st : Fin (p + q) × Fin (p + q) =>
+                  st.2 < st.1 ∧ (a : ℕ).testBit st.1 ∧ (b : ℕ).testBit st.2).card *
+                (-1) ^ (univ.filter fun s : Fin (p + q) => p ≤ (s : ℕ) ∧ (b : ℕ).testBit s).card
+            else 0

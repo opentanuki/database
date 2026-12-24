@@ -23,7 +23,7 @@ parameters:
     type: positive-integer
     description: The largest index, which is the dimension of the algebra.
   R:
-    type: commutative-unital-ring
+    type: field
     description: The base ring.
 
 base_ring: R
@@ -51,3 +51,32 @@ definition:
 
 links:
   Dirichlet convolution § Dirichlet inverse, Wikipedia: https://en.wikipedia.org/wiki/Dirichlet_convolution#Dirichlet_inverse
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedDirichletConvolutionAlgebras
+  path: definitions/Catalogue/TruncatedDirichletConvolutionAlgebras.lean
+  declarations:
+    - name: Catalogue.truncatedDirichletConvolutionInverse
+      lines: [136, 144]
+      source: |-
+        /-- The truncated Dirichlet inverse over a field `F`: the coordinates `y_1, …, y_n` of the inverse
+        of `x = ∑ x_a e_a`, as rational functions of `x_1, …, x_n`, given by the recurrence
+        `y_1 := x_1⁻¹` and `y_m := -x_1⁻¹ ∑_{ab = m, a > 1} x_a y_b` for `2 ≤ m ≤ n`. The coordinate
+        with index `m - 1` is `y_m`. -/
+        noncomputable def truncatedDirichletConvolutionInverse (n : ℕ) (F : Type*) [Field F] :
+            Fin n → StraightLine.Division.RatFun n F :=
+          fun m => TruncatedDirichletConvolutionAlgebras.inverseCoeff
+            (fun a => if h : 1 ≤ a ∧ a ≤ n then StraightLine.Division.vars n F ⟨a - 1, by omega⟩ else 0)
+            ((m : ℕ) + 1)
+    - name: Catalogue.TruncatedDirichletConvolutionAlgebras.inverseCoeff
+      lines: [96, 103]
+      source: |-
+        /-- The coefficient `y_m` of the Dirichlet inverse of the arithmetic function `x`:
+        `y_1 := x_1⁻¹` and `y_m := -x_1⁻¹ ∑_{ab = m, a > 1} x_a y_b` for `m ≥ 2`. -/
+        noncomputable def inverseCoeff {K : Type*} [Field K] (x : ℕ → K) (m : ℕ) : K :=
+          if m ≤ 1 then (x 1)⁻¹ else
+            -(x 1)⁻¹ * ∑ a ∈ ((Nat.divisors m).filter (1 < ·)).attach, x a * inverseCoeff x (m / a)
+        decreasing_by
+          have ha := (Finset.mem_filter.mp a.2).2
+          exact Nat.div_lt_self (by omega) ha

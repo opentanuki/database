@@ -8,6 +8,7 @@ summary: >-
   The monoid algebra of the order-preserving and weakly increasing self-maps of
   an n-element chain, whose number is the n-th Catalan number.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000175]
 
 parameters:
@@ -32,14 +33,70 @@ construction:
 
     $$e_f e_g \coloneqq e_{f \circ g}\,.$$
 
-    Margolis and Steinberg show that it is isomorphic to the incidence algebra
+    The basis is ordered lexicographically by the words
+    $(f(1), \ldots, f(n))$. Margolis and Steinberg show that it is isomorphic to the incidence algebra
     of a finite poset (record O000285).
 
 properties:
   - property: associative
     value: true
     justification: Composition of maps is associative.
+    proof: {graph: semigroup-algebras-properties, node: cat-associative}
   - property: unital
     value: true
     justification: The identity map lies in $C_n$.
+    proof: {graph: semigroup-algebras-properties, node: cat-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: >-
+      The monoid $C_n$ has at most two elements for $n \le 2$, and they commute.
+    proof: {graph: semigroup-algebras-properties, node: cat-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The maps $f_1 \coloneqq (2, 2, 3, 4, \ldots, n)$ and $f_2 \coloneqq (1, 3, 3, 4, \ldots, n)$
+      satisfy $(f_1 \circ f_2)(1) = 2$ and $(f_2 \circ f_1)(1) = 3$.
+    proof: {graph: semigroup-algebras-properties, node: cat-not-commutative}
+
 references: [P000282]
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.CatalanMonoidAlgebras
+  path: definitions/Catalogue/CatalanMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.CatalanMonoidAlgebras
+      lines: [83, 87]
+      source: |-
+        /-- The Catalan monoid algebra `F[C_n]` over a field `F`: the algebra with basis `e_f` for the maps
+        `f ∈ C_n` and product `e_f e_g := e_{f ∘ g}`. The record takes `n ≥ 1`; the definition also accepts
+        `n = 0`. -/
+        abbrev CatalanMonoidAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          MonoidAlgebra F (CatalanMonoidAlgebras.monoid n).Carrier
+    - name: Catalogue.CatalanMonoidAlgebras.basis
+      lines: [89, 92]
+      source: |-
+        /-- The basis `e_f` of `F[C_n]`, in the lexicographic order of `(f(1), …, f(n))`. -/
+        noncomputable def CatalanMonoidAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (CatalanMonoidAlgebras.monoid n).elems.length) F (CatalanMonoidAlgebras n F) :=
+          (CatalanMonoidAlgebras.monoid n).basis F
+    - name: Catalogue.CatalanMonoidAlgebras.monoid
+      lines: [69, 73]
+      source: |-
+        /-- The Catalan monoid `C_n` of the maps `f : {1, …, n} → {1, …, n}` with `f(i) ≤ f(j)` for
+        `i ≤ j` and `i ≤ f(i)` for all `i`, under composition `(f ∘ g)(x) := f(g(x))`, with `f` written
+        as the word `f(1) ⋯ f(n)`: its elements are these words in lexicographic order. -/
+        def monoid (n : ℕ) : ListMonoid (List ℕ) :=
+          ListMonoid.partialMaps n (IsCatalan n) (isCatalan_pid n) isCatalan_pmul
+    - name: Catalogue.CatalanMonoidAlgebras.IsCatalan
+      lines: [20, 24]
+      source: |-
+        /-- The condition that a word `f(1) ⋯ f(n)` is an element of the Catalan monoid: every `f(i)` is
+        defined, `f(i) ≤ f(j)` for `i ≤ j`, and `i ≤ f(i)` for all `i`. -/
+        def IsCatalan (n : ℕ) (f : List ℕ) : Bool :=
+          (f.all fun v => v ≠ 0) && decide (f.Pairwise (· ≤ ·)) &&
+            (List.range n).all fun i => decide (i + 1 ≤ f.getD i 0)

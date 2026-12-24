@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001104
+kind: polynomial
+name: Characteristic polynomial
+slug: characteristic-polynomial
+symbol: 'X \mapsto \det(tI - X)'
+
+summary: >-
+  The coefficients of the characteristic polynomial of an n by n matrix over a
+  commutative ring, of which the coefficient of t^(n-k) is, up to sign, the
+  sum of the principal k by k minors.
+
+tags:
+  - algebra
+  - matrix-algebra
+  - linear-algebra
+  - polynomial
+
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}]}
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: X
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: c
+  dimension: {expression: 'n'}
+  description: >-
+    The coefficients $c_0, c_1, \ldots, c_{n-1}$ of the characteristic
+    polynomial below its leading coefficient $1$, in this order.
+
+definition:
+  type: object-operation
+  object: O000100
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: characteristic-polynomial
+  coefficient_ring: D000002
+  description: >-
+    Let $X$ be an $n \times n$ matrix over $R$, let $t$ be an indeterminate,
+    and for $1 \le k \le n$ let $e_k(X)$ be the sum of the $\binom{n}{k}$
+    principal $k \times k$ minors of $X$, the determinants of the submatrices
+    whose rows and columns are indexed by the same $k$ indices, so that
+    $e_1(X) = \operatorname{tr}(X)$ and $e_n(X) = \det(X)$. The
+    characteristic polynomial of $X$ is the monic polynomial
+  expression: >-
+    \det(tI - X) = t^n + c_{n-1}t^{n-1} + \cdots + c_1 t + c_0\,, \qquad c_{n-k} \coloneqq (-1)^k e_k(X)\,, \quad 1 \le k \le n\,.
+
+relationships:
+  - type: derived-from
+    map: M000638
+    description: >-
+      It is the determinant of the matrix $tI - X$ over the polynomial ring
+      $R[t]$, and its constant coefficient is $c_0 = (-1)^n \det(X)$.
+
+references: [P000822, P000825, P000003]
+
+links:
+  Characteristic polynomial, Wikipedia: https://en.wikipedia.org/wiki/Characteristic_polynomial
+  Characteristic Polynomial, Wolfram MathWorld: https://mathworld.wolfram.com/CharacteristicPolynomial.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CharacteristicPolynomial
+  path: definitions/Catalogue/Maps/CharacteristicPolynomial.lean
+  declarations:
+    - name: Catalogue.characteristicPolynomial
+      lines: [12, 18]
+      source: |-
+        /-- The coefficients `c_0, c_1, …, c_(n-1)` of the characteristic polynomial
+        `det(tI - X) = t^n + c_(n-1) t^(n-1) + ⋯ + c_1 t + c_0` of an `n × n` matrix `X` over `R`, in this
+        order, as polynomials in the entries of `X` in row-major order. -/
+        noncomputable def characteristicPolynomial (n : ℕ) (R : Type*) [CommRing R] :
+            Fin n → MvPolynomial (Fin (n * n)) R :=
+          fun k => (Matrix.of fun i j => X (finProdFinEquiv (i, j)) :
+            Matrix (Fin n) (Fin n) (MvPolynomial (Fin (n * n)) R)).charpoly.coeff k

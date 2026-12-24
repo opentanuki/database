@@ -65,3 +65,21 @@ relationships:
     bindings: {K: {parameter: K}, g: {parameter: g}, d: {parameter: d}, r: {parameter: r}, parts: {parameter: parts}}
     description: >-
       It is the multiplication applied to two equal factors.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.PrimaryMatrixCentralizerAlgebras
+  path: definitions/Catalogue/PrimaryMatrixCentralizerAlgebras.lean
+  declarations:
+    - name: Catalogue.primaryMatrixCentralizerSquaring
+      lines: [76, 84]
+      source: |-
+        /-- Squaring `x ↦ x ∘ x` in the centralizer algebra: the coordinates of the square in the basis
+        `y^a φ^k_ij` as polynomials in the coordinates of `x`. -/
+        noncomputable def primaryMatrixCentralizerSquaring (K : Type*) [Field K] (g : K[X]) (d r : ℕ)
+            (parts : Fin r → ℕ) :
+            Fin (d * ∑ i, ∑ j, min (parts i) (parts j)) →
+              MvPolynomial (Fin (d * ∑ i, ∑ j, min (parts i) (parts j))) K :=
+          diagonalPolynomial (PrimaryMatrixCentralizerAlgebras.basis K g d r parts)
+            (PrimaryMatrixCentralizerAlgebras.basis K g d r parts)
+            (LinearMap.mul K (PrimaryMatrixCentralizerAlgebras K g d r parts))

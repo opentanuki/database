@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001045
+kind: multilinear
+name: Split-quaternion multiplication
+slug: split-quaternion-multiplication
+symbol: '\mu_{\mathbb{H}^{\mathrm{s}}}'
+aliases:
+  - Coquaternion multiplication
+
+summary: >-
+  The bilinear multiplication of two split quaternions.
+
+tags: [algebra, hypercomplex, quaternion-algebra, clifford-algebra, multiplication]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'x'
+    object: O000310
+    bindings: {R: {parameter: R}}
+  - symbol: 'y'
+    object: O000310
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000310
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000310
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    The product of two split quaternions $x$ and $y$, extended bilinearly from $i^2 = -1$, $j^2 =
+    k^2 = 1$, $ij = -ji = k$, $jk = -kj = -i$, and $ki = -ik = j$, is
+  expression: >-
+    z \coloneqq xy\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M000327
+    bindings: {p: 1, q: 1, R: {parameter: R}}
+    description: >-
+      Under the basis change $i = e_2$, $j = e_1$, and $k = -e_{\{1,2\}}$ it is the Clifford product
+      of $Cl_{1,1}(R)$.
+  - type: isomorphic-to
+    map: M000100
+    bindings: {R: {parameter: R}, m: 2, n: 2, p: 2}
+    assumptions:
+      - {parameter: R, predicate: invertible, value: 2}
+    description: >-
+      Sending $a + bi + cj + dk$ to the matrix $\left(\begin{smallmatrix} a + d & b + c \\ c - b & a
+      - d \end{smallmatrix}\right)$ carries it to the multiplication of $2 \times 2$ matrices, and
+      this linear map is invertible when 2 is invertible in $R$.
+
+references: [P000804, P000450]
+
+links:
+  Split-quaternion § Definition, Wikipedia: https://en.wikipedia.org/wiki/Split-quaternion#Definition
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SplitQuaternions
+  path: definitions/Catalogue/SplitQuaternions.lean
+  declarations:
+    - name: Catalogue.splitQuaternionMultiplication
+      lines: [27, 30]
+      source: |-
+        /-- Split-quaternion multiplication, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def splitQuaternionMultiplication (R : Type*) [CommRing R] :
+            SplitQuaternions R →ₗ[R] SplitQuaternions R →ₗ[R] SplitQuaternions R :=
+          LinearMap.mul R (SplitQuaternions R)

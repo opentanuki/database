@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001117
+kind: multilinear
+name: Homogeneous transformation matrix multiplication
+slug: homogeneous-transformation-multiplication
+symbol: '\mu_{T_{3,1}}'
+
+summary: >-
+  The product of two 4 by 4 matrices whose last rows vanish outside their last
+  entries, the bilinear form of the composition of affine maps of
+  three-dimensional space.
+
+tags:
+  - algebra
+  - multiplication
+  - matrix-algebra
+  - associative-algebra
+  - structured-matrix
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000326
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000326
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000326
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000326
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x$ in block form with the $3 \times 3$ block $A$, the column $t$,
+    and the corner entry $c$, and $y$ likewise with $A'$, $t'$, and $c'$.
+    Their product is
+  expression: >-
+    z \coloneqq \begin{pmatrix} AA' & At' + c't \\ 0 & cc' \end{pmatrix}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000302
+    bindings: {a: 3, b: 1, R: {parameter: R}}
+    description: >-
+      It is the multiplication of block upper triangular matrices with
+      diagonal blocks of sizes 3 and 1.
+
+references: [P000833, P000835]
+
+links:
+  Affine transformation § Augmented matrix, Wikipedia: https://en.wikipedia.org/wiki/Affine_transformation#Augmented_matrix
+  Affine Transformation, Wolfram MathWorld: https://mathworld.wolfram.com/AffineTransformation.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.HomogeneousTransformationMatrices
+  path: definitions/Catalogue/HomogeneousTransformationMatrices.lean
+  declarations:
+    - name: Catalogue.homogeneousTransformationMultiplication
+      lines: [29, 34]
+      source: |-
+        /-- The multiplication of `T_{3,1}(R)`,
+        `((A, t), (0, c)) ((A', t'), (0, c')) = ((AA', At' + c't), (0, cc'))`. -/
+        noncomputable def homogeneousTransformationMultiplication (R : Type*) [CommRing R] :
+            HomogeneousTransformationMatrices R →ₗ[R] HomogeneousTransformationMatrices R →ₗ[R]
+              HomogeneousTransformationMatrices R :=
+          LinearMap.mul R (HomogeneousTransformationMatrices R)

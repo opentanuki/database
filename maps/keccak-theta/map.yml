@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001402
+kind: multilinear
+name: Keccak theta
+slug: keccak-theta
+symbol: '\theta'
+
+aliases:
+  - Keccak theta step
+  - SHA-3 theta
+
+summary: >-
+  The linear step of the Keccak permutation underlying SHA-3, which adds to
+  each bit of the 1600-bit state the parities of two neighboring columns.
+
+tags: [linear-algebra, characteristic-two]
+
+operation: linear-layer
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: A
+    dimension: 1600
+    description: >-
+      The state, with bits $A[x, y, z]$ for $0 \le x, y < 5$ and
+      $0 \le z < 64$, the bit $A[x, y, z]$ at position $64(5y + x) + z$.
+output:
+  symbol: "A'"
+  dimension: 1600
+  description: The state after the step, in the same order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Take $x$ and $y$ modulo 5 and $z$ modulo 64. The column parities are
+    $C[x, z] \coloneqq \sum_{y=0}^{4} A[x, y, z]$, and theta adds to every bit
+    the parities of the column to its left and of the column to its right
+    shifted by one position along $z$:
+  expression: >-
+    A'[x, y, z] \coloneqq A[x, y, z] + C[x - 1, z] + C[x + 1, z - 1]\,.
+
+relationships:
+  - type: specialization-of
+    map: M001400
+    bindings: {n: 1600, m: 1600, A: {literal: 'the matrix of Keccak theta on 1600 bits'}, K: {parameter: K}}
+    description: It is a linear layer on 1600 bits.
+
+references: [P000892]
+
+links:
+  SHA-3, Wikipedia: https://en.wikipedia.org/wiki/SHA-3
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.KeccakTheta
+  path: definitions/Catalogue/Maps/KeccakTheta.lean
+  declarations:
+    - name: Catalogue.keccakTheta
+      lines: [13, 31]
+      source: |-
+        /-- Keccak theta on the state of `1600` bits, the linear map over the field with two elements with
+        `A'[x, y, z] := A[x, y, z] + C[x - 1, z] + C[x + 1, z - 1]`, where `C[x, z] := ∑ y < 5, A[x, y, z]`
+        and `x, y` are taken modulo `5` and `z` modulo `64`; the bit `A[x, y, z]` is at position
+        `64(5y + x) + z`. -/
+        def keccakTheta : (Fin 1600 → ZMod 2) →ₗ[ZMod 2] (Fin 1600 → ZMod 2) where
+          toFun A o :=
+            let x : Fin 5 := ⟨o / 64 % 5, by omega⟩
+            let y : Fin 5 := ⟨o / 320, by omega⟩
+            let z : Fin 64 := ⟨o % 64, by omega⟩
+            A (keccakPosition x y z) + ∑ y' : Fin 5, A (keccakPosition (x - 1) y' z) +
+              ∑ y' : Fin 5, A (keccakPosition (x + 1) y' (z - 1))
+          map_add' A B := by
+            funext o
+            simp only [Pi.add_apply, Finset.sum_add_distrib]
+            ring
+          map_smul' c A := by
+            funext o
+            simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+            rw [mul_add, mul_add, Finset.mul_sum, Finset.mul_sum]
+    - name: Catalogue.keccakPosition
+      lines: [8, 11]
+      source: |-
+        /-- The position `64(5y + x) + z` of the bit `A[x, y, z]` of the Keccak state, for `x, y < 5` and
+        `z < 64`. -/
+        def keccakPosition (x y : Fin 5) (z : Fin 64) : Fin 1600 :=
+          ⟨64 * (5 * y + x) + z, by omega⟩

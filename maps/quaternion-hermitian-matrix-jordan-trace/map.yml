@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001629
+kind: multilinear
+name: Quaternion Hermitian matrix Jordan algebra trace
+slug: quaternion-hermitian-matrix-jordan-trace
+symbol: 'x \mapsto \operatorname{tr}(x)'
+
+summary: >-
+  The trace of the Euclidean Jordan algebra of quaternion Hermitian matrices,
+  the sum of the real diagonal entries, as used in interior-point methods over
+  symmetric cones.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, quaternion-algebra, linear-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000411
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: t
+  dimension: 1
+  description: >-
+    The trace, as a real number.
+
+definition:
+  type: object-operation
+  object: O000411
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: trace
+  description: >-
+    Write $x_{pq}$ for the entries of a quaternion Hermitian matrix $x$ in
+    $H_n(\mathbb{H})$, so that $x_{qp} = \bar{x}_{pq}$ and the diagonal
+    entries are real. The generic minimal polynomial of $x$ is
+    $\det(\lambda I - x)$ for real $\lambda$, with the Moore determinant,
+    whose roots are the $n$ real eigenvalues of $x$, and the trace of $x$,
+    the coefficient of $-\lambda^{n-1}$, is the sum of the diagonal entries:
+  expression: >-
+    \operatorname{tr}(x) \coloneqq \sum_{p=1}^{n} x_{pp}\,.
+
+relationships:
+  - type: has-restriction
+    map: M001560
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+    description: >-
+      Restricted to the complex Hermitian matrices, it is the trace of
+      $H_n(\mathbb{C})$.
+  - type: isomorphic-to
+    map: M001563
+    bindings: {m: 4, F: {parameter: F}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 3}
+    description: >-
+      For $n = 3$ it is the trace of $H_3(A)$ for the quaternions, $m = 4$,
+      in a reordered basis.
+
+references: [P000910, P000912]
+
+links:
+  Symmetric cone § Trace form, Wikipedia: https://en.wikipedia.org/wiki/Symmetric_cone#Trace_form
+  Trace (linear algebra), Wikipedia: https://en.wikipedia.org/wiki/Trace_(linear_algebra)
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.JordanAlgebrasQuaternionHermitianMatrices
+  path: definitions/Catalogue/JordanAlgebrasQuaternionHermitianMatrices.lean
+  declarations:
+    - name: Catalogue.quaternionHermitianMatrixJordanTrace
+      lines: [170, 177]
+      source: |-
+        /-- The trace `tr(x) := ∑ p, x_pp` of a Hermitian matrix `x` in `H_n(ℍ[F])`, the sum of its
+        diagonal entries, which are in `F`: the real part of the matrix trace, as a vector with one
+        coordinate. -/
+        noncomputable def quaternionHermitianMatrixJordanTrace (n : ℕ) (F : Type*) [Field F] :
+            JordanAlgebrasQuaternionHermitianMatrices n F →ₗ[F] (Fin 1 → F) :=
+          LinearMap.pi fun _ => QuaternionAlgebra.reₗ (-1) 0 (-1) ∘ₗ
+            Matrix.traceLinearMap (Fin n) F ℍ[F] ∘ₗ
+            JordanAlgebrasQuaternionHermitianMatrices.toMatrix n F ∘ₗ StructAlg.equivFun.toLinearMap
+    - name: Catalogue.JordanAlgebrasQuaternionHermitianMatrices.toMatrix
+      lines: [53, 57]
+      source: |-
+        /-- The Hermitian matrix `∑ a, x a • E_a` with coordinates `x` in the basis of `H_n(ℍ[R])`, over a
+        commutative ring `R`. -/
+        noncomputable def toMatrix (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n * (2 * n - 1)) → R) →ₗ[R] Matrix (Fin n) (Fin n) ℍ[R] :=
+          Fintype.linearCombination R fun a => basisMatrix n R a

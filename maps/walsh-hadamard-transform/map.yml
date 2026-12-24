@@ -34,7 +34,7 @@ inputs:
     bindings: {n: {parameter: n}, R: {parameter: R}}
 output:
   dimension: {expression: '2^n'}
-  description: The values of the transform, indexed by the bit strings h in F_2^n.
+  description: The values of the transform, indexed by the bit strings h in F_2^n in lexicographic order.
 
 definition:
   type: formula
@@ -42,12 +42,44 @@ definition:
   description: >-
     Write $x = \sum_g x_g e_g$ with $g \in \mathbb{F}_2^n$, and write
     $g \cdot h \coloneqq g_1 h_1 + \cdots + g_n h_n$ modulo $2$. The transform of
-    $x$ is the vector with the coordinates
+    $x$ is the vector with the coordinates, listed in the lexicographic order
+    of the bit strings $h$,
   expression: >-
     \hat{x}_h \coloneqq \sum_{g \in \mathbb{F}_2^n} (-1)^{g \cdot h}\, x_g\,, \qquad h \in \mathbb{F}_2^n\,.
+
+relationships:
+  - type: specialization-of
+    map: M001262
+    bindings:
+      d: {parameter: n}
+      sizes: {literal: '(2, ..., 2)'}
+      N: {expression: '2^n'}
+      R: {parameter: R}
+      roots: {literal: '(-1, ..., -1)'}
+    description: >-
+      It is the multidimensional discrete Fourier transform of $C_2^n$ with
+      every root equal to $-1$, since
+      $(-1)^{g \cdot h} = (-1)^{g_1h_1} \cdots (-1)^{g_nh_n}$.
 
 references: [P000453]
 
 links:
   Hadamard transform, Wikipedia: https://en.wikipedia.org/wiki/Hadamard_transform
   Walsh Transform, Wolfram MathWorld: https://mathworld.wolfram.com/WalshTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ElementaryAbelian2GroupAlgebras
+  path: definitions/Catalogue/ElementaryAbelian2GroupAlgebras.lean
+  declarations:
+    - name: Catalogue.walshHadamardTransform
+      lines: [98, 105]
+      source: |-
+        /-- The Walsh-Hadamard transform `x ↦ x̂` with `x̂_h := ∑ g, (-1)^{g · h} x_g` for `h ∈ 𝔽_2^n`,
+        where `g · h := g_1 h_1 + ⋯ + g_n h_n` modulo `2`. In the lexicographic numbering `(-1)^{g · h}`
+        is the entry of the library's Walsh-Hadamard matrix at the numbers of `h` and `g`, and the values
+        `x̂_h` are listed in the same order. -/
+        noncomputable def walshHadamardTransform (n : ℕ) (R : Type*) [CommRing R] :
+            ElementaryAbelian2GroupAlgebras n R →ₗ[R] (Fin (2 ^ n) → R) :=
+          (walshHadamard n : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) R).mulVecLin ∘ₗ
+            (ElementaryAbelian2GroupAlgebras.basis n R).equivFun.toLinearMap

@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001282
+kind: multilinear
+name: Fourier transform on the quaternion group
+slug: quaternion-group-fourier-transform
+symbol: 'x \mapsto \hat{x}'
+
+aliases:
+  - Fourier transform of Q_8
+
+summary: >-
+  The isomorphism of the group algebra of the quaternion group onto four
+  copies of the base field and one 2 by 2 matrix algebra, given by the four
+  characters and the two-dimensional representation.
+
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+  - transform
+
+parameters:
+  R:
+    type: field
+    description: The base field.
+    constraints:
+      - The characteristic of R is not 2, and -1 is a sum of two squares in R.
+  a:
+    type: scalar
+    description: An element of $R$ with $a^2 + b^2 = -1$.
+  b:
+    type: scalar
+    description: An element of $R$ with $a^2 + b^2 = -1$.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000359
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\hat{x}'
+  object: O000106
+  bindings: {k: 5, sizes: {literal: '(1, 1, 1, 1, 2)'}, R: {parameter: R}}
+  description: >-
+    The values of the four characters followed by the $2 \times 2$ matrix of
+    the two-dimensional representation, in the basis of matrix units of the
+    factors.
+
+definition:
+  type: object-operation
+  object: O000359
+  bindings: {R: {parameter: R}}
+  operation: fourier-transform
+  description: >-
+    Every element of $Q_8$ is $\pm i^\alpha j^\beta$ for unique
+    $\alpha, \beta \in \{0, 1\}$ and a unique sign. For signs $s$ and $t$ in
+    $\{1, -1\}$, the character $\chi_{s,t}$ sends $\pm i^\alpha j^\beta$ to
+    $s^\alpha t^\beta$, and the representation $\rho$ sends
+    $\pm i^\alpha j^\beta$ to $\pm I^\alpha J^\beta$, where the matrices
+    $I \coloneqq \begin{pmatrix} a & b \\ b & -a \end{pmatrix}$ and
+    $J \coloneqq \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$ satisfy
+    $I^2 = J^2 = -1$ and $IJ = -JI$, and $1$, $I$, $J$, and $IJ$ span
+    $M_2(R)$. With each of them extended linearly to
+    $x = \sum_g x_ge_g$, the transform is the isomorphism onto
+    $R^4 \times M_2(R)$ given by
+  expression: >-
+    \hat{x} \coloneqq \bigl(\chi_{1,1}(x), \chi_{1,-1}(x), \chi_{-1,1}(x), \chi_{-1,-1}(x), \rho(x)\bigr)\,.
+
+relationships:
+  - type: specialization-of
+    map: M000688
+    bindings:
+      G: {literal: 'the quaternion group Q_8'}
+      R: {parameter: R}
+      k: 5
+      sizes: {literal: '(1, 1, 1, 1, 2)'}
+      rho: {literal: 'the four characters and the representation given by a and b, in the order of the definition'}
+    description: >-
+      It is the group algebra Fourier transform for the quaternion group and
+      this choice of representations.
+
+references: [P000871, P000343]
+
+links:
+  Quaternion group, Wikipedia: https://en.wikipedia.org/wiki/Quaternion_group
+  Fourier transform on finite groups, Wikipedia: https://en.wikipedia.org/wiki/Fourier_transform_on_finite_groups
+
+featured_specializations:
+  - domain: D000013
+    parameters: {a: {literal: 'i'}, b: 0}
+    name: Complex Fourier transform of Q_8
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.QuaternionGroupAlgebra
+  path: definitions/Catalogue/QuaternionGroupAlgebra.lean
+  declarations:
+    - name: Catalogue.quaternionGroupFourierTransform
+      lines: [101, 109]
+      source: |-
+        /-- The Fourier transform of `R[Q_8]` over a field `R` of characteristic other than `2`, for
+        `a, b ∈ R` with `a^2 + b^2 = -1`: `x ↦ (χ_{1,1}(x), χ_{1,-1}(x), χ_{-1,1}(x), χ_{-1,-1}(x), ρ(x))`,
+        the four characters and the representation `ρ` extended linearly to `x = ∑ g, x_g e_g`. -/
+        noncomputable def quaternionGroupFourierTransform (R : Type*) [Field R] (a b : R)
+            (_hab : a ^ 2 + b ^ 2 = -1) (_h2 : (2 : R) ≠ 0) :
+            QuaternionGroupAlgebra R →ₗ[R] ((l : Fin 5) →
+              Matrix (Fin (QuaternionGroupAlgebra.factorSize l)) (Fin (QuaternionGroupAlgebra.factorSize l)) R) :=
+          matrixValuesExtension QuaternionGroupAlgebra.factorSize fun l g =>
+            QuaternionGroupAlgebra.factorValue a b l (QuaternionGroupAlgebra.order g)
+    - name: Catalogue.QuaternionGroupAlgebra.factorValue
+      lines: [78, 92]
+      source: |-
+        /-- The value at the element `±i^α j^β` of index `t` of the factor `l`: for `l < 4` the character
+        `χ_{s,t'}(±i^α j^β) := s^α t'^β` with `(s, t')` equal to `(1, 1), (1, -1), (-1, 1), (-1, -1)` for
+        `l = 0, 1, 2, 3`, as a `1 × 1` matrix, and for `l = 4` the representation
+        `ρ(±i^α j^β) := ±I^α J^β`. -/
+        def QuaternionGroupAlgebra.factorValue {R : Type*} [CommRing R] (a b : R) (l : Fin 5) (t : Fin 8) :
+            Matrix (Fin (QuaternionGroupAlgebra.factorSize l)) (Fin (QuaternionGroupAlgebra.factorSize l)) R :=
+          if hl : (l : ℕ) < 4 then
+            Matrix.of fun _ _ => (if (l : ℕ) < 2 then 1 else -1) ^ ((t : ℕ) % 4 % 2) *
+              (if (l : ℕ) % 2 = 0 then 1 else -1) ^ ((t : ℕ) % 4 / 2)
+          else
+            ((if (t : ℕ) < 4 then (1 : R) else -1) •
+              (QuaternionGroupAlgebra.matrixI a b ^ ((t : ℕ) % 4 % 2) *
+                QuaternionGroupAlgebra.matrixJ R ^ ((t : ℕ) % 4 / 2))).submatrix
+              (Fin.cast (QuaternionGroupAlgebra.factorSize_of_not_lt l hl))
+              (Fin.cast (QuaternionGroupAlgebra.factorSize_of_not_lt l hl))
+    - name: Catalogue.QuaternionGroupAlgebra.factorSize
+      lines: [62, 63]
+      source: |-
+        /-- The degrees `(1, 1, 1, 1, 2)` of the four characters and the two-dimensional representation. -/
+        def QuaternionGroupAlgebra.factorSize : Fin 5 → ℕ := ![1, 1, 1, 1, 2]
+    - name: Catalogue.QuaternionGroupAlgebra.matrixI
+      lines: [70, 72]
+      source: |-
+        /-- The matrix `I := (a b; b -a)`. -/
+        def QuaternionGroupAlgebra.matrixI {R : Type*} [CommRing R] (a b : R) : Matrix (Fin 2) (Fin 2) R :=
+          !![a, b; b, -a]
+    - name: Catalogue.QuaternionGroupAlgebra.matrixJ
+      lines: [74, 76]
+      source: |-
+        /-- The matrix `J := (0 1; -1 0)`. -/
+        def QuaternionGroupAlgebra.matrixJ (R : Type*) [CommRing R] : Matrix (Fin 2) (Fin 2) R :=
+          !![0, 1; -1, 0]

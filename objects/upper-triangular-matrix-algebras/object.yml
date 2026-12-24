@@ -12,6 +12,7 @@ tags:
   - algebra
   - associative-algebra
   - matrix-algebra
+structure: algebra
 
 families: [F000141]
 
@@ -48,20 +49,24 @@ properties:
   - property: unital
     value: true
     justification: The identity matrix is upper triangular and is the identity.
+    proof: {graph: algebras-of-matrices-properties, node: ut-unital}
   - property: associative
     value: true
     justification: Matrix multiplication is associative.
+    proof: {graph: algebras-of-matrices-properties, node: ut-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: n, predicate: at-most, value: 1}
     justification: The algebra $T_1(R)$ is the ring $R$ itself.
+    proof: {graph: algebras-of-matrices-properties, node: ut-commutative-small}
   - property: commutative
     value: false
     assumptions:
       - {parameter: n, predicate: at-least, value: 2}
       - {parameter: R, predicate: nonzero-ring}
     justification: The product $E_{11}E_{12} = E_{12}$ differs from $E_{12}E_{11} = 0$.
+    proof: {graph: algebras-of-matrices-properties, node: ut-not-commutative}
   - property: semisimple
     value: false
     assumptions:
@@ -71,6 +76,7 @@ properties:
       The strictly upper triangular matrices form a nonzero two-sided ideal whose
       $n$th power is zero, and such an ideal lies in the Jacobson radical.
     references: [P000314]
+    proof: {graph: algebras-of-matrices-properties, node: ut-not-semisimple}
   - property: local
     value: false
     assumptions:
@@ -79,6 +85,7 @@ properties:
     justification: >-
       The matrix $E_{11}$ is an idempotent other than $0$ and $1$, while a local
       ring has no such idempotents.
+    proof: {graph: algebras-of-matrices-properties, node: ut-not-local}
 
 relationships:
   - type: subalgebra-of
@@ -93,3 +100,68 @@ links:
 featured_specializations:
   - parameters: {n: 3}
     name: Upper triangular three by three matrices
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.UpperTriangularMatrixAlgebras
+  path: definitions/Catalogue/UpperTriangularMatrixAlgebras.lean
+  declarations:
+    - name: Catalogue.UpperTriangularMatrixAlgebras
+      lines: [18, 22]
+      source: |-
+        /-- The algebra `T_n(R)` of upper triangular `n × n` matrices over a commutative ring `R`, the
+        subalgebra of `M_n(R)` of the matrices with zero entries below the diagonal, with the matrix
+        product. -/
+        abbrev UpperTriangularMatrixAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          ↥(Matrix.blockTriangularSubalgebra R R (id : Fin n → Fin n))
+    - name: Catalogue.UpperTriangularMatrixAlgebras.basis
+      lines: [24, 36]
+      source: |-
+        /-- The basis of matrix units `E_ij`, `i ≤ j`, of `T_n(R)`, ordered by rows: the element with index
+        `upperCoord n i j h` is `E_ij`. -/
+        noncomputable def UpperTriangularMatrixAlgebras.basis (n : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (n * (n + 1) / 2)) R (UpperTriangularMatrixAlgebras n R) :=
+          (Basis.ofEquivFun (patternEquivFun
+            (fun x : Fin n × Fin n => MatrixShape.upper.IsCoordinate x.1 x.2)
+            (Matrix.blockTriangularSubalgebra R R (id : Fin n → Fin n)).val.toLinearMap
+            Subtype.val_injective
+            (fun x i j h => x.2 (by simpa [MatrixShape.IsCoordinate] using h))
+            (fun y => ⟨patternMatrix _ y, fun i j h => by
+              have h' : ¬((i : ℕ) ≤ j) := not_le.mpr (Fin.lt_def.mp h)
+              simp [patternMatrix, MatrixShape.IsCoordinate, h']⟩)
+            (fun _ => rfl))).reindex (finCongr (MatrixShape.dim_upper n))
+    - name: Catalogue.upperCoord
+      module: Catalogue.Support.Matrices
+      path: definitions/Catalogue/Support/Matrices.lean
+      lines: [268, 273]
+      source: |-
+        /-- The index of the position `(i, j)`, `i ≤ j`, among the positions on and above the diagonal of an
+        `n × n` matrix in row-major order. -/
+        def upperCoord (n : ℕ) (i j : Fin n) (h : i ≤ j) : Fin (n * (n + 1) / 2) :=
+          Fin.cast (MatrixShape.dim_upper n)
+            ((positionEquiv fun x : Fin n × Fin n => MatrixShape.upper.IsCoordinate x.1 x.2).symm
+              ⟨(i, j), by simpa [MatrixShape.IsCoordinate] using h⟩)
+    - name: Catalogue.UpperTriangularMatrixAlgebras.basis_apply
+      lines: [47, 53]
+      source: |-
+        /-- The basis element of index `upperCoord n i j h` is the matrix unit `E_ij`. -/
+        theorem basis_apply (n : ℕ) (R : Type*) [CommRing R] (i j : Fin n) (h : i ≤ j) :
+            (basis n R (upperCoord n i j h) : Matrix (Fin n) (Fin n) R) = Matrix.single i j 1 := by
+          rw [basis, Basis.reindex_apply, Basis.coe_ofEquivFun]
+          exact patternMatrix_single (R := R)
+            (fun x : Fin n × Fin n => MatrixShape.upper.IsCoordinate x.1 x.2) (i, j)
+            (by simpa [MatrixShape.IsCoordinate] using h)
+    - name: Catalogue.UpperTriangularMatrixAlgebras.basis_mul_basis
+      lines: [55, 65]
+      source: |-
+        /-- The products of the basis elements are `E_ij E_kl = δ_jk E_il`. -/
+        theorem basis_mul_basis (n : ℕ) (R : Type*) [CommRing R] (i j k l : Fin n) (h : i ≤ j)
+            (h' : k ≤ l) : basis n R (upperCoord n i j h) * basis n R (upperCoord n k l h') =
+              if hjk : j = k then basis n R (upperCoord n i l (h.trans (hjk.le.trans h'))) else 0 := by
+          apply Subtype.ext
+          rw [Subalgebra.coe_mul, basis_apply, basis_apply]
+          split_ifs with hjk
+          · subst hjk
+            rw [basis_apply, Matrix.single_mul_single_same, one_mul]
+          · rw [Matrix.single_mul_single_of_ne _ _ _ _ hjk]
+            rfl

@@ -15,6 +15,8 @@ parameters:
   d:
     type: positive-integer
     description: "The dimension."
+    constraints:
+      - "The dimension d is at least 2."
   D:
     type: matrix
     description: "A (d - 1) by (d - 1) matrix over F, the action of e_0 on the ideal."
@@ -45,3 +47,18 @@ definition:
     The bracket of two elements $x$ and $y$ of $F \ltimes_D F^{d-1}$ is
   expression: >-
     z \coloneqq [x, y]\,.
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.AlmostAbelianLieAlgebras
+  path: definitions/Catalogue/AlmostAbelianLieAlgebras.lean
+  declarations:
+    - name: Catalogue.almostAbelianLieBracket
+      lines: [93, 98]
+      source: |-
+        /-- The bracket of `F ⋉_D F^{d-1}`, the bilinear map `(x, y) ↦ [x, y]`. -/
+        noncomputable def almostAbelianLieBracket (d : ℕ) (F : Type*) [Field F]
+            (D : Matrix (Fin (d - 1)) (Fin (d - 1)) F) :
+            AlmostAbelianLieAlgebras d F D →ₗ[F] AlmostAbelianLieAlgebras d F D →ₗ[F]
+              AlmostAbelianLieAlgebras d F D :=
+          LinearMap.mul F (AlmostAbelianLieAlgebras d F D)

@@ -9,6 +9,7 @@ summary: >-
   multiply by stacking and every closed loop is replaced by the loop parameter
   δ.
 tags: [algebra, associative-algebra, combinatorial-algebra]
+structure: algebra
 families: [F000171]
 
 parameters:
@@ -38,8 +39,12 @@ construction:
     $$d_1 d_2 \coloneqq \delta^{\kappa(d_1, d_2)}\, d_1 \circ d_2\,.$$
 
     The basis consists of the diagrams, so the dimension is
-    $(2n-1)!! = 1 \cdot 3 \cdots (2n-1)$. The diagrams without horizontal
-    edges span the group algebra of the symmetric group.
+    $(2n-1)!! = 1 \cdot 3 \cdots (2n-1)$. Number the top points
+    $0, \ldots, n-1$ and the bottom points $n, \ldots, 2n-1$, both from left
+    to right, and write each diagram as the sequence of the numbers of the
+    partners of $0, 1, \ldots, 2n-1$. The basis is ordered lexicographically
+    by these sequences. The diagrams without horizontal edges span the group
+    algebra of the symmetric group.
 
 properties:
   - property: associative
@@ -50,8 +55,86 @@ properties:
     value: true
     references: [P000271]
     justification: The diagram with $n$ vertical strands is the identity.
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: >-
+      For $n = 2$ the diagrams are the identity, the crossing $s$, and the diagram $e$ with two
+      horizontal edges, which satisfy $s^2 = 1$ and $se = es = e$, and for $n = 1$ there is only the
+      identity.
+    proof: {graph: diagram-algebras-properties, node: br-commutative-small}
 
 references: [P000401, P000271]
 
 links:
   Brauer algebra, Wikipedia: https://en.wikipedia.org/wiki/Brauer_algebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BrauerAlgebras
+  path: definitions/Catalogue/BrauerAlgebras.lean
+  declarations:
+    - name: Catalogue.BrauerAlgebras
+      lines: [64, 69]
+      source: |-
+        /-- The Brauer algebra `B_n(δ)` over a field `F` with loop parameter `δ`: the algebra with the basis
+        of Brauer diagrams on `n` strands, in which `d₁ d₂ := δ^κ(d₁, d₂) d₁ ∘ d₂` for the diagram `d₁ ∘ d₂`
+        obtained by stacking `d₁` above `d₂` and the number `κ(d₁, d₂)` of closed loops formed. The record
+        takes `n ≥ 1`; the definition also accepts `n = 0`. -/
+        abbrev BrauerAlgebras (n : ℕ) (F : Type*) [Field F] (δ : F) : Type _ :=
+          StructAlg F (BrauerAlgebras.tensor n F δ)
+    - name: Catalogue.BrauerAlgebras.basis
+      lines: [71, 74]
+      source: |-
+        /-- The basis of diagrams of `B_n(δ)`, in the lexicographic order of their lists of partners. -/
+        noncomputable def BrauerAlgebras.basis (n : ℕ) (F : Type*) [Field F] (δ : F) :
+            Basis (Fin (2 * n - 1)‼) F (BrauerAlgebras n F δ) :=
+          StructAlg.basis
+    - name: Catalogue.BrauerAlgebras.tensor
+      lines: [52, 60]
+      source: |-
+        /-- The structure constants of `B_n(δ)` in the basis of diagrams: `d_a d_b := δ^κ(d_a, d_b) d_c`,
+        where `d_c := d_a ∘ d_b` is the diagram obtained by stacking `d_a` above `d_b` and `κ(d_a, d_b)`
+        is the number of closed loops formed in the middle. -/
+        def tensor (n : ℕ) (F : Type*) [Field F] (δ : F) :
+            Tensor (2 * n - 1)‼ (2 * n - 1)‼ (2 * n - 1)‼ F :=
+          fun a b c =>
+            if TemperleyLiebAlgebras.stack n (diagram n a) (diagram n b) = diagram n c then
+              δ ^ TemperleyLiebAlgebras.loops n (diagram n a) (diagram n b)
+            else 0
+    - name: Catalogue.BrauerAlgebras.diagram
+      lines: [48, 50]
+      source: |-
+        /-- The basis diagram with index `a` of `B_n(δ)`. -/
+        def diagram (n a : ℕ) : List ℕ :=
+          (diagrams n).getD a []
+    - name: Catalogue.BrauerAlgebras.diagrams
+      lines: [43, 46]
+      source: |-
+        /-- The Brauer diagrams on `n` strands, the perfect matchings of the points `0, …, 2n - 1`, as
+        lists of partners in lexicographic order. -/
+        def diagrams (n : ℕ) : List (List ℕ) :=
+          (matchingsAux n (List.range (2 * n))).map (partnerList (2 * n))
+    - name: Catalogue.BrauerAlgebras.partnerList
+      lines: [35, 41]
+      source: |-
+        /-- The list whose entry `x` is the point matched with `x` by the matching `m` of the points
+        `0, …, k - 1`. -/
+        def partnerList (k : ℕ) (m : List (ℕ × ℕ)) : List ℕ :=
+          (List.range k).map fun x =>
+            match m.find? (fun e => decide (e.1 = x ∨ e.2 = x)) with
+            | some e => if e.1 = x then e.2 else e.1
+            | none => x
+    - name: Catalogue.BrauerAlgebras.matchingsAux
+      lines: [25, 33]
+      source: |-
+        /-- The perfect matchings of the points `l`, each written as a list of pairs: the first point of
+        `l` is matched in turn with each later point, in the order of `l`, and the remaining points are
+        matched recursively, for at most `f` steps of recursion. -/
+        def matchingsAux : ℕ → List ℕ → List (List (ℕ × ℕ))
+          | _, [] => [[]]
+          | 0, _ :: _ => []
+          | f + 1, p :: rest =>
+            (List.range rest.length).flatMap fun i =>
+              (matchingsAux f (rest.eraseIdx i)).map ((p, rest.getD i 0) :: ·)

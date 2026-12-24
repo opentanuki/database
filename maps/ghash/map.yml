@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001360
+kind: polynomial
+name: GHASH
+slug: ghash
+symbol: '\mathrm{GHASH}_H'
+
+aliases:
+  - GCM universal hash
+  - GHASH function
+
+summary: >-
+  The universal hash of the Galois/Counter Mode, which evaluates the polynomial
+  whose coefficients are the m input blocks at the hash key H in the GHASH
+  field.
+
+tags: [algebra, polynomial, finite-field, characteristic-two]
+
+operation: polynomial-evaluation
+
+polynomial:
+  equality: formal
+  degree: {expression: 'm + 1', latex: 'm + 1'}
+  multidegree: [{expression: 'm'}, 1]
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of 128-bit blocks.
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: H
+    object: O000377
+    bindings: {K: {parameter: K}}
+  - symbol: X
+    dimension: {expression: '128*m', latex: '128m'}
+    description: >-
+      The blocks $X_1, \ldots, X_m$, each an element of the GHASH field in its
+      basis $1, y, \ldots, y^{127}$. The coordinates of $H$ come first, followed
+      by the bits of $X_1, \ldots, X_m$, so that the coefficient of $y^j$ in
+      $X_i$ is coordinate $128(i - 1) + j$ of $X$, counting from $0$.
+output:
+  symbol: Y
+  object: O000377
+  bindings: {K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $\bullet$ for multiplication in the GHASH field. Starting from
+    $Y_0 \coloneqq 0$, the Galois/Counter Mode computes
+    $Y_i \coloneqq (Y_{i-1} + X_i) \bullet H$ for $1 \le i \le m$ and returns
+    $Y_m$, which by Horner's rule is
+  expression: >-
+    \mathrm{GHASH}_H(X_1, \ldots, X_m) \coloneqq \sum_{i=1}^{m} X_i \bullet H^{m-i+1}\,.
+
+relationships:
+  - type: uses
+    map: M001358
+    bindings: {K: {parameter: K}}
+    description: Horner's rule evaluates it with $m$ multiplications in the GHASH field.
+
+references: [P000877, P000878]
+
+links:
+  Galois/Counter Mode, Wikipedia: https://en.wikipedia.org/wiki/Galois/Counter_Mode
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.GhashField
+  path: definitions/Catalogue/GhashField.lean
+  declarations:
+    - name: Catalogue.ghash
+      lines: [42, 50]
+      source: |-
+        /-- GHASH with `m` blocks, `(H, X_1, …, X_m) ↦ ∑ 1 ≤ i ≤ m, X_i H^(m-i+1)`, the result `Y_m` of
+        `Y_0 := 0` and `Y_i := (Y_{i-1} + X_i) H`: its coordinates in the basis `1, y, …, y^127` as
+        polynomials in the bits of `H` followed by the bits of `X_1, …, X_m`, the bit `j` of `X_{i+1}`
+        being variable `128 + 128 i + j`. The record asks for `m ≥ 1`; for `m = 0` the definition gives
+        `Y_0 = 0`. -/
+        noncomputable def ghash (m : ℕ) : Fin 128 → MvPolynomial (Fin (128 + m * 128)) (ZMod 2) :=
+          fun o => ∑ i : Fin m, coordMul GhashField.basis (MvPolynomial (Fin (128 + m * 128)) (ZMod 2))
+            (fun j => X (Fin.natAdd 128 (finProdFinEquiv (i, j))))
+            (coordPow GhashField.basis _ (fun j => X (Fin.castAdd (m * 128) j)) (m - i)) o

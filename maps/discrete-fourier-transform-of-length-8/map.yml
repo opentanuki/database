@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001258
+kind: multilinear
+name: Discrete Fourier transform of length 8
+slug: discrete-fourier-transform-of-length-8
+symbol: '\mathrm{DFT}_{8}'
+
+aliases:
+  - DFT-8
+  - 8-point DFT
+
+summary: >-
+  The complex discrete Fourier transform of length 8, whose matrix entries are
+  the eighth roots of unity, a module of radix-8 and prime-factor fast Fourier
+  transforms.
+
+tags:
+  - algebra
+  - group-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  K:
+    type: field
+    domain: D000013
+    description: The field of complex numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000355
+    bindings: {n: 8, R: {parameter: K}}
+output:
+  symbol: '\hat{x}'
+  dimension: 8
+  description: The values $\hat{x}_0, \ldots, \hat{x}_{7}$ of the transform.
+
+definition:
+  type: formula
+  description: >-
+    Write $x = \sum_{j<8} x_je_j$, and let $\omega \coloneqq e^{-2\pi i/8}$. The
+    transform of $x$ is the vector with the coordinates
+  expression: >-
+    \hat{x}_k \coloneqq \sum_{j=0}^{7} \omega^{jk}\,x_j\,, \qquad 0 \le k < 8\,.
+
+relationships:
+  - type: specialization-of
+    map: M001251
+    bindings: {n: 8, R: {parameter: K}, omega: {literal: 'e^(-2 pi i/8)'}}
+    description: It is the complex discrete Fourier transform of length $8$.
+
+references: [P000855, P000856, P000857]
+
+links:
+  Discrete Fourier transform, Wikipedia: https://en.wikipedia.org/wiki/Discrete_Fourier_transform
+  Discrete Fourier Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteFourierTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DiscreteFourierTransformOfLength8
+  path: definitions/Catalogue/Maps/DiscreteFourierTransformOfLength8.lean
+  declarations:
+    - name: Catalogue.discreteFourierTransformOfLength8
+      lines: [14, 17]
+      source: |-
+        /-- The complex discrete Fourier transform of length 8, with `ω := e^{-2πi/8}`:
+        `x̂_k := ∑ j < 8, ω^{jk} x_j` for `0 ≤ k < 8`. -/
+        noncomputable def discreteFourierTransformOfLength8 : CyclicGroupAlgebras 8 ℂ →ₗ[ℂ] (Fin 8 → ℂ) :=
+          discreteFourierTransform 8 ℂ (Complex.exp (-2 * Real.pi * Complex.I / 8)) isPrincipalRoot_exp_neg_8
+    - name: Catalogue.isPrincipalRoot_exp_neg_8
+      lines: [9, 12]
+      source: |-
+        /-- `e^{-2πi/8}` is a principal 8-th root of unity. -/
+        theorem isPrincipalRoot_exp_neg_8 :
+            IsPrincipalRoot (Complex.exp (-2 * Real.pi * Complex.I / 8)) 8 := by
+          simpa using isPrincipalRoot_exp_neg 8 (by norm_num)

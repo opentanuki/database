@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001263
+kind: multilinear
+name: Discrete cosine transform of type I
+slug: discrete-cosine-transform-i
+symbol: '\mathrm{DCT{-}I}_n'
+
+aliases:
+  - DCT-I
+  - DCT-1
+
+summary: >-
+  The discrete cosine transform of type I of a real sequence of length n, which
+  corresponds to the even extension of the sequence around both of its
+  endpoints.
+
+tags:
+  - linear-algebra
+  - transform
+
+operation: transform
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the sequence.
+    constraints:
+      - The length n is at least 2.
+  K:
+    type: field
+    domain: D000001
+    description: The field of real numbers.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'n'}
+    description: A real sequence $x_0, \ldots, x_{n-1}$.
+output:
+  symbol: X
+  dimension: {expression: 'n'}
+  description: The coefficients $X_0, \ldots, X_{n-1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000001
+  description: >-
+    For $0 \le k < n$, the coefficient $X_k$ samples cosines at the integer
+    points $0, \ldots, n - 1$, with the two endpoint terms halved,
+  expression: >-
+    X_k \coloneqq \tfrac{1}{2}\bigl(x_0 + (-1)^kx_{n-1}\bigr) + \sum_{j=1}^{n-2} x_j\cos\Bigl(\frac{\pi jk}{n-1}\Bigr)\,, \qquad 0 \le k < n\,.
+
+references: [P000860, P000861]
+
+links:
+  Discrete cosine transform § DCT-I, Wikipedia: https://en.wikipedia.org/wiki/Discrete_cosine_transform#DCT-I
+  Discrete Cosine Transform, Wolfram MathWorld: https://mathworld.wolfram.com/DiscreteCosineTransform.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.DiscreteCosineTransformI
+  path: definitions/Catalogue/Maps/DiscreteCosineTransformI.lean
+  declarations:
+    - name: Catalogue.discreteCosineTransformI
+      lines: [11, 25]
+      source: |-
+        /-- The type-I discrete cosine transform of length `n ≥ 2` over the real numbers:
+        `X_k := (x_0 + (-1)^k x_{n-1})/2 + ∑ j = 1, …, n - 2, x_j cos(πjk/(n - 1))` for `0 ≤ k < n`. -/
+        noncomputable def discreteCosineTransformI (n : ℕ) (hn : 2 ≤ n) : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ) where
+          toFun x k := (x ⟨0, by omega⟩ + (-1) ^ (k : ℕ) * x ⟨n - 1, by omega⟩) / 2 +
+            ∑ j ∈ Finset.univ.filter (fun j : Fin n => 1 ≤ (j : ℕ) ∧ (j : ℕ) ≤ n - 2),
+              x j * Real.cos (Real.pi * j * k / (n - 1))
+          map_add' x y := funext fun k => by
+            simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
+            ring
+          map_smul' c x := funext fun k => by
+            simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+            rw [mul_add, Finset.mul_sum]
+            congr 1
+            · ring
+            · exact Finset.sum_congr rfl fun j _ => by ring

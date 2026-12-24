@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001392
+kind: multilinear
+name: Reed-Solomon encoding by the generator polynomial
+slug: reed-solomon-generator-encoding
+symbol: 'u \mapsto u\,g'
+
+aliases:
+  - Nonsystematic cyclic Reed-Solomon encoding
+  - Reed-Solomon encoding, BCH view
+
+summary: >-
+  The encoding map of a cyclic Reed-Solomon code that multiplies the message
+  polynomial by the generator polynomial, whose roots are n - k consecutive
+  powers of an element of order n.
+
+tags: [algebra, multiplication, polynomial, finite-field, linear-algebra]
+
+operation: encoding
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the code, which divides the order of the multiplicative group of K.
+  k:
+    type: positive-integer
+    description: The dimension of the code, less than n.
+  alpha:
+    type: scalar
+    description: An element of $K$ of multiplicative order $n$.
+  b:
+    type: nonnegative-integer
+    description: The exponent of the first of the consecutive roots of the generator polynomial.
+  K:
+    type: finite-field
+    description: The field of symbols.
+
+base_ring: K
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'k'}
+    description: The message $u_0, \ldots, u_{k-1}$, the coefficients of a polynomial of degree less than $k$.
+output:
+  symbol: c
+  dimension: {expression: 'n'}
+  description: The codeword $c_0, \ldots, c_{n-1}$, the coefficients of a polynomial of degree less than $n$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $\mathfrak{g} \coloneqq \prod_{i=b}^{b+n-k-1} (x - \alpha^i) = \sum_{l=0}^{n-k} \mathfrak{g}_lx^l$,
+    the generator polynomial of degree $n - k$, and write the message as
+    $u = \sum_{i<k} u_ix^i$. The codeword is the product $u\,\mathfrak{g}$,
+    whose coefficients are, for $0 \le j < n$,
+  expression: >-
+    c_j \coloneqq \sum_{i+l=j} u_i\,\mathfrak{g}_l\,.
+
+relationships:
+  - type: restriction-of
+    map: M000020
+    bindings: {m: {parameter: k}, n: {expression: 'n - k + 1'}, R: {parameter: K}}
+    description: Fix the second factor of polynomial multiplication to the generator polynomial.
+
+references: [P000890, P000325]
+
+links:
+  Reed-Solomon error correction, Wikipedia: https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction
+  Reed-Solomon Code, Wolfram MathWorld: https://mathworld.wolfram.com/Reed-SolomonCode.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.ReedSolomonGeneratorEncoding
+  path: definitions/Catalogue/Maps/ReedSolomonGeneratorEncoding.lean
+  declarations:
+    - name: Catalogue.reedSolomonGeneratorEncoding
+      lines: [14, 19]
+      source: |-
+        /-- Reed-Solomon encoding by the generator polynomial: the message `u = ∑ i < k, u_i x^i` goes to
+        the coefficients `c_j := ∑ i + l = j, u_i 𝔤_l`, `j < n`, of `u𝔤`, where `α` has multiplicative
+        order `n` and `𝔤 := ∏ b ≤ i < b + n - k, (x - α^i)`. The record's field is finite and `k < n`. -/
+        noncomputable def reedSolomonGeneratorEncoding (n k b : ℕ) (K : Type*) [Field K] (α : K)
+            (_hα : orderOf α = n) : (Fin k → K) →ₗ[K] (Fin n → K) :=
+          polyMulEncoding (reedSolomonGenerator n k b α) k n
+    - name: Catalogue.reedSolomonGenerator
+      lines: [8, 12]
+      source: |-
+        /-- The generator polynomial `𝔤 := ∏ b ≤ i < b + n - k, (x - α^i)` of the Reed-Solomon code of
+        length `n` and dimension `k` with first root `α^b`. -/
+        noncomputable def reedSolomonGenerator (n k b : ℕ) {K : Type*} [Field K] (α : K) :
+            Polynomial K :=
+          ∏ i ∈ Finset.Ico b (b + n - k), (Polynomial.X - Polynomial.C (α ^ i))

@@ -14,6 +14,7 @@ tags:
   - associative-algebra
   - finite-field
   - local-algebra
+structure: algebra
 
 families: [F000143]
 
@@ -59,15 +60,18 @@ properties:
   - property: unital
     value: true
     justification: The basis element $1$ is the identity.
+    proof: {graph: local-algebras-properties, node: skew-unital}
   - property: associative
     value: true
     justification: Associativity passes from the skew polynomial ring to the quotient.
+    proof: {graph: local-algebras-properties, node: skew-associative}
   - property: local
     value: true
     justification: >-
       The element $x$ generates a nilpotent two-sided ideal whose quotient is
       the field $L$, so this ideal is the Jacobson radical and the quotient by
       the radical is a field.
+    proof: {graph: local-algebras-properties, node: skew-local}
   - property: commutative
     value: false
     assumptions:
@@ -76,3 +80,53 @@ properties:
     justification: >-
       The product $xy = y^qx$ differs from $yx$, because $y^q \neq y$ when $y$
       lies outside $K$, the field fixed by $\sigma$.
+    proof: {graph: local-algebras-properties, node: skew-not-commutative}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.TruncatedSkewPolynomialAlgebras
+  path: definitions/Catalogue/TruncatedSkewPolynomialAlgebras.lean
+  declarations:
+    - name: Catalogue.TruncatedSkewPolynomialAlgebras
+      lines: [43, 49]
+      source: |-
+        /-- The truncated skew polynomial algebra `L[x; σ]/(x^n)` over a finite field `K` with `q`
+        elements, for `L := K[y]/(g)` and the Frobenius `σ(a) := a^q`: the polynomials `∑ a_i x^i` with
+        coefficients in `L`, multiplied by the rule `xa = σ(a)x` and truncated at `x^n`, as an algebra
+        over `K` with the basis `y^a x^b`. -/
+        abbrev TruncatedSkewPolynomialAlgebras (m n : ℕ) (K : Type*) [Field K] [Fintype K] (g : K[X])
+            (hg : g.Monic) (hdeg : g.natDegree = m) : Type _ :=
+          StructAlg K (TruncatedSkewPolynomialAlgebras.tensor m n K g hg hdeg)
+    - name: Catalogue.TruncatedSkewPolynomialAlgebras.basis
+      lines: [51, 56]
+      source: |-
+        /-- The basis `y^a x^b` of `L[x; σ]/(x^n)`, ordered first by `b` and then by `a`: the element with
+        index `m b + a` is `y^a x^b`. -/
+        noncomputable def TruncatedSkewPolynomialAlgebras.basis (m n : ℕ) (K : Type*) [Field K] [Fintype K]
+            (g : K[X]) (hg : g.Monic) (hdeg : g.natDegree = m) :
+            Basis (Fin (m * n)) K (TruncatedSkewPolynomialAlgebras m n K g hg hdeg) :=
+          StructAlg.basis
+    - name: Catalogue.TruncatedSkewPolynomialAlgebras.tensor
+      lines: [26, 39]
+      source: |-
+        /-- The structure constants of `L[x; σ]/(x^n)` in the basis `y^a x^b`: the coefficient of
+        `y^e x^k` in `(y^a x^i)(y^c x^j)` is the coordinate `e` of `y^a (y^c)^(q^i)` in the basis
+        `1, y, …, y^(m-1)` of `L` when `i + j = k`, and `0` otherwise. -/
+        noncomputable def tensor (m n : ℕ) (K : Type*) [Field K] [Fintype K] (g : K[X]) (hg : g.Monic)
+            (hdeg : g.natDegree = m) : Tensor (m * n) (m * n) (m * n) K :=
+          fun u v w =>
+            let x := indexEquiv m n u
+            let x' := indexEquiv m n v
+            let x'' := indexEquiv m n w
+            if (x.1 : ℕ) + x'.1 = x''.1 then
+              (monicQuotientBasis g m (hdeg ▸ degree_le_natDegree) (hdeg ▸ hg.coeff_natDegree)).repr
+                (AdjoinRoot.root g ^ (x.2 : ℕ) * (AdjoinRoot.root g ^ (x'.2 : ℕ)) ^ (Fintype.card K ^ (x.1 : ℕ)))
+                x''.2
+            else 0
+    - name: Catalogue.TruncatedSkewPolynomialAlgebras.indexEquiv
+      lines: [22, 24]
+      source: |-
+        /-- The numbering of the basis: the index `m b + a` stands for `y^a x^b`, as the pair `(b, a)`. -/
+        def indexEquiv (m n : ℕ) : Fin (m * n) ≃ Fin n × Fin m :=
+          (finCongr (mul_comm m n)).trans finProdFinEquiv.symm

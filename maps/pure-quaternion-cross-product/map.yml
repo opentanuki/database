@@ -51,3 +51,33 @@ references: [P000450]
 links:
   Cross product § Quaternions, Wikipedia: https://en.wikipedia.org/wiki/Cross_product#Quaternions
   Cross Product, Wolfram MathWorld: https://mathworld.wolfram.com/CrossProduct.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Quaternions
+  path: definitions/Catalogue/Quaternions.lean
+  declarations:
+    - name: Catalogue.pureQuaternionCrossProduct
+      lines: [89, 93]
+      source: |-
+        /-- The cross product of pure quaternions `u × v := Im(uv)` on their coordinates in `i, j, k`. -/
+        noncomputable def pureQuaternionCrossProduct (R : Type*) [CommRing R] :
+            (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 → R) :=
+          ((LinearMap.mul R (Quaternions R)).compl₁₂ (Quaternions.ofPure R) (Quaternions.ofPure R)).compr₂
+            (Quaternions.imPart R)
+    - name: Catalogue.Quaternions.ofPure
+      lines: [30, 34]
+      source: |-
+        /-- The pure quaternion `u₁ i + u₂ j + u₃ k` with coordinates `u` in `i, j, k`. -/
+        def Quaternions.ofPure (R : Type*) [CommRing R] : (Fin 3 → R) →ₗ[R] Quaternions R where
+          toFun u := ⟨0, u 0, u 1, u 2⟩
+          map_add' u v := by ext <;> simp
+          map_smul' c u := by ext <;> simp
+    - name: Catalogue.Quaternions.imPart
+      lines: [42, 46]
+      source: |-
+        /-- The imaginary part of a quaternion, its coordinates in `i, j, k`. -/
+        def Quaternions.imPart (R : Type*) [CommRing R] : Quaternions R →ₗ[R] (Fin 3 → R) where
+          toFun x := ![x.imI, x.imJ, x.imK]
+          map_add' x y := by ext i; fin_cases i <;> simp
+          map_smul' c x := by ext i; fin_cases i <;> simp

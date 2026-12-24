@@ -334,7 +334,17 @@
           },
           "assumptions": {"$ref": "#/$defs/assumptions"},
           "justification": {"$ref": "#/$defs/text", "description": "Argument supporting the assertion."},
-          "references": {"$ref": "#/$defs/references", "description": "Sources supporting the assertion."}
+          "references": {"$ref": "#/$defs/references", "description": "Sources supporting the assertion."},
+          "proof": {
+            "description": "Node of a proof graph whose Lean theorem proves the assertion, under its assumptions or more generally.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["graph", "node"],
+            "properties": {
+              "graph": {"$ref": "#/$defs/slug", "description": "Slug of the proof graph, the name of its directory in the proof-graphs repository."},
+              "node": {"$ref": "#/$defs/slug", "description": "Identifier of the node in the graph's manifest."}
+            }
+          }
         }
       }
     },
@@ -559,6 +569,46 @@
         "verification": { "$ref": "#/$defs/verificationId", "description": "ID of a verification procedure that checks this record, used with the role verification." }
       },
       "dependentSchemas": { "verification": {"properties": {"role": {"const": "verification"}}} }
+    },
+    "leanDefinition": {
+      "description": "The Lean definition of an object or map in a formalization, with the source text of its declarations.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "module", "path", "declarations"],
+      "properties": {
+        "reference": {"$ref": "#/$defs/referenceId", "description": "Identifier of the formalization that holds the definition."},
+        "revision": {"$ref": "#/$defs/text", "description": "Full Git commit ID of the formalization from which the source text is taken."},
+        "module": {"$ref": "#/$defs/text", "description": "Lean module that holds the declarations."},
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?=.*\\S)[^/\\r\\n]+(?:/[^/\\r\\n]+)*$(?![\\s\\S])",
+          "description": "Path to the module's file from the root of the repository."
+        },
+        "declarations": {
+          "description": "The declarations that define the record, the main one first.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "lines", "source"],
+            "properties": {
+              "name": {"$ref": "#/$defs/text", "description": "Fully qualified name of the declaration."},
+              "module": {"$ref": "#/$defs/text", "description": "Lean module that holds the declaration, when it is not the module of the definition."},
+              "path": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?=.*\\S)[^/\\r\\n]+(?:/[^/\\r\\n]+)*$(?![\\s\\S])",
+                "description": "Path to the file of that module from the root of the repository, when it is not the module of the definition."
+              },
+              "lines": {
+                "description": "First and last lines of the declaration in its file, counted from 1, including its docstring.",
+                "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}
+              },
+              "source": {"$ref": "#/$defs/text", "description": "Source text of the declaration, verbatim."}
+            }
+          }
+        }
+      }
     },
     "citation": {
       "description": "Reference to a source and, when specified, the particular passage, file, or formal declaration cited.",

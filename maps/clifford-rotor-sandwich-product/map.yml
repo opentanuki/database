@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001215
+kind: polynomial
+name: Clifford rotor sandwich product
+slug: clifford-rotor-sandwich-product
+symbol: '(V, x) \mapsto \langle V x \tilde{V} \rangle_1'
+aliases:
+  - Rotor action
+
+summary: >-
+  The vector part of the product of an even element, a vector, and the
+  reversion of the even element in the Clifford algebra with p generators of
+  square 1 and q of square -1, which applies a rotor to a vector.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+objects: [O000127, O000341]
+
+operation: sandwich-product
+
+polynomial: {equality: formal, degree: 3, multidegree: [2, 1], homogeneous: true}
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+    constraints: [p + q is at least 1.]
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: V
+    dimension: {expression: '2^(p+q-1)', latex: '2^{p+q-1}'}
+    description: >-
+      An element of the even subalgebra, given by its coordinates in the blades
+      $e_S$ with $|S|$ even, ordered by the integer $\sum_{s \in S} 2^{s-1}$.
+  - symbol: x
+    dimension: {expression: 'p+q', latex: 'p+q'}
+    description: A vector, given by its coordinates in the generators $e_1, \ldots, e_{p+q}$.
+output:
+  symbol: w
+  dimension: {expression: 'p+q', latex: 'p+q'}
+  description: The vector part of the product, in the same coordinates as $x$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an even element $V$ and a vector $x$, write $\tilde{V}$ for the
+    reversion of $V$, which multiplies each blade $e_S$ by
+    $(-1)^{|S|(|S|-1)/2}$. The map takes the part of grade one of the geometric
+    product of $V$, $x$, and $\tilde{V}$, which is the whole product when $p + q
+    \le 4$ and whenever $V$ is a rotor, a product of an even number of
+    invertible vectors:
+  expression: >-
+    w \coloneqq \langle V\,x\,\tilde{V} \rangle_1\,.
+
+relationships:
+  - type: specialization-of
+    map: M001205
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: 0, R: {parameter: R}}
+    description: >-
+      It is the sandwich product of $Cl_{p,q,r}(R)$ with $r = 0$.
+  - type: restriction-of
+    map: M001214
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      It restricts the versor to the even subalgebra.
+
+references: [P000843, P000844]
+
+links:
+  Geometric algebra § Versor, Wikipedia: https://en.wikipedia.org/wiki/Geometric_algebra#Versor
+  Rotor (mathematics) § Action as rotation on the vector space, Wikipedia: https://en.wikipedia.org/wiki/Rotor_(mathematics)#Action_as_rotation_on_the_vector_space
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.CliffordRotorSandwichProduct
+  path: definitions/Catalogue/Maps/CliffordRotorSandwichProduct.lean
+  declarations:
+    - name: Catalogue.cliffordRotorSandwichProduct
+      lines: [17, 30]
+      source: |-
+        /-- The sandwich product `w := ⟨V x Ṽ⟩_1` of `Cl_{p,q}(R)` for an even element
+        `V = ∑_k V_k e_{S_k}`, where `S_k` is the `k`-th subset of even size in increasing order of
+        `∑ s ∈ S, 2^(s-1)` and a vector `x = ∑_i x_i e_i`, where `Ṽ` is the reversion of `V` and `⟨y⟩_1`
+        keeps the coordinates of `y` at the generators: the coordinates of `w` in `e_1, …, e_{p+q}` as
+        polynomials in the coordinates of `V` followed by those of `x`. -/
+        noncomputable def cliffordRotorSandwichProduct (p q : ℕ) (R : Type*) [CommRing R] :
+            Fin (p + q) → MvPolynomial (Fin (2 ^ (p + q - 1) + (p + q))) R :=
+          let S := MvPolynomial (Fin (2 ^ (p + q - 1) + (p + q))) R
+          let V : CliffordAlgebras p q S := ∑ k, (X (Fin.castAdd (p + q) k) : S) •
+            CliffordAlgebras.basis p q S (Blade.evenIndex (p + q) k)
+          let x : CliffordAlgebras p q S := ∑ i, (X (Fin.natAdd (2 ^ (p + q - 1)) i) : S) •
+            CliffordAlgebras.basis p q S (Blade.vector (p + q) i)
+          fun i => (CliffordAlgebras.basis p q S).repr (V * x * cliffordReversion p q S V)
+            (Blade.vector (p + q) i)

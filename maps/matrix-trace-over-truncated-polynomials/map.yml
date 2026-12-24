@@ -55,3 +55,23 @@ definition:
 links:
   Trace (linear algebra), Wikipedia: https://en.wikipedia.org/wiki/Trace_(linear_algebra)
   Matrix Trace, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixTrace.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverTruncatedPolynomialRings
+  path: definitions/Catalogue/MatrixAlgebrasOverTruncatedPolynomialRings.lean
+  declarations:
+    - name: Catalogue.matrixTraceOverTruncatedPolynomials
+      lines: [73, 76]
+      source: |-
+        /-- The trace `tr(X) := ∑ i, x_ii ∈ R[t]/(t^d)` of an `n × n` matrix over `R[t]/(t^d)`. -/
+        noncomputable def matrixTraceOverTruncatedPolynomials (n d : ℕ) (R : Type*) [CommRing R] :
+            MatrixAlgebrasOverTruncatedPolynomialRings n d R →ₗ[R] TruncatedCoefficients d R :=
+          Matrix.traceLinearMap (Fin n) R (TruncatedCoefficients d R)
+    - name: Catalogue.TruncatedCoefficients.basis
+      lines: [22, 25]
+      source: |-
+        /-- The basis `1, t, …, t^(d-1)` of `R[t]/(t^d)`. -/
+        noncomputable def TruncatedCoefficients.basis (d : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin d) R (TruncatedCoefficients d R) :=
+          monicQuotientBasis (X ^ d) d (degree_X_pow_le d) (coeff_X_pow_self d)

@@ -10,6 +10,7 @@ tags:
   - hypercomplex
   - cayley-dickson
   - nonassociative-algebra
+structure: algebra
 
 families: [F000005]
 
@@ -43,16 +44,20 @@ relationships:
   - type: specialization-of
     object: O000006
     bindings: {n: 4, R: {parameter: R}}
-    description: It is the Cayley-Dickson algebra obtained from $R$ by 4 doublings.
-  - type: subalgebra-of
+    description: >-
+      It is the Cayley-Dickson algebra obtained from $R$ by four doublings.
+  - type: has-subalgebra
     object: O000010
     bindings: {R: {parameter: R}}
-    description: The span of $e_0, \ldots, e_{7}$ is closed under the product, since $(a, 0)(c, 0) = (ac, 0)$.
+    description: >-
+      The span of $e_0, \ldots, e_7$ in the sedenions is closed under the
+      product and is the algebra of octonions, since $(a, 0)(c, 0) = (ac, 0)$.
 
 properties:
   - property: unital
     value: true
     justification: The basis element $e_0$ is the identity.
+    proof: {graph: cayley-dickson-properties, node: sed-unital}
   - property: flexible
     value: true
     justification: >-
@@ -60,6 +65,7 @@ properties:
       with integer coefficients in the coordinates of $x$ and $y$, so it holds over every
       commutative ring.
     references: [P000302, P000303, P000308]
+    proof: {graph: cayley-dickson-properties, node: sed-flexible}
   - property: power-associative
     value: true
     justification: >-
@@ -67,6 +73,7 @@ properties:
       $e_0$ for every $x$, which an expansion in coordinates shows, so that $x^2 = tx - N$. Hence
       $x$ generates a subalgebra spanned by $e_0$ and $x$, which is commutative and associative.
     references: [P000310]
+    proof: {graph: cayley-dickson-properties, node: sed-power-associative}
   - property: associative
     value: false
     assumptions:
@@ -74,6 +81,7 @@ properties:
       - {parameter: R, predicate: nonzero-ring}
     justification: The associator $(e_1 e_2) e_4 - e_1 (e_2 e_4)$ equals $2e_7$, which is nonzero.
     references: [P000308]
+    proof: {graph: cayley-dickson-properties, node: sed-not-associative}
   - property: commutative
     value: false
     assumptions:
@@ -81,6 +89,7 @@ properties:
       - {parameter: R, predicate: nonzero-ring}
     justification: The products $e_1 e_2 = e_3$ and $e_2 e_1 = -e_3$ differ by $2e_3 \ne 0$.
     references: [P000308]
+    proof: {graph: cayley-dickson-properties, node: sed-not-commutative}
   - property: alternative
     value: false
     assumptions:
@@ -90,6 +99,7 @@ properties:
       For $x \coloneqq e_1 + e_{10}$ and $y \coloneqq e_4$ the difference $(xx)y - x(xy)$ equals
       $2e_{15}$, which is nonzero.
     references: [P000304, P000308]
+    proof: {graph: cayley-dickson-properties, node: sed-not-alternative}
   - property: division-algebra
     value: false
     assumptions:
@@ -98,7 +108,36 @@ properties:
       The product $(e_1 + e_{10})(e_4 - e_{15})$ is zero, so that the algebra has zero
       divisors over every field.
     references: [P000304, P000308]
+    proof: {graph: cayley-dickson-properties, node: sed-not-division}
 
 links:
   Sedenion, Wikipedia: https://en.wikipedia.org/wiki/Sedenion
   Sedenion, Wolfram MathWorld: https://mathworld.wolfram.com/Sedenion.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Sedenions
+  path: definitions/Catalogue/Sedenions.lean
+  declarations:
+    - name: Catalogue.Sedenions
+      lines: [17, 19]
+      source: |-
+        /-- The sedenions over a commutative ring `R`, the Cayley-Dickson algebra `A_4` obtained from `R` by four doublings `(a, b)(c, d) := (ac - d̄b, da + bc̄)`. -/
+        abbrev Sedenions (R : Type*) [CommRing R] : Type _ :=
+          CayleyDicksonAlgebras 4 R
+    - name: Catalogue.Sedenions.basis
+      lines: [21, 23]
+      source: |-
+        /-- The basis `e_0, …, e_15` of the sedenions, in which `e_i e_j = s_4(i, j) e_{i ⊕ j}`. -/
+        noncomputable def Sedenions.basis (R : Type*) [CommRing R] : Basis (Fin 16) R (Sedenions R) :=
+          CayleyDicksonAlgebras.basis 4 R
+    - name: Catalogue.CayleyDicksonAlgebras
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [27, 31]
+      source: |-
+        /-- The Cayley-Dickson algebra `A_n` over a commutative ring `R`, obtained from `A_0 := R` by
+        `n` doublings `(a, b)(c, d) := (ac - d̄b, da + bc̄)`: the algebra with basis
+        `e_0, …, e_{2^n - 1}` and product `e_i e_j := s_n(i, j) e_{i ⊕ j}`. -/
+        abbrev CayleyDicksonAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (Tensor.cayleyDickson R n)

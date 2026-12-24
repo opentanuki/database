@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001032
+kind: multilinear
+name: Bicomplex conjugation of type 1
+slug: bicomplex-conjugation-type-1
+symbol: 'Z \mapsto Z^{\dagger_1}'
+
+summary: >-
+  The bicomplex conjugation of type 1, an involutive automorphism that conjugates both complex
+  coordinates, negating i1 and j.
+
+tags: [algebra, hypercomplex, associative-algebra]
+
+operation: involution
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000307
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'Z^{\dagger_1}'
+  object: O000307
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $Z = x_0 + x_1i_1 + x_2i_2 + x_3j$ as $Z = z_1 + z_2i_2$ with $z_1 \coloneqq x_0 + x_1i_1$
+    and $z_2 \coloneqq x_2 + x_3i_1$ in the complex numbers $R[i_1]/(i_1^2 + 1)$, and write
+    $\bar{z}$ for the complex conjugate of such a $z$. The conjugation of type 1 conjugates both
+    complex coordinates, negating $i_1$ and $j$:
+  expression: >-
+    Z^{\dagger_1} \coloneqq \bar{z}_1 + \bar{z}_2\,i_2 = x_0 - x_1i_1 + x_2i_2 - x_3j\,.
+
+references: [P000808]
+
+links:
+  Bicomplex number, Wikipedia: https://en.wikipedia.org/wiki/Bicomplex_number
+  Bicomplex Number, Wolfram MathWorld: https://mathworld.wolfram.com/BicomplexNumber.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.BicomplexNumbers
+  path: definitions/Catalogue/BicomplexNumbers.lean
+  declarations:
+    - name: Catalogue.bicomplexConjugationType1
+      lines: [41, 45]
+      source: |-
+        /-- The bicomplex conjugation of type 1, `Z^†₁ := z̄₁ + z̄₂i₂ = x₀ - x₁i₁ + x₂i₂ - x₃j`, which
+        conjugates both complex coordinates and negates `i₁` and `j`. -/
+        noncomputable def bicomplexConjugationType1 (R : Type*) [CommRing R] :
+            BicomplexNumbers R →ₗ[R] BicomplexNumbers R :=
+          Hypercomplex.diagonalMap (BicomplexNumbers.basis R) ![1, -1, 1, -1]
+    - name: Catalogue.Hypercomplex.diagonalMap
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [46, 49]
+      source: |-
+        /-- The linear map that multiplies each basis element `b a` by the scalar `s a`. -/
+        noncomputable def diagonalMap {R A ι : Type*} [CommRing R] [AddCommGroup A] [Module R A]
+            (b : Basis ι R A) (s : ι → R) : A →ₗ[R] A :=
+          b.constr R fun a => s a • b a

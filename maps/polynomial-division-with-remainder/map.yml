@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001452
+kind: polynomial
+name: Polynomial division with remainder
+slug: polynomial-division-with-remainder
+symbol: '(a, b) \mapsto (q, r)'
+
+aliases:
+  - Euclidean division by a monic polynomial
+  - Polynomial long division
+
+summary: >-
+  The quotient and the remainder of a polynomial with m + n coefficients on
+  division by a monic polynomial of degree n, whose coefficients are
+  polynomials in the coefficients of the two inputs.
+
+tags:
+  - polynomial
+
+polynomial:
+  equality: formal
+  degree: {expression: 'm+1', latex: 'm+1'}
+  multidegree:
+    - 1
+    - {expression: 'm'}
+  homogeneous: false
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of coefficients of the quotient.
+  n:
+    type: positive-integer
+    description: The degree of the divisor, which is the number of coefficients of the remainder.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    dimension: {expression: 'm+n', latex: 'm+n'}
+    description: >-
+      The coefficients $a_0, \ldots, a_{m+n-1}$ of the dividend $a$, a
+      polynomial of degree less than $m + n$.
+  - symbol: b
+    dimension: {expression: 'n'}
+    description: >-
+      The coefficients $b_0, \ldots, b_{n-1}$ of the monic divisor
+      $b = t^n + b_{n-1}t^{n-1} + \cdots + b_0$, whose leading coefficient is
+      not an input.
+output:
+  symbol: (q, r)
+  dimension: {expression: 'm+n', latex: 'm+n'}
+  description: >-
+    The coefficients $q_0, \ldots, q_{m-1}$ of the quotient, followed by the
+    coefficients $r_0, \ldots, r_{n-1}$ of the remainder.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Since $b$ is monic, there are unique polynomials $q$ of degree less than
+    $m$ and $r$ of degree less than $n$ with $a = qb + r$, over every
+    commutative ring. Set $b_n \coloneqq 1$ and $b_l \coloneqq 0$ for $l < 0$.
+    Comparing the coefficients of $t^{k+n}$ on both sides gives the quotient
+    from its leading coefficient downwards, as in long division, and comparing
+    the lower coefficients then gives the remainder:
+  expression: >-
+    q_k \coloneqq a_{k+n} - \sum_{j=k+1}^{m-1} b_{n+k-j}\,q_j\,, \quad k = m-1, \ldots, 0\,,
+    \qquad r_i \coloneqq a_i - \sum_{j=0}^{m-1} b_{i-j}\,q_j\,, \quad 0 \le i < n\,.
+
+references: [P000319, P000003]
+
+links:
+  Polynomial long division, Wikipedia: https://en.wikipedia.org/wiki/Polynomial_long_division
+  Polynomial Remainder, Wolfram MathWorld: https://mathworld.wolfram.com/PolynomialRemainder.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.PolynomialDivisionWithRemainder
+  path: definitions/Catalogue/Maps/PolynomialDivisionWithRemainder.lean
+  declarations:
+    - name: Catalogue.polynomialDivisionWithRemainder
+      lines: [9, 21]
+      source: |-
+        /-- Division with remainder of `a = ∑ i < m + n, a_i t^i` by the monic
+        `b = t^n + b_{n-1}t^{n-1} + ⋯ + b_0`: the coefficients `q_0, …, q_{m-1}` of the quotient and then
+        `r_0, …, r_{n-1}` of the remainder, the unique polynomials with `a = qb + r`, `deg q < m`, and
+        `deg r < n`, computed by Mathlib's `divByMonic` and `modByMonic` over the polynomial ring in the
+        variables `a_0, …, a_{m+n-1}` (variables `0, …, m + n - 1`) and `b_0, …, b_{n-1}` (variables
+        `m + n, …, m + 2n - 1`). -/
+        noncomputable def polynomialDivisionWithRemainder (m n : ℕ) (R : Type*) [CommRing R] :
+            Fin (m + n) → MvPolynomial (Fin (m + n + n)) R :=
+          let a : Polynomial (MvPolynomial (Fin (m + n + n)) R) :=
+            ∑ i : Fin (m + n), Polynomial.monomial i (X (Fin.castAdd n i))
+          let b : Polynomial (MvPolynomial (Fin (m + n + n)) R) :=
+            Polynomial.X ^ n + ∑ l : Fin n, Polynomial.monomial l (X (Fin.natAdd (m + n) l))
+          fun k => if (k : ℕ) < m then (a /ₘ b).coeff k else (a %ₘ b).coeff (k - m)

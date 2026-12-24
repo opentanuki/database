@@ -17,7 +17,7 @@ polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
 parameters:
   W:
     type: other
-    description: A finite Coxeter system (W, S), such as the symmetric group with its adjacent transpositions.
+    description: A finite Coxeter system $(W, S)$, such as the symmetric group with its adjacent transpositions, with an enumeration of $W$.
   q:
     type: scalar
     description: The Hecke parameter, an element of F.
@@ -55,3 +55,19 @@ relationships:
 links:
   Iwahori–Hecke algebra § Hecke algebras of Coxeter groups, Wikipedia: https://en.wikipedia.org/wiki/Iwahori%E2%80%93Hecke_algebra#Hecke_algebras_of_Coxeter_groups
   Hecke Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/HeckeAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.IwahoriHeckeAlgebras
+  path: definitions/Catalogue/IwahoriHeckeAlgebras.lean
+  declarations:
+    - name: Catalogue.iwahoriHeckeSquaring
+      lines: [86, 92]
+      source: |-
+        /-- Squaring in `H_q(W)`, `x ↦ x^2 := xx`: the coordinates of `x^2` in the basis `T_{e a}` as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def iwahoriHeckeSquaring {B : Type*} {M : CoxeterMatrix B} {W : Type*} [Group W]
+            [DecidableEq W] (cs : CoxeterSystem M W) {d : ℕ} (e : Fin d ≃ W) (F : Type*) [Field F]
+            (q : F) : Fin d → MvPolynomial (Fin d) F :=
+          diagonalPolynomial (IwahoriHeckeAlgebras.basis cs e F q) (IwahoriHeckeAlgebras.basis cs e F q)
+            (LinearMap.mul F (IwahoriHeckeAlgebras cs e F q))

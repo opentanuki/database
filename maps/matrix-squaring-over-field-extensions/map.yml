@@ -64,3 +64,20 @@ relationships:
 links:
   Matrix multiplication § Powers of a matrix, Wikipedia: https://en.wikipedia.org/wiki/Matrix_multiplication#Powers_of_a_matrix
   Matrix Ring, Wolfram MathWorld: https://mathworld.wolfram.com/MatrixRing.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MatrixAlgebrasOverFieldExtensions
+  path: definitions/Catalogue/MatrixAlgebrasOverFieldExtensions.lean
+  declarations:
+    - name: Catalogue.matrixSquaringOverFieldExtensions
+      lines: [42, 49]
+      source: |-
+        /-- Matrix squaring `X ↦ Z := XX` over `L`: the coordinates of `Z` in the basis `y^k E_ij` as
+        polynomials over `K` in the coordinates of `X`. -/
+        noncomputable def matrixSquaringOverFieldExtensions (n d : ℕ) (K : Type*) [Field K] (g : K[X])
+            (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) :
+            Fin (d * (n * n)) → MvPolynomial (Fin (d * (n * n))) K :=
+          diagonalPolynomial (MatrixAlgebrasOverFieldExtensions.basis n d K g hdeg hcoeff)
+            (MatrixAlgebrasOverFieldExtensions.basis n d K g hdeg hcoeff)
+            (LinearMap.mul K (MatrixAlgebrasOverFieldExtensions n K g))

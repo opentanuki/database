@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001463
+kind: multilinear
+name: Multivariate polynomial multiplication
+slug: multivariate-polynomial-multiplication
+symbol: '\mu_{m,n}^{(r)}'
+
+aliases:
+  - Dense multivariate polynomial multiplication
+  - Multidimensional linear convolution
+
+summary: >-
+  The full product of two polynomials in r variables, with degrees less than m
+  and less than n in each variable, whose degrees are less than m + n - 1 in
+  each variable.
+
+tags:
+  - multiplication
+  - polynomial
+
+parameters:
+  r:
+    type: positive-integer
+    description: The number of variables.
+  m:
+    type: positive-integer
+    description: The bound on the degree of the first factor in each variable, so that the degrees are less than $m$.
+  n:
+    type: positive-integer
+    description: The bound on the degree of the second factor in each variable, so that the degrees are less than $n$.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'm^r', latex: 'm^r'}
+    description: >-
+      The coefficients $u_\alpha$ of a polynomial with degree less than $m$ in
+      each variable, indexed by the exponent vectors $\alpha$ with
+      $0 \le \alpha_i < m$ in lexicographic order.
+  - symbol: v
+    dimension: {expression: 'n^r', latex: 'n^r'}
+    description: >-
+      The coefficients $v_\beta$ of a polynomial with degree less than $n$ in
+      each variable, indexed by the exponent vectors $\beta$ with
+      $0 \le \beta_i < n$ in lexicographic order.
+output:
+  symbol: w
+  dimension: {expression: '(m+n-1)^r', latex: '(m+n-1)^r'}
+  description: >-
+    The coefficients $w_\gamma$ of the product, indexed by the exponent
+    vectors $\gamma$ with $0 \le \gamma_i \le m + n - 2$ in lexicographic
+    order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an exponent vector $\alpha = (\alpha_1, \ldots, \alpha_r)$ write
+    $x^\alpha \coloneqq x_1^{\alpha_1} \cdots x_r^{\alpha_r}$, and write
+    $u = \sum_\alpha u_\alpha x^\alpha$ and $v = \sum_\beta v_\beta x^\beta$.
+    The coefficients of the product $uv$ are, for every $\gamma$ with
+    $0 \le \gamma_i \le m + n - 2$, the sums over the pairs of exponent
+    vectors of the two factors
+  expression: >-
+    w_\gamma \coloneqq \sum_{\alpha + \beta = \gamma} u_\alpha\,v_\beta\,.
+
+references: [P000319, P000003]
+
+links:
+  Multidimensional discrete convolution, Wikipedia: https://en.wikipedia.org/wiki/Multidimensional_discrete_convolution
+  Kronecker substitution, Wikipedia: https://en.wikipedia.org/wiki/Kronecker_substitution
+  Convolution, Wolfram MathWorld: https://mathworld.wolfram.com/Convolution.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Maps.MultivariatePolynomialMultiplication
+  path: definitions/Catalogue/Maps/MultivariatePolynomialMultiplication.lean
+  declarations:
+    - name: Catalogue.multivariatePolynomialMultiplication
+      lines: [23, 29]
+      source: |-
+        /-- Multivariate polynomial multiplication in `r` variables of a polynomial of degree less than `m`
+        in each variable by one of degree less than `n` in each variable: the coefficients are indexed by
+        the exponent vectors in lexicographic order, and `w_γ := ∑_{α + β = γ} u_α v_β` for every `γ` with
+        `γ_i ≤ m + n - 2`. -/
+        def multivariatePolynomialMultiplication (r m n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (m ^ r) → R) →ₗ[R] (Fin (n ^ r) → R) →ₗ[R] (Fin ((m + n - 1) ^ r) → R) :=
+          tensorBilin (MultivariatePolynomialMultiplication.tensor r m n R)
+    - name: Catalogue.MultivariatePolynomialMultiplication.tensor
+      lines: [15, 21]
+      source: |-
+        /-- The structure tensor of multivariate polynomial multiplication: the coefficient of
+        `u_α v_β` in `w_γ` is `1` when `α + β = γ` and `0` otherwise, with the exponent vectors read from
+        the indices by `lexDigit`. -/
+        def MultivariatePolynomialMultiplication.tensor (r m n : ℕ) (R : Type*) [CommRing R] :
+            Tensor (m ^ r) (n ^ r) ((m + n - 1) ^ r) R :=
+          fun a b c =>
+            if ∀ t, lexDigit r m a t + lexDigit r n b t = lexDigit r (m + n - 1) c t then 1 else 0
+    - name: Catalogue.lexDigit
+      lines: [9, 13]
+      source: |-
+        /-- Digit `t` of `k` in base `m` with `r` digits, the most significant first:
+        `⌊k / m^(r - 1 - t)⌋ mod m`. It is the exponent of `x_{t+1}` in the monomial with index `k` when
+        the exponent vectors with entries below `m` are listed in lexicographic order. -/
+        def lexDigit (r m k : ℕ) (t : Fin r) : ℕ :=
+          k / m ^ (r - 1 - t) % m

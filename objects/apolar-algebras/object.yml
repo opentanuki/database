@@ -16,6 +16,7 @@ tags:
   - associative-algebra
   - polynomial-quotient
   - local-algebra
+structure: algebra
 
 families: [F000143]
 
@@ -47,7 +48,17 @@ construction:
     monomials of $\operatorname{Ann}(F)$ for the graded reverse lexicographic
     order with $x_1 > \cdots > x_r$, ordered by that order, and the product of
     two of them is the normal form of their product, as for the
-    finite-dimensional quotients of polynomial rings. The map
+    finite-dimensional quotients of polynomial rings. Equivalently, for
+    nonnegative integers $\alpha_1, \ldots, \alpha_r$ and
+    $x^\alpha \coloneqq x_1^{\alpha_1} \cdots x_r^{\alpha_r}$, the monomial
+    $x^\alpha$ is a basis element exactly when $x^\alpha \circ F$ is not in
+    the span of the $x^\beta \circ F$ with $x^\beta$ smaller than $x^\alpha$ in
+    the graded reverse lexicographic order, since $x^\alpha$ is the leading
+    monomial of an element of $\operatorname{Ann}(F)$ exactly when
+    $x^\alpha \circ F$ lies in that span. The product of two basis elements
+    $x^\alpha$ and $x^\gamma$ is the unique combination
+    $\sum_\beta c_\beta x^\beta$ of basis elements with
+    $(x^\alpha x^\gamma) \circ F = \sum_\beta c_\beta\, x^\beta \circ F$. The map
     $\theta \mapsto \theta \circ F$ identifies $A_F$ with the space spanned by
     all partial derivatives of $F$, which gives its dimension.
 
@@ -63,6 +74,7 @@ properties:
   - property: commutative
     value: true
     justification: Commutativity passes from $S$ to the quotient.
+    proof: {graph: local-algebras-properties, node: apo-commutative}
   - property: local
     value: true
     justification: >-
@@ -78,3 +90,149 @@ properties:
       coefficient in it, and then $\lambda(x^\beta\theta)$ is $\beta!$ times
       that coefficient, which is nonzero in characteristic 0.
     references: [P000328]
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ApolarAlgebras
+  path: definitions/Catalogue/ApolarAlgebras.lean
+  declarations:
+    - name: Catalogue.ApolarAlgebras
+      lines: [161, 166]
+      source: |-
+        /-- The apolar algebra `A_F := S/Ann(F)` of a polynomial `F` in `K[y_1, …, y_r]`, for
+        `S := K[x_1, …, x_r]` acting by `x_i ↦ ∂/∂y_i`: the algebra with the basis of standard monomials
+        `x^α` of the module docstring and the products `(x^α x^γ) ∘ F = ∑_β c_β x^β ∘ F`. -/
+        abbrev ApolarAlgebras (r : ℕ) (K : Type*) [Field K] [DecidableEq K] (F : MvPolynomial (Fin r) K) :
+            Type _ :=
+          StructAlg K (ApolarAlgebras.tensor r K F)
+    - name: Catalogue.ApolarAlgebras.basis
+      lines: [168, 172]
+      source: |-
+        /-- The basis of `A_F` by the standard monomials in increasing graded reverse lexicographic order
+        with `x_1 > ⋯ > x_r`; the element with index `u` is `x^α` for `α := basisMonomial r K F u`. -/
+        noncomputable def ApolarAlgebras.basis (r : ℕ) (K : Type*) [Field K] [DecidableEq K]
+            (F : MvPolynomial (Fin r) K) : Basis (Fin (ApolarAlgebras.dim r K F)) K (ApolarAlgebras r K F) :=
+          StructAlg.basis
+    - name: Catalogue.ApolarAlgebras.tensor
+      lines: [123, 126]
+      source: |-
+        /-- The structure constants of `A_F` in the basis of standard monomials. -/
+        noncomputable def tensor (r : ℕ) (K : Type*) [Field K] [DecidableEq K] (F : MvPolynomial (Fin r) K) :
+            Tensor (dim r K F) (dim r K F) (dim r K F) K :=
+          fun u v w => entry r F.totalDegree (coeffFn r F) u v w
+    - name: Catalogue.ApolarAlgebras.dim
+      lines: [118, 121]
+      source: |-
+        /-- The dimension of `A_F`, the number of basis monomials. -/
+        noncomputable def dim (r : ℕ) (K : Type*) [Field K] [DecidableEq K] (F : MvPolynomial (Fin r) K) :
+            ℕ :=
+          (standardMonomials r F.totalDegree (coeffFn r F)).length
+    - name: Catalogue.ApolarAlgebras.basisMonomial
+      lines: [128, 131]
+      source: |-
+        /-- The exponent vector `α` of the basis monomial `x^α` with index `u`. -/
+        noncomputable def basisMonomial (r : ℕ) (K : Type*) [Field K] [DecidableEq K]
+            (F : MvPolynomial (Fin r) K) (u : Fin (dim r K F)) : Fin r → ℕ :=
+          fun i => ((standardMonomials r F.totalDegree (coeffFn r F)).getD u []).getD i 0
+    - name: Catalogue.ApolarAlgebras.coeffFn
+      lines: [52, 55]
+      source: |-
+        /-- The coefficient of `y^μ` in `F`, for an exponent vector `μ` given as a list. -/
+        noncomputable def coeffFn (r : ℕ) {K : Type*} [Field K] (F : MvPolynomial (Fin r) K)
+            (μ : List ℕ) : K :=
+          F.coeff (Finsupp.equivFunOnFinite.symm fun i => μ.getD i 0)
+    - name: Catalogue.ApolarAlgebras.compositions
+      lines: [39, 45]
+      source: |-
+        /-- The exponent vectors of the monomials of degree `d` in `r` variables, as lists of length `r`,
+        in increasing graded reverse lexicographic order with `x_1 > ⋯ > x_r`: by the exponent of `x_r`,
+        decreasing, and then in the same order in `x_1, …, x_(r-1)`. -/
+        def compositions : ℕ → ℕ → List (List ℕ)
+          | 0, d => if d = 0 then [[]] else []
+          | r + 1, d =>
+            (List.range (d + 1)).reverse.flatMap fun a => (compositions r (d - a)).map (· ++ [a])
+    - name: Catalogue.ApolarAlgebras.monomials
+      lines: [47, 50]
+      source: |-
+        /-- The exponent vectors of the monomials of degree at most `D` in `r` variables, in increasing
+        graded reverse lexicographic order. -/
+        def monomials (r D : ℕ) : List (List ℕ) :=
+          (List.range (D + 1)).flatMap (compositions r)
+    - name: Catalogue.ApolarAlgebras.derivative
+      lines: [57, 62]
+      source: |-
+        /-- The coordinates of `x^α ∘ F` at the monomials `y^μ` of `ms`, for the polynomial `F` with the
+        coefficients `c`: the coefficient of `y^μ` is `(∏_i (μ_i + α_i)! / μ_i!) c(μ + α)`. -/
+        def derivative {K : Type*} [Field K] (c : List ℕ → K) (ms : List (List ℕ)) (α : List ℕ) :
+            List K :=
+          ms.map fun μ =>
+            (List.zipWith (fun m a => ((m + a).descFactorial a : K)) μ α).prod * c (List.zipWith (· + ·) μ α)
+    - name: Catalogue.ApolarAlgebras.addPad
+      lines: [64, 68]
+      source: |-
+        /-- The sum of two coordinate lists, the shorter one padded with zeros. -/
+        def addPad {K : Type*} [Add K] : List K → List K → List K
+          | [], v => v
+          | u, [] => u
+          | a :: u, b :: v => (a + b) :: addPad u v
+    - name: Catalogue.ApolarAlgebras.reduce
+      lines: [70, 78]
+      source: |-
+        /-- The reduction of `v` by the rows `(p, w, e)`, where `w` has entry `1` at `p` and `0` at the
+        pivots of the earlier rows, and `w = ∑_j e_j b_j` for the vectors `b_j := x^(β_j) ∘ F` of the kept
+        monomials: subtracting `t w`, with `t` the entry of the current vector at `p`, for each row in turn
+        gives the residual, and adding `t e` gives coefficients `a_j` with `v = residual + ∑_j a_j b_j`. -/
+        def reduce {K : Type*} [Field K] (rows : List (ℕ × List K × List K)) (v : List K) :
+            List K × List K :=
+          rows.foldl (fun s row =>
+            let t := s.1.getD row.1 0
+            (List.zipWith (fun a b => a - t * b) s.1 row.2.1, addPad s.2 (row.2.2.map (t * ·)))) (v, [])
+    - name: Catalogue.ApolarAlgebras.step
+      lines: [80, 92]
+      source: |-
+        /-- One step of the elimination, for the monomial `x^α`: when the residual of `x^α ∘ F` is not
+        zero, `α` is kept and the residual, scaled to have entry `1` at its first nonzero position, is added
+        as a row, with its expression `x^α ∘ F - ∑_j a_j b_j` in the vectors of the kept monomials. -/
+        def step {K : Type*} [Field K] [DecidableEq K] (c : List ℕ → K) (ms : List (List ℕ))
+            (s : List (List ℕ) × List (ℕ × List K × List K)) (α : List ℕ) :
+            List (List ℕ) × List (ℕ × List K × List K) :=
+          let res := reduce s.2 (derivative c ms α)
+          match res.1.findIdx? (fun a => decide (a ≠ 0)) with
+          | none => s
+          | some p =>
+            let t := (res.1.getD p 0)⁻¹
+            (s.1 ++ [α], s.2 ++ [(p, res.1.map (t * ·),
+              (addPad (res.2.map (- ·)) (List.replicate s.1.length 0 ++ [1])).map (t * ·))])
+    - name: Catalogue.ApolarAlgebras.elimination
+      lines: [94, 98]
+      source: |-
+        /-- The elimination over the monomials of degree at most `D` in increasing order: the exponent
+        vectors of the basis monomials, in increasing order, and the rows. -/
+        def elimination {K : Type*} [Field K] [DecidableEq K] (r D : ℕ) (c : List ℕ → K) :
+            List (List ℕ) × List (ℕ × List K × List K) :=
+          (monomials r D).foldl (step c (monomials r D)) ([], [])
+    - name: Catalogue.ApolarAlgebras.standardMonomials
+      lines: [100, 104]
+      source: |-
+        /-- The exponent vectors of the basis monomials, in increasing graded reverse lexicographic order,
+        for the polynomial with the coefficients `c` and total degree at most `D`. -/
+        def standardMonomials {K : Type*} [Field K] [DecidableEq K] (r D : ℕ) (c : List ℕ → K) :
+            List (List ℕ) :=
+          (elimination r D c).1
+    - name: Catalogue.ApolarAlgebras.table
+      lines: [106, 112]
+      source: |-
+        /-- The products of the basis monomials: the entry `(i, j)` lists the coordinates `c_β` of the
+        product of the basis monomials `i` and `j`, with `(x^α x^γ) ∘ F = ∑_β c_β x^β ∘ F`. -/
+        def table {K : Type*} [Field K] [DecidableEq K] (r D : ℕ) (c : List ℕ → K) : List (List (List K)) :=
+          let s := elimination r D c
+          s.1.map fun α => s.1.map fun γ =>
+            let a := (reduce s.2 (derivative c (monomials r D) (List.zipWith (· + ·) α γ))).2
+            (List.range s.1.length).map fun k => a.getD k 0
+    - name: Catalogue.ApolarAlgebras.entry
+      lines: [114, 116]
+      source: |-
+        /-- The coefficient of the basis monomial `w` in the product of the basis monomials `u` and `v`. -/
+        def entry {K : Type*} [Field K] [DecidableEq K] (r D : ℕ) (c : List ℕ → K) (u v w : ℕ) : K :=
+          (((table r D c).getD u []).getD v []).getD w 0

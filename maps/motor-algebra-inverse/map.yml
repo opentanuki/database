@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M001619
+kind: rational
+name: Motor algebra inverse
+slug: motor-algebra-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an element of the motor algebra with invertible squared bulk
+  norm, its reversion divided by the product of the element with its
+  reversion, a dual number.
+
+tags: [algebra, associative-algebra, clifford-algebra, hypercomplex]
+
+parameters:
+  R:
+    type: field
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000346
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^{-1}'
+  object: O000346
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000346
+  bindings: {R: {parameter: R}}
+  operation: inverse
+  description: >-
+    Write $\tilde{x}$ for the reversion of $x$. The product $x\tilde{x}$ is
+    $a + b\,e_{0123}$, where $a \coloneqq \|x\|_\bullet^2$ is the squared bulk
+    norm and
+    $b \coloneqq 2(x_\emptyset x_{0123} - x_{01}x_{23} + x_{02}x_{13} - x_{03}x_{12})$
+    is the coefficient of $e_{0123}$, and since the pseudoscalar $e_{0123}$ is central with
+    square $0$, the element $a + b\,e_{0123}$ has the inverse
+    $a^{-2}(a - b\,e_{0123})$ when $a$ is invertible. Deleting the blades that
+    contain $e_0$ maps the motor algebra onto the quaternions, where $x$ goes
+    to a quaternion of norm $a$, so $x$ is invertible exactly when $a$ is
+    invertible in $R$, with inverse
+  expression: >-
+    x^{-1} \coloneqq a^{-2}\,\tilde{x}\,(a - b\,e_{0123})\,.
+
+relationships:
+  - type: specialization-of
+    map: M001609
+    bindings: {p: 3, q: 0, r: 1, R: {parameter: R}}
+    description: >-
+      It is the inverse of $Cl^{+}_{p,q,r}(R)$ with $p = 3$, $q = 0$, and
+      $r = 1$.
+  - type: restriction-of
+    map: M001617
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the inverse of projective geometric algebra restricted to the even
+      subalgebra.
+  - type: isomorphic-to
+    map: M001063
+    bindings: {R: {parameter: R}}
+    description: >-
+      Sending $i$, $j$, and $k$ to $-e_{23}$, $e_{13}$, and $-e_{12}$ and the
+      dual unit $\varepsilon$ to $e_{0123}$ identifies the dual quaternions with
+      the motor algebra, carries quaternion conjugation to reversion, and turns
+      the dual quaternion inverse into this map.
+  - type: uses
+    map: M001618
+    bindings: {R: {parameter: R}}
+    description: It inverts the squared bulk norm $a$.
+
+references: [P000848, P000850]
+
+links:
+  Dual quaternion § Inverse, Wikipedia: https://en.wikipedia.org/wiki/Dual_quaternion#Inverse
+  Plane-based geometric algebra § Rotations and translations as even subalgebra, Wikipedia: https://en.wikipedia.org/wiki/Plane-based_geometric_algebra#Rotations_and_translations_as_even_subalgebra
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.MotorAlgebra
+  path: definitions/Catalogue/MotorAlgebra.lean
+  declarations:
+    - name: Catalogue.motorAlgebraInverse
+      lines: [79, 86]
+      source: |-
+        /-- The inverse `x⁻¹ := a⁻² x̃ (a - b e_{0123})` in the motor algebra over a field `F`, with `a` the
+        squared bulk norm and `b := 2(x_∅ x_{0123} - x_{01} x_{23} + x_{02} x_{13} - x_{03} x_{12})`: its
+        coordinates as rational functions of the coordinates of `x`, the formula
+        `MotorAlgebra.inverseFormula` at the generic element. That `x x̃ = a + b e_{0123}` is as checked
+        symbolically outside Lean, not in Lean. -/
+        noncomputable def motorAlgebraInverse (F : Type*) [Field F] :
+            Fin 8 → StraightLine.Division.RatFun 8 F :=
+          MotorAlgebra.inverseFormula _ (StructAlg.equivFun.symm (StraightLine.Division.vars 8 F))
+    - name: Catalogue.MotorAlgebra.inverseFormula
+      lines: [69, 77]
+      source: |-
+        /-- The inverse formula of the motor algebra over a field `K`: `a⁻² x̃ (a - b e_{0123})`, where `x̃`
+        is the reversion of `x`, `a := x_∅^2 + x_{12}^2 + x_{13}^2 + x_{23}^2` is the squared bulk norm, and
+        `b := 2(x_∅ x_{0123} - x_{01} x_{23} + x_{02} x_{13} - x_{03} x_{12})`, the coordinates being in the
+        basis `1, e_{01}, e_{02}, e_{12}, e_{03}, e_{13}, e_{23}, e_{0123}`. -/
+        noncomputable def MotorAlgebra.inverseFormula (K : Type*) [Field K] (x : MotorAlgebra K) :
+            MotorAlgebra K :=
+          let a := x 0 ^ 2 + x 3 ^ 2 + x 5 ^ 2 + x 6 ^ 2
+          let b := 2 * (x 0 * x 7 - x 1 * x 6 + x 2 * x 5 - x 4 * x 3)
+          (a ^ 2)⁻¹ • (motorAlgebraReversion K x * StructAlg.equivFun.symm ![a, 0, 0, 0, 0, 0, 0, -b])

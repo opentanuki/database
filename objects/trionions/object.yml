@@ -10,6 +10,7 @@ tags:
   - algebra
   - hypercomplex
   - nonassociative-algebra
+structure: algebra
 
 families: [F000004]
 
@@ -52,6 +53,7 @@ properties:
   - property: unital
     value: true
     justification: The basis element $1$ is the identity.
+    proof: {graph: hypercomplex-algebras-properties, node: trio-unital}
   - property: power-associative
     value: true
     justification: >-
@@ -59,11 +61,13 @@ properties:
       $x\bar{x} = \bar{x}x = a^2 + 6b^2 + 2c^2$, so every element $x$ generates a subalgebra spanned
       by $1$ and $x$, which is commutative and associative.
     references: [P000007]
+    proof: {graph: hypercomplex-algebras-properties, node: trio-power-associative}
   - property: commutative
     value: true
     assumptions:
       - {parameter: R, predicate: characteristic-equal, value: 2}
     justification: The only nonzero commutator of basis elements is $UV - VU = -4U$, which vanishes when $2 = 0$.
+    proof: {graph: hypercomplex-algebras-properties, node: trio-commutative-char2}
   - property: commutative
     value: false
     assumptions:
@@ -71,6 +75,7 @@ properties:
       - {parameter: R, predicate: characteristic-not-equal, value: 2}
     justification: The commutator $UV - VU = -4U$ is nonzero.
     references: [P000007]
+    proof: {graph: hypercomplex-algebras-properties, node: trio-not-commutative}
   - property: associative
     value: true
     assumptions:
@@ -78,6 +83,7 @@ properties:
     justification: >-
       Expanding in coordinates shows that every coefficient of the associator $(xy)z - x(yz)$ is a
       multiple of $6$, so it vanishes when $2 = 0$.
+    proof: {graph: hypercomplex-algebras-properties, node: trio-associative-char2}
   - property: associative
     value: true
     assumptions:
@@ -85,6 +91,7 @@ properties:
     justification: >-
       Every coefficient of the associator $(xy)z - x(yz)$ is a multiple of $6$, so it vanishes when
       $3 = 0$.
+    proof: {graph: hypercomplex-algebras-properties, node: trio-associative-char3}
   - property: alternative
     value: false
     assumptions:
@@ -93,6 +100,7 @@ properties:
       - {parameter: R, predicate: characteristic-not-equal, value: 3}
     justification: The left associator $(UU)V - U(UV)$ equals $-12 - 6V$, which is nonzero.
     references: [P000007]
+    proof: {graph: hypercomplex-algebras-properties, node: trio-not-alternative}
   - property: flexible
     value: false
     assumptions:
@@ -100,6 +108,7 @@ properties:
       - {parameter: R, predicate: characteristic-not-equal, value: 2}
       - {parameter: R, predicate: characteristic-not-equal, value: 3}
     justification: The difference $(UV)U - U(VU)$ equals $24$, which is nonzero.
+    proof: {graph: hypercomplex-algebras-properties, node: trio-not-flexible}
   - property: division-algebra
     value: false
     assumptions:
@@ -108,3 +117,54 @@ properties:
       By Hopf's theorem the dimension of a finite-dimensional real division algebra is a power of
       $2$, and $3$ is not.
     references: [P000307]
+    proof: {graph: hypercomplex-algebras-properties, node: trio-not-division}
+
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.Trionions
+  path: definitions/Catalogue/Trionions.lean
+  declarations:
+    - name: Catalogue.Trionions
+      lines: [35, 38]
+      source: |-
+        /-- The trionions over a commutative ring `R`: the free `R`-module with basis `1, U, V`, where `1`
+        is the identity, `U^2 := -6`, `V^2 := -2`, `UV := -2U`, and `VU := 2U`. -/
+        abbrev Trionions (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (Trionions.tensor R)
+    - name: Catalogue.Trionions.basis
+      lines: [40, 42]
+      source: |-
+        /-- The basis `1, U, V` of the trionions. -/
+        noncomputable def Trionions.basis (R : Type*) [CommRing R] : Basis (Fin 3) R (Trionions R) :=
+          StructAlg.basis
+    - name: Catalogue.Trionions.tensor
+      lines: [31, 33]
+      source: |-
+        /-- The structure constants of the trionions in the basis `1, U, V`. -/
+        def Trionions.tensor (R : Type*) [CommRing R] : Tensor 3 3 3 R :=
+          Hypercomplex.tensorOfBilin (Trionions.product R)
+    - name: Catalogue.Trionions.product
+      lines: [19, 29]
+      source: |-
+        /-- The product of the trionions on the coordinates `(a, b, c)` of `a + bU + cV`:
+        `(a + bU + cV)(d + eU + fV) := (ad - 6be - 2cf) + (ae + bd - 2bf + 2ce)U + (af + cd)V`. -/
+        def Trionions.product (R : Type*) [CommRing R] :
+            (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 → R) :=
+          LinearMap.mk₂ R (fun p q =>
+            let a := p 0; let b := p 1; let c := p 2; let d := q 0; let e := q 1; let f := q 2
+            ![a * d - 6 * b * e - 2 * c * f, a * e + b * d - 2 * b * f + 2 * c * e, a * f + c * d])
+            (fun p p' q => by ext k; fin_cases k <;> simp <;> ring)
+            (fun c p q => by ext k; fin_cases k <;> simp <;> ring)
+            (fun p q q' => by ext k; fin_cases k <;> simp <;> ring)
+            (fun c p q => by ext k; fin_cases k <;> simp <;> ring)
+    - name: Catalogue.Hypercomplex.tensorOfBilin
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [75, 79]
+      source: |-
+        /-- The structure tensor `T i j k := B e_i e_j k` of a bilinear product `B` on `Fin d → R`,
+        where `e_i` is the `i`-th standard basis vector. -/
+        def tensorOfBilin {R : Type*} [CommRing R] {d : ℕ}
+            (B : (Fin d → R) →ₗ[R] (Fin d → R) →ₗ[R] (Fin d → R)) : Tensor d d d R :=
+          fun i j k => B (Pi.single i 1) (Pi.single j 1) k

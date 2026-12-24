@@ -57,8 +57,29 @@ relationships:
       coordinatewise product, $\widehat{xy}_h = \hat{x}_h \hat{y}_h$. When $2$ is
       invertible, a product therefore costs three transforms and $2^n$
       coordinate products.
+  - type: specialization-of
+    map: M001261
+    bindings: {d: {parameter: n}, sizes: {literal: '(2, ..., 2)'}, R: {parameter: R}}
+    description: >-
+      It is the multidimensional cyclic convolution of $2 \times \cdots \times 2$
+      arrays with $n$ dimensions.
 
 references: [P000453]
 
 links:
   Convolution § Convolutions on groups, Wikipedia: https://en.wikipedia.org/wiki/Convolution#Convolutions_on_groups
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.ElementaryAbelian2GroupAlgebras
+  path: definitions/Catalogue/ElementaryAbelian2GroupAlgebras.lean
+  declarations:
+    - name: Catalogue.dyadicConvolution
+      lines: [91, 96]
+      source: |-
+        /-- Dyadic convolution, the multiplication `(x, y) ↦ xy` of `R[C_2^n]`, whose coordinates are
+        `z_h := ∑ g, x_g y_{g ⊕ h}`. -/
+        noncomputable def dyadicConvolution (n : ℕ) (R : Type*) [CommRing R] :
+            ElementaryAbelian2GroupAlgebras n R →ₗ[R] ElementaryAbelian2GroupAlgebras n R →ₗ[R]
+              ElementaryAbelian2GroupAlgebras n R :=
+          LinearMap.mul R (ElementaryAbelian2GroupAlgebras n R)

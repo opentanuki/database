@@ -8,6 +8,7 @@ summary: >-
   The Lie algebra of trace-zero n by n matrices over a field F, whose bracket
   is the commutator of matrices.
 tags: [algebra, lie-algebra, matrix-algebra]
+structure: algebra
 families: [F000162]
 
 parameters:
@@ -47,9 +48,11 @@ properties:
     justification: >-
       The commutator of matrices is alternating and satisfies the Jacobi
       identity, and the commutator of two matrices always has trace zero.
+    proof: {graph: classical-lie-algebras-properties, node: sl-lie}
   - property: anticommutative
     value: true
     justification: Every matrix commutes with itself, so $[X, X] = 0$.
+    proof: {graph: classical-lie-algebras-properties, node: sl-anticommutative}
   - property: simple
     value: true
     assumptions:
@@ -60,9 +63,72 @@ properties:
       operators of bracketing with diagonal matrices have distinct eigenvalues
       on the matrix units in characteristic zero. Bracketing that unit with
       other matrix units then produces every basis element.
+    proof: {graph: classical-lie-algebras-properties, node: sl-simple}
+
+relationships:
+  - type: subalgebra-of
+    object: O000320
+    bindings: {n: {parameter: n}, R: {parameter: F}}
+    description: It is the Lie subalgebra of traceless matrices in $\mathfrak{gl}_n(F)$.
 
 references: [P000250]
 
 links:
   Special linear Lie algebra, Wikipedia: https://en.wikipedia.org/wiki/Special_linear_Lie_algebra
   Special Linear Lie Algebra, Wolfram MathWorld: https://mathworld.wolfram.com/SpecialLinearLieAlgebra.html
+formalization:
+  reference: P000500
+  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  module: Catalogue.SpecialLinearLieAlgebras
+  path: definitions/Catalogue/SpecialLinearLieAlgebras.lean
+  declarations:
+    - name: Catalogue.SpecialLinearLieAlgebras
+      lines: [30, 35]
+      source: |-
+        /-- The special linear Lie algebra `sl_n(F)` of trace-zero `n × n` matrices over a field `F`, with
+        the bracket `[X, Y] := XY - YX` as product, in the basis of the off-diagonal matrix units `E_ij` in
+        lexicographic order followed by `H_i := E_ii - E_{i+1,i+1}`: the algebra with structure constants
+        `Tensor.slBracket F n`. -/
+        abbrev SpecialLinearLieAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          StructAlg F (slBracket F n)
+    - name: Catalogue.SpecialLinearLieAlgebras.basis
+      lines: [37, 40]
+      source: |-
+        /-- The basis `E_ij` (`i ≠ j`, in lexicographic order), `H_1, …, H_{n-1}` of `sl_n(F)`. -/
+        noncomputable def SpecialLinearLieAlgebras.basis (n : ℕ) (F : Type*) [Field F] :
+            Basis (Fin (n * n - 1)) F (SpecialLinearLieAlgebras n F) :=
+          StructAlg.basis
+    - name: Catalogue.SpecialLinearLieAlgebras.basisMatrix
+      lines: [42, 46]
+      source: |-
+        /-- The basis matrices `E_ij` (`i ≠ j`, in lexicographic order), `H_1, …, H_{n-1}` of `sl_n`, with
+        entries in a commutative ring `R`. -/
+        def SpecialLinearLieAlgebras.basisMatrix (n : ℕ) (R : Type*) [CommRing R] (k : Fin (n * n - 1)) :
+            Matrix (Fin n) (Fin n) R :=
+          (slBasis n k).map (Int.cast : ℤ → R)
+    - name: Catalogue.SpecialLinearLieAlgebras.instLieRing
+      lines: [357, 366]
+      source: |-
+        /-- `sl_n(F)` is a Lie ring whose bracket is its product. -/
+        instance SpecialLinearLieAlgebras.instLieRing (n : ℕ) (F : Type*) [Field F] :
+            LieRing (SpecialLinearLieAlgebras n F) :=
+          StructAlg.lieRing
+            (StructAlg.mul_self_of_commutator (SpecialLinearLieAlgebras.basisMatrix n F)
+              SpecialLinearLieAlgebras.slBracket_commutator
+              SpecialLinearLieAlgebras.basisMatrix_linearIndependent)
+            (StructAlg.leibniz_of_commutator (SpecialLinearLieAlgebras.basisMatrix n F)
+              SpecialLinearLieAlgebras.slBracket_commutator
+              SpecialLinearLieAlgebras.basisMatrix_linearIndependent)
+    - name: Catalogue.SpecialLinearLieAlgebras.instLieAlgebra
+      lines: [368, 377]
+      source: |-
+        /-- `sl_n(F)` is a Lie algebra over `F`. -/
+        instance SpecialLinearLieAlgebras.instLieAlgebra (n : ℕ) (F : Type*) [Field F] :
+            LieAlgebra F (SpecialLinearLieAlgebras n F) :=
+          StructAlg.lieAlgebra
+            (StructAlg.mul_self_of_commutator (SpecialLinearLieAlgebras.basisMatrix n F)
+              SpecialLinearLieAlgebras.slBracket_commutator
+              SpecialLinearLieAlgebras.basisMatrix_linearIndependent)
+            (StructAlg.leibniz_of_commutator (SpecialLinearLieAlgebras.basisMatrix n F)
+              SpecialLinearLieAlgebras.slBracket_commutator
+              SpecialLinearLieAlgebras.basisMatrix_linearIndependent)
