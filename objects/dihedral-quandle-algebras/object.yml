@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000651
+name: Dihedral quandle algebras
+slug: dihedral-quandle-algebras
+symbol: 'F[\mathrm{Dih}_n]'
+summary: >-
+  The quandle algebras of the dihedral quandles, with basis e_0, ..., e_{n-1} and product e_x e_y
+  = e_{2y - x}.
+tags:
+  - algebra
+  - nonassociative-algebra
+  - combinatorial-algebra
+structure: algebra
+families: [F000177]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of elements of the quandle.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $\mathrm{Dih}_n$ be the dihedral quandle on $\mathbb{Z}/n$ with $x \triangleright y
+    \coloneqq 2y - x$. The quandle algebra $F[\mathrm{Dih}_n]$ over a field $F$ is the vector
+    space with basis $e_0, \ldots, e_{n-1}$, in that order, and the product
+
+    $$e_xe_y \coloneqq e_{2y - x}\,,$$
+
+    with indices modulo $n$, extended bilinearly, so that its dimension is $n$. It is the
+    Alexander quandle algebra $F[\mathrm{Alex}(\mathbb{Z}/n, -\mathrm{id})]$.
+
+dimension: {expression: n}
+
+references: [P000422, P000279]
+
+relationships:
+  - type: algebra-of
+    object: O000650
+    bindings: {n: {parameter: n}}
+    description: >-
+      It is the quandle algebra of the dihedral quandle $\mathrm{Dih}_n$, with the elements of
+      the quandle as its basis.
+  - type: specialization-of
+    object: O000281
+    bindings: {A: {literal: 'the cyclic group Z/n'}, phi: {literal: the negation x to -x}, F: {parameter: F}}
+    description: >-
+      It is the Alexander quandle algebra of $\mathbb{Z}/n$ with the automorphism $x \mapsto
+      -x$.
+
+properties:
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The products $(e_1e_0)e_0 = e_1$ and $e_1(e_0e_0) = e_{-1}$ are different basis
+      elements.
+    proof: {graph: dihedral-quandles-properties, node: diha-not-associative}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      If $u = \sum_x a_xe_x$ satisfied $ue_y = e_y$, the coefficient of $e_{2y - x}$ would
+      give $a_y = 1$ and $a_x = 0$ for $x \ne y$, for every $y$ at once, which is impossible
+      for $n \ge 2$.
+    proof: {graph: dihedral-quandles-properties, node: diha-not-unital}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n$ is $1$ or $3$'}
+    justification: >-
+      The dihedral quandle is then commutative, and commutativity extends bilinearly to the algebra.
+    proof: {graph: dihedral-quandles-properties, node: diha-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n$ is neither $1$ nor $3$'}
+    justification: >-
+      The products $e_1e_0 = e_{-1}$ and $e_0e_1 = e_2$ are different basis elements, since $3 \ne
+      0$ in $\mathbb{Z}/n$.
+    proof: {graph: dihedral-quandles-properties, node: diha-not-commutative}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      For $n = 1$ the algebra is $F$ with $e_0e_0 = e_0$, so $e_0$ is the identity.
+    proof: {graph: dihedral-quandles-properties, node: diha-unital-one}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.DihedralQuandleAlgebras
+  path: definitions/Catalogue/DihedralQuandleAlgebras.lean
+  declarations:
+    - name: Catalogue.DihedralQuandleAlgebras
+      lines: [14, 16]
+      source: |-
+        /-- The quandle algebra `F[Dih_n]` of the dihedral quandle over a field `F`. -/
+        abbrev DihedralQuandleAlgebras (n : ℕ) (F : Type*) [Field F] : Type _ :=
+          MagmaAlgebra F (DihedralQuandles n)
+    - name: Catalogue.DihedralQuandleAlgebras.basis
+      lines: [18, 21]
+      source: |-
+        /-- The basis `e_0, …, e_{n-1}` of `F[Dih_n]`, with `e_x` at the index `x`. -/
+        noncomputable def DihedralQuandleAlgebras.basis (n : ℕ) [NeZero n] (F : Type*) [Field F] :
+            Basis (Fin n) F (DihedralQuandleAlgebras n F) :=
+          MagmaAlgebra.basis F (DihedralQuandles n) (DihedralQuandles.equivFin n)
+    - name: Catalogue.DihedralQuandles
+      module: Catalogue.DihedralQuandles
+      path: definitions/Catalogue/DihedralQuandles.lean
+      lines: [12, 13]
+      source: |-
+        /-- The dihedral quandle `Dih_n`: `ℤ/n` with the product `x ▷ y := 2y - x`. -/
+        def DihedralQuandles (n : ℕ) : Type := Quandle.Dihedral n
+    - name: Catalogue.DihedralQuandles.instMul
+      module: Catalogue.DihedralQuandles
+      path: definitions/Catalogue/DihedralQuandles.lean
+      lines: [25, 26]
+      source: |-
+        /-- The product `x ▷ y := y ◃ x`, which is `2y - x`, in terms of Mathlib's dihedral quandle. -/
+        instance : Mul (DihedralQuandles n) := ⟨fun x y => Shelf.act (α := Quandle.Dihedral n) y x⟩
+    - name: Catalogue.DihedralQuandles.equivFin
+      module: Catalogue.DihedralQuandles
+      path: definitions/Catalogue/DihedralQuandles.lean
+      lines: [35, 36]
+      source: |-
+        /-- The listing of `Dih_n` by the residues `0, …, n - 1`, in this order. -/
+        def equivFin (n : ℕ) [NeZero n] : DihedralQuandles n ≃ Fin n := (ZMod.finEquiv n).symm.toEquiv

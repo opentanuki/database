@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000704
+name: Elementary abelian groups
+slug: elementary-abelian-groups
+symbol: 'C_p^n'
+aliases:
+  - 'Elementary abelian p-groups'
+  - 'Additive groups of the vector spaces F_p^n'
+summary: >-
+  The elementary abelian groups C_pⁿ of order p^n, the products of n cyclic groups of prime
+  order p, isomorphic to the additive groups of the vector spaces 𝔽_p^n.
+tags:
+  - group
+  - abelian-group
+structure: group
+families: [F000360]
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$, the order of every nonidentity element.'
+  n:
+    type: nonnegative-integer
+    description: 'The rank $n$, the number of cyclic factors.'
+
+construction:
+  type: formula
+  definition: |
+    Let $p$ be a prime and $n \geq 0$. The elementary abelian group of rank $n$ is the
+    direct product
+
+    $$C_p^n \coloneqq C_p \times C_p \times \cdots \times C_p$$
+
+    of $n$ cyclic groups of order $p$, so that its order is $p^n$ and every element other
+    than the identity has order $p$. It is isomorphic to the additive group of the vector
+    space $\mathbb{F}_p^n$ of the vectors $(a_1, \ldots, a_n)$ with entries in the field
+    $\mathbb{F}_p$, which add coordinatewise modulo $p$.
+
+    Every finite abelian group of exponent $p$ is elementary abelian, and the subgroups of
+    $C_p^n$ are the $\mathbb{F}_p$-linear subspaces of $\mathbb{F}_p^n$, so that its
+    automorphism group is the general linear group $\mathrm{GL}_n(p)$.
+
+order: {expression: 'p^n'}
+
+references: [P001300, P001314]
+
+relationships:
+  - type: specialization-of
+    object: O000702
+    bindings: {k: {parameter: n}, d: {literal: '(p, ..., p)'}}
+    description: >-
+      The elementary abelian group $C_p^n$ is the finite abelian group with $n$ invariant
+      factors equal to $p$.
+
+properties:
+  - property: abelian
+    value: true
+    justification: >-
+      A direct product of abelian groups is abelian.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-abelian}
+  - property: cyclic
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 1}
+    justification: >-
+      The group $C_p^0$ is trivial and $C_p^1$ is cyclic of order $p$.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-cyclic}
+  - property: cyclic
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      Every element has order at most $p$, which is smaller than the order $p^n$.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-not-cyclic}
+  - property: p-group
+    value: true
+    justification: >-
+      The order of $C_p^n$ is $p^n$.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-p-group}
+  - property: nilpotent
+    value: true
+    justification: >-
+      An abelian group is nilpotent.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-nilpotent}
+  - property: solvable
+    value: true
+    justification: >-
+      An abelian group is solvable.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-solvable}
+  - property: supersolvable
+    value: true
+    justification: >-
+      The subgroups $C_p^j \times 1$ for $j = 0, \ldots, n$ are normal with factors of order
+      $p$.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-supersolvable}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $C_p^1$ has prime order $p$.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-simple}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: not-equal, value: 1}
+    justification: >-
+      The trivial group $C_p^0$ is not simple by definition, and for $n \geq 2$ the first
+      factor $C_p \times 1$ is a proper nontrivial normal subgroup.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-not-simple}
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 0}
+    justification: >-
+      The trivial group equals its derived subgroup.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-perfect-zero}
+  - property: perfect
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    justification: >-
+      The derived subgroup of an abelian group is trivial, while $C_p^n$ is not.
+    references: [P001300]
+    proof: {graph: abelian-groups-properties, node: cpn-not-perfect}
+
+links:
+  Elementary abelian group, Wikipedia: https://en.wikipedia.org/wiki/Elementary_abelian_group
+  Elementary Abelian Group, Wolfram MathWorld: https://mathworld.wolfram.com/ElementaryAbelianGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ElementaryAbelianGroups
+  path: definitions/Catalogue/ElementaryAbelianGroups.lean
+  declarations:
+    - name: Catalogue.ElementaryAbelianGroups
+      lines: [12, 14]
+      source: |-
+        /-- The elementary abelian group `C_p^n`: the vectors `a : Fin n → ZMod p` under coordinatewise
+        addition modulo `p`, written multiplicatively. -/
+        abbrev ElementaryAbelianGroups (p n : ℕ) : Type := Multiplicative (Fin n → ZMod p)

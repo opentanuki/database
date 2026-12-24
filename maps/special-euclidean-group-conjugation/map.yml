@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002844
+kind: polynomial
+name: Special Euclidean group conjugation
+slug: special-euclidean-group-conjugation
+symbol: '(g, h) \mapsto ghg^{-1}'
+
+summary: >-
+  Conjugation in the special Euclidean group SE(n), a polynomial map because the inverse
+  of a rotation is its transpose.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 3
+  multidegree: [2, 1]
+  homogeneous: false
+operation: conjugation-action
+objects: [O000870]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, b)'
+    object: O000869
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      The conjugating motion, the entries of $A$ followed by $b$.
+  - symbol: '(A'', b'')'
+    object: O000869
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      The conjugated motion, the entries of $A'$ followed by $b'$.
+output:
+  symbol: 'ghg^{-1}'
+  object: O000869
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+n'}
+  description: >-
+    The conjugate, the entries of its rotation followed by its translation.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Points of the special Euclidean group $\mathrm{SE}(n)_R$ are the rigid motions $p
+    \mapsto Ap + b$ with $A$ a rotation. A point is stored by its $n^2 + n$ coordinates,
+    the entries of its linear part $A$ in row-major order followed by the entries of its
+    translation $b$. Since the inputs are points of the group, the map is compared with
+    other polynomial maps only at such points, where the defining equations of the group
+    may be used. Conjugating $(A', b')$ by $(A, b)$ gives
+  expression: >-
+    (A, b)(A', b')(A, b)^{-1} \coloneqq (AA'A^{\mathsf T},\ Ab' + b - AA'A^{\mathsf
+    T}b)\,.
+
+references: [P000833]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialEuclideanGroups
+  path: definitions/Catalogue/SpecialEuclideanGroups.lean
+  declarations:
+    - name: Catalogue.specialEuclideanGroupConjugation
+      lines: [37, 46]
+      source: |-
+        /-- Conjugation in `SE(n)`, `(A, b)(A', b')(A, b)⁻¹ := (AA'Aᵀ, Ab' + b - AA'Aᵀ b)`, on the
+        coordinates of the conjugating motion followed by those of the conjugated motion. -/
+        noncomputable def specialEuclideanGroupConjugation (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin ((n * n + n) + (n * n + n))) R :=
+          let A := LieGroups.affineLinear R (Fin.castAdd (n * n + n))
+          let b := LieGroups.affineTranslation R (Fin.castAdd (n * n + n))
+          let A' := LieGroups.affineLinear R (Fin.natAdd (n * n + n))
+          let b' := LieGroups.affineTranslation R (Fin.natAdd (n * n + n))
+          let M := A * A' * Aᵀ
+          Fin.append (vecOfMatrix M) (A *ᵥ b' + b - M *ᵥ b)

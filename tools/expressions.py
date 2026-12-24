@@ -10,7 +10,12 @@ import re
 from fractions import Fraction
 
 _TOKEN = re.compile(r"[0-9]+(?:\.[0-9]+)?|[A-Za-z][A-Za-z0-9_]*|[-+*/^(),]")
-_ARITY = {"floor": 1, "ceil": 1, "sqrt": 1, "log2": 1, "log": 2, "min": 2, "max": 2}
+_ARITY = {"floor": 1, "ceil": 1, "sqrt": 1, "log2": 1, "log": 2, "min": 2, "max": 2, "factorial": 1, "gcd": 2,
+          "prod": 4, "sum": 4}
+# prod(i, a, b, f) and sum(i, a, b, f) bind the variable i to the integers from a to b
+_BINDERS = ("prod", "sum")
+_MAX_TERMS = 10000
+_MAX_FACTORIAL = 2000
 _PRECEDENCE = {"+": 1, "-": 1, "*": 2, "/": 2, "^": 4}
 _MAX_BITS = 8192
 
@@ -77,6 +82,8 @@ def parse(source):
             close_parenthesis()
             if len(args) != _ARITY[head]:
                 raise ValueError(f"{head} expects {_ARITY[head]} arguments")
+            if head in _BINDERS and args[0][0] != "variable":
+                raise ValueError(f"{head} expects a variable name as its first argument")
             left = (head, *args)
         elif head[0].isalpha():
             left = ("variable", head)
@@ -147,25 +154,52 @@ def evaluate(source, parameters=None):
     """Return a Fraction. Reject unknown variables, undefined operations and rounding."""
     parameters = {} if parameters is None else parameters
 
-    def visit(node):
+    def visit(node, bound=None):
         op, *args = node
+        scope = {**parameters, **(bound or {})}
+        if op in _BINDERS:
+            name = args[0][1]
+            low, high = visit(args[1], bound), visit(args[2], bound)
+            if low.denominator != 1 or high.denominator != 1:
+                raise ValueError(f"{op} expects integer bounds")
+            if high - low + 1 > _MAX_TERMS:
+                raise UnsupportedValue(f"{op} exceeds {_MAX_TERMS} terms")
+            total = Fraction(1 if op == "prod" else 0)
+            for k in range(int(low), int(high) + 1):
+                term = visit(args[3], {**(bound or {}), name: Fraction(k)})
+                total = _bounded(total * term if op == "prod" else total + term)
+            return total
         if op == "variable":
             name = args[0]
-            if name not in parameters:
+            if name not in scope:
                 raise ValueError(f"Missing parameter {name}")
-            x = parameters[name]
+            x = scope[name]
             if type(x) not in (int, Fraction):
                 raise ValueError(f"{name} must be an integer or Fraction")
             return _bounded(Fraction(x))
         if op == "number":
             return _bounded(args[0])
         if op == "unary":
-            value = visit(args[1])
+            value = visit(args[1], bound)
             return value if args[0] == "+" else -value
-        values = [visit(child) for child in args]
+        values = [visit(child, bound) for child in args]
         return _bounded(_OPERATIONS[op](*values))
 
     return visit(parse(source))
+
+
+def _factorial(x):
+    if x.denominator != 1 or x < 0:
+        raise ValueError("Factorial of a value that is not a nonnegative integer")
+    if x > _MAX_FACTORIAL:
+        raise UnsupportedValue(f"Factorial argument exceeds {_MAX_FACTORIAL}")
+    return Fraction(math.factorial(int(x)))
+
+
+def _gcd(x, y):
+    if x.denominator != 1 or y.denominator != 1:
+        raise ValueError("gcd of values that are not integers")
+    return Fraction(math.gcd(int(x), int(y)))
 
 
 def _divide(x, y):
@@ -187,6 +221,8 @@ _OPERATIONS = {
     "log2": lambda x: _log(x, Fraction(2)),
     "min": min,
     "max": max,
+    "factorial": _factorial,
+    "gcd": _gcd,
 }
 
 

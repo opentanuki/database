@@ -1,0 +1,224 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O001051
+name: Irreducible representations of SU(2)
+slug: su2-irreducible-representations
+symbol: '\operatorname{Sym}^n K^2'
+aliases:
+  - Binary forms of degree n
+  - Spin-j representations of SU(2)
+  - Symmetric powers of the standard representation of SL(2)
+summary: >-
+  The irreducible representation of spin j = n/2 and dimension n + 1 of SU(2), the space of binary
+  forms of degree n, with the basis of monomials.
+tags: [representation]
+structure: representation
+families: [F000430]
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: 'The degree $n$ of the binary forms, twice the spin $j = n/2$.'
+  K:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: K
+
+construction:
+  type: formula
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be a field of characteristic zero and $n \ge 0$ an integer, and let $j \coloneqq n/2$ be
+    the spin. The representation $\operatorname{Sym}^n K^2$ is the $K$-vector space of binary forms
+    of degree $n$, the homogeneous polynomials of degree $n$ in $x$ and $y$, with the basis of
+    monomials
+
+    $$x^a y^{n - a}\,, \qquad a = 0, 1, \ldots, n\,,$$
+
+    in this order, so that the index $a$ corresponds to the magnetic quantum number
+    $m \coloneqq a - j = -j, \ldots, j$. A $2 \times 2$ matrix $g$ acts by the substitution
+    $p(x, y) \mapsto p\bigl((x, y)\, g\bigr)$, which sends $x$ to $g_{11} x + g_{21} y$ and $y$ to
+    $g_{12} x + g_{22} y$; it restricts to an action of the special linear group $SL(2, K)$ and, for
+    $K = \mathbb{C}$, of the special unitary group $SU(2)$. The Lie algebra $\mathfrak{sl}_2$ acts by
+    the vector fields
+
+    $$e \coloneqq x\, \partial_y\,, \qquad f \coloneqq y\, \partial_x\,, \qquad h \coloneqq x\, \partial_x - y\, \partial_y\,,$$
+
+    whose matrices in the monomial basis have integer entries: $h$ multiplies $x^a y^{n - a}$ by
+    $2a - n = 2m$, $e$ raises $a$ by one with the factor $n - a$, and $f$ lowers $a$ by one with the
+    factor $a$.
+
+dimension: {expression: 'n + 1', latex: 'n + 1'}
+
+relationships:
+  - type: representation-of
+    object: O000861
+    bindings: {R: D000001}
+    assumptions:
+      - {domain: D000013, parameter: K, predicate: equals-domain}
+    description: >-
+      For $K = \mathbb{C}$, the special unitary group $\mathrm{SU}(2)$ acts on the binary forms of
+      degree $n$ by $p(x, y) \mapsto p((x, y)\, g)$, and $\operatorname{Sym}^n \mathbb{C}^2$ is
+      its irreducible representation of spin $n/2$.
+    proof: {graph: rotation-group-representations-properties, node: su2-irreducible-unitary-complex}
+  - type: representation-of
+    object: O000322
+    bindings: {F: D000001}
+    assumptions:
+      - {domain: D000013, parameter: K, predicate: equals-domain}
+    description: >-
+      For $K = \mathbb{C}$, the real Lie algebra $\mathfrak{su}(2)$ of traceless skew-Hermitian $2
+      \times 2$ matrices acts on the binary forms of degree $n$ through its inclusion in
+      $\mathfrak{sl}_2(\mathbb{C})$, by the vector fields of its matrices.
+  - type: representation-of
+    object: O000300
+    bindings: {F: {parameter: K}}
+    description: >-
+      The Lie algebra $\mathfrak{sl}_2(K)$ acts on the binary forms of degree $n$ by the vector
+      fields $e = x \partial_y$, $f = y \partial_x$, and $h = x \partial_x - y \partial_y$, and
+      $\operatorname{Sym}^n K^2$ is an irreducible module of it.
+    proof: {graph: rotation-group-representations-properties, node: su2-irreducible}
+  - type: representation-of
+    object: O000851
+    bindings: {R: {parameter: K}, n: 2}
+    description: >-
+      The special linear group $\mathrm{SL}_2$ over $K$ acts on the binary forms of degree $n$ by
+      $p(x, y) \mapsto p((x, y)\, g)$, and $\operatorname{Sym}^n K^2$ is an irreducible
+      representation of it.
+    proof: {graph: rotation-group-representations-properties, node: su2-irreducible}
+
+properties:
+  - property: irreducible
+    value: true
+    justification: >-
+      In characteristic zero, the binary forms of degree $n$ form the irreducible module of
+      $\mathfrak{sl}_2$ of highest weight $n$: the monomial $x^n$ is a highest weight vector, and
+      repeated application of $f$ to it reaches every monomial with a nonzero factor $n!/(n -
+      a)!$, while every nonzero invariant subspace contains a vector killed by $e$, which is a
+      multiple of $x^n$. A subspace invariant under $SL(2, K)$ is invariant under $e$ and $f$, by
+      differentiating the curves $1 + tE_{12}$ and $1 + tE_{21}$ of unipotent matrices, so the
+      binary forms are also an irreducible representation of $SL(2, K)$.
+    proof: {graph: rotation-group-representations-properties, node: su2-irreducible}
+featured_maps: [M003403, M003406, M003404, M003408]
+
+references: [P001603, P001604]
+
+links:
+  Representation theory of SU(2), Wikipedia: https://en.wikipedia.org/wiki/Representation_theory_of_SU(2)
+  Binary form, Wikipedia: https://en.wikipedia.org/wiki/Binary_form
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Su2IrreducibleRepresentations
+  path: definitions/Catalogue/Su2IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.Su2IrreducibleRepresentations
+      lines: [14, 18]
+      source: |-
+        /-- The irreducible representation of SU(2) of spin `n/2` over a field `K`: the binary forms of
+        degree `n` in `x` and `y`, on which `2 × 2` matrices act by the substitution
+        `(x, y) ↦ (x, y) g` and sl₂ by `e = x∂_y`, `f = y∂_x`, `h = x∂_x - y∂_y`. -/
+        abbrev Su2IrreducibleRepresentations (K : Type*) [Field K] (n : ℕ) : Type _ :=
+          SU2Rep K n
+    - name: Catalogue.Su2IrreducibleRepresentations.basis
+      lines: [20, 23]
+      source: |-
+        /-- The basis of monomials `x^a y^(n-a)`, `a = 0, …, n`, of the binary forms of degree `n`. -/
+        noncomputable def Su2IrreducibleRepresentations.basis (K : Type*) [Field K] (n : ℕ) :
+            Basis (Fin (n + 1)) K (Su2IrreducibleRepresentations K n) :=
+          SU2Rep.monomialBasis K n
+    - name: OpenTanuki.RepresentationTheory.SU2Rep
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [27, 29]
+      source: |-
+        /-- Binary forms of degree `n` in the variables `x = X 0` and `y = X 1`, the space of the spin
+        `n/2` representation of SU(2). -/
+        abbrev SU2Rep (K : Type*) [CommRing K] (n : ℕ) := homogeneousSubmodule (Fin 2) K n
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.monomialBasis
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [118, 120]
+      source: |-
+        /-- The basis of monomials `x^a y^(n-a)` in the order `a = 0, …, n`. -/
+        noncomputable def monomialBasis : Basis (Fin (n + 1)) K (SU2Rep K n) :=
+          Basis.ofEquivFun (coordinates K n)
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.coordinates
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [77, 116]
+      source: |-
+        /-- The coordinates of a binary form in the monomial basis. -/
+        noncomputable def coordinates : SU2Rep K n ≃ₗ[K] (Fin (n + 1) → K) where
+          toFun p a := (p : MvPolynomial (Fin 2) K).coeff (exponent n a)
+          invFun c := ⟨∑ a, c a • monomialForm K n a,
+            Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (isHomogeneous_monomialForm K n a)⟩
+          left_inv p := by
+            apply Subtype.ext
+            ext s
+            simp only [coeff_sum, coeff_smul, monomialForm, coeff_monomial, smul_eq_mul, mul_ite, mul_one,
+              mul_zero]
+            by_cases hs : ∃ a, exponent n a = s
+            · obtain ⟨a, rfl⟩ := hs
+              rw [Finset.sum_eq_single a]
+              · simp
+              · intro b _ hb
+                simp [(exponent_injective n).ne hb]
+              · simp
+            · rw [Finset.sum_eq_zero fun a _ => by simp only [show exponent n a ≠ s from fun h => hs ⟨a, h⟩,
+                ite_false]]
+              by_contra hne
+              have hd : s.degree = n := by
+                rw [Finsupp.degree_eq_weight_one]
+                exact p.property (Ne.symm hne)
+              exact hs ⟨_, (eq_exponent_of_degree n hd).symm⟩
+          right_inv c := by
+            funext a
+            change (∑ b, c b • monomialForm K n b).coeff (exponent n a) = c a
+            simp only [coeff_sum, coeff_smul, monomialForm, coeff_monomial, smul_eq_mul, mul_ite, mul_one,
+              mul_zero]
+            rw [Finset.sum_eq_single a]
+            · simp
+            · intro b _ hb
+              simp [(exponent_injective n).ne hb]
+            · simp
+          map_add' p q := by
+            funext a
+            simp
+          map_smul' c p := by
+            funext a
+            simp
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.monomialForm
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [65, 67]
+      source: |-
+        /-- The monomial `x^a y^(n-a)`. -/
+        noncomputable def monomialForm (a : Fin (n + 1)) : MvPolynomial (Fin 2) K :=
+          monomial (exponent n a) 1
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.exponent
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [37, 38]
+      source: |-
+        /-- The exponent of the monomial `x^a y^(n-a)`. -/
+        noncomputable def exponent (a : Fin (n + 1)) : Fin 2 →₀ ℕ := Finsupp.single 0 a.val + Finsupp.single 1 (n - a.val)
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.slRepresentation
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [615, 618]
+      source: |-
+        /-- The special linear group acts on binary forms by the substitution `(x, y) ↦ (x, y) g`. -/
+        noncomputable def slRepresentation :
+            Representation K (Matrix.SpecialLinearGroup (Fin 2) K) (SU2Rep K n) :=
+          (substRepresentation n).comp Matrix.SpecialLinearGroup.coeMonoidHom
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.representation
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [620, 623]
+      source: |-
+        /-- The special unitary group acts on binary forms by the substitution `(x, y) ↦ (x, y) g`. -/
+        noncomputable def representation [StarRing K] :
+            Representation K (Matrix.specialUnitaryGroup (Fin 2) K) (SU2Rep K n) :=
+          (substRepresentation n).comp (Matrix.specialUnitaryGroup (Fin 2) K).subtype

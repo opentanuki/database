@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000859
+name: Unitary groups
+slug: unitary-groups
+symbol: '\mathrm{U}(n)'
+aliases:
+  - 'U(n)'
+  - 'Groups of unitary matrices'
+summary: >-
+  The unitary group U(n) of the complex n by n matrices Z with conj(Z)^T Z = I, as a real
+  affine algebraic group whose points are stored by the real and imaginary parts of Z.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000391]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the complex matrices.'
+  R:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. A complex $n \times n$ matrix $Z = A + iB$, with real matrices $A$
+    and $B$, has the real form
+
+    $$\rho(Z) \coloneqq \begin{pmatrix} A & -B \\ B & A \end{pmatrix}$$
+
+    of size $2n \times 2n$, and $\rho$ is an injective ring homomorphism that carries the
+    conjugate transpose $\bar{Z}^{\mathsf T}$ to the transpose $\rho(Z)^{\mathsf T}$. Its
+    image consists of the real matrices that commute with the complex structure
+    $J \coloneqq \rho(iI)$. The unitary group $\mathrm{U}(n)$ is the real algebraic group
+    whose points over a commutative $\mathbb{R}$-algebra $S$ are the $2n \times 2n$
+    matrices $g$ over $S$ with
+
+    $$g^{\mathsf T}g = I\,, \qquad gJ = Jg\,,$$
+
+    so that its real points are the real forms of the complex matrices $Z$ with
+    $\bar{Z}^{\mathsf T}Z = I$. A point $g = \rho(A + iB)$ is stored by its coordinates,
+    the entries of $A$ followed by the entries of $B$, each in row-major order, which
+    are $2n^2$ real numbers; in these coordinates the inverse
+    $\bar{Z}^{\mathsf T} = A^{\mathsf T} - iB^{\mathsf T}$ is a signed transpose. The Lie
+    algebra of $\mathrm{U}(n)$ consists of the alternating real $2n \times 2n$
+    matrices that commute with $J$, the real forms of the skew-Hermitian matrices.
+
+references: [P000829, P001402]
+
+relationships:
+  - type: derived-from
+    object: O000853
+    bindings: {n: {expression: '2*n'}, R: D000001}
+    description: >-
+      The unitary group $\mathrm{U}(n)$ is the subgroup of the real orthogonal group
+      $\mathrm{O}_{2n}(\mathbb{R})$ of the matrices that commute with the complex
+      structure $J$.
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $\mathrm{U}(1)$ consists of the complex numbers of absolute value $1$,
+      the circle group, under multiplication.
+    references: [P000829]
+    proof: {graph: unitary-and-symplectic-groups-properties, node: u1-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The diagonal unitary matrix $\operatorname{diag}(i, 1, \ldots, 1)$ does not commute
+      with the permutation matrix that swaps the first two coordinates.
+    references: [P000829]
+    proof: {graph: unitary-and-symplectic-groups-properties, node: u-not-abelian}
+  - property: connected
+    value: true
+    justification: >-
+      As an algebraic group over $\mathbb{R}$, $\mathrm{U}(n)$ is connected, that is, the
+      spectrum of its coordinate ring is connected, since over $\mathbb{C}$ it becomes
+      isomorphic to the connected group $\mathrm{GL}_n$.
+    references: [P000829]
+  - property: compact
+    value: true
+    justification: >-
+      The real points form a closed and bounded set of real matrices, since every column
+      of an orthogonal matrix is a unit vector.
+    references: [P000829]
+    proof: {graph: unitary-and-symplectic-groups-properties, node: u-compact}
+  - property: reductive
+    value: true
+    justification: >-
+      As a real algebraic group, $\mathrm{U}(n)$ is connected and has compact real
+      points, and a connected linear algebraic group over $\mathbb{R}$ with compact real
+      points is reductive.
+    references: [P001400]
+    proof: {graph: unitary-and-symplectic-groups-properties, node: u-reductive}
+
+links:
+  Unitary group, Wikipedia: https://en.wikipedia.org/wiki/Unitary_group
+  Unitary Group, Wolfram MathWorld: https://mathworld.wolfram.com/UnitaryGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitaryGroups
+  path: definitions/Catalogue/UnitaryGroups.lean
+  declarations:
+    - name: Catalogue.UnitaryGroups
+      lines: [19, 23]
+      source: |-
+        /-- The unitary group `U(n)`, the real algebraic group whose points over a commutative `ℝ`-algebra
+        `S` are the `2n × 2n` matrices `g` over `S` with `gᵀ g = 1` that commute with the complex
+        structure `[[0, -1], [1, 0]]`. -/
+        noncomputable abbrev UnitaryGroups (n : ℕ) : MatrixAlgGroup.{0, v} ℝ (n + n) :=
+          MatrixAlgGroup.unitary.{v} n
+    - name: Catalogue.UnitaryGroups.point
+      lines: [36, 43]
+      source: |-
+        /-- The real form `[[A, -B], [B, A]]` of the complex matrix `A + iB` with the coordinates `v`, the
+        entries of `A` followed by those of `B` in row-major order: the point of `UnitaryGroups n` (the
+        framework's `MatrixAlgGroup.realForm` of `A + iB`) that the maps of this module store by `v`. -/
+        def UnitaryGroups.point {S : Type*} [CommRing S] {n : ℕ} (v : Fin (n * n + n * n) → S) :
+            Matrix (Fin (n + n)) (Fin (n + n)) S :=
+          let A := Matrix.of fun i j => v (Fin.castAdd (n * n) (finProdFinEquiv (i, j)))
+          let B := Matrix.of fun i j => v (Fin.natAdd (n * n) (finProdFinEquiv (i, j)))
+          Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks A (-B) B A)

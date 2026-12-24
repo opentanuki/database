@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002433
+kind: multilinear
+name: Group algebra involution for the complex reflection groups G(m, p, n)
+slug: complex-reflection-group-algebra-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the group G(m, p, n), an involutive anti-automorphism
+  of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The order $m$ of the roots of unity that occur as entries.'
+  p:
+    type: positive-integer
+    description: 'The divisor $p$ of $m$, the index in $G(m, 1, n)$.'
+    constraints: ['The number p divides m.']
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000766
+    bindings: {m: {parameter: m}, p: {parameter: p}, n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000766
+  bindings: {m: {parameter: m}, p: {parameter: p}, n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000766
+  bindings: {m: {parameter: m}, p: {parameter: p}, n: {parameter: n}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq G(m, p, n)$. The involution sends
+    each basis element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the complex reflection group G(m, p, n)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq G(m, p,
+      n)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ComplexReflectionGroupAlgebras
+  path: definitions/Catalogue/ComplexReflectionGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.complexReflectionGroupAlgebraInvolution
+      lines: [38, 41]
+      source: |-
+        /-- The involution of `R[G]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def complexReflectionGroupAlgebraInvolution (m p n : ℕ) [NeZero m] [Fact (p ∣ m)] (R : Type*) [CommRing R] :
+            ComplexReflectionGroupAlgebras m p n R →ₗ[R] ComplexReflectionGroupAlgebras m p n R :=
+          GroupTheory.invol

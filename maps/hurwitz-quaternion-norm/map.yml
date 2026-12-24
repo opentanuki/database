@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003115
+kind: polynomial
+name: Hurwitz quaternion norm
+slug: hurwitz-quaternion-norm
+symbol: 'q \mapsto N(q)'
+
+summary: >-
+  The norm of a Hurwitz quaternion, an integral quadratic form in its coordinates in the basis 1, i,
+  j, h, which is the norm form of the lattice D4.
+
+tags: [ring, quaternion-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: q
+    object: O000967
+    bindings: {R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: 'The norm, as an integer.'
+
+definition:
+  type: object-operation
+  object: O000967
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $q = a + bi + cj + dh$ in the basis $1, i, j, h$ of the Hurwitz quaternions, with
+    $h = (1 + i + j + k)/2$. The norm $N(q) \coloneqq q\bar{q}$ is the sum of the squares of the four quaternion
+    coordinates $a + d/2$, $b + d/2$, $c + d/2$, and $d/2$, which is the integral quadratic form
+  expression: >-
+    N(q) \coloneqq a^2 + b^2 + c^2 + d^2 + ad + bd + cd\,.
+
+relationships:
+  - type: restriction-of
+    map: M000006
+    bindings: {R: D000015}
+    description: >-
+      It is the quaternion squared norm over the rational numbers, restricted to the Hurwitz order
+      and written in the basis $1, i, j, h$.
+
+references: [P000450, P001123]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HurwitzQuaternions
+  path: definitions/Catalogue/HurwitzQuaternions.lean
+  declarations:
+    - name: Catalogue.hurwitzQuaternionNorm
+      lines: [59, 62]
+      source: |-
+        /-- The Hurwitz quaternion norm `N(q) := a^2 + b^2 + c^2 + d^2 + ad + bd + cd` of
+        `q = a + bi + cj + dh`, the quaternion norm `q q̄` in the basis `1, i, j, h`. -/
+        noncomputable def hurwitzQuaternionNorm : Fin 1 → MvPolynomial (Fin 4) ℤ :=
+          fun _ => X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2 + X 3 ^ 2 + X 0 * X 3 + X 1 * X 3 + X 2 * X 3

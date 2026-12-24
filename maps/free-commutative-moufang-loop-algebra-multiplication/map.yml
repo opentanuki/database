@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002227
+kind: multilinear
+name: Free commutative Moufang loop algebra multiplication
+slug: free-commutative-moufang-loop-algebra-multiplication
+symbol: '\mu_{R[F_n]}'
+
+summary: >-
+  The bilinear multiplication of the algebra of the free commutative Moufang loop of exponent
+  three on n generators, which extends the loop product to linear combinations of elements.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+  - multiplication
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000611
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000611
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000611
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000611
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $x = \sum_a x_a[a]$ and $y = \sum_b y_b[b]$ with $a$ and $b$ running over the loop.
+    The product of $R[F_n]$ extends $[a][b] \coloneqq [ab]$ bilinearly, so that
+  expression: >-
+    z \coloneqq xy = \sum_{a, b} x_a\,y_b\,[ab]\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeCommutativeMoufangLoopAlgebrasExponent3
+  path: definitions/Catalogue/FreeCommutativeMoufangLoopAlgebrasExponent3.lean
+  declarations:
+    - name: Catalogue.freeCommutativeMoufangLoopAlgebraMultiplication
+      lines: [24, 28]
+      source: |-
+        /-- The multiplication of `R[F_n]`, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def freeCommutativeMoufangLoopAlgebraMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            FreeCommutativeMoufangLoopAlgebrasExponent3 n R →ₗ[R] FreeCommutativeMoufangLoopAlgebrasExponent3 n R
+              →ₗ[R] FreeCommutativeMoufangLoopAlgebrasExponent3 n R :=
+          LinearMap.mul R (FreeCommutativeMoufangLoopAlgebrasExponent3 n R)

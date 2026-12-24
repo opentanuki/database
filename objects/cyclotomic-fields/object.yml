@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000960
+name: Cyclotomic fields
+slug: cyclotomic-fields
+symbol: '\mathbb{Q}(\zeta_n)'
+summary: >-
+  The cyclotomic field obtained by adjoining a primitive n-th root of unity to the rational numbers,
+  a number field of degree φ(n) with the powers of the root as basis and Galois group (Z/n)^×.
+tags: [field, number-field, field-extension, polynomial-quotient]
+structure: field
+families: [F000412]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The order $n$ of the adjoined root of unity.'
+  K:
+    type: field
+    domain: D000015
+    description: 'The field $\mathbb{Q}$ of rational numbers.'
+
+base_ring: K
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $n$ be a positive integer and let
+    $\Phi_n(x) \coloneqq \prod_{1 \le a \le n,\ \gcd(a, n) = 1} (x - e^{2\pi i a/n})$ be the $n$-th
+    cyclotomic polynomial, which has integer coefficients and is monic and irreducible over
+    $K \coloneqq \mathbb{Q}$ of degree $\varphi(n)$, the number of integers $1 \le a \le n$ prime to
+    $n$. The cyclotomic field $\mathbb{Q}(\zeta_n)$ is the quotient $K[x]/(\Phi_n)$, with the power
+    basis $1, \zeta_n, \ldots, \zeta_n^{\varphi(n) - 1}$, where $\zeta_n$ is the class of $x$, a
+    primitive $n$-th root of unity; the product of two basis elements is the remainder of
+    $x^{i+j}$ on division by $\Phi_n$.
+
+    The field is Galois over $\mathbb{Q}$, and its Galois group is isomorphic to the group
+    $(\mathbb{Z}/n)^\times$ of units modulo $n$, the residue $a$ acting by
+    $\sigma_a(\zeta_n) \coloneqq \zeta_n^a$; complex conjugation is $\sigma_{-1}$. Since
+    $\mathbb{Q}(\zeta_{2n}) = \mathbb{Q}(\zeta_n)$ for odd $n$, the indices $n \not\equiv 2 \pmod 4$
+    give each cyclotomic field once.
+
+dimension: {expression: 'sum(i,1,n,floor(1/gcd(i,n)))', latex: '\varphi(n)'}
+
+references: [P001504]
+
+relationships:
+  - type: specialization-of
+    object: O000962
+    bindings: {n: {expression: 'sum(i,1,n,floor(1/gcd(i,n)))', latex: '\varphi(n)'}, f: {literal: 'Phi_n(x)'}, K: {parameter: K}}
+    description: >-
+      It is the number field of degree $\varphi(n)$ defined by the cyclotomic polynomial $\Phi_n$.
+  - type: specialization-of
+    object: O000395
+    bindings: {n: {expression: 'sum(i,1,n,floor(1/gcd(i,n)))', latex: '\varphi(n)'}, f: {literal: 'Phi_n(x)'}, R: {parameter: K}}
+    description: >-
+      It is the quotient of $\mathbb{Q}[x]$ by the cyclotomic polynomial $\Phi_n$.
+  - type: isomorphic-to
+    object: O000957
+    bindings: {d: -1, K: {parameter: K}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 4}
+    description: >-
+      The cyclotomic field $\mathbb{Q}(\zeta_4)$ is the quadratic field $\mathbb{Q}(\sqrt{-1})$, in
+      the same basis $1, i$.
+  - type: isomorphic-to
+    object: O000957
+    bindings: {d: -3, K: {parameter: K}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 3}
+    description: >-
+      The cyclotomic field $\mathbb{Q}(\zeta_3)$ is the quadratic field $\mathbb{Q}(\sqrt{-3})$,
+      with $\zeta_3 = (-1 + \sqrt{-3})/2$.
+  - type: derived-from
+    object: O000355
+    bindings: {n: {parameter: n}, R: {parameter: K}}
+    description: >-
+      The cyclic group algebra $\mathbb{Q}[C_n] \cong \mathbb{Q}[x]/(x^n - 1)$ is the product of the
+      cyclotomic fields $\mathbb{Q}(\zeta_e)$ over the divisors $e$ of $n$, and
+      $\mathbb{Q}(\zeta_n)$ is its factor for $e = n$.
+
+properties:
+  - property: field
+    value: true
+    justification: >-
+      The cyclotomic polynomial $\Phi_n$ is irreducible over $\mathbb{Q}$, so $(\Phi_n)$ is a
+      maximal ideal of $\mathbb{Q}[x]$.
+    proof: {graph: number-fields-and-extensions-properties, node: cf-field}
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: number-fields-and-extensions-properties, node: cf-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $\mathbb{Q}[x]$ to the quotient.
+    proof: {graph: number-fields-and-extensions-properties, node: cf-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $\mathbb{Q}[x]$ to the quotient.
+    proof: {graph: number-fields-and-extensions-properties, node: cf-commutative}
+  - property: simple
+    value: true
+    justification: A field has no ideals other than $0$ and itself.
+    proof: {graph: number-fields-and-extensions-properties, node: cf-simple}
+  - property: perfect-field
+    value: true
+    justification: Every field of characteristic $0$ is perfect.
+    proof: {graph: number-fields-and-extensions-properties, node: cf-perfect}
+  - property: separable
+    value: true
+    justification: 'The roots of $\Phi_n$ are the distinct primitive $n$-th roots of unity.'
+    proof: {graph: number-fields-and-extensions-properties, node: cf-separable}
+  - property: galois
+    value: true
+    justification: >-
+      Every root of $\Phi_n$ is a power $\zeta_n^a$ of the class of $x$, so the field is a
+      splitting field of $\Phi_n$ over $\mathbb{Q}$.
+    proof: {graph: number-fields-and-extensions-properties, node: cf-galois}
+  - property: finite
+    value: false
+    justification: The rational numbers are infinitely many distinct elements.
+    proof: {graph: number-fields-and-extensions-properties, node: cf-infinite}
+
+links:
+  Cyclotomic field, Wikipedia: https://en.wikipedia.org/wiki/Cyclotomic_field
+  Cyclotomic Field, Wolfram MathWorld: https://mathworld.wolfram.com/CyclotomicField.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CyclotomicFields
+  path: definitions/Catalogue/CyclotomicFields.lean
+  declarations:
+    - name: Catalogue.CyclotomicFields
+      lines: [14, 16]
+      source: |-
+        /-- The cyclotomic field `ℚ(ζ_n) := ℚ[x]/(Φ_n)`, on the coordinates in the power basis. -/
+        abbrev CyclotomicFields (n : ℕ) : Type :=
+          OpenTanuki.FieldTheory.CycModel n
+    - name: Catalogue.CyclotomicFields.basis
+      lines: [18, 20]
+      source: |-
+        /-- The power basis `1, ζ_n, …, ζ_n^(φ(n) - 1)` of `ℚ(ζ_n)`. -/
+        noncomputable def CyclotomicFields.basis (n : ℕ) : Basis (Fin n.totient) ℚ (CyclotomicFields n) :=
+          StructAlg.basis

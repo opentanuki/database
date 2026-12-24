@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003622
+kind: rational
+name: 'Zigzag algebra inverse'
+slug: zigzag-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of the zigzag algebras of graphs, whose coordinates are rational
+  functions of the coordinates of the element.
+
+tags: [algebra, associative-algebra, quiver-algebra]
+
+operation: inverse
+
+parameters:
+  Gamma:
+    type: other
+    description: A finite connected simple graph with at least three vertices.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000269
+    bindings: {Gamma: {parameter: Gamma}, F: {parameter: F}}
+output:
+  symbol: y
+  object: O000269
+  bindings: {Gamma: {parameter: Gamma}, F: {parameter: F}}
+
+definition:
+  type: formula
+  description: >-
+    Let $L_x$ be the matrix of left multiplication by an element $x$ of $A(\Gamma)$ in the basis of
+    the algebra, and let $e$ be the coordinate vector of the identity. Since the algebra is
+    associative, unital, and finite-dimensional, $x$ is invertible exactly when
+    $\det L_x \ne 0$, and then the coordinates of its inverse are, by Cramer's rule, rational
+    functions of the coordinates of $x$ with the denominator $\det L_x$:
+  expression: >-
+    y \coloneqq x^{-1} = L_x^{-1} e\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InversesHopfQuiverLocal
+  path: definitions/Catalogue/NaturalMaps/InversesHopfQuiverLocal.lean
+  declarations:
+    - name: Catalogue.zigzagInverse
+      lines: [47, 52]
+      source: |-
+        /-- Zigzag algebra inverse (M003622), `x ↦ x⁻¹` in the zigzag algebras of graphs (O000269) over a field: the
+        coordinates of the inverse of the generic element in the basis of the algebra, as rational
+        functions of its coordinates. -/
+        noncomputable def zigzagInverse {v : ℕ} (Γ : SimpleGraph (Fin v)) [DecidableRel Γ.Adj] (F : Type*) [Field F] :
+            Fin (2 * v + 2 * #Γ.edgeFinset) → StraightLine.Division.RatFun (2 * v + 2 * #Γ.edgeFinset) F :=
+          inverseRational (ZigzagAlgebras.basis Γ F)
+    - name: Catalogue.inverseRational
+      module: Catalogue.Basic
+      path: definitions/Catalogue/Basic.lean
+      lines: [279, 287]
+      source: |-
+        /-- The coordinates of the inverse of the generic element `x = ∑ i, x i • b i` of a unital
+        algebra `A` with basis `b`, as rational functions of `x 0, …, x (d - 1)`: the solution `y` of
+        `x * y = 1`, given by the inverse of the matrix of multiplication by `x` applied to the
+        coordinates of `1`. -/
+        noncomputable def inverseRational {F A : Type*} [Field F] [Ring A] [Algebra F A] {d : ℕ}
+            (b : Basis (Fin d) F A) : Fin d → StraightLine.Division.RatFun d F :=
+          let M : Matrix (Fin d) (Fin d) (StraightLine.Division.RatFun d F) := Matrix.of fun o j =>
+            ∑ i, algebraMap F _ (structureTensor b i j o) * StraightLine.Division.vars d F i
+          M⁻¹.mulVec fun o => algebraMap F _ (b.repr 1 o)

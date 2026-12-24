@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003108
+kind: multilinear
+name: Finite chain ring multiplication
+slug: finite-chain-ring-multiplication
+symbol: '(u, v) \mapsto uv'
+
+summary: >-
+  The product of two elements of the finite chain ring GR(p^k, r)[x]/(g), computed over Z/p^k in the
+  basis y^a x^b, with y reduced modulo f and x reduced modulo the Eisenstein polynomial g.
+
+tags: [ring, multiplication, local-algebra]
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  k:
+    type: positive-integer
+    description: 'The exponent $k$ of the characteristic $p^k$.'
+  r:
+    type: positive-integer
+    description: 'The degree $r$ of the residue field over $\mathbb{F}_p$.'
+  e:
+    type: positive-integer
+    description: 'The ramification index $e$.'
+  f:
+    type: element
+    description: 'A monic polynomial of degree $r$ over $R$ whose reduction modulo $p$ is irreducible over $\mathbb{F}_p$.'
+  g:
+    type: element
+    description: 'An Eisenstein polynomial of degree $e$ over the Galois ring $R[y]/(f)$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/p^k$ of integers modulo $p^k$.'
+    constraints: ['R is the ring of integers modulo p^k.']
+
+base_ring: R
+inputs:
+  - symbol: u
+    object: O000954
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+  - symbol: v
+    object: O000954
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+output:
+  symbol: w
+  object: O000954
+  bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000954
+  bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $u = \sum_{a,b} u_{ab}\,y^ax^b$ and $v = \sum_{c,d} v_{cd}\,y^cx^d$ in the basis
+    $y^ax^b$ with $0 \le a < r$ and $0 \le b < e$. Their product is the bilinear extension of the
+    products of basis elements, in which $y^{a+c}$ is reduced modulo $f$ and $x^{b+d}$ modulo $g$:
+  expression: >-
+    w \coloneqq \sum_{a,b,c,d} u_{ab}\,v_{cd}\,\bigl(y^{a+c} \bmod f\bigr)\bigl(x^{b+d} \bmod g\bigr)\,.
+
+relationships:
+  - type: has-specialization
+    map: M000319
+    bindings: {r: {parameter: r}, l: {parameter: e}, g: {parameter: f}, K: {parameter: R}}
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    description: >-
+      For $k = 1$ the ring is $\mathbb{F}_{p^r}[x]/(x^e)$, and the product is truncated polynomial
+      multiplication over the field extension $\mathbb{F}_{p^r}$ of $\mathbb{F}_p$.
+
+references: [P001506]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FiniteChainRings
+  path: definitions/Catalogue/FiniteChainRings.lean
+  declarations:
+    - name: Catalogue.finiteChainRingMultiplication
+      lines: [40, 46]
+      source: |-
+        /-- Finite chain ring multiplication, the bilinear map `(u, v) ↦ uv` of `S[x]/(g)` over
+        `R = ZMod (p^k)`. -/
+        noncomputable def finiteChainRingMultiplication (p k : ℕ) (f : Polynomial (ZMod (p ^ k)))
+            (g : Polynomial (AdjoinRoot f)) :
+            FiniteChainRings p k f g →ₗ[ZMod (p ^ k)] FiniteChainRings p k f g →ₗ[ZMod (p ^ k)]
+              FiniteChainRings p k f g :=
+          LinearMap.mul (ZMod (p ^ k)) (FiniteChainRings p k f g)

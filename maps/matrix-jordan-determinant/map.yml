@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003703
+kind: polynomial
+name: Full matrix Jordan algebra determinant
+slug: matrix-jordan-determinant
+symbol: 'x \mapsto \det(x)'
+
+summary: >-
+  The determinant of the special Jordan algebra of n by n matrices, the determinant of the underlying matrix as a polynomial of degree n in its entries.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, polynomial]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    description: The base field, of characteristic other than 2.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000229
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: D
+  dimension: 1
+  description: >-
+    The determinant, as an element of $F$.
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000229
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: determinant
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i,j} x_{ij}E_{ij}$ in the basis of matrix units of $M_n(F)^+$. The generic minimal
+    polynomial of $x$ is the characteristic polynomial of the matrix $(x_{ij})$, so the determinant of
+    $x$ is the determinant of that matrix:
+  expression: >-
+    \det(x) \coloneqq \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_{i=1}^{n} x_{i\sigma(i)}\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.JordanDeterminants
+  path: definitions/Catalogue/NaturalMaps/JordanDeterminants.lean
+  declarations:
+    - name: Catalogue.matrixJordanDeterminant
+      lines: [13, 18]
+      source: |-
+        /-- Full matrix Jordan algebra determinant (M003703): the determinant of the underlying matrix of an
+        element of `M_n(F)^+` (O000229), whose entry `(i, j)` is the coordinate of index
+        `finProdFinEquiv (i, j)`, as a polynomial of degree `n` in the `n²` coordinates. -/
+        noncomputable def matrixJordanDeterminant (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] :
+            Fin 1 → MvPolynomial (Fin (n * n)) F :=
+          fun _ => (Matrix.of fun i j => X (finProdFinEquiv (i, j))).det

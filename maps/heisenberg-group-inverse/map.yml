@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002857
+kind: polynomial
+name: Heisenberg group inverse
+slug: heisenberg-group-inverse
+symbol: '(x, y, z) \mapsto (-x, -y, -z + x \cdot y)'
+
+summary: >-
+  The inverse in the Heisenberg group H_{2m+1}, which negates the coordinates and corrects
+  the central one by a dot product.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [2]
+  homogeneous: false
+operation: inverse
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The number $m$ of pairs of noncommuting coordinates.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(x, y, z)'
+    object: O000875
+    bindings: {m: {parameter: m}, R: {parameter: R}}
+    dimension: {expression: '2*m+1'}
+    description: >-
+      A point of $H_{2m+1}(R)$, the coordinates $x_1, \ldots, x_m, y_1, \ldots, y_m, z$.
+output:
+  symbol: '(x, y, z)^{-1}'
+  object: O000875
+  bindings: {m: {parameter: m}, R: {parameter: R}}
+  dimension: {expression: '2*m+1'}
+  description: >-
+    The inverse, in the same coordinates.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the Heisenberg group $H_{2m+1}(R)$ is stored by its coordinates $x, y \in
+    R^m$ and $z \in R$, and $x \cdot y \coloneqq \sum_{i=1}^{m} x_iy_i$. The inverse of a
+    point is
+  expression: >-
+    (x, y, z)^{-1} \coloneqq (-x,\ -y,\ -z + x \cdot y)\,.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HeisenbergGroups
+  path: definitions/Catalogue/HeisenbergGroups.lean
+  declarations:
+    - name: Catalogue.heisenbergGroupInverse
+      lines: [42, 46]
+      source: |-
+        /-- The inverse in `H_{2m+1}`, `(x, y, z)⁻¹ := (-x, -y, -z + x ⬝ᵥ y)`. -/
+        noncomputable def heisenbergGroupInverse (m : ℕ) (R : Type*) [CommRing R] :
+            Fin (m + m + 1) → MvPolynomial (Fin (m + m + 1)) R :=
+          let a := LieGroups.heisenbergParts R (m := m) id
+          LieGroups.heisenbergVector (-a.1) (-a.2.1) (-a.2.2 + a.1 ⬝ᵥ a.2.1)

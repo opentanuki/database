@@ -1,0 +1,184 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000738
+name: Affine general linear groups over finite fields
+slug: affine-general-linear-groups-over-finite-fields
+symbol: '\mathrm{AGL}_n(q)'
+aliases:
+  - 'Finite affine groups'
+  - 'AGL(n, q)'
+summary: >-
+  The affine general linear groups AGL_n(q) of the maps x ↦ Ax + b of 𝔽_q^n with A
+  invertible, the semidirect products 𝔽_q^n ⋊ GL_n(q), of order q^n |GL_n(q)|.
+tags:
+  - group
+  - matrix-group
+  - permutation-group
+structure: group
+families: [F000367]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the affine space.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: matrix-generators
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements and $n \geq 1$. The affine general
+    linear group $\mathrm{AGL}_n(q)$ is the group of the affine permutations $x \mapsto Ax +
+    b$ of $\mathbb{F}_q^n$ with $A \in \mathrm{GL}_n(q)$ and $b \in \mathbb{F}_q^n$, under
+    composition, so that the pairs multiply by
+
+    $$(A, b)(A', b') \coloneqq (AA',\ Ab' + b)\,.$$
+
+    Sending $(A, b)$ to the $(n + 1) \times (n + 1)$ matrix $\left(\begin{smallmatrix} A &
+    b \\ 0 & 1 \end{smallmatrix}\right)$ is an isomorphism onto a subgroup of
+    $\mathrm{GL}_{n+1}(q)$. The group is the semidirect product $\mathbb{F}_q^n \rtimes
+    \mathrm{GL}_n(q)$ of the normal subgroup of the translations by the linear maps, and its
+    order is
+
+    $$|\mathrm{AGL}_n(q)| = q^n\,|\mathrm{GL}_n(q)| = q^{n(n+1)/2}\prod_{i=1}^{n}(q^i -
+    1)\,.$$
+
+    It acts $2$-transitively on the $q^n$ points of $\mathbb{F}_q^n$, and $\mathrm{AGL}_2(2)$
+    is isomorphic to the symmetric group $S_4$.
+
+order: {expression: 'q^(n*(n+1)/2)*prod(i,1,n,q^i-1)', latex: 'q^{n(n+1)/2}\prod_{i=1}^{n}(q^i-1)'}
+
+references: [P001301, P001300]
+
+relationships:
+  - type: derived-from
+    object: O000868
+    description: >-
+      The finite affine group $\mathrm{AGL}_n(q)$ is the group of points of the algebraic
+      affine group $\mathrm{AGL}_n$ over the field $\mathbb{F}_q$.
+  - type: isomorphic-to
+    object: O000717
+    bindings: {n: 4}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: equal, value: 2}
+    description: >-
+      The affine group $\mathrm{AGL}_2(2)$, acting on the four points of the affine plane over
+      $\mathbb{F}_2$, is the symmetric group $S_4$.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      For $n \geq 2$ the subgroup $\mathrm{GL}_n(q)$ is not abelian.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl-not-abelian}
+  - property: solvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The translations form an abelian normal subgroup with the abelian quotient
+      $\mathbb{F}_q^\times$.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl-solvable-one}
+  - property: solvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: at-most, value: 3}
+    justification: >-
+      The translations are abelian and the quotients $\mathrm{GL}_2(2)$ and
+      $\mathrm{GL}_2(3)$ are solvable.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl-solvable-two}
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The quotient $\mathrm{GL}_n(q)$ is not solvable for $n \geq 3$.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl-not-solvable}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The translations form a proper nontrivial normal subgroup.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl-not-simple}
+  - property: perfect
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: >-
+      For $n = 1$ the group is solvable and nontrivial, and for $n = 2$ it maps onto
+      $\mathrm{GL}_2(q)$, which is not perfect.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl-not-perfect}
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: q, predicate: equal, value: 2}
+    justification: >-
+      For $n \geq 3$ the group $\mathrm{GL}_n(2)$ is perfect and acts irreducibly and
+      nontrivially on the translations, so every translation is a product of commutators
+      $[A, b] = (A - I)b$. For $q \geq 3$ the determinant of the linear part maps the group onto
+      $\mathbb{F}_q^\times$, so it is not perfect.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl-perfect}
+
+links:
+  Affine group, Wikipedia: https://en.wikipedia.org/wiki/Affine_group
+  Affine Group, Wolfram MathWorld: https://mathworld.wolfram.com/AffineGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineGeneralLinearGroupsOverFiniteFields
+  path: definitions/Catalogue/AffineGeneralLinearGroupsOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.AffineGeneralLinearGroupsOverFiniteFields
+      lines: [14, 17]
+      source: |-
+        /-- The affine general linear group `AGL_n(K)`: the matrices `[[A, b], [0, 1]]` of degree `n + 1`
+        over the field `K` with `A` invertible. -/
+        abbrev AffineGeneralLinearGroupsOverFiniteFields (n : ℕ) (K : Type) [Field K] : Type :=
+          ↥((MatrixAlgGroup.generalLinear K n).affine.points K)
+    - name: OpenTanuki.AlgebraicGroups.MatrixAlgGroup.affine
+      module: OpenTanuki.AlgebraicGroups.Affine
+      path: lean/OpenTanuki/AlgebraicGroups/Affine.lean
+      lines: [175, 179]
+      source: |-
+        /-- The affine extension of a matrix group: the matrices `[[A, v], [0, 1]]` of degree `n + 1`
+        with `A` a point of `G`, the semidirect product of the translations with `G`. -/
+        noncomputable def affine : MatrixAlgGroup.{u, v} R (n + 1) :=
+          ofSubgroups (affineEquations G) (fun S _ _ => affineSubgroup (G.points S))
+            (fun _ _ _ g => affine_iff G g)
+    - name: OpenTanuki.AlgebraicGroups.MatrixAlgGroup.affineSubgroup
+      module: OpenTanuki.AlgebraicGroups.Affine
+      path: lean/OpenTanuki/AlgebraicGroups/Affine.lean
+      lines: [133, 151]
+      source: |-
+        /-- The subgroup of matrices `[[A, v], [0, 1]]` with `A` in a given subgroup. -/
+        def affineSubgroup {S : Type*} [CommRing S] (H : Subgroup (GL (Fin n) S)) :
+            Subgroup (GL (Fin (n + 1)) S) where
+          carrier := {g | ∃ h ∈ H, ∃ v, g.val = affineMatrix h.val v}
+          one_mem' := ⟨1, H.one_mem, 0, by rw [Units.val_one, Units.val_one, affineMatrix_one]⟩
+          mul_mem' := by
+            rintro g g' ⟨h, hh, v, hv⟩ ⟨h', hh', v', hv'⟩
+            exact ⟨h * h', H.mul_mem hh hh', _, by rw [Units.val_mul, Units.val_mul, hv, hv',
+              affineMatrix_mul]⟩
+          inv_mem' := by
+            rintro g ⟨h, hh, v, hv⟩
+            refine ⟨h⁻¹, H.inv_mem hh, -((h⁻¹).val *ᵥ v), ?_⟩
+            have hm : affineMatrix (h⁻¹).val (-((h⁻¹).val *ᵥ v)) * g.val = 1 := by
+              rw [hv, affineMatrix_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, add_neg_cancel,
+                affineMatrix_one]
+            calc (g⁻¹).val = affineMatrix (h⁻¹).val (-((h⁻¹).val *ᵥ v)) * g.val * (g⁻¹).val := by
+                  rw [hm, Matrix.one_mul]
+              _ = _ := by rw [Matrix.mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+                  Matrix.mul_one]

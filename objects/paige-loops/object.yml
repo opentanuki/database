@@ -1,0 +1,264 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000600
+name: Paige loops
+slug: paige-loops
+symbol: 'M^*(q)'
+aliases:
+  - Finite simple Moufang loops
+  - Paige loops of Zorn vector matrices
+summary: >-
+  The simple nonassociative Moufang loops M*(q) of the norm-one split octonions over the field
+  with q elements, modulo plus and minus one, of order q^3(q^4 - 1)/gcd(2, q - 1).
+tags:
+  - loop
+structure: loop
+families: [F000331]
+
+parameters:
+  q:
+    type: prime-power
+    description: 'The number of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: quotient
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements, and let
+    $\mathbb{O}^{\mathrm{s}}(\mathbb{F}_q)$ be the split octonions over $\mathbb{F}_q$: the Zorn
+    vector matrices $x = (a, u; v, b)$ with $a, b \in \mathbb{F}_q$ and $u, v \in
+    \mathbb{F}_q^3$, multiplied by Zorn's product
+
+    $$(a, u; v, b)(c, w; y, d) \coloneqq (ac + u \cdot y,\; aw + du - v \times y;\; cv + by + u \times w,\; v \cdot w + bd)\,.$$
+
+    The norm of $x$ is the determinant $N(x) \coloneqq ab - u \cdot v$, and the norm-one
+    elements form a Moufang loop $M(q)$ of order $q^3(q^4 - 1)$ under this product, with
+    identity $(1, 0; 0, 1)$ and inverse $(a, u; v, b)^{-1} = (b, -u; -v, a)$.
+
+    The center of $M(q)$ is $\{\pm 1\}$, which has two elements for odd $q$ and one for even
+    $q$. The Paige loop is the quotient
+
+    $$M^*(q) \coloneqq M(q) / \{\pm 1\}\,,$$
+
+    whose order is $q^3(q^4 - 1)/\gcd(2, q - 1)$, so that $M^*(2)$ has $120$ elements and
+    $M^*(3)$ has $1080$.
+
+order: {expression: 'q^3*(q^4 - 1)/gcd(2, q - 1)', latex: 'q^3(q^4 - 1)/\gcd(2, q - 1)'}
+
+references: [P001100, P001101]
+
+relationships:
+  - type: derived-from
+    object: O000303
+    description: >-
+      The Paige loop $M^*(q)$ is the quotient of the loop of norm-one split octonions over
+      $\mathbb{F}_q$ by its center $\{\pm 1\}$.
+  - type: derived-from
+    object: O000612
+    bindings: {}
+    assumptions:
+      - {parameter: q, predicate: equal, value: 2}
+    description: >-
+      The Paige loop $M^*(2)$ of order $120$ is the quotient of the loop of the $240$ unit
+      octavians by its center $\{\pm 1\}$.
+
+properties:
+  - property: moufang
+    value: true
+    justification: >-
+      The split octonions form an alternative algebra, so its norm-one elements satisfy the
+      Moufang identity $(xy)(zx) = x((yz)x)$, and so does every quotient of $M(q)$.
+    references: [P001100]
+    proof: {graph: paige-loops-properties, node: paige-moufang}
+  - property: simple
+    value: true
+    justification: >-
+      Paige proves that $M^*(q)$ has no normal subloop other than itself and the trivial
+      subloop, and Liebeck proves that the loops $M^*(q)$ are all the finite simple Moufang
+      loops that are not groups.
+    references: [P001100, P001101]
+  - property: associative
+    value: false
+    justification: >-
+      With the unit vectors $e_1, e_2, e_3$ of $\mathbb{F}_q^3$, the norm-one elements $x
+      \coloneqq (1, 0; e_1, 1)$, $y \coloneqq (1, 0; e_2, 1)$, and $z \coloneqq (1, 0; e_3,
+      1)$ give a product $(xy)z$ with first entry $0$ and a product $x(yz)$ with first entry
+      $1$, so $(xy)z \ne \pm x(yz)$.
+    references: [P001100]
+    proof: {graph: paige-loops-properties, node: paige-not-associative}
+  - property: commutative
+    value: false
+    justification: >-
+      The norm-one elements $x \coloneqq (1, e_1; 0, 1)$ and $y \coloneqq (1, 0; e_1, 1)$ have
+      the products $xy = (2, e_1; e_1, 1)$ and $yx = (1, e_1; e_1, 2)$, so $xy \ne \pm yx$.
+    references: [P001100]
+    proof: {graph: paige-loops-properties, node: paige-not-commutative}
+  - property: diassociative
+    value: true
+    justification: >-
+      Moufang's theorem makes every Moufang loop diassociative: any two elements generate a
+      subgroup.
+    references: [P001120]
+    proof: {graph: paige-loops-properties, node: pl-diassociative}
+  - property: inverse-property
+    value: true
+    justification: 'Every Moufang loop has the inverse property, $x^{-1}(xy) = y = (yx)x^{-1}$.'
+    references: [P001107]
+    proof: {graph: paige-loops-properties, node: paige-inverse-property}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.PaigeLoops
+  path: definitions/Catalogue/PaigeLoops.lean
+  declarations:
+    - name: Catalogue.PaigeLoops
+      lines: [172, 174]
+      source: |-
+        /-- The Paige loop `M*(q)` over a field `F` with `q` elements: the norm-one split octonions over `F`
+        modulo `±1`, with the product induced by Zorn's product. -/
+        abbrev PaigeLoops (F : Type*) [Field F] : Type _ := (PaigeLoops.signCon F).Quotient
+    - name: Catalogue.PaigeLoops.instNonAssocRingZorn
+      lines: [31, 36]
+      source: |-
+        /-- The identity `e_1 + e_2` makes the split octonions a unital ring. -/
+        instance : NonAssocRing (Zorn F) :=
+          { (inferInstance : NonUnitalNonAssocRing (Zorn F)) with
+            one := SplitOctonions.identity F
+            one_mul := SplitOctonions.identity_mul (R := F)
+            mul_one := SplitOctonions.mul_identity (R := F) }
+    - name: Catalogue.PaigeLoops.instStarMulZorn
+      lines: [76, 85]
+      source: |-
+        /-- The conjugation is an involutive anti-automorphism of the product. -/
+        instance : StarMul (Zorn F) where
+          star := conj F
+          star_involutive x := by
+            rw [conj_apply, conj_apply]
+            funext k
+            fin_cases k <;> simp
+          star_mul x y := by
+            rw [mul_def, mul_def]
+            exact conjVec_zornProduct F x y
+    - name: Catalogue.instLoopNormOneLoop
+      lines: [102, 104]
+      source: |-
+        /-- The norm-one split octonions form a loop under Zorn's product, with the conjugate as inverse. -/
+        instance (F : Type*) [CommRing F] : Loop (PaigeLoops.NormOneLoop F) :=
+          NormOne.loop (PaigeLoops.isAlternative F)
+    - name: Catalogue.PaigeLoops.signCon
+      lines: [114, 168]
+      source: |-
+        /-- The congruence `x ~ y` when `y = x` or `y = -x` on the norm-one split octonions, whose classes
+        are the cosets of the center `{±1}`. -/
+        def signCon : LoopCon (NormOneLoop F) where
+          r x y := x = y ∨ x.val = -y.val
+          iseqv := by
+            refine ⟨fun x => Or.inl rfl, ?_, ?_⟩
+            · rintro x y (h | h)
+              · exact Or.inl h.symm
+              · exact Or.inr (by rw [h, neg_neg])
+            · rintro x y z (h | h) (h' | h')
+              · exact Or.inl (h.trans h')
+              · exact Or.inr (by rw [h, h'])
+              · exact Or.inr (by rw [h, ← h'])
+              · exact Or.inl (Subtype.ext (by rw [h, h', neg_neg]))
+          mul := by
+            rintro a b c d (h | h) (h' | h')
+            · exact Or.inl (by rw [h, h'])
+            · right
+              change a.val * c.val = -(b.val * d.val)
+              rw [h, h', mul_neg]
+            · right
+              change a.val * c.val = -(b.val * d.val)
+              rw [h, h', neg_mul]
+            · left
+              apply Subtype.ext
+              change a.val * c.val = b.val * d.val
+              rw [h, h', neg_mul_neg]
+          ldiv := by
+            have hs : ∀ x : Zorn F, star (-x) = -star x := fun x => map_neg (splitOctonionConjugation F) x
+            rintro a b c d (h | h) (h' | h')
+            · exact Or.inl (by rw [h, h'])
+            · right
+              change star a.val * c.val = -(star b.val * d.val)
+              rw [h, h', mul_neg]
+            · right
+              change star a.val * c.val = -(star b.val * d.val)
+              rw [h, h', hs, neg_mul]
+            · left
+              apply Subtype.ext
+              change star a.val * c.val = star b.val * d.val
+              rw [h, h', hs, neg_mul_neg]
+          rdiv := by
+            have hs : ∀ x : Zorn F, star (-x) = -star x := fun x => map_neg (splitOctonionConjugation F) x
+            rintro a b c d (h | h) (h' | h')
+            · exact Or.inl (by rw [h, h'])
+            · right
+              change a.val * star c.val = -(b.val * star d.val)
+              rw [h, h', hs, mul_neg]
+            · right
+              change a.val * star c.val = -(b.val * star d.val)
+              rw [h, h', neg_mul]
+            · left
+              apply Subtype.ext
+              change a.val * star c.val = b.val * star d.val
+              rw [h, h', hs, neg_mul_neg]
+    - name: Catalogue.PaigeLoops.NormOneLoop
+      lines: [98, 100]
+      source: |-
+        /-- The loop `M(q)` of the split octonions of norm one over `F`, the elements `x` with
+        `x x̄ = x̄ x = 1`, under Zorn's product. -/
+        abbrev PaigeLoops.NormOneLoop (F : Type*) [CommRing F] : Type _ := NormOne (PaigeLoops.Zorn F)
+    - name: Catalogue.PaigeLoops.Zorn
+      lines: [21, 23]
+      source: |-
+        /-- The split octonions over a commutative ring `F` as a unital ring with the conjugation as its
+        involution: a copy of `SplitOctonions F`. -/
+        def Zorn (F : Type*) [CommRing F] : Type _ := SplitOctonions F
+    - name: Catalogue.PaigeLoops.conj
+      lines: [38, 40]
+      source: |-
+        /-- The conjugation `(a, u; v, b) ↦ (b, -u; -v, a)` of the split octonions. -/
+        def conj (x : Zorn F) : Zorn F :=
+          splitOctonionConjugation F (x : SplitOctonions F)
+    - name: Catalogue.PaigeLoops.isAlternative
+      lines: [87, 94]
+      source: |-
+        /-- The split octonions are alternative: `x(xy) = (xx)y` and `(yx)x = y(xx)`. -/
+        theorem isAlternative : Catalogue.Properties.IsAlternative (Zorn F) := by
+          intro x y
+          refine ⟨?_, ?_⟩
+          · rw [mul_def, mul_def, mul_def, mul_def]
+            exact zornProduct_left_alternative F x y
+          · rw [mul_def, mul_def, mul_def, mul_def]
+            exact zornProduct_right_alternative F x y
+    - name: OpenTanuki.Structures.NormOne
+      module: OpenTanuki.Structures.NormOne
+      path: lean/OpenTanuki/Structures/NormOne.lean
+      lines: [106, 108]
+      source: |-
+        /-- Elements whose inverse on both sides is their image under the involution. -/
+        def NormOne (A : Type*) [NonAssocRing A] [StarMul A] :=
+          {a : A // a * star a = 1 ∧ star a * a = 1}
+    - name: OpenTanuki.Structures.NormOne.loop
+      module: OpenTanuki.Structures.NormOne
+      path: lean/OpenTanuki/Structures/NormOne.lean
+      lines: [124, 136]
+      source: |-
+        /-- The norm-one elements form a loop under the ring product, with division by the involution. -/
+        @[instance_reducible]
+        def loop (h : IsAlternative A) : Loop (NormOne A) where
+          mul := product h
+          one := 1
+          ldiv a b := product h (inv a) b
+          rdiv a b := product h a (inv b)
+          one_mul a := Subtype.ext (one_mul a.val)
+          mul_one a := Subtype.ext (mul_one a.val)
+          mul_ldiv a b := Subtype.ext (alternative_inverse_left h a.property.2 a.property.1 b.val)
+          ldiv_mul a b := Subtype.ext (alternative_inverse_left h a.property.1 a.property.2 b.val)
+          rdiv_mul a b := Subtype.ext (alternative_inverse_right h b.property.2 b.property.1 a.val)
+          mul_rdiv a b := Subtype.ext (alternative_inverse_right h b.property.1 b.property.2 a.val)
+    - name: Catalogue.PaigeLoops.mk
+      lines: [176, 178]
+      source: |-
+        /-- The class `±x` of a norm-one split octonion `x` in the Paige loop. -/
+        def PaigeLoops.mk (F : Type*) [Field F] (x : PaigeLoops.NormOneLoop F) : PaigeLoops F :=
+          (PaigeLoops.signCon F).mk' x

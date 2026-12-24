@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003697
+kind: polynomial
+name: Exterior algebra squared norm
+slug: exterior-algebra-squared-norm
+symbol: 'x \mapsto \langle x\tilde{x} \rangle_0'
+
+summary: >-
+  The scalar part of the product of an element of the exterior algebra with its reversion, which is the square of its scalar coordinate.
+
+tags: [algebra, associative-algebra, clifford-algebra, local-algebra]
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The rank of the free module.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000126
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared norm, as an element of $R$.
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000126
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, n\}$ and $\tilde{x}$ for its
+    reversion. The product $e_S\tilde{e}_T$ has a scalar part only for $S = T = \emptyset$, since every
+    generator squares to $0$, so the scalar part of $x\tilde{x}$ is
+  expression: >-
+    N(x) \coloneqq \langle x\tilde{x} \rangle_0 = x_\emptyset^2\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.exteriorAlgebraSquaredNorm
+      lines: [87, 91]
+      source: |-
+        /-- Exterior algebra squared norm (M003697): `N(x) := ⟨x x̃⟩_0 = x_∅²` for `x ∈ Λ(R^n)` (O000126),
+        the scalar part of the product of `x` with its reversion, since `e_S ẽ_S = 0` for `S ≠ ∅`. -/
+        noncomputable def exteriorAlgebraSquaredNorm (n : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ n)) R :=
+          fun _ => X ⟨0, Nat.two_pow_pos n⟩ ^ 2

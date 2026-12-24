@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003404
+kind: multilinear
+name: Condon-Shortley Clebsch-Gordan tensor of SU(2)
+slug: su2-condon-shortley-clebsch-gordan-tensor
+symbol: '\langle j_1\,\mu_1; j_2\,\mu_2 \mid J\,M \rangle'
+aliases:
+  - Clebsch-Gordan coefficients
+  - Vector coupling coefficients
+  - Wigner coefficients
+
+summary: >-
+  The Clebsch-Gordan coefficients of SU(2) for spins j1 = a/2, j2 = b/2, and J = c/2 in the
+  standard bases |j, mu> of the Condon-Shortley convention, given by Racah's formula.
+
+tags: [representation, multiplication]
+
+operation: clebsch-gordan
+
+objects: [O001051]
+
+parameters:
+  a:
+    type: nonnegative-integer
+    description: 'Twice the first spin $j_1 = a/2$.'
+  b:
+    type: nonnegative-integer
+    description: 'Twice the second spin $j_2 = b/2$.'
+  c:
+    type: nonnegative-integer
+    description: 'Twice the total spin $J = c/2$.'
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    dimension: {expression: 'a + 1', latex: 'a + 1'}
+    description: >-
+      The coordinates $x_{\mu_1}$, $\mu_1 = -j_1, \ldots, j_1$, in the basis $|j_1, \mu_1\rangle$.
+  - symbol: y
+    dimension: {expression: 'b + 1', latex: 'b + 1'}
+    description: >-
+      The coordinates $y_{\mu_2}$, $\mu_2 = -j_2, \ldots, j_2$, in the basis $|j_2, \mu_2\rangle$.
+output:
+  symbol: z
+  dimension: {expression: 'c + 1', latex: 'c + 1'}
+  description: >-
+    The coordinates $z_M$, $M = -J, \ldots, J$, in the basis $|J, M\rangle$.
+
+definition:
+  type: formula
+  description: >-
+    In the binary forms of degree $2j$, the standard basis vector $|j, \mu\rangle$ of the
+    Condon-Shortley convention is $x^{j + \mu} y^{j - \mu} / \sqrt{(j + \mu)!\,(j - \mu)!}$, on
+    which $e = x\,\partial_y$ and $f = y\,\partial_x$ act as the raising and lowering operators
+    with the nonnegative entries $\sqrt{(j \mp \mu)(j \pm \mu + 1)}$. The output coordinate is
+    $z_M \coloneqq \sum_{\mu_1 + \mu_2 = M} \langle j_1\,\mu_1; j_2\,\mu_2 \mid J\,M\rangle\,
+    x_{\mu_1} y_{\mu_2}$, which is zero unless $|j_1 - j_2| \le J \le j_1 + j_2$ and
+    $j_1 + j_2 + J$ is an integer, with the coefficients of Racah's formula, where the sum runs
+    over the integers $z$ for which the six factorials in the denominator have nonnegative
+    arguments:
+  expression: >-
+    \langle j_1\,\mu_1; j_2\,\mu_2 \mid J\,M\rangle \coloneqq \sqrt{\frac{(2J+1)\,(J+j_1-j_2)!\,(J-j_1+j_2)!\,(j_1+j_2-J)!}{(j_1+j_2+J+1)!}}\,\sqrt{(J+M)!\,(J-M)!\,(j_1+\mu_1)!\,(j_1-\mu_1)!\,(j_2+\mu_2)!\,(j_2-\mu_2)!}\,\sum_{z} \frac{(-1)^z}{z!\,(j_1+j_2-J-z)!\,(j_1-\mu_1-z)!\,(j_2+\mu_2-z)!\,(J-j_2+\mu_1+z)!\,(J-j_1-\mu_2+z)!}\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M003403
+    bindings: {a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, K: {parameter: F}}
+    description: >-
+      Over the real numbers, the Condon-Shortley Clebsch-Gordan tensor of $SU(2)$ is equivalent to
+      the Clebsch-Gordan tensor in the monomial bases, by the diagonal changes of basis to the
+      vectors $|j, \mu\rangle$ and a nonzero scalar factor.
+references: [P001600, P001601, P001603, P001616]
+
+links:
+  Clebsch–Gordan coefficients, Wikipedia: https://en.wikipedia.org/wiki/Clebsch%E2%80%93Gordan_coefficients
+  Clebsch-Gordan Coefficient, Wolfram MathWorld: https://mathworld.wolfram.com/Clebsch-GordanCoefficient.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Su2IrreducibleRepresentations
+  path: definitions/Catalogue/Su2IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.su2CondonShortleyClebschGordanTensor
+      lines: [36, 41]
+      source: |-
+        /-- The Condon-Shortley Clebsch-Gordan tensor of SU(2) for doubled spins `a, b, c`, in the
+        coordinates of the bases `|j, μ⟩` ordered by `μ = -j, …, j`, with the coefficients
+        `⟨j₁ μ₁; j₂ μ₂ | J M⟩` of Racah's formula. -/
+        noncomputable def su2CondonShortleyClebschGordanTensor (a b c : ℕ) :
+            (Fin (a + 1) → ℝ) →ₗ[ℝ] (Fin (b + 1) → ℝ) →ₗ[ℝ] (Fin (c + 1) → ℝ) :=
+          Catalogue.tensorBilin (condonShortley a b c)
+    - name: OpenTanuki.RepresentationTheory.condonShortley
+      module: OpenTanuki.RepresentationTheory.CondonShortley
+      path: lean/OpenTanuki/RepresentationTheory/CondonShortley.lean
+      lines: [153, 156]
+      source: |-
+        /-- The Condon–Shortley Clebsch–Gordan tensor of SU(2) for doubled spins `a, b, c`, in the bases
+        `|j, m⟩` ordered by `m = -j, …, j`. -/
+        noncomputable def condonShortley (a b c : ℕ) : Tensor (a + 1) (b + 1) (c + 1) ℝ :=
+          fun i j o => CondonShortley.coeff a b c i j o
+    - name: OpenTanuki.RepresentationTheory.CondonShortley.coeff
+      module: OpenTanuki.RepresentationTheory.CondonShortley
+      path: lean/OpenTanuki/RepresentationTheory/CondonShortley.lean
+      lines: [142, 149]
+      source: |-
+        /-- The Condon–Shortley Clebsch–Gordan coefficient `⟨j₁ m₁; j₂ m₂ | J M⟩` by Racah's formula
+        `√(racahSq) · racahSum`, for doubled spins `a = 2j₁`, `b = 2j₂`, `c = 2J` and indices
+        `i = j₁ + m₁`, `j = j₂ + m₂`, `o = J + M`; it is zero unless the spins are admissible and
+        `M = m₁ + m₂`. -/
+        noncomputable def coeff (a b c i j o : ℕ) : ℝ :=
+          if SU2Rep.Admissible a b c ∧ o + (a + b - c) / 2 = i + j then
+            Real.sqrt (racahSq a b c i j o) * racahSum a b c i j
+          else 0
+    - name: OpenTanuki.RepresentationTheory.CondonShortley.racahSq
+      module: OpenTanuki.RepresentationTheory.CondonShortley
+      path: lean/OpenTanuki/RepresentationTheory/CondonShortley.lean
+      lines: [88, 92]
+      source: |-
+        /-- The square of the factor in Racah's formula: `racahNorm a b c` times
+        `o! (c-o)! i! (a-i)! j! (b-j)!`. -/
+        def racahSq (a b c i j o : ℕ) : ℚ :=
+          racahNorm a b c * ((o.factorial * (c - o).factorial * i.factorial * (a - i).factorial *
+            j.factorial * (b - j).factorial : ℕ) : ℚ)
+    - name: OpenTanuki.RepresentationTheory.CondonShortley.racahNorm
+      module: OpenTanuki.RepresentationTheory.CondonShortley
+      path: lean/OpenTanuki/RepresentationTheory/CondonShortley.lean
+      lines: [74, 78]
+      source: |-
+        /-- The factor `(c+1) ((c+a-b)/2)! ((c-a+b)/2)! ((a+b-c)/2)! / ((a+b+c)/2 + 1)!` of Racah's
+        formula that depends only on the spins. -/
+        def racahNorm (a b c : ℕ) : ℚ :=
+          ((c + 1) * ((c + a - b) / 2).factorial * ((c + b - a) / 2).factorial *
+              ((a + b - c) / 2).factorial : ℕ) / (((a + b + c) / 2 + 1).factorial : ℕ)
+    - name: OpenTanuki.RepresentationTheory.CondonShortley.racahSum
+      module: OpenTanuki.RepresentationTheory.CondonShortley
+      path: lean/OpenTanuki/RepresentationTheory/CondonShortley.lean
+      lines: [63, 72]
+      source: |-
+        /-- The alternating sum in Racah's formula,
+        `∑_z (-1)^z / (z! (r-z)! (a-i-z)! (j-z)! (i+z-r)! (b-j+z-r)!)` over the `z` for which all six
+        arguments are nonnegative, with `r = (a + b - c)/2`. -/
+        def racahSum (a b c i j : ℕ) : ℚ :=
+          ∑ z ∈ Finset.range ((a + b - c) / 2 + 1),
+            if z ≤ a - i ∧ z ≤ j ∧ (a + b - c) / 2 ≤ i + z ∧ (a + b - c) / 2 ≤ b - j + z then
+              (-1) ^ z / ((z.factorial * ((a + b - c) / 2 - z).factorial * (a - i - z).factorial *
+                (j - z).factorial * (i + z - (a + b - c) / 2).factorial *
+                (b - j + z - (a + b - c) / 2).factorial : ℕ) : ℚ)
+            else 0
+    - name: Catalogue.tensorBilin
+      module: Catalogue.Basic
+      path: definitions/Catalogue/Basic.lean
+      lines: [228, 241]
+      source: |-
+        /-- The bilinear map `(x, y) ↦ T.eval x y` of a tensor `T` between coordinate spaces, whose
+        output coordinate `o` is `∑ i j, T i j o * x i * y j`. -/
+        def tensorBilin (T : Tensor m n k R) : (Fin m → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin k → R) :=
+          LinearMap.mk₂ R T.eval
+            (fun x x' y => funext fun o => by
+              simp only [Tensor.eval, Pi.add_apply, mul_add, add_mul, sum_add_distrib])
+            (fun c x y => funext fun o => by
+              simp only [Tensor.eval, Pi.smul_apply, smul_eq_mul, mul_sum]
+              exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring)
+            (fun x y y' => funext fun o => by
+              simp only [Tensor.eval, Pi.add_apply, mul_add, sum_add_distrib])
+            (fun c x y => funext fun o => by
+              simp only [Tensor.eval, Pi.smul_apply, smul_eq_mul, mul_sum]
+              exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring)

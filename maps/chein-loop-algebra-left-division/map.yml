@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002207
+kind: multilinear
+name: Chein loop algebra left division
+slug: chein-loop-algebra-left-division
+symbol: 'x \backslash y'
+
+summary: >-
+  The bilinear extension of the left division of the Chein loop M(G, 2) of a finite group to its
+  algebra, which sends two basis elements a and b to the solution c of ac = b.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000603
+    bindings: {G: {parameter: G}, R: {parameter: R}}
+  - symbol: y
+    object: O000603
+    bindings: {G: {parameter: G}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000603
+  bindings: {G: {parameter: G}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000603
+  bindings: {G: {parameter: G}, R: {parameter: R}}
+  operation: left-division
+  description: >-
+    For elements $a$ and $b$ of the loop, the left division $a \backslash b$ is the unique $c$
+    with $ac = b$. The left division of $R[M(G, 2)]$ extends $[a] \backslash [b] \coloneqq [a
+    \backslash b]$ bilinearly, so that for $x = \sum_a x_a[a]$ and $y = \sum_b y_b[b]$
+  expression: >-
+    z \coloneqq x \backslash y = \sum_{a, b} x_a\,y_b\,[a \backslash b]\,.
+
+relationships:
+  - type: derived-from
+    map: M002206
+    bindings: {G: {parameter: G}, R: {parameter: R}}
+    description: >-
+      Its structure tensor is that of the multiplication with the second input and the output
+      exchanged.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CheinLoopAlgebras
+  path: definitions/Catalogue/CheinLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.cheinLoopAlgebraLeftDivision
+      lines: [32, 35]
+      source: |-
+        /-- The left division of `R[M(G, 2)]`, the bilinear map with `[a] \ [b] := [a \ b]`. -/
+        noncomputable def cheinLoopAlgebraLeftDivision (G : Type*) [Group G] (R : Type*) [CommRing R] :
+            CheinLoopAlgebras G R →ₗ[R] CheinLoopAlgebras G R →ₗ[R] CheinLoopAlgebras G R :=
+          quasigroupLeftDivision R (CheinLoops G)
+    - name: Catalogue.quasigroupLeftDivision
+      module: Catalogue.Support.Loops
+      path: definitions/Catalogue/Support/Loops.lean
+      lines: [67, 71]
+      source: |-
+        /-- The left division of the algebra `R[Q]` of a quasigroup `Q`: the bilinear map with
+        `[a] \ [b] := [a \ b]`, where `a \ b` is the unique `c` with `a c = b`. -/
+        noncomputable def quasigroupLeftDivision (Q : Type*) [Quasigroup Q] :
+            MagmaAlgebra R Q →ₗ[R] MagmaAlgebra R Q →ₗ[R] MagmaAlgebra R Q :=
+          bilinearExtension R (Quasigroup.ldiv (Q := Q))
+    - name: Catalogue.bilinearExtension
+      module: Catalogue.Support.Loops
+      path: definitions/Catalogue/Support/Loops.lean
+      lines: [32, 37]
+      source: |-
+        /-- The bilinear extension of a binary operation `f` of a magma `M` to its magma algebra over `R`:
+        the bilinear map with `[a] ⋆ [b] := [f a b]` on the basis elements `[a] = MonoidAlgebra.single a 1`. -/
+        noncomputable def bilinearExtension (f : M → M → M) :
+            MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M :=
+          (MonoidAlgebra.basis M R).constr R fun a =>
+            (MonoidAlgebra.basis M R).constr R fun b => MonoidAlgebra.single (f a b) 1

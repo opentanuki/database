@@ -101,6 +101,15 @@ relationships:
     description: >-
       The map $(\omega, v) \mapsto \begin{pmatrix} [\omega]_\times & v \\ 0 & 0 \end{pmatrix}$
       identifies it with a Lie subalgebra of $\mathfrak{gl}_4(R)$.
+  - type: lie-algebra-of
+    object: O000870
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: custom, condition: '$2$ is not a zero divisor in $R$.'}
+    description: >-
+      When $2$ is not a zero divisor in $R$, the Lie algebra $\mathfrak{se}(3)_R$ of
+      twists is the Lie algebra of the rigid motion group $\mathrm{SE}(3)$ over $R$.
+    proof: {graph: euclidean-and-affine-groups-properties, node: se3-lie-algebra}
 
 references: [P000833, P000829]
 
@@ -109,7 +118,7 @@ links:
   Euclidean group, Wikipedia: https://en.wikipedia.org/wiki/Euclidean_group
 formalization:
   reference: P000500
-  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  revision: 44802c7af0e5da665f7ac415d6279f0958b3a956
   module: Catalogue.Se3LieAlgebra
   path: definitions/Catalogue/Se3LieAlgebra.lean
   declarations:
@@ -156,8 +165,8 @@ formalization:
         /-- The algebra is a Lie ring whose bracket is its product. -/
         instance Se3LieAlgebra.instLieRing (R : Type*) [CommRing R] : LieRing (Se3LieAlgebra R) :=
           StructAlg.lieRing
-            (StructAlg.mul_self_of_tensor (Se3LieAlgebra.tensor_lie R).1
-              (Se3LieAlgebra.tensor_lie R).2.1)
+            (StructAlg.mul_self_of_tensor (fun i j k => (Se3LieAlgebra.tensor_lie R).2.1 j i k)
+              (Se3LieAlgebra.tensor_lie R).1)
             (StructAlg.leibniz_of_tensor (Se3LieAlgebra.tensor_lie R).2.2)
     - name: Catalogue.Se3LieAlgebra.instLieAlgebra
       lines: [86, 92]
@@ -166,6 +175,6 @@ formalization:
         instance Se3LieAlgebra.instLieAlgebra (R : Type*) [CommRing R] :
             LieAlgebra R (Se3LieAlgebra R) :=
           StructAlg.lieAlgebra
-            (StructAlg.mul_self_of_tensor (Se3LieAlgebra.tensor_lie R).1
-              (Se3LieAlgebra.tensor_lie R).2.1)
+            (StructAlg.mul_self_of_tensor (fun i j k => (Se3LieAlgebra.tensor_lie R).2.1 j i k)
+              (Se3LieAlgebra.tensor_lie R).1)
             (StructAlg.leibniz_of_tensor (Se3LieAlgebra.tensor_lie R).2.2)

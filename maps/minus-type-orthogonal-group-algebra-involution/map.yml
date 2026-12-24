@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002069
+kind: multilinear
+name: Group algebra involution for the minus-type orthogonal groups
+slug: minus-type-orthogonal-group-algebra-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the minus-type orthogonal group ²Dₙ(q²), an
+  involutive anti-automorphism of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$.'
+    constraints: ['The rank n is at least 4.']
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000556
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000556
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000556
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq {}^2D_n(q^2)$. The involution
+    sends each basis element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the minus-type orthogonal group {}^2D_n(q^2)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq
+      {}^2D_n(q^2)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.MinusTypeOrthogonalGroupAlgebras
+  path: definitions/Catalogue/MinusTypeOrthogonalGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.minusTypeOrthogonalGroupAlgebraInvolution
+      lines: [56, 60]
+      source: |-
+        /-- The involution of `R[²D_n(q²)]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def minusTypeOrthogonalGroupAlgebraInvolution (n : ℕ) (K : Type*) [Field K] (a : K) (R
+            : Type*) [CommRing R] :
+            MinusTypeOrthogonalGroupAlgebras n K a R →ₗ[R] MinusTypeOrthogonalGroupAlgebras n K a R :=
+          GroupTheory.invol

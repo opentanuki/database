@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003599
+kind: polynomial
+name: 'Fp¹² addition'
+slug: fp12-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the degree-12 extension fields for pairings, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints:
+    - The prime p is greater than 3.
+  beta:
+    type: scalar
+    description: A non-square in $K$.
+  xi:
+    type: element
+    description: An element $\xi = \xi_0 + \xi_1u$ of $K[u]/(u^2 - \beta)$, with $\xi_0, \xi_1 \in K$,
+      that is neither a square nor a cube.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints:
+    - K is the field of integers modulo p.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000381
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+  - symbol: y
+    object: O000381
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+output:
+  symbol: z
+  object: O000381
+  bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $\mathbb{F}_{p^{12}}$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsPolynomialCrypto
+  path: definitions/Catalogue/NaturalMaps/AdditionsPolynomialCrypto.lean
+  declarations:
+    - name: Catalogue.fp12Addition
+      lines: [127, 132]
+      source: |-
+        /-- Fp¹² addition (M003599), `(x, y) ↦ x + y` in the degree-12 extension fields for pairings (O000381):
+        output coordinate `k` is `x_k + y_k` in the basis `PairingDegree12ExtensionFields.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def fp12Addition (p : ℕ) (β : ZMod p) (ξ : PairingQuadraticExtensionFields p β) :
+            Fin 12 → MvPolynomial (Fin (12 + 12)) (ZMod p) :=
+          basisAddition (PairingDegree12ExtensionFields.basis p β ξ)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

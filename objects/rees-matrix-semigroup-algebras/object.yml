@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000642
+name: Rees matrix semigroup algebras
+slug: rees-matrix-semigroup-algebras
+symbol: 'R[\mathcal{M}[G; I, \Lambda; P]]'
+aliases:
+  - Munn algebras over group algebras
+summary: >-
+  The semigroup algebras of the Rees matrix semigroups over finite groups, isomorphic to the Munn
+  algebras of matrices over group algebras with the product APB.
+tags:
+  - algebra
+  - associative-algebra
+  - combinatorial-algebra
+structure: algebra
+families: [F000175]
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  m:
+    type: positive-integer
+    description: 'The size of the index set $I = \{1, \ldots, m\}$.'
+  n:
+    type: positive-integer
+    description: 'The size of the index set $\Lambda = \{1, \ldots, n\}$.'
+  P:
+    type: matrix
+    description: 'The sandwich matrix, an $n \times m$ matrix with entries in G.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $G$ be a finite group with an enumeration $g_0, \ldots, g_{s-1}$, which is part of the
+    data, and let $\mathcal{M} \coloneqq \mathcal{M}[G; I, \Lambda; P]$ be the Rees matrix
+    semigroup with $I = \{1, \ldots, m\}$, $\Lambda = \{1, \ldots, n\}$, and an $n \times m$
+    sandwich matrix $P = (p_{\lambda i})$ over $G$. The semigroup algebra $R[\mathcal{M}]$ over
+    a commutative ring $R$ with identity is the free $R$-module with basis $[(i, g, \lambda)]$,
+    ordered lexicographically by $i$, the index of $g$, and $\lambda$, and the product
+
+    $$[(i, g, \lambda)][(j, h, \mu)] \coloneqq [(i, g\,p_{\lambda j}\,h, \mu)]\,,$$
+
+    extended bilinearly, so that its dimension is $m|G|n$. Sending $[(i, g, \lambda)]$ to the $m
+    \times n$ matrix over the group algebra $R[G]$ with the single entry $g$ at $(i, \lambda)$
+    identifies $R[\mathcal{M}]$ with the Munn algebra of these matrices under the product $(A,
+    B) \mapsto APB$. For the trivial group the algebra is the sandwich matrix algebra $M(m, n;
+    J)$ with the all-ones matrix $J$.
+
+references: [P001114, P000317]
+
+relationships:
+  - type: algebra-of
+    object: O000641
+    bindings: {G: {parameter: G}, m: {parameter: m}, n: {parameter: n}, P: {parameter: P}}
+    description: >-
+      It is the semigroup algebra of the Rees matrix semigroup $\mathcal{M}[G; I, \Lambda;
+      P]$, with the elements of the semigroup as its basis.
+
+properties:
+  - property: associative
+    value: true
+    justification: The Rees matrix semigroup is associative.
+    proof: {graph: rees-matrix-semigroups-properties, node: reesa-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: m, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The Rees matrix semigroup is then not commutative, and over a nonzero ring the basis
+      elements are independent, so two noncommuting elements give noncommuting basis elements.
+    proof: {graph: rees-matrix-semigroups-properties, node: reesa-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ReesMatrixSemigroupAlgebras
+  path: definitions/Catalogue/ReesMatrixSemigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.ReesMatrixSemigroupAlgebras
+      lines: [17, 20]
+      source: |-
+        /-- The semigroup algebra `R[𝓜[G; I, Λ; P]]` of a Rees matrix semigroup over `R`. -/
+        abbrev ReesMatrixSemigroupAlgebras (G : Type*) [Group G] [Fintype G] (m n : ℕ)
+            (P : Matrix (Fin n) (Fin m) G) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (ReesMatrixSemigroups G m n P)
+    - name: Catalogue.ReesMatrixSemigroupAlgebras.basis
+      lines: [43, 48]
+      source: |-
+        /-- The basis `[(i, g, λ)]` of `R[𝓜[G; I, Λ; P]]`, ordered lexicographically by `i`, the index
+        `e g` of `g` in the enumeration `e`, and `λ`. -/
+        noncomputable def ReesMatrixSemigroupAlgebras.basis (G : Type*) [Group G] [Fintype G] (m n : ℕ)
+            (P : Matrix (Fin n) (Fin m) G) (R : Type*) [CommRing R] {s : ℕ} (e : G ≃ Fin s) :
+            Basis (Fin (m * s * n)) R (ReesMatrixSemigroupAlgebras G m n P R) :=
+          MagmaAlgebra.basis R (ReesMatrixSemigroups G m n P) (ReesMatrixSemigroupAlgebras.equivFin e)
+    - name: Catalogue.ReesMatrixSemigroupAlgebras.equivFin
+      lines: [26, 31]
+      source: |-
+        /-- The listing of `𝓜[G; I, Λ; P]` lexicographically by `i`, the index `e g` of `g`, and `λ`:
+        `(i, g, λ)` has the index `(i s + e g) n + λ`. -/
+        def equivFin (e : G ≃ Fin s) : ReesMatrixSemigroups G m n P ≃ Fin (m * s * n) :=
+          ReesMatrixSemigroups.equivProd.trans <|
+            ((Equiv.refl (Fin m)).prodCongr ((e.prodCongr (Equiv.refl (Fin n))).trans finProdFinEquiv)).trans
+              (finProdFinEquiv.trans (finCongr (Nat.mul_assoc m s n).symm))
+    - name: Catalogue.ReesMatrixSemigroups
+      module: Catalogue.ReesMatrixSemigroups
+      path: definitions/Catalogue/ReesMatrixSemigroups.lean
+      lines: [14, 23]
+      source: |-
+        /-- The Rees matrix semigroup `𝓜[G; I, Λ; P]` over a group `G` with `I = Fin m`, `Λ = Fin n`,
+        and an `n × m` sandwich matrix `P` over `G`: the triples `(i, g, λ)`. -/
+        @[ext] structure ReesMatrixSemigroups (G : Type*) [Group G] (m n : ℕ)
+            (P : Matrix (Fin n) (Fin m) G) where
+          /-- The row index `i ∈ I`. -/
+          i : Fin m
+          /-- The group entry `g ∈ G`. -/
+          g : G
+          /-- The column index `λ ∈ Λ`. -/
+          l : Fin n
+    - name: Catalogue.ReesMatrixSemigroups.instMul
+      module: Catalogue.ReesMatrixSemigroups
+      path: definitions/Catalogue/ReesMatrixSemigroups.lean
+      lines: [29, 30]
+      source: |-
+        /-- The product `(i, g, λ)(j, h, μ) := (i, g p_{λ j} h, μ)`. -/
+        instance : Mul (ReesMatrixSemigroups G m n P) := ⟨fun x y => ⟨x.i, x.g * P x.l y.i * y.g, y.l⟩⟩

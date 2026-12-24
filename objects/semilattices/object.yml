@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000646
+name: Semilattices
+slug: semilattices
+symbol: '(S, \wedge)'
+aliases:
+  - Commutative idempotent semigroups
+summary: >-
+  The finite commutative semigroups in which every element is idempotent, equivalently the finite
+  meet-semilattices with the meet as product.
+tags:
+  - semigroup
+structure: semigroup
+families: [F000341]
+
+parameters:
+  S:
+    type: other
+    description: >-
+      A finite meet-semilattice: a finite partially ordered set in which every two elements
+      have a greatest lower bound.
+
+construction:
+  type: formula
+  definition: |
+    Let $S$ be a finite partially ordered set in which every two elements $x$ and $y$ have a
+    greatest lower bound $x \wedge y$. The semilattice $(S, \wedge)$ is $S$ with the product
+
+    $$xy \coloneqq x \wedge y\,.$$
+
+    It is a commutative semigroup in which every element is idempotent, and conversely every
+    commutative semigroup with $xx = x$ for all $x$ is a semilattice for the order $x \le y \iff
+    xy = x$. Every finite semilattice has a least element, which is a zero.
+
+references: [P001113, P001116]
+
+relationships:
+  - type: specialization-of
+    object: O000648
+    bindings: {S: {parameter: S}}
+    description: Every semilattice is an inverse semigroup in which each element is its own inverse.
+
+properties:
+  - property: associative
+    value: true
+    justification: >-
+      Both bracketings of $x \wedge y \wedge z$ are the greatest lower bound of the three
+      elements.
+    references: [P001113]
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: sl-associative}
+  - property: commutative
+    value: true
+    justification: 'The greatest lower bound of $x$ and $y$ does not depend on their order.'
+    references: [P001113]
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: sl-commutative}
+  - property: idempotent
+    value: true
+    justification: 'The greatest lower bound of $x$ and $x$ is $x$.'
+    references: [P001113]
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: sl-idempotent}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: S, predicate: custom, condition: '$S$ has a greatest element'}
+    justification: 'A greatest element $t$ satisfies $t \wedge x = x$ for every $x$.'
+    references: [P001113]
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: sl-unital}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Semilattices
+  path: definitions/Catalogue/Semilattices.lean
+  declarations:
+    - name: Catalogue.Semilattices
+      lines: [13, 15]
+      source: |-
+        /-- The semilattice `(S, ∧)` of a finite meet-semilattice `S`: a copy of `S` with the product
+        `xy := x ⊓ y`. -/
+        def Semilattices (S : Type*) [SemilatticeInf S] [Finite S] : Type _ := S
+    - name: Catalogue.Semilattices.instMul
+      lines: [27, 28]
+      source: |-
+        /-- The product `xy := x ⊓ y`. -/
+        instance : Mul (Semilattices S) := ⟨fun x y => mk (val x ⊓ val y)⟩

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002237
+kind: multilinear
+name: Simple Bol loop algebra multiplication
+slug: simple-bol-loop-algebra-multiplication
+symbol: '\mu_{R[B_{96}]}'
+
+summary: >-
+  The bilinear multiplication of the algebra of the simple Bol loop of order 96, which extends the
+  loop product to linear combinations of elements.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+  - multiplication
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000615
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000615
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000615
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000615
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $x = \sum_a x_a[a]$ and $y = \sum_b y_b[b]$ with $a$ and $b$ running over the loop.
+    The product of $R[B_{96}]$ extends $[a][b] \coloneqq [ab]$ bilinearly, so that
+  expression: >-
+    z \coloneqq xy = \sum_{a, b} x_a\,y_b\,[ab]\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SimpleBolLoopOrder96Algebra
+  path: definitions/Catalogue/SimpleBolLoopOrder96Algebra.lean
+  declarations:
+    - name: Catalogue.simpleBolLoopAlgebraMultiplication
+      lines: [23, 27]
+      source: |-
+        /-- The multiplication of `R[B_96]`, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def simpleBolLoopAlgebraMultiplication (R : Type*) [CommRing R] :
+            SimpleBolLoopOrder96Algebra R →ₗ[R] SimpleBolLoopOrder96Algebra R
+              →ₗ[R] SimpleBolLoopOrder96Algebra R :=
+          LinearMap.mul R (SimpleBolLoopOrder96Algebra R)

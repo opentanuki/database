@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002241
+kind: multilinear
+name: Simple Bol loop algebra commutator
+slug: simple-bol-loop-algebra-commutator
+symbol: '[x, y]'
+
+summary: The commutator xy - yx of two elements of the algebra of the simple Bol loop of order 96.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000615
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000615
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000615
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000615
+  bindings: {R: {parameter: R}}
+  operation: commutator
+  description: 'The commutator of two elements $x$ and $y$ of $R[B_{96}]$ is'
+  expression: >-
+    z \coloneqq xy - yx\,.
+
+relationships:
+  - type: derived-from
+    map: M002237
+    bindings: {R: {parameter: R}}
+    description: It is the difference of the products of the two factors in both orders.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SimpleBolLoopOrder96Algebra
+  path: definitions/Catalogue/SimpleBolLoopOrder96Algebra.lean
+  declarations:
+    - name: Catalogue.simpleBolLoopAlgebraCommutator
+      lines: [49, 53]
+      source: |-
+        /-- The commutator of `R[B_96]`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def simpleBolLoopAlgebraCommutator (R : Type*) [CommRing R] :
+            SimpleBolLoopOrder96Algebra R →ₗ[R] SimpleBolLoopOrder96Algebra R
+              →ₗ[R] SimpleBolLoopOrder96Algebra R :=
+          MagmaAlgebra.commutatorMap (M := SimpleBolLoopOrder96) R
+    - name: OpenTanuki.Structures.MagmaAlgebra.commutatorMap
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [62, 65]
+      source: |-
+        /-- The bilinear commutator of a magma algebra. -/
+        noncomputable def MagmaAlgebra.commutatorMap :
+            MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M :=
+          LinearMap.mul R (MagmaAlgebra R M) - (LinearMap.mul R (MagmaAlgebra R M)).flip

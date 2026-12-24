@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002839
+kind: polynomial
+name: Affine group multiplication
+slug: affine-group-multiplication
+symbol: '((A, b), (A'', b'')) \mapsto (AA'', Ab'' + b)'
+
+summary: >-
+  The group law of the affine group AGL_n, the composition of two affine transformations
+  given by their linear parts and translations.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, b)'
+    object: O000868
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      A point of $\mathrm{AGL}_n(R)$, the entries of $A$ in row-major order followed by
+      $b$.
+  - symbol: '(A'', b'')'
+    object: O000868
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      A point of $\mathrm{AGL}_n(R)$, the entries of $A'$ in row-major order followed by
+      $b'$.
+output:
+  symbol: '(AA'', Ab'' + b)'
+  object: O000868
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+n'}
+  description: >-
+    The composition, the entries of its linear part followed by its translation.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the affine group $\mathrm{AGL}_n(R)$ is the transformation $p \mapsto Ap +
+    b$ of $R^n$. A point is stored by its $n^2 + n$ coordinates, the entries of its linear
+    part $A$ in row-major order followed by the entries of its translation $b$. Since the
+    inputs are points of the group, the map is compared with other polynomial maps only at
+    such points, where the defining equations of the group may be used. The composition
+    that applies $(A', b')$ first is
+  expression: >-
+    (A, b)(A', b') \coloneqq (AA',\ Ab' + b)\,.
+
+references: [P001401, P000833]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineGroups
+  path: definitions/Catalogue/AffineGroups.lean
+  declarations:
+    - name: Catalogue.affineGroupMultiplication
+      lines: [34, 42]
+      source: |-
+        /-- The group law of `AGL_n`, `(A, b)(A', b') := (AA', Ab' + b)`, on the coordinates of the first
+        point followed by those of the second. -/
+        noncomputable def affineGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin ((n * n + n) + (n * n + n))) R :=
+          let A := LieGroups.affineLinear R (Fin.castAdd (n * n + n))
+          let b := LieGroups.affineTranslation R (Fin.castAdd (n * n + n))
+          let A' := LieGroups.affineLinear R (Fin.natAdd (n * n + n))
+          let b' := LieGroups.affineTranslation R (Fin.natAdd (n * n + n))
+          Fin.append (vecOfMatrix (A * A')) (A *ᵥ b' + b)
+    - name: Catalogue.LieGroups.affineLinear
+      lines: [24, 27]
+      source: |-
+        /-- The linear part `A` of the affine coordinates selected by `label`, a matrix of variables. -/
+        noncomputable def LieGroups.affineLinear (R : Type*) [CommRing R] {n N : ℕ}
+            (label : Fin (n * n + n) → Fin N) : Matrix (Fin n) (Fin n) (MvPolynomial (Fin N) R) :=
+          matrixVariables R (label ∘ Fin.castAdd n)
+    - name: Catalogue.LieGroups.affineTranslation
+      lines: [29, 32]
+      source: |-
+        /-- The translation `b` of the affine coordinates selected by `label`, a vector of variables. -/
+        noncomputable def LieGroups.affineTranslation (R : Type*) [CommRing R] {n N : ℕ}
+            (label : Fin (n * n + n) → Fin N) : Fin n → MvPolynomial (Fin N) R :=
+          fun i => X (label (Fin.natAdd (n * n) i))

@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002830
+kind: multilinear
+name: Compact symplectic group inverse
+slug: compact-symplectic-group-inverse
+symbol: 'Q \mapsto Q^*'
+
+summary: >-
+  The inverse in the compact symplectic group Sp(n), the quaternionic conjugate transpose.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the quaternionic matrices.'
+  R:
+    type: field
+    domain: D000001
+    description: 'The real numbers.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'Q'
+    object: O000864
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: '4*n^2'}
+    description: >-
+      A point of $\mathrm{Sp}(n)$, its coordinates in $M_n(\mathbb{H})$.
+output:
+  symbol: 'Q^*'
+  object: O000864
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: '4*n^2'}
+  description: >-
+    The inverse, its coordinates in $M_n(\mathbb{H})$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the compact symplectic group $\mathrm{Sp}(n)$ is a quaternionic matrix $Q =
+    Q_0 + Q_1i + Q_2j + Q_3k$ with $Q^*Q = I$, so that its inverse is its conjugate
+    transpose, the linear map
+  expression: >-
+    Q^{-1} \coloneqq Q^* = Q_0^{\mathsf T} - Q_1^{\mathsf T}i - Q_2^{\mathsf T}j -
+    Q_3^{\mathsf T}k\,.
+
+relationships:
+  - type: restriction-of
+    map: M001552
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the conjugate transpose of quaternionic matrices restricted to the matrices
+      with $Q^*Q = I$.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CompactSymplecticGroups
+  path: definitions/Catalogue/CompactSymplecticGroups.lean
+  declarations:
+    - name: Catalogue.compactSymplecticGroupInverse
+      lines: [69, 78]
+      source: |-
+        /-- The inverse in `Sp(n)`, the conjugate transpose `Q ↦ Q*`, as the linear map that sends the
+        coordinate of component `s` at entry `(v, u)` to that at entry `(u, v)`, with the sign of `s`. -/
+        def compactSymplecticGroupInverse (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (4 * (n * n)) → R) →ₗ[R] (Fin (4 * (n * n)) → R) where
+          toFun w k :=
+            let s := (finProdFinEquiv.symm k).1
+            let uv := finProdFinEquiv.symm (finProdFinEquiv.symm k).2
+            LieGroups.conjugateSign s * w (LieGroups.quaternionIndex n s uv.2 uv.1)
+          map_add' w w' := by funext k; simp [mul_add]
+          map_smul' c w := by funext k; simp [mul_left_comm]
+    - name: Catalogue.LieGroups.conjugateSign
+      lines: [64, 67]
+      source: |-
+        /-- The sign of component `s` in the conjugate of a quaternion: `1` for the real part and `-1`
+        for the parts at `i`, `j`, and `k`. -/
+        def LieGroups.conjugateSign {R : Type*} [CommRing R] (s : Fin 4) : R :=
+          if s = 0 then 1 else -1

@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000861
+name: Special unitary group SU(2)
+slug: special-unitary-group-su2
+symbol: '\mathrm{SU}(2)'
+aliases:
+  - 'SU(2)'
+  - 'Group of unit quaternions'
+summary: >-
+  The special unitary group SU(2) of the complex 2 by 2 unitary matrices of determinant 1,
+  a real affine algebraic group isomorphic to the group of unit quaternions, whose points
+  are stored by the four coordinates of the quaternion.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+  - quaternion-algebra
+structure: algebraic-group
+families: [F000391]
+
+parameters:
+  R:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    The special unitary group $\mathrm{SU}(2)$ is the real algebraic group whose real
+    points are the complex $2 \times 2$ matrices $Z$ with $\bar{Z}^{\mathsf T}Z = I$ and
+    $\det Z = 1$. Each such matrix has the form
+
+    $$Z(q) \coloneqq \begin{pmatrix} a + bi & -(c + di) \\ c - di & a - bi \end{pmatrix}$$
+
+    for a unique quaternion $q = a + bi + cj + dk$ with $a^2 + b^2 + c^2 + d^2 = 1$, and
+    $Z(qr) = Z(q)Z(r)$, so that $\mathrm{SU}(2)$ is isomorphic to the group of unit
+    quaternions. Over a commutative $\mathbb{R}$-algebra $S$ the same correspondence
+    identifies the points of $\mathrm{SU}(2)$ with the quaternions over $S$ of norm $1$.
+    A point is stored by the four coordinates $(a, b, c, d)$ of its quaternion, subject
+    to the single equation
+
+    $$a^2 + b^2 + c^2 + d^2 = 1\,,$$
+
+    so that the group law is the quaternion product and the inverse is the quaternion
+    conjugate $(a, -b, -c, -d)$. The Lie algebra of $\mathrm{SU}(2)$ is the real Lie
+    algebra $\mathfrak{su}(2)$ of the skew-Hermitian $2 \times 2$ matrices of trace zero,
+    and the adjoint action of $\mathrm{SU}(2)$ on it is the double covering of the
+    rotation group $\mathrm{SO}(3)$ by $\mathrm{SU}(2)$.
+
+references: [P000829, P000831]
+
+relationships:
+  - type: specialization-of
+    object: O000860
+    bindings: {n: 2, R: {parameter: R}}
+    description: >-
+      The group $\mathrm{SU}(2)$ is the special unitary group of $2 \times 2$ complex
+      matrices, stored by the four coordinates of its quaternion instead of the eight
+      real and imaginary parts of its entries.
+  - type: derived-from
+    object: O000004
+    bindings: {R: {parameter: R}}
+    description: >-
+      The group $\mathrm{SU}(2)$ is isomorphic to the group of unit quaternions, the
+      quaternions $q$ with $q\bar{q} = 1$.
+
+properties:
+  - property: abelian
+    value: false
+    justification: >-
+      The unit quaternions $i$ and $j$ do not commute, since $ij = k$ and $ji = -k$.
+    references: [P000829]
+    proof: {graph: unitary-and-symplectic-groups-properties, node: su2-not-abelian}
+  - property: connected
+    value: true
+    justification: >-
+      As an algebraic group over $\mathbb{R}$, $\mathrm{SU}(2)$ is connected, that is, the
+      spectrum of its coordinate ring is connected, since its coordinate ring is
+      $\mathbb{R}[a, b, c, d]/(a^2 + b^2 + c^2 + d^2 - 1)$, an integral domain because the
+      polynomial $a^2 + b^2 + c^2 + d^2 - 1$ is irreducible.
+    references: [P000829]
+  - property: compact
+    value: true
+    justification: >-
+      The real points form the unit sphere in the four-dimensional space of quaternions,
+      a closed and bounded set.
+    references: [P000829]
+    proof: {graph: unitary-and-symplectic-groups-properties, node: su2-compact}
+  - property: reductive
+    value: true
+    justification: >-
+      As a real algebraic group, $\mathrm{SU}(2)$ is connected and has compact real
+      points, and a connected linear algebraic group over $\mathbb{R}$ with compact real
+      points is reductive.
+    references: [P001400]
+    proof: {graph: unitary-and-symplectic-groups-properties, node: su2-reductive}
+
+links:
+  Special unitary group § SU(2), Wikipedia: https://en.wikipedia.org/wiki/Special_unitary_group#SU(2)
+  Quaternions and spatial rotation, Wikipedia: https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialUnitaryGroupSu2
+  path: definitions/Catalogue/SpecialUnitaryGroupSu2.lean
+  declarations:
+    - name: Catalogue.SpecialUnitaryGroupSu2
+      lines: [19, 23]
+      source: |-
+        /-- The special unitary group `SU(2)`, the real algebraic group whose points over a commutative
+        `ℝ`-algebra `S` are the real forms of the complex `2 × 2` matrices `Z` over `S` with
+        `Z̄ᵀ Z = 1` and `det Z = 1`. -/
+        noncomputable abbrev SpecialUnitaryGroupSu2 : MatrixAlgGroup.{0, v} ℝ (2 + 2) :=
+          MatrixAlgGroup.specialUnitary.{v} 2
+    - name: Catalogue.SpecialUnitaryGroupSu2.point
+      lines: [25, 30]
+      source: |-
+        /-- The point `[[a + bi, -(c + di)], [c - di, a - bi]]` of `SpecialUnitaryGroupSu2`, in its real
+        form of size `4 × 4` (the framework's `quaternionSU2Matrix`), that the maps of this module store by
+        the coordinates `(a, b, c, d)` of the quaternion `a + bi + cj + dk`. -/
+        def SpecialUnitaryGroupSu2.point {S : Type*} [CommRing S] (q : Fin 4 → S) :
+            Matrix (Fin (2 + 2)) (Fin (2 + 2)) S :=
+          MatrixAlgGroup.quaternionSU2Matrix S ⟨q 0, q 1, q 2, q 3⟩

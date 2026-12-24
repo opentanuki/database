@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002414
+kind: multilinear
+name: Group algebra commutator for the extraspecial groups
+slug: extraspecial-p-group-algebra-commutator
+symbol: '[x, y]'
+
+summary: >-
+  The commutator xy - yx in the group algebra of the group p^(1+2n)_+-.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  n:
+    type: positive-integer
+    description: 'Half the rank $n$ of the quotient by the center, so that the group has order $p^{2n+1}$.'
+  sign:
+    type: string
+    description: 'The type, $+$ or $-$, of the group.'
+    constraints: ['The sign is + or -.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000763
+    bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+  - symbol: y
+    object: O000763
+    bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000763
+  bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000763
+  bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+  operation: commutator
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{g \in G} y_ge_g$ for $G \coloneqq
+    p^{1+2n}_{\pm}$. The coefficients of their commutator are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} \bigl(x_g\,y_{g^{-1}h} - y_g\,x_{g^{-1}h}\bigr)\,.
+
+relationships:
+  - type: specialization-of
+    map: M000686
+    bindings: {G: {literal: 'the extraspecial group p^(1+2n) of the given sign'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      p^{1+2n}_{\pm}$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExtraspecialGroupAlgebras
+  path: definitions/Catalogue/ExtraspecialGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.extraspecialPGroupAlgebraCommutator
+      lines: [44, 47]
+      source: |-
+        /-- The commutator `(x, y) ↦ xy - yx` of `R[G]`. -/
+        noncomputable def extraspecialPGroupAlgebraCommutator (p n : ℕ) (minus : Bool) [NeZero p] (R : Type*) [CommRing R] :
+            ExtraspecialGroupAlgebras p n minus R →ₗ[R] ExtraspecialGroupAlgebras p n minus R →ₗ[R] ExtraspecialGroupAlgebras p n minus R :=
+          GroupTheory.commutatorMap

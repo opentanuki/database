@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002053
+kind: multilinear
+name: Group commutator map for the Chevalley groups of type F4
+slug: chevalley-group-algebra-f4-group-commutator
+symbol: '\kappa(x, y)'
+
+summary: >-
+  The bilinear extension of the group commutator (g, h) ↦ g⁻¹h⁻¹gh of the Chevalley group
+  F₄(q) to its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000553
+    bindings: {q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000553
+    bindings: {q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000553
+  bindings: {q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000553
+  bindings: {q: {parameter: q}, R: {parameter: R}}
+  operation: group-commutator
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{h \in G} y_he_h$ for $G \coloneqq
+    F_4(q)$. The group commutator map sends $(e_g, e_h)$ to $e_{g^{-1}h^{-1}gh}$, so the
+    coefficients of its value are, for $k \in G$,
+  expression: >-
+    z_k \coloneqq \sum_{\substack{g, h \in G \\ g^{-1}h^{-1}gh = k}} x_g\,y_h\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ChevalleyGroupAlgebrasF4
+  path: definitions/Catalogue/ChevalleyGroupAlgebrasF4.lean
+  declarations:
+    - name: Catalogue.chevalleyGroupAlgebraF4GroupCommutator
+      lines: [66, 71]
+      source: |-
+        /-- The group commutator map of `R[F_4(q)]`, the bilinear map that sends `(e_g, e_h)` to
+        `e_{g⁻¹h⁻¹gh}`. -/
+        noncomputable def chevalleyGroupAlgebraF4GroupCommutator (K : Type*) [Field K] (R : Type*) [CommRing
+            R] :
+            ChevalleyGroupAlgebrasF4 K R →ₗ[R] ChevalleyGroupAlgebrasF4 K R →ₗ[R] ChevalleyGroupAlgebrasF4 K R :=
+          SimpleGroupAlgebras.groupCommutatorMap (ChevalleyGroupsF4 K) R
+    - name: Catalogue.SimpleGroupAlgebras.groupCommutatorMap
+      module: Catalogue.Support.SimpleGroupAlgebras
+      path: definitions/Catalogue/Support/SimpleGroupAlgebras.lean
+      lines: [10, 15]
+      source: |-
+        /-- The group commutator map of `R[G]`: the bilinear map that sends the pair of basis elements
+        `(e_g, e_h)` to `e_{g⁻¹h⁻¹gh}`. -/
+        noncomputable def groupCommutatorMap (G R : Type*) [Group G] [CommRing R] :
+            MonoidAlgebra R G →ₗ[R] MonoidAlgebra R G →ₗ[R] MonoidAlgebra R G :=
+          (MonoidAlgebra.basis G R).constr R fun g =>
+            (MonoidAlgebra.basis G R).constr R fun h => MonoidAlgebra.single (g⁻¹ * h⁻¹ * g * h) 1

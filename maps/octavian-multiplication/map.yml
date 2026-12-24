@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003117
+kind: multilinear
+name: Octavian multiplication
+slug: octavian-multiplication
+symbol: '(x, y) \mapsto xy'
+aliases:
+  - Multiplication of Cayley integral octonions
+
+summary: >-
+  The product of two Cayley integral octonions, computed over the integers in the integral basis
+  b_0, ..., b_7 of the octavians.
+
+tags: [ring, octonions, multiplication, nonassociative-algebra]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: x
+    object: O000968
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000968
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000968
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000968
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i=0}^{7} x_ib_i$ in the basis $b_0, \ldots, b_7$ of the Cayley integral
+    octonions. The product is the octonion product, extended bilinearly from the products $b_ib_j$
+    of the basis elements, which are computed in the Cayley-Dickson basis and have integer
+    coordinates in the basis $b_0, \ldots, b_7$:
+  expression: >-
+    z \coloneqq xy = \sum_{i,j=0}^{7} x_iy_j\,b_ib_j\,.
+
+relationships:
+  - type: restriction-of
+    map: M000017
+    bindings: {R: D000015}
+    description: >-
+      It is octonion multiplication over the rational numbers, restricted to the octavians and
+      written in the basis $b_0, \ldots, b_7$.
+
+references: [P001105, P001123]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CayleyIntegralOctonions
+  path: definitions/Catalogue/CayleyIntegralOctonions.lean
+  declarations:
+    - name: Catalogue.octavianMultiplication
+      lines: [43, 46]
+      source: |-
+        /-- Octavian multiplication, the bilinear map `(x, y) ↦ xy` over `ℤ`. -/
+        noncomputable def octavianMultiplication :
+            CayleyIntegralOctonions →ₗ[ℤ] CayleyIntegralOctonions →ₗ[ℤ] CayleyIntegralOctonions :=
+          LinearMap.mul ℤ CayleyIntegralOctonions

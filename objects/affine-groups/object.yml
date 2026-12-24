@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000868
+name: Affine groups
+slug: affine-groups
+symbol: '\mathrm{AGL}_n(R)'
+aliases:
+  - 'Aff(n)'
+  - 'General affine groups'
+summary: >-
+  The affine group AGL_n of the invertible affine transformations p -> Ap + b of R^n, given
+  by an invertible matrix A and a translation b, as an affine algebraic group over a
+  commutative ring R.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000393]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. For every commutative $R$-algebra $S$, the affine group
+    $\mathrm{AGL}_n(S)$ is the group of the affine transformations $p \mapsto Ap + b$ of
+    $S^n$ with $A$ an invertible $n \times n$ matrix over $S$ and $b \in S^n$, under
+    composition. It is realized by the $(n+1) \times (n+1)$ matrices
+
+    $$\begin{pmatrix} A & b \\ 0 & 1 \end{pmatrix}\,,$$
+
+    which act on the homogeneous coordinates $(p, 1)$ of a point $p$, so that it is the
+    semidirect product $S^n \rtimes \mathrm{GL}_n(S)$ of the translations and the linear
+    transformations. A point is stored by its $n^2 + n$ coordinates, the entries of $A$
+    in row-major order followed by the entries of $b$, and in these coordinates the
+    group law is
+
+    $$(A, b)(A', b') = (AA', Ab' + b)\,,$$
+
+    bilinear in the two linear parts, while the inverse
+    $(A, b)^{-1} = (A^{-1}, -A^{-1}b)$ is a rational map with denominator $\det A$.
+    Over the field $\mathbb{F}_q$ with $q$ elements its points form the finite affine
+    group $\mathrm{AGL}_n(q)$, of order $q^n\prod_{i=0}^{n-1}(q^n - q^i)$.
+
+references: [P001401, P000833]
+
+relationships:
+  - type: derived-from
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The affine group $\mathrm{AGL}_n(R)$ is the semidirect product of the translations
+      of $R^n$ with the general linear group $\mathrm{GL}_n(R)$.
+  - type: derived-from
+    object: O000326
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 3}
+    description: >-
+      The affine group $\mathrm{AGL}_3(R)$ consists of the invertible homogeneous
+      transformation matrices with last row $(0, 0, 0, 1)$.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The shear $(I + E_{12}, 0)$ and the translation $(I, e_2)$ do not commute, since
+      their products in the two orders have the translations $e_1 + e_2$ and $e_2$.
+    references: [P001401]
+    proof: {graph: euclidean-and-affine-groups-properties, node: agl-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, $\mathrm{AGL}_n$ is the product of the affine
+      space of translations and the connected group $\mathrm{GL}_n$ as a variety.
+    references: [P001400]
+    proof: {graph: euclidean-and-affine-groups-properties, node: agl-connected}
+  - property: reductive
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, the translations form a connected unipotent
+      normal subgroup of $\mathrm{AGL}_n$ that is not trivial.
+    references: [P001400]
+    proof: {graph: euclidean-and-affine-groups-properties, node: agl-not-reductive}
+
+links:
+  Affine group, Wikipedia: https://en.wikipedia.org/wiki/Affine_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineGroups
+  path: definitions/Catalogue/AffineGroups.lean
+  declarations:
+    - name: Catalogue.AffineGroups
+      lines: [19, 22]
+      source: |-
+        /-- The affine group `AGL_n` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the matrices `[[A, b], [0, 1]]` with `A` invertible over `S` and `b ∈ Sⁿ`. -/
+        noncomputable abbrev AffineGroups (n : ℕ) (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R (n + 1) :=
+          (MatrixAlgGroup.generalLinear.{u, v} R n).affine

@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000504
+name: Projective symplectic groups
+slug: projective-symplectic-groups
+symbol: 'C_n(q)'
+aliases:
+  - 'Chevalley groups of type C'
+  - 'PSp(2n, q)'
+  - 'Symplectic groups S(2n, q)'
+summary: >-
+  The projective symplectic groups Cₙ(q) = PSp(2n, q), the quotients of the symplectic
+  groups of 2n × 2n matrices over the field with q elements by their centers.
+tags:
+  - group
+  - simple-group
+  - lie-type-group
+  - matrix-group
+structure: group
+families: [F000303]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$.'
+    constraints: ['The rank n is at least 3.']
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: quotient
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements, let $n \geq 3$, and let $J$ be
+    the $2n \times 2n$ matrix with the blocks
+
+    $$J \coloneqq \begin{pmatrix} 0 & -I_n \\ I_n & 0 \end{pmatrix}\,.$$
+
+    The symplectic group $\mathrm{Sp}_{2n}(q)$ is the group of the $2n \times 2n$
+    matrices $A$ over $\mathbb{F}_q$ with $AJA^{\mathsf{T}} = J$, and its center is
+    $\{\pm I\}$, of order $\gcd(2, q-1)$. The projective symplectic group is the
+    quotient
+
+    $$C_n(q) \coloneqq \mathrm{PSp}_{2n}(q) \coloneqq \mathrm{Sp}_{2n}(q)/Z(\mathrm{Sp}_{2n}(q))\,,$$
+
+    written $S_{2n}(q)$ in the notation of the ATLAS of Finite Groups, and its order is
+
+    $$|C_n(q)| = \frac{q^{n^2}\prod_{i=1}^{n}(q^{2i}-1)}{\gcd(2,\,q-1)}\,.$$
+
+    Every member with $n \geq 3$ is simple. For even $q$ the group $C_n(q)$ is
+    isomorphic to $B_n(q)$, while for odd $q$ the two groups have the same order without
+    being isomorphic; the smallest such pair is $B_3(3)$ and $C_3(3)$, of order
+    $4585351680$. The rank $n = 2$ is excluded because $C_2(q)$ is isomorphic to
+    $B_2(q)$, and $n = 1$ because $C_1(q)$ is $A_1(q)$.
+
+order: {expression: 'q^(n^2)*prod(i,1,n,q^(2*i)-1)/gcd(2,q-1)', latex: '\frac{q^{n^2}\prod_{i=1}^{n}(q^{2i}-1)}{\gcd(2,\,q-1)}'}
+
+references: [P001001, P001000, P000932]
+
+relationships:
+  - type: derived-from
+    object: O000733
+    bindings: {n: {parameter: n}, q: {parameter: q}}
+    description: >-
+      The projective symplectic group $C_n(q) = \mathrm{PSp}_{2n}(q)$ is the quotient of the
+      symplectic group $\mathrm{Sp}_{2n}(q)$ by its center.
+
+properties:
+  - property: simple
+    value: true
+    justification: >-
+      $C_n(q)$ has no normal subgroup other than the trivial subgroup and itself.
+    references: [P001001, P000932]
+    proof: {reference: P001200, declaration: CFSG.Milestones.cat_converse, url: 'https://cfsg.axiommath.ai/proof-map', label: CFSG proof map}
+  - property: perfect
+    value: true
+    justification: >-
+      $C_n(q)$ is simple and not abelian, so its derived subgroup, a nontrivial normal
+      subgroup, is all of $C_n(q)$.
+    references: [P001001, P000932]
+  - property: abelian
+    value: false
+    justification: >-
+      No member of the family $C_n(q)$ is abelian.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psp-not-abelian}
+  - property: cyclic
+    value: false
+    justification: >-
+      No member of the family $C_n(q)$ is abelian, so none is cyclic.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psp-not-cyclic}
+  - property: nilpotent
+    value: false
+    justification: >-
+      Every member of the family $C_n(q)$ has trivial center, so none is nilpotent.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psp-not-nilpotent}
+  - property: solvable
+    value: false
+    justification: >-
+      Every member of the family $C_n(q)$ has a nonabelian simple section, while a
+      solvable group has only abelian ones.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psp-not-solvable}
+
+links:
+  Symplectic group, Wikipedia: https://en.wikipedia.org/wiki/Symplectic_group
+  Projective Symplectic Group, Wolfram MathWorld: https://mathworld.wolfram.com/ProjectiveSymplecticGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ProjectiveSymplecticGroups
+  path: definitions/Catalogue/ProjectiveSymplecticGroups.lean
+  declarations:
+    - name: Catalogue.ProjectiveSymplecticGroups
+      lines: [13, 17]
+      source: |-
+        /-- The projective symplectic group `C_n(q) = PSp_{2n}(K) := Sp_{2n}(K)/Z(Sp_{2n}(K))` over a field
+        `K`, where `Sp_{2n}(K)` consists of the matrices `A` with `A J Aᵀ = J` for
+        `J = [[0, -I_n], [I_n, 0]]`; for the field `K = 𝔽_q` with `q` elements it is the group `C_n(q)`. -/
+        abbrev ProjectiveSymplecticGroups (n : ℕ) (K : Type*) [Field K] : Type _ :=
+          Matrix.symplecticGroup (Fin n) K ⧸ Subgroup.center (Matrix.symplecticGroup (Fin n) K)

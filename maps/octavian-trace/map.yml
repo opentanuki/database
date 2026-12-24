@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003121
+kind: multilinear
+name: Octavian trace
+slug: octavian-trace
+symbol: 'x \mapsto \operatorname{Tr}(x)'
+
+summary: >-
+  The trace x + x̄ of a Cayley integral octonion, an integral linear form in its coordinates in the
+  basis b_0, ..., b_7.
+
+tags: [ring, octonions]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: x
+    object: O000968
+    bindings: {R: {parameter: R}}
+output:
+  symbol: t
+  dimension: 1
+  description: 'The trace, as an integer.'
+
+definition:
+  type: object-operation
+  object: O000968
+  bindings: {R: {parameter: R}}
+  operation: trace
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i=0}^{7} x_ib_i$ in the basis $b_0, \ldots, b_7$ of the Cayley integral
+    octonions. The trace $\operatorname{Tr}(x) \coloneqq x + \bar{x}$ is twice the coefficient of
+    $e_0$, and since $b_0$ contributes $1$ and $b_3$, $b_5$, $b_7$ contribute $1/2$ to it,
+  expression: >-
+    \operatorname{Tr}(x) \coloneqq 2x_0 + x_3 + x_5 + x_7\,.
+
+references: [P001123]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CayleyIntegralOctonions
+  path: definitions/Catalogue/CayleyIntegralOctonions.lean
+  declarations:
+    - name: Catalogue.octavianTrace
+      lines: [76, 78]
+      source: |-
+        /-- The octavian trace `Tr(x) := x + x̄ = 2 x_0 + x_3 + x_5 + x_7`, as a linear map to `ℤ`. -/
+        noncomputable def octavianTrace : CayleyIntegralOctonions →ₗ[ℤ] (Fin 1 → ℤ) :=
+          Matrix.toLin' (Matrix.of ![![2, 0, 0, 1, 0, 1, 0, 1]]) ∘ₗ StructAlg.equivFun.toLinearMap

@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002235
+kind: multilinear
+name: Unit octavian loop algebra commutator
+slug: unit-octavian-loop-algebra-commutator
+symbol: '[x, y]'
+
+summary: >-
+  The commutator xy - yx of two elements of the algebra of the loop of the 240 unit octavians.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000613
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000613
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000613
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000613
+  bindings: {R: {parameter: R}}
+  operation: commutator
+  description: 'The commutator of two elements $x$ and $y$ of $R[O_{240}]$ is'
+  expression: >-
+    z \coloneqq xy - yx\,.
+
+relationships:
+  - type: derived-from
+    map: M002231
+    bindings: {R: {parameter: R}}
+    description: It is the difference of the products of the two factors in both orders.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OctavianUnitLoopAlgebra
+  path: definitions/Catalogue/OctavianUnitLoopAlgebra.lean
+  declarations:
+    - name: Catalogue.unitOctavianLoopAlgebraCommutator
+      lines: [46, 49]
+      source: |-
+        /-- The commutator of `R[O_240]`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def unitOctavianLoopAlgebraCommutator (R : Type*) [CommRing R] :
+            OctavianUnitLoopAlgebra R →ₗ[R] OctavianUnitLoopAlgebra R →ₗ[R] OctavianUnitLoopAlgebra R :=
+          MagmaAlgebra.commutatorMap (M := OctavianUnitLoop) R
+    - name: OpenTanuki.Structures.MagmaAlgebra.commutatorMap
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [62, 65]
+      source: |-
+        /-- The bilinear commutator of a magma algebra. -/
+        noncomputable def MagmaAlgebra.commutatorMap :
+            MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M :=
+          LinearMap.mul R (MagmaAlgebra R M) - (LinearMap.mul R (MagmaAlgebra R M)).flip

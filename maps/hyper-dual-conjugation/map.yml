@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003694
+kind: multilinear
+name: Hyper-dual conjugation
+slug: hyper-dual-conjugation
+symbol: 'x \mapsto x^*'
+
+summary: >-
+  The conjugate of a hyper-dual number, which negates the coefficients of the two nilpotent units and keeps that of their product.
+
+tags: [algebra, hypercomplex, local-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000309
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^*'
+  object: O000309
+  bindings: {R: {parameter: R}}
+definition:
+  type: object-operation
+  object: O000309
+  bindings: {R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $x = a_0 + a_1\varepsilon_1 + a_2\varepsilon_2 + a_3\varepsilon_1\varepsilon_2$. The conjugation is the
+    tensor product of the conjugations $\varepsilon \mapsto -\varepsilon$ of the two factors of dual numbers,
+    an automorphism of order two that negates $\varepsilon_1$ and $\varepsilon_2$:
+  expression: >-
+    x^* \coloneqq a_0 - a_1\varepsilon_1 - a_2\varepsilon_2 + a_3\varepsilon_1\varepsilon_2\,.
+
+relationships:
+  - type: uses
+    map: M001022
+    bindings: {R: {parameter: R}}
+    description: It applies the dual number conjugation to each of the two factors of dual numbers.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.hyperDualConjugation
+      lines: [66, 71]
+      source: |-
+        /-- Hyper-dual conjugation (M003694): the linear map
+        `a_0 + a_1ε_1 + a_2ε_2 + a_3ε_1ε_2 ↦ a_0 - a_1ε_1 - a_2ε_2 + a_3ε_1ε_2` of the hyper-dual numbers
+        (O000309). -/
+        noncomputable def hyperDualConjugation (R : Type*) [CommRing R] :
+            HyperDualNumbers R →ₗ[R] HyperDualNumbers R :=
+          Hypercomplex.diagonalMap (HyperDualNumbers.basis R) ![1, -1, -1, 1]
+    - name: Catalogue.Hypercomplex.diagonalMap
+      module: Catalogue.Support.Hypercomplex
+      path: definitions/Catalogue/Support/Hypercomplex.lean
+      lines: [46, 49]
+      source: |-
+        /-- The linear map that multiplies each basis element `b a` by the scalar `s a`. -/
+        noncomputable def diagonalMap {R A ι : Type*} [CommRing R] [AddCommGroup A] [Module R A]
+            (b : Basis ι R A) (s : ι → R) : A →ₗ[R] A :=
+          b.constr R fun a => s a • b a

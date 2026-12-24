@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002832
+kind: multilinear
+name: Spin group inverse
+slug: spin-group-inverse
+symbol: 'x \mapsto \bar{x}'
+
+summary: >-
+  The inverse in the spin group Spin(p, q), the Clifford conjugate, a sign change of the
+  coordinates in the basis of blades.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: 'The number $p$ of generators whose square is $1$.'
+  q:
+    type: nonnegative-integer
+    description: 'The number $q$ of generators whose square is $-1$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+    constraints: ['$2$ is invertible in $R$.']
+
+base_ring: R
+
+inputs:
+  - symbol: 'x'
+    object: O000865
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    dimension: {expression: '2^(p+q)'}
+    description: >-
+      An element of $\mathrm{Spin}(p, q)_R$, its coordinates in the basis of blades.
+output:
+  symbol: '\bar{x}'
+  object: O000865
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  dimension: {expression: '2^(p+q)'}
+  description: >-
+    The inverse, its coordinates in the basis of blades.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    An element $x = \sum_A x_Ae_A$ of the spin group $\mathrm{Spin}(p, q)_R$ satisfies
+    $x\bar{x} = 1$, where the Clifford conjugation multiplies the blade $e_A$ by
+    $(-1)^{|A|(|A|+1)/2}$, so that its inverse is the linear map
+  expression: >-
+    x^{-1} \coloneqq \bar{x} = \sum_A (-1)^{|A|(|A|+1)/2}\,x_Ae_A\,.
+
+relationships:
+  - type: restriction-of
+    map: M000695
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      It is the Clifford conjugation of $Cl_{p,q}(R)$ restricted to the spin group.
+
+references: [P000334]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpinGroups
+  path: definitions/Catalogue/SpinGroups.lean
+  declarations:
+    - name: Catalogue.spinGroupInverse
+      lines: [52, 56]
+      source: |-
+        /-- The inverse in `Spin(p, q)`, the Clifford conjugation `x ↦ x̄` of `Cl_{p,q}(R)`, which multiplies
+        each blade `e_A` by `(-1)^(|A|(|A|+1)/2)`. -/
+        noncomputable def spinGroupInverse (p q : ℕ) (R : Type*) [CommRing R] :
+            CliffordAlgebras p q R →ₗ[R] CliffordAlgebras p q R :=
+          cliffordConjugation p q R

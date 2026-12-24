@@ -1,0 +1,189 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000604
+name: Code loops
+slug: code-loops
+symbol: 'L(C)'
+summary: >-
+  The Moufang loops of order 2^(k+1) that extend a doubly even binary code of dimension k by a
+  central element of order two, with squares, commutators, and associators read off from weights
+  and intersections of codewords.
+tags:
+  - loop
+structure: loop
+families: [F000331]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the code.
+  k:
+    type: nonnegative-integer
+    description: 'The dimension of the code over $\mathbb{F}_2$.'
+  C:
+    type: other
+    description: >-
+      A doubly even binary linear code of length $n$ and dimension $k$, one in which every
+      codeword has weight divisible by four.
+
+construction:
+  type: formula
+  definition: |
+    Let $C \subseteq \mathbb{F}_2^n$ be a doubly even binary linear code of dimension $k$, and
+    write $|x|$ for the weight of a codeword $x$ and $x \cap y$ for the coordinatewise product
+    of two codewords. A factor set of $C$ is a map $\theta \colon C \times C \to \mathbb{F}_2$
+    with $\theta(0, x) = \theta(x, 0) = 0$ and, for all $x, y, z \in C$,
+
+    $$\theta(x, x) = \tfrac{|x|}{4}\,,\quad \theta(x, y) + \theta(y, x) = \tfrac{|x \cap y|}{2}\,,\quad \theta(x, y) + \theta(x + y, z) + \theta(y, z) + \theta(x, y + z) = |x \cap y \cap z|\,,$$
+
+    read modulo $2$. The code loop $L(C)$ is the set $\mathbb{F}_2 \times C$ of order $2^{k+1}$
+    with the product
+
+    $$(s, x)(t, y) \coloneqq (s + t + \theta(x, y),\; x + y)\,.$$
+
+    Griess proves that factor sets exist and that all of them give isomorphic loops, so $L(C)$
+    depends only on $C$. The element $(1, 0)$, written $-1$, is central of order two, and
+    $L(C)/\{\pm 1\} \cong C$.
+
+    An explicit factor set comes from a basis $b_1, \ldots, b_k$ of $C$: for $x = \sum_i x_ib_i$
+    and $y = \sum_i y_ib_i$,
+
+    $$\theta(x, y) \coloneqq \sum_{i} \tfrac{|b_i|}{4}\,x_iy_i + \sum_{i < j} \tfrac{|b_i \cap b_j|}{2}\,x_iy_j + \sum_{i < j}\sum_{l} |b_i \cap b_j \cap b_l|\,x_ix_jy_l\,.$$
+
+order: {expression: '2^(k+1)'}
+
+references: [P001103, P001104]
+
+properties:
+  - property: moufang
+    value: true
+    justification: >-
+      The three conditions on the factor set make the Moufang identity $(xy)(zx) = x((yz)x)$
+      hold in the first coordinate, since the intersection form $|x \cap y \cap z|$ is
+      symmetric and $|x \cap y \cap x| = |x \cap y|$ is even.
+    references: [P001103]
+    proof: {graph: code-loops-properties, node: code-moufang}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: C, predicate: custom, condition: 'some three codewords of $C$ meet in an odd number of coordinates'}
+    justification: >-
+      The associator of elements $(s, x)$, $(t, y)$, and $(r, z)$ is $(-1)^{|x \cap y \cap
+      z|}$, which is $-1$ for these codewords; when all triple intersections are even, $L(C)$
+      is a group.
+    references: [P001103]
+    proof: {graph: code-loops-properties, node: code-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: C, predicate: custom, condition: 'some two codewords of $C$ meet in a number of coordinates congruent to two modulo four'}
+    justification: >-
+      The commutator of elements $(s, x)$ and $(t, y)$ is $(-1)^{|x \cap y|/2}$, which is $-1$
+      for these codewords; when all pairwise intersections are divisible by four, $L(C)$ is
+      commutative.
+    references: [P001103]
+    proof: {graph: code-loops-properties, node: code-not-commutative}
+  - property: diassociative
+    value: true
+    justification: 'Moufang''s theorem makes every Moufang loop diassociative.'
+    references: [P001120]
+    proof: {graph: code-loops-properties, node: code-diassociative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: C, predicate: custom, condition: 'every three codewords of $C$ meet in an even number of coordinates'}
+    justification: >-
+      The associator of elements $(s, x)$, $(t, y)$, and $(r, z)$ is $(-1)^{|x \cap y \cap z|}$,
+      which is then $1$, so $L(C)$ is a group.
+    proof: {graph: code-loops-properties, node: code-associative-iff}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: C, predicate: custom, condition: 'every two codewords of $C$ meet in a number of coordinates divisible by four'}
+    justification: >-
+      The commutator of elements $(s, x)$ and $(t, y)$ is $(-1)^{|x \cap y|/2}$, which is then $1$.
+    proof: {graph: code-loops-properties, node: code-commutative-iff}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CodeLoops
+  path: definitions/Catalogue/CodeLoops.lean
+  declarations:
+    - name: Catalogue.CodeLoops
+      lines: [16, 19]
+      source: |-
+        /-- The code loop `L(C)` of a doubly even binary code `C` with a factor set `f`: the set
+        `𝔽₂ × C` with the product `(s, x)(t, y) := (s + t + f(x, y), x + y)`. -/
+        abbrev CodeLoops {n : ℕ} {C : Submodule (ZMod 2) (Fin n → ZMod 2)} (h : IsDoublyEven C)
+            (f : CodeFactorSet C) : Type := CodeLoop h f
+    - name: OpenTanuki.Structures.CodeLoop.instLoop
+      module: OpenTanuki.Structures.CodeLoop
+      path: lean/OpenTanuki/Structures/CodeLoop.lean
+      lines: [106, 132]
+      source: |-
+        instance : Loop (CodeLoop h f) where
+          mul := mul f
+          ldiv := ldiv f
+          rdiv := rdiv f
+          one := (0, 0)
+          mul_ldiv a b := by
+            change mul f a (ldiv f a b) = b
+            apply Prod.ext <;> dsimp [mul, ldiv] <;> abel
+          ldiv_mul a b := by
+            change ldiv f a (mul f a b) = b
+            have hx : a.2 + b.2 - a.2 = b.2 := by abel
+            apply Prod.ext <;> dsimp [mul, ldiv] <;> rw [hx]
+            abel
+          rdiv_mul a b := by
+            change mul f (rdiv f a b) b = a
+            apply Prod.ext <;> dsimp [mul, rdiv] <;> abel
+          mul_rdiv a b := by
+            change rdiv f (mul f a b) b = a
+            have hx : a.2 + b.2 - b.2 = a.2 := by abel
+            apply Prod.ext <;> dsimp [mul, rdiv] <;> rw [hx]
+            abel
+          one_mul a := by
+            change mul f (0, 0) a = a
+            exact Prod.ext (by simp [mul, f.zero_left]) (by simp [mul])
+          mul_one a := by
+            change mul f a (0, 0) = a
+            exact Prod.ext (by simp [mul, f.zero_right]) (by simp [mul])
+    - name: Catalogue.CodeLoops.equiv
+      lines: [21, 26]
+      source: |-
+        /-- The numbering of `L(C)` from a numbering `e` of the `2^k` codewords: `(s, c)` has the index
+        `2^k s + e c`. -/
+        def CodeLoops.equiv {n : ℕ} {C : Submodule (ZMod 2) (Fin n → ZMod 2)} (h : IsDoublyEven C)
+            (f : CodeFactorSet C) {k : ℕ} (e : C ≃ Fin (2 ^ k)) : CodeLoops h f ≃ Fin (2 ^ (k + 1)) :=
+          (Equiv.prodCongr (Equiv.refl (Fin 2)) e).trans
+            (finProdFinEquiv.trans (finCongr (by rw [pow_succ, mul_comm])))
+    - name: OpenTanuki.Structures.CodeLoop
+      module: OpenTanuki.Structures.CodeLoop
+      path: lean/OpenTanuki/Structures/CodeLoop.lean
+      lines: [35, 37]
+      source: |-
+        /-- The code with a sign attached to each word, using the specified factor set. -/
+        def CodeLoop {C : Submodule (ZMod 2) (Fin n → ZMod 2)} (_h : IsDoublyEven C)
+            (_f : CodeFactorSet C) : Type := ZMod 2 × C
+    - name: OpenTanuki.Structures.CodeFactorSet
+      module: OpenTanuki.Structures.CodeLoop
+      path: lean/OpenTanuki/Structures/CodeLoop.lean
+      lines: [24, 33]
+      source: |-
+        /-- A normalized factor set with square, commutator, and associator prescribed by the code. -/
+        structure CodeFactorSet (C : Submodule (ZMod 2) (Fin n → ZMod 2)) where
+          value : C → C → ZMod 2
+          zero_left : ∀ x, value 0 x = 0
+          zero_right : ∀ x, value x 0 = 0
+          square : ∀ x, value x x = ((binarySupport x.val).card / 4 : ℕ)
+          commutator : ∀ x y, value x y + value y x =
+            (((binarySupport x.val) ∩ (binarySupport y.val)).card / 2 : ℕ)
+          associator : ∀ x y z, value x y + value (x + y) z + value y z + value x (y + z) =
+            (((binarySupport x.val) ∩ (binarySupport y.val) ∩ (binarySupport z.val)).card : ℕ)
+    - name: OpenTanuki.Structures.IsDoublyEven
+      module: OpenTanuki.Structures.CodeLoop
+      path: lean/OpenTanuki/Structures/CodeLoop.lean
+      lines: [20, 22]
+      source: |-
+        /-- Every word of a doubly even binary linear code has weight divisible by four. -/
+        def IsDoublyEven (C : Submodule (ZMod 2) (Fin n → ZMod 2)) : Prop :=
+          ∀ x : C, 4 ∣ (binarySupport x.val).card

@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003650
+kind: polynomial
+name: 'AES field norm'
+slug: aes-field-norm
+symbol: 'a \mapsto N(a)'
+
+summary: >-
+  The norm of the AES field over its prime field, a homogeneous polynomial in the coordinates.
+
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient, characteristic-two]
+
+polynomial: {equality: formal, degree: 8, multidegree: [8], homogeneous: true}
+operation: field-norm
+
+parameters:
+  K:
+    type: finite-field
+    domain: D000003
+    description: The field with two elements.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000375
+    bindings: {K: {parameter: K}}
+output:
+  symbol: N
+  dimension: 1
+  description: The norm, as an element of the prime field.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an element $a$ of $\mathrm{GF}(2^8)$, the field with $2^8$ elements, let $M_a$ be the matrix over the prime field of
+    multiplication by $a$ in the basis of the field, whose entries are linear in the coordinates of $a$.
+    The norm of $a$ over the prime field, whose value is the product of the conjugates of $a$ under
+    the powers of the Frobenius automorphism, is
+  expression: >-
+    N(a) \coloneqq \det(M_a)\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.FieldNormsTraces
+  path: definitions/Catalogue/NaturalMaps/FieldNormsTraces.lean
+  declarations:
+    - name: Catalogue.aesFieldNorm
+      lines: [16, 21]
+      source: |-
+        /-- AES field norm (M003650): the norm of the AES field (O000375) over its prime field, the
+        determinant of the matrix of multiplication by the generic element, as a polynomial in its
+        coordinates. -/
+        noncomputable def aesFieldNorm  :
+            Fin 1 → MvPolynomial (Fin 8) (ZMod 2) :=
+          normPolynomial AesField.basis
+    - name: Catalogue.normPolynomial
+      module: Catalogue.Support.PolynomialCrypto
+      path: definitions/Catalogue/Support/PolynomialCrypto.lean
+      lines: [162, 165]
+      source: |-
+        /-- The norm of the generic element, the determinant of the matrix of multiplication by it, as a
+        polynomial in its coordinates. -/
+        noncomputable def normPolynomial (b : Basis (Fin d) R A) : Fin 1 → MvPolynomial (Fin d) R :=
+          fun _ => (mulMatrixPolynomial b).det
+    - name: Catalogue.mulMatrixPolynomial
+      module: Catalogue.Support.PolynomialCrypto
+      path: definitions/Catalogue/Support/PolynomialCrypto.lean
+      lines: [155, 160]
+      source: |-
+        /-- The matrix of multiplication by the generic element `x = ∑ i, X i • b i`: its column `j`
+        holds the coordinates of `x * b j`, so that its entry `(o, j)` is `∑ i, T i j o * X i` with
+        `T := structureTensor b`. -/
+        noncomputable def mulMatrixPolynomial (b : Basis (Fin d) R A) :
+            Matrix (Fin d) (Fin d) (MvPolynomial (Fin d) R) :=
+          Matrix.of fun o j => ∑ i, C (structureTensor b i j o) * X i

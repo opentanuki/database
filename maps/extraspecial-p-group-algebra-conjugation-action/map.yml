@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002416
+kind: multilinear
+name: Group algebra conjugation action for the extraspecial groups
+slug: extraspecial-p-group-algebra-conjugation-action
+symbol: 'x \triangleright y'
+
+summary: >-
+  The bilinear extension of the conjugation action (g, h) ↦ ghg⁻¹ of the group
+  p^(1+2n)_+- to its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  n:
+    type: positive-integer
+    description: 'Half the rank $n$ of the quotient by the center, so that the group has order $p^{2n+1}$.'
+  sign:
+    type: string
+    description: 'The type, $+$ or $-$, of the group.'
+    constraints: ['The sign is + or -.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000763
+    bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+  - symbol: y
+    object: O000763
+    bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000763
+  bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000763
+  bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+  operation: conjugation-action
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{h \in G} y_he_h$ for $G \coloneqq
+    p^{1+2n}_{\pm}$. The conjugation action sends $(e_g, e_h)$ to $e_{ghg^{-1}}$, so the
+    coefficients of its value are, for $k \in G$,
+  expression: >-
+    z_k \coloneqq \sum_{g \in G} x_g\,y_{g^{-1}kg}\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExtraspecialGroupAlgebras
+  path: definitions/Catalogue/ExtraspecialGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.extraspecialPGroupAlgebraConjugationAction
+      lines: [54, 57]
+      source: |-
+        /-- The conjugation action of `R[G]`, the bilinear map that sends `(e_g, e_h)` to `e_{ghg⁻¹}`. -/
+        noncomputable def extraspecialPGroupAlgebraConjugationAction (p n : ℕ) (minus : Bool) [NeZero p] (R : Type*) [CommRing R] :
+            ExtraspecialGroupAlgebras p n minus R →ₗ[R] ExtraspecialGroupAlgebras p n minus R →ₗ[R] ExtraspecialGroupAlgebras p n minus R :=
+          GroupTheory.conjAction

@@ -5,12 +5,21 @@ from fractions import Fraction
 from .expressions import UnsupportedValue, evaluate, parse
 
 
-def variables(node):
+def variables(node, bound=frozenset()):
+    """The free variables of a formula: those of a product or sum other than its bound index."""
     if node[0] == "variable":
-        yield node[1]
+        if node[1] not in bound:
+            yield node[1]
+        return
+    if node[0] in ("prod", "sum"):
+        index, low, high, term = node[1:]
+        yield from variables(low, bound)
+        yield from variables(high, bound)
+        yield from variables(term, bound | {index[1]})
+        return
     for child in node[1:]:
         if isinstance(child, tuple):
-            yield from variables(child)
+            yield from variables(child, bound)
 
 
 def parameter_name(value):

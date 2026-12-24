@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002820
+kind: polynomial
+name: Lorentz group adjoint action
+slug: lorentz-group-adjoint-action
+symbol: '(\Lambda, X) \mapsto \Lambda X\Lambda^{-1}'
+
+summary: >-
+  The adjoint action of the Lorentz group O(1, 3) on the Lorentz algebra so(1, 3) of
+  rotations and boosts, X -> Lambda X Lambda^-1.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 3
+  multidegree: [2, 1]
+  homogeneous: true
+operation: adjoint-action
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '\Lambda'
+    object: O000858
+    bindings: {R: {parameter: R}}
+    dimension: 16
+    description: >-
+      A Lorentz transformation, its entries in row-major order.
+  - symbol: 'X'
+    object: O000325
+    bindings: {R: {parameter: R}}
+    description: >-
+      An element of $\mathfrak{so}(1,3)_R$ in the basis $J_1, J_2, J_3, K_1, K_2, K_3$.
+output:
+  symbol: '\Lambda X\Lambda^{-1}'
+  object: O000325
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $\eta \coloneqq \operatorname{diag}(-1, 1, 1, 1)$, let $\Lambda$ be a point of the
+    Lorentz group, so that $\Lambda^{-1} = \eta\Lambda^{\mathsf T}\eta$, and let $X$ be
+    the $4 \times 4$ matrix of an element of the Lorentz algebra, written in the basis of
+    rotations $J_a$ and boosts $K_a$. The conjugate $Y \coloneqq \Lambda
+    X\eta\Lambda^{\mathsf T}\eta$ lies in the Lorentz algebra, and its coordinates are
+    read off its entries: the coordinate of $J_1$, $J_2$, and $J_3$ is $Y_{32}$, $Y_{13}$,
+    and $Y_{21}$, and that of $K_a$ is $Y_{0a}$. Since the inputs are points of the group,
+    the map is compared with other polynomial maps only at such points, where the defining
+    equations of the group may be used. The adjoint action is
+  expression: >-
+    \operatorname{Ad}_\Lambda(X) \coloneqq \Lambda X\Lambda^{-1} = \Lambda
+    X\eta\Lambda^{\mathsf T}\eta\,.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.LorentzGroup
+  path: definitions/Catalogue/LorentzGroup.lean
+  declarations:
+    - name: Catalogue.lorentzGroupAdjointAction
+      lines: [48, 54]
+      source: |-
+        /-- The adjoint action of `O(1, 3)` on `so(1,3)_R`, `(Λ, X) ↦ Λ X η Λᵀ η`, on the sixteen entries of
+        `Λ` in row-major order followed by the coordinates of `X` in the basis `J_1, J_2, J_3, K_1, K_2,
+        K_3`, with the coordinates of the conjugate `Y` read off as `Y_32, Y_13, Y_21, Y_01, Y_02, Y_03`. -/
+        noncomputable def lorentzGroupAdjointAction (R : Type*) [CommRing R] :
+            Fin 6 → MvPolynomial (Fin (4 * 4 + 6)) R :=
+          fun k => lorentzGroupAdjointAction.conjugate R (lorentzGroupAdjointAction.position k).1
+            (lorentzGroupAdjointAction.position k).2
+    - name: Catalogue.lorentzGroupAdjointAction.conjugate
+      lines: [31, 41]
+      source: |-
+        /-- The conjugate `Λ X η Λᵀ η` of the matrix `X = ∑_k x_k M_k` of an element of `so(1,3)_R`, with
+        `M_k` the basis `J_1, J_2, J_3, K_1, K_2, K_3`, as a matrix of polynomials in the sixteen entries of
+        `Λ` in row-major order followed by the six coordinates `x_k`. -/
+        noncomputable def lorentzGroupAdjointAction.conjugate (R : Type*) [CommRing R] :
+            Matrix (Fin 4) (Fin 4) (MvPolynomial (Fin (4 * 4 + 6)) R) :=
+          let L := matrixVariables R (n := 4) (Fin.castAdd 6)
+          let Xm : Matrix (Fin 4) (Fin 4) (MvPolynomial (Fin (4 * 4 + 6)) R) :=
+            ∑ k, (X (Fin.natAdd (4 * 4) k) : MvPolynomial (Fin (4 * 4 + 6)) R) •
+              (MatrixAlgGroup.lorentzMatrix k).map (Int.castRingHom (MvPolynomial (Fin (4 * 4 + 6)) R))
+          let η := (MatrixAlgGroup.lorentzForm R).map C
+          L * Xm * η * L.transpose * η
+    - name: Catalogue.lorentzGroupAdjointAction.position
+      lines: [43, 46]
+      source: |-
+        /-- The entries `(3, 2)`, `(1, 3)`, `(2, 1)`, `(0, 1)`, `(0, 2)`, and `(0, 3)` that hold the
+        coordinates of `J_1, J_2, J_3, K_1, K_2, K_3` in an element of `so(1,3)_R`. -/
+        def lorentzGroupAdjointAction.position : Fin 6 → Fin 4 × Fin 4 :=
+          ![(3, 2), (1, 3), (2, 1), (0, 1), (0, 2), (0, 3)]

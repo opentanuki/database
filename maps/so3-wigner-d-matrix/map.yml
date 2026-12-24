@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003409
+kind: polynomial
+name: Wigner D-matrix of SO(3) in quaternion coordinates
+slug: so3-wigner-d-matrix
+symbol: 'q \mapsto D^{l}(q)'
+aliases:
+  - Rotation matrix of real spherical harmonics
+  - Wigner rotation matrix of integer spin
+
+summary: >-
+  The matrix, in the basis of real solid harmonics of degree l, of the rotation that a unit
+  quaternion represents, whose entries are homogeneous polynomials of degree 2l in the four
+  coordinates of the quaternion.
+
+tags: [representation, quaternion-algebra]
+
+polynomial:
+  equality: formal
+  degree: {expression: '2*l'}
+  homogeneous: true
+operation: wigner-d-matrix
+
+objects: [O001050]
+
+parameters:
+  l:
+    type: nonnegative-integer
+    description: 'The degree $l$ of the representation $V_l$.'
+  K:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: K
+
+inputs:
+  - symbol: q
+    object: O000004
+    bindings: {R: {parameter: K}}
+output:
+  dimension: {expression: '(2*l + 1)^2', latex: '(2l + 1)^2'}
+  description: The entries of the matrix in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $R(q)$ be the quaternion rotation matrix of $q = a + bi + cj + dk$, the matrix of
+    $v \mapsto q v \bar{q}$ on pure quaternions, whose entries are quadratic in $a, b, c, d$ and
+    which satisfies $R(q)^{\mathsf{T}} R(q) = N(q)^2 I$ with $N(q) \coloneqq a^2 + b^2 + c^2 + d^2$,
+    so that the substitution $p(v) \mapsto p(R(q)^{\mathsf{T}} v)$ preserves the harmonic
+    polynomials of degree $l$. The Wigner D-matrix is its matrix in the basis of real solid
+    harmonics $Y_{l, \mu}$, $\mu = -l, \ldots, l$, whose entries are homogeneous polynomials of
+    degree $2l$ with rational coefficients; for a unit quaternion it is the matrix of the rotation
+    $R(q)$ on $V_l$, and $D^l(qr) = D^l(q) D^l(r)$ for unit quaternions $q$ and $r$:
+  expression: >-
+    Y_{l, t - l}\bigl(R(q)^{\mathsf{T}} v\bigr) \eqqcolon \sum_{s=0}^{2l} D^{l}(q)_{st}\, Y_{l, s - l}(v)\,, \qquad 0 \le s, t \le 2l\,.
+
+relationships:
+  - type: uses
+    map: M000012
+    description: >-
+      It is the representation matrix of degree $l$ composed with the quaternion rotation matrix.
+references: [P001603, P001608, P001618]
+
+links:
+  Wigner D-matrix, Wikipedia: https://en.wikipedia.org/wiki/Wigner_D-matrix
+  Wigner D-Function, Wolfram MathWorld: https://mathworld.wolfram.com/WignerD-Function.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Maps.So3WignerDMatrix
+  path: definitions/Catalogue/Maps/So3WignerDMatrix.lean
+  declarations:
+    - name: Catalogue.so3WignerDMatrix
+      lines: [9, 15]
+      source: |-
+        /-- The Wigner D-matrix of SO(3) for degree `l` in quaternion coordinates over a field `K` of
+        characteristic zero, with its entries in row-major order: the matrix in the basis of real solid
+        harmonics of `p(v) ↦ p(R(q)ᵀ v)`, where `R(q)` is the quaternion rotation matrix of
+        `q = a + bi + cj + dk`, as rational polynomials in `a, b, c, d`. -/
+        noncomputable def so3WignerDMatrix (K : Type*) [Field K] [CharZero K] (l : ℕ) :
+            Fin ((2 * l + 1) * (2 * l + 1)) → MvPolynomial (Fin 4) K :=
+          fun t => MvPolynomial.map (algebraMap ℚ K) (vecOfMatrix (wignerSO3Quat l) t)
+    - name: OpenTanuki.RepresentationTheory.wignerSO3Quat
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [504, 509]
+      source: |-
+        /-- The Wigner D-matrix of SO(3) for degree `l` composed with the catalogue's quaternion rotation
+        matrix, as rational polynomials in the coordinates `X 0, X 1, X 2, X 3` of a quaternion. -/
+        noncomputable def wignerSO3Quat (l : ℕ) :
+            Matrix (Fin (2 * l + 1)) (Fin (2 * l + 1)) (MvPolynomial (Fin 4) ℚ) :=
+          (SO3Rep.wignerSO3 l).map (aeval fun ab : Fin 3 × Fin 3 =>
+            Catalogue.quaternionRotationMatrix ℚ (finProdFinEquiv ab))
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.wignerSO3
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [192, 198]
+      source: |-
+        /-- The Wigner D-matrix of SO(3) for degree `l` as rational polynomials in the nine entries of a
+        3 × 3 matrix, in the rational basis of solid harmonics. -/
+        noncomputable def wignerSO3 (l : ℕ) :
+            Matrix (Fin (2 * l + 1)) (Fin (2 * l + 1)) (MvPolynomial (Fin 3 × Fin 3) ℚ) :=
+          Matrix.of fun i j => ∑ s, C (lowInverse l i s) *
+            (linearSubst (genericMatrix ℚ 3) (map (algebraMap ℚ _) (solidHarmonic l j))).coeff
+              (lowExponent l s)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.lowInverse
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [177, 180]
+      source: |-
+        /-- A left inverse of the matrix of low coefficients. -/
+        noncomputable def lowInverse (l : ℕ) : Matrix (Fin (2 * l + 1)) (LowIndex l) ℚ :=
+          LinearMap.toMatrix' (Classical.choose
+            (LinearMap.exists_leftInverse_of_injective (lowMatrix l).mulVecLin (ker_lowMatrix l)))
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.lowMatrix
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [156, 158]
+      source: |-
+        /-- The matrix of low coefficients of the rational basis of solid harmonics. -/
+        noncomputable def lowMatrix (l : ℕ) : Matrix (LowIndex l) (Fin (2 * l + 1)) ℚ :=
+          fun s j => (solidHarmonic l j).coeff (lowExponent l s)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.lowExponent
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [146, 149]
+      source: |-
+        /-- The exponents `x^a y^(l-a)` and `x^a y^(l-1-a) z` of the low coefficients. -/
+        noncomputable def lowExponent (l : ℕ) : LowIndex l → (Fin 3 →₀ ℕ)
+          | Sum.inl a => ex3 a (l - a) 0
+          | Sum.inr a => ex3 a (l - 1 - a) 1
+    - name: OpenTanuki.RepresentationTheory.genericMatrix
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [45, 48]
+      source: |-
+        /-- The generic `d × d` matrix with an independent variable for each entry. -/
+        noncomputable def genericMatrix (R : Type*) [CommRing R] (d : ℕ) :
+            Matrix (Fin d) (Fin d) (MvPolynomial (Fin d × Fin d) R) :=
+          Matrix.of fun a b => X (a, b)
+    - name: Catalogue.quaternionRotationMatrix
+      module: Catalogue.Quaternions
+      path: definitions/Catalogue/Quaternions.lean
+      lines: [102, 112]
+      source: |-
+        /-- The rotation matrix of `x = a + bi + cj + dk`, the matrix of `v ↦ x v x̄` on pure
+        quaternions, with its entries in row-major order as polynomials in `a, b, c, d`. -/
+        noncomputable def quaternionRotationMatrix (R : Type*) [CommRing R] :
+            Fin (3 * 3) → MvPolynomial (Fin 4) R :=
+          let a : MvPolynomial (Fin 4) R := X 0
+          let b : MvPolynomial (Fin 4) R := X 1
+          let c : MvPolynomial (Fin 4) R := X 2
+          let d : MvPolynomial (Fin 4) R := X 3
+          vecOfMatrix !![a ^ 2 + b ^ 2 - c ^ 2 - d ^ 2, 2 * (b * c - a * d), 2 * (b * d + a * c);
+            2 * (b * c + a * d), a ^ 2 - b ^ 2 + c ^ 2 - d ^ 2, 2 * (c * d - a * b);
+            2 * (b * d - a * c), 2 * (c * d + a * b), a ^ 2 - b ^ 2 - c ^ 2 + d ^ 2]
+    - name: OpenTanuki.vecOfMatrix
+      module: OpenTanuki.Standard.MatrixMultiplication
+      path: lean/OpenTanuki/Standard/MatrixMultiplication.lean
+      lines: [18, 20]
+      source: |-
+        /-- A matrix flattened to a vector, row by row. -/
+        def vecOfMatrix (A : Matrix (Fin m) (Fin n) R) : Vec (m * n) R :=
+          fun x => A (finProdFinEquiv.symm x).1 (finProdFinEquiv.symm x).2

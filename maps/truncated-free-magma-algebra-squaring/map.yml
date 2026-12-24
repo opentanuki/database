@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002253
+kind: polynomial
+name: Truncated free magma algebra squaring
+slug: truncated-free-magma-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: The square of an element of a truncated free magma algebra.
+
+tags:
+  - algebra
+  - nonassociative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  d:
+    type: positive-integer
+    description: The largest degree of a word kept.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000632
+    bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000632
+  bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000632
+  bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+  operation: squaring
+  description: 'The square of an element $x = \sum_a x_a[a]$ of $R\{X_k\}_{\le d}$ is'
+  expression: >-
+    z \coloneqq xx = \sum_{|u| + |v| \le d} x_u\,x_v\,[(uv)]\,.
+
+relationships:
+  - type: derived-from
+    map: M002252
+    bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+    description: It is the multiplication applied to two equal factors.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Maps.TruncatedFreeMagmaAlgebraMaps
+  path: definitions/Catalogue/Maps/TruncatedFreeMagmaAlgebraMaps.lean
+  declarations:
+    - name: Catalogue.truncatedFreeMagmaAlgebraSquaring
+      lines: [20, 25]
+      source: |-
+        /-- Squaring in `R{X_k}_{≤ d}`, `x ↦ xx`: the coordinates of `xx` in the basis of words as
+        polynomials in the coordinates of `x`. -/
+        noncomputable def truncatedFreeMagmaAlgebraSquaring (k d : ℕ) (R : Type*) [CommRing R] :
+            Fin (TruncatedFreeMagmaAlgebras.dim k d) → MvPolynomial (Fin (TruncatedFreeMagmaAlgebras.dim k d)) R :=
+          diagonalPolynomial (TruncatedFreeMagmaAlgebras.basis k d R) (TruncatedFreeMagmaAlgebras.basis k d R)
+            (LinearMap.mul R (TruncatedFreeMagmaAlgebras k d R))
+    - name: Catalogue.diagonalPolynomial
+      module: Catalogue.Basic
+      path: definitions/Catalogue/Basic.lean
+      lines: [257, 262]
+      source: |-
+        /-- The coordinates of `x ↦ f x x` in the basis `bP`, for a bilinear map `f`, as polynomials in
+        the coordinates `X i` of `x` in the basis `bM`. For the product of an algebra this is its
+        squaring map. -/
+        noncomputable def diagonalPolynomial (bM : Basis (Fin m) R M) (bP : Basis (Fin k) R P)
+            (f : M →ₗ[R] M →ₗ[R] P) : Fin k → MvPolynomial (Fin m) R :=
+          fun o => ∑ i, ∑ j, C (bilinearTensor bM bM bP f i j o) * X i * X j

@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002252
+kind: multilinear
+name: Truncated free magma algebra multiplication
+slug: truncated-free-magma-algebra-multiplication
+symbol: '\mu_{R\{X_k\}_{\le d}}'
+
+summary: >-
+  The bilinear multiplication of a truncated free magma algebra, which brackets two words when the
+  result has degree at most d.
+
+tags:
+  - algebra
+  - nonassociative-algebra
+  - multiplication
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  d:
+    type: positive-integer
+    description: The largest degree of a word kept.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000632
+    bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+  - symbol: y
+    object: O000632
+    bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000632
+  bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000632
+  bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $x = \sum_u x_u[u]$ and $y = \sum_v y_v[v]$ with $u$ and $v$ running over the words of
+    degree at most $d$. The product of $R\{X_k\}_{\le d}$ sets $[u][v] \coloneqq [(uv)]$ when
+    $|u| + |v| \le d$ and $[u][v] \coloneqq 0$ otherwise, so that
+  expression: >-
+    z \coloneqq xy = \sum_{|u| + |v| \le d} x_u\,y_v\,[(uv)]\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Maps.TruncatedFreeMagmaAlgebraMaps
+  path: definitions/Catalogue/Maps/TruncatedFreeMagmaAlgebraMaps.lean
+  declarations:
+    - name: Catalogue.truncatedFreeMagmaAlgebraMultiplication
+      lines: [13, 18]
+      source: |-
+        /-- The multiplication of `R{X_k}_{≤ d}`, the bilinear map `(x, y) ↦ xy`, which brackets two words
+        when their degrees add up to at most `d`. -/
+        noncomputable def truncatedFreeMagmaAlgebraMultiplication (k d : ℕ) (R : Type*) [CommRing R] :
+            TruncatedFreeMagmaAlgebras k d R →ₗ[R] TruncatedFreeMagmaAlgebras k d R →ₗ[R]
+              TruncatedFreeMagmaAlgebras k d R :=
+          LinearMap.mul R (TruncatedFreeMagmaAlgebras k d R)

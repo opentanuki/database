@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002823
+kind: polynomial
+name: Unitary group conjugation
+slug: unitary-group-conjugation
+symbol: '(Z, W) \mapsto ZW\bar{Z}^{\mathsf T}'
+
+summary: >-
+  Conjugation in the unitary group U(n), Z W conj(Z)^T, in the coordinates of the real and
+  imaginary parts.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 3
+  multidegree: [2, 1]
+  homogeneous: true
+operation: conjugation-action
+objects: [O000860, O000862]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the complex matrices.'
+  R:
+    type: field
+    domain: D000001
+    description: 'The real numbers.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'Z'
+    object: O000859
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: '2*n^2'}
+    description: >-
+      The conjugating point $A + iB$: the entries of $A$ and then of $B$.
+  - symbol: 'W'
+    object: O000859
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: '2*n^2'}
+    description: >-
+      The conjugated point $C + iD$: the entries of $C$ and then of $D$.
+output:
+  symbol: 'ZWZ^{-1}'
+  object: O000859
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: '2*n^2'}
+  description: >-
+    The conjugate: the entries of its real part and then of its imaginary part.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $Z = A + iB$ and $W = C + iD$ be points of the unitary group $\mathrm{U}(n)$, each
+    stored by the entries of its real part followed by those of its imaginary part, so
+    that $Z^{-1} = A^{\mathsf T} - iB^{\mathsf T}$. Since the inputs are points of the
+    group, the map is compared with other polynomial maps only at such points, where the
+    defining equations of the group may be used. Conjugating $W$ by $Z$ gives the product
+    of complex matrices
+  expression: >-
+    ZWZ^{-1} \coloneqq (A + iB)(C + iD)(A^{\mathsf T} - iB^{\mathsf T})\,.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitaryGroups
+  path: definitions/Catalogue/UnitaryGroups.lean
+  declarations:
+    - name: Catalogue.unitaryGroupConjugation
+      lines: [66, 76]
+      source: |-
+        /-- Conjugation in `U(n)`, `(A + iB)(C + iD)(Aᵀ - iBᵀ)`, on the entries of `A`, `B`, `C`, and `D`
+        in this order, with the result stored by its real and imaginary parts. -/
+        noncomputable def unitaryGroupConjugation (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n * n) → MvPolynomial (Fin ((n * n + n * n) + (n * n + n * n))) R :=
+          let A := matrixVariables R (n := n) (Fin.castAdd (n * n + n * n) ∘ Fin.castAdd (n * n))
+          let B := matrixVariables R (n := n) (Fin.castAdd (n * n + n * n) ∘ Fin.natAdd (n * n))
+          let C := matrixVariables R (n := n) (Fin.natAdd (n * n + n * n) ∘ Fin.castAdd (n * n))
+          let D := matrixVariables R (n := n) (Fin.natAdd (n * n + n * n) ∘ Fin.natAdd (n * n))
+          let P := A * C - B * D
+          let Q := A * D + B * C
+          Fin.append (vecOfMatrix (P * Aᵀ + Q * Bᵀ)) (vecOfMatrix (Q * Aᵀ - P * Bᵀ))

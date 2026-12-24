@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003102
+kind: multilinear
+name: Modular multiplication
+slug: modular-multiplication
+symbol: '(a, b) \mapsto ab \bmod n'
+
+summary: >-
+  The product of two residues modulo n, a bilinear map of rank one over the ring Z/n in the basis 1.
+
+tags: [ring, multiplication]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The modulus $n$.'
+    constraints: ['The modulus n is at least 2.']
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/n$.'
+    constraints: ['R is the ring of integers modulo n.']
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    object: O000951
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: b
+    object: O000951
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: c
+  object: O000951
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000951
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    In the basis $\bar{1}$ of $\mathbb{Z}/n$ over itself, the coordinate of a residue is the residue,
+    and the product of two residues $a$ and $b$, represented by integers in $\{0, \ldots, n - 1\}$,
+    is the remainder of their integer product on division by $n$:
+  expression: >-
+    c \coloneqq ab \bmod n\,.
+
+relationships:
+  - type: specialization-of
+    map: M001454
+    bindings: {n: 1, f: {literal: 'x'}, R: {parameter: R}}
+    description: >-
+      It is multiplication modulo the monic polynomial $x$ of degree one over $\mathbb{Z}/n$.
+
+references: [P001502]
+
+links:
+  Modular arithmetic, Wikipedia: https://en.wikipedia.org/wiki/Modular_arithmetic
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.IntegersModuloN
+  path: definitions/Catalogue/IntegersModuloN.lean
+  declarations:
+    - name: Catalogue.modularMultiplication
+      lines: [21, 24]
+      source: |-
+        /-- Modular multiplication, the bilinear map `(a, b) ↦ ab mod n` of rank one over `ℤ/n`. -/
+        noncomputable def modularMultiplication (n : ℕ) :
+            IntegersModuloN n →ₗ[ZMod n] IntegersModuloN n →ₗ[ZMod n] IntegersModuloN n :=
+          LinearMap.mul (ZMod n) (IntegersModuloN n)

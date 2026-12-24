@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003699
+kind: polynomial
+name: Even exterior algebra squared norm
+slug: even-exterior-algebra-squared-norm
+symbol: 'x \mapsto \langle x\tilde{x} \rangle_0'
+
+summary: >-
+  The scalar part of the product of an element of the even exterior algebra with its reversion, which is the square of its scalar coordinate.
+
+tags: [algebra, associative-algebra, clifford-algebra, local-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The rank of the free module.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000129
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared norm, as an element of $R$.
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000129
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, n\}$ with $|S|$ even and
+    $\tilde{x}$ for its reversion. As in the exterior algebra, only $e_\emptyset\tilde{e}_\emptyset = 1$
+    contributes to the scalar part of $x\tilde{x}$:
+  expression: >-
+    N(x) \coloneqq \langle x\tilde{x} \rangle_0 = x_\emptyset^2\,.
+
+relationships:
+  - type: restriction-of
+    map: M003697
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: It is the squared norm of the exterior algebra restricted to the even exterior algebra.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.evenExteriorAlgebraSquaredNorm
+      lines: [102, 106]
+      source: |-
+        /-- Even exterior algebra squared norm (M003699): `N(x) := ⟨x x̃⟩_0 = x_∅²` for
+        `x ∈ Λ^even(R^n)` (O000129), where the basis element of index `0` is `e_∅ = 1`. -/
+        noncomputable def evenExteriorAlgebraSquaredNorm (n : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ (n - 1))) R :=
+          fun _ => X ⟨0, Nat.two_pow_pos _⟩ ^ 2

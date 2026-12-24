@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002810
+kind: multilinear
+name: Inverse in an isometry group
+slug: isometry-group-inverse
+symbol: 'A \mapsto B^{-1}A^{\mathsf T}B'
+
+summary: >-
+  The inverse of a matrix A that preserves the bilinear form with matrix B, the signed
+  transpose B^-1 A^T B, for the orthogonal, indefinite orthogonal, Lorentz, and symplectic
+  groups.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+objects: [O000853, O000854, O000855, O000856, O000857, O000858, O000863, O000876, O000877]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  B:
+    type: matrix
+    description: 'The matrix $B$ of the form, an invertible $n \times n$ matrix over $R$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    dimension: {expression: 'n^2'}
+    description: >-
+      An $n \times n$ matrix $A$ with $A^{\mathsf T}BA = B$, its entries in row-major
+      order.
+output:
+  symbol: 'A^{-1}'
+  dimension: {expression: 'n^2'}
+  description: >-
+    The inverse, its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $B$ be an invertible $n \times n$ matrix over $R$, and let $A$ be an isometry of
+    the bilinear form with matrix $B$, so that $A^{\mathsf T}BA = B$. Then
+    $B^{-1}A^{\mathsf T}B$ is a left inverse of $A$, hence its inverse, so that the
+    inverse is the linear map
+  expression: >-
+    A^{-1} \coloneqq B^{-1}A^{\mathsf T}B\,,
+
+relationships:
+  - type: uses
+    map: M000636
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It transposes $A$ and conjugates the transpose by the fixed matrix $B$.
+
+references: [P001400, P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OrthogonalGroups
+  path: definitions/Catalogue/OrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.isometryGroupInverse
+      lines: [35, 47]
+      source: |-
+        /-- The inverse in the isometry group of the bilinear form with matrix `B`, the linear map
+        `A ↦ B⁻¹ Aᵀ B` on the entries of `A` in row-major order. -/
+        noncomputable def isometryGroupInverse (n : ℕ) (R : Type*) [CommRing R]
+            (B : Matrix (Fin n) (Fin n) R) : (Fin (n * n) → R) →ₗ[R] (Fin (n * n) → R) where
+          toFun v := vecOfMatrix (B⁻¹ * (LieGroups.unvec v)ᵀ * B)
+          map_add' v w := by
+            have h : LieGroups.unvec (v + w) = LieGroups.unvec v + LieGroups.unvec w := rfl
+            rw [h, Matrix.transpose_add, Matrix.mul_add, Matrix.add_mul]
+            rfl
+          map_smul' c v := by
+            have h : LieGroups.unvec (c • v) = c • LieGroups.unvec v := rfl
+            rw [h, Matrix.transpose_smul, Matrix.mul_smul, Matrix.smul_mul]
+            rfl
+    - name: Catalogue.LieGroups.unvec
+      lines: [31, 33]
+      source: |-
+        /-- The `n × n` matrix with the row-major entries `v`. -/
+        def LieGroups.unvec {R : Type*} {n : ℕ} (v : Fin (n * n) → R) : Matrix (Fin n) (Fin n) R :=
+          Matrix.of fun i j => v (finProdFinEquiv (i, j))

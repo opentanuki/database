@@ -1,0 +1,161 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000712
+name: Heisenberg groups over finite fields
+slug: heisenberg-groups-over-finite-fields
+symbol: 'H_{2n+1}(q)'
+aliases:
+  - 'Finite Heisenberg groups'
+summary: >-
+  The Heisenberg groups H_{2n+1}(q) of order q^(2n+1), the triples (a, b, c) over the finite
+  field 𝔽_q with (a, b, c)(a', b', c') = (a + a', b + b', c + c' + a . b').
+tags:
+  - group
+  - matrix-group
+structure: group
+families: [F000362]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The number $n$ of coordinates of $a$ and of $b$, so that the group has order $q^{2n+1}$.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: formula
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements and $n \geq 1$. The Heisenberg group
+    $H_{2n+1}(q)$ is the set of the triples $(a, b, c)$ with $a, b \in \mathbb{F}_q^n$ and
+    $c \in \mathbb{F}_q$, with the product
+
+    $$(a, b, c)(a', b', c') \coloneqq (a + a',\ b + b',\ c + c' + a \cdot b')\,,$$
+
+    where $a \cdot b' \coloneqq \sum_{i=1}^n a_ib'_i$, so that its order is $q^{2n+1}$, its
+    identity is $(0, 0, 0)$, and the inverse of $(a, b, c)$ is $(-a, -b, -c + a \cdot b)$.
+    Sending $(a, b, c)$ to the $(n + 2) \times (n + 2)$ matrix
+
+    $$\begin{pmatrix} 1 & a & c \\ 0 & I_n & b \\ 0 & 0 & 1 \end{pmatrix}\,,$$
+
+    with $a$ as a row and $b$ as a column, is an isomorphism onto a group of upper
+    unitriangular matrices over $\mathbb{F}_q$.
+
+    The commutator of $(a, b, c)$ and $(a', b', c')$ is $(0, 0, a \cdot b' - a' \cdot b)$,
+    so the center and the derived subgroup are both the subgroup of the elements $(0, 0, c)$,
+    of order $q$. Every element has order dividing $p$ for odd $q = p^k$, and dividing $4$
+    for even $q$.
+
+order: {expression: 'q^(2*n+1)'}
+
+references: [P001300, P001301]
+
+relationships:
+  - type: derived-from
+    object: O000875
+    description: >-
+      The finite Heisenberg group $H_{2n+1}(q)$ is the group of points of the algebraic
+      Heisenberg group $H_{2n+1}$ over the field $\mathbb{F}_q$.
+  - type: isomorphic-to
+    object: O000713
+    bindings: {n: 3, q: {parameter: q}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    description: >-
+      The Heisenberg group $H_3(q)$ is the group $\mathrm{UT}_3(q)$ of upper unitriangular
+      $3 \times 3$ matrices over $\mathbb{F}_q$.
+
+properties:
+  - property: abelian
+    value: false
+    justification: >-
+      The elements $(e_1, 0, 0)$ and $(0, e_1, 0)$ have the commutator $(0, 0, 1)$.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: heis-not-abelian}
+  - property: cyclic
+    value: false
+    justification: >-
+      The group is not abelian.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: heis-not-cyclic}
+  - property: p-group
+    value: true
+    justification: >-
+      The order $q^{2n+1}$ is a power of the characteristic $p$ of $\mathbb{F}_q$.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: heis-p-group}
+  - property: nilpotent
+    value: true
+    justification: >-
+      The derived subgroup is central, so the group has nilpotency class two.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: heis-nilpotent}
+  - property: solvable
+    value: true
+    justification: >-
+      A nilpotent group is solvable.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: heis-solvable}
+  - property: supersolvable
+    value: true
+    justification: >-
+      A finite nilpotent group is supersolvable.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: heis-supersolvable}
+  - property: simple
+    value: false
+    justification: >-
+      The center of order $q$ is a proper nontrivial normal subgroup.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: heis-not-simple}
+  - property: perfect
+    value: false
+    justification: >-
+      The derived subgroup has order $q$, which is smaller than $q^{2n+1}$.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: heis-not-perfect}
+
+links:
+  Heisenberg group, Wikipedia: https://en.wikipedia.org/wiki/Heisenberg_group
+  Heisenberg Group, Wolfram MathWorld: https://mathworld.wolfram.com/HeisenbergGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HeisenbergGroupsOverFiniteFields
+  path: definitions/Catalogue/HeisenbergGroupsOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.HeisenbergGroupsOverFiniteFields
+      lines: [15, 24]
+      source: |-
+        /-- The element `(a, b, c)` of the Heisenberg group `H_{2n+1}(K)`, with `a, b : Fin n → K` and
+        `c : K`. -/
+        @[ext]
+        structure HeisenbergGroupsOverFiniteFields (n : ℕ) (K : Type*) where
+          /-- The first vector `a ∈ K^n`. -/
+          a : Fin n → K
+          /-- The second vector `b ∈ K^n`. -/
+          b : Fin n → K
+          /-- The central coordinate `c ∈ K`. -/
+          c : K
+    - name: Catalogue.HeisenbergGroupsOverFiniteFields.instMul
+      lines: [30, 32]
+      source: |-
+        /-- The product `(a, b, c)(a', b', c') := (a + a', b + b', c + c' + a · b')`. -/
+        instance : Mul (HeisenbergGroupsOverFiniteFields n K) :=
+          ⟨fun x y => ⟨x.a + y.a, x.b + y.b, x.c + y.c + x.a ⬝ᵥ y.b⟩⟩
+    - name: Catalogue.HeisenbergGroupsOverFiniteFields.instGroup
+      lines: [44, 57]
+      source: |-
+        /-- The Heisenberg group over a commutative ring is a group. -/
+        instance : Group (HeisenbergGroupsOverFiniteFields n K) :=
+          Group.ofLeftAxioms
+            (fun x y z => by
+              simp only [mul_def, HeisenbergGroupsOverFiniteFields.mk.injEq, add_assoc, true_and]
+              rw [add_dotProduct, dotProduct_add]
+              ring)
+            (fun x => by
+              show (⟨0 + x.a, 0 + x.b, 0 + x.c + (0 : Fin n → K) ⬝ᵥ x.b⟩ : HeisenbergGroupsOverFiniteFields n K) = x
+              ext <;> simp)
+            (fun x => by
+              show (⟨-x.a + x.a, -x.b + x.b, -x.c + x.a ⬝ᵥ x.b + x.c + (-x.a) ⬝ᵥ x.b⟩ :
+                HeisenbergGroupsOverFiniteFields n K) = ⟨0, 0, 0⟩
+              ext <;> simp only [neg_dotProduct, Pi.add_apply, Pi.neg_apply, Pi.zero_apply] <;> ring)

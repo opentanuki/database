@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000760
+name: Group algebras of finitely generated abelian groups
+slug: finitely-generated-abelian-group-algebras
+symbol: 'R[\mathbb{Z}^r \oplus \mathbb{Z}/d_1 \oplus \cdots \oplus \mathbb{Z}/d_k]'
+aliases:
+  - 'Laurent polynomial rings modulo y_i^(d_i) - 1'
+summary: >-
+  The group algebras of the finitely generated abelian groups ℤ^r ⊕ ℤ/d₁ ⊕ ⋯ ⊕ ℤ/d_k over a
+  commutative ring R, the rings of Laurent polynomials in r variables and polynomials in k
+  variables modulo y_i^(d_i) - 1.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+  - polynomial-quotient
+structure: algebra
+families: [F000370]
+
+parameters:
+  r:
+    type: nonnegative-integer
+    description: 'The rank $r$, the number of infinite cyclic summands.'
+  k:
+    type: nonnegative-integer
+    description: 'The number $k$ of finite cyclic summands.'
+  d:
+    type: tuple
+    description: 'The invariant factors $(d_1, \ldots, d_k)$, the orders of the finite cyclic summands.'
+    constraints: ['Every d_i is at least 2, and d_i divides d_(i+1) for i < k.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $A \coloneqq \mathbb{Z}^r \oplus \mathbb{Z}/d_1 \oplus \cdots \oplus \mathbb{Z}/d_k$
+    be a finitely generated abelian group, written additively, with the elements $(a, b)$
+    for $a \in \mathbb{Z}^r$ and $b_i \in \mathbb{Z}/d_i$. The group algebra $R[A]$ is the
+    free $R$-module with the basis $e_{(a, b)}$ for all elements of $A$ and the product
+
+    $$e_{(a, b)}e_{(a', b')} \coloneqq e_{(a + a',\ b + b')}\,,$$
+
+    extended bilinearly. Sending $e_{(a, b)}$ to the monomial $x_1^{a_1} \cdots x_r^{a_r}
+    y_1^{b_1} \cdots y_k^{b_k}$ identifies $R[A]$ with the quotient
+
+    $$R[x_1^{\pm 1}, \ldots, x_r^{\pm 1}, y_1, \ldots, y_k]/(y_1^{d_1} - 1, \ldots, y_k^{d_k}
+    - 1)$$
+
+    of a ring of Laurent polynomials, so that its product is the convolution of finitely
+    supported functions on $A$. The algebra is infinite-dimensional for $r \geq 1$, and its
+    finite-dimensional pieces are the products of elements supported in boxes of exponents,
+    which are multivariate polynomial products in the free coordinates and cyclic
+    convolutions in the torsion coordinates.
+
+relationships:
+  - type: algebra-of
+    object: O000701
+    bindings: {r: {parameter: r}, k: {parameter: k}, d: {parameter: d}}
+    description: >-
+      It is the group algebra of the finitely generated abelian group $\mathbb{Z}^r \oplus
+      \mathbb{Z}/d_1 \oplus \cdots \oplus \mathbb{Z}/d_k$, with the elements of the group as
+      its basis.
+    proof: {graph: abelian-groups-properties, node: fgab-alg-of}
+  - type: algebra-of
+    object: O000703
+    bindings: {r: {parameter: r}}
+    assumptions:
+      - {parameter: k, predicate: equal, value: 0}
+    description: >-
+      For $k = 0$, it is the group algebra of the free abelian group $\mathbb{Z}^r$, the ring
+      $R[x_1^{\pm 1}, \ldots, x_r^{\pm 1}]$ of Laurent polynomials.
+    proof: {graph: abelian-groups-properties, node: fgab-alg-of-free}
+
+references: [P000314, P001300]
+
+properties:
+  - property: unital
+    value: true
+    justification: >-
+      The basis element $e_0$ of the identity of $A$ is the identity of $R[A]$.
+    references: [P000314]
+    proof: {graph: abelian-groups-properties, node: fgab-alg-unital}
+  - property: associative
+    value: true
+    justification: >-
+      The addition of $A$ is associative, and so is its bilinear extension.
+    references: [P000314]
+    proof: {graph: abelian-groups-properties, node: fgab-alg-associative}
+  - property: commutative
+    value: true
+    justification: >-
+      The group $A$ is abelian, so the basis elements commute.
+    references: [P000314]
+    proof: {graph: abelian-groups-properties, node: fgab-alg-commutative}
+
+links:
+  Group ring, Wikipedia: https://en.wikipedia.org/wiki/Group_ring
+  Laurent polynomial, Wikipedia: https://en.wikipedia.org/wiki/Laurent_polynomial
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FinitelyGeneratedAbelianGroupAlgebras
+  path: definitions/Catalogue/FinitelyGeneratedAbelianGroupAlgebras.lean
+  declarations:
+    - name: OpenTanuki.GroupTheory.FGAbAlgebra
+      module: OpenTanuki.GroupTheory.FGAbelianAlgebra
+      path: lean/OpenTanuki/GroupTheory/FGAbelianAlgebra.lean
+      lines: [20, 22]
+      source: |-
+        /-- The group algebra of the free and cyclic coordinates of a finitely generated abelian group. -/
+        abbrev FGAbAlgebra (R : Type*) [CommRing R] {k : ℕ} (r : ℕ) (d : Fin k → ℕ) :=
+          Structures.MagmaAlgebra R (Multiplicative (FGAb r d))
+    - name: Catalogue.FinitelyGeneratedAbelianGroupAlgebras.basis
+      lines: [12, 16]
+      source: |-
+        /-- The basis `e_g` of `R[A]` indexed by the elements `g` of `A := ℤ^r ⊕ ℤ/d_1 ⊕ ⋯ ⊕ ℤ/d_k`. -/
+        noncomputable def FinitelyGeneratedAbelianGroupAlgebras.basis {k : ℕ} (r : ℕ) (d : Fin k → ℕ)
+            (R : Type*) [CommRing R] :
+            Module.Basis (FinitelyGeneratedAbelianGroups r d) R (OpenTanuki.GroupTheory.FGAbAlgebra R r d) :=
+          MonoidAlgebra.basis _ R

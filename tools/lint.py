@@ -322,9 +322,11 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path):
 
 def check_census(census, records, path):
     """Match a census table to its record: digest, header, row count, and distinct codes."""
-    domain = records[census["domain"]]
-    require(domain.get("cardinality") == census["field"],
-            f"Census over F_{census['field']} names a domain with {domain.get('cardinality')} elements")
+    # a census of finite rings measures each row over its own prime ring and names no domain
+    if census["field"] != "prime-ring":
+        domain = records[census["domain"]]
+        require(domain.get("cardinality") == census["field"],
+                f"Census over F_{census['field']} names a domain with {domain.get('cardinality')} elements")
     local_file(path, census["generator"])
     table = local_file(path, census["table"])
     require(hashlib.sha256(table.read_bytes()).hexdigest() == census["sha256"], f"{census['table']} does not match its sha256")

@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000955
+name: Finite Boolean rings
+slug: finite-boolean-rings
+symbol: '\mathbb{F}_2^n'
+aliases:
+  - Boolean rings of subsets
+  - Power set rings
+summary: >-
+  The Boolean ring of the subsets of an n-element set, with symmetric difference as addition and
+  intersection as multiplication, which is the product of n copies of the field with two elements.
+tags: [ring]
+structure: ring
+families: [F000411]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The number $n$ of points of the underlying set.'
+  K:
+    type: finite-field
+    domain: D000003
+    description: 'The field $\mathbb{F}_2$ with two elements.'
+
+base_ring: K
+
+construction:
+  type: formula
+  definition: |
+    A Boolean ring is a ring in which every element $a$ satisfies $a^2 = a$; every Boolean ring is
+    commutative of characteristic $2$, and every finite one is isomorphic to the ring of the subsets
+    of a finite set, with symmetric difference as addition and intersection as multiplication. For
+    the set $\{1, \ldots, n\}$ this ring is the product $\mathbb{F}_2^n$ of $n$ copies of
+    $K \coloneqq \mathbb{F}_2$, of order $2^n$, with basis the minimal idempotents
+    $e_1, \ldots, e_n$, the singletons, which multiply by $e_ie_i = e_i$ and $e_ie_j = 0$ for
+    $i \neq j$. The subset with indicator vector $(a_1, \ldots, a_n)$ is the element
+    $a_1e_1 + \cdots + a_ne_n$, and the Boolean operations are recovered by
+    $a \vee b \coloneqq a + b + ab$, $a \wedge b \coloneqq ab$, and $\neg a \coloneqq 1 + a$.
+
+dimension: {expression: 'n'}
+order: {expression: '2^n'}
+
+references: [P000313]
+
+relationships:
+  - type: specialization-of
+    object: O000106
+    bindings: {k: {parameter: n}, sizes: {literal: '(1, ..., 1)'}, R: {parameter: K}}
+    description: >-
+      It is the product of $n$ copies of the matrix algebra $M_1(\mathbb{F}_2) = \mathbb{F}_2$.
+  - type: isomorphic-to
+    object: O000647
+    bindings: {S: {literal: 'a semilattice of order n'}, R: {parameter: K}}
+    description: >-
+      The algebra over $\mathbb{F}_2$ of every semilattice of order $n$ is isomorphic to the Boolean
+      ring $\mathbb{F}_2^n$, by Solomon's theorem.
+  - type: uses
+    object: O000009
+    description: >-
+      The group algebra of the additive group of $\mathbb{F}_2^n$ over a base ring $S$ is the
+      algebra $S[C_2^n]$ of the elementary abelian group of order $2^n$.
+
+properties:
+  - property: unital
+    value: true
+    justification: 'The element $e_1 + \cdots + e_n$ is the identity.'
+    proof: {graph: finite-rings-and-fields-properties, node: bool-unital}
+  - property: associative
+    value: true
+    justification: Multiplication is coordinatewise.
+    proof: {graph: finite-rings-and-fields-properties, node: bool-associative}
+  - property: commutative
+    value: true
+    justification: Multiplication is coordinatewise.
+    proof: {graph: finite-rings-and-fields-properties, node: bool-commutative}
+  - property: finite
+    value: true
+    justification: 'The ring has $2^n$ elements.'
+    proof: {graph: finite-rings-and-fields-properties, node: bool-finite}
+  - property: idempotent
+    value: true
+    justification: 'Every coordinate $a_i$ of $\mathbb{F}_2$ satisfies $a_i^2 = a_i$.'
+    proof: {graph: finite-rings-and-fields-properties, node: bool-idempotent}
+  - property: reduced
+    value: true
+    justification: 'Every element satisfies $a^2 = a$, so $a^m = a$ for all $m \geq 1$.'
+    proof: {graph: finite-rings-and-fields-properties, node: bool-reduced}
+  - property: semisimple
+    value: true
+    justification: 'It is a product of $n$ copies of the field $\mathbb{F}_2$.'
+    proof: {graph: finite-rings-and-fields-properties, node: bool-semisimple}
+  - property: frobenius
+    value: true
+    justification: >-
+      The bilinear form $(a, b) \mapsto \sum_i a_ib_i$ is nondegenerate and satisfies
+      $\langle ab, c \rangle = \langle a, bc \rangle$.
+    proof: {graph: finite-rings-and-fields-properties, node: bool-frobenius}
+  - property: artinian
+    value: true
+    justification: A finite ring has no infinite chain of ideals.
+    proof: {graph: finite-rings-and-fields-properties, node: bool-artinian}
+  - property: noetherian
+    value: true
+    justification: A finite ring has no infinite chain of ideals.
+    proof: {graph: finite-rings-and-fields-properties, node: bool-noetherian}
+  - property: field
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: 'For $n = 1$ the ring is $\mathbb{F}_2$.'
+    proof: {graph: finite-rings-and-fields-properties, node: bool-field-one}
+  - property: field
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: 'The nonzero elements $e_1$ and $e_2$ satisfy $e_1e_2 = 0$.'
+    proof: {graph: finite-rings-and-fields-properties, node: bool-not-field}
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: 'For $n = 1$ the ring is the field $\mathbb{F}_2$.'
+    proof: {graph: finite-rings-and-fields-properties, node: bool-local-one}
+  - property: local
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The kernels of the projections onto the first and the second coordinate are distinct maximal
+      ideals.
+    proof: {graph: finite-rings-and-fields-properties, node: bool-not-local}
+
+links:
+  Boolean ring, Wikipedia: https://en.wikipedia.org/wiki/Boolean_ring
+  Boolean Ring, Wolfram MathWorld: https://mathworld.wolfram.com/BooleanRing.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FiniteBooleanRings
+  path: definitions/Catalogue/FiniteBooleanRings.lean
+  declarations:
+    - name: Catalogue.FiniteBooleanRings
+      lines: [13, 17]
+      source: |-
+        /-- The finite Boolean ring `𝔽_2^n`, the product of `n` copies of the field with two elements,
+        isomorphic to the ring of the subsets of an `n`-element set with symmetric difference and
+        intersection. -/
+        abbrev FiniteBooleanRings (n : ℕ) : Type :=
+          Fin n → ZMod 2
+    - name: Catalogue.FiniteBooleanRings.basis
+      lines: [19, 22]
+      source: |-
+        /-- The basis of minimal idempotents `e_1, …, e_n` of `𝔽_2^n`, the indicator vectors of the
+        singletons. -/
+        noncomputable def FiniteBooleanRings.basis (n : ℕ) : Basis (Fin n) (ZMod 2) (FiniteBooleanRings n) :=
+          Pi.basisFun (ZMod 2) (Fin n)

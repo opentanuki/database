@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003112
+kind: multilinear
+name: Hurwitz quaternion multiplication
+slug: hurwitz-quaternion-multiplication
+symbol: '(q, r) \mapsto qr'
+
+summary: >-
+  The product of two Hurwitz quaternions, computed over the integers in the integral basis 1, i, j,
+  and h = (1 + i + j + k)/2.
+
+tags: [ring, quaternion-algebra, multiplication]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: q
+    object: O000967
+    bindings: {R: {parameter: R}}
+  - symbol: r
+    object: O000967
+    bindings: {R: {parameter: R}}
+output:
+  symbol: s
+  object: O000967
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000967
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    The product is the quaternion product, extended bilinearly from the products of the basis
+    elements $1, i, j, h$ listed in the construction of the Hurwitz quaternions, such as
+    $ih = h - 1 - j$ and $h^2 = h - 1$, all of which have integer coordinates:
+  expression: >-
+    s \coloneqq qr\,.
+
+relationships:
+  - type: restriction-of
+    map: M000001
+    bindings: {R: D000015}
+    description: >-
+      It is quaternion multiplication over the rational numbers, restricted to the Hurwitz order
+      and written in the basis $1, i, j, h$.
+
+references: [P000450, P001123]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HurwitzQuaternions
+  path: definitions/Catalogue/HurwitzQuaternions.lean
+  declarations:
+    - name: Catalogue.hurwitzQuaternionMultiplication
+      lines: [36, 39]
+      source: |-
+        /-- Hurwitz quaternion multiplication, the bilinear map `(q, r) ↦ qr` over `ℤ`. -/
+        noncomputable def hurwitzQuaternionMultiplication :
+            HurwitzQuaternions →ₗ[ℤ] HurwitzQuaternions →ₗ[ℤ] HurwitzQuaternions :=
+          LinearMap.mul ℤ HurwitzQuaternions

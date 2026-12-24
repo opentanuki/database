@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002807
+kind: polynomial
+name: Special linear group conjugation
+slug: special-linear-group-conjugation
+symbol: '(A, B) \mapsto AB\operatorname{adj}(A)'
+
+summary: >-
+  Conjugation (A, B) -> A B A^-1 in the special linear group SL_n, with the inverse
+  written as the adjugate.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n+1'}
+  multidegree: [{expression: 'n'}, 1]
+  homogeneous: true
+operation: conjugation-action
+objects: [O000883]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000851
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2'}
+    description: >-
+      The conjugating point, its entries in row-major order.
+  - symbol: 'B'
+    object: O000851
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2'}
+    description: >-
+      The conjugated point, its entries in row-major order.
+output:
+  symbol: 'ABA^{-1}'
+  object: O000851
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2'}
+  description: >-
+    The conjugate, its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ be points of the special linear group $\mathrm{SL}_n(R)$ and let
+    $\operatorname{adj}(A)$ be the adjugate of $A$, which is $A^{-1}$. Since the inputs
+    are points of the group, the map is compared with other polynomial maps only at such
+    points, where the defining equations of the group may be used. Conjugating $B$ by $A$
+    gives
+  expression: >-
+    ABA^{-1} \coloneqq AB\operatorname{adj}(A)\,.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialLinearGroups
+  path: definitions/Catalogue/SpecialLinearGroups.lean
+  declarations:
+    - name: Catalogue.specialLinearGroupConjugation
+      lines: [36, 39]
+      source: |-
+        /-- Conjugation in `SL_n`, `(A, B) ↦ A B adj(A)`, on the entries of `A` and then of `B`. -/
+        noncomputable def specialLinearGroupConjugation (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n) → MvPolynomial (Fin (n * n + n * n)) R :=
+          slConjPoly n R

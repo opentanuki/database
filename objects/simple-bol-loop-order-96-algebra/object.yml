@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000615
+name: Algebra of the simple Bol loop of order 96
+slug: simple-bol-loop-order-96-algebra
+symbol: 'R[B_{96}]'
+summary: 'The loop algebra of the simple Bol loop of order 96 and exponent two, of dimension 96.'
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+structure: algebra
+families: [F000186]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $B_{96}$ be the simple right Bol loop of order $96$ on the set $K$ of permutations of
+    its record. Order $K$ with the identity first, then the fifteen other elements of $J_0$,
+    then the eighty involutions outside $[G, G]J$, each group in the lexicographic order of the
+    image lists $(1\pi, \ldots, 40\pi)$. The loop algebra $R[B_{96}]$ over a commutative ring
+    $R$ with identity is the free $R$-module with basis $[\pi]$ for $\pi \in K$, in this order,
+    and the product $[\pi][\sigma] \coloneqq [\pi \circ \sigma]$, extended bilinearly, so that
+    its dimension is $96$.
+
+dimension: 96
+
+references: [P001106]
+
+relationships:
+  - type: algebra-of
+    object: O000614
+    bindings: {}
+    description: >-
+      It is the loop algebra of the simple Bol loop $B_{96}$ of order 96, with the elements of
+      the loop as its basis.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element of the identity permutation is the identity.
+    proof: {graph: simple-bol-loop-order-96-properties, node: bol96-alg-unital}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The loop $B_{96}$ is not associative, and over a nonzero ring the basis elements are
+      independent, so a nonassociative triple of the loop gives a nonassociative triple of
+      basis elements.
+    proof: {graph: simple-bol-loop-order-96-properties, node: bol96-alg-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The loop $B_{96}$ is not commutative, and over a nonzero ring the basis elements are
+      independent, so two noncommuting elements give noncommuting basis elements.
+    proof: {graph: simple-bol-loop-order-96-properties, node: bol96-alg-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SimpleBolLoopOrder96Algebra
+  path: definitions/Catalogue/SimpleBolLoopOrder96Algebra.lean
+  declarations:
+    - name: Catalogue.SimpleBolLoopOrder96Algebra
+      lines: [12, 16]
+      source: |-
+        /-- The loop algebra `R[B_96]` of the simple Bol loop of order 96, over a commutative ring `R`: the
+        free `R`-module with basis `[π]` for the 96 elements `π` of the loop and the product `[π][σ] := [π
+        ∘ σ]`. -/
+        abbrev SimpleBolLoopOrder96Algebra (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (SimpleBolLoopOrder96)
+    - name: Catalogue.SimpleBolLoopOrder96Algebra.basis
+      lines: [18, 21]
+      source: |-
+        /-- The basis of `R[B_96]` in the numbering of the elements of the loop of the record. -/
+        noncomputable def SimpleBolLoopOrder96Algebra.basis (R : Type*) [CommRing R] :
+            Basis (Fin (96)) R (SimpleBolLoopOrder96Algebra R) :=
+          MagmaAlgebra.basis R (SimpleBolLoopOrder96) (SimpleBolLoopOrder96.equiv)
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M
+    - name: OpenTanuki.Structures.MagmaAlgebra.basis
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [18, 21]
+      source: |-
+        /-- The magma basis, ordered by an enumeration of its elements. -/
+        noncomputable def MagmaAlgebra.basis (M : Type*) [Mul M] (e : M ≃ Fin n) :
+            Basis (Fin n) R (MagmaAlgebra R M) :=
+          (MonoidAlgebra.basis M R).reindex e

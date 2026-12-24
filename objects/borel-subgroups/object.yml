@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000872
+name: Borel subgroups
+slug: borel-subgroups
+symbol: 'B_n(R)'
+aliases:
+  - 'Groups of invertible upper triangular matrices'
+  - 'Standard Borel subgroups of GL_n'
+summary: >-
+  The Borel subgroup B_n of the invertible upper triangular n by n matrices, an affine
+  algebraic group over a commutative ring R whose coordinates are the entries on and above
+  the diagonal and the inverse of their product along the diagonal.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000394]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. For every commutative $R$-algebra $S$, the Borel subgroup $B_n(S)$
+    is the group of the invertible upper triangular $n \times n$ matrices $U$ over $S$,
+    those with $U_{ij} = 0$ for $i > j$ and every diagonal entry a unit. As an affine
+    algebraic group over $R$, $B_n$ has as coordinates the $n(n+1)/2$ entries $u_{ij}$
+    with $i \leq j$, ordered by rows, followed by a coordinate $\delta$ for the inverse
+    of the determinant $u_{11}u_{22}\cdots u_{nn}$, subject to the single equation
+
+    $$\delta\,u_{11}u_{22}\cdots u_{nn} = 1\,.$$
+
+    In these $n(n+1)/2 + 1$ coordinates the group law and the inverse are polynomial,
+
+    $$(U, \delta)(V, \delta') = (UV, \delta\delta')\,, \qquad
+      (U, \delta)^{-1} = (\delta\operatorname{adj}(U),\ u_{11}u_{22}\cdots u_{nn})\,,$$
+
+    where the adjugate of an upper triangular matrix is upper triangular. The group
+    $B_n$ is the stabilizer in $\mathrm{GL}_n$ of the flag of coordinate subspaces, and
+    over an algebraically closed field it is a maximal connected solvable subgroup of
+    $\mathrm{GL}_n$. Over the field $\mathbb{F}_q$ with $q$ elements its points form the
+    finite Borel subgroup $B_n(q)$, of order $(q - 1)^n q^{n(n-1)/2}$.
+
+references: [P001400, P001401]
+
+relationships:
+  - type: derived-from
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Borel subgroup $B_n(R)$ is the subgroup of the general linear group
+      $\mathrm{GL}_n(R)$ of the upper triangular matrices.
+  - type: derived-from
+    object: O000101
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Borel subgroup $B_n(R)$ is the group of units of the algebra $T_n(R)$ of upper
+      triangular matrices.
+
+properties:
+  - property: solvable
+    value: true
+    justification: >-
+      The commutator of two invertible upper triangular matrices is unitriangular, and
+      the unitriangular group is nilpotent, so $B_n(S)$ is solvable for every $S$.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: borel-solvable}
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $B_1(S)$ is the group of units of the commutative ring $S$.
+    references: [P001401]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: borel-abelian-one}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The matrices $I + E_{12}$ and $I + E_{23}$ do not commute, since their product in
+      one order is $I + E_{12} + E_{23} + E_{13}$ and in the other $I + E_{12} + E_{23}$.
+    references: [P001401]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: borel-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, $B_n$ is the product of the torus of diagonal
+      matrices and the affine space of strictly upper triangular entries as a variety.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: borel-connected}
+  - property: reductive
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, the unitriangular matrices form a connected
+      unipotent normal subgroup of $B_n$, which is not trivial when $n \geq 2$.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: borel-not-reductive}
+
+links:
+  Borel subgroup, Wikipedia: https://en.wikipedia.org/wiki/Borel_subgroup
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.BorelSubgroups
+  path: definitions/Catalogue/BorelSubgroups.lean
+  declarations:
+    - name: Catalogue.BorelSubgroups
+      lines: [18, 21]
+      source: |-
+        /-- The Borel subgroup `B_n` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the invertible upper triangular `n × n` matrices over `S`. -/
+        noncomputable abbrev BorelSubgroups (n : ℕ) (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R n :=
+          MatrixAlgGroup.borel.{u, v} R n

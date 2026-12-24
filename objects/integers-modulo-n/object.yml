@@ -1,0 +1,180 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000951
+name: Integers modulo n
+slug: integers-modulo-n
+symbol: '\mathbb{Z}/n'
+aliases:
+  - Ring of integers modulo n
+  - Residue class ring modulo n
+summary: >-
+  The ring of residues of the integers modulo n, of order n, which is a field exactly when n is
+  prime and a local ring exactly when n is a prime power.
+tags: [ring]
+structure: ring
+families: [F000411]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The modulus $n$.'
+    constraints: ['The modulus n is at least 2.']
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/n$ itself, over which it is a free module of rank one.'
+    constraints: ['R is the ring of integers modulo n.']
+
+base_ring: R
+
+construction:
+  type: quotient
+  definition: |
+    The ring $\mathbb{Z}/n$ of integers modulo $n$ is the quotient $\mathbb{Z}/n\mathbb{Z}$ of the
+    integers by the ideal of multiples of $n$. Its elements are the $n$ residue classes
+    $\bar{a} \coloneqq a + n\mathbb{Z}$, represented by $0, 1, \ldots, n - 1$, which add and
+    multiply as integers followed by reduction modulo $n$, and it is the prime ring of every ring of
+    characteristic $n$. As a module over itself the ring $\mathbb{Z}/n$ is free of rank one with
+    basis $\bar{1}$, so that its product is the bilinear map $(a, b) \mapsto ab$ of rank one.
+
+    For the factorization $n = p_1^{e_1} \cdots p_s^{e_s}$ into powers of distinct primes, the
+    Chinese remainder theorem gives the isomorphism
+    $\mathbb{Z}/n \cong \mathbb{Z}/p_1^{e_1} \times \cdots \times \mathbb{Z}/p_s^{e_s}$, under which
+    the units of $\mathbb{Z}/n$, the residues prime to $n$, form a group of order $\varphi(n)$.
+
+dimension: 1
+basis: ['1']
+order: {expression: 'n'}
+
+references: [P001500, P001502]
+
+relationships:
+  - type: derived-from
+    object: O000950
+    bindings: {R: D000002}
+    description: >-
+      It is the quotient of the integers by the ideal $n\mathbb{Z}$.
+  - type: specialization-of
+    object: O000395
+    bindings: {n: 1, f: {literal: 'x'}, R: {parameter: R}}
+    description: >-
+      It is the quotient $R[x]/(x)$ of the polynomial ring over $R = \mathbb{Z}/n$ by $x$.
+  - type: isomorphic-to
+    object: O000952
+    bindings: {p: {parameter: n}, r: 1, g: {literal: 'y'}, K: {parameter: R}}
+    assumptions:
+      - {parameter: n, predicate: prime}
+    description: >-
+      When $n = p$ is prime, the ring $\mathbb{Z}/p$ is the prime field $\mathbb{F}_p$.
+  - type: isomorphic-to
+    object: O000953
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n = p^k$ is a power of a prime $p$'}
+    description: >-
+      When $n = p^k$ is a prime power, the ring $\mathbb{Z}/p^k$ is the Galois ring
+      $\mathrm{GR}(p^k, 1)$ of rank one.
+  - type: uses
+    object: O000355
+    description: >-
+      The group algebra of the additive group of $\mathbb{Z}/n$ over a base ring $S$ is the cyclic
+      group algebra $S[C_n]$, whose product is cyclic convolution of length $n$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The residue $\bar{1}$ is the identity.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $\mathbb{Z}$ to the quotient.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $\mathbb{Z}$ to the quotient.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-commutative}
+  - property: finite
+    value: true
+    justification: The ring has the $n$ elements $\bar{0}, \ldots, \overline{n - 1}$.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-finite}
+  - property: field
+    value: true
+    assumptions:
+      - {parameter: n, predicate: prime}
+    justification: >-
+      For a prime $n$ and an integer $a$ not divisible by $n$, Bézout's identity $ab + nc = 1$ gives
+      the inverse $\bar{b}$ of $\bar{a}$, while for $n = ab$ with $1 < a, b < n$ the nonzero residues
+      $\bar{a}$ and $\bar{b}$ have product $0$, so the ring is a field exactly when $n$ is prime.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-field-iff}
+  - property: integral-domain
+    value: true
+    assumptions:
+      - {parameter: n, predicate: prime}
+    justification: >-
+      Every field is an integral domain, while for $n = ab$ with $1 < a, b < n$ the residues
+      $\bar{a}$ and $\bar{b}$ are zero divisors, so the ring is an integral domain exactly when $n$
+      is prime.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-integral-domain-iff}
+  - property: principal-ideal-domain
+    value: true
+    assumptions:
+      - {parameter: n, predicate: prime}
+    justification: >-
+      A field is a principal ideal domain, and for composite $n$ the ring is not an integral domain,
+      although every ideal of $\mathbb{Z}/n$ is principal.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-pid-iff}
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n = p^k$ is a power of a prime $p$'}
+    justification: >-
+      For $n = p^k$ every residue prime to $p$ is a unit, so the residues divisible by $p$ form the
+      unique maximal ideal, while for two distinct primes $p$ and $q$ dividing $n$ the residues
+      $\bar{p}$ and $\bar{q}$ generate distinct maximal ideals, so the ring is local exactly when
+      $n$ is a prime power.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-local-iff}
+  - property: reduced
+    value: true
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n$ is squarefree'}
+    justification: >-
+      For squarefree $n$ the Chinese remainder theorem makes $\mathbb{Z}/n$ a product of fields,
+      which has no nonzero nilpotent elements, while if $p^2$ divides $n$ the residue of $n/p$ is
+      nonzero with square $0$, so the ring is reduced exactly when $n$ is squarefree.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-reduced-iff}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n$ is squarefree'}
+    justification: >-
+      For squarefree $n$ the ring is the product of the fields $\mathbb{Z}/p$ for the primes $p$
+      dividing $n$, while if $p^2$ divides $n$ the residue of $n/p$ spans a nonzero nilpotent
+      ideal, so the ring is semisimple exactly when $n$ is squarefree.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-semisimple-iff}
+  - property: artinian
+    value: true
+    justification: A finite ring has no infinite chain of ideals.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-artinian}
+  - property: noetherian
+    value: true
+    justification: A finite ring has no infinite chain of ideals.
+    proof: {graph: finite-rings-and-fields-properties, node: zmod-noetherian}
+
+links:
+  Modular arithmetic, Wikipedia: https://en.wikipedia.org/wiki/Modular_arithmetic
+  Congruence, Wolfram MathWorld: https://mathworld.wolfram.com/Congruence.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.IntegersModuloN
+  path: definitions/Catalogue/IntegersModuloN.lean
+  declarations:
+    - name: Catalogue.IntegersModuloN
+      lines: [13, 15]
+      source: |-
+        /-- The ring `ℤ/n` of integers modulo `n`, the quotient of the integers by the ideal of multiples
+        of `n`. -/
+        abbrev IntegersModuloN (n : ℕ) : Type := ZMod n
+    - name: Catalogue.IntegersModuloN.basis
+      lines: [17, 19]
+      source: |-
+        /-- The basis `1` of `ℤ/n` over itself. -/
+        noncomputable def IntegersModuloN.basis (n : ℕ) : Basis (Fin 1) (ZMod n) (IntegersModuloN n) :=
+          Basis.singleton (Fin 1) (ZMod n)

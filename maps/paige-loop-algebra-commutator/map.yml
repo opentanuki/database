@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002204
+kind: multilinear
+name: Paige loop algebra commutator
+slug: paige-loop-algebra-commutator
+symbol: '[x, y]'
+
+summary: 'The commutator xy - yx of two elements of the algebra of the Paige loop M*(q).'
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+
+parameters:
+  q:
+    type: prime-power
+    description: 'The number of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000601
+    bindings: {q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000601
+    bindings: {q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000601
+  bindings: {q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000601
+  bindings: {q: {parameter: q}, R: {parameter: R}}
+  operation: commutator
+  description: 'The commutator of two elements $x$ and $y$ of $R[M^*(q)]$ is'
+  expression: >-
+    z \coloneqq xy - yx\,.
+
+relationships:
+  - type: derived-from
+    map: M002200
+    bindings: {q: {parameter: q}, R: {parameter: R}}
+    description: It is the difference of the products of the two factors in both orders.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.PaigeLoopAlgebras
+  path: definitions/Catalogue/PaigeLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.paigeLoopAlgebraCommutator
+      lines: [47, 50]
+      source: |-
+        /-- The commutator of `R[M*(q)]`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def paigeLoopAlgebraCommutator (F : Type*) [Field F] (R : Type*) [CommRing R] :
+            PaigeLoopAlgebras F R →ₗ[R] PaigeLoopAlgebras F R →ₗ[R] PaigeLoopAlgebras F R :=
+          MagmaAlgebra.commutatorMap (M := PaigeLoops F) R
+    - name: OpenTanuki.Structures.MagmaAlgebra.commutatorMap
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [62, 65]
+      source: |-
+        /-- The bilinear commutator of a magma algebra. -/
+        noncomputable def MagmaAlgebra.commutatorMap :
+            MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M :=
+          LinearMap.mul R (MagmaAlgebra R M) - (LinearMap.mul R (MagmaAlgebra R M)).flip

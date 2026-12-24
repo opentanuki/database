@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000950
+name: Integers
+slug: integers
+symbol: '\mathbb{Z}'
+aliases:
+  - Rational integers
+  - Ring of integers of the rational numbers
+summary: >-
+  The ring of integers, which admits exactly one homomorphism of unital rings into every unital
+  ring and is a free module of rank one over itself.
+tags: [ring]
+structure: ring
+families: [F000413]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$, over which the integers form a free module of rank one.'
+
+base_ring: R
+
+construction:
+  type: formula
+  definition: |
+    The integers $\mathbb{Z} = \{\ldots, -2, -1, 0, 1, 2, \ldots\}$ form the commutative ring with
+    identity that admits exactly one homomorphism of unital rings into every unital ring, so that
+    every ring is an algebra over $\mathbb{Z}$ in exactly one way. As a module over itself the ring
+    $\mathbb{Z}$ is free of rank one with basis $1$, the coordinate of an integer $a$ is $a$ itself,
+    and the product is the bilinear map $(a, b) \mapsto ab$, whose structure tensor is the single
+    entry $1$.
+
+dimension: 1
+basis: ['1']
+
+references: [P001500, P001502]
+
+relationships:
+  - type: specialization-of
+    object: O000395
+    bindings: {n: 1, f: {literal: 'x'}, R: {parameter: R}}
+    description: >-
+      It is the quotient $\mathbb{Z}[x]/(x)$ of the polynomial ring by the monic polynomial $x$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-unital}
+  - property: associative
+    value: true
+    justification: Multiplication of integers is associative.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-associative}
+  - property: commutative
+    value: true
+    justification: Multiplication of integers is commutative.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-commutative}
+  - property: integral-domain
+    value: true
+    justification: A product of two nonzero integers is nonzero.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-integral-domain}
+  - property: euclidean-domain
+    value: true
+    justification: >-
+      Division with remainder writes $a = qb + r$ with $|r| < |b|$ for every integer $a$ and every
+      nonzero integer $b$, so the absolute value is a Euclidean function.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-euclidean}
+  - property: principal-ideal-domain
+    value: true
+    justification: >-
+      Every Euclidean domain is a principal ideal domain, and every ideal of $\mathbb{Z}$ is
+      $n\mathbb{Z}$ for its least positive element $n$, or zero.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-pid}
+  - property: unique-factorization-domain
+    value: true
+    justification: >-
+      Every nonzero integer other than $\pm 1$ is a product of primes, uniquely up to order and
+      signs, which is the fundamental theorem of arithmetic.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-ufd}
+  - property: dedekind-domain
+    value: true
+    justification: Every principal ideal domain that is not a field is a Dedekind domain.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-dedekind}
+  - property: noetherian
+    value: true
+    justification: Every ideal of $\mathbb{Z}$ is principal, hence finitely generated.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-noetherian}
+  - property: artinian
+    value: false
+    justification: >-
+      The ideals $2\mathbb{Z} \supset 4\mathbb{Z} \supset 8\mathbb{Z} \supset \cdots$ form a strictly
+      descending chain that does not stabilize.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-not-artinian}
+  - property: field
+    value: false
+    justification: The integer $2$ has no inverse in $\mathbb{Z}$.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-not-field}
+  - property: local
+    value: false
+    justification: >-
+      The ideals $2\mathbb{Z}$ and $3\mathbb{Z}$ are two distinct maximal ideals.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-not-local}
+  - property: reduced
+    value: true
+    justification: An integral domain has no nonzero nilpotent elements.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-reduced}
+  - property: finite
+    value: false
+    justification: The integers $0, 1, 2, \ldots$ are pairwise distinct.
+    proof: {graph: orders-and-rings-of-integers-properties, node: int-infinite}
+
+links:
+  Integer, Wikipedia: https://en.wikipedia.org/wiki/Integer
+  Integer, Wolfram MathWorld: https://mathworld.wolfram.com/Integer.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Integers
+  path: definitions/Catalogue/Integers.lean
+  declarations:
+    - name: Catalogue.Integers
+      lines: [13, 15]
+      source: |-
+        /-- The integers `ℤ`, the commutative ring with identity that admits exactly one homomorphism of
+        unital rings into every unital ring. -/
+        abbrev Integers : Type := ℤ
+    - name: Catalogue.Integers.basis
+      lines: [17, 19]
+      source: |-
+        /-- The basis `1` of the integers over themselves. -/
+        noncomputable def Integers.basis : Basis (Fin 1) ℤ Integers :=
+          Basis.singleton (Fin 1) ℤ

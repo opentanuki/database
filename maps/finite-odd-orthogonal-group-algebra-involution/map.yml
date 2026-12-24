@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002475
+kind: multilinear
+name: Group algebra involution for the odd-dimensional orthogonal groups over finite fields
+slug: finite-odd-orthogonal-group-algebra-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the group O_2n+1(q), an involutive anti-automorphism
+  of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Witt index $n$, so that the matrices have size $(2n+1) \times (2n+1)$.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+    constraints: ['The number q is odd.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000773
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000773
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000773
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq \mathrm{O}_{2n+1}(q)$. The involution
+    sends each basis element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the odd-dimensional orthogonal group O_2n+1(q)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      \mathrm{O}_{2n+1}(q)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields
+  path: definitions/Catalogue/OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.finiteOddOrthogonalGroupAlgebraInvolution
+      lines: [38, 41]
+      source: |-
+        /-- The involution of `R[G]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def finiteOddOrthogonalGroupAlgebraInvolution (n : ℕ) (K : Type) [Field K] (R : Type*) [CommRing R] :
+            OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields n K R →ₗ[R] OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields n K R :=
+          GroupTheory.invol

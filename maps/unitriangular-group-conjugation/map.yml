@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002855
+kind: polynomial
+name: Unitriangular group conjugation
+slug: unitriangular-group-conjugation
+symbol: '(N, M) \mapsto (I + N)M(I + N)^{-1}'
+
+summary: >-
+  Conjugation in the unitriangular group UT_n in the coordinates of the entries above the
+  diagonal.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n'}
+  multidegree: [{expression: 'n-1'}, 1]
+  homogeneous: false
+operation: conjugation-action
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'N'
+    object: O000874
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n*(n-1)/2'}
+    description: >-
+      The conjugating point $I + N$, the entries $N_{ij}$ with $i < j$ in lexicographic
+      order.
+  - symbol: 'M'
+    object: O000874
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n*(n-1)/2'}
+    description: >-
+      The conjugated point $I + M$, the entries $M_{ij}$ with $i < j$ in lexicographic
+      order.
+output:
+  symbol: '(I + N)M(I + N)^{-1}'
+  object: O000874
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n*(n-1)/2'}
+  description: >-
+    The conjugate minus the identity, its entries above the diagonal in lexicographic
+    order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Points $I + N$ and $I + M$ of the unitriangular group $\mathrm{UT}_n(R)$ are stored by
+    the entries above the diagonal of $N$ and $M$, in lexicographic order of $(i, j)$.
+    Since $(I + N)(I + M)(I + N)^{-1} = I + (I + N)M(I + N)^{-1}$ and $N^n = 0$, the
+    conjugate has the coordinates
+  expression: >-
+    (I + N)M(I + N)^{-1} \coloneqq (I + N)\,M\,\Bigl(I + \sum_{k=1}^{n-1}(-N)^k\Bigr)\,.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitriangularGroups
+  path: definitions/Catalogue/UnitriangularGroups.lean
+  declarations:
+    - name: Catalogue.unitriangularGroupConjugation
+      lines: [49, 55]
+      source: |-
+        /-- Conjugation in `UT_n`, `(I + N)(I + M)(I + N)⁻¹ - I = (I + N) M (I + ∑_{k=1}^{n-1} (-N)^k)`, on
+        the coordinates of `N` followed by those of `M`. -/
+        noncomputable def unitriangularGroupConjugation (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * (n - 1) / 2) → MvPolynomial (Fin (n * (n - 1) / 2 + n * (n - 1) / 2)) R :=
+          let N := LieGroups.strictOfCoords n fun a => X (Fin.castAdd (n * (n - 1) / 2) a)
+          let M := LieGroups.strictOfCoords n fun a => X (Fin.natAdd (n * (n - 1) / 2) a)
+          LieGroups.strictEntries n ((1 + N) * M * (1 + ∑ k ∈ Finset.Ico 1 n, (-N) ^ k))

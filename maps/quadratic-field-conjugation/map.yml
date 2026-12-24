@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003103
+kind: multilinear
+name: Quadratic field conjugation
+slug: quadratic-field-conjugation
+symbol: 'a + b\sqrt{d} \mapsto a - b\sqrt{d}'
+aliases:
+  - Galois conjugation of a quadratic field
+
+summary: >-
+  The nontrivial automorphism of the quadratic field Q(√d), which negates the coordinate of the
+  square root of d and is linear over the rational numbers.
+
+tags: [field, number-field, field-extension]
+
+parameters:
+  d:
+    type: integer
+    description: 'The integer $d$ whose square root is adjoined.'
+    constraints: ['The integer d is not a square.']
+  K:
+    type: field
+    domain: D000015
+    description: 'The field $\mathbb{Q}$ of rational numbers.'
+
+base_ring: K
+
+inputs:
+  - symbol: z
+    object: O000957
+    bindings: {d: {parameter: d}, K: {parameter: K}}
+output:
+  symbol: '\bar{z}'
+  object: O000957
+  bindings: {d: {parameter: d}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000957
+  bindings: {d: {parameter: d}, K: {parameter: K}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + b\sqrt{d}$ in the basis $1, \sqrt{d}$. The conjugate of $z$, its image under the
+    generator of the Galois group of $\mathbb{Q}(\sqrt{d})$ over $\mathbb{Q}$, negates the
+    coefficient of $\sqrt{d}$:
+  expression: >-
+    \bar{z} \coloneqq a - b\sqrt{d}\,.
+
+references: [P001502]
+
+links:
+  Quadratic field, Wikipedia: https://en.wikipedia.org/wiki/Quadratic_field
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.QuadraticFields
+  path: definitions/Catalogue/QuadraticFields.lean
+  declarations:
+    - name: Catalogue.quadraticFieldConjugation
+      lines: [25, 28]
+      source: |-
+        /-- Quadratic field conjugation `a + b√d ↦ a - b√d`, the automorphism of `ℚ(√d)` that negates the
+        square root, as a linear map over `ℚ`. -/
+        def quadraticFieldConjugation (d : ℤ) : QuadraticFields d →ₗ[ℚ] QuadraticFields d :=
+          (OpenTanuki.FieldTheory.MultiQuadModel.flipRoot ![(d : ℚ)] 0).toLinearMap

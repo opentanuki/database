@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000649
+name: Inverse semigroup algebras
+slug: inverse-semigroup-algebras
+symbol: 'R[S]'
+summary: >-
+  The semigroup algebras of finite inverse semigroups, such as the rook monoid algebras, which are
+  semisimple over the complex numbers.
+tags:
+  - algebra
+  - associative-algebra
+  - combinatorial-algebra
+structure: algebra
+families: [F000175]
+
+parameters:
+  S:
+    type: other
+    description: A finite inverse semigroup.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $S$ be a finite inverse semigroup with an enumeration $s_0, \ldots, s_{N-1}$, which is
+    part of the data. The semigroup algebra $R[S]$ over a commutative ring $R$ with identity is
+    the free $R$-module with basis $[s_0], \ldots, [s_{N-1}]$, in that order, and the product
+    $[x][y] \coloneqq [xy]$, extended bilinearly, so that its dimension is $|S|$. Munn proves
+    that over a field whose characteristic divides the order of no subgroup of $S$, the algebra
+    is semisimple, a product of matrix algebras over the group algebras of the maximal subgroups
+    of $S$, and Malandro builds fast Fourier transforms for these algebras from this
+    decomposition.
+
+references: [P000431, P000283]
+
+relationships:
+  - type: algebra-of
+    object: O000648
+    bindings: {S: {parameter: S}}
+    description: >-
+      It is the semigroup algebra of the inverse semigroup $S$, with the elements of the
+      semigroup as its basis.
+  - type: has-specialization
+    object: O000288
+    description: >-
+      The rook monoid algebra $F[R_n]$ is the algebra of the inverse monoid of partial
+      bijections of an $n$-element set.
+  - type: has-specialization
+    object: O000289
+    description: >-
+      The planar rook monoid algebra $F[\mathcal{P}_n]$ is the algebra of the inverse monoid
+      of order-preserving partial bijections of an $n$-element chain.
+  - type: has-specialization
+    object: O000290
+    description: >-
+      The partial rotation monoid algebra $F[\mathrm{PRot}_n]$ is the algebra of the inverse
+      monoid of restrictions of rotations of an $n$-cycle.
+  - type: has-specialization
+    object: O000291
+    description: >-
+      The partial cyclic shift monoid algebra $F[\mathrm{PCS}_n]$ is the algebra of an inverse
+      monoid of partial bijections of an $n$-element chain.
+  - type: has-specialization
+    object: O000292
+    description: >-
+      The wreath rook monoid algebra $F[G \wr R_n]$ is the algebra of the inverse monoid of
+      group-labeled partial bijections of an $n$-element set.
+
+properties:
+  - property: associative
+    value: true
+    justification: An inverse semigroup is associative.
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: isa-associative}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000013}
+    justification: >-
+      Munn's theorem, which Malandro recalls in Section 3, makes the complex algebra of a
+      finite inverse semigroup semisimple.
+    references: [P000431, P000283]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.InverseSemigroupAlgebras
+  path: definitions/Catalogue/InverseSemigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.InverseSemigroupAlgebras
+      lines: [15, 18]
+      source: |-
+        /-- The semigroup algebra `R[S]` of a finite inverse semigroup `S` over `R`. -/
+        abbrev InverseSemigroupAlgebras (S : Type*) [Semigroup S] [Finite S] (h : IsInverseSemigroup S)
+            (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (InverseSemigroups S h)
+    - name: Catalogue.InverseSemigroupAlgebras.basis
+      lines: [20, 24]
+      source: |-
+        /-- The basis `[s_0], …, [s_{N-1}]` of `R[S]`, with `[x]` at the index `e x`. -/
+        noncomputable def InverseSemigroupAlgebras.basis (S : Type*) [Semigroup S] [Finite S]
+            (h : IsInverseSemigroup S) (R : Type*) [CommRing R] {N : ℕ} (e : S ≃ Fin N) :
+            Basis (Fin N) R (InverseSemigroupAlgebras S h R) :=
+          MagmaAlgebra.basis R (InverseSemigroups S h) e
+    - name: Catalogue.InverseSemigroups
+      module: Catalogue.InverseSemigroups
+      path: definitions/Catalogue/InverseSemigroups.lean
+      lines: [17, 20]
+      source: |-
+        /-- The finite inverse semigroup `S`, given as a finite semigroup with a proof that it is an
+        inverse semigroup. -/
+        abbrev InverseSemigroups (S : Type*) [Semigroup S] [Finite S] (_h : IsInverseSemigroup S) :
+            Type _ := S
+    - name: Catalogue.IsInverseSemigroup
+      module: Catalogue.InverseSemigroups
+      path: definitions/Catalogue/InverseSemigroups.lean
+      lines: [12, 15]
+      source: |-
+        /-- A semigroup `S` is an inverse semigroup when every `x ∈ S` has exactly one `y ∈ S` with
+        `xyx = x` and `yxy = y`. -/
+        def IsInverseSemigroup (S : Type*) [Semigroup S] : Prop :=
+          ∀ x : S, ∃! y : S, x * y * x = x ∧ y * x * y = y

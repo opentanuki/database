@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002221
+kind: polynomial
+name: Parker loop algebra squaring
+slug: parker-loop-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: The square of an element of the algebra of the Parker loop.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000607
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000607
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000607
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  description: 'The square of an element $x = \sum_a x_a[a]$ of $R[\mathcal{P}]$ is'
+  expression: >-
+    z \coloneqq xx = \sum_{a, b} x_a\,x_b\,[ab]\,.
+
+relationships:
+  - type: derived-from
+    map: M002218
+    bindings: {R: {parameter: R}}
+    description: It is the multiplication applied to two equal factors.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ParkerLoopAlgebra
+  path: definitions/Catalogue/ParkerLoopAlgebra.lean
+  declarations:
+    - name: Catalogue.parkerLoopAlgebraSquaring
+      lines: [40, 44]
+      source: |-
+        /-- Squaring in `R[P]`, `x ↦ xx`: the coordinates of `xx` in the basis numbered by `ParkerLoop.equiv`
+        as polynomials in the coordinates of `x`. -/
+        noncomputable def parkerLoopAlgebraSquaring (R : Type*) [CommRing R] :
+            Fin (2 ^ (12 + 1)) → MvPolynomial (Fin (2 ^ (12 + 1))) R :=
+          MagmaAlgebra.squaring R (ParkerLoop.equiv)
+    - name: OpenTanuki.Structures.MagmaAlgebra.squaring
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [58, 60]
+      source: |-
+        /-- The polynomial coordinates of squaring in the enumerated magma basis. -/
+        noncomputable def MagmaAlgebra.squaring (e : M ≃ Fin n) : Fin n → MvPolynomial (Fin n) R :=
+          diagonalPolynomial (basis R M e) (basis R M e) (LinearMap.mul R (MagmaAlgebra R M))

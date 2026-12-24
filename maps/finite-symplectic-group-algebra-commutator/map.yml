@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002468
+kind: multilinear
+name: Group algebra commutator for the symplectic groups over finite fields
+slug: finite-symplectic-group-algebra-commutator
+symbol: '[x, y]'
+
+summary: >-
+  The commutator xy - yx in the group algebra of the group Sp_2n(q).
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'Half the size $2n$ of the matrices.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000772
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000772
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000772
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000772
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: commutator
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{g \in G} y_ge_g$ for $G \coloneqq
+    \mathrm{Sp}_{2n}(q)$. The coefficients of their commutator are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} \bigl(x_g\,y_{g^{-1}h} - y_g\,x_{g^{-1}h}\bigr)\,.
+
+relationships:
+  - type: specialization-of
+    map: M000686
+    bindings: {G: {literal: 'the symplectic group Sp_2n(q)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      \mathrm{Sp}_{2n}(q)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SymplecticGroupAlgebrasOverFiniteFields
+  path: definitions/Catalogue/SymplecticGroupAlgebrasOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.finiteSymplecticGroupAlgebraCommutator
+      lines: [33, 36]
+      source: |-
+        /-- The commutator `(x, y) ↦ xy - yx` of `R[G]`. -/
+        noncomputable def finiteSymplecticGroupAlgebraCommutator (n : ℕ) (K : Type) [Field K] (R : Type*) [CommRing R] :
+            SymplecticGroupAlgebrasOverFiniteFields n K R →ₗ[R] SymplecticGroupAlgebrasOverFiniteFields n K R →ₗ[R] SymplecticGroupAlgebrasOverFiniteFields n K R :=
+          GroupTheory.commutatorMap

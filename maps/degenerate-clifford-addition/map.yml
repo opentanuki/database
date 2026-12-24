@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003579
+kind: polynomial
+name: 'Degenerate Clifford addition'
+slug: degenerate-clifford-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the degenerate Clifford algebras, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: The number of generators whose square is 1.
+  q:
+    type: nonnegative-integer
+    description: The number of generators whose square is -1.
+  r:
+    type: nonnegative-integer
+    description: The number of generators whose square is 0.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+  - symbol: y
+    object: O000340
+    bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000340
+  bindings: {p: {parameter: p}, q: {parameter: q}, r: {parameter: r}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $Cl_{p,q,r}(R)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsCliffordLie
+  path: definitions/Catalogue/NaturalMaps/AdditionsCliffordLie.lean
+  declarations:
+    - name: Catalogue.degenerateCliffordAddition
+      lines: [114, 119]
+      source: |-
+        /-- Degenerate Clifford addition (M003579), `(x, y) ↦ x + y` in the degenerate Clifford algebras (O000340):
+        output coordinate `k` is `x_k + y_k` in the basis `DegenerateCliffordAlgebras.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def degenerateCliffordAddition (p q r : ℕ) (R : Type*) [CommRing R] :
+            Fin (2 ^ (p + q + r)) → MvPolynomial (Fin ((2 ^ (p + q + r)) + (2 ^ (p + q + r)))) R :=
+          basisAddition (DegenerateCliffordAlgebras.basis p q r R)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

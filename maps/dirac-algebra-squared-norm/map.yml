@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003701
+kind: polynomial
+name: Dirac algebra squared norm
+slug: dirac-algebra-squared-norm
+symbol: 'x \mapsto \langle x\tilde{x} \rangle_0'
+
+summary: >-
+  The scalar part of the product of an element of the Dirac algebra with its reversion, a diagonal quadratic form in the coordinates with the signs of the Minkowski metric.
+
+tags: [algebra, associative-algebra, clifford-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000344
+    bindings: {R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The squared norm, as an element of $R$.
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000344
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_S\gamma^S$ over the subsets $S$ of $\{0, 1, 2, 3\}$, $\tilde{x}$ for its reversion,
+    and $\eta(S) \coloneqq \prod_{\mu \in S}\eta^{\mu\mu}$, which is $-1$ raised to the number of elements of
+    $S$ among $1$, $2$, $3$. Each basis element satisfies $\gamma^S\tilde{\gamma}^S = \eta(S)$, while
+    $\gamma^S\tilde{\gamma}^T$ has no scalar part for $S \neq T$, so
+  expression: >-
+    N(x) \coloneqq \langle x\tilde{x} \rangle_0 = \sum_S \eta(S)\,x_S^2\,.
+
+relationships:
+  - type: specialization-of
+    map: M001604
+    bindings: {p: 1, q: 3, R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: square, value: -1}
+    description: It is the squared norm of $Cl_{1,3}(R)$.
+  - type: uses
+    map: M001614
+    bindings: {R: {parameter: R}}
+    description: It multiplies an element by its reversion.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.diracAlgebraSquaredNorm
+      lines: [114, 119]
+      source: |-
+        /-- Dirac algebra squared norm (M003701): `N(x) := ⟨x x̃⟩_0 = ∑_S η(S) x_S²` for `x ∈ Cl_{1,3}(R)`
+        (O000344), with the basis `γ^S` for `S ⊆ {0, 1, 2, 3}`, where `η(S)` is `-1` raised to the number
+        of elements of `S` among `1, 2, 3`. -/
+        noncomputable def diracAlgebraSquaredNorm (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ (1 + 3))) R :=
+          cliffordSquaredNorm 1 3 R
+    - name: Catalogue.cliffordSquaredNorm
+      module: Catalogue.Maps.CliffordSquaredNorm
+      path: definitions/Catalogue/Maps/CliffordSquaredNorm.lean
+      lines: [11, 17]
+      source: |-
+        /-- The squared norm `N(x) := ⟨x x̃⟩_0 = ∑_S ε(S) x_S^2` of `Cl_{p,q}(R)`, where `ε(S)` is `-1`
+        raised to the number of elements of `S` greater than `p`, as a polynomial in the coordinates of
+        `x`. -/
+        noncomputable def cliffordSquaredNorm (p q : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ (p + q))) R :=
+          fun _ => ∑ a : Fin (2 ^ (p + q)),
+            C ((-1) ^ (univ.filter fun s : Fin (p + q) => p ≤ (s : ℕ) ∧ (a : ℕ).testBit s).card) * X a ^ 2

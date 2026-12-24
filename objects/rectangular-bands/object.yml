@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000643
+name: Rectangular bands
+slug: rectangular-bands
+symbol: 'I \times \Lambda'
+summary: >-
+  The semigroups on a product of two finite sets with the product (i, λ)(j, μ) = (i, μ), the
+  idempotent completely simple semigroups.
+tags:
+  - semigroup
+structure: semigroup
+families: [F000341]
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The size of the first factor $I = \{1, \ldots, m\}$.'
+  n:
+    type: positive-integer
+    description: 'The size of the second factor $\Lambda = \{1, \ldots, n\}$.'
+
+construction:
+  type: formula
+  definition: |
+    Let $I \coloneqq \{1, \ldots, m\}$ and $\Lambda \coloneqq \{1, \ldots, n\}$. The rectangular
+    band $I \times \Lambda$ is the set of pairs $(i, \lambda)$ of order $mn$ with the product
+
+    $$(i, \lambda)(j, \mu) \coloneqq (i, \mu)\,.$$
+
+    Every element is idempotent, and the rectangular bands are exactly the semigroups that
+    satisfy $xx = x$ and $xyx = x$.
+
+order: {expression: 'm*n'}
+
+references: [P001113]
+
+relationships:
+  - type: specialization-of
+    object: O000641
+    bindings: {G: {literal: the trivial group}, m: {parameter: m}, n: {parameter: n}, P: {literal: the n x m matrix with every entry 1}}
+    description: >-
+      The rectangular band $I \times \Lambda$ is the Rees matrix semigroup over the trivial
+      group.
+
+properties:
+  - property: associative
+    value: true
+    justification: 'Both bracketings of $(i, \lambda)(j, \mu)(k, \nu)$ equal $(i, \nu)$.'
+    references: [P001113]
+    proof: {graph: rees-matrix-semigroups-properties, node: rb-associative}
+  - property: idempotent
+    value: true
+    justification: 'By definition $(i, \lambda)(i, \lambda) = (i, \lambda)$.'
+    references: [P001113]
+    proof: {graph: rees-matrix-semigroups-properties, node: rb-idempotent}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: m, predicate: at-least, value: 2}
+    justification: 'The products $(1, 1)(2, 1) = (1, 1)$ and $(2, 1)(1, 1) = (2, 1)$ differ.'
+    proof: {graph: rees-matrix-semigroups-properties, node: rb-not-commutative}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: m, predicate: at-least, value: 2}
+    justification: >-
+      An identity $(j, \mu)$ would satisfy $(j, \mu)(i, \lambda) = (j, \lambda) = (i,
+      \lambda)$ for every $i$, so $m = 1$.
+    proof: {graph: rees-matrix-semigroups-properties, node: rb-not-unital}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The products $(1, 1)(1, 2) = (1, 2)$ and $(1, 2)(1, 1) = (1, 1)$ differ.
+    proof: {graph: rees-matrix-semigroups-properties, node: rb-not-commutative-right}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      An identity $(j, \mu)$ would satisfy $(i, \lambda)(j, \mu) = (i, \mu) = (i, \lambda)$ for
+      every $\lambda$, so $n = 1$.
+    proof: {graph: rees-matrix-semigroups-properties, node: rb-not-unital-right}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.RectangularBands
+  path: definitions/Catalogue/RectangularBands.lean
+  declarations:
+    - name: Catalogue.RectangularBands
+      lines: [10, 16]
+      source: |-
+        /-- The rectangular band `I × Λ` with `I = Fin m` and `Λ = Fin n`: the pairs `(i, λ)`. -/
+        @[ext] structure RectangularBands (m n : ℕ) where
+          /-- The first entry `i ∈ I`. -/
+          i : Fin m
+          /-- The second entry `λ ∈ Λ`. -/
+          l : Fin n
+          deriving DecidableEq
+    - name: Catalogue.RectangularBands.instMul
+      lines: [22, 23]
+      source: |-
+        /-- The product `(i, λ)(j, μ) := (i, μ)`. -/
+        instance : Mul (RectangularBands m n) := ⟨fun x y => ⟨x.i, y.l⟩⟩

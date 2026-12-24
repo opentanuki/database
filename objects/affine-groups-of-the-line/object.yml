@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000715
+name: Affine groups of the line
+slug: affine-groups-of-the-line
+symbol: '\mathrm{AGL}_1(q)'
+aliases:
+  - 'One-dimensional affine groups over F_q'
+  - 'Frobenius groups F_q x| F_q^*'
+summary: >-
+  The affine groups AGL_1(q) of the maps x ↦ ax + b of the finite field 𝔽_q with a nonzero,
+  of order q(q - 1), the sharply 2-transitive Frobenius groups 𝔽_q ⋊ 𝔽_q^×.
+tags:
+  - group
+  - matrix-group
+  - permutation-group
+structure: group
+families: [F000363]
+
+parameters:
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: matrix-generators
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements. The affine group of the line is the
+    group
+
+    $$\mathrm{AGL}_1(q) \coloneqq \{x \mapsto \alpha x + \beta : \alpha \in
+    \mathbb{F}_q^\times,\ \beta \in \mathbb{F}_q\}$$
+
+    of the affine permutations of $\mathbb{F}_q$ under composition, of order $q(q - 1)$.
+    Sending $x \mapsto \alpha x + \beta$ to the matrix $\left(\begin{smallmatrix} \alpha &
+    \beta \\ 0 & 1 \end{smallmatrix}\right)$ is an isomorphism onto a subgroup of
+    $\mathrm{GL}_2(q)$, and the group is the semidirect product $\mathbb{F}_q \rtimes
+    \mathbb{F}_q^\times$ of the translations $x \mapsto x + \beta$ by the multiplications $x
+    \mapsto \alpha x$.
+
+    The group $\mathrm{AGL}_1(q)$ acts sharply $2$-transitively on $\mathbb{F}_q$: for any
+    two pairs of distinct points exactly one element maps the first pair to the second. For
+    $q \geq 3$ it is a Frobenius group, whose kernel is the normal subgroup of the
+    translations and whose complement is the cyclic group $\mathbb{F}_q^\times$ of order $q
+    - 1$. The groups $\mathrm{AGL}_1(3)$ and $\mathrm{AGL}_1(4)$ are isomorphic to $S_3$ and
+    $A_4$.
+
+order: {expression: 'q*(q-1)', latex: 'q(q-1)'}
+
+references: [P001301]
+
+relationships:
+  - type: specialization-of
+    object: O000738
+    bindings: {n: 1, q: {parameter: q}}
+    description: >-
+      The affine group $\mathrm{AGL}_1(q)$ of the line is the affine general linear group
+      $\mathrm{AGL}_n(q)$ for $n = 1$.
+  - type: isomorphic-to
+    object: O000717
+    bindings: {n: 3}
+    assumptions:
+      - {parameter: q, predicate: equal, value: 3}
+    description: >-
+      The affine group $\mathrm{AGL}_1(3)$ of order six is the symmetric group $S_3$.
+  - type: isomorphic-to
+    object: O000501
+    bindings: {n: 4}
+    assumptions:
+      - {parameter: q, predicate: equal, value: 4}
+    description: >-
+      The affine group $\mathrm{AGL}_1(4)$ of order twelve is the alternating group $A_4$.
+
+properties:
+  - property: solvable
+    value: true
+    justification: >-
+      The abelian normal subgroup of the translations has the abelian quotient
+      $\mathbb{F}_q^\times$.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl1-solvable}
+  - property: supersolvable
+    value: true
+    assumptions:
+      - {parameter: q, predicate: prime}
+    justification: >-
+      For a prime $q$ the translations form a normal subgroup of prime order $q$ with the
+      cyclic quotient $\mathbb{F}_q^\times$, whose subgroups pull back to normal subgroups.
+      For $q = p^k$ with $k \geq 2$ the group is not supersolvable, because
+      $\mathbb{F}_q^\times$ acts irreducibly on the translations, so they form a minimal
+      normal subgroup of order $p^k$.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl1-supersolvable}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: q, predicate: at-least, value: 3}
+    justification: >-
+      For $q \geq 3$ a multiplication $x \mapsto \alpha x$ with $\alpha \neq 1$ does not
+      commute with the translation $x \mapsto x + 1$.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl1-not-abelian}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: q, predicate: at-least, value: 3}
+    justification: >-
+      For $q \geq 3$ the center is trivial, since only the identity commutes with every
+      translation and every multiplication.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl1-not-nilpotent}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: q, predicate: at-least, value: 3}
+    justification: >-
+      For $q \geq 3$ the translations form a proper nontrivial normal subgroup.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl1-not-simple}
+  - property: perfect
+    value: false
+    justification: >-
+      A nontrivial solvable group is not perfect.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: agl1-not-perfect}
+
+links:
+  Affine group, Wikipedia: https://en.wikipedia.org/wiki/Affine_group
+  Frobenius group, Wikipedia: https://en.wikipedia.org/wiki/Frobenius_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineGroupsOfTheLine
+  path: definitions/Catalogue/AffineGroupsOfTheLine.lean
+  declarations:
+    - name: Catalogue.AffineGroupsOfTheLine
+      lines: [10, 12]
+      source: |-
+        /-- The affine group `AGL_1(K)` of the line: the matrices `[[α, β], [0, 1]]` over the field `K` with
+        `α ≠ 0`. -/
+        abbrev AffineGroupsOfTheLine (K : Type) [Field K] : Type := AffineGeneralLinearGroupsOverFiniteFields 1 K
+    - name: Catalogue.AffineGeneralLinearGroupsOverFiniteFields
+      module: Catalogue.AffineGeneralLinearGroupsOverFiniteFields
+      path: definitions/Catalogue/AffineGeneralLinearGroupsOverFiniteFields.lean
+      lines: [14, 17]
+      source: |-
+        /-- The affine general linear group `AGL_n(K)`: the matrices `[[A, b], [0, 1]]` of degree `n + 1`
+        over the field `K` with `A` invertible. -/
+        abbrev AffineGeneralLinearGroupsOverFiniteFields (n : ℕ) (K : Type) [Field K] : Type :=
+          ↥((MatrixAlgGroup.generalLinear K n).affine.points K)

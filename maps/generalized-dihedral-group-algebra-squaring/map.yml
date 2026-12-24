@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002401
+kind: polynomial
+name: Group algebra squaring for the generalized dihedral groups
+slug: generalized-dihedral-group-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the group algebra of the group Dih(A), the convolution of a
+  function on the group with itself.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  A:
+    type: other
+    description: 'A finite abelian group $A$, written additively.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000761
+    bindings: {A: {parameter: A}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000761
+  bindings: {A: {parameter: A}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000761
+  bindings: {A: {parameter: A}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq \mathrm{Dih}(A)$. The coefficients of
+    the square of $x$ are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,x_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000685
+    bindings: {G: {literal: 'the generalized dihedral group Dih(A)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      \mathrm{Dih}(A)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralizedDihedralGroupAlgebras
+  path: definitions/Catalogue/GeneralizedDihedralGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.generalizedDihedralGroupAlgebraSquaring
+      lines: [33, 36]
+      source: |-
+        /-- Squaring `x ↦ x^2` in `R[G]`, with the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}` in the basis of the record, as polynomials in those of `x`. -/
+        noncomputable def generalizedDihedralGroupAlgebraSquaring (A : Type*) [AddCommGroup A] (R : Type*) [CommRing R] {M : ℕ} (e : A ≃ Fin M) :
+            Fin (2 * M) → MvPolynomial (Fin (2 * M)) R :=
+          diagonalPolynomial (GeneralizedDihedralGroupAlgebras.basis A R e) (GeneralizedDihedralGroupAlgebras.basis A R e) (LinearMap.mul R (GeneralizedDihedralGroupAlgebras A R))

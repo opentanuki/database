@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003400
+kind: multilinear
+name: Clebsch-Gordan tensor of SO(3)
+slug: so3-clebsch-gordan-tensor
+symbol: '\mathrm{CG}_{l,m}^{k}'
+aliases:
+  - Clebsch-Gordan product of SO(3) in the rational basis
+  - Clebsch-Gordan coupling of two angular momenta
+
+summary: >-
+  The rotation-equivariant bilinear map from V_l x V_m to V_k of the irreducible representations
+  of SO(3), with integer coefficients of greatest common divisor one in the bases of real solid
+  harmonics.
+
+tags: [representation, multiplication]
+
+operation: clebsch-gordan
+
+parameters:
+  l:
+    type: nonnegative-integer
+    description: 'The degree of the first factor $V_l$.'
+  m:
+    type: nonnegative-integer
+    description: 'The degree of the second factor $V_m$.'
+  k:
+    type: nonnegative-integer
+    description: 'The degree of the output $V_k$.'
+  K:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O001050
+    bindings: {l: {parameter: l}, K: {parameter: K}}
+    dimension: {expression: '2*l + 1', latex: '2l + 1'}
+  - symbol: y
+    object: O001050
+    bindings: {l: {parameter: m}, K: {parameter: K}}
+    dimension: {expression: '2*m + 1', latex: '2m + 1'}
+output:
+  symbol: z
+  object: O001050
+  bindings: {l: {parameter: k}, K: {parameter: K}}
+  dimension: {expression: '2*k + 1', latex: '2k + 1'}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    When $|l - m| \le k \le l + m$, the triangle condition, the bilinear maps
+    $V_l \times V_m \to V_k$ that are equivariant under $\mathfrak{so}(3)$ and $SO(3, K)$ form a
+    space of dimension one, spanned by a map whose coefficients in the bases of real solid
+    harmonics are rational. The Clebsch-Gordan tensor $C_{ijo}$ is the one whose coefficients are
+    integers with greatest common divisor one and whose first nonzero coefficient in the
+    lexicographic order of $(i, j, o)$ is positive; when the triangle condition fails, it is zero.
+    For $x = \sum_{i=0}^{2l} x_i Y_{l, i - l}$ and $y = \sum_{j=0}^{2m} y_j Y_{m, j - m}$, the
+    output is
+  expression: >-
+    z \coloneqq \mathrm{CG}_{l,m}^{k}(x, y) = \sum_{i=0}^{2l} \sum_{j=0}^{2m} \sum_{o=0}^{2k} C_{ijo}\, x_i\, y_j\, Y_{k, o - k}\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M003403
+    bindings: {a: {expression: '2*l'}, b: {expression: '2*m'}, c: {expression: '2*k'}, K: {parameter: K}}
+    assumptions:
+      - {parameter: K, predicate: custom, condition: 'K contains a square root of -1'}
+    description: >-
+      Over a field containing a square root of $-1$, the Clebsch-Gordan tensor of $SO(3)$ for
+      degrees $l, m, k$ is equivalent, by changes of basis on the three factors, to the
+      Clebsch-Gordan tensor of $SU(2)$ for the binary forms of degrees $2l, 2m, 2k$.
+  - type: isomorphic-to
+    map: M001112
+    bindings: {R: {parameter: K}}
+    assumptions:
+      - {parameter: l, predicate: equal, value: 1}
+      - {parameter: m, predicate: equal, value: 1}
+      - {parameter: k, predicate: equal, value: 1}
+    description: >-
+      For $l = m = k = 1$, the Clebsch-Gordan tensor of $SO(3)$ is the cross product, the Lie
+      bracket of $\mathfrak{so}(3)$, under the relabeling of the basis $y, z, x$ of $V_1$ as
+      $L_1, L_2, L_3$.
+references: [P001603, P001617, P001612, P001608, P001613]
+
+links:
+  Clebsch–Gordan coefficients, Wikipedia: https://en.wikipedia.org/wiki/Clebsch%E2%80%93Gordan_coefficients
+  Clebsch-Gordan Coefficient, Wolfram MathWorld: https://mathworld.wolfram.com/Clebsch-GordanCoefficient.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.So3IrreducibleRepresentations
+  path: definitions/Catalogue/So3IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.so3ClebschGordanTensor
+      lines: [28, 34]
+      source: |-
+        /-- The Clebsch-Gordan tensor of SO(3), `V_l × V_m → V_k`: the so(3)-equivariant bilinear map
+        whose coefficients in the bases of real solid harmonics are integers of greatest common divisor
+        one with a positive first nonzero coefficient, under the triangle condition, and zero otherwise. -/
+        noncomputable def so3ClebschGordanTensor (K : Type*) [Field K] [CharZero K] (l m k : ℕ) :
+            So3IrreducibleRepresentations K l →ₗ[K] So3IrreducibleRepresentations K m →ₗ[K]
+              So3IrreducibleRepresentations K k :=
+          SO3Rep.cgBilin K l m k
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.cgBilin
+      module: OpenTanuki.RepresentationTheory.SO3Decomposition
+      path: lean/OpenTanuki/RepresentationTheory/SO3Decomposition.lean
+      lines: [405, 408]
+      source: |-
+        /-- The rational Clebsch–Gordan tensor as a bilinear map `V_l × V_m → V_k` of harmonic polynomials
+        over a field of characteristic zero, in the rational bases of solid harmonics. -/
+        noncomputable def cgBilin (l m k : ℕ) : SO3Rep K l →ₗ[K] SO3Rep K m →ₗ[K] SO3Rep K k :=
+          tensorBilin (basis K l) (basis K m) (basis K k) (castTensor K (clebschGordan l m k))
+    - name: OpenTanuki.RepresentationTheory.clebschGordan
+      module: OpenTanuki.RepresentationTheory.ClebschGordan
+      path: lean/OpenTanuki/RepresentationTheory/ClebschGordan.lean
+      lines: [1094, 1099]
+      source: |-
+        /-- The Clebsch–Gordan tensor of SO(3) in the rational bases of solid harmonics: the unique
+        equivariant tensor `V_l × V_m → V_k` with integer entries of greatest common divisor one and a
+        positive first nonzero entry in the lexicographic order of `(i, j, o)`, under the triangle
+        condition, and zero otherwise. -/
+        noncomputable def clebschGordan (l m k : ℕ) : Tensor (2 * l + 1) (2 * m + 1) (2 * k + 1) ℚ :=
+          if h : SO3Rep.Triangle l m k then Classical.choose (SO3Rep.exists_normalized h) else 0
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.IsEquivariantTensor
+      module: OpenTanuki.RepresentationTheory.ClebschGordan
+      path: lean/OpenTanuki/RepresentationTheory/ClebschGordan.lean
+      lines: [438, 444]
+      source: |-
+        /-- The coordinate condition, in the rational bases, for a tensor to define an so(3)-equivariant
+        bilinear map `V_l × V_m → V_k`: equivariance under rotations about the `x`- and `z`-axes. -/
+        def IsEquivariantTensor (l m k : ℕ) (T : Tensor (2 * l + 1) (2 * m + 1) (2 * k + 1) K) : Prop :=
+          TensorEquivariantFor ((rotXMatrix l).map (Rat.cast : ℚ → K)) ((rotXMatrix m).map Rat.cast)
+              ((rotXMatrix k).map Rat.cast) T ∧
+            TensorEquivariantFor ((rotZMatrix l).map (Rat.cast : ℚ → K)) ((rotZMatrix m).map Rat.cast)
+              ((rotZMatrix k).map Rat.cast) T
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.Triangle
+      module: OpenTanuki.RepresentationTheory.ClebschGordan
+      path: lean/OpenTanuki/RepresentationTheory/ClebschGordan.lean
+      lines: [603, 604]
+      source: |-
+        /-- The triangle condition `|l - m| ≤ k ≤ l + m`. -/
+        def Triangle (l m k : ℕ) : Prop := k ≤ l + m ∧ l ≤ m + k ∧ m ≤ l + k
+    - name: OpenTanuki.RepresentationTheory.IsNormalized
+      module: OpenTanuki.RepresentationTheory.ClebschGordan
+      path: lean/OpenTanuki/RepresentationTheory/ClebschGordan.lean
+      lines: [868, 870]
+      source: |-
+        /-- The rational normalization rule for tensors: integer entries with greatest common divisor
+        one and a positive first nonzero entry in the lexicographic order of `(i, j, o)`. -/
+        abbrev IsNormalized (T : Tensor m n k ℚ) : Prop := IsNormalizedVec lexIndex (tensorEntries T)
+    - name: OpenTanuki.RepresentationTheory.IsNormalizedVec
+      module: OpenTanuki.RepresentationTheory.ClebschGordan
+      path: lean/OpenTanuki/RepresentationTheory/ClebschGordan.lean
+      lines: [692, 698]
+      source: |-
+        /-- The rational normalization rule for a vector of rationals indexed by a finite set with a
+        fixed order: integer entries with greatest common divisor one, and a positive first nonzero
+        entry in the order. -/
+        structure IsNormalizedVec (v : ι → ℚ) : Prop where
+          integral : ∀ p, (v p).den = 1
+          gcd_eq_one : (Finset.univ : Finset ι).gcd (fun p => (v p).num) = 1
+          first_pos : ∃ p, 0 < v p ∧ ∀ q, ord q < ord p → v q = 0
+    - name: OpenTanuki.RepresentationTheory.tensorBilin
+      module: OpenTanuki.RepresentationTheory.ClebschGordan
+      path: lean/OpenTanuki/RepresentationTheory/ClebschGordan.lean
+      lines: [297, 300]
+      source: |-
+        /-- The bilinear map with a given coordinate tensor in given bases. -/
+        noncomputable def tensorBilin (bM : Basis (Fin m) K M) (bN : Basis (Fin n) K N)
+            (bP : Basis (Fin k) K P) (T : Tensor m n k K) : M →ₗ[K] N →ₗ[K] P :=
+          bM.constr K fun i => bN.constr K fun j => ∑ o, T i j o • bP o

@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000871
+name: Similarity groups
+slug: similarity-groups
+symbol: '\mathrm{Sim}(n)_R'
+aliases:
+  - 'Sim(n)'
+  - 'Groups of similarity transformations'
+summary: >-
+  The similarity group Sim(n) of the affine transformations p -> Ap + b of R^n whose linear
+  part A is a rotation or reflection combined with a scaling, as an affine algebraic group
+  over a commutative ring R.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000393]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. For every commutative $R$-algebra $S$, the similarity group
+    $\mathrm{Sim}(n)_S$ is the group of the affine transformations $p \mapsto Ap + b$ of
+    $S^n$ whose linear part $A$ lies in the conformal orthogonal group,
+
+    $$A^{\mathsf T}A = \lambda(A)\,I\,,$$
+
+    with the multiplier $\lambda(A) = \sum_k A_{k1}^2$ a unit of $S$, realized by the
+    $(n+1) \times (n+1)$ matrices with blocks $A$, $b$, $0$, and $1$, so that it is the
+    semidirect product $S^n \rtimes \mathrm{CO}_n(S)$. A point is stored by its $n^2 + n$
+    coordinates, the entries of $A$ in row-major order followed by the entries of $b$.
+    In these coordinates the group law is $(A, b)(A', b') = (AA', Ab' + b)$ and the
+    inverse is
+
+    $$(A, b)^{-1} = (\lambda(A)^{-1}A^{\mathsf T},\ -\lambda(A)^{-1}A^{\mathsf T}b)\,,$$
+
+    a rational map. Over the real numbers its points are the similarity transformations
+    of Euclidean space, which multiply all distances by the same factor
+    $\sqrt{\lambda(A)}$; those with a positive scaling factor and a rotation form a
+    subgroup that is semialgebraic rather than algebraic.
+
+references: [P001401, P000829]
+
+relationships:
+  - type: derived-from
+    object: O000867
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The similarity group $\mathrm{Sim}(n)_R$ is the semidirect product of the
+      translations of $R^n$ with the conformal orthogonal group $\mathrm{CO}_n(R)$.
+  - type: derived-from
+    object: O000868
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The similarity group $\mathrm{Sim}(n)_R$ is the subgroup of the affine group
+      $\mathrm{AGL}_n(R)$ of the transformations whose linear part is conformal.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The quarter turn $A$ of the first two coordinates, with $Ae_1 = e_2$, and the
+      translation by $e_1$ do not commute, since their products in the two orders have
+      the translations $e_2$ and $e_1$.
+    references: [P001401]
+    proof: {graph: euclidean-and-affine-groups-properties, node: sim-not-abelian}
+  - property: reductive
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, the translations form a connected unipotent
+      normal subgroup that is not trivial.
+    references: [P001400]
+    proof: {graph: euclidean-and-affine-groups-properties, node: sim-not-reductive}
+  - property: compact
+    value: false
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      The real points contain all translations, which are unbounded.
+    references: [P000829]
+    proof: {graph: euclidean-and-affine-groups-properties, node: sim-not-compact}
+
+links:
+  Similarity (geometry), Wikipedia: https://en.wikipedia.org/wiki/Similarity_(geometry)
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SimilarityGroups
+  path: definitions/Catalogue/SimilarityGroups.lean
+  declarations:
+    - name: Catalogue.SimilarityGroups
+      lines: [17, 22]
+      source: |-
+        /-- The similarity group `Sim(n)` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the matrices `[[A, b], [0, 1]]` with `A` invertible, `Aᵀ A` scalar, and
+        `b ∈ Sⁿ`. -/
+        noncomputable abbrev SimilarityGroups (n : ℕ) (R : Type u) [CommRing R] :
+            MatrixAlgGroup.{u, v} R (n + 1) :=
+          MatrixAlgGroup.similarity.{u, v} n (R := R)

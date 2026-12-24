@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002415
+kind: multilinear
+name: Group algebra involution for the extraspecial groups
+slug: extraspecial-p-group-algebra-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the group p^(1+2n)_+-, an involutive anti-
+  automorphism of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  n:
+    type: positive-integer
+    description: 'Half the rank $n$ of the quotient by the center, so that the group has order $p^{2n+1}$.'
+  sign:
+    type: string
+    description: 'The type, $+$ or $-$, of the group.'
+    constraints: ['The sign is + or -.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000763
+    bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000763
+  bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000763
+  bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq p^{1+2n}_{\pm}$. The involution sends
+    each basis element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the extraspecial group p^(1+2n) of the given sign'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      p^{1+2n}_{\pm}$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExtraspecialGroupAlgebras
+  path: definitions/Catalogue/ExtraspecialGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.extraspecialPGroupAlgebraInvolution
+      lines: [49, 52]
+      source: |-
+        /-- The involution of `R[G]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def extraspecialPGroupAlgebraInvolution (p n : ℕ) (minus : Bool) [NeZero p] (R : Type*) [CommRing R] :
+            ExtraspecialGroupAlgebras p n minus R →ₗ[R] ExtraspecialGroupAlgebras p n minus R :=
+          GroupTheory.invol

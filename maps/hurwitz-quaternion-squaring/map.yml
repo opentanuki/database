@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003113
+kind: polynomial
+name: Hurwitz quaternion squaring
+slug: hurwitz-quaternion-squaring
+symbol: 'q \mapsto q^2'
+
+summary: >-
+  The square of a Hurwitz quaternion, as quadratic polynomials over the integers in its
+  coordinates in the basis 1, i, j, h.
+
+tags: [ring, quaternion-algebra, squaring]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: q
+    object: O000967
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'q^2'
+  object: O000967
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000967
+  bindings: {R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    The square of a Hurwitz quaternion $q$ is its product with itself, whose coordinates in the
+    basis $1, i, j, h$ are quadratic forms with integer coefficients in the coordinates of $q$:
+  expression: >-
+    q^2 \coloneqq qq\,.
+
+relationships:
+  - type: diagonal-of
+    map: M003112
+    bindings: {R: {parameter: R}}
+    description: It is Hurwitz quaternion multiplication with both inputs equal.
+
+references: [P000450]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HurwitzQuaternions
+  path: definitions/Catalogue/HurwitzQuaternions.lean
+  declarations:
+    - name: Catalogue.hurwitzQuaternionSquaring
+      lines: [41, 45]
+      source: |-
+        /-- Hurwitz quaternion squaring `q ↦ q^2 := qq`: the coordinates of `q^2` in the basis
+        `1, i, j, h` as polynomials in the coordinates of `q`. -/
+        noncomputable def hurwitzQuaternionSquaring : Fin 4 → MvPolynomial (Fin 4) ℤ :=
+          diagonalPolynomial HurwitzQuaternions.basis HurwitzQuaternions.basis
+            (LinearMap.mul ℤ HurwitzQuaternions)

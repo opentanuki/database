@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002403
+kind: multilinear
+name: Group algebra involution for the generalized dihedral groups
+slug: generalized-dihedral-group-algebra-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the group Dih(A), an involutive anti-automorphism of
+  its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  A:
+    type: other
+    description: 'A finite abelian group $A$, written additively.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000761
+    bindings: {A: {parameter: A}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000761
+  bindings: {A: {parameter: A}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000761
+  bindings: {A: {parameter: A}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq \mathrm{Dih}(A)$. The involution
+    sends each basis element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the generalized dihedral group Dih(A)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      \mathrm{Dih}(A)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralizedDihedralGroupAlgebras
+  path: definitions/Catalogue/GeneralizedDihedralGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.generalizedDihedralGroupAlgebraInvolution
+      lines: [43, 46]
+      source: |-
+        /-- The involution of `R[G]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def generalizedDihedralGroupAlgebraInvolution (A : Type*) [AddCommGroup A] (R : Type*) [CommRing R] :
+            GeneralizedDihedralGroupAlgebras A R →ₗ[R] GeneralizedDihedralGroupAlgebras A R :=
+          GroupTheory.invol

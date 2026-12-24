@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000866
+name: Pin groups
+slug: pin-groups
+symbol: '\mathrm{Pin}(p,q)_R'
+aliases:
+  - 'Pin(p, q)'
+summary: >-
+  The pin group Pin(p, q) of the elements x of the Clifford algebra Cl_{p,q} with
+  x conj(x) = 1 or -1 whose twisted conjugation preserves the vectors, an affine algebraic
+  group over a ring R in which 2 is invertible, covering a subgroup of the orthogonal group.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - clifford-algebra
+structure: algebraic-group
+families: [F000392]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: 'The number $p$ of generators whose square is $1$.'
+  q:
+    type: nonnegative-integer
+    description: 'The number $q$ of generators whose square is $-1$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+    constraints: ['$2$ is invertible in $R$.']
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $m \coloneqq p + q$, let $Cl_{p,q}(S)$ be the Clifford algebra of the quadratic
+    form $Q(v) \coloneqq v_1^2 + \cdots + v_p^2 - v_{p+1}^2 - \cdots - v_m^2$ over a
+    commutative $R$-algebra $S$, with its basis of blades, let $\alpha$ be its grade
+    involution and $x \mapsto \bar{x}$ its Clifford conjugation, and suppose that $2$
+    is invertible in $R$. The pin group $\mathrm{Pin}(p, q)_S$ is the group of the
+    elements $x$ of $Cl_{p,q}(S)$ for which $x\bar{x}$ is a scalar $N(x)$ with
+    $N(x)^2 = 1$ and the twisted conjugation $v \mapsto \alpha(x) v \bar{x}$ maps every
+    vector to a vector,
+
+    $$x\bar{x} = N(x)\,, \qquad N(x)^2 = 1\,, \qquad \alpha(x) v \bar{x} \text{ is a vector for every vector } v\,.$$
+
+    Since a vector satisfies $v\bar{v} = -Q(v)$, the vectors in $\mathrm{Pin}(p, q)$ are
+    those with $Q(v) = \pm 1$, each acting on the vectors by the reflection in the
+    hyperplane orthogonal to $v$; requiring $x\bar{x} = 1$ instead would admit only the
+    vectors with $Q(v) = -1$. Its elements are stored by their $2^m$ coordinates in the
+    basis of blades, so that its group law is the Clifford product and the inverse of
+    $x$ is $N(x)\bar{x}$. The map $x \mapsto (v \mapsto N(x)\alpha(x) v \bar{x})$ is a
+    homomorphism onto a subgroup of the orthogonal group of $Q$, given by polynomials
+    of degree at most $4$ in the coordinates of $x$. Its even elements of norm $1$ form
+    the spin group $\mathrm{Spin}(p, q)$.
+
+references: [P000334, P001451]
+
+relationships:
+  - type: derived-from
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      The pin group $\mathrm{Pin}(p, q)_R$ is a group of elements of the Clifford algebra
+      $Cl_{p,q}(R)$, stored by their coordinates in its basis of blades.
+  - type: derived-from
+    object: O000856
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      The twisted conjugation maps the pin group $\mathrm{Pin}(p, q)_R$ into the
+      indefinite orthogonal group $\mathrm{O}(p, q)_R$.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: p, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The vectors $e_1$ and $e_2$ lie in $\mathrm{Pin}(p, q)$ and anticommute, so
+      $e_1e_2 = -e_2e_1 \neq e_2e_1$ since $2$ is invertible.
+    references: [P000334]
+    proof: {graph: spin-and-pin-groups-properties, node: pin-not-abelian}
+  - property: connected
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: p, predicate: at-least, value: 1}
+    justification: >-
+      As an algebraic group over a field in which $2$ is invertible, the grade of the
+      elements gives a homomorphism onto $\{\pm 1\}$, and the vector $e_1$ is odd, so
+      the group has at least two components.
+    references: [P000334]
+    proof: {graph: spin-and-pin-groups-properties, node: pin-not-connected}
+  - property: compact
+    value: true
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+      - {parameter: q, predicate: equal, value: 0}
+    justification: >-
+      For a definite form the real points cover the compact group $\mathrm{O}_m(\mathbb{R})$
+      with finite fibers, so they are compact.
+    references: [P000334]
+
+links:
+  Pin group, Wikipedia: https://en.wikipedia.org/wiki/Pin_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.PinGroups
+  path: definitions/Catalogue/PinGroups.lean
+  declarations:
+    - name: Catalogue.PinGroups
+      lines: [18, 23]
+      source: |-
+        /-- The pin group `Pin(p, q)` over a commutative ring `R` with `2` invertible, the matrices of left
+        multiplication by the elements `x` of `Cl_{p,q}` with `x x̄ = N(x)`, `N(x)² = 1`, whose twisted
+        conjugation maps vectors to vectors. -/
+        noncomputable abbrev PinGroups (p q : ℕ) (R : Type u) [CommRing R] [Invertible (2 : R)] :
+            MatrixAlgGroup.{u, v} R (2 ^ (p + q)) :=
+          MatrixAlgGroup.pinGroup.{u, v} (LieGroups.signature p q R) (LieGroups.isUnit_signature p q R)

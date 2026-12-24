@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000857
+name: Indefinite special orthogonal groups
+slug: indefinite-special-orthogonal-groups
+symbol: '\mathrm{SO}(p,q)_R'
+aliases:
+  - 'Special pseudo-orthogonal groups'
+summary: >-
+  The indefinite special orthogonal group SO(p, q) of the matrices of determinant 1
+  preserving the diagonal form with p entries 1 and q entries -1, as an affine algebraic
+  group over a commutative ring R.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000391]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: 'The number $p$ of entries $1$ of the form.'
+  q:
+    type: nonnegative-integer
+    description: 'The number $q$ of entries $-1$ of the form.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \coloneqq p + q \geq 1$, and let $\eta$ be the diagonal $n \times n$ matrix
+    with $p$ entries $1$ followed by $q$ entries $-1$. For every commutative $R$-algebra
+    $S$, the indefinite special orthogonal group $\mathrm{SO}(p, q)_S$ is the group of
+    the $n \times n$ matrices $A$ over $S$ with
+
+    $$A^{\mathsf T}\eta A = \eta\,, \qquad \det A = 1\,.$$
+
+    Its coordinates are the entries of $A$ in row-major order, and the inverse of a
+    point is $\eta A^{\mathsf T}\eta$. When $p$ and $q$ are both positive, the real
+    points form a Lie group with two connected components; the identity component
+    $\mathrm{SO}^+(p, q)$ is cut out by an inequality on the entries rather than by
+    equations, so it is a subgroup of the real points and not an algebraic group of its
+    own.
+
+references: [P000829, P001400]
+
+relationships:
+  - type: derived-from
+    object: O000856
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      The indefinite special orthogonal group $\mathrm{SO}(p, q)_R$ is the subgroup of
+      determinant $1$ of the indefinite orthogonal group $\mathrm{O}(p, q)_R$.
+  - type: specialization-of
+    object: O000854
+    bindings: {n: {parameter: p}, R: {parameter: R}}
+    assumptions:
+      - {parameter: q, predicate: equal, value: 0}
+    description: >-
+      The indefinite special orthogonal group $\mathrm{SO}(n, 0)_R$ is the special
+      orthogonal group $\mathrm{SO}_n(R)$.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: p, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The rotations by a quarter turn about the first and the third coordinate axes of
+      the first three coordinates preserve $\eta$, have determinant $1$, and do not
+      commute.
+    references: [P000829]
+    proof: {graph: orthogonal-groups-properties, node: sopq-not-abelian}
+  - property: compact
+    value: false
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+      - {parameter: p, predicate: at-least, value: 1}
+      - {parameter: q, predicate: at-least, value: 1}
+    justification: >-
+      The real points contain the boosts with entries $\cosh t$ and $\sinh t$ in the
+      first and the last coordinate, of determinant $1$, which are unbounded as $t$
+      grows.
+    references: [P000829]
+    proof: {graph: orthogonal-groups-properties, node: sopq-not-compact}
+
+links:
+  Indefinite orthogonal group, Wikipedia: https://en.wikipedia.org/wiki/Indefinite_orthogonal_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.IndefiniteSpecialOrthogonalGroups
+  path: definitions/Catalogue/IndefiniteSpecialOrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.IndefiniteSpecialOrthogonalGroups
+      lines: [16, 21]
+      source: |-
+        /-- The indefinite special orthogonal group `SO(p, q)` over a commutative ring `R`, whose points
+        over a commutative `R`-algebra `S` are the matrices `A` with `Aᵀ η A = η` and `det A = 1` for
+        `η = diag(1^p, (-1)^q)`. -/
+        noncomputable abbrev IndefiniteSpecialOrthogonalGroups (p q : ℕ) (R : Type u) [CommRing R] :
+            MatrixAlgGroup.{u, v} R (p + q) :=
+          MatrixAlgGroup.specialFormIsometry.{u, v} (MatrixAlgGroup.indefiniteForm p q R)

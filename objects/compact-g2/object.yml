@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000876
+name: Compact form of G2
+slug: compact-g2
+symbol: 'G_2(R)'
+aliases:
+  - 'Automorphism group of the octonions'
+  - 'Compact G2'
+summary: >-
+  The group G2 of the automorphisms of the octonions, realized by the 8 by 8 matrices that
+  preserve the octonion product, an affine algebraic group over a commutative ring R whose
+  real points form the compact exceptional Lie group G2.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+  - octonions
+structure: algebraic-group
+families: [F000395]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $\mathbb{O}_S$ be the octonions over a commutative ring $S$, with the basis
+    $e_0, \ldots, e_7$ and the Cayley-Dickson product $e_ie_j = s(i, j)\,e_{i \oplus j}$ of
+    the octonion record. For every commutative $R$-algebra $S$, the group $G_2(S)$ is the
+    group of the automorphisms of the $S$-algebra $\mathbb{O}_S$, each stored as its
+    invertible $8 \times 8$ matrix $g$ in this basis, so that its equations are the
+    $8^3 = 512$ quadratic equations
+
+    $$g(e_ie_j) = (ge_i)(ge_j) \qquad (0 \leq i, j \leq 7)$$
+
+    in the entries of $g$, and its coordinates are the $64$ entries of $g$ in row-major
+    order. Every automorphism fixes $e_0 = 1$ and preserves the norm
+    $x_0^2 + \cdots + x_7^2$ over a field, so that over a field of characteristic other
+    than $2$ the inverse of a point is its transpose and $G_2$ is a subgroup of the
+    orthogonal group $\mathrm{O}_7$ of the imaginary octonions. Its Lie algebra consists
+    of the derivations of the octonions, the matrices $D$ with
+    $D(xy) = (Dx)y + x(Dy)$, and it has dimension $14$ over every field of
+    characteristic other than $2$, while over $\mathbb{F}_2$ it has dimension $24$. The
+    real points form the compact simple Lie group $G_2$ of dimension $14$.
+
+references: [P001449, P001415, P000304]
+
+relationships:
+  - type: derived-from
+    object: O000010
+    bindings: {R: {parameter: R}}
+    description: >-
+      The group $G_2(R)$ is the automorphism group of the octonions over $R$.
+  - type: derived-from
+    object: O000853
+    bindings: {n: 8, R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    description: >-
+      Over a field of characteristic other than $2$, the compact form of $G_2$ is a
+      subgroup of the orthogonal group $\mathrm{O}_8$ of the octonion norm that fixes
+      the identity $e_0$.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      The automorphisms of the octonions include the automorphisms of the quaternion
+      subalgebra spanned by $e_0, \ldots, e_3$ extended to the octonions, among which the
+      cyclic permutation $e_1 \to e_2 \to e_3 \to e_1$ and the map that negates $e_1$ and
+      $e_2$ do not commute.
+    references: [P001449]
+    proof: {graph: exceptional-lie-groups-properties, node: g2c-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      As an algebraic group over a field of characteristic other than $2$, the automorphism
+      group of an octonion algebra is connected, that is, the spectrum of its coordinate
+      ring is connected, since over an algebraic closure the algebra becomes split and the
+      group becomes the connected simple group of type $G_2$.
+    references: [P001449]
+  - property: reductive
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      As an algebraic group over a field of characteristic other than $2$, it is a simple
+      group of type $G_2$, and simple groups are reductive.
+    references: [P001449]
+  - property: compact
+    value: true
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      The real points are a closed subgroup of the compact orthogonal group
+      $\mathrm{O}_8(\mathbb{R})$.
+    references: [P000304]
+    proof: {graph: exceptional-lie-groups-properties, node: g2c-compact}
+
+links:
+  G2 (mathematics), Wikipedia: https://en.wikipedia.org/wiki/G2_(mathematics)
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CompactG2
+  path: definitions/Catalogue/CompactG2.lean
+  declarations:
+    - name: Catalogue.CompactG2
+      lines: [17, 20]
+      source: |-
+        /-- The compact form of `G₂` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the automorphisms of the octonions over `S` as `8 × 8` matrices. -/
+        noncomputable abbrev CompactG2 (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R 8 :=
+          G2.{u, v} R

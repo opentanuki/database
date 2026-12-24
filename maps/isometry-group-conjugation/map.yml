@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002811
+kind: polynomial
+name: Conjugation in an isometry group
+slug: isometry-group-conjugation
+symbol: '(A, C) \mapsto ACB^{-1}A^{\mathsf T}B'
+
+summary: >-
+  Conjugation (A, C) -> A C A^-1 in the isometry group of the bilinear form with matrix B,
+  quadratic in A because the inverse is B^-1 A^T B.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 3
+  multidegree: [2, 1]
+  homogeneous: true
+operation: conjugation-action
+objects: [O000853, O000854, O000855, O000856, O000857, O000858, O000863, O000876, O000877]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  B:
+    type: matrix
+    description: 'The matrix $B$ of the form, an invertible $n \times n$ matrix over $R$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    dimension: {expression: 'n^2'}
+    description: >-
+      The conjugating isometry, with $A^{\mathsf T}BA = B$, its entries in row-major
+      order.
+  - symbol: 'C'
+    dimension: {expression: 'n^2'}
+    description: >-
+      The conjugated isometry, its entries in row-major order.
+output:
+  symbol: 'ACA^{-1}'
+  dimension: {expression: 'n^2'}
+  description: >-
+    The conjugate, its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $B$ be an invertible $n \times n$ matrix over $R$, and let $A$ and $C$ be
+    isometries of the bilinear form with matrix $B$, so that $A^{-1} = B^{-1}A^{\mathsf
+    T}B$. Since the inputs are points of the group, the map is compared with other
+    polynomial maps only at such points, where the defining equations of the group may be
+    used. Conjugating $C$ by $A$ gives
+  expression: >-
+    ACA^{-1} \coloneqq ACB^{-1}A^{\mathsf T}B\,.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OrthogonalGroups
+  path: definitions/Catalogue/OrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.isometryGroupConjugation
+      lines: [49, 53]
+      source: |-
+        /-- Conjugation in the isometry group of the bilinear form with matrix `B`,
+        `(A, C) ↦ A C B⁻¹ Aᵀ B`, on the entries of `A` and then of `C`, each in row-major order. -/
+        noncomputable def isometryGroupConjugation (n : ℕ) (R : Type*) [CommRing R]
+            (B : Matrix (Fin n) (Fin n) R) : Fin (n * n) → MvPolynomial (Fin (n * n + n * n)) R :=
+          formConjPoly B

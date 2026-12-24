@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000636
+name: Free semigroup algebras
+slug: free-semigroup-algebras
+symbol: 'R\langle X_k \rangle_{+}'
+summary: >-
+  The free associative algebras without identity on k generators, the semigroup algebras of the
+  free semigroups.
+tags:
+  - algebra
+  - associative-algebra
+  - combinatorial-algebra
+  - free-structure
+structure: algebra
+families: [F000175]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $X_k^+$ be the free semigroup of the nonempty words in the letters $x_1, \ldots, x_k$.
+    The semigroup algebra $R\langle X_k \rangle_{+} \coloneqq R[X_k^+]$ over a commutative ring
+    $R$ with identity is the free $R$-module with basis $[w]$ for the nonempty words $w$ and the
+    product $[u][v] \coloneqq [uv]$, extended bilinearly. It is the ideal of the free
+    associative algebra $R\langle X_k \rangle$ spanned by the nonempty words, the free
+    associative algebra without identity on $x_1, \ldots, x_k$.
+
+references: [P001128]
+
+relationships:
+  - type: algebra-of
+    object: O000635
+    bindings: {k: {parameter: k}}
+    description: >-
+      It is the semigroup algebra of the free semigroup $X_k^+$, with the elements of the
+      semigroup as its basis.
+  - type: subalgebra-of
+    object: O000634
+    bindings: {k: {parameter: k}, R: {parameter: R}}
+    description: >-
+      It is the subalgebra of the free associative algebra on $k$ generators spanned by the
+      nonempty words.
+
+properties:
+  - property: associative
+    value: true
+    justification: Concatenation of words is associative.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fsa-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    justification: 'For one letter the algebra is the ideal $x_1R[x_1]$ of the polynomial ring.'
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fsa-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: 'The words $x_1x_2$ and $x_2x_1$ are different basis elements.'
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fsa-not-commutative}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      A product $wx_1$ of nonempty words has length at least two, so the coefficient of $[x_1]$ in
+      $u[x_1]$ is $0$ for every $u$, and no element is a left identity.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fsa-not-unital}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeSemigroupAlgebras
+  path: definitions/Catalogue/FreeSemigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.FreeSemigroupAlgebras
+      lines: [14, 17]
+      source: |-
+        /-- The free semigroup algebra `R⟨X_k⟩₊`: the semigroup algebra over `R` of the free semigroup on
+        `k` letters. -/
+        abbrev FreeSemigroupAlgebras (k : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (FreeSemigroups k)
+    - name: Catalogue.FreeSemigroupAlgebras.basis
+      lines: [19, 22]
+      source: |-
+        /-- The basis `[w]` of `R⟨X_k⟩₊`, indexed by the nonempty words `w`. -/
+        noncomputable def FreeSemigroupAlgebras.basis (k : ℕ) (R : Type*) [CommRing R] :
+            Basis (FreeSemigroups k) R (FreeSemigroupAlgebras k R) :=
+          MonoidAlgebra.basis (FreeSemigroups k) R
+    - name: Catalogue.FreeSemigroups
+      module: Catalogue.FreeSemigroups
+      path: definitions/Catalogue/FreeSemigroups.lean
+      lines: [12, 14]
+      source: |-
+        /-- The free semigroup `X_k^+` on `k` letters: the nonempty finite words in the letters
+        `x_1, …, x_k`, numbered `0, …, k - 1`, with concatenation as product. -/
+        abbrev FreeSemigroups (k : ℕ) : Type := FreeSemigroup (Fin k)

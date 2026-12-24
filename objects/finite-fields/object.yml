@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000952
+name: Finite fields
+slug: finite-fields
+symbol: '\mathbb{F}_q'
+aliases:
+  - Galois fields
+  - 'GF(q)'
+summary: >-
+  The field with q = p^r elements, unique up to isomorphism for every prime power q, as a vector
+  space of dimension r over its prime field in a polynomial basis.
+tags: [field, finite-field]
+structure: field
+families: [F000411]
+
+parameters:
+  p:
+    type: prime
+    description: 'The characteristic $p$.'
+  r:
+    type: positive-integer
+    description: 'The degree $r$ of the field over its prime field, so that it has $q = p^r$ elements.'
+  g:
+    type: element
+    description: 'A monic irreducible polynomial of degree $r$ over $K$.'
+  K:
+    type: finite-field
+    description: 'The prime field with $p$ elements.'
+    constraints: ['K is the field of integers modulo p.']
+
+base_ring: K
+
+construction:
+  type: quotient
+  definition: |
+    For every prime $p$ and positive integer $r$ there is a field with $q \coloneqq p^r$ elements,
+    unique up to isomorphism, and every finite field has this form. Let $K \coloneqq \mathbb{Z}/p$
+    be its prime field and $g$ a monic irreducible polynomial of degree $r$ over $K$. The finite
+    field $\mathbb{F}_q$ is the quotient $K[y]/(g)$, with basis $1, y, \ldots, y^{r-1}$, in which the
+    product of $y^i$ and $y^j$ is the remainder of $y^{i+j}$ on division by $g$; two choices of $g$
+    give isomorphic fields, and an isomorphism changes the basis of both inputs and the output
+    together.
+
+    The Frobenius map $a \mapsto a^p$ is a $K$-linear automorphism of $\mathbb{F}_q$ that generates
+    its Galois group over $K$, a cyclic group of order $r$, and the multiplicative group
+    $\mathbb{F}_q^\times$ is cyclic of order $q - 1$. The subfields of $\mathbb{F}_q$ are the fields
+    $\mathbb{F}_{p^s}$ for the divisors $s$ of $r$.
+
+dimension: {expression: 'r'}
+order: {expression: 'p^r'}
+
+references: [P000325, P001515]
+
+relationships:
+  - type: specialization-of
+    object: O000118
+    bindings: {n: {parameter: r}, g: {parameter: g}, K: {parameter: K}}
+    description: >-
+      It is the extension of degree $r$ of the prime field $\mathbb{F}_p$.
+  - type: specialization-of
+    object: O000953
+    bindings: {p: {parameter: p}, k: 1, r: {parameter: r}, f: {parameter: g}, R: {parameter: K}}
+    description: >-
+      It is the Galois ring $\mathrm{GR}(p, r)$ of characteristic $p$.
+  - type: has-specialization
+    object: O000378
+    bindings: {n: {parameter: r}, g: {parameter: g}, K: {parameter: K}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 2}
+    description: >-
+      The binary fields $\mathrm{GF}(2^n)$ are the finite fields of characteristic $2$.
+  - type: has-specialization
+    object: O000379
+    assumptions:
+      - {parameter: r, predicate: equal, value: 2}
+      - {parameter: p, predicate: greater-than, value: 3}
+    description: >-
+      The quadratic extension fields for pairings are the fields $\mathbb{F}_{p^2}$ for primes
+      $p > 3$, in the basis $1, u$ with $u^2$ a non-square of $\mathbb{F}_p$.
+  - type: isomorphic-to
+    object: O000380
+    assumptions:
+      - {parameter: r, predicate: equal, value: 6}
+      - {parameter: p, predicate: greater-than, value: 3}
+    description: >-
+      The sextic extension fields for pairings are the fields $\mathbb{F}_{p^6}$, built as a tower
+      over $\mathbb{F}_{p^2}$ with a basis that is not a polynomial basis over $\mathbb{F}_p$.
+  - type: isomorphic-to
+    object: O000381
+    assumptions:
+      - {parameter: r, predicate: equal, value: 12}
+      - {parameter: p, predicate: greater-than, value: 3}
+    description: >-
+      The degree-12 extension fields for pairings are the fields $\mathbb{F}_{p^{12}}$, built as a
+      tower over $\mathbb{F}_{p^6}$ with a basis that is not a polynomial basis over $\mathbb{F}_p$.
+  - type: uses
+    object: O000355
+    description: >-
+      The group algebra of the multiplicative group of $\mathbb{F}_q$ over a base ring $S$ is the
+      cyclic group algebra $S[C_{q-1}]$, since that group is cyclic of order $q - 1$.
+  - type: uses
+    object: O000356
+    description: >-
+      The group algebra of the additive group of $\mathbb{F}_q$ over a base ring $S$ is the group
+      algebra of the elementary abelian group $C_p^r$, the algebra of $r$-dimensional cyclic
+      convolutions of length $p$.
+
+properties:
+  - property: field
+    value: true
+    justification: The polynomial $g$ is irreducible, so $(g)$ is a maximal ideal of $K[y]$.
+    proof: {graph: finite-rings-and-fields-properties, node: ff-field}
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: finite-rings-and-fields-properties, node: ff-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $K[y]$ to the quotient.
+    proof: {graph: finite-rings-and-fields-properties, node: ff-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $K[y]$ to the quotient.
+    proof: {graph: finite-rings-and-fields-properties, node: ff-commutative}
+  - property: finite
+    value: true
+    justification: 'A vector space of dimension $r$ over $K$ has $p^r$ elements.'
+    proof: {graph: finite-rings-and-fields-properties, node: ff-finite}
+  - property: perfect-field
+    value: true
+    justification: >-
+      The Frobenius map $a \mapsto a^p$ is injective on a field of characteristic $p$, hence
+      bijective on the finite field, so every element is a $p$-th power.
+    proof: {graph: finite-rings-and-fields-properties, node: ff-perfect}
+  - property: integral-domain
+    value: true
+    justification: Every field is an integral domain.
+    proof: {graph: finite-rings-and-fields-properties, node: ff-integral-domain}
+  - property: simple
+    value: true
+    justification: A field has no ideals other than $0$ and itself.
+    proof: {graph: finite-rings-and-fields-properties, node: ff-simple}
+  - property: frobenius
+    value: true
+    justification: >-
+      The trace form $(a, b) \mapsto \operatorname{Tr}(ab)$ over $K$ is nondegenerate, since the
+      extension $\mathbb{F}_q/K$ is separable.
+    proof: {graph: finite-rings-and-fields-properties, node: ff-frobenius}
+
+links:
+  Finite field, Wikipedia: https://en.wikipedia.org/wiki/Finite_field
+  Finite Field, Wolfram MathWorld: https://mathworld.wolfram.com/FiniteField.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FiniteFields
+  path: definitions/Catalogue/FiniteFields.lean
+  declarations:
+    - name: Catalogue.FiniteFields
+      lines: [16, 20]
+      source: |-
+        /-- The finite field `𝔽_q` with `q = p^r` elements, the quotient `K[y]/(g)` of the polynomial ring
+        over the prime field `K = ZMod p` by a polynomial `g`, which is the field with `p^r` elements when
+        `g` is monic irreducible of degree `r`. -/
+        abbrev FiniteFields (p : ℕ) [Fact p.Prime] (g : Polynomial (ZMod p)) : Type :=
+          FiniteFieldExtensions (ZMod p) g
+    - name: Catalogue.FiniteFields.basis
+      lines: [22, 26]
+      source: |-
+        /-- The basis `1, y, …, y^(r - 1)` of `𝔽_q` over its prime field, for a monic `g` of degree `r`,
+        given by `g.degree ≤ r` and `g.coeff r = 1`. -/
+        noncomputable def FiniteFields.basis (p r : ℕ) [Fact p.Prime] (g : Polynomial (ZMod p))
+            (hdeg : g.degree ≤ r) (hcoeff : g.coeff r = 1) : Basis (Fin r) (ZMod p) (FiniteFields p g) :=
+          FiniteFieldExtensions.basis r (ZMod p) g hdeg hcoeff

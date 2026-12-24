@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002845
+kind: polynomial
+name: Rigid motion composition
+slug: rigid-motion-composition
+symbol: '((A, t), (A'', t'')) \mapsto (AA'', At'' + t)'
+
+summary: >-
+  The composition of two rigid motions of three-dimensional space, given by their rotation
+  matrices and translations, as a polynomial map on SE(3).
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000870
+    bindings: {R: {parameter: R}}
+    dimension: 12
+    description: >-
+      A point of the rigid motion group $\mathrm{SE}(3)_R$, its entries in row-major
+      order.
+  - symbol: 'B'
+    object: O000870
+    bindings: {R: {parameter: R}}
+    dimension: 12
+    description: >-
+      A point of the rigid motion group $\mathrm{SE}(3)_R$, its entries in row-major
+      order.
+output:
+  symbol: 'AB'
+  object: O000870
+  bindings: {R: {parameter: R}}
+  dimension: 12
+  description: >-
+    The product, a point of the rigid motion group $\mathrm{SE}(3)_R$, its entries in
+    row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the rigid motion group $\mathrm{SE}(3)_R$ is the motion $p \mapsto Ap + t$
+    with $A$ a rotation, stored by the nine entries of $A$ in row-major order followed by
+    the three entries of $t$. Since the inputs are points of the group, the map is
+    compared with other polynomial maps only at such points, where the defining equations
+    of the group may be used. The entries of the product are
+  expression: >-
+    (AB)_{ij} \coloneqq \sum_{k=1}^{3} A_{ik}B_{kj}\,.
+
+references: [P000833, P001445]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.RigidMotionGroup
+  path: definitions/Catalogue/RigidMotionGroup.lean
+  declarations:
+    - name: Catalogue.rigidMotionComposition
+      lines: [23, 27]
+      source: |-
+        /-- The composition of rigid motions, `(A, t)(A', t') := (AA', At' + t)`, on the twelve coordinates
+        of the first motion followed by those of the second. -/
+        noncomputable def rigidMotionComposition (R : Type*) [CommRing R] :
+            Fin (3 * 3 + 3) → MvPolynomial (Fin ((3 * 3 + 3) + (3 * 3 + 3))) R :=
+          affineGroupMultiplication 3 R
+    - name: Catalogue.affineGroupMultiplication
+      module: Catalogue.AffineGroups
+      path: definitions/Catalogue/AffineGroups.lean
+      lines: [34, 42]
+      source: |-
+        /-- The group law of `AGL_n`, `(A, b)(A', b') := (AA', Ab' + b)`, on the coordinates of the first
+        point followed by those of the second. -/
+        noncomputable def affineGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin ((n * n + n) + (n * n + n))) R :=
+          let A := LieGroups.affineLinear R (Fin.castAdd (n * n + n))
+          let b := LieGroups.affineTranslation R (Fin.castAdd (n * n + n))
+          let A' := LieGroups.affineLinear R (Fin.natAdd (n * n + n))
+          let b' := LieGroups.affineTranslation R (Fin.natAdd (n * n + n))
+          Fin.append (vecOfMatrix (A * A')) (A *ᵥ b' + b)

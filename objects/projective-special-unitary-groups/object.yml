@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000511
+name: Projective special unitary groups
+slug: projective-special-unitary-groups
+symbol: '{}^2A_n(q^2)'
+aliases:
+  - 'Steinberg groups of type 2A'
+  - 'PSU(n+1, q)'
+  - 'Unitary groups U(n+1, q)'
+summary: >-
+  The projective special unitary groups ²Aₙ(q²) = PSU(n+1, q), the quotients of the
+  special unitary groups over the field with q² elements by their centers.
+tags:
+  - group
+  - simple-group
+  - lie-type-group
+  - matrix-group
+structure: group
+families: [F000305]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$.'
+    constraints: ['The rank n is at least 2.']
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: quotient
+  definition: |
+    Let $\mathbb{F}_{q^2}$ be the field with $q^2$ elements, with the automorphism
+    $\bar{x} \coloneqq x^q$ of order $2$, and for a matrix $A$ let $\bar{A}$ be the
+    matrix of the conjugates of its entries. For $n \geq 2$, the special unitary group
+    $\mathrm{SU}_{n+1}(q)$ is the group of the $(n+1) \times (n+1)$ matrices $A$ over
+    $\mathbb{F}_{q^2}$ with determinant $1$ and $\bar{A}^{\mathsf{T}}A = I$, and its
+    center consists of the $\gcd(n+1, q+1)$ scalar matrices $\lambda I$ with
+    $\lambda^{n+1} = 1$ and $\lambda^{q+1} = 1$. The projective special unitary group is
+    the quotient
+
+    $${}^2A_n(q^2) \coloneqq \mathrm{PSU}_{n+1}(q) \coloneqq \mathrm{SU}_{n+1}(q)/Z(\mathrm{SU}_{n+1}(q))\,,$$
+
+    written $U_{n+1}(q)$ in the notation of the ATLAS of Finite Groups, and its order is
+
+    $$|{}^2A_n(q^2)| = \frac{q^{n(n+1)/2}\prod_{i=1}^{n}(q^{i+1}-(-1)^{i+1})}{\gcd(n+1,\,q+1)}\,.$$
+
+    The group ${}^2A_n(q^2)$ is simple except for ${}^2A_2(2^2)$, a solvable group of
+    order $72$. The group ${}^2A_2(3^2)$ is isomorphic to the derived subgroup $G_2(2)'$
+    of index $2$ in $G_2(2)$, and ${}^2A_3(2^2)$ to $B_2(3)$.
+
+order: {expression: 'q^(n*(n+1)/2)*prod(i,1,n,q^(i+1)-(-1)^(i+1))/gcd(n+1,q+1)', latex: '\frac{q^{n(n+1)/2}\prod_{i=1}^{n}(q^{i+1}-(-1)^{i+1})}{\gcd(n+1,\,q+1)}'}
+
+references: [P001001, P001000, P000932, P001005]
+
+relationships:
+  - type: derived-from
+    object: O000737
+    bindings: {n: {expression: 'n+1'}, q: {parameter: q}}
+    description: >-
+      The projective special unitary group ${}^2A_n(q^2) = \mathrm{PSU}_{n+1}(q)$ is the
+      quotient of the special unitary subgroup $\mathrm{SU}_{n+1}(q)$ of the unitary group
+      $\mathrm{U}_{n+1}(q)$ by its center.
+
+properties:
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      ${}^2A_n(q^2)$ has no normal subgroup other than the trivial subgroup and
+      itself.
+    references: [P001001, P000932]
+    proof: {reference: P001200, declaration: CFSG.Milestones.cat_converse, url: 'https://cfsg.axiommath.ai/proof-map', label: CFSG proof map}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: at-least, value: 3}
+    justification: >-
+      ${}^2A_n(q^2)$ has no normal subgroup other than the trivial subgroup and
+      itself.
+    references: [P001001, P000932]
+    proof: {reference: P001200, declaration: CFSG.Milestones.cat_converse, url: 'https://cfsg.axiommath.ai/proof-map', label: CFSG proof map}
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      ${}^2A_n(q^2)$ is simple and not abelian, so its derived subgroup, a nontrivial
+      normal subgroup, is all of ${}^2A_n(q^2)$.
+    references: [P001001, P000932]
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: at-least, value: 3}
+    justification: >-
+      ${}^2A_n(q^2)$ is simple and not abelian, so its derived subgroup, a nontrivial
+      normal subgroup, is all of ${}^2A_n(q^2)$.
+    references: [P001001, P000932]
+  - property: abelian
+    value: false
+    justification: >-
+      No member of the family ${}^2A_n(q^2)$ is abelian.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psu-not-abelian}
+  - property: cyclic
+    value: false
+    justification: >-
+      No member of the family ${}^2A_n(q^2)$ is abelian, so none is cyclic.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psu-not-cyclic}
+  - property: nilpotent
+    value: false
+    justification: >-
+      The simple members have trivial center, and so does the solvable group
+      ${}^2A_2(2^2)$ of order $72$, so no member is nilpotent.
+    references: [P001001, P000932]
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      ${}^2A_n(q^2)$ is simple and not abelian, so it is its own derived subgroup and
+      is not solvable.
+    references: [P001001, P000932]
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: at-least, value: 3}
+    justification: >-
+      ${}^2A_n(q^2)$ is simple and not abelian, so it is its own derived subgroup and
+      is not solvable.
+    references: [P001001, P000932]
+
+links:
+  Unitary group, Wikipedia: https://en.wikipedia.org/wiki/Unitary_group
+  Projective Special Unitary Group, Wolfram MathWorld: https://mathworld.wolfram.com/ProjectiveSpecialUnitaryGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ProjectiveSpecialUnitaryGroups
+  path: definitions/Catalogue/ProjectiveSpecialUnitaryGroups.lean
+  declarations:
+    - name: Catalogue.ProjectiveSpecialUnitaryGroups
+      lines: [22, 26]
+      source: |-
+        /-- The projective special unitary group `²A_n(q²) = PSU_{n+1}(q) := SU_{n+1}(q)/Z(SU_{n+1}(q))` for the
+        prime power `q = p^f` with `f ≥ 1`, over the field `GaloisField p (2 f)` with `q²` elements. -/
+        abbrev ProjectiveSpecialUnitaryGroups (n p f : ℕ) [Fact p.Prime] : Type :=
+          ↥(ProjectiveSpecialUnitaryGroups.specialUnitary n p f) ⧸
+            Subgroup.center ↥(ProjectiveSpecialUnitaryGroups.specialUnitary n p f)
+    - name: Catalogue.ProjectiveSpecialUnitaryGroups.specialUnitary
+      lines: [14, 20]
+      source: |-
+        /-- The special unitary group `SU_{n+1}(q)` for `q = p^f`: the subgroup of `SL_{n+1}(𝔽_{q²})`, with
+        `𝔽_{q²} = GaloisField p (2 f)`, generated by the matrices `A` with `Āᵀ A = 1`, where `Ā` raises every
+        entry of `A` to the power `q`; these matrices already form a group, the special unitary group. -/
+        noncomputable def ProjectiveSpecialUnitaryGroups.specialUnitary (n p f : ℕ) [Fact p.Prime] :
+            Subgroup (Matrix.SpecialLinearGroup (Fin (n + 1)) (GaloisField p (2 * f))) :=
+          Subgroup.closure {A | ((A : Matrix (Fin (n + 1)) (Fin (n + 1)) (GaloisField p (2 * f))).map
+              fun x => x ^ p ^ f).transpose * (A : Matrix (Fin (n + 1)) (Fin (n + 1)) (GaloisField p (2 * f))) = 1}

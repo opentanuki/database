@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000731
+name: Borel subgroups over finite fields
+slug: borel-subgroups-over-finite-fields
+symbol: 'B_n(q)'
+aliases:
+  - 'Groups of invertible upper triangular matrices over F_q'
+summary: >-
+  The Borel subgroups B_n(q) of the invertible upper triangular n x n matrices over the
+  finite field 𝔽_q, of order (q - 1)^n q^(n(n-1)/2).
+tags:
+  - group
+  - matrix-group
+structure: group
+families: [F000367]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: matrix-generators
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements and $n \geq 1$. The Borel subgroup
+    $B_n(q)$ of $\mathrm{GL}_n(q)$ is the group of the invertible upper triangular $n \times
+    n$ matrices over $\mathbb{F}_q$, those $g$ with $g_{ij} = 0$ for $i > j$ and $g_{ii} \neq
+    0$, so that its order is $(q - 1)^n\,q^{n(n-1)/2}$. It is the semidirect product
+    $\mathrm{UT}_n(q) \rtimes T_n(q)$ of the normal subgroup of the unitriangular matrices
+    by the torus $T_n(q) \cong (\mathbb{F}_q^\times)^n$ of the invertible diagonal matrices,
+    and it is the stabilizer in $\mathrm{GL}_n(q)$ of the standard flag $\langle e_1 \rangle
+    \subset \langle e_1, e_2 \rangle \subset \cdots \subset \mathbb{F}_q^n$. For $q = 2$ the
+    torus is trivial and $B_n(2) = \mathrm{UT}_n(2)$.
+
+order: {expression: '(q-1)^n*q^(n*(n-1)/2)', latex: '(q-1)^n\,q^{n(n-1)/2}'}
+
+references: [P001301, P001001]
+
+relationships:
+  - type: derived-from
+    object: O000729
+    bindings: {n: {parameter: n}, q: {parameter: q}}
+    description: >-
+      The Borel subgroup $B_n(q)$ is the subgroup of the upper triangular matrices of the
+      general linear group $\mathrm{GL}_n(q)$, the stabilizer of the standard flag.
+  - type: derived-from
+    object: O000872
+    description: >-
+      The finite Borel subgroup $B_n(q)$ is the group of points of the algebraic Borel
+      subgroup $B_n$ of $\mathrm{GL}_n$ over the field $\mathbb{F}_q$.
+
+properties:
+  - property: solvable
+    value: true
+    justification: >-
+      The unitriangular normal subgroup is nilpotent and the quotient $T_n(q)$ is abelian.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: borel-solvable}
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $B_1(q)$ is $\mathbb{F}_q^\times$.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: borel-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The unitriangular subgroup $\mathrm{UT}_n(q)$ is not abelian for $n \geq 3$.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: borel-not-abelian}
+  - property: cyclic
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The multiplicative group of a finite field is cyclic.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: borel-cyclic}
+  - property: nilpotent
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $B_1(q)$ is abelian.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: borel-nilpotent}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: q, predicate: at-least, value: 3}
+    justification: >-
+      For $q \geq 3$ the diagonal matrix $\mathrm{diag}(\lambda, 1, \ldots, 1)$ with $\lambda
+      \neq 0, 1$ conjugates $I + tE_{12}$ to $I + \lambda tE_{12}$, so the iterated
+      commutators $(\lambda - 1)^kt$ never vanish. For $q = 2$ the group is the nilpotent
+      group $\mathrm{UT}_n(2)$.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: borel-not-nilpotent}
+  - property: supersolvable
+    value: true
+    assumptions:
+      - {parameter: q, predicate: prime}
+    justification: >-
+      Over a prime field the root subgroups $I + tE_{ij}$, taken in order of the height $j -
+      i$ from the top, refine the unitriangular group into a normal series with factors of
+      prime order normalized by the torus, which is abelian with a cyclic series. For $q =
+      p^k$ with $k \geq 2$ and $n \geq 2$ the torus acts irreducibly on the root subgroup of
+      order $q$ in the quotient by the commutators, so the group is not supersolvable.
+    references: [P001301]
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The center of $\mathrm{UT}_n(q)$, the matrices $I + tE_{1n}$, is normalized by the
+      torus and so is a proper nontrivial normal subgroup.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: borel-not-simple}
+  - property: perfect
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      A nontrivial solvable group is not perfect.
+    references: [P001301]
+    proof: {graph: borel-and-affine-groups-properties, node: borel-not-perfect}
+
+links:
+  Borel subgroup, Wikipedia: https://en.wikipedia.org/wiki/Borel_subgroup
+  Triangular matrix, Wikipedia: https://en.wikipedia.org/wiki/Triangular_matrix
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.BorelSubgroupsOverFiniteFields
+  path: definitions/Catalogue/BorelSubgroupsOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.BorelSubgroupsOverFiniteFields
+      lines: [13, 16]
+      source: |-
+        /-- The Borel subgroup `B_n(K)`: the points over the field `K` of the group of invertible upper
+        triangular `n × n` matrices. -/
+        abbrev BorelSubgroupsOverFiniteFields (n : ℕ) (K : Type) [Field K] : Type :=
+          ↥((MatrixAlgGroup.borel K n).points K)
+    - name: OpenTanuki.AlgebraicGroups.MatrixAlgGroup.borel
+      module: OpenTanuki.AlgebraicGroups.Triangular
+      path: lean/OpenTanuki/AlgebraicGroups/Triangular.lean
+      lines: [149, 151]
+      source: |-
+        /-- The Borel subgroup of upper triangular matrices. -/
+        noncomputable def borel (n : ℕ) : MatrixAlgGroup.{u, v} R n :=
+          patternGroup (fun i j : Fin n => j < i) (fun S _ => borel_mul S) (fun S _ => borel_inv S)

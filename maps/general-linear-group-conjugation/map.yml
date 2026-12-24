@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002802
+kind: polynomial
+name: General linear group conjugation
+slug: general-linear-group-conjugation
+symbol: '((A, \delta), (B, \delta'')) \mapsto (ABA^{-1}, \delta'')'
+
+summary: >-
+  Conjugation (g, h) -> g h g^-1 in the general linear group GL_n, a polynomial map in the
+  coordinates of an algebraic group.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n+2'}
+  multidegree: [{expression: 'n+1'}, 1]
+  homogeneous: false
+operation: conjugation-action
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, \delta)'
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+1'}
+    description: >-
+      The conjugating point, the entries of $A$ in row-major order followed by $\delta =
+      (\det A)^{-1}$.
+  - symbol: '(B, \delta'')'
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+1'}
+    description: >-
+      The conjugated point, the entries of $B$ in row-major order followed by $\delta' =
+      (\det B)^{-1}$.
+output:
+  symbol: '(ABA^{-1}, \delta'')'
+  object: O000850
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+1'}
+  description: >-
+    The conjugate: the entries of $ABA^{-1}$ in row-major order, followed by $\delta'$,
+    since conjugation preserves the determinant.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Points of the general linear group $\mathrm{GL}_n(R)$ have the coordinates of an
+    invertible matrix, its entries in row-major order, followed by the inverse of its
+    determinant, and $\operatorname{adj}(A)$ denotes the adjugate of $A$. Since the inputs
+    are points of the group, the map is compared with other polynomial maps only at such
+    points, where the defining equations of the group may be used. Conjugating the point
+    $(B, \delta')$ by the point $(A, \delta)$ gives
+  expression: >-
+    (A, \delta)(B, \delta')(A, \delta)^{-1} \coloneqq (\delta\,AB\operatorname{adj}(A),\
+    \delta')\,.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralLinearGroups
+  path: definitions/Catalogue/GeneralLinearGroups.lean
+  declarations:
+    - name: Catalogue.generalLinearGroupConjugation
+      lines: [40, 44]
+      source: |-
+        /-- Conjugation in `GL_n`, `(A, δ)(B, δ')(A, δ)⁻¹ := (δ A B adj(A), δ')`, on the coordinates of the
+        conjugating point followed by those of the conjugated point. -/
+        noncomputable def generalLinearGroupConjugation (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + 1) → MvPolynomial (Fin ((n * n + 1) + (n * n + 1))) R :=
+          MatrixAlgGroup.conjPoly R n

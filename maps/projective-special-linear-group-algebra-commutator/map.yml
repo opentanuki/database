@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002008
+kind: multilinear
+name: Group algebra commutator for the projective special linear groups
+slug: projective-special-linear-group-algebra-commutator
+symbol: '[x, y]'
+
+summary: >-
+  The commutator xy - yx of two elements of the group algebra of the projective special
+  linear group Aₙ(q).
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$, so that the matrices have size $(n+1) \times (n+1)$.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000546
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000546
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000546
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000546
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: commutator
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{g \in G} y_ge_g$ for $G \coloneqq
+    A_n(q)$. The coefficients of their commutator are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} \bigl(x_g\,y_{g^{-1}h} - y_g\,x_{g^{-1}h}\bigr)\,.
+
+relationships:
+  - type: specialization-of
+    map: M000686
+    bindings: {G: {literal: 'the projective special linear group A_n(q)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq A_n(q)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ProjectiveSpecialLinearGroupAlgebras
+  path: definitions/Catalogue/ProjectiveSpecialLinearGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.projectiveSpecialLinearGroupAlgebraCommutator
+      lines: [50, 54]
+      source: |-
+        /-- The commutator `(x, y) ↦ xy - yx` of `R[A_n(q)]`. -/
+        noncomputable def projectiveSpecialLinearGroupAlgebraCommutator (n : ℕ) (K : Type*) [Field K] (R :
+            Type*) [CommRing R] :
+            ProjectiveSpecialLinearGroupAlgebras n K R →ₗ[R] ProjectiveSpecialLinearGroupAlgebras n K R →ₗ[R] ProjectiveSpecialLinearGroupAlgebras n K R :=
+          GroupTheory.commutatorMap

@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002262
+kind: multilinear
+name: Free monoid algebra homogeneous product
+slug: free-monoid-algebra-homogeneous-product
+symbol: '\mu_{a,b}'
+
+aliases:
+  - Concatenation product of words of fixed lengths
+
+summary: >-
+  The restriction of the product of a free associative algebra on k generators to words of lengths
+  a and b, the concatenation of words, which is a Kronecker product of coordinate vectors.
+
+tags:
+  - algebra
+  - associative-algebra
+  - multiplication
+
+objects: [O000634, O000636]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of letters.
+  a:
+    type: positive-integer
+    description: The length of the words of the first factor.
+  b:
+    type: positive-integer
+    description: The length of the words of the second factor.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'k^a', latex: 'k^a'}
+    description: 'A linear combination $\sum_s u_s w_s$ of the $k^a$ words of length $a$.'
+  - symbol: v
+    dimension: {expression: 'k^b', latex: 'k^b'}
+    description: 'A linear combination $\sum_t v_t w''_t$ of the $k^b$ words of length $b$.'
+output:
+  symbol: w
+  dimension: {expression: 'k^(a+b)', latex: 'k^{a+b}'}
+  description: 'The product, a linear combination of the $k^{a+b}$ words of length $a + b$.'
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Order the words of length $m$ in the letters $x_1 < \cdots < x_k$ lexicographically, so that
+    $x_{i_1} \cdots x_{i_m}$ has the index $\sum_{j=1}^{m} (i_j - 1)k^{m-j}$, counting from $0$.
+    The concatenation of the word of index $s$ of length $a$ and the word of index $t$ of length
+    $b$ is the word of index $sk^b + t$ of length $a + b$, so the product of $u$ and $v$ in the
+    free associative algebra has the coordinates
+  expression: >-
+    w_{sk^b + t} \coloneqq u_s\,v_t\,, \qquad 0 \le s < k^a,\ 0 \le t < k^b\,.
+
+relationships:
+  - type: specialization-of
+    map: M001102
+    bindings: {R: {parameter: R}, m: {expression: 'k^a'}, n: 1, p: {expression: 'k^b'}, q: 1}
+    description: >-
+      It is the Kronecker product of a column vector of length $k^a$ and a column vector of
+      length $k^b$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Maps.CoordinateProducts
+  path: definitions/Catalogue/Maps/CoordinateProducts.lean
+  declarations:
+    - name: Catalogue.freeMonoidAlgebraHomogeneousProduct
+      lines: [34, 39]
+      source: |-
+        /-- The homogeneous product of the free monoid algebra on `k` letters in degrees `a` and `b`:
+        `w_{s k^b + t} = u_s v_t`, the concatenation of the word numbered `s` of length `a` and the word
+        numbered `t` of length `b`, with words numbered lexicographically. -/
+        def freeMonoidAlgebraHomogeneousProduct (k a b : ℕ) (R : Type*) [CommRing R] :
+            (Fin (k ^ a) → R) →ₗ[R] (Fin (k ^ b) → R) →ₗ[R] (Fin (k ^ (a + b)) → R) :=
+          tensorBilin fun s t c => if c.val = s.val * k ^ b + t.val then 1 else 0
+    - name: Catalogue.tensorBilin
+      module: Catalogue.Basic
+      path: definitions/Catalogue/Basic.lean
+      lines: [228, 241]
+      source: |-
+        /-- The bilinear map `(x, y) ↦ T.eval x y` of a tensor `T` between coordinate spaces, whose
+        output coordinate `o` is `∑ i j, T i j o * x i * y j`. -/
+        def tensorBilin (T : Tensor m n k R) : (Fin m → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin k → R) :=
+          LinearMap.mk₂ R T.eval
+            (fun x x' y => funext fun o => by
+              simp only [Tensor.eval, Pi.add_apply, mul_add, add_mul, sum_add_distrib])
+            (fun c x y => funext fun o => by
+              simp only [Tensor.eval, Pi.smul_apply, smul_eq_mul, mul_sum]
+              exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring)
+            (fun x y y' => funext fun o => by
+              simp only [Tensor.eval, Pi.add_apply, mul_add, sum_add_distrib])
+            (fun c x y => funext fun o => by
+              simp only [Tensor.eval, Pi.smul_apply, smul_eq_mul, mul_sum]
+              exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring)

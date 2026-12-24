@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002061
+kind: polynomial
+name: Group algebra squaring for the projective special unitary groups
+slug: projective-special-unitary-group-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the group algebra of the projective special unitary group
+  ²Aₙ(q²), the convolution of a function on the group with itself.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$.'
+    constraints: ['The rank n is at least 2.']
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000555
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000555
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000555
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq {}^2A_n(q^2)$. The coefficients
+    of the square of $x$ are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,x_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000685
+    bindings: {G: {literal: 'the projective special unitary group {}^2A_n(q^2)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq
+      {}^2A_n(q^2)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ProjectiveSpecialUnitaryGroupAlgebras
+  path: definitions/Catalogue/ProjectiveSpecialUnitaryGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.projectiveSpecialUnitaryGroupAlgebraSquaring
+      lines: [43, 48]
+      source: |-
+        /-- Squaring `x ↦ x^2` in `R[²A_n(q²)]`, with the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}`: the coordinates of
+        `x^2` in the basis listed by `e`, as polynomials in those of `x`. -/
+        noncomputable def projectiveSpecialUnitaryGroupAlgebraSquaring (n p f : ℕ) [Fact p.Prime] (R :
+            Type*) [CommRing R] {N : ℕ} (e : ProjectiveSpecialUnitaryGroups n p f ≃ Fin N) :
+            Fin N → MvPolynomial (Fin N) R :=
+          diagonalPolynomial (ProjectiveSpecialUnitaryGroupAlgebras.basis n p f R e) (ProjectiveSpecialUnitaryGroupAlgebras.basis n p f R e) (LinearMap.mul R (ProjectiveSpecialUnitaryGroupAlgebras n p f R))

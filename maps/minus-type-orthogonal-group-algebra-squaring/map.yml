@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002067
+kind: polynomial
+name: Group algebra squaring for the minus-type orthogonal groups
+slug: minus-type-orthogonal-group-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the group algebra of the minus-type orthogonal group
+  ²Dₙ(q²), the convolution of a function on the group with itself.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$.'
+    constraints: ['The rank n is at least 4.']
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000556
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000556
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000556
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq {}^2D_n(q^2)$. The coefficients
+    of the square of $x$ are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,x_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000685
+    bindings: {G: {literal: 'the minus-type orthogonal group {}^2D_n(q^2)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq
+      {}^2D_n(q^2)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.MinusTypeOrthogonalGroupAlgebras
+  path: definitions/Catalogue/MinusTypeOrthogonalGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.minusTypeOrthogonalGroupAlgebraSquaring
+      lines: [43, 48]
+      source: |-
+        /-- Squaring `x ↦ x^2` in `R[²D_n(q²)]`, with the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}`: the coordinates of
+        `x^2` in the basis listed by `e`, as polynomials in those of `x`. -/
+        noncomputable def minusTypeOrthogonalGroupAlgebraSquaring (n : ℕ) (K : Type*) [Field K] (a : K) (R :
+            Type*) [CommRing R] {N : ℕ} (e : MinusTypeOrthogonalGroups n K a ≃ Fin N) :
+            Fin N → MvPolynomial (Fin N) R :=
+          diagonalPolynomial (MinusTypeOrthogonalGroupAlgebras.basis n K a R e) (MinusTypeOrthogonalGroupAlgebras.basis n K a R e) (LinearMap.mul R (MinusTypeOrthogonalGroupAlgebras n K a R))

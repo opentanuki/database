@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002087
+kind: multilinear
+name: Group algebra involution for the Suzuki groups
+slug: suzuki-group-algebra-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the Suzuki group ²B₂(q), an involutive
+  anti-automorphism of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: 'The exponent $n$, so that the field has $q = 2^{2n+1}$ elements.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000559
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000559
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000559
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq {}^2B_2(2^{2n+1})$. The
+    involution sends each basis element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the Suzuki group {}^2B_2(2^{2n+1})'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq
+      {}^2B_2(2^{2n+1})$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SuzukiGroupAlgebras
+  path: definitions/Catalogue/SuzukiGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.suzukiGroupAlgebraInvolution
+      lines: [52, 55]
+      source: |-
+        /-- The involution of `R[²B_2(q)]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def suzukiGroupAlgebraInvolution (n : ℕ) (R : Type*) [CommRing R] :
+            SuzukiGroupAlgebras n R →ₗ[R] SuzukiGroupAlgebras n R :=
+          GroupTheory.invol

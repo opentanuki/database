@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000611
+name: Free commutative Moufang loop algebras of exponent three
+slug: free-commutative-moufang-loop-algebras-exponent-3
+symbol: 'R[F_n]'
+summary: >-
+  The commutative loop algebras of the free commutative Moufang loops of exponent three, of
+  dimension 3^δ(n), which is 81 for three generators.
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+structure: algebra
+families: [F000186]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $F_n$ be the free commutative Moufang loop of exponent three on $n$ generators, of order
+    $N \coloneqq 3^{\delta(n)}$, with an enumeration $x_0, \ldots, x_{N-1}$ of its elements,
+    which is part of the data. The loop algebra $R[F_n]$ over a commutative ring $R$ with
+    identity is the free $R$-module with basis $[x_0], \ldots, [x_{N-1}]$, in that order, and
+    the product $[x][y] \coloneqq [xy]$, extended bilinearly, so that its dimension is
+    $3^{\delta(n)}$, with $\delta(1) = 1$, $\delta(2) = 2$, $\delta(3) = 4$, $\delta(4) = 12$,
+    $\delta(5) = 49$, and $\delta(6) = 220$. The algebra is commutative, and for $n \le 2$ it is
+    the group algebra of $C_3^n$.
+
+references: [P001107, P001108]
+
+relationships:
+  - type: algebra-of
+    object: O000610
+    bindings: {n: {parameter: n}}
+    description: >-
+      It is the loop algebra of the free commutative Moufang loop $F_n$ of exponent three,
+      with the elements of the loop as its basis.
+
+properties:
+  - property: unital
+    value: true
+    justification: 'The basis element $[1]$ of the identity of $F_n$ is the identity.'
+    proof: {graph: free-loops-and-quasigroups-properties, node: fcml-alg-unital}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: 'The loop $F_n$ is then the group $C_3^n$.'
+    proof: {graph: free-loops-and-quasigroups-properties, node: fcmla-associative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The loop $F_n$ is then not associative, and over a nonzero ring the basis elements are
+      independent, so a nonassociative triple of the loop gives a nonassociative triple of
+      basis elements.
+    proof: {graph: free-loops-and-quasigroups-properties, node: fcml-alg-not-associative}
+  - property: commutative
+    value: true
+    justification: 'The loop $F_n$ is commutative.'
+    proof: {graph: free-loops-and-quasigroups-properties, node: fcml-alg-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeCommutativeMoufangLoopAlgebrasExponent3
+  path: definitions/Catalogue/FreeCommutativeMoufangLoopAlgebrasExponent3.lean
+  declarations:
+    - name: Catalogue.FreeCommutativeMoufangLoopAlgebrasExponent3
+      lines: [12, 16]
+      source: |-
+        /-- The loop algebra `R[F_n]` of the free commutative Moufang loop of exponent three on `n` generators,
+        over a commutative ring `R`: the free `R`-module with basis `[x]` for `x ∈ F_n` and the product
+        `[x][y] := [xy]`. -/
+        abbrev FreeCommutativeMoufangLoopAlgebrasExponent3 (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (FreeCommutativeMoufangLoopsExponent3 n)
+    - name: Catalogue.FreeCommutativeMoufangLoopAlgebrasExponent3.basis
+      lines: [18, 22]
+      source: |-
+        /-- The basis `[x_0], …, [x_{N-1}]` of `R[F_n]` for a numbering `e` of `F_n`, with `x_i := e.symm i`.
+        -/
+        noncomputable def FreeCommutativeMoufangLoopAlgebrasExponent3.basis (n : ℕ) (R : Type*) [CommRing R] {N : ℕ} (e : FreeCommutativeMoufangLoopsExponent3 n ≃ Fin N) :
+            Basis (Fin (N)) R (FreeCommutativeMoufangLoopAlgebrasExponent3 n R) :=
+          MagmaAlgebra.basis R (FreeCommutativeMoufangLoopsExponent3 n) (e)
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M
+    - name: OpenTanuki.Structures.MagmaAlgebra.basis
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [18, 21]
+      source: |-
+        /-- The magma basis, ordered by an enumeration of its elements. -/
+        noncomputable def MagmaAlgebra.basis (M : Type*) [Mul M] (e : M ≃ Fin n) :
+            Basis (Fin n) R (MagmaAlgebra R M) :=
+          (MonoidAlgebra.basis M R).reindex e

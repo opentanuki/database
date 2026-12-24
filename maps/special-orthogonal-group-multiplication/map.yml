@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002813
+kind: polynomial
+name: Special orthogonal group multiplication
+slug: special-orthogonal-group-multiplication
+symbol: '(A, B) \mapsto AB'
+
+summary: >-
+  The group law of the special orthogonal group $\mathrm{SO}_n(R)$, the product of two of
+  its points as matrices, in row-major coordinates.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000854
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2'}
+    description: >-
+      A point of the special orthogonal group $\mathrm{SO}_n(R)$, its entries in row-major
+      order.
+  - symbol: 'B'
+    object: O000854
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2'}
+    description: >-
+      A point of the special orthogonal group $\mathrm{SO}_n(R)$, its entries in row-major
+      order.
+output:
+  symbol: 'AB'
+  object: O000854
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2'}
+  description: >-
+    The product, a point of the special orthogonal group $\mathrm{SO}_n(R)$, its entries
+    in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ be points of the special orthogonal group $\mathrm{SO}_n(R)$, each a
+    $n \times n$ matrix given by its entries in row-major order. Their product in the
+    group is the matrix product. Since the inputs are points of the group, the map is
+    compared with other polynomial maps only at such points, where the defining equations
+    of the group may be used. The entries of the product are
+  expression: >-
+    (AB)_{ij} \coloneqq \sum_{k=1}^{n} A_{ik}B_{kj}\,.
+
+references: [P001400, P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialOrthogonalGroups
+  path: definitions/Catalogue/SpecialOrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.specialOrthogonalGroupMultiplication
+      lines: [24, 28]
+      source: |-
+        /-- The group law of `SO_n`, the matrix product `(A, B) ↦ AB` on the entries of `A` and then of
+        `B`, each in row-major order. -/
+        noncomputable def specialOrthogonalGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n) → MvPolynomial (Fin (n * n + n * n)) R :=
+          glMulPoly n R

@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003407
+kind: multilinear
+name: Gaunt product of spherical harmonics
+slug: gaunt-product
+symbol: '(x, y) \mapsto \pi_k(xy)'
+aliases:
+  - Gaunt tensor product
+  - Product of spherical harmonic expansions
+
+summary: >-
+  The product of two spherical harmonics of degrees l and m as functions on the unit sphere,
+  projected onto the spherical harmonics of degree k, whose coefficients are Gaunt coefficients.
+
+tags: [representation, multiplication]
+
+operation: gaunt-product
+
+parameters:
+  l:
+    type: nonnegative-integer
+    description: 'The degree of the first factor $V_l$.'
+  m:
+    type: nonnegative-integer
+    description: 'The degree of the second factor $V_m$.'
+  k:
+    type: nonnegative-integer
+    description: 'The degree of the output $V_k$.'
+  K:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O001050
+    bindings: {l: {parameter: l}, K: {parameter: K}}
+    dimension: {expression: '2*l + 1', latex: '2l + 1'}
+  - symbol: y
+    object: O001050
+    bindings: {l: {parameter: m}, K: {parameter: K}}
+    dimension: {expression: '2*m + 1', latex: '2m + 1'}
+output:
+  symbol: z
+  object: O001050
+  bindings: {l: {parameter: k}, K: {parameter: K}}
+  dimension: {expression: '2*k + 1', latex: '2k + 1'}
+
+definition:
+  type: formula
+  description: >-
+    Write $\langle f \rangle$ for the mean of a polynomial $f$ in $x, y, z$ over the unit sphere,
+    which for a homogeneous $f$ of degree $2s$ is $\Delta^s f / (2s + 1)!$ with
+    $\Delta \coloneqq \partial_x^2 + \partial_y^2 + \partial_z^2$, and zero in odd degree. The real
+    solid harmonics of degree $k$ are orthogonal for this mean, and the mean square of
+    $Y_{k, \mu}$ is $w_{k, |\mu|}$, equal to $1/(2k + 1)$ for $\mu = 0$ and to
+    $4^a (a!)^2 (k - a)! / (2 (k + a)! (2k + 1))$ for $|\mu| = a \ge 1$. The Gaunt coefficients are
+    $G_{ijo} \coloneqq \langle Y_{l, i - l}\, Y_{m, j - m}\, Y_{k, o - k} \rangle$. For
+    $x = \sum_i x_i Y_{l, i - l}$ and $y = \sum_j y_j Y_{m, j - m}$, the orthogonal projection of
+    the product $xy$, restricted to the sphere, onto the span of the $Y_{k, \mu}$ is
+  expression: >-
+    z \coloneqq \pi_k(xy) = \sum_{i=0}^{2l} \sum_{j=0}^{2m} \sum_{o=0}^{2k} \frac{G_{ijo}}{w_{k, |o - k|}}\, x_i\, y_j\, Y_{k, o - k}\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M003400
+    bindings: {l: {parameter: l}, m: {parameter: m}, k: {parameter: k}, K: {parameter: K}}
+    assumptions:
+      - {parameter: l, predicate: custom, condition: 'l + m + k is even'}
+    description: >-
+      When $l + m + k$ is even, the Gaunt product is a rational multiple of the Clebsch-Gordan
+      tensor of $SO(3)$ for the same degrees, nonzero exactly under the triangle condition, so that
+      the two are equivalent; when $l + m + k$ is odd, the Gaunt product is zero, although the
+      Clebsch-Gordan tensor, such as the cross product for $l = m = k = 1$, may not be.
+references: [P001602, P001607, P001612, P001611]
+
+links:
+  Spherical harmonics, Wikipedia: https://en.wikipedia.org/wiki/Spherical_harmonics
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.So3IrreducibleRepresentations
+  path: definitions/Catalogue/So3IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.gauntProduct
+      lines: [56, 65]
+      source: |-
+        /-- The Gaunt product `V_l × V_m → V_k`: the product of two harmonic polynomials restricted to the
+        unit sphere and projected onto the harmonics of degree `k`, with coefficient `G(i, j, o) / w(k, o)`
+        in the bases of real solid harmonics, where `G(i, j, o)` is the sphere mean of `Yᵢ Yⱼ Yₒ` and
+        `w(k, o)` is the sphere mean of `Yₒ²`. -/
+        noncomputable def gauntProduct (K : Type*) [Field K] [CharZero K] (l m k : ℕ) :
+            So3IrreducibleRepresentations K l →ₗ[K] So3IrreducibleRepresentations K m →ₗ[K]
+              So3IrreducibleRepresentations K k :=
+          OpenTanuki.RepresentationTheory.tensorBilin (SO3Rep.basis K l) (SO3Rep.basis K m)
+            (SO3Rep.basis K k)
+            (SO3Rep.castTensor K fun i j o => SO3Rep.gaunt l m k i j o / SO3Rep.weight k o)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.gaunt
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [197, 200]
+      source: |-
+        /-- The Gaunt tensor of degrees `l, m, k`: the sphere mean of the product of three solid
+        harmonics, `G(i, j, o) = mean(Yᵢ Yⱼ Yₒ)`. -/
+        noncomputable def gaunt (l m k : ℕ) : Tensor (2 * l + 1) (2 * m + 1) (2 * k + 1) ℚ :=
+          fun i j o => sphereMean (l + m + k) (solidHarmonic l i * solidHarmonic m j * solidHarmonic k o)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.sphereMean
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [73, 76]
+      source: |-
+        /-- The mean over the unit sphere of a homogeneous polynomial `f` of degree `d` in three
+        variables: `Δ^⌊d/2⌋ f / (d + 1)!`, which is the constant `Δˢ f / (2s + 1)!` when `d = 2s`. -/
+        noncomputable def sphereMean (d : ℕ) : MvPolynomial (Fin 3) K →ₗ[K] K :=
+          ((d + 1).factorial : K)⁻¹ • (lcoeff K 0 ∘ₗ laplacian ^ (d / 2))
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.weight
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [421, 422]
+      source: |-
+        /-- The weight of the solid harmonic with index `i`: `w(l, |i - l|)`. -/
+        def weight (l : ℕ) (i : Fin (2 * l + 1)) : ℚ := weightOrder l (order l i)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.weightOrder
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [415, 419]
+      source: |-
+        /-- The weight `w(l, a)`: `1 / (2l + 1)` for `a = 0`, and `4ᵃ (a!)² (l - a)! / (2 (l + a)! (2l + 1))`
+        for `a ≥ 1`. -/
+        def weightOrder (l a : ℕ) : ℚ :=
+          if a = 0 then 1 / (2 * l + 1) else
+            4 ^ a * (a.factorial : ℚ) ^ 2 * (l - a).factorial / (2 * (l + a).factorial * (2 * l + 1))
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.order
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [412, 413]
+      source: |-
+        /-- The order `|i - l|` of the solid harmonic with index `i`. -/
+        def order (l : ℕ) (i : Fin (2 * l + 1)) : ℕ := if l ≤ i.val then i.val - l else l - i.val

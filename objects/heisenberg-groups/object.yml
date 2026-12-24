@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000875
+name: Heisenberg groups
+slug: heisenberg-groups
+symbol: 'H_{2m+1}(R)'
+aliases:
+  - 'Heisenberg groups of dimension 2m + 1'
+  - 'Generalized Heisenberg groups'
+summary: >-
+  The Heisenberg group H_{2m+1} of the triples (x, y, z) with x, y in R^m and z in R, with
+  the product (x, y, z)(x', y', z') = (x + x', y + y', z + z' + x . y'), a two-step nilpotent
+  affine algebraic group over a commutative ring R.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000394]
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The number $m$ of pairs of noncommuting coordinates.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $m \geq 1$. For every commutative $R$-algebra $S$, the Heisenberg group
+    $H_{2m+1}(S)$ is the group of the $(m+2) \times (m+2)$ matrices
+
+    $$\begin{pmatrix} 1 & x^{\mathsf T} & z \\ 0 & I_m & y \\ 0 & 0 & 1 \end{pmatrix}$$
+
+    with $x, y \in S^m$ and $z \in S$, the unitriangular matrices whose entries above the
+    diagonal lie in the first row or the last column. A point is stored by its $2m + 1$
+    coordinates $x_1, \ldots, x_m, y_1, \ldots, y_m, z$, which are free. With
+    $x \cdot y' \coloneqq \sum_i x_iy'_i$, the group law and the inverse in these
+    coordinates are
+
+    $$(x, y, z)(x', y', z') = (x + x',\ y + y',\ z + z' + x \cdot y')\,, \qquad
+      (x, y, z)^{-1} = (-x,\ -y,\ -z + x \cdot y)\,,$$
+
+    so that conjugating $(x', y', z')$ by $(x, y, z)$ gives
+    $(x', y', z' + x \cdot y' - x' \cdot y)$, the commutator of the two points is
+    $(0, 0, x \cdot y' - x' \cdot y)$, and the center consists of the points
+    $(0, 0, z)$.
+    The Lie algebra of $H_{2m+1}$ consists of the matrices of the same shape with zero
+    diagonal, which over a field $F$ is the Heisenberg Lie algebra
+    $\mathfrak{h}_{2m+1}(F)$. Over the field $\mathbb{F}_p$ with $p$ an odd prime the
+    points form the extraspecial group of order $p^{2m+1}$ and exponent $p$, and over the
+    integers $H_3(\mathbb{Z})$ is the integral Heisenberg group.
+
+references: [P001400, P001454]
+
+relationships:
+  - type: derived-from
+    object: O000874
+    bindings: {n: {expression: 'm+2'}, R: {parameter: R}}
+    description: >-
+      The Heisenberg group $H_{2m+1}(R)$ is the subgroup of the unitriangular group
+      $\mathrm{UT}_{m+2}(R)$ of the matrices whose entries above the diagonal lie in the
+      first row or the last column.
+  - type: isomorphic-to
+    object: O000874
+    bindings: {n: 3, R: {parameter: R}}
+    assumptions:
+      - {parameter: m, predicate: equal, value: 1}
+    description: >-
+      The Heisenberg group $H_3(R)$ is the unitriangular group $\mathrm{UT}_3(R)$ of
+      $3 \times 3$ matrices.
+
+properties:
+  - property: nilpotent
+    value: true
+    justification: >-
+      Every commutator $(0, 0, x \cdot y' - x' \cdot y)$ is central, so the group is
+      nilpotent of class at most $2$.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: heis-nilpotent}
+  - property: solvable
+    value: true
+    justification: >-
+      Every nilpotent group is solvable.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: heis-solvable}
+  - property: unipotent
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, it is a subgroup of the unipotent group of
+      unitriangular matrices.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: heis-unipotent}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The points $(e_1, 0, 0)$ and $(0, e_1, 0)$ have the commutator $(0, 0, 1)$, which is
+      not the identity.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: heis-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, $H_{2m+1}$ is an affine space of dimension
+      $2m + 1$ as a variety.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: heis-connected}
+
+links:
+  Heisenberg group, Wikipedia: https://en.wikipedia.org/wiki/Heisenberg_group
+  Heisenberg Group, Wolfram MathWorld: https://mathworld.wolfram.com/HeisenbergGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HeisenbergGroups
+  path: definitions/Catalogue/HeisenbergGroups.lean
+  declarations:
+    - name: Catalogue.HeisenbergGroups
+      lines: [19, 22]
+      source: |-
+        /-- The Heisenberg group `H_{2m+1}` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the matrices `[[1, xᵀ, z], [0, I, y], [0, 0, 1]]` with `x, y ∈ Sᵐ`, `z ∈ S`. -/
+        noncomputable abbrev HeisenbergGroups (m : ℕ) (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R (m + 2) :=
+          MatrixAlgGroup.heisenberg.{u, v} R m

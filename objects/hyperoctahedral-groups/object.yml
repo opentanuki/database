@@ -1,0 +1,210 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000719
+name: Hyperoctahedral groups
+slug: hyperoctahedral-groups
+symbol: 'W(B_n)'
+aliases:
+  - 'Groups of signed permutations'
+  - 'Coxeter groups of type B_n'
+  - 'Symmetry groups of the n-cube'
+summary: >-
+  The hyperoctahedral groups W(B_n) of order 2^n n!, the groups of signed permutations of n
+  letters and the symmetry groups of the n-dimensional cube, the Coxeter groups of type B_n.
+tags:
+  - group
+  - permutation-group
+structure: group
+families: [F000365]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The number $n$ of letters, the dimension of the cube.'
+
+construction:
+  type: formula
+  definition: |
+    The hyperoctahedral group $W(B_n)$, for $n \geq 1$, is the wreath product $C_2 \wr S_n$
+    of the cyclic group $C_2 = \{\pm 1\}$ by the symmetric group $S_n$: its elements are the
+    pairs $(\varepsilon; \sigma)$ of a sign vector $\varepsilon \in \{\pm 1\}^n$ and a
+    permutation $\sigma$, with the product $(\varepsilon; \sigma)(\eta; \tau) \coloneqq
+    (\varepsilon_1\eta_{\sigma^{-1}(1)}, \ldots, \varepsilon_n\eta_{\sigma^{-1}(n)};
+    \sigma\tau)$, so that its order is $2^n\,n!$. The element $(\varepsilon; \sigma)$ acts on
+    $\mathbb{R}^n$ by the signed permutation matrix $e_i \mapsto \varepsilon_{\sigma(i)}
+    e_{\sigma(i)}$, and these matrices form the symmetry group of the cube $[-1, 1]^n$ and of
+    its dual, the cross-polytope.
+
+    It is the Coxeter group of type $B_n$: the transpositions $s_i \coloneqq (i\ i{+}1)$ for
+    $1 \leq i < n$ and the sign change $s_n$ of the last coordinate generate it, with the
+    defining relations $s_i^2 = 1$, $(s_is_{i+1})^3 = 1$ for $1 \leq i \leq n - 2$,
+    $(s_{n-1}s_n)^4 = 1$, and $(s_is_j)^2 = 1$ for $|i - j| \geq 2$. The Coxeter groups of
+    the types $B_n$ and $C_n$ are the same group. The group $W(B_1)$ is cyclic of order two
+    and $W(B_2)$ is the dihedral group $D_4$ of order eight.
+
+order: {expression: '2^n*factorial(n)', latex: '2^n\,n!'}
+
+references: [P000404, P001300]
+
+relationships:
+  - type: specialization-of
+    object: O000880
+    bindings: {Gamma: {literal: 'the Coxeter matrix of type B_n'}}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    description: >-
+      The hyperoctahedral group $W(B_n)$ is the Coxeter group $W_\Gamma$ of the Coxeter
+      matrix of type $B_n$.
+  - type: specialization-of
+    object: O000718
+    bindings: {G: {literal: 'the cyclic group C_2'}, n: {parameter: n}}
+    description: >-
+      The hyperoctahedral group $W(B_n)$ is the wreath product $C_2 \wr S_n$.
+  - type: specialization-of
+    object: O000728
+    bindings: {m: 2, p: 1, n: {parameter: n}}
+    description: >-
+      The hyperoctahedral group $W(B_n)$ is the complex reflection group $G(2, 1, n)$.
+  - type: isomorphic-to
+    object: O000705
+    bindings: {n: 4}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+    description: >-
+      The hyperoctahedral group $W(B_2)$, the symmetry group of a square, is the dihedral
+      group $D_4$ of order eight.
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $W(B_1)$ has order two.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The generators $s_{n-1}$ and $s_n$ have a product of order four, so they do not
+      commute.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-not-abelian}
+  - property: cyclic
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $W(B_1)$ has order two.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-cyclic}
+  - property: cyclic
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The group is not abelian for $n \geq 2$.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-not-cyclic}
+  - property: nilpotent
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: >-
+      The groups $W(B_1)$ and $W(B_2)$ have orders two and eight, and finite $p$-groups are
+      nilpotent.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-nilpotent}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      For $n \geq 3$ the quotient $S_n$ by the base group is not nilpotent, and quotients of
+      nilpotent groups are nilpotent.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-not-nilpotent}
+  - property: supersolvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: >-
+      The groups $W(B_1)$ and $W(B_2)$ are nilpotent, and finite nilpotent groups are
+      supersolvable.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-supersolvable}
+  - property: supersolvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      For $n \geq 3$ the signed permutations of the first three coordinates form a subgroup
+      $W(B_3) \cong C_2 \times S_4$, the symmetry group of the cube, which contains the
+      symmetric group $S_4$; it is not supersolvable, and subgroups of supersolvable groups
+      are supersolvable.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-not-supersolvable}
+  - property: solvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 4}
+    justification: >-
+      The base group $C_2^n$ is abelian and the quotient $S_n$ is solvable for $n \leq 4$.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-solvable}
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 5}
+    justification: >-
+      The quotient $S_n$ is not solvable for $n \geq 5$.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-not-solvable}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $W(B_1)$ has prime order two.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-simple}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The base group $C_2^n$ is a proper nontrivial normal subgroup for $n \geq 2$.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-not-simple}
+  - property: perfect
+    value: false
+    justification: >-
+      The product of the signs $\varepsilon_1 \cdots \varepsilon_n$ is a homomorphism onto
+      $\{\pm 1\}$, so the derived subgroup is proper.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: bn-not-perfect}
+
+links:
+  Hyperoctahedral group, Wikipedia: https://en.wikipedia.org/wiki/Hyperoctahedral_group
+  Coxeter Group, Wolfram MathWorld: https://mathworld.wolfram.com/CoxeterGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HyperoctahedralGroups
+  path: definitions/Catalogue/HyperoctahedralGroups.lean
+  declarations:
+    - name: Catalogue.HyperoctahedralGroups
+      lines: [11, 12]
+      source: |-
+        /-- The hyperoctahedral group `W(B_n) = C_2 ≀ S_n` of the signed permutations of `n` letters. -/
+        abbrev HyperoctahedralGroups (n : ℕ) : Type := WreathProduct (CyclicGroups 2) n
+    - name: Catalogue.WreathProduct
+      module: Catalogue.WreathProductGroupAlgebras
+      path: definitions/Catalogue/WreathProductGroupAlgebras.lean
+      lines: [19, 22]
+      source: |-
+        /-- The wreath product `G ≀ S_n := G^n ⋊ S_n` of a group `G` by the symmetric group on `n`
+        letters, with the product `(g; σ)(h; τ) := (g_1 h_{σ⁻¹(1)}, …, g_n h_{σ⁻¹(n)}; στ)`. -/
+        abbrev WreathProduct (G : Type*) [Group G] (n : ℕ) : Type _ :=
+          (Fin n → G) ⋊[mulAutArrow] Equiv.Perm (Fin n)

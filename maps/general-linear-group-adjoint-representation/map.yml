@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002804
+kind: polynomial
+name: Adjoint representation of the general linear group
+slug: general-linear-group-adjoint-representation
+symbol: '(A, \delta) \mapsto A \otimes (A^{-1})^{\mathsf T}'
+
+summary: >-
+  The homomorphism from GL_n to the projective linear group PGL_n that sends A to the n^2
+  by n^2 matrix of the conjugation X -> A X A^-1 of n by n matrices.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n+1'}
+  multidegree: [{expression: 'n+1'}]
+  homogeneous: true
+operation: adjoint-representation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, \delta)'
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+1'}
+    description: >-
+      A point of $\mathrm{GL}_n(R)$, the entries of $A$ in row-major order followed by
+      $\delta = (\det A)^{-1}$.
+output:
+  symbol: '\varphi'
+  object: O000852
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^4'}
+  description: >-
+    The matrix of $X \mapsto AXA^{-1}$ in the basis of matrix units ordered by rows, a
+    point of $\mathrm{PGL}_n(R)$, its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $(A, \delta)$ be a point of the general linear group $\mathrm{GL}_n(R)$, the
+    entries of the invertible matrix $A$ followed by $\delta \coloneqq (\det A)^{-1}$, and
+    order the matrix units $E_{11}, E_{12}, \ldots, E_{nn}$ by rows. The conjugation $X
+    \mapsto AXA^{-1}$ of $n \times n$ matrices has the $n^2 \times n^2$ matrix $\varphi$
+    with the entries
+  expression: >-
+    \varphi_{(i,j),(a,b)} \coloneqq A_{ia}\,(A^{-1})_{bj} =
+    \delta\,A_{ia}\operatorname{adj}(A)_{bj}\,.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralLinearGroups
+  path: definitions/Catalogue/GeneralLinearGroups.lean
+  declarations:
+    - name: Catalogue.generalLinearGroupAdjointRepresentation
+      lines: [53, 62]
+      source: |-
+        /-- The adjoint representation `GL_n → PGL_n`, sending `(A, δ)` to the `n² × n²` matrix of
+        `X ↦ A X A⁻¹` in the basis of matrix units ordered by rows, with the entry
+        `A_ia (A⁻¹)_bj = δ A_ia adj(A)_bj` in row `(i, j)` and column `(a, b)`, flattened row-major. -/
+        noncomputable def generalLinearGroupAdjointRepresentation (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n * (n * n)) → MvPolynomial (Fin (n * n + 1)) R :=
+          let A := matrixVariables R (n := n) (Fin.castSucc : Fin (n * n) → Fin (n * n + 1))
+          let δ : MvPolynomial (Fin (n * n + 1)) R := X (Fin.last (n * n))
+          vecOfMatrix (Matrix.of fun x y : Fin (n * n) =>
+            A (finProdFinEquiv.symm x).1 (finProdFinEquiv.symm y).1 *
+              (δ * A.adjugate (finProdFinEquiv.symm y).2 (finProdFinEquiv.symm x).2))

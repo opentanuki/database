@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000641
+name: Rees matrix semigroups
+slug: rees-matrix-semigroups
+symbol: '\mathcal{M}[G; I, \Lambda; P]'
+aliases:
+  - Completely simple semigroups
+summary: >-
+  The semigroups of triples (i, g, λ) with g in a finite group G, multiplied through a sandwich
+  matrix P with entries in G, which by Rees's theorem are exactly the completely simple
+  semigroups.
+tags:
+  - semigroup
+structure: semigroup
+families: [F000341]
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  m:
+    type: positive-integer
+    description: 'The size of the index set $I = \{1, \ldots, m\}$.'
+  n:
+    type: positive-integer
+    description: 'The size of the index set $\Lambda = \{1, \ldots, n\}$.'
+  P:
+    type: matrix
+    description: 'The sandwich matrix, an $n \times m$ matrix $(p_{\lambda i})$ with entries in G.'
+
+construction:
+  type: formula
+  definition: |
+    Let $G$ be a finite group, let $I \coloneqq \{1, \ldots, m\}$ and $\Lambda \coloneqq \{1,
+    \ldots, n\}$, and let $P = (p_{\lambda i})$ be an $n \times m$ matrix with entries in $G$.
+    The Rees matrix semigroup $\mathcal{M}[G; I, \Lambda; P]$ is the set $I \times G \times
+    \Lambda$ of order $m|G|n$ with the product
+
+    $$(i, g, \lambda)(j, h, \mu) \coloneqq (i, g\,p_{\lambda j}\,h, \mu)\,.$$
+
+    Rees proves that every completely simple semigroup is isomorphic to one of these. For the
+    trivial group $G$ the matrix $P$ has every entry $1$, and the semigroup is the rectangular
+    band $I \times \Lambda$.
+
+references: [P001114, P001113]
+
+properties:
+  - property: associative
+    value: true
+    justification: >-
+      Both bracketings of $(i, g, \lambda)(j, h, \mu)(k, f, \nu)$ equal $(i, g\,p_{\lambda
+      j}\,h\,p_{\mu k}\,f, \nu)$.
+    references: [P001114]
+    proof: {graph: rees-matrix-semigroups-properties, node: rees-associative}
+  - property: idempotent
+    value: true
+    assumptions:
+      - {parameter: G, predicate: custom, condition: '$G$ is the trivial group'}
+    justification: 'Then $(i, 1, \lambda)(i, 1, \lambda) = (i, 1, \lambda)$.'
+    references: [P001113]
+    proof: {graph: rees-matrix-semigroups-properties, node: rees-idempotent}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: m, predicate: equal, value: 1}
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      For $m = n = 1$ the map $g \mapsto (1, g\,p_{11}^{-1}, 1)$ is an isomorphism from $G$,
+      and the image of the identity of $G$ is the identity.
+    references: [P001113]
+    proof: {graph: rees-matrix-semigroups-properties, node: rees-unital}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: m, predicate: at-least, value: 2}
+    justification: >-
+      The products $(1, g, 1)(2, h, 1)$ and $(2, h, 1)(1, g, 1)$ have first entries $1$ and
+      $2$.
+    proof: {graph: rees-matrix-semigroups-properties, node: rees-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ReesMatrixSemigroups
+  path: definitions/Catalogue/ReesMatrixSemigroups.lean
+  declarations:
+    - name: Catalogue.ReesMatrixSemigroups
+      lines: [14, 23]
+      source: |-
+        /-- The Rees matrix semigroup `𝓜[G; I, Λ; P]` over a group `G` with `I = Fin m`, `Λ = Fin n`,
+        and an `n × m` sandwich matrix `P` over `G`: the triples `(i, g, λ)`. -/
+        @[ext] structure ReesMatrixSemigroups (G : Type*) [Group G] (m n : ℕ)
+            (P : Matrix (Fin n) (Fin m) G) where
+          /-- The row index `i ∈ I`. -/
+          i : Fin m
+          /-- The group entry `g ∈ G`. -/
+          g : G
+          /-- The column index `λ ∈ Λ`. -/
+          l : Fin n
+    - name: Catalogue.ReesMatrixSemigroups.instMul
+      lines: [29, 30]
+      source: |-
+        /-- The product `(i, g, λ)(j, h, μ) := (i, g p_{λ j} h, μ)`. -/
+        instance : Mul (ReesMatrixSemigroups G m n P) := ⟨fun x y => ⟨x.i, x.g * P x.l y.i * y.g, y.l⟩⟩

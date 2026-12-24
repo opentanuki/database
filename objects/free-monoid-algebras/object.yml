@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000634
+name: Free monoid algebras
+slug: free-monoid-algebras
+symbol: 'R\langle X_k \rangle'
+aliases:
+  - Free associative algebras
+  - Noncommutative polynomial algebras
+summary: >-
+  The free associative algebras on k generators, the monoid algebras of the free monoids, whose
+  product concatenates words.
+tags:
+  - algebra
+  - associative-algebra
+  - combinatorial-algebra
+  - free-structure
+structure: algebra
+families: [F000175]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $X_k^*$ be the free monoid of the words in the letters $x_1, \ldots, x_k$. The monoid
+    algebra $R\langle X_k \rangle \coloneqq R[X_k^*]$ over a commutative ring $R$ with identity
+    is the free $R$-module with basis $[w]$ for the words $w$ and the product $[u][v] \coloneqq
+    [uv]$, the concatenation, extended bilinearly. It is the free associative algebra on $x_1,
+    \ldots, x_k$, the algebra of polynomials in noncommuting variables, and it is graded by
+    length: the words of length $m$ span a component $V_m$ of dimension $k^m$, and the
+    restriction $V_a \times V_b \to V_{a+b}$ of the product is the Kronecker product of
+    coordinate vectors when the words of each length are ordered lexicographically.
+
+references: [P001128]
+
+relationships:
+  - type: algebra-of
+    object: O000633
+    bindings: {k: {parameter: k}}
+    description: >-
+      It is the monoid algebra of the free monoid $X_k^*$, with the elements of the monoid as
+      its basis.
+  - type: has-derived-construction
+    object: O000117
+    description: >-
+      The truncated free associative algebra $R\langle x_1, \ldots, x_r \rangle_{\le d}$ is
+      the quotient of the free associative algebra on $r$ generators by the words of length
+      greater than $d$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The empty word is the identity.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fmoa-unital}
+  - property: associative
+    value: true
+    justification: Concatenation of words is associative.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fmoa-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    justification: 'For one letter the algebra is the polynomial ring $R[x_1]$.'
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fmoa-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: 'The words $x_1x_2$ and $x_2x_1$ are different basis elements.'
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fmoa-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeMonoidAlgebras
+  path: definitions/Catalogue/FreeMonoidAlgebras.lean
+  declarations:
+    - name: Catalogue.FreeMonoidAlgebras
+      lines: [14, 17]
+      source: |-
+        /-- The free monoid algebra `R⟨X_k⟩`: the monoid algebra over `R` of the free monoid on `k`
+        letters, the algebra of polynomials in `k` noncommuting variables. -/
+        abbrev FreeMonoidAlgebras (k : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (FreeMonoids k)
+    - name: Catalogue.FreeMonoidAlgebras.basis
+      lines: [19, 22]
+      source: |-
+        /-- The basis `[w]` of `R⟨X_k⟩`, indexed by the words `w`. -/
+        noncomputable def FreeMonoidAlgebras.basis (k : ℕ) (R : Type*) [CommRing R] :
+            Basis (FreeMonoids k) R (FreeMonoidAlgebras k R) :=
+          MonoidAlgebra.basis (FreeMonoids k) R
+    - name: Catalogue.FreeMonoids
+      module: Catalogue.FreeMonoids
+      path: definitions/Catalogue/FreeMonoids.lean
+      lines: [11, 13]
+      source: |-
+        /-- The free monoid `X_k^*` on `k` letters: the finite words in the letters `x_1, …, x_k`,
+        numbered `0, …, k - 1`, including the empty word, with concatenation as product. -/
+        abbrev FreeMonoids (k : ℕ) : Type := FreeMonoid (Fin k)

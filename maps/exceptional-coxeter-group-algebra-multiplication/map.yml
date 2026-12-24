@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002436
+kind: multilinear
+name: Group algebra multiplication for the exceptional finite Coxeter groups
+slug: exceptional-coxeter-group-algebra-multiplication
+symbol: 'x \ast y'
+
+summary: >-
+  The convolution of two functions on the exceptional finite Coxeter group W, which is the
+  multiplication of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - multiplication
+
+parameters:
+  W:
+    type: string
+    description: 'The group: one of the exceptional finite Coxeter groups $W(E_6)$, $W(E_7)$, $W(E_8)$, $W(F_4)$, $W(H_3)$, and $W(H_4)$, named as in its record.'
+    constraints: ['W is one of E6, E7, E8, F4, H3, and H4.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000767
+    bindings: {W: {parameter: W}, R: {parameter: R}}
+  - symbol: y
+    object: O000767
+    bindings: {W: {parameter: W}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000767
+  bindings: {W: {parameter: W}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000767
+  bindings: {W: {parameter: W}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{g \in G} y_ge_g$ for $G \coloneqq W$.
+    The coefficients of their product are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,y_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the exceptional finite Coxeter group W'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq W$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExceptionalCoxeterGroupAlgebras
+  path: definitions/Catalogue/ExceptionalCoxeterGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.exceptionalCoxeterGroupAlgebraMultiplication
+      lines: [64, 67]
+      source: |-
+        /-- Group algebra multiplication `(x, y) ↦ xy` in `R[G]`, whose coordinates are `z_h := ∑ g, x_g y_{g⁻¹h}`. -/
+        noncomputable def exceptionalCoxeterGroupAlgebraMultiplication (W : ExceptionalCoxeterGroupAlgebras.Name) (R : Type*) [CommRing R] :
+            ExceptionalCoxeterGroupAlgebras W R →ₗ[R] ExceptionalCoxeterGroupAlgebras W R →ₗ[R] ExceptionalCoxeterGroupAlgebras W R :=
+          LinearMap.mul R (ExceptionalCoxeterGroupAlgebras W R)

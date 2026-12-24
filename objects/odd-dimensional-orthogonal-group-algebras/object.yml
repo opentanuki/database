@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000547
+name: Odd-dimensional orthogonal group algebras
+slug: odd-dimensional-orthogonal-group-algebras
+symbol: 'R[B_n(q)]'
+summary: >-
+  The group algebras R[Bₙ(q)] of the odd-dimensional orthogonal groups over a commutative
+  ring R, whose multiplication is convolution over the group.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+structure: algebra
+families: [F000312]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$.'
+    constraints: ['The rank n is at least 2.']
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $G \coloneqq B_n(q)$ be the orthogonal group, of order
+
+    $$N \coloneqq \frac{q^{n^2}\prod_{i=1}^{n}(q^{2i}-1)}{\gcd(2,\,q-1)}\,.$$
+
+    Its elements are listed in a fixed order $g_1, \ldots, g_N$. The group algebra
+    $R[B_n(q)]$ is the free $R$-module with the basis $e_{g_1}, \ldots, e_{g_N}$ and the
+    product
+
+    $$e_ge_h \coloneqq e_{gh}\,,$$
+
+    extended bilinearly, so that its dimension is $N$ and the product of $\sum_g x_ge_g$
+    and $\sum_h y_he_h$ is the convolution $\sum_h \bigl(\sum_g
+    x_gy_{g^{-1}h}\bigr)e_h$.
+
+dimension: {expression: 'q^(n^2)*prod(i,1,n,q^(2*i)-1)/gcd(2,q-1)', latex: '\frac{q^{n^2}\prod_{i=1}^{n}(q^{2i}-1)}{\gcd(2,\,q-1)}'}
+
+relationships:
+  - type: algebra-of
+    object: O000503
+    bindings: {n: {parameter: n}, q: {parameter: q}}
+    description: >-
+      It is the group algebra of the orthogonal group $B_n(q)$, with the elements of
+      the group as its basis.
+  - type: specialization-of
+    object: O000124
+    bindings: {G: {literal: 'the orthogonal group B_n(q)'}, R: {parameter: R}}
+    description: >-
+      It is the group algebra $R[G]$ of the finite group $G \coloneqq B_n(q)$.
+
+references: [P000314, P001001]
+
+properties:
+  - property: unital
+    value: true
+    justification: >-
+      The basis element $e_1$ of the identity of $B_n(q)$ is the identity of
+      $R[B_n(q)]$.
+    references: [P000314]
+    proof: {graph: lie-type-group-algebras-properties, node: bn-alg-unital}
+  - property: associative
+    value: true
+    justification: >-
+      The product of $B_n(q)$ is associative, and so is its bilinear extension.
+    references: [P000314]
+    proof: {graph: lie-type-group-algebras-properties, node: bn-alg-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The group $B_n(q)$ is not abelian, so two of its elements $g$ and $h$ have $gh
+      \neq hg$, and the basis elements $e_ge_h = e_{gh}$ and $e_he_g = e_{hg}$ differ.
+    references: [P000314]
+    proof: {graph: lie-type-group-algebras-properties, node: bn-alg-not-commutative}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: custom, condition: 'the order of $B_n(q)$ is invertible in $R$'}
+    justification: >-
+      Maschke's theorem: the group algebra of a finite group over a field whose
+      characteristic does not divide the order of the group is semisimple.
+    references: [P000314]
+    proof: {graph: lie-type-group-algebras-properties, node: bn-alg-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_1$ pairs $e_g$ with $e_h$ to $1$
+      when $h = g^{-1}$ and to $0$ otherwise, which is nondegenerate.
+    references: [P000314]
+    proof: {graph: lie-type-group-algebras-properties, node: bn-alg-frobenius}
+
+links:
+  Group ring, Wikipedia: https://en.wikipedia.org/wiki/Group_ring
+  Group Ring, Wolfram MathWorld: https://mathworld.wolfram.com/GroupRing.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OddDimensionalOrthogonalGroupAlgebras
+  path: definitions/Catalogue/OddDimensionalOrthogonalGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.OddDimensionalOrthogonalGroupAlgebras
+      lines: [24, 27]
+      source: |-
+        /-- The group algebra `R[B_n(q)]` over a commutative ring `R`: the free `R`-module with basis `e_g` for
+        the elements `g` of the group `B_n(q)` and the product `e_g e_h := e_{gh}`. -/
+        abbrev OddDimensionalOrthogonalGroupAlgebras (n : ℕ) (K : Type*) [Field K] (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (OddDimensionalOrthogonalGroups n K)
+    - name: Catalogue.OddDimensionalOrthogonalGroupAlgebras.basis
+      lines: [29, 34]
+      source: |-
+        /-- The basis `e_{g_0}, …, e_{g_{N-1}}` of `R[B_n(q)]` for the elements of the group listed in the order
+        `e : G ≃ Fin N`, so that `e_g` has the index `e g`. -/
+        noncomputable def OddDimensionalOrthogonalGroupAlgebras.basis (n : ℕ) (K : Type*) [Field K] (R :
+            Type*) [CommRing R] {N : ℕ}
+            (e : OddDimensionalOrthogonalGroups n K ≃ Fin N) : Basis (Fin N) R (OddDimensionalOrthogonalGroupAlgebras n K R) :=
+          (MonoidAlgebra.basis _ R).reindex e

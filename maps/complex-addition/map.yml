@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003562
+kind: polynomial
+name: 'Complex addition'
+slug: complex-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the complex numbers, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, hypercomplex, cayley-dickson, clifford-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+objects: [O000959]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000304
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000304
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000304
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $\mathbb{C}_R$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsCatalogue
+  path: definitions/Catalogue/NaturalMaps/AdditionsCatalogue.lean
+  declarations:
+    - name: Catalogue.complexAddition
+      lines: [46, 51]
+      source: |-
+        /-- Complex addition (M003562), `(x, y) ↦ x + y` in the complex numbers (O000304):
+        output coordinate `k` is `x_k + y_k` in the basis `ComplexNumbers.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def complexAddition (R : Type*) [CommRing R] :
+            Fin 2 → MvPolynomial (Fin (2 + 2)) R :=
+          basisAddition (ComplexNumbers.basis R)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

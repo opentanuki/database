@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003124
+kind: polynomial
+name: Hurwitz quaternion addition
+slug: hurwitz-quaternion-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  The sum of two Hurwitz quaternions, computed coordinate by coordinate over the integers in the
+  integral basis 1, i, j, h.
+
+tags: [ring, quaternion-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000967
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000967
+    bindings: {R: {parameter: R}}
+output:
+  symbol: z
+  object: O000967
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two Hurwitz quaternions $x$ and $y$, taken coordinate by coordinate in the basis
+    $1, i, j, h$ with $h = (1 + i + j + k)/2$, is
+  expression: >-
+    z \coloneqq x + y\,.
+
+references: [P000450]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HurwitzQuaternions
+  path: definitions/Catalogue/HurwitzQuaternions.lean
+  declarations:
+    - name: Catalogue.hurwitzQuaternionAddition
+      lines: [69, 71]
+      source: |-
+        /-- Hurwitz quaternion addition `(x, y) ↦ x + y`, coordinate by coordinate in the integral basis. -/
+        noncomputable def hurwitzQuaternionAddition : Fin 4 → MvPolynomial (Fin (4 + 4)) ℤ :=
+          basisAddition HurwitzQuaternions.basis
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

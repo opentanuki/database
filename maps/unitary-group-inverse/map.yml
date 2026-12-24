@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002822
+kind: multilinear
+name: Unitary group inverse
+slug: unitary-group-inverse
+symbol: 'A + iB \mapsto A^{\mathsf T} - iB^{\mathsf T}'
+
+summary: >-
+  The inverse in the unitary group U(n), the conjugate transpose, a signed transpose of
+  the real and imaginary parts.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+objects: [O000860, O000862]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the complex matrices.'
+  R:
+    type: field
+    domain: D000001
+    description: 'The real numbers.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, B)'
+    object: O000859
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: '2*n^2'}
+    description: >-
+      A point $A + iB$ of $\mathrm{U}(n)$: the entries of $A$ and then of $B$.
+output:
+  symbol: '(A^{\mathsf T}, -B^{\mathsf T})'
+  object: O000859
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: '2*n^2'}
+  description: >-
+    The inverse: the entries of its real part and then of its imaginary part.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the unitary group $\mathrm{U}(n)$ is a complex matrix $Z = A + iB$ with
+    $\bar{Z}^{\mathsf T}Z = I$, stored by the entries of $A$ followed by those of $B$, so
+    that its inverse is its conjugate transpose, the linear map
+  expression: >-
+    (A + iB)^{-1} \coloneqq A^{\mathsf T} - iB^{\mathsf T}\,.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitaryGroups
+  path: definitions/Catalogue/UnitaryGroups.lean
+  declarations:
+    - name: Catalogue.unitaryGroupInverse
+      lines: [49, 64]
+      source: |-
+        /-- The inverse in `U(n)`, the conjugate transpose `A + iB ↦ Aᵀ - iBᵀ`, as a linear map on the
+        entries of `A` followed by those of `B`. -/
+        def unitaryGroupInverse (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n * n + n * n) → R) →ₗ[R] (Fin (n * n + n * n) → R) where
+          toFun v k := Fin.addCases (fun i => v (Fin.castAdd (n * n) (LieGroups.transposeIndex n i)))
+            (fun i => -v (Fin.natAdd (n * n) (LieGroups.transposeIndex n i))) k
+          map_add' v w := by
+            funext k
+            induction k using Fin.addCases with
+            | left i => simp only [Fin.addCases_left, Pi.add_apply]
+            | right i => simp only [Fin.addCases_right, Pi.add_apply, neg_add]
+          map_smul' c v := by
+            funext k
+            induction k using Fin.addCases with
+            | left i => simp only [Fin.addCases_left, Pi.smul_apply, RingHom.id_apply]
+            | right i => simp only [Fin.addCases_right, Pi.smul_apply, smul_neg, RingHom.id_apply]
+    - name: Catalogue.LieGroups.transposeIndex
+      lines: [45, 47]
+      source: |-
+        /-- The index of the transposed entry: `(i, j) ↦ (j, i)` in the row-major flattening. -/
+        def LieGroups.transposeIndex (n : ℕ) (k : Fin (n * n)) : Fin (n * n) :=
+          finProdFinEquiv ((finProdFinEquiv.symm k).2, (finProdFinEquiv.symm k).1)

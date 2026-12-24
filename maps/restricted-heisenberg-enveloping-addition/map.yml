@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003537
+kind: polynomial
+name: 'Restricted Heisenberg enveloping algebra addition'
+slug: restricted-heisenberg-enveloping-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the restricted enveloping algebras of Heisenberg Lie algebras, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, hopf-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  m:
+    type: positive-integer
+    description: The number of conjugate pairs of the Heisenberg Lie algebra.
+  p:
+    type: odd-prime
+    description: The characteristic of the base field.
+  F:
+    type: field
+    description: A field of characteristic p.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000279
+    bindings: {m: {parameter: m}, p: {parameter: p}, F: {parameter: F}}
+  - symbol: y
+    object: O000279
+    bindings: {m: {parameter: m}, p: {parameter: p}, F: {parameter: F}}
+output:
+  symbol: z
+  object: O000279
+  bindings: {m: {parameter: m}, p: {parameter: p}, F: {parameter: F}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $u(\mathfrak{h}_{2m+1})$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsHopfQuiverLocal
+  path: definitions/Catalogue/NaturalMaps/AdditionsHopfQuiverLocal.lean
+  declarations:
+    - name: Catalogue.restrictedHeisenbergEnvelopingAddition
+      lines: [181, 186]
+      source: |-
+        /-- Restricted Heisenberg enveloping algebra addition (M003537), `(x, y) ↦ x + y` in the restricted enveloping algebras of Heisenberg Lie algebras (O000279):
+        output coordinate `k` is `x_k + y_k` in the basis `RestrictedEnvelopingAlgebrasHeisenberg.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def restrictedHeisenbergEnvelopingAddition (m p : ℕ) (F : Type*) [Field F] [CharP F p] :
+            Fin (p ^ (2 * m + 1)) → MvPolynomial (Fin ((p ^ (2 * m + 1)) + (p ^ (2 * m + 1)))) F :=
+          basisAddition (RestrictedEnvelopingAlgebrasHeisenberg.basis m p F)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

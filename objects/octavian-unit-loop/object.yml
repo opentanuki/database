@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000612
+name: Loop of unit octavians
+slug: octavian-unit-loop
+symbol: 'O_{240}'
+aliases:
+  - Moufang loop of the 240 unit integral octonions
+  - Unit loop of the integral octonions
+summary: >-
+  The Moufang loop of order 240 of the units of the octavians, the integral octonions of Coxeter,
+  whose elements are the roots of the E8 lattice and whose quotient by its center is the Paige
+  loop M*(2).
+tags:
+  - loop
+  - octonions
+structure: loop
+families: [F000331]
+
+parameters: {}
+
+construction:
+  type: formula
+  definition: |
+    Let $e_0 = 1, e_1, \ldots, e_7$ be the Cayley-Dickson basis of the octonions over
+    $\mathbb{Q}$, in which $e_ie_j = \pm e_{i \oplus j}$ with $i \oplus j$ the bitwise exclusive
+    or. Let $\mathcal{Q}$ be the fourteen four-element sets of indices
+
+    $$\{0,1,2,3\},\ \{0,1,4,5\},\ \{0,1,6,7\},\ \{0,2,4,7\},\ \{0,2,5,6\},\ \{0,3,4,6\},\ \{0,3,5,7\}$$
+
+    and their seven complements in $\{0, \ldots, 7\}$. The unit octavians are the $16$ octonions
+    $\pm e_i$ and the $224$ octonions $\tfrac{1}{2}(\pm e_a \pm e_b \pm e_c \pm e_d)$ with $\{a,
+    b, c, d\} \in \mathcal{Q}$, and they span a maximal order of the octonions, the octavians,
+    whose units they are.
+
+    The loop $O_{240}$ of unit octavians is this set of $240$ octonions of norm one under
+    octonion multiplication. Its center is $\{\pm 1\}$, its elements scaled by $\sqrt{2}$ form
+    the root system $E_8$, and the quotient $O_{240}/\{\pm 1\}$ is the Paige loop $M^*(2)$ of
+    order $120$.
+
+order: 240
+
+references: [P001105, P001123]
+
+relationships:
+  - type: derived-from
+    object: O000010
+    description: >-
+      The loop of unit octavians consists of the $240$ octonions of norm one in a maximal
+      order of the rational octonions.
+
+properties:
+  - property: moufang
+    value: true
+    justification: >-
+      The octonions are alternative, so their norm-one elements satisfy the Moufang identity.
+    references: [P001123]
+    proof: {graph: paige-loops-properties, node: oct-moufang}
+  - property: associative
+    value: false
+    justification: 'The units $e_1, e_2, e_4$ satisfy $(e_1e_2)e_4 = -e_1(e_2e_4)$.'
+    references: [P001123]
+    proof: {graph: paige-loops-properties, node: oct-not-associative}
+  - property: commutative
+    value: false
+    justification: 'The units $e_1$ and $e_2$ satisfy $e_1e_2 = -e_2e_1$.'
+    references: [P001123]
+    proof: {graph: paige-loops-properties, node: oct-not-commutative}
+  - property: simple
+    value: false
+    justification: 'The center $\{\pm 1\}$ is a normal subloop of order two.'
+    references: [P001123]
+    proof: {graph: paige-loops-properties, node: oct-not-simple}
+  - property: diassociative
+    value: true
+    justification: 'Moufang''s theorem makes every Moufang loop diassociative.'
+    references: [P001120]
+    proof: {graph: paige-loops-properties, node: oct-diassociative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OctavianUnitLoop
+  path: definitions/Catalogue/OctavianUnitLoop.lean
+  declarations:
+    - name: Catalogue.OctavianUnitLoop
+      lines: [2323, 2325]
+      source: |-
+        /-- The loop `O_240` of the 240 unit octavians under octonion multiplication, numbered as in the
+        record. -/
+        def OctavianUnitLoop : Type := OctavianUnitLoop.mulTable.Carrier
+    - name: Catalogue.instLoopOctavianUnitLoop
+      lines: [2327, 2329]
+      source: |-
+        /-- The loop structure of `O_240`, from its tables of the product and the two divisions. -/
+        instance : Loop OctavianUnitLoop :=
+          OpTable.loopOfDivisions _ _ _ OctavianUnitLoop.checkDivisions (0 : Fin 240) OctavianUnitLoop.checkIdentity
+    - name: Catalogue.OctavianUnitLoop.mulTable
+      lines: [742, 743]
+      source: |-
+        /-- The octonion product of the unit octavians: the entry in row `i` and column `j` is the number of the product of the units numbered `i` and `j`. -/
+        def mulTable : OpTable 240 := OpTable.ofRows 240 mulRows
+    - name: Catalogue.OctavianUnitLoop.quads
+      lines: [2299, 2303]
+      source: |-
+        /-- The fourteen index sets `Q_0, …, Q_13` of the record: the seven sets containing `0`, then their
+        complements in `{0, …, 7}` in the same order. -/
+        def quads : List (List ℕ) :=
+          [[0, 1, 2, 3], [0, 1, 4, 5], [0, 1, 6, 7], [0, 2, 4, 7], [0, 2, 5, 6], [0, 3, 4, 6], [0, 3, 5, 7],
+            [4, 5, 6, 7], [2, 3, 6, 7], [2, 3, 4, 5], [1, 3, 5, 6], [1, 3, 4, 7], [1, 2, 5, 7], [1, 2, 4, 6]]
+    - name: Catalogue.OctavianUnitLoop.doubledCoordinate
+      lines: [2310, 2319]
+      source: |-
+        /-- The doubled coordinate `2u_c` at `e_c` of the unit octavian `u` numbered `i`: `±2` at `e_i` for
+        `i < 16`, and for `i = 16 + 16 j + t` the sign `-1` or `1` at the `m`-th index of `Q_j` according to
+        the bit `m` of `t`, and `0` elsewhere. -/
+        def doubledCoordinate (i c : ℕ) : ℤ :=
+          if i < 8 then (if c = i then 2 else 0)
+          else if i < 16 then (if c = i - 8 then -2 else 0)
+          else
+            match position c (quads.getD ((i - 16) / 16) []) with
+            | some m => if ((i - 16) % 16).testBit m then -1 else 1
+            | none => 0
+    - name: Catalogue.OctavianUnitLoop.equiv
+      lines: [2337, 2338]
+      source: |-
+        /-- The numbering of `O_240` of the record. -/
+        def OctavianUnitLoop.equiv : OctavianUnitLoop ≃ Fin 240 := Equiv.refl _
+    - name: Catalogue.OpTable.loopOfDivisions
+      module: Catalogue.Support.Loops
+      path: definitions/Catalogue/Support/Loops.lean
+      lines: [322, 327]
+      source: |-
+        /-- The loop on the carrier of a table `t` with divisions `l` and `r` and the identity `e`. -/
+        @[instance_reducible] def loopOfDivisions (t l r : OpTable n) (h : checkDivisions t l r = true)
+            (e : t.Carrier) (he : t.checkIdentity e = true) : Loop t.Carrier :=
+          @Loop.mk t.Carrier (quasigroupOfDivisions t l r h) ⟨e⟩
+            (fun x => (t.checkIdentity_iff e |>.mp he x).1)
+            (fun x => (t.checkIdentity_iff e |>.mp he x).2)
+    - name: Catalogue.OpTable.ofRows
+      module: Catalogue.Support.Loops
+      path: definitions/Catalogue/Support/Loops.lean
+      lines: [282, 288]
+      source: |-
+        /-- The table on `Fin n` whose row `i` is given by the bytes of the number `row i`, counted from the
+        least significant byte, each reduced modulo `n`: the entry in row `i` and column `j` is
+        `(row i >>> 8j) % 256 % n`. Looking up a row by `row` keeps each entry cheap to compute for large
+        tables. -/
+        def ofRows (n : ℕ) [NeZero n] (row : ℕ → ℕ) : OpTable n :=
+          Structures.OpTable.ofIndexed fun k =>
+            ⟨(row (k.val / n) >>> (8 * (k.val % n))) % 256 % n, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne n))⟩

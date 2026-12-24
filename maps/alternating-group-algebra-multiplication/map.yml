@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002000
+kind: multilinear
+name: Group algebra multiplication for the alternating groups
+slug: alternating-group-algebra-multiplication
+symbol: 'x \ast y'
+
+summary: >-
+  The convolution of two functions on the alternating group Aₙ, which is the
+  multiplication of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - multiplication
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The number $n$ of letters permuted.'
+    constraints: ['The number n is at least 2.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000545
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000545
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000545
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000545
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{g \in G} y_ge_g$ for $G \coloneqq
+    A_n$. The coefficients of their product are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,y_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the alternating group A_n'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq A_n$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AlternatingGroupAlgebras
+  path: definitions/Catalogue/AlternatingGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.alternatingGroupAlgebraMultiplication
+      lines: [65, 69]
+      source: |-
+        /-- Group algebra multiplication `(x, y) ↦ xy` in `R[A_n]`, whose coordinates are
+        `z_h := ∑ g, x_g y_{g⁻¹h}`. -/
+        noncomputable def alternatingGroupAlgebraMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            AlternatingGroupAlgebras n R →ₗ[R] AlternatingGroupAlgebras n R →ₗ[R] AlternatingGroupAlgebras n R :=
+          LinearMap.mul R (AlternatingGroupAlgebras n R)

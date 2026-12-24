@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000761
+name: Group algebras of the generalized dihedral groups
+slug: generalized-dihedral-group-algebras
+symbol: 'R[\mathrm{Dih}(A)]'
+summary: >-
+  The group algebras R[Dih(A)] of the generalized dihedral groups over a commutative ring R,
+  whose multiplication is convolution over the group.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+structure: algebra
+families: [F000370]
+
+parameters:
+  A:
+    type: other
+    description: 'A finite abelian group $A$, written additively.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $A$ be a finite abelian group of order $M$, and let $G \coloneqq \mathrm{Dih}(A)$ be
+    its generalized dihedral group, of order
+
+    $$N \coloneqq 2|A|\,.$$
+
+    With the elements of $A$ listed in a fixed order $a_1, \ldots, a_M$, the elements $(a,
+    b)$ of $G$ are listed as $(a_1, 0), \ldots, (a_M, 0), (a_1, 1), \ldots, (a_M, 1)$, so
+    that $N = 2M$. Writing $g_1, \ldots, g_N$ for the elements in this order, the group
+    algebra $R[G]$ is the free $R$-module with the basis $e_{g_1}, \ldots, e_{g_N}$ and the
+    product
+
+    $$e_ge_h \coloneqq e_{gh}\,,$$
+
+    extended bilinearly, so that its dimension is $N$ and the product of $\sum_g x_ge_g$ and
+    $\sum_h y_he_h$ is the convolution $\sum_h \bigl(\sum_g x_gy_{g^{-1}h}\bigr)e_h$.
+
+relationships:
+  - type: algebra-of
+    object: O000706
+    bindings: {A: {parameter: A}}
+    description: >-
+      It is the group algebra of the generalized dihedral group $\mathrm{Dih}(A)$, with the
+      elements of the group as its basis.
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-alg-of}
+  - type: specialization-of
+    object: O000124
+    bindings: {G: {literal: 'the generalized dihedral group Dih(A)'}, R: {parameter: R}}
+    description: >-
+      It is the group algebra $R[G]$ of the finite group $G \coloneqq \mathrm{Dih}(A)$.
+
+references: [P000314, P001306]
+
+properties:
+  - property: unital
+    value: true
+    justification: >-
+      The basis element $e_1$ of the identity of $G$ is the identity of the group algebra.
+    references: [P000314]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-alg-unital}
+  - property: associative
+    value: true
+    justification: >-
+      The product of $G$ is associative, and so is its bilinear extension.
+    references: [P000314]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-alg-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: A, predicate: custom, condition: '$2a = 0$ for every $a \in A$'}
+    justification: >-
+      When $2a = 0$ for every $a \in A$ the group $\mathrm{Dih}(A)$ is abelian, so its basis
+      elements commute.
+    references: [P000314]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-alg-commutative}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: custom, condition: 'the order of $G$ is invertible in $R$'}
+    justification: >-
+      Maschke's theorem: the group algebra of a finite group over a field whose
+      characteristic does not divide the order of the group is semisimple.
+    references: [P000314]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-alg-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_1$ pairs $e_g$ with $e_h$ to $1$ when $h
+      = g^{-1}$ and to $0$ otherwise, which is nondegenerate.
+    references: [P000314]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-alg-frobenius}
+
+links:
+  Group ring, Wikipedia: https://en.wikipedia.org/wiki/Group_ring
+  Group Ring, Wolfram MathWorld: https://mathworld.wolfram.com/GroupRing.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralizedDihedralGroupAlgebras
+  path: definitions/Catalogue/GeneralizedDihedralGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.GeneralizedDihedralGroupAlgebras
+      lines: [14, 16]
+      source: |-
+        /-- The group algebra `R[G]` of the generalized dihedral group `Dih(A)` over a commutative ring `R`: the free `R`-module with basis `e_g` for the elements `g` of the group and the product `e_g e_h := e_{gh}`. -/
+        abbrev GeneralizedDihedralGroupAlgebras (A : Type*) [AddCommGroup A] (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (GeneralizedDihedralGroups A)
+    - name: Catalogue.GeneralizedDihedralGroupAlgebras.basis
+      lines: [23, 26]
+      source: |-
+        /-- The basis `e_g` of `R[G]` in the numbering `GeneralizedDihedralGroupAlgebras.order`. -/
+        noncomputable def GeneralizedDihedralGroupAlgebras.basis (A : Type*) [AddCommGroup A] (R : Type*) [CommRing R] {M : ℕ} (e : A ≃ Fin M) :
+            Basis (Fin (2 * M)) R (GeneralizedDihedralGroupAlgebras A R) :=
+          (MonoidAlgebra.basis _ R).reindex (GeneralizedDihedralGroupAlgebras.order A e)
+    - name: Catalogue.GeneralizedDihedralGroupAlgebras.order
+      lines: [18, 21]
+      source: |-
+        /-- The numbering of the elements `(a, b)` of `Dih(A)` for an enumeration `e : A ≃ Fin M`, with `(a, b)` at the position `e a + M b`. -/
+        def GeneralizedDihedralGroupAlgebras.order (A : Type*) {M : ℕ} (e : A ≃ Fin M) : GeneralizedDihedralGroups A ≃ Fin (2 * M) :=
+          GeneralizedDihedralGroups.equivProd.trans <| (e.prodCongr (ZMod.finEquiv 2).symm.toEquiv).trans <|
+            (Equiv.prodComm _ _).trans finProdFinEquiv

@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000644
+name: Brandt semigroups
+slug: brandt-semigroups
+symbol: 'B(G, n)'
+summary: >-
+  The semigroups of n × n matrix units with entries in a finite group G, together with a zero,
+  which are exactly the completely 0-simple inverse semigroups.
+tags:
+  - semigroup
+structure: semigroup
+families: [F000341]
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  n:
+    type: positive-integer
+    description: 'The size of the index set $\{1, \ldots, n\}$.'
+
+construction:
+  type: formula
+  definition: |
+    Let $G$ be a finite group and $n \ge 1$. The Brandt semigroup $B(G, n)$ is the set $(\{1,
+    \ldots, n\} \times G \times \{1, \ldots, n\}) \cup \{0\}$ of order $n^2|G| + 1$ with the
+    product
+
+    $$(i, g, j)(k, h, l) \coloneqq \begin{cases} (i, gh, l) & \text{if } j = k\,,\\ 0 & \text{if } j \ne k\,,\end{cases}$$
+
+    in which $0$ is a zero, $0x = x0 = 0$. The element $(i, g, j)$ behaves as the matrix with
+    the single entry $g$ in row $i$ and column $j$, and $B(G, n)$ is the Rees matrix semigroup
+    with zero over $G$ whose sandwich matrix is the $n \times n$ identity matrix. Every element
+    $(i, g, j)$ has the unique inverse $(j, g^{-1}, i)$, so $B(G, n)$ is an inverse semigroup.
+
+references: [P001115, P001113]
+
+relationships:
+  - type: specialization-of
+    object: O000648
+    bindings: {S: {literal: 'the Brandt semigroup B(G, n)'}}
+    description: 'The Brandt semigroup $B(G, n)$ is an inverse semigroup.'
+
+properties:
+  - property: associative
+    value: true
+    justification: >-
+      Both bracketings of $(i, g, j)(k, h, l)(r, f, s)$ equal $(i, ghf, s)$ when $j = k$ and
+      $l = r$, and $0$ otherwise.
+    references: [P001115]
+    proof: {graph: rees-matrix-semigroups-properties, node: br-associative}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: 'For $n = 1$ the element $(1, 1, 1)$ is the identity.'
+    references: [P001113]
+    proof: {graph: rees-matrix-semigroups-properties, node: br-unital}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      An identity $x$ would satisfy $x(1, 1, 1) = (1, 1, 1)$ and $x(2, 1, 2) = (2, 1, 2)$,
+      which forces $x = (1, 1, 1)$ and $x = (2, 1, 2)$ at once.
+    proof: {graph: rees-matrix-semigroups-properties, node: br-not-unital}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The products $(1, 1, 2)(2, 1, 1) = (1, 1, 1)$ and $(2, 1, 1)(1, 1, 2) = (2, 1, 2)$
+      differ.
+    proof: {graph: rees-matrix-semigroups-properties, node: br-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.BrandtSemigroups
+  path: definitions/Catalogue/BrandtSemigroups.lean
+  declarations:
+    - name: Catalogue.BrandtSemigroups
+      lines: [13, 18]
+      source: |-
+        /-- The Brandt semigroup `B(G, n)`: the triples `(i, g, j)` and a zero. -/
+        inductive BrandtSemigroups (G : Type*) [Group G] (n : ℕ) where
+          /-- The zero `0`. -/
+          | zero : BrandtSemigroups G n
+          /-- The triple `(i, g, j)`, which behaves as the matrix with the single entry `g` at `(i, j)`. -/
+          | elem (i : Fin n) (g : G) (j : Fin n) : BrandtSemigroups G n
+    - name: Catalogue.BrandtSemigroups.instMul
+      lines: [24, 29]
+      source: |-
+        /-- The product `(i, g, j)(k, h, l) := (i, gh, l)` if `j = k` and `0` otherwise, with `0` a
+        zero. -/
+        instance : Mul (BrandtSemigroups G n) :=
+          ⟨fun x y => match x, y with
+            | elem i g j, elem k h l => if j = k then elem i (g * h) l else zero
+            | _, _ => zero⟩

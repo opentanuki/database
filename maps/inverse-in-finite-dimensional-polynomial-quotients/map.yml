@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003687
+kind: rational
+name: 'Inverse in finite-dimensional polynomial quotients'
+slug: inverse-in-finite-dimensional-polynomial-quotients
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of the finite-dimensional quotients of polynomial rings, whose coordinates are rational
+  functions of the coordinates of the element.
+
+tags: [algebra, associative-algebra, polynomial, polynomial-quotient]
+
+operation: inverse
+
+parameters:
+  r:
+    type: positive-integer
+    description: The number of variables.
+  I:
+    type: other
+    description: A proper ideal of $K[x_1, \ldots, x_r]$ of finite codimension.
+  K:
+    type: field
+    description: The base field.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000114
+    bindings: {r: {parameter: r}, I: {parameter: I}, K: {parameter: K}}
+output:
+  symbol: y
+  object: O000114
+  bindings: {r: {parameter: r}, I: {parameter: I}, K: {parameter: K}}
+
+definition:
+  type: formula
+  description: >-
+    Let $L_x$ be the matrix of left multiplication by an element $x$ of $K[x_1, \ldots, x_r]/I$ in the basis of
+    the algebra, and let $e$ be the coordinate vector of the identity. Since the algebra is
+    associative, unital, and finite-dimensional, $x$ is invertible exactly when
+    $\det L_x \ne 0$, and then the coordinates of its inverse are, by Cramer's rule, rational
+    functions of the coordinates of $x$ with the denominator $\det L_x$:
+  expression: >-
+    y \coloneqq x^{-1} = L_x^{-1} e\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.UnitInverses
+  path: definitions/Catalogue/NaturalMaps/UnitInverses.lean
+  declarations:
+    - name: Catalogue.inverseInFiniteDimensionalPolynomialQuotients
+      lines: [237, 243]
+      source: |-
+        /-- Inverse in finite-dimensional polynomial quotients (M003687), `x ↦ x⁻¹` in the finite-dimensional quotients of polynomial rings (O000114): the coordinates of
+        the inverse of the generic element in the basis `b`, which for the record is the basis of standard monomials (a parameter, as for
+        the squaring map), as rational functions of its coordinates. -/
+        noncomputable def inverseInFiniteDimensionalPolynomialQuotients (r : ℕ) (K : Type*) [Field K] (I : Ideal (MvPolynomial (Fin r) K)) {d : ℕ}
+            (b : Basis (Fin d) K (FiniteDimensionalPolynomialQuotients r K I)) :
+            Fin d → StraightLine.Division.RatFun d K :=
+          inverseRational b
+    - name: Catalogue.inverseRational
+      module: Catalogue.Basic
+      path: definitions/Catalogue/Basic.lean
+      lines: [279, 287]
+      source: |-
+        /-- The coordinates of the inverse of the generic element `x = ∑ i, x i • b i` of a unital
+        algebra `A` with basis `b`, as rational functions of `x 0, …, x (d - 1)`: the solution `y` of
+        `x * y = 1`, given by the inverse of the matrix of multiplication by `x` applied to the
+        coordinates of `1`. -/
+        noncomputable def inverseRational {F A : Type*} [Field F] [Ring A] [Algebra F A] {d : ℕ}
+            (b : Basis (Fin d) F A) : Fin d → StraightLine.Division.RatFun d F :=
+          let M : Matrix (Fin d) (Fin d) (StraightLine.Division.RatFun d F) := Matrix.of fun o j =>
+            ∑ i, algebraMap F _ (structureTensor b i j o) * StraightLine.Division.vars d F i
+          M⁻¹.mulVec fun o => algebraMap F _ (b.repr 1 o)

@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002829
+kind: polynomial
+name: Compact symplectic group multiplication
+slug: compact-symplectic-group-multiplication
+symbol: '(P, Q) \mapsto PQ'
+
+summary: >-
+  The group law of the compact symplectic group Sp(n), the product of quaternionic n by n
+  matrices, restricted to the matrices Q with Q* Q = I.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the quaternionic matrices.'
+  R:
+    type: field
+    domain: D000001
+    description: 'The real numbers.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'P'
+    object: O000864
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: '4*n^2'}
+    description: >-
+      A point of $\mathrm{Sp}(n)$, its coordinates in $M_n(\mathbb{H})$.
+  - symbol: 'Q'
+    object: O000864
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: '4*n^2'}
+    description: >-
+      A point of $\mathrm{Sp}(n)$, its coordinates in $M_n(\mathbb{H})$.
+output:
+  symbol: 'PQ'
+  object: O000864
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: '4*n^2'}
+  description: >-
+    The product, its coordinates in $M_n(\mathbb{H})$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the compact symplectic group $\mathrm{Sp}(n)$ is the real form, of size $4n
+    \times 4n$, of a quaternionic matrix $Q = Q_0 + Q_1i + Q_2j + Q_3k$ with $Q^*Q = I$,
+    stored by the entries of $Q_0$, $Q_1$, $Q_2$, and $Q_3$, each in row-major order,
+    which determine it. Since the inputs are points of the group, the map is compared with
+    other polynomial maps only at such points, where the defining equations of the group
+    may be used. The product of two points is the product of quaternionic matrices, in
+    which each product of entries keeps the order of its factors,
+  expression: >-
+    (PQ)_{uv} \coloneqq \sum_{w=1}^{n} P_{uw}Q_{wv}\,.
+
+relationships:
+  - type: restriction-of
+    map: M001550
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the product of quaternionic matrices restricted to the matrices with $Q^*Q =
+      I$.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CompactSymplecticGroups
+  path: definitions/Catalogue/CompactSymplecticGroups.lean
+  declarations:
+    - name: Catalogue.compactSymplecticGroupMultiplication
+      lines: [35, 53]
+      source: |-
+        /-- The product `(PQ)_uv := ∑_w P_uw Q_wv` of quaternionic matrices, each stored by its coordinates
+        in `M_n(ℍ)`, on the coordinates of `P` followed by those of `Q`. -/
+        noncomputable def compactSymplecticGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (4 * (n * n)) → MvPolynomial (Fin (4 * (n * n) + 4 * (n * n))) R :=
+          let x : Fin (4 * (n * n) + 4 * (n * n)) → MvPolynomial (Fin (4 * (n * n) + 4 * (n * n))) R := X
+          let P : Matrix (Fin n) (Fin n) ℍ[MvPolynomial (Fin (4 * (n * n) + 4 * (n * n))) R] :=
+            Matrix.of fun u v => ⟨x (Fin.castAdd _ (LieGroups.quaternionIndex n 0 u v)),
+              x (Fin.castAdd _ (LieGroups.quaternionIndex n 1 u v)),
+              x (Fin.castAdd _ (LieGroups.quaternionIndex n 2 u v)),
+              x (Fin.castAdd _ (LieGroups.quaternionIndex n 3 u v))⟩
+          let Q : Matrix (Fin n) (Fin n) ℍ[MvPolynomial (Fin (4 * (n * n) + 4 * (n * n))) R] :=
+            Matrix.of fun u v => ⟨x (Fin.natAdd _ (LieGroups.quaternionIndex n 0 u v)),
+              x (Fin.natAdd _ (LieGroups.quaternionIndex n 1 u v)),
+              x (Fin.natAdd _ (LieGroups.quaternionIndex n 2 u v)),
+              x (Fin.natAdd _ (LieGroups.quaternionIndex n 3 u v))⟩
+          fun k =>
+            let s := (finProdFinEquiv.symm k).1
+            let uv := finProdFinEquiv.symm (finProdFinEquiv.symm k).2
+            LieGroups.quaternionComponent ((P * Q) uv.1 uv.2) s
+    - name: Catalogue.LieGroups.quaternionIndex
+      lines: [27, 29]
+      source: |-
+        /-- The coordinate index of the component `s` of the entry `(u, v)` of a quaternionic matrix. -/
+        def LieGroups.quaternionIndex (n : ℕ) (s : Fin 4) (u v : Fin n) : Fin (4 * (n * n)) :=
+          finProdFinEquiv (s, finProdFinEquiv (u, v))
+    - name: Catalogue.LieGroups.quaternionComponent
+      lines: [31, 33]
+      source: |-
+        /-- The component `s` of a quaternion in the basis `1, i, j, k`. -/
+        def LieGroups.quaternionComponent {S : Type*} [CommRing S] (q : ℍ[S]) : Fin 4 → S :=
+          ![q.re, q.imI, q.imJ, q.imK]

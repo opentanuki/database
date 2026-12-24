@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002224
+kind: multilinear
+name: Steiner loop algebra multiplication
+slug: steiner-loop-algebra-multiplication
+symbol: '\mu_{R[L(\mathcal{S})]}'
+
+summary: >-
+  The bilinear multiplication of the algebra of the Steiner loop of a Steiner triple system, which
+  extends the loop product to linear combinations of elements.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+  - multiplication
+
+parameters:
+  v:
+    type: positive-integer
+    description: 'The number of points, congruent to $1$ or $3$ modulo $6$.'
+  S:
+    type: other
+    description: 'A Steiner triple system on the points $1, \ldots, v$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000609
+    bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+  - symbol: y
+    object: O000609
+    bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000609
+  bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000609
+  bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    The left and right divisions of the commutative Steiner loop equal its product. Write $x =
+    \sum_a x_a[a]$ and $y = \sum_b y_b[b]$ with $a$ and $b$ running over the loop. The product
+    of $R[L(\mathcal{S})]$ extends $[a][b] \coloneqq [ab]$ bilinearly, so that
+  expression: >-
+    z \coloneqq xy = \sum_{a, b} x_a\,y_b\,[ab]\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SteinerLoopAlgebras
+  path: definitions/Catalogue/SteinerLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.steinerLoopAlgebraMultiplication
+      lines: [23, 26]
+      source: |-
+        /-- The multiplication of `R[L(S)]`, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def steinerLoopAlgebraMultiplication {v : ℕ} (t : SteinerTable v) (R : Type*) [CommRing R] :
+            SteinerLoopAlgebras t R →ₗ[R] SteinerLoopAlgebras t R →ₗ[R] SteinerLoopAlgebras t R :=
+          LinearMap.mul R (SteinerLoopAlgebras t R)

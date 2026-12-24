@@ -1,0 +1,219 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000606
+name: Parker loop
+slug: parker-loop
+symbol: '\mathcal{P}'
+summary: >-
+  The code loop of order 8192 of the extended binary Golay code, a Moufang loop that Conway uses
+  to construct the Monster group.
+tags:
+  - loop
+structure: loop
+families: [F000331]
+
+parameters: {}
+
+construction:
+  type: formula
+  definition: |
+    Let $\mathcal{G}_{24} \subseteq \mathbb{F}_2^{24}$ be the extended binary Golay code of
+    dimension $12$, spanned by the rows of the matrix $(I_{12} \mid A)$, where $A$ is the $12
+    \times 12$ matrix whose first row is $(0, 1, \ldots, 1)$ and whose row $i + 1$, for $0 \le i
+    \le 10$, is $1$ followed by the indicator vector of $\{j : j - i \bmod 11 \in \{0, 1, 3, 4,
+    5, 9\}\}$ on the coordinates $j = 0, \ldots, 10$. Its codewords have weights $0, 8, 12, 16$,
+    and $24$.
+
+    The Parker loop $\mathcal{P}$ is the code loop of $\mathcal{G}_{24}$: the set $\mathbb{F}_2
+    \times \mathcal{G}_{24}$ of order $2^{13} = 8192$ with the product $(s, x)(t, y) \coloneqq
+    (s + t + \theta(x, y), x + y)$, where $\theta$ is the factor set of the code loops built
+    from the twelve rows $b_1, \ldots, b_{12}$ of $(I_{12} \mid A)$,
+
+    $$\theta(x, y) \coloneqq \sum_{i} \tfrac{|b_i|}{4}\,x_iy_i + \sum_{i < j} \tfrac{|b_i \cap b_j|}{2}\,x_iy_j + \sum_{i < j}\sum_{l} |b_i \cap b_j \cap b_l|\,x_ix_jy_l \bmod 2\,,$$
+
+    for $x = \sum_i x_ib_i$ and $y = \sum_i y_ib_i$. Every element $(s, x)$ satisfies $(s, x)^2
+    = (|x|/4 \bmod 2, 0)$, so the elements over the codewords of weight twelve square to the
+    central element $-1 \coloneqq (1, 0)$ and the other elements square to the identity.
+
+order: 8192
+
+references: [P001104, P001103]
+
+relationships:
+  - type: specialization-of
+    object: O000604
+    bindings: {n: 24, k: 12, C: {literal: the extended binary Golay code}}
+    description: The Parker loop is the code loop of the extended binary Golay code.
+
+properties:
+  - property: moufang
+    value: true
+    justification: Every code loop is a Moufang loop.
+    references: [P001104, P001103]
+    proof: {graph: code-loops-properties, node: parker-moufang}
+  - property: associative
+    value: false
+    justification: >-
+      There are octads $x$, $y$, and $z$, codewords of weight eight, with $|x \cap y| = 4$ and
+      $|x \cap y \cap z| = 3$, so the associator of elements over $x$, $y$, and $z$ is $-1$.
+    references: [P001104]
+    proof: {graph: code-loops-properties, node: parker-not-associative}
+  - property: commutative
+    value: false
+    justification: >-
+      Two octads meeting in two coordinates give elements with commutator $-1$, since $|x \cap
+      y|/2 = 1$.
+    references: [P001104]
+    proof: {graph: code-loops-properties, node: parker-not-commutative}
+  - property: diassociative
+    value: true
+    justification: 'Moufang''s theorem makes every Moufang loop diassociative.'
+    references: [P001120]
+    proof: {graph: code-loops-properties, node: parker-diassociative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ParkerLoop
+  path: definitions/Catalogue/ParkerLoop.lean
+  declarations:
+    - name: Catalogue.ParkerLoop
+      lines: [79, 82]
+      source: |-
+        /-- The Parker loop: the code loop of the extended binary Golay code, the set `𝔽₂ × 𝒢₂₄` of order
+        8192 with the product `(s, x)(t, y) := (s + t + θ(x, y), x + y)` for the factor set `θ` of the rows
+        of the generator matrix. -/
+        abbrev ParkerLoop : Type := CodeLoops ParkerLoop.golayCode_doublyEven ParkerLoop.factorSet
+    - name: Catalogue.ParkerLoop.golayMatrix
+      lines: [21, 36]
+      source: |-
+        /-- The generator matrix `(I_12 | A)` of the extended binary Golay code of the record: row `i + 1` of
+        `A`, for `0 ≤ i ≤ 10`, is `1` followed by the indicator vector of `{j : j - i mod 11 ∈ {0, 1, 3, 4, 5, 9}}`,
+        and the first row of `A` is `(0, 1, …, 1)`. -/
+        def golayMatrix : Fin 12 → Fin 24 → ZMod 2 :=
+          ![![1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            ![0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0],
+            ![0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1],
+            ![0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0],
+            ![0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0],
+            ![0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0],
+            ![0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1],
+            ![0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1],
+            ![0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1],
+            ![0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0],
+            ![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1],
+            ![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1]]
+    - name: Catalogue.ParkerLoop.golayCode
+      lines: [51, 52]
+      source: |-
+        /-- The extended binary Golay code, the span of the rows of `golayMatrix`. -/
+        abbrev golayCode : Submodule (ZMod 2) (Fin 24 → ZMod 2) := codeOfBasis golayMatrix
+    - name: Catalogue.ParkerLoop.factorSet
+      lines: [59, 61]
+      source: |-
+        /-- The factor set of the record of code loops built from the rows of `golayMatrix`. -/
+        def factorSet : CodeFactorSet golayCode :=
+          codeFactorSetOfRows (by norm_num) golayMatrix_systematic golayMatrix_rows golayMatrix_even
+    - name: Catalogue.ParkerLoop.equiv
+      lines: [84, 86]
+      source: |-
+        /-- The numbering of the Parker loop: `(s, x)` has the index `4096 s + Σ_i x_i 2^i`. -/
+        def ParkerLoop.equiv : ParkerLoop ≃ Fin (2 ^ (12 + 1)) :=
+          CodeLoops.equiv ParkerLoop.golayCode_doublyEven ParkerLoop.factorSet ParkerLoop.codewordEquiv
+    - name: Catalogue.ParkerLoop.codewordEquiv
+      lines: [63, 75]
+      source: |-
+        /-- The numbering of the codewords `x = Σ_i x_i b_i` by `Σ_i x_i 2^i`. -/
+        def codewordEquiv : golayCode ≃ Fin (2 ^ 12) where
+          toFun X := finFunctionFinEquiv (codeDecode (by norm_num) X.val : Fin 12 → Fin 2)
+          invFun t := ⟨codeEncode golayMatrix (finFunctionFinEquiv.symm t : Fin 12 → ZMod 2), ⟨_, rfl⟩⟩
+          left_inv X := by
+            apply Subtype.ext
+            have h : (finFunctionFinEquiv.symm (finFunctionFinEquiv (codeDecode (by norm_num) X.val : Fin 12 → Fin 2)) :
+                Fin 12 → ZMod 2) = codeDecode (by norm_num) X.val := finFunctionFinEquiv.symm_apply_apply _
+            exact (congrArg (codeEncode golayMatrix) h).trans
+              (encode_codeDecode (by norm_num) golayMatrix_systematic X)
+          right_inv t :=
+            (congrArg finFunctionFinEquiv (codeDecode_encode (by norm_num) golayMatrix_systematic
+              (finFunctionFinEquiv.symm t : Fin 12 → ZMod 2))).trans (finFunctionFinEquiv.apply_symm_apply t)
+    - name: Catalogue.codeFactorSetOfRows
+      module: Catalogue.Support.CodeLoops
+      path: definitions/Catalogue/Support/CodeLoops.lean
+      lines: [613, 622]
+      source: |-
+        /-- The factor set of the rows of a matrix `B` whose first `k` columns form the identity, whose rows
+        have weights divisible by four (`hrow`), and whose rows meet one another evenly (`hdiag`), as a code
+        factor set of the code spanned by the rows. -/
+        def codeFactorSetOfRows (hk : k ≤ n)
+            (hsys : ∀ i j : Fin k, B j (Fin.castLE hk i) = if j = i then 1 else 0)
+            (hrow : ∀ i, 4 ∣ (binarySupport (B i)).card)
+            (hdiag : ∀ i l, tripleForm (B i) (B i) (B l) = 0) :
+            CodeFactorSet (codeOfBasis B) :=
+          codeFactorSetOfBasis hk hsys hdiag (fun y => (basisFactor_square_of_rows hrow hdiag y).1)
+            (fun y => (basisFactor_square_of_rows hrow hdiag y).2)
+    - name: Catalogue.basisFactor
+      module: Catalogue.Support.CodeLoops
+      path: definitions/Catalogue/Support/CodeLoops.lean
+      lines: [50, 53]
+      source: |-
+        /-- The factor set of the rows of `B` in coordinates:
+        `θ(x, y) = Σ_i (|b_i|/4) x_i y_i + Σ_{i<j} (|b_i ∩ b_j|/2) x_i y_j + Σ_{i<j} Σ_l |b_i ∩ b_j ∩ b_l| x_i x_j y_l`. -/
+        def basisFactor (B : Fin k → Fin n → ZMod 2) (x y : Fin k → ZMod 2) : ZMod 2 :=
+          basisFactorWeights B x y + basisFactorPairs B x y + basisFactorTriples B x y
+    - name: Catalogue.codeOfBasis
+      module: Catalogue.Support.CodeLoops
+      path: definitions/Catalogue/Support/CodeLoops.lean
+      lines: [30, 32]
+      source: |-
+        /-- The code spanned by the rows of `B`. -/
+        def codeOfBasis (B : Fin k → Fin n → ZMod 2) : Submodule (ZMod 2) (Fin n → ZMod 2) :=
+          LinearMap.range (codeEncode B)
+    - name: Catalogue.codeEncode
+      module: Catalogue.Support.CodeLoops
+      path: definitions/Catalogue/Support/CodeLoops.lean
+      lines: [22, 28]
+      source: |-
+        /-- The codeword `Σ_i y_i b_i` with coordinates `y` in the rows `b_i` of `B`. -/
+        def codeEncode (B : Fin k → Fin n → ZMod 2) : (Fin k → ZMod 2) →ₗ[ZMod 2] (Fin n → ZMod 2) where
+          toFun y c := ∑ i, y i * B i c
+          map_add' y z := by funext c; simp only [Pi.add_apply, add_mul, sum_add_distrib]
+          map_smul' r y := by
+            funext c
+            simp only [Pi.smul_apply, smul_eq_mul, mul_sum, mul_assoc, RingHom.id_apply]
+    - name: Catalogue.codeDecode
+      module: Catalogue.Support.CodeLoops
+      path: definitions/Catalogue/Support/CodeLoops.lean
+      lines: [542, 543]
+      source: |-
+        /-- The coordinates of a codeword: its first `k` entries. -/
+        def codeDecode (hk : k ≤ n) (v : Fin n → ZMod 2) : Fin k → ZMod 2 := fun i => v (Fin.castLE hk i)
+    - name: OpenTanuki.Structures.CodeLoop.instLoop
+      module: OpenTanuki.Structures.CodeLoop
+      path: lean/OpenTanuki/Structures/CodeLoop.lean
+      lines: [106, 132]
+      source: |-
+        instance : Loop (CodeLoop h f) where
+          mul := mul f
+          ldiv := ldiv f
+          rdiv := rdiv f
+          one := (0, 0)
+          mul_ldiv a b := by
+            change mul f a (ldiv f a b) = b
+            apply Prod.ext <;> dsimp [mul, ldiv] <;> abel
+          ldiv_mul a b := by
+            change ldiv f a (mul f a b) = b
+            have hx : a.2 + b.2 - a.2 = b.2 := by abel
+            apply Prod.ext <;> dsimp [mul, ldiv] <;> rw [hx]
+            abel
+          rdiv_mul a b := by
+            change mul f (rdiv f a b) b = a
+            apply Prod.ext <;> dsimp [mul, rdiv] <;> abel
+          mul_rdiv a b := by
+            change rdiv f (mul f a b) b = a
+            have hx : a.2 + b.2 - b.2 = a.2 := by abel
+            apply Prod.ext <;> dsimp [mul, rdiv] <;> rw [hx]
+            abel
+          one_mul a := by
+            change mul f (0, 0) a = a
+            exact Prod.ext (by simp [mul, f.zero_left]) (by simp [mul])
+          mul_one a := by
+            change mul f a (0, 0) = a
+            exact Prod.ext (by simp [mul, f.zero_right]) (by simp [mul])

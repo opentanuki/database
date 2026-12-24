@@ -1,0 +1,217 @@
+# yaml-language-server: $schema=../../schemas/family.schema.json
+
+id: F000454
+name: Monoids of order at most six
+slug: small-monoids
+summary: >-
+  The monoids of order at most six, all 1565 up to isomorphism and anti-isomorphism, each with
+  bounds on the tensor rank of the product of its algebra over the fields with two and three
+  elements.
+description: |
+  A monoid is a semigroup with a two-sided identity, and an anti-isomorphism from a monoid $M$ to a
+  monoid $N$ is a bijection $\phi$ with $\phi(xy) = \phi(y)\phi(x)$. Up to isomorphism and
+  anti-isomorphism there are 1, 2, 6, 27, 156, and 1373 monoids of orders 1 to 6, and each row gives
+  one by its identifier in Smallsemi, the library of small semigroups of GAP, the computer algebra
+  system for computational group theory.
+
+  The algebra $k[S]$ of a semigroup $S$ of order $n$ has the basis $e_x$ for $x \in S$ and the
+  product $e_x e_y \coloneqq e_{xy}$, extended bilinearly. An anti-isomorphism exchanges the two
+  inputs of its tensor, so that anti-isomorphic semigroups share every bound. The tensor rank is
+  exact in 1408 of the 1565 rows over the field with two elements and in 1448 over the field with
+  three elements, and bounded above and below elsewhere; the rows of order at most 3 repeat the
+  exact values of the census of magmas.
+tags: [monoid, semigroup, census, finite-field]
+parent: F000341
+censuses:
+  - field: 2
+    domain: D000003
+    table: census-monoids-f2.csv.gz
+    sha256: adb2435b58918b9eb4739f1373680c81362ec7665f63f187ef3c283b5feb1537
+    members: 1565
+    key: monoid
+    columns:
+      monoid:
+        description: 'Identifier `SmallSemigroup(n,i)` of the monoid in Smallsemi, the library of small semigroups of GAP, which lists the semigroups of order at most 8 up to isomorphism and anti-isomorphism.'
+      order:
+        description: 'Order $n$ of the monoid.'
+      table:
+        description: 'Table of `SmallSemigroup(n,i)`, as the row-major sequence of the $n^2$ entries with the elements numbered $0, \ldots, n - 1$ in the order of Smallsemi.'
+      orbit_size:
+        quantity: orbit-size
+        description: 'Number of semigroup operations on $\{0, \ldots, n - 1\}$ isomorphic or anti-isomorphic to the monoid: $n!/a$ when it is anti-isomorphic to itself and $2 \cdot n!/a$ otherwise, with $a$ the number of its automorphisms.'
+      commutative:
+        description: 'Whether $xy = yx$ for all $x, y$ (yes or no).'
+      idempotent:
+        description: 'Whether $xx = x$ for all $x$, so that the semigroup is a band (yes or no).'
+      inverse:
+        description: 'Whether every $x$ has exactly one $y$ with $xyx = x$ and $yxy = y$, so that the semigroup is an inverse semigroup (yes or no).'
+      group:
+        description: 'Whether the semigroup is a group (yes or no).'
+      self_dual:
+        description: 'Whether the monoid is anti-isomorphic to itself, that is, isomorphic to the semigroup with the reversed product $x \ast y \coloneqq yx$ (yes or no).'
+      semisimple:
+        description: 'Whether the algebra over the field with two elements is semisimple, that is, has zero Jacobson radical (yes or no).'
+      tr:
+        quantity: tensor-rank
+        description: 'Tensor rank of the product of the algebra over the field with two elements where the two bounds agree, and empty where they differ.'
+      tr_lower:
+        quantity: tensor-rank-lower-bound
+        description: 'Lower bound on the tensor rank of the product over the field with two elements: the largest of the flattening ranks; the substitution bound $d + m - 1$, with $d$ the dimension of the span of the slices of one factor and $m$ the least rank of a nonzero matrix in it; the border-rank bound of the column br_lower; $2n - t$ for a unital algebra, by the theorem of Alder and Strassen, with $t$ the number of maximal two-sided ideals; and $r + 1$ for every $r$ refuted by exhausting the matrices of rank one whose span with the slices of one factor has dimension $r$. Each block of dimension one with a nonzero product, a factor $e$ with $ee = e$ of the decomposition of the algebra by its central idempotents, adds one to the bound of the other blocks, since a decomposition of $B \times k$ has one term more than a decomposition of $B$: a substitution kills the term that meets $e$. For $n \le 3$ the value is exact, as in the census of magmas.'
+      tr_upper:
+        quantity: tensor-rank-upper-bound
+        description: 'Upper bound on the tensor rank of the product over the field with two elements: the least of the sum of the ranks of the slices of one factor; a decomposition found by a random walk in the flip graph of Kauers and Moosbauer, in the basis of the elements or in a random basis, and checked against the tensor; and the sum of the bounds of the blocks of the decomposition of the algebra by its primitive central idempotents.'
+      br_lower:
+        quantity: border-rank-lower-bound
+        description: 'Lower bound on the geometric border rank of the product over an algebraic closure of the field with two elements: the largest flattening rank and $\lceil r/2 \rceil$ for the largest rank $r$ found of a degree-one Koszul flattening of a restriction of one factor to three dimensions, and the exact value, as in the census of magmas, when the tensor compresses to format at most $3 \times 3 \times 3$.'
+      br_upper:
+        quantity: border-rank-upper-bound
+        description: 'Upper bound on the geometric border rank: the value of the census of magmas when the tensor compresses to format at most $3 \times 3 \times 3$, which in every such row is 2 or 3 or the tensor rank, and otherwise the upper bound on the tensor rank.'
+    generator: census-semigroups.py
+    checks: >-
+      The class counts 1, 2, 6, 27, 156, and 1373 agree with OEIS A058133; the orbit sizes of each
+      order sum to the numbers 1, 4, 33, 624, 20610, and 1252032 of monoid operations on $n$
+      elements of OEIS A058153; every table is associative with a two-sided identity; and an
+      invariant under isomorphism and anti-isomorphism takes distinct values on the 1565 rows, so
+      that the rows are pairwise inequivalent and, with the counts, complete. Every row has a
+      decomposition with as many terms as its upper bound on the tensor rank, stored in
+      decompositions-monoids-f2.json.gz and re-checked against the tensor by the check mode of the
+      generator.
+  - field: 3
+    domain: D000004
+    table: census-monoids-f3.csv.gz
+    sha256: 99dd8ac3cd8c3ca1d2d6ac19a2d202a4b63c55e877eecbdd40c5241582299130
+    members: 1565
+    key: monoid
+    columns:
+      monoid:
+        description: 'Identifier `SmallSemigroup(n,i)` of the monoid in Smallsemi, the library of small semigroups of GAP, which lists the semigroups of order at most 8 up to isomorphism and anti-isomorphism.'
+      order:
+        description: 'Order $n$ of the monoid.'
+      table:
+        description: 'Table of `SmallSemigroup(n,i)`, as the row-major sequence of the $n^2$ entries with the elements numbered $0, \ldots, n - 1$ in the order of Smallsemi.'
+      orbit_size:
+        quantity: orbit-size
+        description: 'Number of semigroup operations on $\{0, \ldots, n - 1\}$ isomorphic or anti-isomorphic to the monoid: $n!/a$ when it is anti-isomorphic to itself and $2 \cdot n!/a$ otherwise, with $a$ the number of its automorphisms.'
+      commutative:
+        description: 'Whether $xy = yx$ for all $x, y$ (yes or no).'
+      idempotent:
+        description: 'Whether $xx = x$ for all $x$, so that the semigroup is a band (yes or no).'
+      inverse:
+        description: 'Whether every $x$ has exactly one $y$ with $xyx = x$ and $yxy = y$, so that the semigroup is an inverse semigroup (yes or no).'
+      group:
+        description: 'Whether the semigroup is a group (yes or no).'
+      self_dual:
+        description: 'Whether the monoid is anti-isomorphic to itself, that is, isomorphic to the semigroup with the reversed product $x \ast y \coloneqq yx$ (yes or no).'
+      semisimple:
+        description: 'Whether the algebra over the field with three elements is semisimple, that is, has zero Jacobson radical (yes or no).'
+      tr:
+        quantity: tensor-rank
+        description: 'Tensor rank of the product of the algebra over the field with three elements where the two bounds agree, and empty where they differ.'
+      tr_lower:
+        quantity: tensor-rank-lower-bound
+        description: 'Lower bound on the tensor rank of the product over the field with three elements: the largest of the flattening ranks; the substitution bound $d + m - 1$, with $d$ the dimension of the span of the slices of one factor and $m$ the least rank of a nonzero matrix in it; the border-rank bound of the column br_lower; $2n - t$ for a unital algebra, by the theorem of Alder and Strassen, with $t$ the number of maximal two-sided ideals; and $r + 1$ for every $r$ refuted by exhausting the matrices of rank one whose span with the slices of one factor has dimension $r$. Each block of dimension one with a nonzero product, a factor $e$ with $ee = e$ of the decomposition of the algebra by its central idempotents, adds one to the bound of the other blocks, since a decomposition of $B \times k$ has one term more than a decomposition of $B$: a substitution kills the term that meets $e$. For $n \le 3$ the value is exact, as in the census of magmas.'
+      tr_upper:
+        quantity: tensor-rank-upper-bound
+        description: 'Upper bound on the tensor rank of the product over the field with three elements: the least of the sum of the ranks of the slices of one factor; a decomposition found by a random walk in the flip graph of Kauers and Moosbauer, in the basis of the elements or in a random basis, and checked against the tensor; and the sum of the bounds of the blocks of the decomposition of the algebra by its primitive central idempotents.'
+      br_lower:
+        quantity: border-rank-lower-bound
+        description: 'Lower bound on the geometric border rank of the product over an algebraic closure of the field with three elements: the largest flattening rank and $\lceil r/2 \rceil$ for the largest rank $r$ found of a degree-one Koszul flattening of a restriction of one factor to three dimensions, and the exact value, as in the census of magmas, when the tensor compresses to format at most $3 \times 3 \times 3$.'
+      br_upper:
+        quantity: border-rank-upper-bound
+        description: 'Upper bound on the geometric border rank: the value of the census of magmas when the tensor compresses to format at most $3 \times 3 \times 3$, which in every such row is 2 or 3 or the tensor rank, and otherwise the upper bound on the tensor rank.'
+    generator: census-semigroups.py
+    checks: >-
+      The class counts 1, 2, 6, 27, 156, and 1373 agree with OEIS A058133; the orbit sizes of each
+      order sum to the numbers 1, 4, 33, 624, 20610, and 1252032 of monoid operations on $n$
+      elements of OEIS A058153; every table is associative with a two-sided identity; and an
+      invariant under isomorphism and anti-isomorphism takes distinct values on the 1565 rows, so
+      that the rows are pairwise inequivalent and, with the counts, complete. Every row has a
+      decomposition with as many terms as its upper bound on the tensor rank, stored in
+      decompositions-monoids-f3.json.gz and re-checked against the tensor by the check mode of the
+      generator.
+
+references: [P001850, P001853, P001856, P000501, P001803, P000508, P001113]
+
+links:
+  OEIS A058133, number of monoids of order n up to isomorphism and anti-isomorphism: https://oeis.org/A058133
+  Smallsemi, a library of small semigroups: https://gap-packages.github.io/smallsemi/
+formalizations:
+  - reference: P000500
+    revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+    module: Catalogue.Census.Monoids
+    path: definitions/Catalogue/Census/Monoids.lean
+    declarations:
+      - name: Catalogue.Census.Monoids.rows
+        lines: [23, 25]
+        source: |-
+          /-- The tables of the monoids of order at most six, in increasing order of the invariant. -/
+          def rows : List TableRow := Monoids1.rows ++ Monoids2.rows ++ Monoids3.rows ++ Monoids4.rows ++
+              Monoids5.rows ++ Monoids6.rows
+      - name: Catalogue.Census.Monoids.rows_length
+        lines: [27, 30]
+        source: |-
+          /-- The census has 1565 rows. -/
+          theorem rows_length : rows.length = 1565 := by
+            simp only [rows, List.length_append, Monoids1.rows_length, Monoids2.rows_length,
+                Monoids3.rows_length, Monoids4.rows_length, Monoids5.rows_length, Monoids6.rows_length]
+      - name: Catalogue.Census.Monoids.rows_checkMonoid
+        lines: [43, 48]
+        source: |-
+          /-- Every row passes `TableRow.checkMonoid`. -/
+          theorem rows_checkMonoid : ∀ r ∈ rows, r.checkMonoid = true := by
+            have h : rows.all TableRow.checkMonoid = true := by
+              simp only [rows, List.all_append, Monoids1.rows_check, Monoids2.rows_check, Monoids3.rows_check,
+                  Monoids4.rows_check, Monoids5.rows_check, Monoids6.rows_check, Bool.and_self]
+            simpa only [List.all_eq_true] using h
+      - name: Catalogue.Census.Monoids.rows_checkAssociative
+        lines: [50, 54]
+        source: |-
+          /-- Every row is associative, the table of a semigroup. -/
+          theorem rows_checkAssociative : ∀ r ∈ rows, r.checkAssociative = true := fun r h => by
+            have h := rows_checkMonoid r h
+            simp only [TableRow.checkMonoid, TableRow.checkSemigroup, Bool.and_eq_true_iff] at h
+            exact h.1.2
+      - name: Catalogue.Census.Monoids.rows_isUnital
+        lines: [56, 61]
+        source: |-
+          /-- Every row has a two-sided identity, so that it is the table of a monoid. -/
+          theorem rows_isUnital : ∀ r ∈ rows, Catalogue.Properties.IsUnital r.table.Carrier :=
+              fun r h => by
+            have h := rows_checkMonoid r h
+            simp only [TableRow.checkMonoid, Bool.and_eq_true_iff] at h
+            exact r.isUnital h.2
+      - name: Catalogue.Census.Monoids.invariant_nodup
+        lines: [32, 38]
+        source: |-
+          /-- The invariant under isomorphism and anti-isomorphism takes pairwise distinct values on the rows. -/
+          theorem invariant_nodup : (rows.map (invariant true)).Nodup := by
+            refine nodup_map_of_ascendingBy (b := 0) ?_
+            simp only [rows, ascendingBy_append, lastBy_append, Monoids1.rows_ascending, Monoids1.rows_last,
+                Monoids2.rows_ascending, Monoids2.rows_last, Monoids3.rows_ascending, Monoids3.rows_last,
+                Monoids4.rows_ascending, Monoids4.rows_last, Monoids5.rows_ascending, Monoids5.rows_last,
+                Monoids6.rows_ascending, Bool.and_self]
+      - name: Catalogue.Census.Monoids.rows_nodup
+        lines: [40, 41]
+        source: |-
+          /-- The rows are pairwise distinct. -/
+          theorem rows_nodup : rows.Nodup := invariant_nodup.of_map _
+      - name: Catalogue.Census.TableRow.checkMonoid
+        module: Catalogue.Support.CensusSemigroups
+        path: definitions/Catalogue/Support/CensusSemigroups.lean
+        lines: [129, 130]
+        source: |-
+          /-- The checks of a row of a census of monoids: those of a semigroup and a two-sided identity. -/
+          def checkMonoid (r : TableRow) : Bool := r.checkSemigroup && r.checkUnital
+      - name: Catalogue.Census.invariant
+        module: Catalogue.Support.CensusSemigroups
+        path: definitions/Catalogue/Support/CensusSemigroups.lean
+        lines: [187, 194]
+        source: |-
+          /-- An invariant of the table of a row. It is built from counts over all elements and sums over
+          all elements, so it does not change when the elements are renumbered, and rows with distinct
+          values are not isomorphic. With `anti` it is the smaller of the values for the product and for the
+          reversed product, so that it does not change either when the product is reversed, and rows with
+          distinct values are neither isomorphic nor anti-isomorphic. -/
+          def invariant (anti : Bool) (r : TableRow) : ℕ :=
+            if anti then min (invariantOne r.order r.bytes false) (invariantOne r.order r.bytes true)
+            else invariantOne r.order r.bytes false

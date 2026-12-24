@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000648
+name: Inverse semigroups
+slug: inverse-semigroups
+symbol: 'S'
+summary: >-
+  The finite semigroups in which every element x has a unique inverse y with xyx = x and yxy = y,
+  the semigroups of partial symmetries.
+tags:
+  - semigroup
+structure: semigroup
+families: [F000341]
+
+parameters:
+  S:
+    type: other
+    description: A finite inverse semigroup.
+
+construction:
+  type: formula
+  definition: |
+    A finite semigroup $S$ is an inverse semigroup when every element $x \in S$ has exactly one
+    element $x^{-1} \in S$ with
+
+    $$xx^{-1}x = x\,,\qquad x^{-1}xx^{-1} = x^{-1}\,.$$
+
+    Equivalently, every element $x$ has some such $y$, and the idempotents of $S$ commute. The
+    Wagner-Preston theorem embeds every inverse semigroup in the symmetric inverse monoid of the
+    partial bijections of a set, which is the rook monoid $R_n$ for a set of $n$ elements, and
+    the groups, the semilattices, and the Brandt semigroups are inverse semigroups.
+
+references: [P001119, P001113]
+
+properties:
+  - property: associative
+    value: true
+    justification: An inverse semigroup is a semigroup.
+    references: [P001119]
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: is-associative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.InverseSemigroups
+  path: definitions/Catalogue/InverseSemigroups.lean
+  declarations:
+    - name: Catalogue.InverseSemigroups
+      lines: [17, 20]
+      source: |-
+        /-- The finite inverse semigroup `S`, given as a finite semigroup with a proof that it is an
+        inverse semigroup. -/
+        abbrev InverseSemigroups (S : Type*) [Semigroup S] [Finite S] (_h : IsInverseSemigroup S) :
+            Type _ := S
+    - name: Catalogue.IsInverseSemigroup
+      lines: [12, 15]
+      source: |-
+        /-- A semigroup `S` is an inverse semigroup when every `x ∈ S` has exactly one `y ∈ S` with
+        `xyx = x` and `yxy = y`. -/
+        def IsInverseSemigroup (S : Type*) [Semigroup S] : Prop :=
+          ∀ x : S, ∃! y : S, x * y * x = x ∧ y * x * y = y

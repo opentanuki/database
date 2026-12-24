@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003693
+kind: polynomial
+name: Group algebra norm for the quaternion group
+slug: group-algebra-norm-for-the-quaternion-group
+symbol: 'x \mapsto \langle xx^* \rangle_{e_1}'
+
+summary: >-
+  The norm of the group algebra of the quaternion unit group Q_8, the coefficient of the identity in the product of an element with its conjugate, which is the sum of the squares of its coordinates.
+
+tags: [algebra, group-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000359
+    bindings: {R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The norm, as an element of $R$.
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000359
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_g x_ge_g$ over the elements $g$ of $Q_8$ and $x^*$ for its conjugate. The coefficient
+    of $e_1$ in $e_ge_{h^{-1}}$ is $1$ when $g = h$ and $0$ otherwise, so the coefficient of $e_1$ in
+    $xx^*$, the value of the linear form that makes the algebra a Frobenius algebra, is
+  expression: >-
+    N(x) \coloneqq \langle xx^* \rangle_{e_1} = \sum_g x_g^2\,.
+
+relationships:
+  - type: uses
+    map: M003692
+    bindings: {R: {parameter: R}}
+    description: It multiplies an element by its conjugate.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.groupAlgebraNormForTheQuaternionGroup
+      lines: [59, 64]
+      source: |-
+        /-- Group algebra norm for the quaternion group (M003693): `N(x) := ∑_g x_g²`, the coefficient of
+        `e_1` in `x x*` for `x ∈ R[Q_8]` (O000359), as a polynomial in the coordinates of `x` in the basis
+        `e_1, e_i, e_j, e_k, e_{-1}, e_{-i}, e_{-j}, e_{-k}`. -/
+        noncomputable def groupAlgebraNormForTheQuaternionGroup (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin 8) R :=
+          fun _ => ∑ a, X a ^ 2

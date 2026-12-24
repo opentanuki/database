@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003481
+kind: polynomial
+name: 'Matsuo algebra addition'
+slug: matsuo-algebra-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the Matsuo algebras of Fischer spaces, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, nonassociative-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  Gamma:
+    type: other
+    description: A finite Fischer space, a partial linear space with three points on each line whose planes
+      are dual affine planes of order two or affine planes of order three.
+  eta:
+    type: scalar
+    description: The fusion-law parameter, an element of F.
+  F:
+    type: field
+    description: The base field.
+    constraints:
+    - The characteristic of F is not 2.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000223
+    bindings: {Gamma: {parameter: Gamma}, eta: {parameter: eta}, F: {parameter: F}}
+  - symbol: y
+    object: O000223
+    bindings: {Gamma: {parameter: Gamma}, eta: {parameter: eta}, F: {parameter: F}}
+output:
+  symbol: z
+  object: O000223
+  bindings: {Gamma: {parameter: Gamma}, eta: {parameter: eta}, F: {parameter: F}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $M_\eta(\Gamma)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsJordanNonassociative
+  path: definitions/Catalogue/NaturalMaps/AdditionsJordanNonassociative.lean
+  declarations:
+    - name: Catalogue.matsuoAlgebraAddition
+      lines: [40, 45]
+      source: |-
+        /-- Matsuo algebra addition (M003481), `(x, y) ↦ x + y` in the Matsuo algebras of Fischer spaces (O000223):
+        output coordinate `k` is `x_k + y_k` in the basis `MatsuoAlgebras.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def matsuoAlgebraAddition {d : ℕ} (Γ : MatsuoAlgebras.PointLineSpace d) (F : Type*) [Field F] [Invertible (2 : F)] (η : F) :
+            Fin d → MvPolynomial (Fin (d + d)) F :=
+          basisAddition (MatsuoAlgebras.basis Γ F η)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

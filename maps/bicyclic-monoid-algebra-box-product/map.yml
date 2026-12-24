@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002263
+kind: multilinear
+name: Bicyclic monoid algebra box product
+slug: bicyclic-monoid-algebra-box-product
+symbol: '\mu_{\mathcal{B}, n}'
+
+summary: >-
+  The product of two elements of the bicyclic monoid algebra supported on the normal forms q^a p^b
+  with a, b < n, whose result is supported on the normal forms with exponents below 2n - 1.
+
+tags:
+  - algebra
+  - associative-algebra
+  - combinatorial-algebra
+  - multiplication
+
+objects: [O000640]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The bound on the exponents of the factors.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    dimension: {expression: 'n^2', latex: 'n^2'}
+    description: 'An element $\sum_{a, b < n} u_{an + b}[q^ap^b]$ of the bicyclic monoid algebra.'
+  - symbol: v
+    dimension: {expression: 'n^2', latex: 'n^2'}
+    description: 'An element $\sum_{c, d < n} v_{cn + d}[q^cp^d]$ of the bicyclic monoid algebra.'
+output:
+  symbol: w
+  dimension: {expression: '(2*n - 1)^2', latex: '(2n - 1)^2'}
+  description: >-
+    The product $\sum_{\alpha, \beta < 2n - 1} w_{\alpha(2n - 1) + \beta}[q^\alpha p^\beta]$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The product $[q^ap^b][q^cp^d] = [q^{a - b + \max(b, c)}p^{d - c + \max(b, c)}]$ has
+    exponents at most $a + c$ and $b + d$, which are below $2n - 1$, so the product of $u$ and
+    $v$ in $R[\mathcal{B}]$ has the coordinates
+  expression: >-
+    w_{\alpha(2n-1) + \beta} \coloneqq \sum_{\substack{a, b, c, d < n \\ a - b + \max(b, c) = \alpha \\ d - c + \max(b, c) = \beta}} u_{an+b}\,v_{cn+d}\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Maps.CoordinateProducts
+  path: definitions/Catalogue/Maps/CoordinateProducts.lean
+  declarations:
+    - name: Catalogue.bicyclicMonoidAlgebraBoxProduct
+      lines: [41, 48]
+      source: |-
+        /-- The product of the bicyclic monoid algebra on the box of normal forms `q^a p^b` with `a, b < n`:
+        `[q^a p^b][q^c p^d] = [q^(a + max(b, c) - b) p^(d + max(b, c) - c)]`, with the inputs numbered
+        `a n + b` and the output `α (2n - 1) + β`. -/
+        def bicyclicMonoidAlgebraBoxProduct (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n ^ 2) → R) →ₗ[R] (Fin (n ^ 2) → R) →ₗ[R] (Fin ((2 * n - 1) ^ 2) → R) :=
+          tensorBilin fun u v w =>
+            let a := u.val / n; let b := u.val % n; let c := v.val / n; let d := v.val % n
+            if w.val = (a + max b c - b) * (2 * n - 1) + (d + max b c - c) then 1 else 0
+    - name: Catalogue.tensorBilin
+      module: Catalogue.Basic
+      path: definitions/Catalogue/Basic.lean
+      lines: [228, 241]
+      source: |-
+        /-- The bilinear map `(x, y) ↦ T.eval x y` of a tensor `T` between coordinate spaces, whose
+        output coordinate `o` is `∑ i j, T i j o * x i * y j`. -/
+        def tensorBilin (T : Tensor m n k R) : (Fin m → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin k → R) :=
+          LinearMap.mk₂ R T.eval
+            (fun x x' y => funext fun o => by
+              simp only [Tensor.eval, Pi.add_apply, mul_add, add_mul, sum_add_distrib])
+            (fun c x y => funext fun o => by
+              simp only [Tensor.eval, Pi.smul_apply, smul_eq_mul, mul_sum]
+              exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring)
+            (fun x y y' => funext fun o => by
+              simp only [Tensor.eval, Pi.add_apply, mul_add, sum_add_distrib])
+            (fun c x y => funext fun o => by
+              simp only [Tensor.eval, Pi.smul_apply, smul_eq_mul, mul_sum]
+              exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring)

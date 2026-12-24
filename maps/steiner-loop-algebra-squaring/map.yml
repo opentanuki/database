@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002225
+kind: polynomial
+name: Steiner loop algebra squaring
+slug: steiner-loop-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: The square of an element of the algebra of the Steiner loop of a Steiner triple system.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  v:
+    type: positive-integer
+    description: 'The number of points, congruent to $1$ or $3$ modulo $6$.'
+  S:
+    type: other
+    description: 'A Steiner triple system on the points $1, \ldots, v$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000609
+    bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000609
+  bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000609
+  bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+  operation: squaring
+  description: 'The square of an element $x = \sum_a x_a[a]$ of $R[L(\mathcal{S})]$ is'
+  expression: >-
+    z \coloneqq xx = \sum_{a, b} x_a\,x_b\,[ab]\,.
+
+relationships:
+  - type: derived-from
+    map: M002224
+    bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+    description: It is the multiplication applied to two equal factors.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SteinerLoopAlgebras
+  path: definitions/Catalogue/SteinerLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.steinerLoopAlgebraSquaring
+      lines: [28, 32]
+      source: |-
+        /-- Squaring in `R[L(S)]`, `x ↦ xx`: the coordinates of `xx` in the basis numbered by
+        `SteinerLoops.equiv t` as polynomials in the coordinates of `x`. -/
+        noncomputable def steinerLoopAlgebraSquaring {v : ℕ} (t : SteinerTable v) (R : Type*) [CommRing R] :
+            Fin (v + 1) → MvPolynomial (Fin (v + 1)) R :=
+          MagmaAlgebra.squaring R (SteinerLoops.equiv t)
+    - name: OpenTanuki.Structures.MagmaAlgebra.squaring
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [58, 60]
+      source: |-
+        /-- The polynomial coordinates of squaring in the enumerated magma basis. -/
+        noncomputable def MagmaAlgebra.squaring (e : M ≃ Fin n) : Fin n → MvPolynomial (Fin n) R :=
+          diagonalPolynomial (basis R M e) (basis R M e) (LinearMap.mul R (MagmaAlgebra R M))

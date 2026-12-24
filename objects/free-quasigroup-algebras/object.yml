@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000619
+name: Free quasigroup algebras
+slug: free-quasigroup-algebras
+symbol: 'R[\mathcal{FQ}_k]'
+summary: The infinite-dimensional quasigroup algebras of the free quasigroups on k generators.
+tags:
+  - algebra
+  - quasigroup-algebra
+  - nonassociative-algebra
+  - free-structure
+structure: algebra
+families: [F000186]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $\mathcal{FQ}_k$ be the free quasigroup on $k$ generators. The quasigroup algebra
+    $R[\mathcal{FQ}_k]$ over a commutative ring $R$ with identity is the free $R$-module with
+    basis $[x]$ for $x \in \mathcal{FQ}_k$ and the product $[x][y] \coloneqq [xy]$, extended
+    bilinearly. It has infinite dimension.
+
+references: [P001109]
+
+relationships:
+  - type: algebra-of
+    object: O000618
+    bindings: {k: {parameter: k}}
+    description: >-
+      It is the quasigroup algebra of the free quasigroup $\mathcal{FQ}_k$, with the elements
+      of the quasigroup as its basis.
+
+properties:
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The free quasigroup is not associative, and over a nonzero ring the basis elements are
+      independent, so a nonassociative triple of the quasigroup gives a nonassociative triple
+      of basis elements.
+    proof: {graph: free-loops-and-quasigroups-properties, node: fqa-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The free quasigroup is not commutative, and over a nonzero ring the basis elements are
+      independent, so two noncommuting elements give noncommuting basis elements.
+    proof: {graph: free-loops-and-quasigroups-properties, node: fqa-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeQuasigroupAlgebras
+  path: definitions/Catalogue/FreeQuasigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.FreeQuasigroupAlgebras
+      lines: [12, 16]
+      source: |-
+        /-- The quasigroup algebra `R[FQ_k]` of the free quasigroup `FQ_k` on `k` generators, over a
+        commutative ring `R`:
+        the free `R`-module with basis `[x]` for the elements `x` and the product `[x][y] := [xy]`. -/
+        abbrev FreeQuasigroupAlgebras (k : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (FreeQuasigroups k)
+    - name: Catalogue.FreeQuasigroupAlgebras.basis
+      lines: [18, 21]
+      source: |-
+        /-- The basis `[x]` of the quasigroup algebra, indexed by the elements `x` of the quasigroup. -/
+        noncomputable def FreeQuasigroupAlgebras.basis (k : ℕ) (R : Type*) [CommRing R] :
+            Basis (FreeQuasigroups k) R (FreeQuasigroupAlgebras k R) :=
+          MonoidAlgebra.basis (FreeQuasigroups k) R
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M

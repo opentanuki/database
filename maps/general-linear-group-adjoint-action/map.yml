@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002803
+kind: polynomial
+name: General linear group adjoint action
+slug: general-linear-group-adjoint-action
+symbol: '((A, \delta), X) \mapsto AXA^{-1}'
+
+summary: >-
+  The adjoint action of the general linear group GL_n on its Lie algebra gl_n of all n by
+  n matrices, X -> A X A^-1.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n+2'}
+  multidegree: [{expression: 'n+1'}, 1]
+  homogeneous: true
+operation: adjoint-action
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, \delta)'
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+1'}
+    description: >-
+      A point of $\mathrm{GL}_n(R)$, the entries of $A$ in row-major order followed by
+      $\delta = (\det A)^{-1}$.
+  - symbol: 'X'
+    object: O000320
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      An element of the Lie algebra $\mathfrak{gl}_n(R)$ in its basis of matrix units.
+output:
+  symbol: 'AXA^{-1}'
+  object: O000320
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $(A, \delta)$ be a point of the general linear group $\mathrm{GL}_n(R)$, the
+    entries of the invertible matrix $A$ followed by $\delta \coloneqq (\det A)^{-1}$, let
+    $X$ be an $n \times n$ matrix in the Lie algebra $\mathfrak{gl}_n(R)$, and let
+    $\operatorname{adj}(A)$ be the adjugate of $A$. Since the inputs are points of the
+    group, the map is compared with other polynomial maps only at such points, where the
+    defining equations of the group may be used. The adjoint action is
+  expression: >-
+    \operatorname{Ad}_{(A, \delta)}(X) \coloneqq AXA^{-1} =
+    \delta\,AX\operatorname{adj}(A)\,.
+
+references: [P001400, P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralLinearGroups
+  path: definitions/Catalogue/GeneralLinearGroups.lean
+  declarations:
+    - name: Catalogue.generalLinearGroupAdjointAction
+      lines: [46, 51]
+      source: |-
+        /-- The adjoint action of `GL_n` on `gl_n(R)`, `((A, δ), X) ↦ A X A⁻¹ = δ A X adj(A)`, on the
+        coordinates of the point followed by the entries of `X` in row-major order, the coordinates of
+        `gl_n(R)` in its basis of matrix units. -/
+        noncomputable def generalLinearGroupAdjointAction (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n) → MvPolynomial (Fin ((n * n + 1) + n * n)) R :=
+          MatrixAlgGroup.adjointPoly R n

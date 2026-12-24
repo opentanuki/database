@@ -1,0 +1,157 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003406
+kind: multilinear
+name: Clebsch-Gordan decomposition of binary forms
+slug: su2-tensor-product-decomposition
+symbol: '(f, g) \mapsto \bigl((f, g)_r\bigr)_{r}'
+aliases:
+  - Gordan decomposition by transvectants
+  - Full Clebsch-Gordan tensor product of SU(2)
+
+summary: >-
+  The bilinear map that sends two binary forms of degrees a and b to all their transvectants,
+  which gives the decomposition of the tensor product of two irreducible representations of SU(2).
+
+tags: [representation, multiplication]
+
+operation: tensor-product-decomposition
+
+parameters:
+  a:
+    type: nonnegative-integer
+    description: 'The degree of the first factor, twice its spin.'
+  b:
+    type: nonnegative-integer
+    description: 'The degree of the second factor, twice its spin.'
+  K:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: K
+
+inputs:
+  - symbol: f
+    object: O001051
+    bindings: {n: {parameter: a}, K: {parameter: K}}
+    dimension: {expression: 'a + 1', latex: 'a + 1'}
+  - symbol: g
+    object: O001051
+    bindings: {n: {parameter: b}, K: {parameter: K}}
+    dimension: {expression: 'b + 1', latex: 'b + 1'}
+output:
+  symbol: h
+  dimension: {expression: '(a + 1)*(b + 1)', latex: '(a + 1)(b + 1)'}
+  description: >-
+    The direct sum of the binary forms of degrees $a + b - 2r$ for $r = 0, 1, \ldots, \min(a, b)$,
+    in this order, each with its monomial basis.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The $r$-th transvectant of $f$ and $g$ is the binary form of degree $a + b - 2r$
+    $(f, g)_r \coloneqq \sum_{s=0}^{r} (-1)^s \binom{r}{s} \frac{\partial^r f}{\partial x^{r-s}
+    \partial y^s} \frac{\partial^r g}{\partial x^s \partial y^{r-s}}$, so that $(f, g)_0 = fg$ and
+    $(f, g)_1$ is the Jacobian determinant of $f$ and $g$. The map sends $(f, g)$ to the tuple of
+    its transvectants, whose dimensions $a + b - 2r + 1$ add up to $(a + 1)(b + 1)$, and the linear
+    map from $\operatorname{Sym}^a K^2 \otimes \operatorname{Sym}^b K^2$ that it induces is an
+    isomorphism of representations of $\mathfrak{sl}_2$ and $SL(2, K)$ onto the direct sum.
+  expression: >-
+    h \coloneqq \bigl((f, g)_0,\ (f, g)_1,\ \ldots,\ (f, g)_{\min(a, b)}\bigr)\,.
+
+relationships:
+  - type: uses
+    map: M003403
+    description: >-
+      Its component of degree $a + b - 2r$ is the $r$-th transvectant, a nonzero rational multiple
+      of the Clebsch-Gordan tensor of $SU(2)$ for the degrees $a$, $b$, and $a + b - 2r$.
+references: [P001604]
+
+links:
+  Transvectant, Wikipedia: https://en.wikipedia.org/wiki/Transvectant
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Su2IrreducibleRepresentations
+  path: definitions/Catalogue/Su2IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.su2TensorProductDecomposition
+      lines: [43, 49]
+      source: |-
+        /-- The Clebsch-Gordan decomposition of binary forms: the bilinear map that sends two binary forms
+        of degrees `a` and `b` to their transvectants `(f, g)ᵣ` of degrees `a + b - 2r`,
+        `r = 0, …, min a b`. -/
+        noncomputable def su2TensorProductDecomposition (K : Type*) [Field K] (a b : ℕ) :
+            Su2IrreducibleRepresentations K a →ₗ[K] Su2IrreducibleRepresentations K b →ₗ[K]
+              ⨁ r : Fin (min a b + 1), Su2IrreducibleRepresentations K (a + b - 2 * r) :=
+          TensorProduct.curry (SU2Rep.transvectantSum K a b).toLinearMap
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.transvectantSum
+      module: OpenTanuki.RepresentationTheory.SO3Decomposition
+      path: lean/OpenTanuki/RepresentationTheory/SO3Decomposition.lean
+      lines: [202, 208]
+      source: |-
+        /-- The transvectants `(f, g)ᵣ` for `r = 0, …, min a b`, as one sl₂ map from the tensor product of
+        binary forms of degrees `a` and `b` into the direct sum of binary forms of degrees
+        `a + b - 2r`. -/
+        noncomputable def transvectantSum (a b : ℕ) :
+            SU2Rep K a ⊗[K] SU2Rep K b →ₗ⁅K, sl (Fin 2) K⁆
+              ⨁ r : Fin (min a b + 1), SU2Rep K (a + b - 2 * r) :=
+          lieSum fun r => transvectantHom r a b (le_left_of_lt r.isLt) (le_right_of_lt r.isLt)
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.transvectantHom
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [536, 549]
+      source: |-
+        /-- The transvectant as an sl₂-equivariant map out of the tensor product. -/
+        noncomputable def transvectantHom (r m n : ℕ) (hm : r ≤ m) (hn : r ≤ n) :
+            SU2Rep K m ⊗[K] SU2Rep K n →ₗ⁅K, sl (Fin 2) K⁆ SU2Rep K (m + n - 2 * r) :=
+          { TensorProduct.lift (transvectantBilin r m n hm hn) with
+            map_lie' := fun {x t} => by
+              induction t using TensorProduct.inductionOn with
+              | tmul f g =>
+                simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom,
+                  TensorProduct.LieModule.lie_tmul_right, map_add, TensorProduct.lift.tmul]
+                exact transvectantBilin_lie r m n hm hn x f g
+              | add t u ht hu =>
+                simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom] at ht hu ⊢
+                rw [show ⁅x, t + u⁆ = ⁅x, t⁆ + ⁅x, u⁆ from lie_add x t u, map_add, ht, hu, map_add,
+                  lie_add] }
+    - name: OpenTanuki.RepresentationTheory.SU2Rep.transvectantBilin
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [514, 521]
+      source: |-
+        /-- The transvectant as a bilinear map of binary forms of degrees `m` and `n` into binary forms
+        of degree `m + n - 2r`. -/
+        noncomputable def transvectantBilin (r m n : ℕ) (hm : r ≤ m) (hn : r ≤ n) :
+            SU2Rep K m →ₗ[K] SU2Rep K n →ₗ[K] SU2Rep K (m + n - 2 * r) :=
+          LinearMap.mk₂ K (fun f g => ⟨transvectant r f g, isHomogeneous_transvectant hm hn
+            ((mem_homogeneousSubmodule m _).mp f.2) ((mem_homogeneousSubmodule n _).mp g.2)⟩)
+            (fun f f' g => Subtype.ext (by simp)) (fun c f g => Subtype.ext (by simp))
+            (fun f g g' => Subtype.ext (by simp)) (fun c f g => Subtype.ext (by simp))
+    - name: OpenTanuki.RepresentationTheory.transvectant
+      module: OpenTanuki.RepresentationTheory.SU2
+      path: lean/OpenTanuki/RepresentationTheory/SU2.lean
+      lines: [345, 351]
+      source: |-
+        /-- The `r`-th transvectant of two binary forms, defined recursively by
+        `(f, g)₀ = f g` and `(f, g)ᵣ₊₁ = (∂ₓf, ∂ᵧg)ᵣ - (∂ᵧf, ∂ₓg)ᵣ`. -/
+        noncomputable def transvectant :
+            ℕ → MvPolynomial (Fin 2) K →ₗ[K] MvPolynomial (Fin 2) K →ₗ[K] MvPolynomial (Fin 2) K
+          | 0 => LinearMap.mul K _
+          | r + 1 => (transvectant r).compl₁₂ (pderiv 0).toLinearMap (pderiv 1).toLinearMap -
+              (transvectant r).compl₁₂ (pderiv 1).toLinearMap (pderiv 0).toLinearMap
+    - name: OpenTanuki.RepresentationTheory.lieSum
+      module: OpenTanuki.RepresentationTheory.SO3Decomposition
+      path: lean/OpenTanuki/RepresentationTheory/SO3Decomposition.lean
+      lines: [74, 80]
+      source: |-
+        /-- The Lie module map into a finite direct sum with given components. -/
+        noncomputable def lieSum (φ : ∀ i, M →ₗ⁅K,L⁆ N i) : M →ₗ⁅K,L⁆ ⨁ i, N i :=
+          { ∑ i, (DirectSum.lof K ι N i).comp (φ i : M →ₗ[K] N i) with
+            map_lie' := fun {x m} => by
+              ext i
+              simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, DirectSum.lie_module_bracket_apply,
+                sum_lof_apply, LieModuleHom.coe_toLinearMap, LieModuleHom.map_lie] }

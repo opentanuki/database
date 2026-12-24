@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000650
+name: Dihedral quandles
+slug: dihedral-quandles
+symbol: '\mathrm{Dih}_n'
+aliases:
+  - Takasaki quandles
+  - Dihedral keis
+summary: >-
+  The quandles on the integers modulo n with the operation x ▷ y = 2y - x, the reflections of a
+  regular n-gon acting on each other by conjugation.
+tags:
+  - quandle
+structure: quandle
+families: [F000342]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of elements.
+
+construction:
+  type: formula
+  definition: |
+    The dihedral quandle $\mathrm{Dih}_n$, often written $R_n$, is the set $\mathbb{Z}/n$ of
+    order $n$ with the operation
+
+    $$x \triangleright y \coloneqq 2y - x\,.$$
+
+    It is the Alexander quandle $\mathrm{Alex}(\mathbb{Z}/n, -\mathrm{id})$, in which $x * y =
+    \varphi(x) + (\mathrm{id} - \varphi)(y)$ with $\varphi = -\mathrm{id}$. The map $x \mapsto x
+    \triangleright y$ is the reflection of $\mathbb{Z}/n$ about $y$, an involution, and the
+    operation satisfies the quandle axioms
+
+    $$x \triangleright x = x\,,\qquad (x \triangleright y) \triangleright z = (x \triangleright z) \triangleright (y \triangleright z)\,.$$
+
+    For odd $n$, sending $y$ to the reflection of a regular $n$-gon about the axis through its
+    vertex $y$ identifies $\mathrm{Dih}_n$ with the conjugation quandle on the $n$ reflections
+    of the dihedral group of order $2n$.
+
+order: {expression: n}
+
+references: [P000421, P001118]
+
+properties:
+  - property: idempotent
+    value: true
+    justification: 'By definition $x \triangleright x = 2x - x = x$.'
+    references: [P000421]
+    proof: {graph: dihedral-quandles-properties, node: dih-idempotent}
+  - property: medial
+    value: true
+    justification: >-
+      Both $(x \triangleright y) \triangleright (z \triangleright w)$ and $(x \triangleright
+      z) \triangleright (y \triangleright w)$ equal $x - 2y - 2z + 4w$.
+    references: [P000421]
+    proof: {graph: dihedral-quandles-properties, node: dih-medial}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n$ is odd'}
+    justification: >-
+      The reflections $x \mapsto 2y - x$ generate the translations by even residues, which act
+      transitively on $\mathbb{Z}/n$ when $n$ is odd; for even $n$, every reflection preserves
+      parity, so the quandle is not connected.
+    references: [P000421]
+    proof: {graph: dihedral-quandles-properties, node: dih-connected}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n$ is neither $1$ nor $3$'}
+    justification: >-
+      Commutativity $2y - x = 2x - y$ means $3(x - y) = 0$ for all $x, y$, which holds exactly
+      when $n$ divides $3$.
+    proof: {graph: dihedral-quandles-properties, node: dih-not-commutative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The products $(x \triangleright y) \triangleright z = x - 2y + 2z$ and $x \triangleright
+      (y \triangleright z) = -x - 2y + 4z$ differ at $x = 1$, $y = z = 0$, since $1 \ne -1$
+      modulo $n$.
+    proof: {graph: dihedral-quandles-properties, node: dih-not-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: custom, condition: '$n$ is $1$ or $3$'}
+    justification: >-
+      The difference $(2y - x) - (2x - y) = 3(y - x)$ vanishes in $\mathbb{Z}/n$ when $n$ divides
+      $3$.
+    proof: {graph: dihedral-quandles-properties, node: dih-commutative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: >-
+      The difference $(x \triangleright y) \triangleright z - x \triangleright (y \triangleright z)
+      = 2(x - z)$ vanishes in $\mathbb{Z}/n$ when $n$ divides $2$.
+    proof: {graph: dihedral-quandles-properties, node: dih-associative}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The quandle $\mathrm{Dih}_1$ has one element, which is an identity.
+    proof: {graph: dihedral-quandles-properties, node: dih-unital-one}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.DihedralQuandles
+  path: definitions/Catalogue/DihedralQuandles.lean
+  declarations:
+    - name: Catalogue.DihedralQuandles
+      lines: [12, 13]
+      source: |-
+        /-- The dihedral quandle `Dih_n`: `ℤ/n` with the product `x ▷ y := 2y - x`. -/
+        def DihedralQuandles (n : ℕ) : Type := Quandle.Dihedral n
+    - name: Catalogue.DihedralQuandles.instMul
+      lines: [25, 26]
+      source: |-
+        /-- The product `x ▷ y := y ◃ x`, which is `2y - x`, in terms of Mathlib's dihedral quandle. -/
+        instance : Mul (DihedralQuandles n) := ⟨fun x y => Shelf.act (α := Quandle.Dihedral n) y x⟩

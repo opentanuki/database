@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003698
+kind: multilinear
+name: Even exterior algebra conjugation
+slug: even-exterior-algebra-conjugation
+symbol: 'x \mapsto \bar{x}'
+
+summary: >-
+  The Clifford conjugation of the even exterior algebra, which multiplies each basis element of even degree k by the sign (-1)^(k/2).
+
+tags: [algebra, associative-algebra, clifford-algebra, local-algebra]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The rank of the free module.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000129
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: '\bar{x}'
+  object: O000129
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+definition:
+  type: object-operation
+  object: O000129
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, n\}$ with $|S|$ even. The Clifford
+    conjugation of the exterior algebra restricts to the even exterior algebra, and for even $|S|$ its
+    sign $(-1)^{|S|(|S|+1)/2}$ is $(-1)^{|S|/2}$:
+  expression: >-
+    \bar{x} \coloneqq \sum_S (-1)^{|S|/2}\,x_Se_S\,.
+
+relationships:
+  - type: restriction-of
+    map: M003696
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: It is the conjugation of the exterior algebra restricted to the even exterior algebra.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.evenExteriorAlgebraConjugation
+      lines: [93, 100]
+      source: |-
+        /-- Even exterior algebra conjugation (M003698): the linear map `e_S ↦ (-1)^{k(k+1)/2} e_S` for
+        `|S| = k` of `Λ^even(R^n)` (O000129), where the basis element of index `a` is `e_S` for the
+        blade `S` with index `Blade.even n a` in `Λ(R^n)`. -/
+        noncomputable def evenExteriorAlgebraConjugation (n : ℕ) (R : Type*) [CommRing R] :
+            EvenExteriorAlgebras n R →ₗ[R] EvenExteriorAlgebras n R :=
+          (EvenExteriorAlgebras.basis n R).constr R fun a =>
+            let k := (univ.filter fun s : Fin n => (Blade.even n a).testBit s).card
+            (-1 : R) ^ (k * (k + 1) / 2) • EvenExteriorAlgebras.basis n R a

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003695
+kind: polynomial
+name: Hyper-dual norm
+slug: hyper-dual-norm
+symbol: 'x \mapsto xx^*'
+
+summary: >-
+  The norm of a hyper-dual number, the product of it with its conjugate, which lies in the span of 1 and the product of the two nilpotent units.
+
+tags: [algebra, hypercomplex, local-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000309
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'N'
+  object: O000309
+  bindings: {R: {parameter: R}}
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000309
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $x = a_0 + a_1\varepsilon_1 + a_2\varepsilon_2 + a_3\varepsilon_1\varepsilon_2$ and $x^*$ for its
+    conjugate. Since $\varepsilon_1^2 = \varepsilon_2^2 = 0$, the product of $x$ with $x^*$ is fixed by the
+    conjugation and has the coordinates $(a_0^2, 0, 0, 2a_0a_3 - 2a_1a_2)$:
+  expression: >-
+    N(x) \coloneqq xx^* = a_0^2 + 2(a_0a_3 - a_1a_2)\,\varepsilon_1\varepsilon_2\,.
+
+relationships:
+  - type: uses
+    map: M003694
+    bindings: {R: {parameter: R}}
+    description: It multiplies an element by its conjugate.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.hyperDualNorm
+      lines: [73, 77]
+      source: |-
+        /-- Hyper-dual norm (M003695): `N(x) := x x* = a_0² + 2(a_0a_3 - a_1a_2) ε_1ε_2` for
+        `x = a_0 + a_1ε_1 + a_2ε_2 + a_3ε_1ε_2` (O000309), as polynomials in the coordinates of `x` giving
+        the coordinates of `x x*` in the basis `1, ε_1, ε_2, ε_1ε_2`. -/
+        noncomputable def hyperDualNorm (R : Type*) [CommRing R] : Fin 4 → MvPolynomial (Fin 4) R :=
+          ![X 0 ^ 2, 0, 0, 2 * (X 0 * X 3 - X 1 * X 2)]

@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002437
+kind: polynomial
+name: Group algebra squaring for the exceptional finite Coxeter groups
+slug: exceptional-coxeter-group-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the group algebra of the exceptional finite Coxeter group W,
+  the convolution of a function on the group with itself.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  W:
+    type: string
+    description: 'The group: one of the exceptional finite Coxeter groups $W(E_6)$, $W(E_7)$, $W(E_8)$, $W(F_4)$, $W(H_3)$, and $W(H_4)$, named as in its record.'
+    constraints: ['W is one of E6, E7, E8, F4, H3, and H4.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000767
+    bindings: {W: {parameter: W}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000767
+  bindings: {W: {parameter: W}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000767
+  bindings: {W: {parameter: W}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq W$. The coefficients of the square of
+    $x$ are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,x_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000685
+    bindings: {G: {literal: 'the exceptional finite Coxeter group W'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq W$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExceptionalCoxeterGroupAlgebras
+  path: definitions/Catalogue/ExceptionalCoxeterGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.exceptionalCoxeterGroupAlgebraSquaring
+      lines: [69, 72]
+      source: |-
+        /-- Squaring `x ↦ x^2` in `R[G]`, with the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}` in the basis of the record, as polynomials in those of `x`. -/
+        noncomputable def exceptionalCoxeterGroupAlgebraSquaring (W : ExceptionalCoxeterGroupAlgebras.Name) (R : Type*) [CommRing R] {N : ℕ} (e : ExceptionalCoxeterGroupAlgebras.group W ≃ Fin N) :
+            Fin (N) → MvPolynomial (Fin (N)) R :=
+          diagonalPolynomial (ExceptionalCoxeterGroupAlgebras.basis W R e) (ExceptionalCoxeterGroupAlgebras.basis W R e) (LinearMap.mul R (ExceptionalCoxeterGroupAlgebras W R))

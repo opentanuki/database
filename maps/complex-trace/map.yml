@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003702
+kind: multilinear
+name: Complex trace
+slug: complex-trace
+symbol: 'z \mapsto \operatorname{Tr}(z)'
+
+summary: >-
+  The trace of a complex number over the base ring, the trace of multiplication by it, which is twice its real part.
+
+tags: [algebra, hypercomplex, cayley-dickson, clifford-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000304
+    bindings: {R: {parameter: R}}
+output:
+  symbol: t
+  dimension: 1
+  description: >-
+    The trace, as an element of $R$.
+definition:
+  type: object-operation
+  object: O000304
+  bindings: {R: {parameter: R}}
+  operation: trace
+  coefficient_ring: D000002
+  description: >-
+    Write $z = a + bi$ in the basis $1, i$. Multiplication by $z$ has the matrix
+    $\left(\begin{smallmatrix} a & -b \\ b & a \end{smallmatrix}\right)$ in this basis, so the trace of $z$
+    is $z + \bar{z}$:
+  expression: >-
+    \operatorname{Tr}(z) \coloneqq 2a\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.complexTrace
+      lines: [121, 125]
+      source: |-
+        /-- Complex trace (M003702): the trace `Tr(z)` of multiplication by `z = a + bi` on the complex
+        numbers over `R` (O000304), the linear map `a + bi ↦ 2a` with one output coordinate. -/
+        noncomputable def complexTrace (R : Type*) [CommRing R] :
+            ComplexNumbers R →ₗ[R] (Fin 1 → R) :=
+          traceForm (ComplexNumbers.basis R)
+    - name: Catalogue.traceForm
+      module: Catalogue.Support.PolynomialCrypto
+      path: definitions/Catalogue/Support/PolynomialCrypto.lean
+      lines: [167, 172]
+      source: |-
+        /-- The trace form `a ↦ tr(M_a)`, where `M_a` is the matrix of multiplication by `a` in the basis
+        `b`, as a linear map to `R` with one coordinate. -/
+        noncomputable def traceForm (b : Basis (Fin d) R A) : A →ₗ[R] (Fin 1 → R) :=
+          LinearMap.pi fun _ =>
+            Matrix.traceLinearMap (Fin d) R R ∘ₗ (LinearMap.toMatrix b b).toLinearMap ∘ₗ
+              LinearMap.mul R A

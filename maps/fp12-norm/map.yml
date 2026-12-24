@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003658
+kind: polynomial
+name: 'Fp¹² norm'
+slug: fp12-norm
+symbol: 'a \mapsto N(a)'
+
+summary: >-
+  The norm of the degree-12 extension fields for pairings over its prime field, a homogeneous polynomial in the coordinates.
+
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient]
+
+polynomial: {equality: formal, degree: 12, multidegree: [12], homogeneous: true}
+operation: field-norm
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints:
+    - The prime p is greater than 3.
+  beta:
+    type: scalar
+    description: A non-square in $K$.
+  xi:
+    type: element
+    description: An element $\xi = \xi_0 + \xi_1u$ of $K[u]/(u^2 - \beta)$, with $\xi_0, \xi_1 \in K$,
+      that is neither a square nor a cube.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints:
+    - K is the field of integers modulo p.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000381
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+output:
+  symbol: N
+  dimension: 1
+  description: The norm, as an element of the prime field.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an element $a$ of $\mathbb{F}_{p^{12}}$, the field with $p^{12}$ elements, let $M_a$ be the matrix over the prime field of
+    multiplication by $a$ in the basis of the field, whose entries are linear in the coordinates of $a$.
+    The norm of $a$ over the prime field, whose value is the product of the conjugates of $a$ under
+    the powers of the Frobenius automorphism, is
+  expression: >-
+    N(a) \coloneqq \det(M_a)\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.FieldNormsTraces
+  path: definitions/Catalogue/NaturalMaps/FieldNormsTraces.lean
+  declarations:
+    - name: Catalogue.fp12Norm
+      lines: [68, 73]
+      source: |-
+        /-- Fp¹² norm (M003658): the norm of the degree-12 extension fields for pairings (O000381) over its prime field, the
+        determinant of the matrix of multiplication by the generic element, as a polynomial in its
+        coordinates. -/
+        noncomputable def fp12Norm (p : ℕ) (β : ZMod p) (ξ : PairingQuadraticExtensionFields p β) :
+            Fin 1 → MvPolynomial (Fin 12) (ZMod p) :=
+          normPolynomial (PairingDegree12ExtensionFields.basis p β ξ)
+    - name: Catalogue.normPolynomial
+      module: Catalogue.Support.PolynomialCrypto
+      path: definitions/Catalogue/Support/PolynomialCrypto.lean
+      lines: [162, 165]
+      source: |-
+        /-- The norm of the generic element, the determinant of the matrix of multiplication by it, as a
+        polynomial in its coordinates. -/
+        noncomputable def normPolynomial (b : Basis (Fin d) R A) : Fin 1 → MvPolynomial (Fin d) R :=
+          fun _ => (mulMatrixPolynomial b).det
+    - name: Catalogue.mulMatrixPolynomial
+      module: Catalogue.Support.PolynomialCrypto
+      path: definitions/Catalogue/Support/PolynomialCrypto.lean
+      lines: [155, 160]
+      source: |-
+        /-- The matrix of multiplication by the generic element `x = ∑ i, X i • b i`: its column `j`
+        holds the coordinates of `x * b j`, so that its entry `(o, j)` is `∑ i, T i j o * X i` with
+        `T := structureTensor b`. -/
+        noncomputable def mulMatrixPolynomial (b : Basis (Fin d) R A) :
+            Matrix (Fin d) (Fin d) (MvPolynomial (Fin d) R) :=
+          Matrix.of fun o j => ∑ i, C (structureTensor b i j o) * X i

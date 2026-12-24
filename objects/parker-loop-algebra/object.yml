@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000607
+name: Parker loop algebra
+slug: parker-loop-algebra
+symbol: 'R[\mathcal{P}]'
+summary: >-
+  The loop algebra of the Parker loop, of dimension 8192, which splits into the group algebra and
+  a twisted group algebra of the extended binary Golay code when 2 is invertible.
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+structure: algebra
+families: [F000186]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $\mathcal{P}$ be the Parker loop on $\mathbb{F}_2 \times \mathcal{G}_{24}$, the code
+    loop of the extended binary Golay code with the factor set $\theta$ of its record, and write
+    each codeword as $x = \sum_{i=1}^{12} x_ib_i$ in the rows $b_1, \ldots, b_{12}$ of the
+    generator matrix $(I_{12} \mid A)$. The Parker loop algebra $R[\mathcal{P}]$ over a
+    commutative ring $R$ with identity is the free $R$-module with basis $[(s, x)]$ for $(s, x)
+    \in \mathcal{P}$ and the product $[u][v] \coloneqq [uv]$, extended bilinearly, so that its
+    dimension is $8192$. The basis element $[(s, x)]$ has index $4096s + \sum_{i=1}^{12}
+    x_i2^{i-1}$.
+
+    When $2$ is invertible in $R$, the central idempotents $\frac{1}{2}([(0, 0)] \pm [(1, 0)])$
+    split $R[\mathcal{P}]$ into the group algebra of the elementary abelian group
+    $\mathcal{G}_{24} \cong \mathbb{F}_2^{12}$, of dimension $4096$, and the twisted group
+    algebra of $\mathcal{G}_{24}$ with the cocycle $(-1)^{\theta(x, y)}$, also of dimension
+    $4096$.
+
+dimension: 8192
+
+references: [P001104]
+
+relationships:
+  - type: algebra-of
+    object: O000606
+    bindings: {}
+    description: >-
+      It is the loop algebra of the Parker loop $\mathcal{P}$, with the elements of the loop
+      as its basis.
+  - type: specialization-of
+    object: O000605
+    bindings: {n: 24, k: 12, C: {literal: the extended binary Golay code}, R: {parameter: R}}
+    description: It is the code loop algebra of the extended binary Golay code.
+
+properties:
+  - property: unital
+    value: true
+    justification: 'The basis element $[(0, 0)]$ of the identity of $\mathcal{P}$ is the identity.'
+    proof: {graph: code-loops-properties, node: parker-alg-unital}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The Parker loop is not associative, and over a nonzero ring the basis elements are
+      independent, so a nonassociative triple of the loop gives a nonassociative triple of
+      basis elements.
+    proof: {graph: code-loops-properties, node: parker-alg-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The Parker loop is not commutative, and over a nonzero ring the basis elements are
+      independent, so two noncommuting elements give noncommuting basis elements.
+    proof: {graph: code-loops-properties, node: parker-alg-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ParkerLoopAlgebra
+  path: definitions/Catalogue/ParkerLoopAlgebra.lean
+  declarations:
+    - name: Catalogue.ParkerLoopAlgebra
+      lines: [12, 15]
+      source: |-
+        /-- The loop algebra `R[P]` of the Parker loop, over a commutative ring `R`: the free `R`-module with
+        basis `[u]` for the 8192 elements `u` of the Parker loop and the product `[u][v] := [uv]`. -/
+        abbrev ParkerLoopAlgebra (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (ParkerLoop)
+    - name: Catalogue.ParkerLoopAlgebra.basis
+      lines: [17, 21]
+      source: |-
+        /-- The basis of `R[P]` in the numbering of the Parker loop, in which `[(s, x)]` with `x = Σ_i x_i b_i`
+        has the index `4096 s + Σ_i x_i 2^i`. -/
+        noncomputable def ParkerLoopAlgebra.basis (R : Type*) [CommRing R] :
+            Basis (Fin (2 ^ (12 + 1))) R (ParkerLoopAlgebra R) :=
+          MagmaAlgebra.basis R (ParkerLoop) (ParkerLoop.equiv)
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M
+    - name: OpenTanuki.Structures.MagmaAlgebra.basis
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [18, 21]
+      source: |-
+        /-- The magma basis, ordered by an enumeration of its elements. -/
+        noncomputable def MagmaAlgebra.basis (M : Type*) [Mul M] (e : M ≃ Fin n) :
+            Basis (Fin n) R (MagmaAlgebra R M) :=
+          (MonoidAlgebra.basis M R).reindex e

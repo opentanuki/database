@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002819
+kind: polynomial
+name: Lorentz group multiplication
+slug: lorentz-group-multiplication
+symbol: '(\Lambda, \Lambda'') \mapsto \Lambda\Lambda'''
+
+summary: >-
+  The composition of two Lorentz transformations, the product of their 4 by 4 matrices, as
+  a polynomial map on the Lorentz group O(1, 3).
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000858
+    bindings: {R: {parameter: R}}
+    dimension: 16
+    description: >-
+      A point of the Lorentz group $\mathrm{O}(1, 3)_R$, its entries in row-major order.
+  - symbol: 'B'
+    object: O000858
+    bindings: {R: {parameter: R}}
+    dimension: 16
+    description: >-
+      A point of the Lorentz group $\mathrm{O}(1, 3)_R$, its entries in row-major order.
+output:
+  symbol: 'AB'
+  object: O000858
+  bindings: {R: {parameter: R}}
+  dimension: 16
+  description: >-
+    The product, a point of the Lorentz group $\mathrm{O}(1, 3)_R$, its entries in
+    row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $\Lambda$ and $\Lambda'$ be points of the Lorentz group $\mathrm{O}(1, 3)_R$, each
+    a $4 \times 4$ matrix with rows and columns indexed by $0, 1, 2, 3$, given by its
+    entries in row-major order. Their product in the group is the matrix product. Since
+    the inputs are points of the group, the map is compared with other polynomial maps
+    only at such points, where the defining equations of the group may be used. The
+    entries of the product are
+  expression: >-
+    (AB)_{ij} \coloneqq \sum_{k=1}^{4} A_{ik}B_{kj}\,.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.LorentzGroup
+  path: definitions/Catalogue/LorentzGroup.lean
+  declarations:
+    - name: Catalogue.lorentzGroupMultiplication
+      lines: [25, 29]
+      source: |-
+        /-- The composition of Lorentz transformations, the matrix product `(Λ, Λ') ↦ ΛΛ'` on the sixteen
+        entries of `Λ` and then of `Λ'`, each in row-major order. -/
+        noncomputable def lorentzGroupMultiplication (R : Type*) [CommRing R] :
+            Fin (4 * 4) → MvPolynomial (Fin (4 * 4 + 4 * 4)) R :=
+          glMulPoly 4 R

@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000867
+name: Conformal orthogonal groups
+slug: conformal-orthogonal-groups
+symbol: '\mathrm{CO}_n(R)'
+aliases:
+  - 'CO(n)'
+  - 'General orthogonal groups GO(n)'
+summary: >-
+  The conformal orthogonal group CO_n of the invertible n by n matrices A with A^T A a
+  scalar multiple of the identity, the rotations combined with scalings, as an affine
+  algebraic group over a commutative ring R.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000391]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. For every commutative $R$-algebra $S$, the conformal orthogonal group
+    $\mathrm{CO}_n(S)$ is the group of the invertible $n \times n$ matrices $A$ over $S$
+    for which $A^{\mathsf T}A$ is a scalar matrix,
+
+    $$A^{\mathsf T}A = \lambda(A)\,I\,,$$
+
+    where the multiplier $\lambda(A) = \sum_k A_{k1}^2$ is then a unit of $S$. Its
+    coordinates are the entries of $A$ in row-major order, and its equations say that
+    the off-diagonal entries of $A^{\mathsf T}A$ vanish and its diagonal entries agree.
+    The inverse of a point is $A^{-1} = \lambda(A)^{-1}A^{\mathsf T}$, a rational map of
+    the entries. The multiplier is a homomorphism to the units of $S$ whose kernel is
+    the orthogonal group $\mathrm{O}_n(S)$, and over the real numbers every point is a
+    positive multiple $\sqrt{\lambda(A)}\,O$ of an orthogonal matrix $O$, a rotation or
+    reflection followed by a scaling. The Lie algebra of $\mathrm{CO}_n$ consists of the matrices $X$ for which
+    $X^{\mathsf T} + X$ is scalar.
+
+references: [P001401, P000829]
+
+relationships:
+  - type: derived-from
+    object: O000853
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The orthogonal group $\mathrm{O}_n(R)$ is the kernel of the multiplier of the
+      conformal orthogonal group $\mathrm{CO}_n(R)$.
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $\mathrm{CO}_1(S)$ is the group of units of the commutative ring $S$.
+    references: [P001401]
+    proof: {graph: orthogonal-groups-properties, node: co-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The quarter turns about the first and the third coordinate axes are orthogonal, so
+      they lie in $\mathrm{CO}_n$, and they do not commute.
+    references: [P001401]
+    proof: {graph: orthogonal-groups-properties, node: co-not-abelian}
+  - property: reductive
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      As an algebraic group over a field of characteristic other than $2$, the identity
+      component of $\mathrm{CO}_n$ is the product of the reductive group $\mathrm{SO}_n$
+      and the central torus of scalar matrices.
+    references: [P001400]
+    proof: {graph: orthogonal-groups-properties, node: co-reductive}
+
+links:
+  Orthogonal group § Conformal orthogonal group, Wikipedia: https://en.wikipedia.org/wiki/Orthogonal_group#Conformal_orthogonal_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ConformalOrthogonalGroups
+  path: definitions/Catalogue/ConformalOrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.ConformalOrthogonalGroups
+      lines: [16, 19]
+      source: |-
+        /-- The conformal orthogonal group `CO_n` over a commutative ring `R`, whose points over a
+        commutative `R`-algebra `S` are the invertible `n × n` matrices `A` over `S` with `Aᵀ A` scalar. -/
+        noncomputable abbrev ConformalOrthogonalGroups (n : ℕ) (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R n :=
+          MatrixAlgGroup.conformalOrthogonal.{u, v} n

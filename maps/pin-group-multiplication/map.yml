@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002834
+kind: polynomial
+name: Pin group multiplication
+slug: pin-group-multiplication
+symbol: '(x, y) \mapsto xy'
+
+summary: >-
+  The group law of the pin group Pin(p, q), the Clifford product of two of its elements in
+  the basis of blades.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: 'The number $p$ of generators whose square is $1$.'
+  q:
+    type: nonnegative-integer
+    description: 'The number $q$ of generators whose square is $-1$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+    constraints: ['$2$ is invertible in $R$.']
+
+base_ring: R
+
+inputs:
+  - symbol: 'x'
+    object: O000866
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    dimension: {expression: '2^(p+q)'}
+    description: >-
+      An element of $\mathrm{Pin}(p, q)_R$, its coordinates in the basis of blades.
+  - symbol: 'y'
+    object: O000866
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    dimension: {expression: '2^(p+q)'}
+    description: >-
+      An element of $\mathrm{Pin}(p, q)_R$, its coordinates in the basis of blades.
+output:
+  symbol: 'xy'
+  object: O000866
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  dimension: {expression: '2^(p+q)'}
+  description: >-
+    The product, its coordinates in the basis of blades.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    An element of the pin group $\mathrm{Pin}(p, q)_R$ is stored by its coordinates $x =
+    \sum_A x_Ae_A$ in the basis of blades of the Clifford algebra $Cl_{p,q}(R)$. Since the
+    inputs are points of the group, the map is compared with other polynomial maps only at
+    such points, where the defining equations of the group may be used. The product of two
+    elements is the Clifford product,
+  expression: >-
+    xy \coloneqq \sum_{A, B} (-1)^{N(A, B)}\,\varepsilon(A \cap B)\,x_Ay_B\,e_{A \triangle
+    B}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000327
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      It is the product of the Clifford algebra $Cl_{p,q}(R)$ restricted to the pin group.
+
+references: [P000334]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.PinGroups
+  path: definitions/Catalogue/PinGroups.lean
+  declarations:
+    - name: Catalogue.pinGroupMultiplication
+      lines: [25, 29]
+      source: |-
+        /-- The group law of `Pin(p, q)`, the Clifford product `(x, y) ↦ xy` on the coordinates of `x` and
+        then of `y` in the basis of blades. -/
+        noncomputable def pinGroupMultiplication (p q : ℕ) (R : Type*) [CommRing R] :
+            Fin (2 ^ (p + q)) → MvPolynomial (Fin (2 ^ (p + q) + 2 ^ (p + q))) R :=
+          LieGroups.cliffordProductPoly p q R

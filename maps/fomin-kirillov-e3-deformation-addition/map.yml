@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003532
+kind: polynomial
+name: 'Deformed Fomin-Kirillov algebra addition'
+slug: fomin-kirillov-e3-deformation-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the PBW deformations of the Fomin-Kirillov algebra E_3, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, hopf-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  alpha1:
+    type: scalar
+    description: The value of the squares of the generators, an element of F.
+  alpha2:
+    type: scalar
+    description: The value of the three-term sums, an element of F.
+  F:
+    type: field
+    description: The base field.
+    constraints:
+    - The characteristic of F is not 2.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000274
+    bindings: {alpha1: {parameter: alpha1}, alpha2: {parameter: alpha2}, F: {parameter: F}}
+  - symbol: y
+    object: O000274
+    bindings: {alpha1: {parameter: alpha1}, alpha2: {parameter: alpha2}, F: {parameter: F}}
+output:
+  symbol: z
+  object: O000274
+  bindings: {alpha1: {parameter: alpha1}, alpha2: {parameter: alpha2}, F: {parameter: F}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $D_3(\alpha_1, \alpha_2)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsHopfQuiverLocal
+  path: definitions/Catalogue/NaturalMaps/AdditionsHopfQuiverLocal.lean
+  declarations:
+    - name: Catalogue.fominKirillovE3DeformationAddition
+      lines: [146, 151]
+      source: |-
+        /-- Deformed Fomin-Kirillov algebra addition (M003532), `(x, y) ↦ x + y` in the PBW deformations of the Fomin-Kirillov algebra E_3 (O000274):
+        output coordinate `k` is `x_k + y_k` in the basis `FominKirillovE3Deformations.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def fominKirillovE3DeformationAddition (F : Type*) [Field F] (α₁ α₂ : F) :
+            Fin 12 → MvPolynomial (Fin (12 + 12)) F :=
+          basisAddition (FominKirillovE3Deformations.basis F α₁ α₂)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

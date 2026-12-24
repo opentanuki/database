@@ -124,6 +124,15 @@ relationships:
       If $\mathrm{i}^2 = -1$ in $R$ and $D \coloneqq \operatorname{diag}(\mathrm{i}, 1, 1, 1)$,
       then $D^2 = \eta$, and $X \mapsto DXD^{-1}$ carries the Lorentz algebra
       onto the skew-symmetric matrices $\mathfrak{so}_4(R)$.
+  - type: lie-algebra-of
+    object: O000858
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: custom, condition: '$2$ is not a zero divisor in $R$.'}
+    description: >-
+      When $2$ is not a zero divisor in $R$, the Lorentz algebra $\mathfrak{so}(1,3)_R$
+      is the Lie algebra of the Lorentz group $\mathrm{O}(1, 3)$ over $R$.
+    proof: {graph: orthogonal-groups-properties, node: lor-lie-algebra}
 
 references: [P000832, P000829]
 
@@ -133,7 +142,7 @@ links:
   Lorentz Group, Wolfram MathWorld: https://mathworld.wolfram.com/LorentzGroup.html
 formalization:
   reference: P000500
-  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  revision: 44802c7af0e5da665f7ac415d6279f0958b3a956
   module: Catalogue.LorentzLieAlgebra
   path: definitions/Catalogue/LorentzLieAlgebra.lean
   declarations:
@@ -181,8 +190,8 @@ formalization:
         /-- The algebra is a Lie ring whose bracket is its product. -/
         instance LorentzLieAlgebra.instLieRing (R : Type*) [CommRing R] : LieRing (LorentzLieAlgebra R) :=
           StructAlg.lieRing
-            (StructAlg.mul_self_of_tensor (LorentzLieAlgebra.tensor_lie R).1
-              (LorentzLieAlgebra.tensor_lie R).2.1)
+            (StructAlg.mul_self_of_tensor (fun i j k => (LorentzLieAlgebra.tensor_lie R).2.1 j i k)
+              (LorentzLieAlgebra.tensor_lie R).1)
             (StructAlg.leibniz_of_tensor (LorentzLieAlgebra.tensor_lie R).2.2)
     - name: Catalogue.LorentzLieAlgebra.instLieAlgebra
       lines: [88, 94]
@@ -191,6 +200,6 @@ formalization:
         instance LorentzLieAlgebra.instLieAlgebra (R : Type*) [CommRing R] :
             LieAlgebra R (LorentzLieAlgebra R) :=
           StructAlg.lieAlgebra
-            (StructAlg.mul_self_of_tensor (LorentzLieAlgebra.tensor_lie R).1
-              (LorentzLieAlgebra.tensor_lie R).2.1)
+            (StructAlg.mul_self_of_tensor (fun i j k => (LorentzLieAlgebra.tensor_lie R).2.1 j i k)
+              (LorentzLieAlgebra.tensor_lie R).1)
             (StructAlg.leibniz_of_tensor (LorentzLieAlgebra.tensor_lie R).2.2)

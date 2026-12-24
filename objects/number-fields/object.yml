@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000962
+name: Number fields
+slug: number-fields
+symbol: '\mathbb{Q}(\theta)'
+aliases:
+  - Algebraic number fields
+  - Finite extensions of the rational numbers
+summary: >-
+  A number field of degree n, the quotient of the rational polynomial ring by a monic irreducible
+  polynomial f of degree n, as a vector space over the rational numbers in the power basis of a root
+  of f.
+tags: [field, number-field, field-extension, polynomial-quotient]
+structure: field
+families: [F000412]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The degree $n$ of the field over $\mathbb{Q}$.'
+  f:
+    type: element
+    description: 'A monic irreducible polynomial of degree $n$ over $K$.'
+  K:
+    type: field
+    domain: D000015
+    description: 'The field $\mathbb{Q}$ of rational numbers.'
+
+base_ring: K
+
+construction:
+  type: quotient
+  definition: |
+    A number field is a field extension of $K \coloneqq \mathbb{Q}$ of finite degree $n$, and by
+    the primitive element theorem it is isomorphic to $K[x]/(f)$ for a monic irreducible
+    polynomial $f$ of degree $n$ over $\mathbb{Q}$. The number field $\mathbb{Q}(\theta)$ is this
+    quotient, with the power basis $1, \theta, \ldots, \theta^{n-1}$, where $\theta$ is the class of
+    $x$, and the product of $\theta^i$ and $\theta^j$ is the remainder of $x^{i+j}$ on division by
+    $f$. Different polynomials can define isomorphic fields, and an isomorphism is a change of
+    basis over $\mathbb{Q}$ in both inputs and the output.
+
+    The $n$ embeddings of $\mathbb{Q}(\theta)$ into $\mathbb{C}$ send $\theta$ to the $n$ complex
+    roots of $f$; with $r_1$ real roots and $r_2$ pairs of complex conjugate roots, the field has
+    the signature $(r_1, r_2)$ with $r_1 + 2r_2 = n$. Its ring of integers, the elements whose
+    minimal polynomials have integer coefficients, is a Dedekind domain and a free
+    $\mathbb{Z}$-module of rank $n$, and the LMFDB, the L-functions and modular forms database,
+    lists number fields under labels $n.r_1.|d_K|.i$ built from the degree, the signature, and the
+    absolute value of the discriminant $d_K$.
+
+dimension: {expression: 'n'}
+
+references: [P001501, P001503, P001510]
+
+relationships:
+  - type: specialization-of
+    object: O000395
+    bindings: {n: {parameter: n}, f: {parameter: f}, R: {parameter: K}}
+    description: >-
+      It is the quotient of $\mathbb{Q}[x]$ by the monic irreducible polynomial $f$.
+  - type: specialization-of
+    object: O000965
+    bindings: {m: {parameter: n}, g: {parameter: f}, K: {parameter: K}}
+    description: >-
+      It is the extension of degree $n$ of the number field $\mathbb{Q}$.
+
+properties:
+  - property: field
+    value: true
+    justification: The polynomial $f$ is irreducible, so $(f)$ is a maximal ideal of $\mathbb{Q}[x]$.
+    proof: {graph: number-fields-and-extensions-properties, node: nf-field}
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: number-fields-and-extensions-properties, node: nf-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $\mathbb{Q}[x]$ to the quotient.
+    proof: {graph: number-fields-and-extensions-properties, node: nf-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $\mathbb{Q}[x]$ to the quotient.
+    proof: {graph: number-fields-and-extensions-properties, node: nf-commutative}
+  - property: simple
+    value: true
+    justification: A field has no ideals other than $0$ and itself.
+    proof: {graph: number-fields-and-extensions-properties, node: nf-simple}
+  - property: perfect-field
+    value: true
+    justification: Every field of characteristic $0$ is perfect.
+    proof: {graph: number-fields-and-extensions-properties, node: nf-perfect}
+  - property: separable
+    value: true
+    justification: >-
+      An irreducible polynomial over a field of characteristic $0$ is coprime to its derivative,
+      so it has distinct roots.
+    proof: {graph: number-fields-and-extensions-properties, node: nf-separable}
+  - property: finite
+    value: false
+    justification: The rational numbers are infinitely many distinct elements.
+    proof: {graph: number-fields-and-extensions-properties, node: nf-infinite}
+
+links:
+  Algebraic number field, Wikipedia: https://en.wikipedia.org/wiki/Algebraic_number_field
+  Number Field, Wolfram MathWorld: https://mathworld.wolfram.com/NumberField.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NumberFields
+  path: definitions/Catalogue/NumberFields.lean
+  declarations:
+    - name: Catalogue.NumberFields
+      lines: [15, 18]
+      source: |-
+        /-- The number field `ℚ(θ) := ℚ[x]/(f)`, a number field of degree `n` when `f` is monic irreducible
+        of degree `n`. -/
+        abbrev NumberFields (f : Polynomial ℚ) : Type :=
+          AdjoinRoot f
+    - name: Catalogue.NumberFields.basis
+      lines: [20, 24]
+      source: |-
+        /-- The power basis `1, θ, …, θ^(n - 1)` of `ℚ[x]/(f)` for a monic `f` of degree `n`, given by
+        `f.degree ≤ n` and `f.coeff n = 1`. -/
+        noncomputable def NumberFields.basis (n : ℕ) (f : Polynomial ℚ) (hdeg : f.degree ≤ n)
+            (hcoeff : f.coeff n = 1) : Basis (Fin n) ℚ (NumberFields f) :=
+          monicQuotientBasis f n hdeg hcoeff

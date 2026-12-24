@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000865
+name: Spin groups
+slug: spin-groups
+symbol: '\mathrm{Spin}(p,q)_R'
+aliases:
+  - 'Spin(p, q)'
+  - 'Spin(n)'
+summary: >-
+  The spin group Spin(p, q) of the even elements x of the Clifford algebra Cl_{p,q} with
+  x conj(x) = 1 whose conjugation preserves the vectors, an affine algebraic group over a
+  ring R in which 2 is invertible, covering the special orthogonal group twice.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - clifford-algebra
+structure: algebraic-group
+families: [F000392]
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: 'The number $p$ of generators whose square is $1$.'
+  q:
+    type: nonnegative-integer
+    description: 'The number $q$ of generators whose square is $-1$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+    constraints: ['$2$ is invertible in $R$.']
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $m \coloneqq p + q$, let $Cl_{p,q}(S)$ be the Clifford algebra of the quadratic
+    form $Q(v) \coloneqq v_1^2 + \cdots + v_p^2 - v_{p+1}^2 - \cdots - v_m^2$ over a
+    commutative $R$-algebra $S$, with its basis of blades $e_A$ for the subsets $A$ of
+    $\{1, \ldots, m\}$, and identify a vector $v \in S^m$ with $\sum_i v_ie_i$. Let
+    $\alpha$ be the grade involution, which multiplies $e_A$ by $(-1)^{|A|}$, and
+    $x \mapsto \bar{x}$ the Clifford conjugation, which multiplies $e_A$ by
+    $(-1)^{|A|(|A|+1)/2}$, and suppose that $2$ is invertible in $R$. The spin group
+    $\mathrm{Spin}(p, q)_S$ is the group of the elements $x$ of $Cl_{p,q}(S)$ that are
+    even, supported on the blades of even grade, and satisfy
+
+    $$x\bar{x} = 1\,, \qquad x v \bar{x} \text{ is a vector for every vector } v\,.$$
+
+    Its elements are stored by their $2^m$ coordinates in the basis of blades, so that
+    its group law is the Clifford product and the inverse of $x$ is $\bar{x}$; as an
+    affine algebraic group it is realized by the matrices of left multiplication by its
+    elements, and its equations are polynomial in the coordinates. The map
+    $x \mapsto (v \mapsto xv\bar{x})$, quadratic in the coordinates of $x$, is a
+    homomorphism onto a subgroup of the special orthogonal group of $Q$, with kernel
+    $\{\pm 1\}$ when $S$ is a domain. For a definite form, $q = 0$, the real points cover
+    $\mathrm{SO}_m(\mathbb{R})$ twice. For an indefinite form the condition
+    $x\bar{x} = 1$ means spinor norm one: over the real numbers the image of
+    $\mathrm{Spin}(p, q)$ is the identity component $\mathrm{SO}^+(p, q)$, which is
+    smaller than $\mathrm{SO}(p, q)$ when $p$ and $q$ are both positive. The Lie
+    algebra of $\mathrm{Spin}(m, 0)$ over a field in which $2$ is invertible is the
+    orthogonal Lie algebra $\mathfrak{so}_m$.
+
+references: [P000334, P001414, P001451, P001413]
+
+relationships:
+  - type: derived-from
+    object: O000127
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      The spin group $\mathrm{Spin}(p, q)_R$ is a group of even elements of the Clifford
+      algebra $Cl_{p,q}(R)$, stored by their coordinates in its basis of blades.
+  - type: derived-from
+    object: O000857
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      The conjugation $v \mapsto xv\bar{x}$ maps the spin group $\mathrm{Spin}(p, q)_R$
+      into the indefinite special orthogonal group $\mathrm{SO}(p, q)_R$, with kernel
+      $\{\pm 1\}$ over a domain.
+  - type: isomorphic-to
+    object: O000861
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 3}
+      - {parameter: q, predicate: equal, value: 0}
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    description: >-
+      The spin group $\mathrm{Spin}(3, 0)$ over the real numbers is isomorphic to the
+      special unitary group $\mathrm{SU}(2)$ and to the unit quaternions.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: p, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The even elements $e_1e_2$ and $e_2e_3$ lie in $\mathrm{Spin}(p, q)$ and do not
+      commute, since $(e_1e_2)(e_2e_3) = e_1e_3$ while $(e_2e_3)(e_1e_2) = -e_1e_3$.
+    references: [P000334]
+    proof: {graph: spin-and-pin-groups-properties, node: spin-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: p, predicate: at-least, value: 2}
+      - {parameter: q, predicate: equal, value: 0}
+    justification: >-
+      As an algebraic group over a field in which $2$ is invertible, $\mathrm{Spin}(m, 0)$
+      with $m \geq 2$ is connected, that is, the spectrum of its coordinate ring is
+      connected, since it is generated by the subgroups $a + b e_i e_j$ with $a^2 + b^2 =
+      1$, each isomorphic to the connected circle group.
+    references: [P001401]
+  - property: compact
+    value: true
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+      - {parameter: q, predicate: equal, value: 0}
+    justification: >-
+      For a definite form the real points cover the compact group $\mathrm{SO}_m(\mathbb{R})$
+      with finite fibers $\{\pm 1\}$, so they are compact.
+    references: [P000334]
+
+links:
+  Spin group, Wikipedia: https://en.wikipedia.org/wiki/Spin_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpinGroups
+  path: definitions/Catalogue/SpinGroups.lean
+  declarations:
+    - name: Catalogue.SpinGroups
+      lines: [33, 38]
+      source: |-
+        /-- The spin group `Spin(p, q)` over a commutative ring `R` with `2` invertible, the matrices of
+        left multiplication by the even elements `x` of `Cl_{p,q}` with `x x̄ = 1` whose conjugation
+        `v ↦ x v x̄` maps vectors to vectors. -/
+        noncomputable abbrev SpinGroups (p q : ℕ) (R : Type u) [CommRing R] [Invertible (2 : R)] :
+            MatrixAlgGroup.{u, v} R (2 ^ (p + q)) :=
+          MatrixAlgGroup.spinGroup.{u, v} (LieGroups.signature p q R) (LieGroups.isUnit_signature p q R)
+    - name: Catalogue.LieGroups.signature
+      lines: [21, 24]
+      source: |-
+        /-- The signature of `Cl_{p,q}`: `ε_i = 1` for the first `p` generators and `ε_i = -1` for the
+        others. -/
+        def LieGroups.signature (p q : ℕ) (R : Type*) [CommRing R] : Fin (p + q) → R :=
+          fun i => if p ≤ (i : ℕ) then -1 else 1

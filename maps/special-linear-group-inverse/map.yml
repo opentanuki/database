@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002806
+kind: polynomial
+name: Special linear group inverse
+slug: special-linear-group-inverse
+symbol: 'A \mapsto \operatorname{adj}(A)'
+
+summary: >-
+  The inverse in the special linear group SL_n, the adjugate matrix, a polynomial map of
+  degree n - 1 in the entries.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n-1'}
+  multidegree: [{expression: 'n-1'}]
+  homogeneous: true
+operation: inverse
+objects: [O000883]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000851
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2'}
+    description: >-
+      A point of $\mathrm{SL}_n(R)$, its entries in row-major order.
+output:
+  symbol: 'A^{-1}'
+  object: O000851
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2'}
+  description: >-
+    The inverse, its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ be a point of the special linear group $\mathrm{SL}_n(R)$, a matrix of
+    determinant $1$, and let $\operatorname{adj}(A)$ be its adjugate, the transpose of its
+    matrix of cofactors. Since the inputs are points of the group, the map is compared
+    with other polynomial maps only at such points, where the defining equations of the
+    group may be used. Since $A\operatorname{adj}(A) = (\det A)I = I$, the inverse is
+  expression: >-
+    A^{-1} \coloneqq \operatorname{adj}(A)\,.
+
+relationships:
+  - type: restriction-of
+    map: M001101
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the adjugate of $n \times n$ matrices restricted to the matrices of
+      determinant $1$.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialLinearGroups
+  path: definitions/Catalogue/SpecialLinearGroups.lean
+  declarations:
+    - name: Catalogue.specialLinearGroupInverse
+      lines: [31, 34]
+      source: |-
+        /-- The inverse in `SL_n`, the adjugate `A ↦ adj(A)`, on the entries of `A` in row-major order. -/
+        noncomputable def specialLinearGroupInverse (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n) → MvPolynomial (Fin (n * n)) R :=
+          slInvPoly n R

@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003107
+kind: multilinear
+name: Galois ring Frobenius map
+slug: galois-ring-frobenius
+symbol: '\sigma'
+aliases:
+  - Generalized Frobenius automorphism
+
+summary: >-
+  The Frobenius automorphism of the Galois ring GR(p^k, r), which lifts the p-th power map of its
+  residue field and is linear over Z/p^k, in the polynomial basis of a root of unity of order
+  dividing p^r - 1.
+
+tags: [ring, finite-field]
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  k:
+    type: positive-integer
+    description: 'The exponent $k$ of the characteristic $p^k$.'
+  r:
+    type: positive-integer
+    description: 'The rank $r$ of the ring over $R$.'
+  f:
+    type: element
+    description: >-
+      A monic polynomial of degree $r$ over $R$ whose reduction modulo $p$ is irreducible and which
+      divides $x^{p^r - 1} - 1$.
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/p^k$ of integers modulo $p^k$.'
+    constraints: ['R is the ring of integers modulo p^k.']
+
+base_ring: R
+
+inputs:
+  - symbol: z
+    object: O000953
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, f: {parameter: f}, R: {parameter: R}}
+output:
+  symbol: '\sigma(z)'
+  object: O000953
+  bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, f: {parameter: f}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000953
+  bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, f: {parameter: f}, R: {parameter: R}}
+  operation: frobenius
+  description: >-
+    Write $z = \sum_{i<r} z_ix^i$ in the basis $1, x, \ldots, x^{r-1}$. Since $f$ divides
+    $x^{p^r - 1} - 1$, the class of $x$ is a root of unity of order dividing $p^r - 1$, and the
+    Frobenius automorphism $\sigma$, the unique ring automorphism with
+    $\sigma(a) \equiv a^p \pmod p$, sends it to $x^p$. It is the $R$-linear map that sends each $x^i$ to the remainder of $x^{pi}$ on
+    division by $f$, so that
+  expression: >-
+    \sigma(z) \coloneqq \sum_{i=0}^{r-1} z_i\,x^{pi} \bmod f\,.
+
+relationships:
+  - type: has-specialization
+    map: M000673
+    bindings: {n: {parameter: r}, g: {parameter: f}, K: {parameter: R}}
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    description: >-
+      For $k = 1$ the Galois ring is the finite field $\mathbb{F}_{p^r}$, and $\sigma$ is its
+      Frobenius map $a \mapsto a^p$.
+
+references: [P001505]
+
+links:
+  Galois ring, Wikipedia: https://en.wikipedia.org/wiki/Galois_ring
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GaloisRings
+  path: definitions/Catalogue/GaloisRings.lean
+  declarations:
+    - name: Catalogue.galoisRingFrobenius
+      lines: [30, 37]
+      source: |-
+        /-- The Galois ring Frobenius map `σ`, the `ZMod (p^k)`-linear map that sends each basis element
+        `x^i` to `x^(p i)`, reduced modulo `f`; when `f` divides `x^(p^r - 1) - 1` it is the Frobenius
+        automorphism of `GR(p^k, r)`. -/
+        noncomputable def galoisRingFrobenius (p k r : ℕ) (f : Polynomial (ZMod (p ^ k)))
+            (hdeg : f.degree ≤ r) (hcoeff : f.coeff r = 1) :
+            GaloisRings p k f →ₗ[ZMod (p ^ k)] GaloisRings p k f :=
+          (GaloisRings.basis p k r f hdeg hcoeff).constr (ZMod (p ^ k))
+            fun i => AdjoinRoot.root f ^ (p * (i : ℕ))

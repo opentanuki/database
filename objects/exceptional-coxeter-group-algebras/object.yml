@@ -1,0 +1,199 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000767
+name: Group algebras of the exceptional finite Coxeter groups
+slug: exceptional-coxeter-group-algebras
+symbol: 'R[W]'
+summary: >-
+  The group algebras R[W] of the exceptional finite Coxeter groups over a commutative ring
+  R, whose multiplication is convolution over the group.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+structure: algebra
+families: [F000371]
+
+parameters:
+  W:
+    type: string
+    description: 'The group: one of the exceptional finite Coxeter groups $W(E_6)$, $W(E_7)$, $W(E_8)$, $W(F_4)$, $W(H_3)$, and $W(H_4)$, named as in its record.'
+    constraints: ['W is one of E6, E7, E8, F4, H3, and H4.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $W$ be one of the exceptional finite Coxeter groups $W(E_6)$, $W(E_7)$, $W(E_8)$,
+    $W(F_4)$, $W(H_3)$, and $W(H_4)$, as defined in its record, and let $N \coloneqq |W|$ be
+    its order, which ranges from $120$ for $W(H_3)$ to $696729600$ for $W(E_8)$. With the
+    elements of $W$ listed in a fixed order $g_1, \ldots, g_N$, the group algebra $R[W]$ is
+    the free $R$-module with the basis $e_{g_1}, \ldots, e_{g_N}$ and the product
+
+    $$e_ge_h \coloneqq e_{gh}\,,$$
+
+    extended bilinearly, so that its dimension is $N$ and the product of $\sum_g x_ge_g$ and
+    $\sum_h y_he_h$ is the convolution $\sum_h \bigl(\sum_g x_gy_{g^{-1}h}\bigr)e_h$. The
+    group algebra of the remaining exceptional group $W(G_2)$, the dihedral group of order
+    twelve, is the dihedral group algebra.
+
+relationships:
+  - type: algebra-of
+    object: O000721
+    bindings: {}
+    assumptions:
+      - {parameter: W, predicate: custom, condition: '$W$ is $W(E_6)$'}
+    description: >-
+      For $W = W(E_6)$, it is the group algebra $R[W(E_6)]$, with the elements of the group
+      as its basis.
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-of-e6}
+  - type: algebra-of
+    object: O000722
+    bindings: {}
+    assumptions:
+      - {parameter: W, predicate: custom, condition: '$W$ is $W(E_7)$'}
+    description: >-
+      For $W = W(E_7)$, it is the group algebra $R[W(E_7)]$, with the elements of the group
+      as its basis.
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-of-e7}
+  - type: algebra-of
+    object: O000723
+    bindings: {}
+    assumptions:
+      - {parameter: W, predicate: custom, condition: '$W$ is $W(E_8)$'}
+    description: >-
+      For $W = W(E_8)$, it is the group algebra $R[W(E_8)]$, with the elements of the group
+      as its basis.
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-of-e8}
+  - type: algebra-of
+    object: O000724
+    bindings: {}
+    assumptions:
+      - {parameter: W, predicate: custom, condition: '$W$ is $W(F_4)$'}
+    description: >-
+      For $W = W(F_4)$, it is the group algebra $R[W(F_4)]$, with the elements of the group
+      as its basis.
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-of-f4}
+  - type: algebra-of
+    object: O000726
+    bindings: {}
+    assumptions:
+      - {parameter: W, predicate: custom, condition: '$W$ is $W(H_3)$'}
+    description: >-
+      For $W = W(H_3)$, it is the group algebra $R[W(H_3)]$, with the elements of the group
+      as its basis.
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-of-h3}
+  - type: algebra-of
+    object: O000727
+    bindings: {}
+    assumptions:
+      - {parameter: W, predicate: custom, condition: '$W$ is $W(H_4)$'}
+    description: >-
+      For $W = W(H_4)$, it is the group algebra $R[W(H_4)]$, with the elements of the group
+      as its basis.
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-of-h4}
+  - type: specialization-of
+    object: O000124
+    bindings: {G: {literal: 'the exceptional finite Coxeter group W'}, R: {parameter: R}}
+    description: >-
+      It is the group algebra $R[G]$ of the finite group $G \coloneqq W$.
+
+references: [P000314]
+
+properties:
+  - property: unital
+    value: true
+    justification: >-
+      The basis element $e_1$ of the identity of $W$ is the identity of the group algebra.
+    references: [P000314]
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-unital}
+  - property: associative
+    value: true
+    justification: >-
+      The product of $W$ is associative, and so is its bilinear extension.
+    references: [P000314]
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The group $W$ is not abelian, so two of its elements $g$ and $h$ have $gh \neq hg$,
+      and the basis elements $e_{gh}$ and $e_{hg}$ differ.
+    references: [P000314]
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-not-commutative}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: custom, condition: 'the order of $W$ is invertible in $R$'}
+    justification: >-
+      Maschke's theorem: the group algebra of a finite group over a field whose
+      characteristic does not divide the order of the group is semisimple.
+    references: [P000314]
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_1$ pairs $e_g$ with $e_h$ to $1$ when $h
+      = g^{-1}$ and to $0$ otherwise, which is nondegenerate.
+    references: [P000314]
+    proof: {graph: exceptional-coxeter-groups-properties, node: excox-alg-frobenius}
+
+links:
+  Group ring, Wikipedia: https://en.wikipedia.org/wiki/Group_ring
+  Group Ring, Wolfram MathWorld: https://mathworld.wolfram.com/GroupRing.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExceptionalCoxeterGroupAlgebras
+  path: definitions/Catalogue/ExceptionalCoxeterGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.ExceptionalCoxeterGroupAlgebras
+      lines: [55, 57]
+      source: |-
+        /-- The group algebra `R[G]` of the exceptional finite Coxeter group `W` over a commutative ring `R`: the free `R`-module with basis `e_g` for the elements `g` of the group and the product `e_g e_h := e_{gh}`. -/
+        abbrev ExceptionalCoxeterGroupAlgebras (W : ExceptionalCoxeterGroupAlgebras.Name) (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (ExceptionalCoxeterGroupAlgebras.group W)
+    - name: Catalogue.ExceptionalCoxeterGroupAlgebras.basis
+      lines: [59, 62]
+      source: |-
+        /-- The basis `e_{g_0}, …, e_{g_{N-1}}` of `R[G]` for the elements of the group listed in the order `e : G ≃ Fin N`, so that `e_g` has the index `e g`. -/
+        noncomputable def ExceptionalCoxeterGroupAlgebras.basis (W : ExceptionalCoxeterGroupAlgebras.Name) (R : Type*) [CommRing R] {N : ℕ} (e : ExceptionalCoxeterGroupAlgebras.group W ≃ Fin N) :
+            Basis (Fin N) R (ExceptionalCoxeterGroupAlgebras W R) :=
+          (MonoidAlgebra.basis _ R).reindex e
+    - name: Catalogue.ExceptionalCoxeterGroupAlgebras.group
+      lines: [35, 42]
+      source: |-
+        /-- The group with a given name: the Coxeter group of that record. -/
+        abbrev ExceptionalCoxeterGroupAlgebras.group : ExceptionalCoxeterGroupAlgebras.Name → Type
+          | .E6 => CoxeterGroupE6
+          | .E7 => CoxeterGroupE7
+          | .E8 => CoxeterGroupE8
+          | .F4 => CoxeterGroupF4
+          | .H3 => CoxeterGroupH3
+          | .H4 => CoxeterGroupH4
+    - name: Catalogue.ExceptionalCoxeterGroupAlgebras.Name
+      lines: [19, 33]
+      source: |-
+        /-- The names of the exceptional finite Coxeter groups of the record other than `W(G_2)`. -/
+        inductive ExceptionalCoxeterGroupAlgebras.Name
+          /-- The group `W(E_6)`. -/
+          | E6
+          /-- The group `W(E_7)`. -/
+          | E7
+          /-- The group `W(E_8)`. -/
+          | E8
+          /-- The group `W(F_4)`. -/
+          | F4
+          /-- The group `W(H_3)`. -/
+          | H3
+          /-- The group `W(H_4)`. -/
+          | H4
+          deriving DecidableEq

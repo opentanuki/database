@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002841
+kind: rational
+name: Affine group conjugation
+slug: affine-group-conjugation
+symbol: '(g, h) \mapsto ghg^{-1}'
+
+summary: >-
+  Conjugation in the affine group AGL_n, a rational map of the coordinates of the two
+  transformations.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: conjugation-action
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: field
+    description: 'The base field.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, b)'
+    object: O000868
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      The conjugating transformation, the entries of $A$ followed by $b$.
+  - symbol: '(A'', b'')'
+    object: O000868
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      The conjugated transformation, the entries of $A'$ followed by $b'$.
+output:
+  symbol: 'ghg^{-1}'
+  object: O000868
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+n'}
+  description: >-
+    The conjugate, the entries of its linear part followed by its translation.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Points of the affine group $\mathrm{AGL}_n(R)$ over a field $R$ are the
+    transformations $p \mapsto Ap + b$. A point is stored by its $n^2 + n$ coordinates,
+    the entries of its linear part $A$ in row-major order followed by the entries of its
+    translation $b$. Conjugating $(A', b')$ by $(A, b)$ gives
+  expression: >-
+    (A, b)(A', b')(A, b)^{-1} \coloneqq (AA'A^{-1},\ Ab' + b - AA'A^{-1}b)\,.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineGroups
+  path: definitions/Catalogue/AffineGroups.lean
+  declarations:
+    - name: Catalogue.affineGroupConjugation
+      lines: [70, 76]
+      source: |-
+        /-- Conjugation in `AGL_n` over a field `F`, `(A, b)(A', b')(A, b)⁻¹ := (AA'A⁻¹, Ab' + b - AA'A⁻¹ b)`,
+        as rational functions with denominator `det A`, on the coordinates of the conjugating point followed
+        by those of the conjugated point. -/
+        noncomputable def affineGroupConjugation (n : ℕ) (F : Type*) [Field F] :
+            Fin (n * n + n) → StraightLine.Division.RatFun ((n * n + n) + (n * n + n)) F :=
+          fun i => algebraMap _ _ (affineGroupConjugation.numerator n F i) /
+            algebraMap _ _ (LieGroups.affineLinear F (n := n) (Fin.castAdd (n * n + n))).det
+    - name: Catalogue.affineGroupConjugation.numerator
+      lines: [59, 68]
+      source: |-
+        /-- The numerator `(A A' adj(A), det(A)(Ab' + b) - A A' adj(A) b)` of the conjugate
+        `(AA'A⁻¹, Ab' + b - AA'A⁻¹ b)`, over the common denominator `det A`. -/
+        noncomputable def affineGroupConjugation.numerator (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin ((n * n + n) + (n * n + n))) R :=
+          let A := LieGroups.affineLinear R (Fin.castAdd (n * n + n))
+          let b := LieGroups.affineTranslation R (Fin.castAdd (n * n + n))
+          let A' := LieGroups.affineLinear R (Fin.natAdd (n * n + n))
+          let b' := LieGroups.affineTranslation R (Fin.natAdd (n * n + n))
+          let M := A * A' * A.adjugate
+          Fin.append (vecOfMatrix M) (A.det • (A *ᵥ b' + b) - M *ᵥ b)

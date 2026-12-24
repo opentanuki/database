@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000874
+name: Unitriangular groups
+slug: unitriangular-groups
+symbol: '\mathrm{UT}_n(R)'
+aliases:
+  - 'Groups of upper unitriangular matrices'
+  - 'Maximal unipotent subgroups of GL_n'
+summary: >-
+  The unitriangular group UT_n of the upper triangular n by n matrices with every diagonal
+  entry 1, a unipotent affine algebraic group over a commutative ring R whose coordinates
+  are the entries above the diagonal.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000394]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. For every commutative $R$-algebra $S$, the unitriangular group
+    $\mathrm{UT}_n(S)$ is the group of the $n \times n$ matrices $I + N$ over $S$ with
+    $N$ strictly upper triangular. Its coordinates are the $n(n-1)/2$ entries $N_{ij}$
+    with $i < j$, in lexicographic order of $(i, j)$, which are free, so that as a
+    variety $\mathrm{UT}_n$ is an affine space. In these coordinates the group law and
+    the inverse are the polynomial maps
+
+    $$(I + N)(I + M) = I + (N + M + NM)\,, \qquad (I + N)^{-1} = I + \sum_{k=1}^{n-1}(-N)^k\,,$$
+
+    since $N^n = 0$. The Lie algebra of $\mathrm{UT}_n$ consists of the strictly upper
+    triangular matrices, which over a field $F$ is the Lie algebra $\mathfrak{n}_n(F)$.
+    Over the field $\mathbb{F}_q$ with $q$ elements its points form the finite
+    unitriangular group $\mathrm{UT}_n(q)$, a Sylow $p$-subgroup of $\mathrm{GL}_n(q)$
+    of order $q^{n(n-1)/2}$, where $p$ is the characteristic.
+
+references: [P001400, P001401]
+
+relationships:
+  - type: derived-from
+    object: O000872
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The unitriangular group $\mathrm{UT}_n(R)$ is the normal subgroup of the Borel
+      subgroup $B_n(R)$ of the matrices with every diagonal entry $1$.
+
+properties:
+  - property: nilpotent
+    value: true
+    justification: >-
+      For $k \geq 1$ the $k$-th term of the lower central series of $\mathrm{UT}_n(S)$
+      consists of the matrices $I + N$ with $N_{ij} = 0$ whenever $j - i < k$, so it is
+      trivial for $k = n$.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: ut-nilpotent}
+  - property: solvable
+    value: true
+    justification: >-
+      Every nilpotent group is solvable.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: ut-solvable}
+  - property: unipotent
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, every element $I + N$ has the single
+      eigenvalue $1$, since $N$ is nilpotent.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: ut-unipotent}
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 2}
+    justification: >-
+      The group $\mathrm{UT}_2(S)$ consists of the matrices $I + aE_{12}$, which
+      multiply as $a + b$, and $\mathrm{UT}_1(S)$ is trivial.
+    references: [P001401]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: ut-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The matrices $I + E_{12}$ and $I + E_{23}$ do not commute, since their product in
+      one order is $I + E_{12} + E_{23} + E_{13}$ and in the other $I + E_{12} + E_{23}$.
+    references: [P001401]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: ut-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, $\mathrm{UT}_n$ is an affine space as a
+      variety, which is irreducible.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: ut-connected}
+
+links:
+  Unipotent group, Wikipedia: https://en.wikipedia.org/wiki/Unipotent
+  Triangular matrix § Unitriangular matrix, Wikipedia: https://en.wikipedia.org/wiki/Triangular_matrix#Unitriangular_matrix
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitriangularGroups
+  path: definitions/Catalogue/UnitriangularGroups.lean
+  declarations:
+    - name: Catalogue.UnitriangularGroups
+      lines: [18, 21]
+      source: |-
+        /-- The unitriangular group `UT_n` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the matrices `I + N` with `N` strictly upper triangular over `S`. -/
+        noncomputable abbrev UnitriangularGroups (n : ℕ) (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R n :=
+          MatrixAlgGroup.unipotent.{u, v} R n

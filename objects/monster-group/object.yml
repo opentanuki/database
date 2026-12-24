@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000544
+name: Monster group
+slug: monster-group
+symbol: '\mathbb{M}'
+aliases:
+  - 'Fischer-Griess Monster'
+  - 'Friendly Giant'
+  - 'F1'
+summary: >-
+  The Monster 𝕄 of order about 8.1 × 10⁵³, the largest sporadic simple group, defined
+  through the Bimonster presentation of the Coxeter group Y₅₅₅.
+tags:
+  - group
+  - simple-group
+  - sporadic-group
+structure: group
+families: [F000310]
+
+parameters: {}
+
+construction:
+  type: generators-and-relations
+  definition: |
+    The Monster $\mathbb{M}$ is the largest sporadic simple group, which Griess
+    constructed in 1982 as the automorphism group of a commutative nonassociative
+    algebra of dimension $196884$; it is isomorphic to a group defined by a
+    presentation, as follows.
+
+    Let $W$ be the Coxeter group of the diagram $Y_{555}$, with sixteen generators $a$,
+    $b_i$, $c_i$, $d_i$, $e_i$, $f_i$ for $i = 1, 2, 3$, each of order $2$, in which the
+    product of two generators has order $3$ when the diagram joins them and order $2$
+    otherwise; the diagram joins $a$ to $b_1$, $b_2$, and $b_3$ and has the three arms
+    $b_i - c_i - d_i - e_i - f_i$. Ivanov and Norton proved that the quotient of $W$ by
+    the spider relation
+
+    $$(ab_1c_1ab_2c_2ab_3c_3)^{10} = 1$$
+
+    is the Bimonster $\mathbb{M} \wr 2$, the semidirect product of $\mathbb{M} \times
+    \mathbb{M}$ with a group of order $2$ that exchanges the two factors. The sixteen
+    generators are conjugate to each other and lie outside $\mathbb{M} \times
+    \mathbb{M}$, so each of them is conjugate to the exchange of the factors, whose
+    centralizer is the diagonal copy of $\mathbb{M}$ times the group of order $2$. The
+    Monster is therefore isomorphic to the derived subgroup of the centralizer of the
+    image of $a$ in the Bimonster,
+
+    $$\mathbb{M} \cong [C(a), C(a)]\,.$$
+
+    Its order is
+
+    $$|\mathbb{M}| = 808{,}017{,}424{,}794{,}512{,}875{,}886{,}459{,}904{,}961{,}710{,}757{,}005{,}754{,}368{,}000{,}000{,}000 = 2^{46} \cdot 3^{20} \cdot 5^9 \cdot 7^6 \cdot 11^2 \cdot 13^3 \cdot 17 \cdot 19 \cdot 23 \cdot 29 \cdot 31 \cdot 41 \cdot 47 \cdot 59 \cdot 71\,.$$
+
+    No faithful permutation or matrix representation of $\mathbb{M}$ is small enough to
+    define it by explicit generators: its smallest faithful representations have
+    dimension $196882$ over $\mathbb{F}_2$ and $196883$ over the complex numbers, and
+    its smallest permutation representation has about $9.7 \times 10^{19}$ points.
+
+order: 808017424794512875886459904961710757005754368000000000
+
+references: [P001019, P001020, P001016, P001104, P001017, P001018, P001021, P001000, P001001]
+
+properties:
+  - property: simple
+    value: true
+    justification: >-
+      $\mathbb{M}$ has no normal subgroup other than the trivial subgroup and itself.
+    references: [P001000, P001016]
+    proof: {reference: P001200, declaration: CFSG.Milestones.cat_converse, url: 'https://cfsg.axiommath.ai/proof-map', label: CFSG proof map}
+  - property: perfect
+    value: true
+    justification: >-
+      $\mathbb{M}$ is simple and not abelian, so its derived subgroup, a nontrivial
+      normal subgroup, is all of $\mathbb{M}$.
+    references: [P001000, P001016]
+  - property: abelian
+    value: false
+    justification: >-
+      $\mathbb{M}$ is simple of composite order, and an abelian simple group has prime
+      order.
+    references: [P001000, P001016]
+  - property: cyclic
+    value: false
+    justification: >-
+      $\mathbb{M}$ is not abelian, so it is not cyclic.
+    references: [P001000, P001016]
+  - property: nilpotent
+    value: false
+    justification: >-
+      $\mathbb{M}$ has trivial center, so it is not nilpotent.
+    references: [P001000, P001016]
+  - property: solvable
+    value: false
+    justification: >-
+      $\mathbb{M}$ is simple and not abelian, so it is its own derived subgroup and is
+      not solvable.
+    references: [P001000, P001016]
+
+links:
+  Monster group, Wikipedia: https://en.wikipedia.org/wiki/Monster_group
+  Bimonster group, Wikipedia: https://en.wikipedia.org/wiki/Bimonster_group
+  Monster Group, Wolfram MathWorld: https://mathworld.wolfram.com/MonsterGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.MonsterGroup
+  path: definitions/Catalogue/MonsterGroup.lean
+  declarations:
+    - name: Catalogue.MonsterGroup
+      lines: [55, 58]
+      source: |-
+        /-- The Monster `𝕄`: the derived subgroup of the centralizer of the generator `a` in the
+        Bimonster. -/
+        abbrev MonsterGroup : Type :=
+          ↥(commutator ↥(Subgroup.centralizer ({MonsterGroup.a} : Set MonsterGroup.Bimonster)))
+    - name: Catalogue.MonsterGroup.Bimonster
+      lines: [46, 48]
+      source: |-
+        /-- The Bimonster: the Coxeter group of `Y_{555}` modulo the spider relation, which Ivanov and
+        Norton proved isomorphic to the wreath product `𝕄 ≀ 2`. -/
+        abbrev Bimonster : Type := PresentedGroup relations
+    - name: Catalogue.MonsterGroup.a
+      lines: [50, 51]
+      source: |-
+        /-- The image of the generator `a` in the Bimonster. -/
+        def a : Bimonster := PresentedGroup.of 0
+    - name: Catalogue.MonsterGroup.relations
+      lines: [39, 44]
+      source: |-
+        /-- The relators of the Bimonster: the square of every generator, `(xy)^3` for two generators
+        joined by the diagram and `(xy)^2` for two that are not, and the spider relator. -/
+        def relations : Set (FreeGroup Node) :=
+          Set.range (fun x : Node => gen x ^ 2) ∪
+            Set.range (fun p : Node × Node => (gen p.1 * gen p.2) ^ (if joined p.1 p.2 then 3 else 2)) ∪
+            {spider}
+    - name: Catalogue.MonsterGroup.spider
+      lines: [35, 37]
+      source: |-
+        /-- The spider relator `(a b_1 c_1 a b_2 c_2 a b_3 c_3)^10`. -/
+        def spider : FreeGroup Node :=
+          (gen 0 * gen 1 * gen 2 * gen 0 * gen 6 * gen 7 * gen 0 * gen 11 * gen 12) ^ 10
+    - name: Catalogue.MonsterGroup.gen
+      lines: [32, 33]
+      source: |-
+        /-- The generator of the free group on the nodes for a node. -/
+        def gen (x : Node) : FreeGroup Node := FreeGroup.of x
+    - name: Catalogue.MonsterGroup.joined
+      lines: [25, 30]
+      source: |-
+        /-- Whether the diagram `Y_{555}` joins two nodes: `a` is joined to the first node of each arm,
+        and consecutive nodes of an arm are joined. -/
+        def joined (x y : Node) : Bool :=
+          let adj (u v : ℕ) : Bool :=
+            (u == 0 && (v == 1 || v == 6 || v == 11)) || (u != 0 && u % 5 != 0 && v == u + 1)
+          adj x.val y.val || adj y.val x.val
+    - name: Catalogue.MonsterGroup.Node
+      lines: [21, 23]
+      source: |-
+        /-- The nodes of the diagram `Y_{555}`: `0` is the central node `a`, and for `i < 3` the nodes
+        `1 + 5 i, …, 5 + 5 i` are `b_{i+1}, c_{i+1}, d_{i+1}, e_{i+1}, f_{i+1}`, in order along the arm. -/
+        abbrev Node : Type := Fin 16

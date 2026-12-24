@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000706
+name: Generalized dihedral groups
+slug: generalized-dihedral-groups
+symbol: '\mathrm{Dih}(A)'
+summary: >-
+  The generalized dihedral groups Dih(A) of order 2|A|, the semidirect products of a finite
+  abelian group A with a group of order two acting by inversion.
+tags:
+  - group
+structure: group
+families: [F000361]
+
+parameters:
+  A:
+    type: other
+    description: 'A finite abelian group $A$, written additively.'
+
+construction:
+  type: formula
+  definition: |
+    Let $A$ be a finite abelian group, written additively. The generalized dihedral group
+    of $A$ is the semidirect product
+
+    $$\mathrm{Dih}(A) \coloneqq A \rtimes C_2$$
+
+    in which the generator $s$ of the cyclic group $C_2$ acts on $A$ by the automorphism $a
+    \mapsto -a$. Its elements are the pairs $(a, b)$ with $a \in A$ and $b \in \{0, 1\}$,
+    standing for $as^b$, with the product
+
+    $$(a, b)(a', b') \coloneqq \bigl(a + (-1)^ba',\ b + b'\bigr)\,,$$
+
+    the second coordinate read modulo $2$, so that its order is $2|A|$. The subgroup $A$
+    has index two, and every element $(a, 1)$ outside it is an involution that inverts $A$
+    by conjugation.
+
+    For a cyclic group $A = C_n$ this is the dihedral group $D_n$, and when $A$ has exponent
+    at most two, so that $-a = a$, it is the abelian group $A \times C_2$.
+
+references: [P001300]
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: A, predicate: custom, condition: '$2a = 0$ for every $a \in A$'}
+    justification: >-
+      The automorphism $a \mapsto -a$ is then the identity, so $\mathrm{Dih}(A)$ is the
+      direct product $A \times C_2$. Conversely, an element $a$ with $2a \neq 0$ does not
+      commute with $s$, since $sas^{-1} = -a$.
+    references: [P001300]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-abelian}
+  - property: solvable
+    value: true
+    justification: >-
+      The abelian normal subgroup $A$ has the abelian quotient $C_2$.
+    references: [P001300]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-solvable}
+  - property: supersolvable
+    value: true
+    justification: >-
+      Every subgroup of $A$ is invariant under $a \mapsto -a$ and hence normal in
+      $\mathrm{Dih}(A)$, so a chain of subgroups of $A$ with prime indices, followed by $A
+      \subset \mathrm{Dih}(A)$, is a normal series with cyclic factors.
+    references: [P001300]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-supersolvable}
+  - property: nilpotent
+    value: true
+    assumptions:
+      - {parameter: A, predicate: custom, condition: 'the order of $A$ is a power of $2$'}
+    justification: >-
+      The order of $\mathrm{Dih}(A)$ is then a power of $2$, and every finite $p$-group is
+      nilpotent.
+    references: [P001300]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-nilpotent}
+  - property: perfect
+    value: false
+    justification: >-
+      The quotient $\mathrm{Dih}(A)/A$ is abelian of order two, so the derived subgroup lies
+      in $A$.
+    references: [P001300]
+    proof: {graph: dihedral-and-dicyclic-groups-properties, node: dih-not-perfect}
+
+links:
+  Generalized dihedral group, Wikipedia: https://en.wikipedia.org/wiki/Generalized_dihedral_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralizedDihedralGroups
+  path: definitions/Catalogue/GeneralizedDihedralGroups.lean
+  declarations:
+    - name: Catalogue.GeneralizedDihedralGroups
+      lines: [13, 20]
+      source: |-
+        /-- The element `a s^b` of the generalized dihedral group `Dih(A)`, for `a : A` and `b : ZMod 2`. -/
+        @[ext]
+        structure GeneralizedDihedralGroups (A : Type*) where
+          /-- The component `a` in `A`. -/
+          a : A
+          /-- The exponent `b` of the involution `s`, modulo `2`. -/
+          b : ZMod 2
+          deriving DecidableEq
+    - name: Catalogue.GeneralizedDihedralGroups.instMul
+      lines: [38, 39]
+      source: |-
+        /-- The product `(a, b)(a', b') := (a + (-1)^b a', b + b')`. -/
+        instance : Mul (GeneralizedDihedralGroups A) := ⟨fun x y => ⟨x.a + act x.b y.a, x.b + y.b⟩⟩
+    - name: Catalogue.GeneralizedDihedralGroups.act
+      lines: [26, 27]
+      source: |-
+        /-- The action `a ↦ (-1)^b a` of `s^b` on `A`. -/
+        def act (b : ZMod 2) (a : A) : A := if b = 0 then a else -a
+    - name: Catalogue.GeneralizedDihedralGroups.instGroup
+      lines: [53, 71]
+      source: |-
+        /-- The generalized dihedral group of `A` is a group. -/
+        instance : Group (GeneralizedDihedralGroups A) :=
+          Group.ofLeftAxioms
+            (fun x y z => by
+              ext
+              · simp only [mul_a, mul_b, act_add, act_act, add_assoc]
+              · simp only [mul_b, add_assoc])
+            (fun x => by
+              ext
+              · show 0 + act 0 x.a = x.a
+                simp [act]
+              · show (0 : ZMod 2) + x.b = x.b
+                simp)
+            (fun x => by
+              ext
+              · show -act x.b x.a + act x.b x.a = 0
+                abel
+              · show x.b + x.b = 0
+                exact (by decide : ∀ b : ZMod 2, b + b = 0) x.b)

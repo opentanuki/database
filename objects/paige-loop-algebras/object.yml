@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000601
+name: Paige loop algebras
+slug: paige-loop-algebras
+symbol: 'R[M^*(q)]'
+summary: >-
+  The loop algebras of the Paige loops M*(q), the finite simple nonassociative Moufang loops, of
+  dimension q^3(q^4 - 1)/gcd(2, q - 1).
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+structure: algebra
+families: [F000186]
+
+parameters:
+  q:
+    type: prime-power
+    description: 'The number of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $M^*(q)$ be the Paige loop of the norm-one split octonions over $\mathbb{F}_q$ modulo
+    $\pm 1$, of order $N \coloneqq q^3(q^4 - 1)/\gcd(2, q - 1)$. The loop algebra $R[M^*(q)]$
+    over a commutative ring $R$ with identity is the free $R$-module with basis $[x]$ for $x \in
+    M^*(q)$ and the product
+
+    $$[x][y] \coloneqq [xy]\,,$$
+
+    extended bilinearly, so that its dimension is $N$. The basis is ordered by an enumeration
+    $x_0, \ldots, x_{N-1}$ of $M^*(q)$, which is part of the data, so that $[x_i]$ has index
+    $i$.
+
+dimension: {expression: 'q^3*(q^4 - 1)/gcd(2, q - 1)', latex: 'q^3(q^4 - 1)/\gcd(2, q - 1)'}
+
+references: [P001100]
+
+relationships:
+  - type: algebra-of
+    object: O000600
+    bindings: {q: {parameter: q}}
+    description: >-
+      It is the loop algebra of the Paige loop $M^*(q)$, with the elements of the loop as its
+      basis.
+
+properties:
+  - property: unital
+    value: true
+    justification: 'The basis element $[1]$ of the identity of $M^*(q)$ is the identity.'
+    proof: {graph: paige-loops-properties, node: paige-alg-unital}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The Paige loop $M^*(q)$ is not associative, and over a nonzero ring the basis elements
+      are independent, so a nonassociative triple of $M^*(q)$ gives a nonassociative triple of
+      basis elements.
+    proof: {graph: paige-loops-properties, node: paige-alg-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The Paige loop $M^*(q)$ is not commutative, and over a nonzero ring the basis elements
+      are independent, so two noncommuting elements give noncommuting basis elements.
+    proof: {graph: paige-loops-properties, node: paige-alg-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.PaigeLoopAlgebras
+  path: definitions/Catalogue/PaigeLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.PaigeLoopAlgebras
+      lines: [12, 16]
+      source: |-
+        /-- The loop algebra `R[M*(q)]` of the Paige loop over a field `F` with `q` elements, over a
+        commutative ring `R`: the free `R`-module with basis `[x]` for `x ∈ M*(q)` and the product `[x][y]
+        := [xy]`. -/
+        abbrev PaigeLoopAlgebras (F : Type*) [Field F] (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (PaigeLoops F)
+    - name: Catalogue.PaigeLoopAlgebras.basis
+      lines: [18, 22]
+      source: |-
+        /-- The basis `[x_0], …, [x_{N-1}]` of `R[M*(q)]` for a numbering `e` of `M*(q)`, with `x_i := e.symm
+        i`. -/
+        noncomputable def PaigeLoopAlgebras.basis (F : Type*) [Field F] (R : Type*) [CommRing R] {N : ℕ} (e : PaigeLoops F ≃ Fin N) :
+            Basis (Fin (N)) R (PaigeLoopAlgebras F R) :=
+          MagmaAlgebra.basis R (PaigeLoops F) (e)
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M
+    - name: OpenTanuki.Structures.MagmaAlgebra.basis
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [18, 21]
+      source: |-
+        /-- The magma basis, ordered by an enumeration of its elements. -/
+        noncomputable def MagmaAlgebra.basis (M : Type*) [Mul M] (e : M ≃ Fin n) :
+            Basis (Fin n) R (MagmaAlgebra R M) :=
+          (MonoidAlgebra.basis M R).reindex e

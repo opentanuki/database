@@ -1,0 +1,188 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000732
+name: Projective general linear groups
+slug: projective-general-linear-groups
+symbol: '\mathrm{PGL}_n(q)'
+aliases:
+  - 'Finite projective general linear groups'
+  - 'PGL(n, q)'
+summary: >-
+  The projective general linear groups PGL_n(q), the quotients of GL_n(q) by the scalar
+  matrices, which act on the projective space of dimension n - 1 over 𝔽_q.
+tags:
+  - group
+  - matrix-group
+  - lie-type-group
+structure: group
+families: [F000367]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices, one more than the dimension of the projective space.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: quotient
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements and $n \geq 1$. The projective general
+    linear group is the quotient
+
+    $$\mathrm{PGL}_n(q) \coloneqq \mathrm{GL}_n(q)/Z(\mathrm{GL}_n(q))$$
+
+    of the general linear group by its center, the group of the $q - 1$ scalar matrices
+    $\lambda I$ with $\lambda \neq 0$, so that its order is $q^{n(n-1)/2}\prod_{i=2}^{n}(q^i -
+    1)$, the order of $\mathrm{SL}_n(q)$. It acts faithfully on the projective space
+    $\mathbb{P}^{n-1}(\mathbb{F}_q)$ of the lines through the origin of $\mathbb{F}_q^n$, and
+    by the Skolem-Noether theorem it is the automorphism group of the matrix algebra
+    $M_n(\mathbb{F}_q)$.
+
+    The image of $\mathrm{SL}_n(q)$ is the normal subgroup $\mathrm{PSL}_n(q)$, whose
+    quotient is cyclic of order $\gcd(n, q - 1)$, so that $\mathrm{PGL}_n(q) =
+    \mathrm{PSL}_n(q)$ exactly when $\gcd(n, q - 1) = 1$. The groups $\mathrm{PGL}_2(q)$ act
+    sharply $3$-transitively on the $q + 1$ points of the projective line by the fractional
+    linear maps $x \mapsto (ax + b)/(cx + d)$, and $\mathrm{PGL}_2(2)$, $\mathrm{PGL}_2(3)$,
+    and $\mathrm{PGL}_2(5)$ are isomorphic to $S_3$, $S_4$, and $S_5$.
+
+order: {expression: 'q^(n*(n-1)/2)*prod(i,2,n,q^i-1)', latex: 'q^{n(n-1)/2}\prod_{i=2}^{n}(q^i-1)'}
+
+references: [P001001, P001301]
+
+relationships:
+  - type: derived-from
+    object: O000729
+    bindings: {n: {parameter: n}, q: {parameter: q}}
+    description: >-
+      The projective general linear group $\mathrm{PGL}_n(q)$ is the quotient of the general
+      linear group $\mathrm{GL}_n(q)$ by its center of scalar matrices.
+  - type: derived-from
+    object: O000852
+    description: >-
+      The finite projective general linear group $\mathrm{PGL}_n(q)$ is the group of points
+      of the algebraic group $\mathrm{PGL}_n$ over the field $\mathbb{F}_q$.
+  - type: isomorphic-to
+    object: O000502
+    bindings: {n: {expression: 'n-1'}, q: {parameter: q}}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: q, predicate: custom, condition: '$\gcd(n, q - 1) = 1$'}
+    description: >-
+      When $\gcd(n, q - 1) = 1$ the projective general linear group $\mathrm{PGL}_n(q)$ is
+      the projective special linear group $A_{n-1}(q) = \mathrm{PSL}_n(q)$.
+  - type: isomorphic-to
+    object: O000717
+    bindings: {n: 4}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: equal, value: 3}
+    description: >-
+      The projective general linear group $\mathrm{PGL}_2(3)$, acting on the four points of
+      the projective line over $\mathbb{F}_3$, is the symmetric group $S_4$.
+  - type: isomorphic-to
+    object: O000717
+    bindings: {n: 5}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: equal, value: 5}
+    description: >-
+      The projective general linear group $\mathrm{PGL}_2(5)$ of order $120$ is the symmetric
+      group $S_5$.
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $\mathrm{PGL}_1(q)$ is trivial.
+    references: [P001301]
+    proof: {graph: general-special-and-projective-linear-groups-properties, node: pgl-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      For $n \geq 2$ the group acts faithfully and $2$-transitively on at least three points,
+      and an abelian transitive group acts regularly.
+    references: [P001301]
+    proof: {graph: general-special-and-projective-linear-groups-properties, node: pgl-not-abelian}
+  - property: solvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $\mathrm{PGL}_1(q)$ is trivial.
+    references: [P001301]
+    proof: {graph: general-special-and-projective-linear-groups-properties, node: pgl-solvable-one}
+  - property: solvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: at-most, value: 3}
+    justification: >-
+      The groups $\mathrm{PGL}_2(2) \cong S_3$ and $\mathrm{PGL}_2(3) \cong S_4$ are
+      solvable, while for $q \geq 4$ the normal subgroup $\mathrm{PSL}_2(q)$ is simple and
+      nonabelian.
+    references: [P001301]
+    proof: {graph: general-special-and-projective-linear-groups-properties, node: pgl-solvable-two}
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      For $n \geq 3$ the normal subgroup $\mathrm{PSL}_n(q)$ is simple and nonabelian.
+    references: [P001001]
+    proof: {graph: general-special-and-projective-linear-groups-properties, node: pgl-not-solvable}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The trivial group is not simple by definition.
+    references: [P001301]
+    proof: {graph: general-special-and-projective-linear-groups-properties, node: pgl-not-simple-one}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: q, predicate: custom, condition: '$\gcd(n, q - 1) = 1$ and $(n, q) \neq (2, 2)$'}
+    justification: >-
+      The group is then $\mathrm{PSL}_n(q)$, which is simple. When $\gcd(n, q - 1) > 1$ the
+      subgroup $\mathrm{PSL}_n(q)$ is proper, normal, and nontrivial.
+    references: [P001001]
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The trivial group equals its derived subgroup.
+    references: [P001301]
+    proof: {graph: general-special-and-projective-linear-groups-properties, node: pgl-perfect-one}
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: q, predicate: custom, condition: '$\gcd(n, q - 1) = 1$ and $(n, q) \neq (2, 2)$'}
+    justification: >-
+      The group is then the simple nonabelian group $\mathrm{PSL}_n(q)$. When $\gcd(n, q - 1)
+      > 1$ it maps onto the cyclic group of order $\gcd(n, q - 1)$, so it is not perfect.
+    references: [P001001]
+    proof: {graph: general-special-and-projective-linear-groups-properties, node: pgl-perfect}
+
+links:
+  Projective linear group, Wikipedia: https://en.wikipedia.org/wiki/Projective_linear_group
+  Projective General Linear Group, Wolfram MathWorld: https://mathworld.wolfram.com/ProjectiveGeneralLinearGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ProjectiveGeneralLinearGroups
+  path: definitions/Catalogue/ProjectiveGeneralLinearGroups.lean
+  declarations:
+    - name: Catalogue.ProjectiveGeneralLinearGroups
+      lines: [12, 14]
+      source: |-
+        /-- The projective general linear group `PGL_n(K) := GL_n(K)/Z(GL_n(K))` over the field `K`. -/
+        abbrev ProjectiveGeneralLinearGroups (n : ℕ) (K : Type) [Field K] : Type :=
+          GL (Fin n) K ⧸ Subgroup.center (GL (Fin n) K)

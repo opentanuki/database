@@ -1,0 +1,165 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003402
+kind: multilinear
+name: Real orthonormal Clebsch-Gordan tensor of SO(3)
+slug: so3-real-clebsch-gordan-tensor
+symbol: '\widehat{\mathrm{CG}}_{l,m}^{k}'
+aliases:
+  - Real Wigner 3j tensor
+  - Clebsch-Gordan tensor product of equivariant neural networks
+
+summary: >-
+  The Clebsch-Gordan tensor of SO(3) in orthonormal bases of real spherical harmonics, scaled to
+  unit Frobenius norm, the coupling used by rotation-equivariant neural networks.
+
+tags: [representation, multiplication]
+
+operation: clebsch-gordan
+
+objects: [O001050]
+
+parameters:
+  l:
+    type: nonnegative-integer
+    description: 'The degree of the first factor.'
+  m:
+    type: nonnegative-integer
+    description: 'The degree of the second factor.'
+  k:
+    type: nonnegative-integer
+    description: 'The degree of the output.'
+  F:
+    type: field
+    domain: D000001
+    description: The real numbers.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    dimension: {expression: '2*l + 1', latex: '2l + 1'}
+    description: >-
+      The coordinates $x_i$, $i = 0, \ldots, 2l$, in the orthonormal basis
+      $\hat{Y}_{l, i - l}$ of $V_l \otimes \mathbb{R}$.
+  - symbol: y
+    dimension: {expression: '2*m + 1', latex: '2m + 1'}
+    description: >-
+      The coordinates $y_j$, $j = 0, \ldots, 2m$, in the orthonormal basis $\hat{Y}_{m, j - m}$.
+output:
+  symbol: z
+  dimension: {expression: '2*k + 1', latex: '2k + 1'}
+  description: >-
+    The coordinates $z_o$, $o = 0, \ldots, 2k$, in the orthonormal basis $\hat{Y}_{k, o - k}$.
+
+definition:
+  type: formula
+  description: >-
+    Let $w_{l, a}$ be the mean over the unit sphere of the square of the real solid harmonic
+    $Y_{l, \pm a}$, which is $w_{l, 0} = 1/(2l + 1)$ and
+    $w_{l, a} = 4^a (a!)^2 (l - a)! / (2 (l + a)! (2l + 1))$ for $1 \le a \le l$, and let
+    $\hat{Y}_{l, \mu} \coloneqq Y_{l, \mu} / \sqrt{w_{l, |\mu|}}$, which form an orthonormal basis
+    for the mean over the sphere. With the integer Clebsch-Gordan coefficients $C_{ijo}$ of the
+    rational bases and $\hat{C}_{ijo} \coloneqq C_{ijo} \sqrt{w_{k, |o - k|}} /
+    (\sqrt{w_{l, |i - l|}}\, \sqrt{w_{m, |j - m|}})$, the tensor in the orthonormal bases scaled to
+    unit Frobenius norm is
+  expression: >-
+    z_o \coloneqq \Bigl(\sum_{i', j', o'} \hat{C}_{i'j'o'}^2\Bigr)^{-1/2} \sum_{i=0}^{2l} \sum_{j=0}^{2m} \hat{C}_{ijo}\, x_i\, y_j\,,
+    \qquad o = 0, \ldots, 2k\,.
+
+relationships:
+  - type: isomorphic-to
+    map: M003400
+    bindings: {l: {parameter: l}, m: {parameter: m}, k: {parameter: k}, K: {parameter: F}}
+    description: >-
+      Over the real numbers, the real orthonormal Clebsch-Gordan tensor of $SO(3)$ is equivalent
+      to the Clebsch-Gordan tensor in the rational bases, by diagonal changes of basis and a
+      nonzero scalar factor.
+references: [P001606, P001605, P001612]
+
+links:
+  3-j symbol, Wikipedia: https://en.wikipedia.org/wiki/3-j_symbol
+  Wigner 3j-Symbol, Wolfram MathWorld: https://mathworld.wolfram.com/Wigner3j-Symbol.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.So3IrreducibleRepresentations
+  path: definitions/Catalogue/So3IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.so3RealClebschGordanTensor
+      lines: [43, 47]
+      source: |-
+        /-- The real orthonormal Clebsch-Gordan tensor of SO(3), in the coordinates of the orthonormal
+        bases `Y_{l,μ} / √w_{l,|μ|}` of scaled real solid harmonics, scaled to unit Frobenius norm. -/
+        noncomputable def so3RealClebschGordanTensor (l m k : ℕ) :
+            (Fin (2 * l + 1) → ℝ) →ₗ[ℝ] (Fin (2 * m + 1) → ℝ) →ₗ[ℝ] (Fin (2 * k + 1) → ℝ) :=
+          Catalogue.tensorBilin (SO3Rep.realClebschGordan l m k)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.realClebschGordan
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [721, 724]
+      source: |-
+        /-- The real Clebsch–Gordan tensor of SO(3) in the orthonormal bases of scaled solid harmonics,
+        divided by its Frobenius norm. -/
+        noncomputable def realClebschGordan (l m k : ℕ) : Tensor (2 * l + 1) (2 * m + 1) (2 * k + 1) ℝ :=
+          (Real.sqrt (∑ i, ∑ j, ∑ o, orthoTensor l m k i j o ^ 2))⁻¹ • orthoTensor l m k
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.orthoTensor
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [716, 719]
+      source: |-
+        /-- The tensor of the Clebsch–Gordan map in the orthonormal bases `Yᵢ / √wᵢ`:
+        `CG(i, j, o) √wₒ / (√wᵢ √wⱼ)`. -/
+        noncomputable def orthoTensor (l m k : ℕ) : Tensor (2 * l + 1) (2 * m + 1) (2 * k + 1) ℝ :=
+          fun i j o => (clebschGordan l m k i j o : ℝ) * realScale k o / (realScale l i * realScale m j)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.realScale
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [650, 652]
+      source: |-
+        /-- The scale `√w(l, i)` of the solid harmonic `Yᵢ`; by `gram_eq_diagonal` the scaled harmonics
+        `Yᵢ / √w(l, i)` are orthonormal for the sphere mean. -/
+        noncomputable def realScale (l : ℕ) (i : Fin (2 * l + 1)) : ℝ := Real.sqrt (weight l i)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.weight
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [421, 422]
+      source: |-
+        /-- The weight of the solid harmonic with index `i`: `w(l, |i - l|)`. -/
+        def weight (l : ℕ) (i : Fin (2 * l + 1)) : ℚ := weightOrder l (order l i)
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.weightOrder
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [415, 419]
+      source: |-
+        /-- The weight `w(l, a)`: `1 / (2l + 1)` for `a = 0`, and `4ᵃ (a!)² (l - a)! / (2 (l + a)! (2l + 1))`
+        for `a ≥ 1`. -/
+        def weightOrder (l a : ℕ) : ℚ :=
+          if a = 0 then 1 / (2 * l + 1) else
+            4 ^ a * (a.factorial : ℚ) ^ 2 * (l - a).factorial / (2 * (l + a).factorial * (2 * l + 1))
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.order
+      module: OpenTanuki.RepresentationTheory.SphericalHarmonics
+      path: lean/OpenTanuki/RepresentationTheory/SphericalHarmonics.lean
+      lines: [412, 413]
+      source: |-
+        /-- The order `|i - l|` of the solid harmonic with index `i`. -/
+        def order (l : ℕ) (i : Fin (2 * l + 1)) : ℕ := if l ≤ i.val then i.val - l else l - i.val
+    - name: Catalogue.tensorBilin
+      module: Catalogue.Basic
+      path: definitions/Catalogue/Basic.lean
+      lines: [228, 241]
+      source: |-
+        /-- The bilinear map `(x, y) ↦ T.eval x y` of a tensor `T` between coordinate spaces, whose
+        output coordinate `o` is `∑ i j, T i j o * x i * y j`. -/
+        def tensorBilin (T : Tensor m n k R) : (Fin m → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin k → R) :=
+          LinearMap.mk₂ R T.eval
+            (fun x x' y => funext fun o => by
+              simp only [Tensor.eval, Pi.add_apply, mul_add, add_mul, sum_add_distrib])
+            (fun c x y => funext fun o => by
+              simp only [Tensor.eval, Pi.smul_apply, smul_eq_mul, mul_sum]
+              exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring)
+            (fun x y y' => funext fun o => by
+              simp only [Tensor.eval, Pi.add_apply, mul_add, sum_add_distrib])
+            (fun c x y => funext fun o => by
+              simp only [Tensor.eval, Pi.smul_apply, smul_eq_mul, mul_sum]
+              exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring)

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002849
+kind: polynomial
+name: Borel subgroup multiplication
+slug: borel-subgroup-multiplication
+symbol: '((U, \delta), (V, \delta'')) \mapsto (UV, \delta\delta'')'
+
+summary: >-
+  The group law of the Borel subgroup B_n of invertible upper triangular matrices, in the
+  coordinates of the entries on and above the diagonal and the inverse determinant.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(U, \delta)'
+    object: O000872
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n*(n+1)/2+1'}
+    description: >-
+      A point of $B_n(R)$: the entries $u_{ij}$ with $i \leq j$ ordered by rows, followed
+      by $\delta = (u_{11}\cdots u_{nn})^{-1}$.
+  - symbol: '(V, \delta'')'
+    object: O000872
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n*(n+1)/2+1'}
+    description: >-
+      A point of $B_n(R)$: the entries $v_{ij}$ with $i \leq j$ ordered by rows, followed
+      by $\delta' = (v_{11}\cdots v_{nn})^{-1}$.
+output:
+  symbol: '(UV, \delta\delta'')'
+  object: O000872
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n*(n+1)/2+1'}
+  description: >-
+    The product, in the same coordinates.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the Borel subgroup $B_n(R)$ is stored by the entries $u_{ij}$, $i \leq j$,
+    of an invertible upper triangular matrix $U$, ordered by rows, followed by $\delta
+    \coloneqq (u_{11}u_{22}\cdots u_{nn})^{-1}$. Since the inputs are points of the group,
+    the map is compared with other polynomial maps only at such points, where the defining
+    equations of the group may be used. The product is
+  expression: >-
+    (U, \delta)(V, \delta') \coloneqq (UV,\ \delta\delta')\,, \qquad (UV)_{ij} =
+    \sum_{k=i}^{j} u_{ik}v_{kj}\,.
+
+relationships:
+  - type: uses
+    map: M000300
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It multiplies the two upper triangular matrices.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.BorelSubgroups
+  path: definitions/Catalogue/BorelSubgroups.lean
+  declarations:
+    - name: Catalogue.borelSubgroupMultiplication
+      lines: [29, 37]
+      source: |-
+        /-- The group law of `B_n`, `(U, δ)(V, δ') := (UV, δδ')`, on the coordinates of the first point
+        followed by those of the second. -/
+        noncomputable def borelSubgroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * (n + 1) / 2 + 1) →
+              MvPolynomial (Fin ((n * (n + 1) / 2 + 1) + (n * (n + 1) / 2 + 1))) R :=
+          let d := n * (n + 1) / 2 + 1
+          let U := LieGroups.upperVariables R (Fin.castAdd d ∘ Fin.castSucc)
+          let V := LieGroups.upperVariables R (Fin.natAdd d ∘ Fin.castSucc)
+          Fin.lastCases (X ((Fin.last _).castAdd d) * X ((Fin.last _).natAdd d)) (upperEntries n (U * V))
+    - name: Catalogue.LieGroups.upperVariables
+      lines: [23, 27]
+      source: |-
+        /-- The upper triangular matrix of variables whose entries on and above the diagonal are selected
+        by `label`. -/
+        noncomputable def LieGroups.upperVariables (R : Type*) [CommRing R] {n N : ℕ}
+            (label : Fin (n * (n + 1) / 2) → Fin N) : Matrix (Fin n) (Fin n) (MvPolynomial (Fin N) R) :=
+          upperOfCoords n fun a => X (label a)

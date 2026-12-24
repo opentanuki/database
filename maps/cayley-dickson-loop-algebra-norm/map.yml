@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003691
+kind: polynomial
+name: Cayley-Dickson loop algebra norm
+slug: cayley-dickson-loop-algebra-norm
+symbol: 'x \mapsto \langle xx^* \rangle_{[e_0]}'
+
+summary: >-
+  The norm of the Cayley-Dickson loop algebra, the coefficient of the identity in the product of an element with its conjugate, which is the sum of the squares of its coordinates.
+
+tags: [algebra, loop-algebra, cayley-dickson]
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The number of doublings.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000008
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: >-
+    The norm, as an element of $R$.
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000008
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_q x_q[q]$ over the elements $q$ of $Q_n$ and $x^*$ for its conjugate. The product
+    $[q][r^{-1}] = [qr^{-1}]$ is $[e_0]$ exactly when $q = r$, so the coefficient of the identity
+    $[e_0]$ in $xx^*$ is
+  expression: >-
+    N(x) \coloneqq \langle xx^* \rangle_{[e_0]} = \sum_q x_q^2\,.
+
+relationships:
+  - type: uses
+    map: M003690
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: It multiplies an element by its conjugate.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.cayleyDicksonLoopAlgebraNorm
+      lines: [47, 51]
+      source: |-
+        /-- Cayley-Dickson loop algebra norm (M003691): `N(x) := ∑_q x_q²`, the coefficient of `[e_0]` in
+        `x x*` for `x ∈ R[Q_n]` (O000008), as a polynomial in the coordinates of `x`. -/
+        noncomputable def cayleyDicksonLoopAlgebraNorm (n : ℕ) (R : Type*) [CommRing R] :
+            Fin 1 → MvPolynomial (Fin (2 ^ (n + 1))) R :=
+          fun _ => ∑ a, X a ^ 2

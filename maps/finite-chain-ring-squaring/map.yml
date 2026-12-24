@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003109
+kind: polynomial
+name: Finite chain ring squaring
+slug: finite-chain-ring-squaring
+symbol: 'u \mapsto u^2'
+
+summary: >-
+  The square of an element of the finite chain ring GR(p^k, r)[x]/(g), as quadratic polynomials over
+  Z/p^k in its coordinates in the basis y^a x^b.
+
+tags: [ring, squaring, local-algebra]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  k:
+    type: positive-integer
+    description: 'The exponent $k$ of the characteristic $p^k$.'
+  r:
+    type: positive-integer
+    description: 'The degree $r$ of the residue field over $\mathbb{F}_p$.'
+  e:
+    type: positive-integer
+    description: 'The ramification index $e$.'
+  f:
+    type: element
+    description: 'A monic polynomial of degree $r$ over $R$ whose reduction modulo $p$ is irreducible over $\mathbb{F}_p$.'
+  g:
+    type: element
+    description: 'An Eisenstein polynomial of degree $e$ over the Galois ring $R[y]/(f)$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/p^k$ of integers modulo $p^k$.'
+    constraints: ['R is the ring of integers modulo p^k.']
+
+base_ring: R
+inputs:
+  - symbol: u
+    object: O000954
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+output:
+  symbol: 'u^2'
+  object: O000954
+  bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000954
+  bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+  operation: squaring
+  description: >-
+    The square of $u$ is its product with itself, whose coordinates in the basis $y^ax^b$ are
+    quadratic forms in the coordinates of $u$:
+  expression: >-
+    u^2 \coloneqq uu\,.
+
+relationships:
+  - type: diagonal-of
+    map: M003108
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+    description: It is finite chain ring multiplication with both inputs equal.
+
+references: [P001506]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FiniteChainRings
+  path: definitions/Catalogue/FiniteChainRings.lean
+  declarations:
+    - name: Catalogue.finiteChainRingSquaring
+      lines: [48, 56]
+      source: |-
+        /-- Finite chain ring squaring `u ↦ u^2 := uu`: the coordinates of `u^2` in the basis `y^a x^b`
+        as polynomials in the coordinates of `u`. -/
+        noncomputable def finiteChainRingSquaring (p k r e : ℕ) (f : Polynomial (ZMod (p ^ k)))
+            (g : Polynomial (AdjoinRoot f)) (hfdeg : f.degree ≤ r) (hfcoeff : f.coeff r = 1)
+            (hgdeg : g.degree ≤ e) (hgcoeff : g.coeff e = 1) :
+            Fin (e * r) → MvPolynomial (Fin (e * r)) (ZMod (p ^ k)) :=
+          diagonalPolynomial (FiniteChainRings.basis p k r e f g hfdeg hfcoeff hgdeg hgcoeff)
+            (FiniteChainRings.basis p k r e f g hfdeg hfcoeff hgdeg hgcoeff)
+            (LinearMap.mul (ZMod (p ^ k)) (FiniteChainRings p k f g))

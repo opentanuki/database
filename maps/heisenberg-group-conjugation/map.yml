@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002858
+kind: polynomial
+name: Heisenberg group conjugation
+slug: heisenberg-group-conjugation
+symbol: '(g, h) \mapsto ghg^{-1}'
+
+summary: >-
+  Conjugation in the Heisenberg group H_{2m+1}, which changes only the central coordinate,
+  by the symplectic form of the two points.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: false
+operation: conjugation-action
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The number $m$ of pairs of noncommuting coordinates.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(x, y, z)'
+    object: O000875
+    bindings: {m: {parameter: m}, R: {parameter: R}}
+    dimension: {expression: '2*m+1'}
+    description: >-
+      The conjugating point.
+  - symbol: '(x'', y'', z'')'
+    object: O000875
+    bindings: {m: {parameter: m}, R: {parameter: R}}
+    dimension: {expression: '2*m+1'}
+    description: >-
+      The conjugated point.
+output:
+  symbol: 'ghg^{-1}'
+  object: O000875
+  bindings: {m: {parameter: m}, R: {parameter: R}}
+  dimension: {expression: '2*m+1'}
+  description: >-
+    The conjugate, in the same coordinates.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Points of the Heisenberg group $H_{2m+1}(R)$ are stored by their coordinates $x, y \in
+    R^m$ and $z \in R$, and $x \cdot y' \coloneqq \sum_{i=1}^{m} x_iy'_i$. Conjugating
+    $(x', y', z')$ by $(x, y, z)$ gives
+  expression: >-
+    (x, y, z)(x', y', z')(x, y, z)^{-1} \coloneqq (x',\ y',\ z' + x \cdot y' - x' \cdot
+    y)\,.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HeisenbergGroups
+  path: definitions/Catalogue/HeisenbergGroups.lean
+  declarations:
+    - name: Catalogue.heisenbergGroupConjugation
+      lines: [48, 54]
+      source: |-
+        /-- Conjugation in `H_{2m+1}`, `(x, y, z)(x', y', z')(x, y, z)⁻¹ := (x', y', z' + x ⬝ᵥ y' - x' ⬝ᵥ y)`,
+        on the coordinates of the conjugating point followed by those of the conjugated point. -/
+        noncomputable def heisenbergGroupConjugation (m : ℕ) (R : Type*) [CommRing R] :
+            Fin (m + m + 1) → MvPolynomial (Fin ((m + m + 1) + (m + m + 1))) R :=
+          let a := LieGroups.heisenbergParts R (Fin.castAdd (m + m + 1))
+          let b := LieGroups.heisenbergParts R (Fin.natAdd (m + m + 1))
+          LieGroups.heisenbergVector b.1 b.2.1 (b.2.2 + a.1 ⬝ᵥ b.2.1 - b.1 ⬝ᵥ a.2.1)

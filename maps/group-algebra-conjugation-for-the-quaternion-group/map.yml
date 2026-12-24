@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003692
+kind: multilinear
+name: Group algebra conjugation for the quaternion group
+slug: group-algebra-conjugation-for-the-quaternion-group
+symbol: 'x \mapsto x^*'
+
+summary: >-
+  The conjugation of the group algebra of the quaternion unit group Q_8, the inversion of the group extended linearly, which the quotient onto the quaternions sends to quaternion conjugation.
+
+tags: [algebra, group-algebra]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000359
+    bindings: {R: {parameter: R}}
+output:
+  symbol: 'x^*'
+  object: O000359
+  bindings: {R: {parameter: R}}
+definition:
+  type: object-operation
+  object: O000359
+  bindings: {R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_g x_ge_g$ over the elements $g$ of the quaternion unit group $Q_8$. The conjugation
+    sends each basis element $e_g$ to $e_{g^{-1}}$, so that $e_{\pm 1}$ is fixed and $e_{\pm i}$,
+    $e_{\pm j}$, $e_{\pm k}$ go to $e_{\mp i}$, $e_{\mp j}$, $e_{\mp k}$; the homomorphism $e_g \mapsto g$
+    onto the quaternions sends it to quaternion conjugation:
+  expression: >-
+    x^* \coloneqq \sum_g x_g\,e_{g^{-1}}\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.groupAlgebraConjugationForTheQuaternionGroup
+      lines: [53, 57]
+      source: |-
+        /-- Group algebra conjugation for the quaternion group (M003692): the linear map
+        `e_g ↦ e_{g⁻¹}` of `R[Q_8]` (O000359). -/
+        noncomputable def groupAlgebraConjugationForTheQuaternionGroup (R : Type*) [CommRing R] :
+            QuaternionGroupAlgebra R →ₗ[R] QuaternionGroupAlgebra R :=
+          GroupTheory.invol (G := QuaternionGroup 2) (R := R)
+    - name: OpenTanuki.GroupTheory.invol
+      module: OpenTanuki.GroupTheory.GroupAlgebra
+      path: lean/OpenTanuki/GroupTheory/GroupAlgebra.lean
+      lines: [50, 52]
+      source: |-
+        /-- The inversion map on a group algebra sends every group basis element to its inverse. -/
+        noncomputable def invol : MonoidAlgebra R G →ₗ[R] MonoidAlgebra R G :=
+          (MonoidAlgebra.mapDomainLinearEquiv R R (Equiv.inv G)).toLinearMap

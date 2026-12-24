@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002808
+kind: polynomial
+name: Projective linear group multiplication
+slug: projective-linear-group-multiplication
+symbol: '(\varphi, \psi) \mapsto \varphi\psi'
+
+summary: >-
+  The group law of the projective linear group $\mathrm{PGL}_n(R)$, the product of two of
+  its points as matrices, in row-major coordinates.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000852
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^4'}
+    description: >-
+      A point of the projective linear group $\mathrm{PGL}_n(R)$, its entries in row-major
+      order.
+  - symbol: 'B'
+    object: O000852
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^4'}
+    description: >-
+      A point of the projective linear group $\mathrm{PGL}_n(R)$, its entries in row-major
+      order.
+output:
+  symbol: 'AB'
+  object: O000852
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^4'}
+  description: >-
+    The product, a point of the projective linear group $\mathrm{PGL}_n(R)$, its entries
+    in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $\varphi$ and $\psi$ be points of the projective linear group $\mathrm{PGL}_n(R)$,
+    automorphisms of the matrix algebra $M_n(R)$, each given by its $n^2 \times n^2$
+    matrix in the basis of matrix units ordered by rows, with its entries in row-major
+    order. The composition of the automorphisms is the matrix product. Since the inputs
+    are points of the group, the map is compared with other polynomial maps only at such
+    points, where the defining equations of the group may be used. The entries of the
+    product are
+  expression: >-
+    (AB)_{ij} \coloneqq \sum_{k=1}^{n^2} A_{ik}B_{kj}\,.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ProjectiveLinearGroups
+  path: definitions/Catalogue/ProjectiveLinearGroups.lean
+  declarations:
+    - name: Catalogue.projectiveLinearGroupMultiplication
+      lines: [24, 28]
+      source: |-
+        /-- The group law of `PGL_n`, the product of the `n² × n²` matrices of two automorphisms, on their
+        entries in row-major order. -/
+        noncomputable def projectiveLinearGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n * (n * n)) → MvPolynomial (Fin (n * n * (n * n) + n * n * (n * n))) R :=
+          glMulPoly (n * n) R

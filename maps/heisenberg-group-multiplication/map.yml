@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002856
+kind: polynomial
+name: Heisenberg group multiplication
+slug: heisenberg-group-multiplication
+symbol: '((x, y, z), (x'', y'', z'')) \mapsto (x + x'', y + y'', z + z'' + x \cdot y'')'
+
+summary: >-
+  The group law of the Heisenberg group H_{2m+1}, the sum of the coordinates corrected by
+  one dot product in the central coordinate.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: false
+operation: group-operation
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The number $m$ of pairs of noncommuting coordinates.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(x, y, z)'
+    object: O000875
+    bindings: {m: {parameter: m}, R: {parameter: R}}
+    dimension: {expression: '2*m+1'}
+    description: >-
+      A point of $H_{2m+1}(R)$, the coordinates $x_1, \ldots, x_m, y_1, \ldots, y_m, z$.
+  - symbol: '(x'', y'', z'')'
+    object: O000875
+    bindings: {m: {parameter: m}, R: {parameter: R}}
+    dimension: {expression: '2*m+1'}
+    description: >-
+      A point of $H_{2m+1}(R)$, the coordinates $x'_1, \ldots, x'_m, y'_1, \ldots, y'_m,
+      z'$.
+output:
+  symbol: '(x, y, z)(x'', y'', z'')'
+  object: O000875
+  bindings: {m: {parameter: m}, R: {parameter: R}}
+  dimension: {expression: '2*m+1'}
+  description: >-
+    The product, in the same coordinates.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the Heisenberg group $H_{2m+1}(R)$ is stored by its coordinates $x, y \in
+    R^m$ and $z \in R$, which are free, and $x \cdot y' \coloneqq \sum_{i=1}^{m} x_iy'_i$.
+    The product of two points is
+  expression: >-
+    (x, y, z)(x', y', z') \coloneqq (x + x',\ y + y',\ z + z' + x \cdot y')\,.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HeisenbergGroups
+  path: definitions/Catalogue/HeisenbergGroups.lean
+  declarations:
+    - name: Catalogue.heisenbergGroupMultiplication
+      lines: [35, 40]
+      source: |-
+        /-- The group law of `H_{2m+1}`, `(x, y, z)(x', y', z') := (x + x', y + y', z + z' + x ⬝ᵥ y')`. -/
+        noncomputable def heisenbergGroupMultiplication (m : ℕ) (R : Type*) [CommRing R] :
+            Fin (m + m + 1) → MvPolynomial (Fin ((m + m + 1) + (m + m + 1))) R :=
+          let a := LieGroups.heisenbergParts R (Fin.castAdd (m + m + 1))
+          let b := LieGroups.heisenbergParts R (Fin.natAdd (m + m + 1))
+          LieGroups.heisenbergVector (a.1 + b.1) (a.2.1 + b.2.1) (a.2.2 + b.2.2 + a.1 ⬝ᵥ b.2.1)
+    - name: Catalogue.LieGroups.heisenbergParts
+      lines: [24, 29]
+      source: |-
+        /-- The coordinates `x`, `y`, and `z` of a point of `H_{2m+1}` selected by `label`. -/
+        noncomputable def LieGroups.heisenbergParts (R : Type*) [CommRing R] {m N : ℕ}
+            (label : Fin (m + m + 1) → Fin N) :
+            (Fin m → MvPolynomial (Fin N) R) × (Fin m → MvPolynomial (Fin N) R) × MvPolynomial (Fin N) R :=
+          (fun i => X (label (Fin.castSucc (Fin.castAdd m i))),
+            fun i => X (label (Fin.castSucc (Fin.natAdd m i))), X (label (Fin.last _)))
+    - name: Catalogue.LieGroups.heisenbergVector
+      lines: [31, 33]
+      source: |-
+        /-- The coordinates `(x, y, z)` of a point of `H_{2m+1}`, the vectors `x` and `y` followed by `z`. -/
+        def LieGroups.heisenbergVector {A : Type*} {m : ℕ} (x y : Fin m → A) (z : A) : Fin (m + m + 1) → A :=
+          Fin.lastCases z (Fin.append x y)

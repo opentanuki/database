@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003657
+kind: multilinear
+name: 'Fp⁶ trace'
+slug: fp6-trace
+symbol: 'a \mapsto \operatorname{Tr}(a)'
+
+summary: >-
+  The trace of the sextic extension fields for pairings over its prime field, a linear form in the coordinates.
+
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient]
+
+operation: field-trace
+
+parameters:
+  p:
+    type: odd-prime
+    description: The characteristic.
+    constraints:
+    - The prime p is greater than 3.
+  beta:
+    type: scalar
+    description: A non-square in $K$.
+  xi:
+    type: element
+    description: An element $\xi = \xi_0 + \xi_1u$ of $K[u]/(u^2 - \beta)$, with $\xi_0, \xi_1 \in K$,
+      that is neither a square nor a cube.
+  K:
+    type: finite-field
+    domain: D000014
+    description: The prime field with $p$ elements.
+    constraints:
+    - K is the field of integers modulo p.
+
+base_ring: K
+
+inputs:
+  - symbol: a
+    object: O000380
+    bindings: {p: {parameter: p}, beta: {parameter: beta}, xi: {parameter: xi}, K: {parameter: K}}
+output:
+  symbol: t
+  dimension: 1
+  description: The trace, as an element of the prime field.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    For an element $a$ of $\mathbb{F}_{p^6}$, the field with $p^6$ elements, let $M_a$ be the matrix over the prime field of
+    multiplication by $a$ in the basis of the field, whose entries are linear in the coordinates of $a$.
+    The trace of $a$ over the prime field, whose value is the sum of the conjugates of $a$ under
+    the powers of the Frobenius automorphism, is
+  expression: >-
+    \operatorname{Tr}(a) \coloneqq \operatorname{tr}(M_a)\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.FieldNormsTraces
+  path: definitions/Catalogue/NaturalMaps/FieldNormsTraces.lean
+  declarations:
+    - name: Catalogue.fp6Trace
+      lines: [62, 66]
+      source: |-
+        /-- Fp⁶ trace (M003657): the trace of the sextic extension fields for pairings (O000380) over its prime field, the trace of
+        the matrix of multiplication, as a linear map with one output coordinate. -/
+        noncomputable def fp6Trace (p : ℕ) (β : ZMod p) (ξ : PairingQuadraticExtensionFields p β) :
+            (PairingSexticExtensionFields p β ξ) →ₗ[(ZMod p)] (Fin 1 → (ZMod p)) :=
+          traceForm (PairingSexticExtensionFields.basis p β ξ)
+    - name: Catalogue.traceForm
+      module: Catalogue.Support.PolynomialCrypto
+      path: definitions/Catalogue/Support/PolynomialCrypto.lean
+      lines: [167, 172]
+      source: |-
+        /-- The trace form `a ↦ tr(M_a)`, where `M_a` is the matrix of multiplication by `a` in the basis
+        `b`, as a linear map to `R` with one coordinate. -/
+        noncomputable def traceForm (b : Basis (Fin d) R A) : A →ₗ[R] (Fin 1 → R) :=
+          LinearMap.pi fun _ =>
+            Matrix.traceLinearMap (Fin d) R R ∘ₗ (LinearMap.toMatrix b b).toLinearMap ∘ₗ
+              LinearMap.mul R A

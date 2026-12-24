@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002247
+kind: multilinear
+name: Affine quasigroup algebra commutator
+slug: affine-quasigroup-algebra-commutator
+symbol: '[x, y]'
+
+summary: >-
+  The commutator xy - yx of two elements of the algebra of the affine quasigroup x·y = ax + by + c
+  on a finite commutative ring.
+
+tags:
+  - algebra
+  - quasigroup-algebra
+  - nonassociative-algebra
+
+parameters:
+  A:
+    type: other
+    description: A finite commutative ring with identity.
+  a:
+    type: other
+    description: A unit of A.
+  b:
+    type: other
+    description: A unit of A.
+  c:
+    type: other
+    description: An element of A.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000621
+    bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+  - symbol: y
+    object: O000621
+    bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000621
+  bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000621
+  bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+  operation: commutator
+  description: 'The commutator of two elements $x$ and $y$ of $R[\mathrm{Aff}(A; a, b, c)]$ is'
+  expression: >-
+    z \coloneqq xy - yx\,.
+
+relationships:
+  - type: derived-from
+    map: M002243
+    bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+    description: It is the difference of the products of the two factors in both orders.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineQuasigroupAlgebras
+  path: definitions/Catalogue/AffineQuasigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.affineQuasigroupAlgebraCommutator
+      lines: [50, 54]
+      source: |-
+        /-- The commutator of `R[Aff(A; a, b, c)]`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def affineQuasigroupAlgebraCommutator (A : Type*) [CommRing A] (a b : Aˣ) (c : A) (R : Type*) [CommRing R] :
+            AffineQuasigroupAlgebras A a b c R →ₗ[R] AffineQuasigroupAlgebras A a b c R
+              →ₗ[R] AffineQuasigroupAlgebras A a b c R :=
+          MagmaAlgebra.commutatorMap (M := AffineQuasigroups A a b c) R
+    - name: OpenTanuki.Structures.MagmaAlgebra.commutatorMap
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [62, 65]
+      source: |-
+        /-- The bilinear commutator of a magma algebra. -/
+        noncomputable def MagmaAlgebra.commutatorMap :
+            MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M :=
+          LinearMap.mul R (MagmaAlgebra R M) - (LinearMap.mul R (MagmaAlgebra R M)).flip

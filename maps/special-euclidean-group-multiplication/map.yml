@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002842
+kind: polynomial
+name: Special Euclidean group multiplication
+slug: special-euclidean-group-multiplication
+symbol: '((A, b), (A'', b'')) \mapsto (AA'', Ab'' + b)'
+
+summary: >-
+  The group law of the special Euclidean group SE(n), the composition of two rigid motions
+  given by their rotations and translations.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000869
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      A point of the special Euclidean group $\mathrm{SE}(n)_R$, its entries in row-major
+      order.
+  - symbol: 'B'
+    object: O000869
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      A point of the special Euclidean group $\mathrm{SE}(n)_R$, its entries in row-major
+      order.
+output:
+  symbol: 'AB'
+  object: O000869
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+n'}
+  description: >-
+    The product, a point of the special Euclidean group $\mathrm{SE}(n)_R$, its entries in
+    row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the special Euclidean group $\mathrm{SE}(n)_R$ is the rigid motion $p
+    \mapsto Ap + b$ with $A$ a rotation, stored by the entries of $A$ in row-major order
+    followed by the entries of $b$. Since the inputs are points of the group, the map is
+    compared with other polynomial maps only at such points, where the defining equations
+    of the group may be used. The entries of the product are
+  expression: >-
+    (AB)_{ij} \coloneqq \sum_{k=1}^{n} A_{ik}B_{kj}\,.
+
+references: [P000833]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialEuclideanGroups
+  path: definitions/Catalogue/SpecialEuclideanGroups.lean
+  declarations:
+    - name: Catalogue.specialEuclideanGroupMultiplication
+      lines: [24, 28]
+      source: |-
+        /-- The group law of `SE(n)`, `(A, b)(A', b') := (AA', Ab' + b)`, on the coordinates of the first
+        motion followed by those of the second. -/
+        noncomputable def specialEuclideanGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin ((n * n + n) + (n * n + n))) R :=
+          affineGroupMultiplication n R
+    - name: Catalogue.affineGroupMultiplication
+      module: Catalogue.AffineGroups
+      path: definitions/Catalogue/AffineGroups.lean
+      lines: [34, 42]
+      source: |-
+        /-- The group law of `AGL_n`, `(A, b)(A', b') := (AA', Ab' + b)`, on the coordinates of the first
+        point followed by those of the second. -/
+        noncomputable def affineGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin ((n * n + n) + (n * n + n))) R :=
+          let A := LieGroups.affineLinear R (Fin.castAdd (n * n + n))
+          let b := LieGroups.affineTranslation R (Fin.castAdd (n * n + n))
+          let A' := LieGroups.affineLinear R (Fin.natAdd (n * n + n))
+          let b' := LieGroups.affineTranslation R (Fin.natAdd (n * n + n))
+          Fin.append (vecOfMatrix (A * A')) (A *ᵥ b' + b)

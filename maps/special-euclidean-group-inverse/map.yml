@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002843
+kind: polynomial
+name: Special Euclidean group inverse
+slug: special-euclidean-group-inverse
+symbol: '(A, b) \mapsto (A^{\mathsf T}, -A^{\mathsf T}b)'
+
+summary: >-
+  The inverse of a rigid motion p -> Ap + b, a polynomial map of degree 2 because the
+  inverse of a rotation is its transpose.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [2]
+  homogeneous: false
+operation: inverse
+objects: [O000870]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, b)'
+    object: O000869
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      A point of $\mathrm{SE}(n)_R$, the entries of $A$ in row-major order followed by
+      $b$.
+output:
+  symbol: '(A^{\mathsf T}, -A^{\mathsf T}b)'
+  object: O000869
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+n'}
+  description: >-
+    The inverse motion, the entries of its rotation followed by its translation.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the special Euclidean group $\mathrm{SE}(n)_R$ is the rigid motion $p
+    \mapsto Ap + b$ with $A^{\mathsf T}A = I$ and $\det A = 1$. A point is stored by its
+    $n^2 + n$ coordinates, the entries of its linear part $A$ in row-major order followed
+    by the entries of its translation $b$. Since the inputs are points of the group, the
+    map is compared with other polynomial maps only at such points, where the defining
+    equations of the group may be used. The inverse motion $p \mapsto A^{\mathsf T}(p -
+    b)$ is
+  expression: >-
+    (A, b)^{-1} \coloneqq (A^{\mathsf T},\ -A^{\mathsf T}b)\,.
+
+relationships:
+  - type: restriction-of
+    map: M002840
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the inverse of affine transformations restricted to the rigid motions, where
+      $A^{-1} = A^{\mathsf T}$.
+
+references: [P000833]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialEuclideanGroups
+  path: definitions/Catalogue/SpecialEuclideanGroups.lean
+  declarations:
+    - name: Catalogue.specialEuclideanGroupInverse
+      lines: [30, 35]
+      source: |-
+        /-- The inverse in `SE(n)`, `(A, b)⁻¹ := (Aᵀ, -Aᵀ b)`, on the coordinates of the motion. -/
+        noncomputable def specialEuclideanGroupInverse (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin (n * n + n)) R :=
+          let A := LieGroups.affineLinear R id
+          let b := LieGroups.affineTranslation R id
+          Fin.append (vecOfMatrix Aᵀ) (-(Aᵀ *ᵥ b))

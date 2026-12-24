@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002236
+kind: multilinear
+name: Unit octavian loop algebra associator
+slug: unit-octavian-loop-algebra-associator
+symbol: '(x, y, z)'
+
+summary: >-
+  The associator (xy)z - x(yz) of three elements of the algebra of the loop of the 240 unit
+  octavians, which measures the failure of associativity.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000613
+    bindings: {R: {parameter: R}}
+  - symbol: y
+    object: O000613
+    bindings: {R: {parameter: R}}
+  - symbol: z
+    object: O000613
+    bindings: {R: {parameter: R}}
+output:
+  symbol: w
+  object: O000613
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000613
+  bindings: {R: {parameter: R}}
+  operation: associator
+  description: 'The associator of three elements $x$, $y$, and $z$ of $R[O_{240}]$ is'
+  expression: >-
+    w \coloneqq (xy)z - x(yz)\,.
+
+relationships:
+  - type: derived-from
+    map: M002231
+    bindings: {R: {parameter: R}}
+    description: It is the difference of the two bracketings of a product of three factors.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OctavianUnitLoopAlgebra
+  path: definitions/Catalogue/OctavianUnitLoopAlgebra.lean
+  declarations:
+    - name: Catalogue.unitOctavianLoopAlgebraAssociator
+      lines: [51, 55]
+      source: |-
+        /-- The associator of `R[O_240]`, the trilinear map `(x, y, z) ↦ (xy)z - x(yz)`. -/
+        noncomputable def unitOctavianLoopAlgebraAssociator (R : Type*) [CommRing R] :
+            OctavianUnitLoopAlgebra R →ₗ[R] OctavianUnitLoopAlgebra R →ₗ[R] OctavianUnitLoopAlgebra R
+              →ₗ[R] OctavianUnitLoopAlgebra R :=
+          MagmaAlgebra.associatorMap (M := OctavianUnitLoop) R
+    - name: OpenTanuki.Structures.MagmaAlgebra.associatorMap
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [71, 74]
+      source: |-
+        /-- The trilinear associator is the difference between the two bracketings of the product. -/
+        noncomputable def MagmaAlgebra.associatorMap :
+            MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M :=
+          Hypercomplex.associatorMap R (MagmaAlgebra R M)

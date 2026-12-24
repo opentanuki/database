@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002826
+kind: multilinear
+name: SU(2) inverse
+slug: su2-inverse
+symbol: 'q \mapsto \bar{q}'
+
+summary: >-
+  The inverse in SU(2) in the coordinates of unit quaternions, the quaternion conjugate.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+
+parameters:
+  R:
+    type: field
+    domain: D000001
+    description: 'The real numbers.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000861
+    bindings: {R: {parameter: R}}
+    dimension: 4
+    description: >-
+      A point of $\mathrm{SU}(2)$, the coordinates $(a, b, c, d)$ of its unit quaternion.
+output:
+  symbol: '\bar{q}'
+  object: O000861
+  bindings: {R: {parameter: R}}
+  dimension: 4
+  description: >-
+    The inverse, the coordinates of the conjugate quaternion.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of $\mathrm{SU}(2)$ is stored by the coordinates of a quaternion $q = a + bi +
+    cj + dk$ of norm $q\bar{q} = 1$, so that its inverse is the conjugate, the linear map
+  expression: >-
+    q^{-1} \coloneqq \bar{q} = a - bi - cj - dk\,.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialUnitaryGroupSu2
+  path: definitions/Catalogue/SpecialUnitaryGroupSu2.lean
+  declarations:
+    - name: Catalogue.su2Inverse
+      lines: [47, 50]
+      source: |-
+        /-- The inverse in `SU(2)` in the coordinates of unit quaternions, the conjugate
+        `(a, b, c, d) ↦ (a, -b, -c, -d)`, as a linear map. -/
+        def su2Inverse (R : Type*) [CommRing R] : (Fin 4 → R) →ₗ[R] (Fin 4 → R) :=
+          Matrix.toLin' (Matrix.diagonal ![1, -1, -1, -1])

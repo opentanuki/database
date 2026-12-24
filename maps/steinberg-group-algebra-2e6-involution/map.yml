@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002075
+kind: multilinear
+name: Group algebra involution for the Steinberg groups of type 2E6
+slug: steinberg-group-algebra-2e6-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the Steinberg group ²E₆(q²), an involutive
+  anti-automorphism of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000557
+    bindings: {q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000557
+  bindings: {q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000557
+  bindings: {q: {parameter: q}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq {}^2E_6(q^2)$. The involution
+    sends each basis element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the Steinberg group {}^2E_6(q^2)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq
+      {}^2E_6(q^2)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SteinbergGroupAlgebras2E6
+  path: definitions/Catalogue/SteinbergGroupAlgebras2E6.lean
+  declarations:
+    - name: Catalogue.steinbergGroupAlgebra2e6Involution
+      lines: [56, 60]
+      source: |-
+        /-- The involution of `R[²E_6(q²)]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def steinbergGroupAlgebra2e6Involution (p f : ℕ) [Fact p.Prime] (R : Type*) [CommRing
+            R] :
+            SteinbergGroupAlgebras2E6 p f R →ₗ[R] SteinbergGroupAlgebras2E6 p f R :=
+          GroupTheory.invol

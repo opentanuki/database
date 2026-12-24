@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002824
+kind: polynomial
+name: Special unitary group multiplication
+slug: special-unitary-group-multiplication
+symbol: '(A + iB)(C + iD)'
+
+summary: >-
+  The group law of the special unitary group SU(n) in the coordinates of the real and
+  imaginary parts of the complex matrix entries.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+objects: [O000862]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the complex matrices.'
+  R:
+    type: field
+    domain: D000001
+    description: 'The real numbers.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, B)'
+    object: O000860
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: '2*n^2'}
+    description: >-
+      A point $A + iB$ of $\mathrm{SU}(n)$: the entries of $A$ and then of $B$.
+  - symbol: '(C, D)'
+    object: O000860
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: '2*n^2'}
+    description: >-
+      A point $C + iD$ of $\mathrm{SU}(n)$: the entries of $C$ and then of $D$.
+output:
+  symbol: '(AC - BD, AD + BC)'
+  object: O000860
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: '2*n^2'}
+  description: >-
+    The product: the entries of its real part and then of its imaginary part.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the special unitary group $\mathrm{SU}(n)$ is the real form
+    $\begin{pmatrix} A & -B \\ B & A \end{pmatrix}$ of a complex unitary matrix $A + iB$
+    of determinant $1$, stored by the entries of its real part $A$ followed by those of
+    its imaginary part $B$, which determine it. Since the inputs are points of the group,
+    the map is compared with other polynomial maps only at such points, where the defining
+    equations of the group may be used. The product of two points is the product of the
+    complex matrices,
+  expression: >-
+    (A + iB)(C + iD) \coloneqq (AC - BD) + i(AD + BC)\,.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialUnitaryGroups
+  path: definitions/Catalogue/SpecialUnitaryGroups.lean
+  declarations:
+    - name: Catalogue.specialUnitaryGroupMultiplication
+      lines: [21, 25]
+      source: |-
+        /-- The product `(A + iB)(C + iD) := (AC - BD) + i(AD + BC)` of points of `SU(n)` stored by their
+        real and imaginary parts. -/
+        noncomputable def specialUnitaryGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n * n) → MvPolynomial (Fin ((n * n + n * n) + (n * n + n * n))) R :=
+          unitaryGroupMultiplication n R
+    - name: Catalogue.unitaryGroupMultiplication
+      module: Catalogue.UnitaryGroups
+      path: definitions/Catalogue/UnitaryGroups.lean
+      lines: [25, 34]
+      source: |-
+        /-- The product `(A + iB)(C + iD) := (AC - BD) + i(AD + BC)` of points of `U(n)` stored by their
+        real and imaginary parts, on the entries of `A`, `B`, `C`, and `D` in this order, each in
+        row-major order. -/
+        noncomputable def unitaryGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n * n) → MvPolynomial (Fin ((n * n + n * n) + (n * n + n * n))) R :=
+          let A := matrixVariables R (n := n) (Fin.castAdd (n * n + n * n) ∘ Fin.castAdd (n * n))
+          let B := matrixVariables R (n := n) (Fin.castAdd (n * n + n * n) ∘ Fin.natAdd (n * n))
+          let C := matrixVariables R (n := n) (Fin.natAdd (n * n + n * n) ∘ Fin.castAdd (n * n))
+          let D := matrixVariables R (n := n) (Fin.natAdd (n * n + n * n) ∘ Fin.natAdd (n * n))
+          Fin.append (vecOfMatrix (A * C - B * D)) (vecOfMatrix (A * D + B * C))

@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002859
+kind: polynomial
+name: Heisenberg group adjoint action
+slug: heisenberg-group-adjoint-action
+symbol: '((x, y, z), (\xi, \upsilon, \zeta)) \mapsto (\xi, \upsilon, \zeta + x \cdot \upsilon - \xi \cdot y)'
+
+summary: >-
+  The adjoint action of the Heisenberg group H_{2m+1} on its Lie algebra h_{2m+1}, which
+  changes only the central coordinate.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: false
+operation: adjoint-action
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The number $m$ of pairs of noncommuting coordinates.'
+  R:
+    type: field
+    description: 'The base field.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(x, y, z)'
+    object: O000875
+    bindings: {m: {parameter: m}, R: {parameter: R}}
+    dimension: {expression: '2*m+1'}
+    description: >-
+      A point of $H_{2m+1}(R)$.
+  - symbol: '(\xi, \upsilon, \zeta)'
+    object: O000204
+    bindings: {m: {parameter: m}, F: {parameter: R}}
+    description: >-
+      An element of $\mathfrak{h}_{2m+1}(R)$ in the basis $x_1, \ldots, x_m, y_1, \ldots,
+      y_m, z$.
+output:
+  symbol: '\operatorname{Ad}_g(X)'
+  object: O000204
+  bindings: {m: {parameter: m}, F: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $g$ be the point of the Heisenberg group $H_{2m+1}(R)$ with coordinates $x, y \in
+    R^m$ and $z \in R$, and let $X$ be the element of the Heisenberg Lie algebra with
+    coordinates $\xi, \upsilon \in R^m$ and $\zeta \in R$, the matrix of the same shape
+    with zero diagonal. Since only the central coordinate changes, the adjoint action $X
+    \mapsto gXg^{-1}$ is
+  expression: >-
+    \operatorname{Ad}_g(\xi, \upsilon, \zeta) \coloneqq (\xi,\ \upsilon,\ \zeta + x \cdot
+    \upsilon - \xi \cdot y)\,.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HeisenbergGroups
+  path: definitions/Catalogue/HeisenbergGroups.lean
+  declarations:
+    - name: Catalogue.heisenbergGroupAdjointAction
+      lines: [56, 61]
+      source: |-
+        /-- The adjoint action of `H_{2m+1}` on `h_{2m+1}`,
+        `((x, y, z), (ξ, υ, ζ)) ↦ (ξ, υ, ζ + x ⬝ᵥ υ - ξ ⬝ᵥ y)`, on the coordinates of the point followed by
+        those of the Lie algebra element in the basis `x_1, …, x_m, y_1, …, y_m, z`. -/
+        noncomputable def heisenbergGroupAdjointAction (m : ℕ) (R : Type*) [CommRing R] :
+            Fin (m + m + 1) → MvPolynomial (Fin ((m + m + 1) + (m + m + 1))) R :=
+          heisenbergGroupConjugation m R
+    - name: Catalogue.heisenbergGroupConjugation
+      lines: [48, 54]
+      source: |-
+        /-- Conjugation in `H_{2m+1}`, `(x, y, z)(x', y', z')(x, y, z)⁻¹ := (x', y', z' + x ⬝ᵥ y' - x' ⬝ᵥ y)`,
+        on the coordinates of the conjugating point followed by those of the conjugated point. -/
+        noncomputable def heisenbergGroupConjugation (m : ℕ) (R : Type*) [CommRing R] :
+            Fin (m + m + 1) → MvPolynomial (Fin ((m + m + 1) + (m + m + 1))) R :=
+          let a := LieGroups.heisenbergParts R (Fin.castAdd (m + m + 1))
+          let b := LieGroups.heisenbergParts R (Fin.natAdd (m + m + 1))
+          LieGroups.heisenbergVector b.1 b.2.1 (b.2.2 + a.1 ⬝ᵥ b.2.1 - b.1 ⬝ᵥ a.2.1)

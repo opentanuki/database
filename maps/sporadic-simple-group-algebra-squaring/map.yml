@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002103
+kind: polynomial
+name: Group algebra squaring for the sporadic simple groups and the Tits group
+slug: sporadic-simple-group-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the group algebra of a sporadic simple group or the Tits
+  group $G$, the convolution of a function on the group with itself.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  G:
+    type: string
+    description: 'The group: one of the twenty-six sporadic simple groups or the Tits group, named as in its record.'
+    constraints: ['G is one of M11, M12, M22, M23, M24, J1, J2, J3, J4, HS, McL, He, Ru, Suz, O''N, Co3, Co2, Co1, HN, Ly, Th, Fi22, Fi23, Fi24'', B, M, and the Tits group 2F4(2)''.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000562
+    bindings: {G: {parameter: G}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000562
+  bindings: {G: {parameter: G}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000562
+  bindings: {G: {parameter: G}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq G$. The coefficients of the
+    square of $x$ are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,x_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000685
+    bindings: {G: {parameter: G}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq G$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SporadicSimpleGroupAlgebras
+  path: definitions/Catalogue/SporadicSimpleGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.sporadicSimpleGroupAlgebraSquaring
+      lines: [180, 184]
+      source: |-
+        /-- Squaring `x ↦ x^2` in `R[G]`: the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}` of `x^2` in the basis listed
+        by `e`, as polynomials in those of `x`. -/
+        noncomputable def sporadicSimpleGroupAlgebraSquaring (G : SporadicSimpleGroupAlgebras.Name) (R : Type*) [CommRing R] {N : ℕ}
+            (e : SporadicSimpleGroupAlgebras.group G ≃ Fin N) : Fin N → MvPolynomial (Fin N) R :=
+          diagonalPolynomial (SporadicSimpleGroupAlgebras.basis G R e) (SporadicSimpleGroupAlgebras.basis G R e) (LinearMap.mul R (SporadicSimpleGroupAlgebras G R))

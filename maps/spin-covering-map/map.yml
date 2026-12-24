@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002833
+kind: polynomial
+name: Spin covering map
+slug: spin-covering-map
+symbol: 'x \mapsto (v \mapsto xv\bar{x})'
+
+summary: >-
+  The double covering of the special orthogonal group by the spin group Spin(p, q), which
+  sends x to the matrix of v -> x v conj(x) on vectors, quadratic in the coordinates of x.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [2]
+  homogeneous: true
+operation: covering-map
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: 'The number $p$ of generators whose square is $1$.'
+  q:
+    type: nonnegative-integer
+    description: 'The number $q$ of generators whose square is $-1$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+    constraints: ['$2$ is invertible in $R$.']
+
+base_ring: R
+
+inputs:
+  - symbol: 'x'
+    object: O000865
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    dimension: {expression: '2^(p+q)'}
+    description: >-
+      An element of $\mathrm{Spin}(p, q)_R$, its coordinates in the basis of blades.
+output:
+  symbol: 'M(x)'
+  object: O000857
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  dimension: {expression: '(p+q)^2'}
+  description: >-
+    The matrix of $v \mapsto xv\bar{x}$, a point of $\mathrm{SO}(p, q)_R$, its entries in
+    row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $m \coloneqq p + q$, let $x$ be an element of the spin group $\mathrm{Spin}(p,
+    q)_R$, stored by its coordinates in the basis of blades of $Cl_{p,q}(R)$, and identify
+    a vector $v \in R^m$ with $\sum_i v_ie_i$. The conjugation $v \mapsto xv\bar{x}$ maps
+    vectors to vectors, and its matrix $M(x)$ has as column $j$ the coordinates of
+    $xe_j\bar{x}$ at the generators. Since the inputs are points of the group, the map is
+    compared with other polynomial maps only at such points, where the defining equations
+    of the group may be used. The covering map is
+  expression: >-
+    M(x)_{ij} \coloneqq \text{the coefficient of } e_i \text{ in } xe_j\bar{x}\,.
+
+relationships:
+  - type: uses
+    map: M000327
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    description: >-
+      It computes the products $xe_j\bar{x}$ in the Clifford algebra.
+
+references: [P000334, P001414]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpinGroups
+  path: definitions/Catalogue/SpinGroups.lean
+  declarations:
+    - name: Catalogue.spinCoveringMap
+      lines: [58, 63]
+      source: |-
+        /-- The covering map of `Spin(p, q)` onto the special orthogonal group of the signature form, the
+        matrix of `v ↦ α(x) v x̄` on vectors (which is `v ↦ x v x̄` for the even elements of the group), its
+        entries in row-major order as quadratic polynomials in the coordinates of `x`. -/
+        noncomputable def spinCoveringMap (p q : ℕ) (R : Type*) [CommRing R] [Invertible (2 : R)] :
+            Fin ((p + q) * (p + q)) → MvPolynomial (Fin (2 ^ (p + q))) R :=
+          MatrixAlgGroup.twistedPoly (LieGroups.signature p q R)

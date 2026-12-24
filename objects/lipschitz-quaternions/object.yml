@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000966
+name: Lipschitz quaternions
+slug: lipschitz-quaternions
+symbol: '\mathcal{L}'
+aliases:
+  - Lipschitz integers
+  - Integral quaternions with integer coordinates
+summary: >-
+  The ring of quaternions a + bi + cj + dk with integer coordinates, an order of the rational
+  quaternions of index two in the Hurwitz quaternions, whose eight units form the quaternion unit
+  group Q8.
+tags: [ring, quaternion-algebra]
+structure: ring
+families: [F000414]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+
+construction:
+  type: generators-and-relations
+  coefficient_ring: D000002
+  definition: |
+    The Lipschitz quaternions form the ring
+    $\mathcal{L} \coloneqq \{a + bi + cj + dk : a, b, c, d \in \mathbb{Z}\}$ of quaternions with
+    integer coordinates, free over $\mathbb{Z}$ with basis $1, i, j, k$, in which
+    $i^2 = j^2 = k^2 = ijk = -1$, so that $ij = -ji = k$, $jk = -kj = i$, and $ki = -ik = j$. The
+    norm $N(a + bi + cj + dk) \coloneqq a^2 + b^2 + c^2 + d^2$ is multiplicative, and the units are
+    the eight elements $\pm 1, \pm i, \pm j, \pm k$ of norm one, which form the quaternion unit
+    group $Q_8$. The ring $\mathcal{L}$ is an order of the rational quaternions but not a maximal
+    one: it has index two in the Hurwitz quaternions.
+
+dimension: 4
+basis: ['1', 'i', 'j', 'k']
+
+references: [P000450, P001123]
+
+relationships:
+  - type: specialization-of
+    object: O000004
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the algebra of quaternions over the integers.
+  - type: subalgebra-of
+    object: O000967
+    bindings: {R: {parameter: R}}
+    description: >-
+      The Lipschitz quaternions form a subring of index two in the Hurwitz quaternions.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: integral-quaternions-and-octonions-properties, node: lip-unital}
+  - property: associative
+    value: true
+    justification: Quaternion multiplication is associative.
+    proof: {graph: integral-quaternions-and-octonions-properties, node: lip-associative}
+  - property: commutative
+    value: false
+    justification: 'The units satisfy $ij = k$ and $ji = -k$.'
+    proof: {graph: integral-quaternions-and-octonions-properties, node: lip-not-commutative}
+  - property: division-ring
+    value: false
+    justification: 'The element $2$ has no inverse, since $1/2$ is not a Lipschitz quaternion.'
+    proof: {graph: integral-quaternions-and-octonions-properties, node: lip-not-division-ring}
+  - property: noetherian
+    value: true
+    justification: >-
+      The ring is a finitely generated module over the noetherian ring $\mathbb{Z}$, so every left
+      or right ideal is finitely generated.
+    proof: {graph: integral-quaternions-and-octonions-properties, node: lip-noetherian}
+  - property: finite
+    value: false
+    justification: The integers are infinitely many distinct elements.
+    proof: {graph: integral-quaternions-and-octonions-properties, node: lip-infinite}
+
+links:
+  Hurwitz quaternion, Wikipedia: https://en.wikipedia.org/wiki/Hurwitz_quaternion
+  Lipschitz Integer, Wolfram MathWorld: https://mathworld.wolfram.com/LipschitzInteger.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.LipschitzQuaternions
+  path: definitions/Catalogue/LipschitzQuaternions.lean
+  declarations:
+    - name: Catalogue.LipschitzQuaternions
+      lines: [13, 15]
+      source: |-
+        /-- The Lipschitz quaternions `a + bi + cj + dk` with integer coordinates, the quaternions over `ℤ`. -/
+        abbrev LipschitzQuaternions : Type :=
+          Quaternions ℤ
+    - name: Catalogue.LipschitzQuaternions.basis
+      lines: [17, 19]
+      source: |-
+        /-- The basis `1, i, j, k` of the Lipschitz quaternions. -/
+        noncomputable def LipschitzQuaternions.basis : Basis (Fin 4) ℤ LipschitzQuaternions :=
+          Quaternions.basis ℤ

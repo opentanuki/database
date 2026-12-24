@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000620
+name: Affine quasigroups
+slug: affine-quasigroups
+symbol: '\mathrm{Aff}(A; a, b, c)'
+aliases:
+  - Linear quasigroups over commutative rings
+  - Medial quasigroups over rings
+summary: >-
+  The quasigroups on a finite commutative ring A with the product x·y = ax + by + c for units a
+  and b, which are medial and isotopic to the additive group of A.
+tags:
+  - quasigroup
+structure: quasigroup
+families: [F000330]
+
+parameters:
+  A:
+    type: other
+    description: 'A finite commutative ring with identity, such as $\mathbb{Z}/n$ or $\mathbb{F}_q$.'
+  a:
+    type: other
+    description: 'A unit of A, the coefficient of the left factor.'
+  b:
+    type: other
+    description: 'A unit of A, the coefficient of the right factor.'
+  c:
+    type: other
+    description: 'An element of A, the constant term.'
+
+construction:
+  type: formula
+  definition: |
+    Let $A$ be a finite commutative ring with identity, let $a, b \in A$ be units, and let $c
+    \in A$. The affine quasigroup $\mathrm{Aff}(A; a, b, c)$ is the set $A$ of order $|A|$ with
+    the product
+
+    $$x \cdot y \coloneqq ax + by + c\,.$$
+
+    Its left and right divisions are $x \backslash y = b^{-1}(y - ax - c)$ and $x / y = a^{-1}(x
+    - by - c)$. The maps $\alpha(x) \coloneqq ax$, $\beta(y) \coloneqq by + c$, and the identity
+    of $A$ form an isotopy from the additive group of $A$, since $x \cdot y = \alpha(x) +
+    \beta(y)$, so the structure tensor of $\mathrm{Aff}(A; a, b, c)$ is equivalent to that of
+    the group $(A, +)$. The Toyoda-Bruck theorem shows that, over abelian groups, such
+    quasigroups are exactly the medial quasigroups.
+
+references: [P001121, P001122, P001110]
+
+properties:
+  - property: medial
+    value: true
+    justification: >-
+      Both $(x \cdot y) \cdot (z \cdot w)$ and $(x \cdot z) \cdot (y \cdot w)$ equal $a^2x +
+      ab(y + z) + b^2w + (a + b + 1)c$, because $A$ is commutative.
+    references: [P001121, P001122]
+    proof: {graph: affine-quasigroups-properties, node: aff-medial}
+  - property: idempotent
+    value: true
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a + b = 1$ and $c = 0$'}
+    justification: 'Then $x \cdot x = (a + b)x + c = x$.'
+    proof: {graph: affine-quasigroups-properties, node: aff-idempotent-iff}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a = b$'}
+    justification: 'Then $x \cdot y = a(x + y) + c = y \cdot x$.'
+    proof: {graph: affine-quasigroups-properties, node: aff-commutative-iff}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a = b = 1$'}
+    justification: >-
+      Then $x \cdot y = x + y + c$ is a group operation, isomorphic to $(A, +)$ by $x \mapsto
+      x + c$.
+    proof: {graph: affine-quasigroups-properties, node: aff-associative-iff}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a = b = 1$'}
+    justification: 'Then $-c$ is an identity, since $x \cdot (-c) = x = (-c) \cdot x$.'
+    proof: {graph: affine-quasigroups-properties, node: aff-unital-iff}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a \neq b$'}
+    justification: >-
+      Then $1 \cdot 0 = a + c$ differs from $0 \cdot 1 = b + c$.
+    proof: {graph: affine-quasigroups-properties, node: aff-commutative-iff}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a \neq 1$ or $b \neq 1$'}
+    justification: >-
+      Comparing $(x \cdot y) \cdot z = a^2x + aby + bz + (a + 1)c$ with $x \cdot (y \cdot z) = ax +
+      aby + b^2z + (b + 1)c$ at $(x, y, z) = (1, 0, 0)$, $(0, 0, 1)$, and $(0, 0, 0)$ gives $a^2 =
+      a$ and $b^2 = b$, so the units $a$ and $b$ would both be $1$.
+    proof: {graph: affine-quasigroups-properties, node: aff-associative-iff}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a \neq 1$ or $b \neq 1$'}
+    justification: >-
+      An identity $e$ satisfies $e \cdot x = ae + bx + c = x$ and $x \cdot e = ax + be + c = x$ for
+      $x = 0$ and $x = 1$, which gives $b = 1$ and $a = 1$.
+    proof: {graph: affine-quasigroups-properties, node: aff-unital-iff}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineQuasigroups
+  path: definitions/Catalogue/AffineQuasigroups.lean
+  declarations:
+    - name: Catalogue.AffineQuasigroups
+      lines: [16, 18]
+      source: |-
+        /-- The affine quasigroup `Aff(A; a, b, c)`: a copy of the commutative ring `A` with the product
+        `x · y := ax + by + c` for units `a, b` and an element `c` of `A`. -/
+        def AffineQuasigroups (A : Type*) [CommRing A] (_a _b : Aˣ) (_c : A) : Type _ := A
+    - name: Catalogue.AffineQuasigroups.instQuasigroup
+      lines: [30, 49]
+      source: |-
+        /-- The product `x · y := ax + by + c` and the divisions `x \ y := b⁻¹(y - ax - c)` and
+        `x / y := a⁻¹(x - by - c)`. -/
+        instance : Quasigroup (AffineQuasigroups A a b c) where
+          mul x y := mk a b c (a * val a b c x + b * val a b c y + c)
+          ldiv x y := mk a b c (↑b⁻¹ * (val a b c y - a * val a b c x - c))
+          rdiv x y := mk a b c (↑a⁻¹ * (val a b c x - b * val a b c y - c))
+          mul_ldiv x y := by
+            change (a : A) * val a b c x + b * (↑b⁻¹ * (val a b c y - a * val a b c x - c)) + c = val a b c y
+            rw [← mul_assoc, Units.mul_inv, one_mul]
+            ring
+          ldiv_mul x y := by
+            change (↑b⁻¹ : A) * ((a * val a b c x + b * val a b c y + c) - a * val a b c x - c) = val a b c y
+            rw [show (a : A) * val a b c x + b * val a b c y + c - a * val a b c x - c = b * val a b c y by ring, ← mul_assoc, Units.inv_mul, one_mul]
+          rdiv_mul x y := by
+            change (a : A) * (↑a⁻¹ * (val a b c x - b * val a b c y - c)) + b * val a b c y + c = val a b c x
+            rw [← mul_assoc, Units.mul_inv, one_mul]
+            ring
+          mul_rdiv x y := by
+            change (↑a⁻¹ : A) * ((a * val a b c x + b * val a b c y + c) - b * val a b c y - c) = val a b c x
+            rw [show (a : A) * val a b c x + b * val a b c y + c - b * val a b c y - c = a * val a b c x by ring, ← mul_assoc, Units.inv_mul, one_mul]
+    - name: Catalogue.AffineQuasigroups.equiv
+      lines: [60, 61]
+      source: |-
+        /-- The numbering of `Aff(A; a, b, c)` by a numbering `e` of `A`. -/
+        def equiv {N : ℕ} (e : A ≃ Fin N) : AffineQuasigroups A a b c ≃ Fin N := e

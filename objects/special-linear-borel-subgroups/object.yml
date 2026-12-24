@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000873
+name: Borel subgroups of special linear groups
+slug: special-linear-borel-subgroups
+symbol: 'B_n(R) \cap \mathrm{SL}_n(R)'
+aliases:
+  - 'Upper triangular matrices of determinant one'
+summary: >-
+  The Borel subgroup of SL_n, the upper triangular n by n matrices of determinant 1, an
+  affine algebraic group over a commutative ring R whose Lie algebra is the trace-zero
+  upper triangular matrices.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000394]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. For every commutative $R$-algebra $S$, the Borel subgroup
+    $B_n(S) \cap \mathrm{SL}_n(S)$ of the special linear group is the group of the upper
+    triangular $n \times n$ matrices $U$ over $S$ with
+
+    $$u_{11}u_{22}\cdots u_{nn} = 1\,.$$
+
+    Its coordinates are the $n(n+1)/2$ entries $u_{ij}$ with $i \leq j$, ordered by rows.
+    In these coordinates the group law is the product of upper triangular matrices and
+    the inverse is the adjugate, $U^{-1} = \operatorname{adj}(U)$, a polynomial of degree
+    $n - 1$ in the entries. Its Lie algebra consists of the upper triangular matrices of
+    trace zero, which is the Lie algebra $\mathfrak{b}_n(F)$ over a field $F$, whereas the
+    Lie algebra of the Borel subgroup of $\mathrm{GL}_n$ contains all upper triangular
+    matrices.
+
+references: [P001400, P001401]
+
+relationships:
+  - type: derived-from
+    object: O000872
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Borel subgroup of $\mathrm{SL}_n(R)$ is the subgroup of determinant $1$ of the
+      Borel subgroup $B_n(R)$ of $\mathrm{GL}_n(R)$.
+  - type: derived-from
+    object: O000851
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Borel subgroup of $\mathrm{SL}_n(R)$ is the subgroup of the special linear group
+      $\mathrm{SL}_n(R)$ of the upper triangular matrices.
+
+properties:
+  - property: solvable
+    value: true
+    justification: >-
+      It is a subgroup of the solvable group of invertible upper triangular matrices.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: slb-solvable}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The matrices $I + E_{12}$ and $I + E_{23}$ have determinant $1$ and do not commute.
+    references: [P001401]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: slb-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, it is the product of the torus of diagonal
+      matrices of determinant $1$ and the affine space of strictly upper triangular
+      entries as a variety.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: slb-connected}
+  - property: reductive
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, the unitriangular matrices form a connected
+      unipotent normal subgroup, which is not trivial when $n \geq 2$.
+    references: [P001400]
+    proof: {graph: triangular-and-heisenberg-groups-properties, node: borel-sl-not-reductive}
+
+links:
+  Borel subgroup, Wikipedia: https://en.wikipedia.org/wiki/Borel_subgroup
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialLinearBorelSubgroups
+  path: definitions/Catalogue/SpecialLinearBorelSubgroups.lean
+  declarations:
+    - name: Catalogue.SpecialLinearBorelSubgroups
+      lines: [18, 22]
+      source: |-
+        /-- The Borel subgroup of `SL_n` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the upper triangular `n × n` matrices over `S` of determinant `1`. -/
+        noncomputable abbrev SpecialLinearBorelSubgroups (n : ℕ) (R : Type u) [CommRing R] :
+            MatrixAlgGroup.{u, v} R n :=
+          MatrixAlgGroup.borelSpecialLinear.{u, v} (R := R) (n := n)

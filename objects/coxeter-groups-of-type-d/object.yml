@@ -1,0 +1,201 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000720
+name: Coxeter groups of type D
+slug: coxeter-groups-of-type-d
+symbol: 'W(D_n)'
+aliases:
+  - 'Groups of even signed permutations'
+  - 'Weyl groups of type D_n'
+summary: >-
+  The Coxeter groups W(D_n) of order 2^(n-1) n!, the signed permutations of n letters with an
+  even number of sign changes, a subgroup of index two of the hyperoctahedral group.
+tags:
+  - group
+  - permutation-group
+structure: group
+families: [F000365]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The number $n$ of letters.'
+    constraints: ['The number n is at least 2.']
+
+construction:
+  type: formula
+  definition: |
+    Let $n \geq 2$, and let $W(B_n) = C_2 \wr S_n$ be the hyperoctahedral group of the
+    signed permutations $(\varepsilon; \sigma)$ with $\varepsilon \in \{\pm 1\}^n$. The
+    Coxeter group of type $D_n$ is its subgroup
+
+    $$W(D_n) \coloneqq \{(\varepsilon; \sigma) \in W(B_n) : \varepsilon_1\varepsilon_2
+    \cdots \varepsilon_n = 1\}$$
+
+    of the signed permutations with an even number of sign changes, of index two and order
+    $2^{n-1}\,n!$.
+
+    It is the Coxeter group of type $D_n$: the transpositions $s_i \coloneqq (i\ i{+}1)$ for
+    $1 \leq i < n$ and the element $s_n$ that swaps the last two coordinates and changes both
+    of their signs generate it, with the defining relations $s_i^2 = 1$, $(s_is_{i+1})^3 =
+    1$ for $1 \leq i \leq n - 2$, $(s_{n-2}s_n)^3 = 1$, and $(s_is_j)^2 = 1$ for every other
+    pair, so that its Coxeter diagram is a path $s_1, \ldots, s_{n-1}$ with $s_n$ attached
+    to $s_{n-2}$. The group $W(D_2)$ is the Klein four-group, $W(D_3)$ is isomorphic to the
+    symmetric group $S_4 = W(A_3)$, and $W(D_4)$ of order $192$ has the triality symmetry of
+    its diagram.
+
+order: {expression: '2^(n-1)*factorial(n)', latex: '2^{n-1}\,n!'}
+
+references: [P000404]
+
+relationships:
+  - type: specialization-of
+    object: O000880
+    bindings: {Gamma: {literal: 'the Coxeter matrix of type D_n'}}
+    description: >-
+      The group $W(D_n)$ is the Coxeter group $W_\Gamma$ of the Coxeter matrix of type
+      $D_n$.
+  - type: derived-from
+    object: O000719
+    bindings: {n: {parameter: n}}
+    description: >-
+      The Coxeter group $W(D_n)$ is the subgroup of index two of the hyperoctahedral group
+      $W(B_n)$ of the signed permutations with an even number of sign changes.
+  - type: specialization-of
+    object: O000728
+    bindings: {m: 2, p: 2, n: {parameter: n}}
+    description: >-
+      The Coxeter group $W(D_n)$ is the complex reflection group $G(2, 2, n)$.
+  - type: isomorphic-to
+    object: O000705
+    bindings: {n: 2}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+    description: >-
+      The Coxeter group $W(D_2)$ is the Klein four-group, the dihedral group $D_2$.
+  - type: isomorphic-to
+    object: O000717
+    bindings: {n: 4}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 3}
+    description: >-
+      The Coxeter group $W(D_3)$ of order $24$ is the symmetric group $S_4$.
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+    justification: >-
+      The group $W(D_2)$ is the Klein four-group.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The generators $s_1$ and $s_2$ have a product of order three, so they do not commute.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-not-abelian}
+  - property: cyclic
+    value: false
+    justification: >-
+      The group $W(D_2)$ is the Klein four-group, and $W(D_n)$ is not abelian for $n \geq 3$.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-not-cyclic}
+  - property: nilpotent
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+    justification: >-
+      The group $W(D_2)$ is abelian.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-nilpotent}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The quotient by the normal subgroup of the sign vectors is the symmetric group $S_n$,
+      which is not nilpotent for $n \geq 3$.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-not-nilpotent}
+  - property: supersolvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+    justification: >-
+      The group $W(D_2)$ is abelian.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-supersolvable}
+  - property: supersolvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The group $W(D_n)$ maps onto $S_n$, which is not supersolvable for $n \geq 4$, and
+      $W(D_3)$ is isomorphic to $S_4$; quotients of supersolvable groups are supersolvable.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-not-supersolvable}
+  - property: solvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 4}
+    justification: >-
+      The normal subgroup of the sign vectors is abelian and the quotient $S_n$ is solvable for
+      $n \leq 4$.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-solvable}
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 5}
+    justification: >-
+      The quotient $S_n$ is not solvable for $n \geq 5$.
+    references: [P001300]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-not-solvable}
+  - property: simple
+    value: false
+    justification: >-
+      For $n \geq 3$ the even sign vectors form a proper nontrivial normal subgroup, and
+      $W(D_2)$ is the Klein four-group.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-not-simple}
+  - property: perfect
+    value: false
+    justification: >-
+      The sign of the permutation $\sigma$ is a homomorphism onto $\{\pm 1\}$, so the derived
+      subgroup is proper.
+    references: [P000404]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: wdn-not-perfect}
+
+links:
+  Coxeter group, Wikipedia: https://en.wikipedia.org/wiki/Coxeter_group
+  Hyperoctahedral group, Wikipedia: https://en.wikipedia.org/wiki/Hyperoctahedral_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CoxeterGroupsOfTypeD
+  path: definitions/Catalogue/CoxeterGroupsOfTypeD.lean
+  declarations:
+    - name: Catalogue.CoxeterGroupsOfTypeD
+      lines: [35, 37]
+      source: |-
+        /-- The Coxeter group `W(D_n)` of the signed permutations of `n` letters with an even number of sign
+        changes. -/
+        abbrev CoxeterGroupsOfTypeD (n : ℕ) : Type := ↥(CoxeterGroupsOfTypeD.evenSigns n)
+    - name: Catalogue.CoxeterGroupsOfTypeD.evenSigns
+      lines: [18, 29]
+      source: |-
+        /-- The signed permutations `(ε; σ)` of `n` letters with `ε_1 ⋯ ε_n = 1`, the subgroup `W(D_n)` of
+        `W(B_n)`. -/
+        def CoxeterGroupsOfTypeD.evenSigns (n : ℕ) : Subgroup (HyperoctahedralGroups n) where
+          carrier := {w | ∏ i, w.left i = 1}
+          one_mem' := by simp
+          mul_mem' := fun {v w} hv hw => by
+            simp only [Set.mem_ofPred_eq, SemidirectProduct.mul_left, Pi.mul_apply, CoxeterGroupsOfTypeD.arrow_apply,
+              Finset.prod_mul_distrib] at hv hw ⊢
+            rw [hv, one_mul, Equiv.prod_comp (v.right⁻¹) (fun i => w.left i), hw]
+          inv_mem' := fun {w} hw => by
+            simp only [Set.mem_ofPred_eq, SemidirectProduct.inv_left, CoxeterGroupsOfTypeD.arrow_apply, Pi.inv_apply] at hw ⊢
+            rw [Equiv.prod_comp (w.right⁻¹⁻¹) (fun i => (w.left i)⁻¹), Finset.prod_inv_distrib, hw, inv_one]

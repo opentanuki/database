@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002434
+kind: multilinear
+name: Group algebra conjugation action for the complex reflection groups G(m, p, n)
+slug: complex-reflection-group-algebra-conjugation-action
+symbol: 'x \triangleright y'
+
+summary: >-
+  The bilinear extension of the conjugation action (g, h) ↦ ghg⁻¹ of the group G(m, p,
+  n) to its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The order $m$ of the roots of unity that occur as entries.'
+  p:
+    type: positive-integer
+    description: 'The divisor $p$ of $m$, the index in $G(m, 1, n)$.'
+    constraints: ['The number p divides m.']
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000766
+    bindings: {m: {parameter: m}, p: {parameter: p}, n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000766
+    bindings: {m: {parameter: m}, p: {parameter: p}, n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000766
+  bindings: {m: {parameter: m}, p: {parameter: p}, n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000766
+  bindings: {m: {parameter: m}, p: {parameter: p}, n: {parameter: n}, R: {parameter: R}}
+  operation: conjugation-action
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{h \in G} y_he_h$ for $G \coloneqq G(m,
+    p, n)$. The conjugation action sends $(e_g, e_h)$ to $e_{ghg^{-1}}$, so the coefficients
+    of its value are, for $k \in G$,
+  expression: >-
+    z_k \coloneqq \sum_{g \in G} x_g\,y_{g^{-1}kg}\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ComplexReflectionGroupAlgebras
+  path: definitions/Catalogue/ComplexReflectionGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.complexReflectionGroupAlgebraConjugationAction
+      lines: [43, 46]
+      source: |-
+        /-- The conjugation action of `R[G]`, the bilinear map that sends `(e_g, e_h)` to `e_{ghg⁻¹}`. -/
+        noncomputable def complexReflectionGroupAlgebraConjugationAction (m p n : ℕ) [NeZero m] [Fact (p ∣ m)] (R : Type*) [CommRing R] :
+            ComplexReflectionGroupAlgebras m p n R →ₗ[R] ComplexReflectionGroupAlgebras m p n R →ₗ[R] ComplexReflectionGroupAlgebras m p n R :=
+          GroupTheory.conjAction

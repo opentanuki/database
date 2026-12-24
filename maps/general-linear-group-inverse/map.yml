@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002801
+kind: polynomial
+name: General linear group inverse
+slug: general-linear-group-inverse
+symbol: '(A, \delta) \mapsto (\delta\operatorname{adj}(A), \det A)'
+
+summary: >-
+  The inverse in the general linear group GL_n in the coordinates of an algebraic group,
+  where the inverse determinant makes it a polynomial map.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n'}
+  multidegree: [{expression: 'n'}]
+  homogeneous: true
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, \delta)'
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+1'}
+    description: >-
+      A point of $\mathrm{GL}_n(R)$: the entries of $A$ in row-major order, followed by
+      $\delta = (\det A)^{-1}$.
+output:
+  symbol: '(A^{-1}, \det A)'
+  object: O000850
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+1'}
+  description: >-
+    The inverse: the entries of $A^{-1}$ in row-major order, followed by the inverse $\det
+    A$ of its determinant.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the general linear group $\mathrm{GL}_n(R)$ has the coordinates of an
+    invertible matrix $A$, its entries in row-major order, followed by $\delta \coloneqq
+    (\det A)^{-1}$, and $\operatorname{adj}(A)$ denotes the adjugate of $A$. Since
+    $A\operatorname{adj}(A) = (\det A)I$, the inverse of a point is
+  expression: >-
+    (A, \delta)^{-1} \coloneqq (\delta\operatorname{adj}(A),\ \det A)\,.
+
+relationships:
+  - type: uses
+    map: M001101
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It multiplies the adjugate of $A$ by the inverse determinant $\delta$.
+  - type: uses
+    map: M000638
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      Its last coordinate is the determinant of $A$.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralLinearGroups
+  path: definitions/Catalogue/GeneralLinearGroups.lean
+  declarations:
+    - name: Catalogue.generalLinearGroupInverse
+      lines: [34, 38]
+      source: |-
+        /-- The inverse in `GL_n`, `(A, δ)⁻¹ := (δ adj(A), det A)`, on the entries of `A` in row-major
+        order followed by `δ = (det A)⁻¹`. -/
+        noncomputable def generalLinearGroupInverse (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + 1) → MvPolynomial (Fin (n * n + 1)) R :=
+          MatrixAlgGroup.invPoly R n

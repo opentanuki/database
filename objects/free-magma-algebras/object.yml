@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000631
+name: Free magma algebras
+slug: free-magma-algebras
+symbol: 'R\{X_k\}'
+summary: >-
+  The free nonassociative algebras on k generators, the magma algebras of the free magmas, graded
+  by the degree of words.
+tags:
+  - algebra
+  - nonassociative-algebra
+  - free-structure
+structure: algebra
+families: [F000345]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $M_k$ be the free magma of the nonassociative words in the letters $x_1, \ldots, x_k$.
+    The magma algebra $R\{X_k\} \coloneqq R[M_k]$ over a commutative ring $R$ with identity is
+    the free $R$-module with basis $[u]$ for the words $u$ and the product $[u][v] \coloneqq
+    [uv]$, extended bilinearly. It is the free nonassociative algebra on $x_1, \ldots, x_k$
+    without identity, and it is graded by degree: the words of degree $m$ span a component $V_m$
+    of dimension $C_{m-1}k^m$, with $C_j$ the Catalan number, and $V_aV_b \subseteq V_{a+b}$.
+
+    The product of $R\{X_k\}$ maps each pair of basis words of degrees $a$ and $b$ to a
+    different basis word of degree $a + b$, so its restriction $V_a \times V_b \to V_{a+b}$ is
+    the direct sum, over the $C_{a-1}C_{b-1}$ pairs of bracketings, of copies of the
+    concatenation of words of lengths $a$ and $b$.
+
+references: [P001127]
+
+relationships:
+  - type: algebra-of
+    object: O000630
+    bindings: {k: {parameter: k}}
+    description: >-
+      It is the magma algebra of the free magma $M_k$, with the elements of the magma as its
+      basis.
+
+properties:
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The free magma is not associative, and over a nonzero ring the basis elements are
+      independent, so $([x_1][x_1])[x_1] \ne [x_1]([x_1][x_1])$.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fma-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The free magma is not commutative, and over a nonzero ring the basis elements are
+      independent, so the products of $[x_1]$ and $[x_1][x_1]$ in the two orders differ.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fma-not-commutative}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      No product of two words is a letter, so the coefficient of $[x_1]$ in $u[x_1]$ is $0$ for
+      every $u$, and no element is a left identity.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: fma-not-unital}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeMagmaAlgebras
+  path: definitions/Catalogue/FreeMagmaAlgebras.lean
+  declarations:
+    - name: Catalogue.FreeMagmaAlgebras
+      lines: [14, 17]
+      source: |-
+        /-- The free magma algebra `R{X_k}`: the magma algebra over `R` of the free magma on `k`
+        letters. -/
+        abbrev FreeMagmaAlgebras (k : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (FreeMagmas k)
+    - name: Catalogue.FreeMagmaAlgebras.basis
+      lines: [19, 22]
+      source: |-
+        /-- The basis `[u]` of `R{X_k}`, indexed by the nonassociative words `u`. -/
+        noncomputable def FreeMagmaAlgebras.basis (k : ℕ) (R : Type*) [CommRing R] :
+            Basis (FreeMagmas k) R (FreeMagmaAlgebras k R) :=
+          MonoidAlgebra.basis (FreeMagmas k) R
+    - name: Catalogue.FreeMagmas
+      module: Catalogue.FreeMagmas
+      path: definitions/Catalogue/FreeMagmas.lean
+      lines: [11, 13]
+      source: |-
+        /-- The free magma `M_k` on `k` letters: the nonassociative words in the letters `x_1, …, x_k`,
+        numbered `0, …, k - 1`, with the product `u · v := (uv)`. -/
+        abbrev FreeMagmas (k : ℕ) : Type := FreeMagma (Fin k)

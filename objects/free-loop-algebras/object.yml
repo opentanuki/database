@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000617
+name: Free loop algebras
+slug: free-loop-algebras
+symbol: 'R[\mathcal{FL}_k]'
+summary: The infinite-dimensional loop algebras of the free loops on k generators.
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+  - free-structure
+structure: algebra
+families: [F000186]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $\mathcal{FL}_k$ be the free loop on $k$ generators. The loop algebra
+    $R[\mathcal{FL}_k]$ over a commutative ring $R$ with identity is the free $R$-module with
+    basis $[x]$ for $x \in \mathcal{FL}_k$ and the product $[x][y] \coloneqq [xy]$, extended
+    bilinearly. It has infinite dimension.
+
+references: [P001109]
+
+relationships:
+  - type: algebra-of
+    object: O000616
+    bindings: {k: {parameter: k}}
+    description: >-
+      It is the loop algebra of the free loop $\mathcal{FL}_k$, with the elements of the loop
+      as its basis.
+
+properties:
+  - property: unital
+    value: true
+    justification: 'The basis element $[1]$ of the identity is the identity.'
+    proof: {graph: free-loops-and-quasigroups-properties, node: fla-unital}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The free loop is not associative, and over a nonzero ring the basis elements are
+      independent, so a nonassociative triple of the loop gives a nonassociative triple of
+      basis elements.
+    proof: {graph: free-loops-and-quasigroups-properties, node: fla-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The free loop is not commutative, and over a nonzero ring the basis elements are
+      independent, so two noncommuting elements give noncommuting basis elements.
+    proof: {graph: free-loops-and-quasigroups-properties, node: fla-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeLoopAlgebras
+  path: definitions/Catalogue/FreeLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.FreeLoopAlgebras
+      lines: [12, 16]
+      source: |-
+        /-- The loop algebra `R[FL_k]` of the free loop `FL_k` on `k` generators, over a commutative
+        ring `R`:
+        the free `R`-module with basis `[x]` for the elements `x` and the product `[x][y] := [xy]`. -/
+        abbrev FreeLoopAlgebras (k : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (FreeLoops k)
+    - name: Catalogue.FreeLoopAlgebras.basis
+      lines: [18, 21]
+      source: |-
+        /-- The basis `[x]` of the loop algebra, indexed by the elements `x` of the loop. -/
+        noncomputable def FreeLoopAlgebras.basis (k : ℕ) (R : Type*) [CommRing R] :
+            Basis (FreeLoops k) R (FreeLoopAlgebras k R) :=
+          MonoidAlgebra.basis (FreeLoops k) R
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M

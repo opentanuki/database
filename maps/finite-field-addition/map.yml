@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003446
+kind: polynomial
+name: 'Finite field addition'
+slug: finite-field-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the finite field extensions, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, finite-field, field-extension, polynomial-quotient]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+objects: [O000952]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The degree of the extension.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree n over K.
+  K:
+    type: finite-field
+    description: The base field, with q elements.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000118
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+  - symbol: y
+    object: O000118
+    bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: z
+  object: O000118
+  bindings: {n: {parameter: n}, g: {parameter: g}, K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $\mathbb{F}_{q^n}$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsPolynomialCrypto
+  path: definitions/Catalogue/NaturalMaps/AdditionsPolynomialCrypto.lean
+  declarations:
+    - name: Catalogue.finiteFieldAddition
+      lines: [64, 69]
+      source: |-
+        /-- Finite field addition (M003446), `(x, y) ↦ x + y` in the finite field extensions (O000118):
+        output coordinate `k` is `x_k + y_k` in the basis `FiniteFieldExtensions.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def finiteFieldAddition (n : ℕ) (K : Type*) [Field K] [Fintype K] (g : Polynomial K) (hdeg : g.degree ≤ n) (hcoeff : g.coeff n = 1) :
+            Fin n → MvPolynomial (Fin (n + n)) K :=
+          basisAddition (FiniteFieldExtensions.basis n K g hdeg hcoeff)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

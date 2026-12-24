@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003434
+kind: polynomial
+name: 'Matrix addition over field extensions'
+slug: matrix-addition-over-field-extensions
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the matrix algebras over field extensions, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, matrix-algebra, field-extension]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+  d:
+    type: positive-integer
+    description: The degree of the field extension.
+  g:
+    type: element
+    description: A monic irreducible polynomial of degree d over K, which defines the extension.
+  K:
+    type: field
+    description: The base field.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000105
+    bindings: {n: {parameter: n}, d: {parameter: d}, g: {parameter: g}, K: {parameter: K}}
+  - symbol: y
+    object: O000105
+    bindings: {n: {parameter: n}, d: {parameter: d}, g: {parameter: g}, K: {parameter: K}}
+output:
+  symbol: z
+  object: O000105
+  bindings: {n: {parameter: n}, d: {parameter: d}, g: {parameter: g}, K: {parameter: K}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $M_n(L)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsMatrices
+  path: definitions/Catalogue/NaturalMaps/AdditionsMatrices.lean
+  declarations:
+    - name: Catalogue.matrixAdditionOverFieldExtensions
+      lines: [50, 55]
+      source: |-
+        /-- Matrix addition over field extensions (M003434), `(x, y) ↦ x + y` in the matrix algebras over field extensions (O000105):
+        output coordinate `k` is `x_k + y_k` in the basis `MatrixAlgebrasOverFieldExtensions.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def matrixAdditionOverFieldExtensions (n d : ℕ) (K : Type*) [Field K] (g : K[X]) (hdeg : g.degree ≤ d) (hcoeff : g.coeff d = 1) :
+            Fin (d * (n * n)) → MvPolynomial (Fin ((d * (n * n)) + (d * (n * n)))) K :=
+          basisAddition (MatrixAlgebrasOverFieldExtensions.basis n d K g hdeg hcoeff)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

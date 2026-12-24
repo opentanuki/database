@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003431
+kind: polynomial
+name: 'Strictly upper triangular matrix addition'
+slug: strictly-upper-triangular-matrix-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the strictly upper triangular matrix algebras, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, matrix-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of rows and columns.
+    constraints:
+    - n is at least 2, so that the algebra is nonzero.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000102
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000102
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000102
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $N_n(R)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsMatrices
+  path: definitions/Catalogue/NaturalMaps/AdditionsMatrices.lean
+  declarations:
+    - name: Catalogue.strictlyUpperTriangularMatrixAddition
+      lines: [29, 34]
+      source: |-
+        /-- Strictly upper triangular matrix addition (M003431), `(x, y) ↦ x + y` in the strictly upper triangular matrix algebras (O000102):
+        output coordinate `k` is `x_k + y_k` in the basis `StrictlyUpperTriangularMatrixAlgebras.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def strictlyUpperTriangularMatrixAddition (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * (n - 1) / 2) → MvPolynomial (Fin ((n * (n - 1) / 2) + (n * (n - 1) / 2))) R :=
+          basisAddition (StrictlyUpperTriangularMatrixAlgebras.basis n R)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

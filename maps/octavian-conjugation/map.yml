@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003119
+kind: multilinear
+name: Octavian conjugation
+slug: octavian-conjugation
+symbol: 'x \mapsto \bar{x}'
+
+summary: >-
+  The conjugate of a Cayley integral octonion, which negates its imaginary part, linear over the
+  integers in the basis b_0, ..., b_7.
+
+tags: [ring, octonions]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: x
+    object: O000968
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\bar{x}'
+  object: O000968
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000968
+  bindings: {R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i=0}^{7} x_ib_i$ in the basis $b_0, \ldots, b_7$ of the Cayley integral
+    octonions. The conjugate negates $e_1, \ldots, e_7$, so that it negates $b_1$, $b_2$, $b_4$, and
+    $b_6$ and sends $b_i$ to $b_0 - b_i$ for $i = 3, 5, 7$, and
+  expression: >-
+    \bar{x} \coloneqq (x_0 + x_3 + x_5 + x_7)\,b_0 - \sum_{i=1}^{7} x_ib_i\,.
+
+relationships:
+  - type: restriction-of
+    map: M000619
+    bindings: {R: D000015}
+    description: >-
+      It is octonion conjugation over the rational numbers, restricted to the octavians and
+      written in the basis $b_0, \ldots, b_7$.
+
+references: [P001123]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CayleyIntegralOctonions
+  path: definitions/Catalogue/CayleyIntegralOctonions.lean
+  declarations:
+    - name: Catalogue.octavianConjugation
+      lines: [60, 64]
+      source: |-
+        /-- Octavian conjugation `x ↦ x̄`, the restriction of octonion conjugation, as a linear map over
+        `ℤ`. -/
+        noncomputable def octavianConjugation : CayleyIntegralOctonions →ₗ[ℤ] CayleyIntegralOctonions :=
+          StructAlg.equivFun.symm.toLinearMap ∘ₗ Matrix.toLin' CayleyIntegralOctonions.conjugationMatrix ∘ₗ
+            StructAlg.equivFun.toLinearMap
+    - name: Catalogue.CayleyIntegralOctonions.conjugationMatrix
+      lines: [54, 58]
+      source: |-
+        /-- The matrix of octavian conjugation in the basis `b_0, …, b_7`: column `b` holds the coordinates
+        of the conjugate of `b_b`, which fixes `b_0`, negates `b_1`, `b_2`, `b_4`, `b_6`, and sends `b_3`,
+        `b_5`, `b_7` to `b_0 - b_3`, `b_0 - b_5`, `b_0 - b_7`. -/
+        def CayleyIntegralOctonions.conjugationMatrix : Matrix (Fin 8) (Fin 8) ℤ :=
+          Matrix.of ![![1, 0, 0, 1, 0, 1, 0, 1], ![0, -1, 0, 0, 0, 0, 0, 0], ![0, 0, -1, 0, 0, 0, 0, 0], ![0, 0, 0, -1, 0, 0, 0, 0], ![0, 0, 0, 0, -1, 0, 0, 0], ![0, 0, 0, 0, 0, -1, 0, 0], ![0, 0, 0, 0, 0, 0, -1, 0], ![0, 0, 0, 0, 0, 0, 0, -1]]

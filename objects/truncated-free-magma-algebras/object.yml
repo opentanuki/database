@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000632
+name: Truncated free magma algebras
+slug: truncated-free-magma-algebras
+symbol: 'R\{X_k\}_{\le d}'
+aliases:
+  - Truncated free nonassociative algebras
+summary: >-
+  The quotients of the free nonassociative algebras on k generators by the words of degree greater
+  than d, whose product brackets two words when the result has degree at most d.
+tags:
+  - algebra
+  - nonassociative-algebra
+  - free-structure
+structure: algebra
+families: [F000345]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  d:
+    type: positive-integer
+    description: The largest degree of a word kept.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    Let $R\{X_k\}$ be the free magma algebra on $x_1, \ldots, x_k$. The words of degree greater
+    than $d$ span a two-sided ideal, because degrees add, and the truncated free magma algebra
+    $R\{X_k\}_{\le d}$ is the quotient by this ideal. Its basis consists of the words of degree
+    at most $d$, and the product of two words $u$ and $v$ is the word $(uv)$ when $|u| + |v| \le
+    d$ and $0$ otherwise. It is the contracted algebra of the finite magma of the words of
+    degree at most $d$ with a zero adjoined, and its dimension is $\sum_{m=1}^{d} C_{m-1}k^m$,
+    with $C_j \coloneqq \frac{(2j)!}{j!\,(j+1)!}$ the Catalan number, which is $22$ for $k = 2$
+    and $d = 3$.
+
+    The basis is ordered by degree. The words of degree $1$ are $x_1, \ldots, x_k$ in this
+    order, and the words of degree $m \ge 2$ are the words $(uv)$ listed by the degree $i = |u|$
+    from $1$ to $m - 1$, then by $u$ among the words of degree $i$, then by $v$ among the words
+    of degree $m - i$.
+
+dimension: {expression: 'sum(m, 1, d, factorial(2*m - 2)/(factorial(m - 1)*factorial(m))*k^m)', latex: '\sum_{m=1}^{d} C_{m-1}k^m'}
+
+references: [P001127]
+
+relationships:
+  - type: derived-from
+    object: O000631
+    bindings: {k: {parameter: k}, R: {parameter: R}}
+    description: >-
+      It is the quotient of the free magma algebra on $k$ generators by the words of degree
+      greater than $d$.
+
+properties:
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: d, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The words $(x_1x_1)x_1$ and $x_1(x_1x_1)$ of degree three are different basis elements.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: tfm-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: d, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The products of $x_1$ and $x_1x_1$ in the two orders are different basis elements of
+      degree three.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: tfm-not-commutative}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      No product of two words is the letter $x_1$, so the coefficient of $[x_1]$ in $u[x_1]$ is $0$
+      for every $u$, and no element is a left identity.
+    proof: {graph: free-magmas-monoids-and-semigroups-properties, node: tfm-not-unital}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.TruncatedFreeMagmaAlgebras
+  path: definitions/Catalogue/TruncatedFreeMagmaAlgebras.lean
+  declarations:
+    - name: Catalogue.TruncatedFreeMagmaAlgebras
+      lines: [49, 53]
+      source: |-
+        /-- The truncated free magma algebra `R{X_k}_{≤ d}`: the free `R`-module on the words of degree at
+        most `d` in `x_1, …, x_k`, with the product `[u][v] := [(uv)]` for `|u| + |v| ≤ d` and `0`
+        otherwise. -/
+        abbrev TruncatedFreeMagmaAlgebras (k d : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          StructAlg R (TruncatedFreeMagmaAlgebras.tensor k d R)
+    - name: Catalogue.TruncatedFreeMagmaAlgebras.basis
+      lines: [55, 59]
+      source: |-
+        /-- The basis of words of `R{X_k}_{≤ d}`, ordered by degree as in the record; the word with the
+        index `i` is `TruncatedFreeMagmaAlgebras.word k d i`. -/
+        noncomputable def TruncatedFreeMagmaAlgebras.basis (k d : ℕ) (R : Type*) [CommRing R] :
+            Basis (Fin (TruncatedFreeMagmaAlgebras.dim k d)) R (TruncatedFreeMagmaAlgebras k d R) :=
+          StructAlg.basis
+    - name: Catalogue.TruncatedFreeMagmaAlgebras.tensor
+      lines: [40, 45]
+      source: |-
+        /-- The structure constants of `R{X_k}_{≤ d}` in the basis of words: the product of the words
+        numbered `i` and `j` is the word numbered `l` when their degrees add up to at most `d` and the
+        word `l` is `(uv)` for the words `u` and `v` numbered `i` and `j`, and has no other terms. -/
+        def tensor (k d : ℕ) (R : Type*) [CommRing R] : Tensor (dim k d) (dim k d) (dim k d) R :=
+          fun i j l => if (word k d i).length + (word k d j).length ≤ d ∧
+            word k d l = word k d i * word k d j then 1 else 0
+    - name: Catalogue.TruncatedFreeMagmaAlgebras.word
+      lines: [37, 38]
+      source: |-
+        /-- The basis word with the index `i`. -/
+        def word (k d : ℕ) (i : Fin (dim k d)) : FreeMagma (Fin k) := (words k d).get i
+    - name: Catalogue.TruncatedFreeMagmaAlgebras.words
+      lines: [30, 31]
+      source: |-
+        /-- The words of degree at most `d`, ordered by degree and, within each degree, as in `levels`. -/
+        def words (k d : ℕ) : List (FreeMagma (Fin k)) := ((levels k (d - 1)).take d).flatten
+    - name: Catalogue.TruncatedFreeMagmaAlgebras.levels
+      lines: [21, 28]
+      source: |-
+        /-- The words of degrees `1, …, n + 1` in the letters `x_1, …, x_k`, as a list of `n + 1` lists,
+        the entry `m - 1` holding the words of degree `m` in the order of the record: `x_1, …, x_k` for
+        degree `1`, and the words `(uv)` by the degree `i` of `u` from `1` to `m - 1`, then by `u`, then
+        by `v`, for degree `m ≥ 2`. -/
+        def levels (k : ℕ) : ℕ → List (List (FreeMagma (Fin k)))
+          | 0 => [(List.finRange k).map FreeMagma.of]
+          | n + 1 => levels k n ++ [(List.range (n + 1)).flatMap fun j =>
+              ((levels k n).getD j []).flatMap fun u => ((levels k n).getD (n - j) []).map fun v => u * v]
+    - name: Catalogue.TruncatedFreeMagmaAlgebras.dim
+      lines: [33, 35]
+      source: |-
+        /-- The dimension of `R{X_k}_{≤ d}`, the number of words of degree at most `d`, which is
+        `∑_{m=1}^{d} C_{m-1} k^m` with `C_j` the Catalan number. -/
+        abbrev dim (k d : ℕ) : ℕ := (words k d).length
+    - name: Catalogue.FreeMagmas
+      module: Catalogue.FreeMagmas
+      path: definitions/Catalogue/FreeMagmas.lean
+      lines: [11, 13]
+      source: |-
+        /-- The free magma `M_k` on `k` letters: the nonassociative words in the letters `x_1, …, x_k`,
+        numbered `0, …, k - 1`, with the product `u · v := (uv)`. -/
+        abbrev FreeMagmas (k : ℕ) : Type := FreeMagma (Fin k)

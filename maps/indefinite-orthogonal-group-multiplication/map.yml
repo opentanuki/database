@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002817
+kind: polynomial
+name: Indefinite orthogonal group multiplication
+slug: indefinite-orthogonal-group-multiplication
+symbol: '(A, B) \mapsto AB'
+
+summary: >-
+  The group law of the indefinite orthogonal group $\mathrm{O}(p, q)_R$, the product of
+  two of its points as matrices, in row-major coordinates.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  p:
+    type: nonnegative-integer
+    description: 'The number $p$ of entries $1$ of the form.'
+  q:
+    type: nonnegative-integer
+    description: 'The number $q$ of entries $-1$ of the form.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000856
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    dimension: {expression: '(p+q)^2'}
+    description: >-
+      A point of the indefinite orthogonal group $\mathrm{O}(p, q)_R$, its entries in
+      row-major order.
+  - symbol: 'B'
+    object: O000856
+    bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+    dimension: {expression: '(p+q)^2'}
+    description: >-
+      A point of the indefinite orthogonal group $\mathrm{O}(p, q)_R$, its entries in
+      row-major order.
+output:
+  symbol: 'AB'
+  object: O000856
+  bindings: {p: {parameter: p}, q: {parameter: q}, R: {parameter: R}}
+  dimension: {expression: '(p+q)^2'}
+  description: >-
+    The product, a point of the indefinite orthogonal group $\mathrm{O}(p, q)_R$, its
+    entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ be points of the indefinite orthogonal group $\mathrm{O}(p, q)_R$,
+    each a $p + q \times p + q$ matrix given by its entries in row-major order. Their
+    product in the group is the matrix product. Since the inputs are points of the group,
+    the map is compared with other polynomial maps only at such points, where the defining
+    equations of the group may be used. The entries of the product are
+  expression: >-
+    (AB)_{ij} \coloneqq \sum_{k=1}^{p + q} A_{ik}B_{kj}\,.
+
+references: [P000829]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.IndefiniteOrthogonalGroups
+  path: definitions/Catalogue/IndefiniteOrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.indefiniteOrthogonalGroupMultiplication
+      lines: [23, 27]
+      source: |-
+        /-- The group law of `O(p, q)`, the matrix product `(A, B) ↦ AB` on the entries of `A` and then of
+        `B`, each in row-major order. -/
+        noncomputable def indefiniteOrthogonalGroupMultiplication (p q : ℕ) (R : Type*) [CommRing R] :
+            Fin ((p + q) * (p + q)) → MvPolynomial (Fin ((p + q) * (p + q) + (p + q) * (p + q))) R :=
+          glMulPoly (p + q) R

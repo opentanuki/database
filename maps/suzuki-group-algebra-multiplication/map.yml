@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002084
+kind: multilinear
+name: Group algebra multiplication for the Suzuki groups
+slug: suzuki-group-algebra-multiplication
+symbol: 'x \ast y'
+
+summary: >-
+  The convolution of two functions on the Suzuki group ²B₂(q), which is the multiplication
+  of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - multiplication
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: 'The exponent $n$, so that the field has $q = 2^{2n+1}$ elements.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000559
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+  - symbol: y
+    object: O000559
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000559
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000559
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{g \in G} y_ge_g$ for $G \coloneqq
+    {}^2B_2(2^{2n+1})$. The coefficients of their product are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,y_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the Suzuki group {}^2B_2(2^{2n+1})'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq
+      {}^2B_2(2^{2n+1})$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SuzukiGroupAlgebras
+  path: definitions/Catalogue/SuzukiGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.suzukiGroupAlgebraMultiplication
+      lines: [34, 38]
+      source: |-
+        /-- Group algebra multiplication `(x, y) ↦ xy` in `R[²B_2(q)]`, whose coordinates are
+        `z_h := ∑ g, x_g y_{g⁻¹h}`. -/
+        noncomputable def suzukiGroupAlgebraMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            SuzukiGroupAlgebras n R →ₗ[R] SuzukiGroupAlgebras n R →ₗ[R] SuzukiGroupAlgebras n R :=
+          LinearMap.mul R (SuzukiGroupAlgebras n R)

@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003704
+kind: polynomial
+name: Upper triangular matrix Jordan algebra determinant
+slug: triangular-jordan-determinant
+symbol: 'x \mapsto \det(x)'
+
+summary: >-
+  The determinant of the Jordan algebra of upper triangular n by n matrices, the product of the diagonal entries of the underlying matrix.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, matrix-algebra, polynomial]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The size of the matrices.
+  F:
+    type: field
+    description: The base field, of characteristic other than 2.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000233
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: D
+  dimension: 1
+  description: >-
+    The determinant, as an element of $F$.
+polynomial: {equality: formal, degree: {expression: 'n'}, multidegree: [{expression: 'n'}], homogeneous: true}
+
+definition:
+  type: object-operation
+  object: O000233
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+  operation: determinant
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i \le j} x_{ij}E_{ij}$ in the basis of matrix units of $T_n(F)^+$. The determinant of
+    the underlying upper triangular matrix is the product of its diagonal entries:
+  expression: >-
+    \det(x) \coloneqq \prod_{i=1}^{n} x_{ii}\,.
+
+relationships:
+  - type: restriction-of
+    map: M003703
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+    description: It is the determinant of $M_n(F)^+$ restricted to the upper triangular matrices.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.JordanDeterminants
+  path: definitions/Catalogue/NaturalMaps/JordanDeterminants.lean
+  declarations:
+    - name: Catalogue.triangularJordanDeterminant
+      lines: [20, 28]
+      source: |-
+        /-- Upper triangular matrix Jordan algebra determinant (M003704): the determinant of the underlying
+        upper triangular matrix of an element of `T_n(F)^+` (O000233), whose entry at the `a`-th position
+        of `JordanAlgebrasUpperTriangularMatrices.positions n` is the coordinate of index `a`, the product
+        of the `n` diagonal coordinates. -/
+        noncomputable def triangularJordanDeterminant (n : ℕ) (F : Type*) [Field F] [Invertible (2 : F)] :
+            Fin 1 → MvPolynomial (Fin (n * (n + 1) / 2)) F :=
+          fun _ => (Matrix.of fun i j : Fin n => ∑ a : Fin (n * (n + 1) / 2),
+            if (JordanAlgebrasUpperTriangularMatrices.positions n).getD a (0, 0) = ((i : ℕ), (j : ℕ))
+            then X a else 0).det

@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003621
+kind: rational
+name: 'Symmetric Nakayama algebra inverse'
+slug: symmetric-nakayama-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of the symmetric Nakayama algebras of truncated oriented cycles, whose coordinates are rational
+  functions of the coordinates of the element.
+
+tags: [algebra, associative-algebra, quiver-algebra]
+
+operation: inverse
+
+parameters:
+  r:
+    type: positive-integer
+    description: The number of vertices of the cycle.
+  m:
+    type: positive-integer
+    description: The number of full turns in the longest nonzero paths.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000268
+    bindings: {r: {parameter: r}, m: {parameter: m}, F: {parameter: F}}
+output:
+  symbol: y
+  object: O000268
+  bindings: {r: {parameter: r}, m: {parameter: m}, F: {parameter: F}}
+
+definition:
+  type: formula
+  description: >-
+    Let $L_x$ be the matrix of left multiplication by an element $x$ of $N(r, m)$ in the basis of
+    the algebra, and let $e$ be the coordinate vector of the identity. Since the algebra is
+    associative, unital, and finite-dimensional, $x$ is invertible exactly when
+    $\det L_x \ne 0$, and then the coordinates of its inverse are, by Cramer's rule, rational
+    functions of the coordinates of $x$ with the denominator $\det L_x$:
+  expression: >-
+    y \coloneqq x^{-1} = L_x^{-1} e\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InversesHopfQuiverLocal
+  path: definitions/Catalogue/NaturalMaps/InversesHopfQuiverLocal.lean
+  declarations:
+    - name: Catalogue.symmetricNakayamaInverse
+      lines: [40, 45]
+      source: |-
+        /-- Symmetric Nakayama algebra inverse (M003621), `x ↦ x⁻¹` in the symmetric Nakayama algebras of truncated oriented cycles (O000268) over a field: the
+        coordinates of the inverse of the generic element in the basis of the algebra, as rational
+        functions of its coordinates. -/
+        noncomputable def symmetricNakayamaInverse (r m : ℕ) (F : Type*) [Field F] :
+            Fin (r * (m * r + 1)) → StraightLine.Division.RatFun (r * (m * r + 1)) F :=
+          inverseRational (SymmetricNakayamaAlgebras.basis r m F)
+    - name: Catalogue.inverseRational
+      module: Catalogue.Basic
+      path: definitions/Catalogue/Basic.lean
+      lines: [279, 287]
+      source: |-
+        /-- The coordinates of the inverse of the generic element `x = ∑ i, x i • b i` of a unital
+        algebra `A` with basis `b`, as rational functions of `x 0, …, x (d - 1)`: the solution `y` of
+        `x * y = 1`, given by the inverse of the matrix of multiplication by `x` applied to the
+        coordinates of `1`. -/
+        noncomputable def inverseRational {F A : Type*} [Field F] [Ring A] [Algebra F A] {d : ℕ}
+            (b : Basis (Fin d) F A) : Fin d → StraightLine.Division.RatFun d F :=
+          let M : Matrix (Fin d) (Fin d) (StraightLine.Division.RatFun d F) := Matrix.of fun o j =>
+            ∑ i, algebraMap F _ (structureTensor b i j o) * StraightLine.Division.vars d F i
+          M⁻¹.mulVec fun o => algebraMap F _ (b.repr 1 o)

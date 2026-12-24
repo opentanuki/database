@@ -224,8 +224,13 @@ different kind of formula, written in LaTeX for display and never evaluated.
 **Syntax.** A formula consists of integers, decimals such as `0.25`, variable
 names, parentheses, the unary signs `+` and `-`, the binary operators `+`, `-`,
 `*`, `/`, and `^`, and the functions `min(x,y)`, `max(x,y)`, `floor(x)`,
-`ceil(x)`, `sqrt(x)`, `log2(x)`, and `log(x,base)`, with spaces allowed
-anywhere between them. A variable name starts with an ASCII letter and continues
+`ceil(x)`, `sqrt(x)`, `log2(x)`, `log(x,base)`, `factorial(n)`, and `gcd(a,b)`,
+with spaces allowed anywhere between them. The forms `prod(i,a,b,f)` and
+`sum(i,a,b,f)` are the product and the sum of `f` over the integers `i` from `a`
+to `b`, so that the order of PSL(n+1, q) is
+`q^(n*(n+1)/2)*prod(i,1,n,q^(i+1)-1)/gcd(n+1,q-1)`; the index `i` is bound
+inside the form and needs no declaration, and a record gives such a formula a
+`latex` rendering for display. A variable name starts with an ASCII letter and continues
 with letters, digits, or underscores, and every product is written with `*`, so
 `2*n` is valid while `2n` is not. Powers associate to the right and bind more
 tightly than unary signs, so that `2^3^2` is 512 and `-2^2` is -4.
@@ -236,7 +241,8 @@ and a rational result, and a logarithm needs an integer base greater than 1 and
 an integral result, while a variable without a value, a division by zero, or
 another undefined operation is an error. A formula outside the range of the
 evaluator, such as `sqrt(2)`, remains valid and can be displayed, but it cannot
-be evaluated and so cannot be compared with other values. The parser accepts at
+be evaluated and so cannot be compared with other values. A factorial accepts arguments up to
+2000 and a product or sum at most 10,000 terms. The parser accepts at
 most 2048 characters, 512 tokens, and a nesting depth of 64, and evaluation also
 fails when a numerator or denominator would exceed 8192 bits.
 

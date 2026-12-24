@@ -336,14 +336,29 @@
           "justification": {"$ref": "#/$defs/text", "description": "Argument supporting the assertion."},
           "references": {"$ref": "#/$defs/references", "description": "Sources supporting the assertion."},
           "proof": {
-            "description": "Node of a proof graph whose Lean theorem proves the assertion, under its assumptions or more generally.",
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["graph", "node"],
-            "properties": {
-              "graph": {"$ref": "#/$defs/slug", "description": "Slug of the proof graph, the name of its directory in the proof-graphs repository."},
-              "node": {"$ref": "#/$defs/slug", "description": "Identifier of the node in the graph's manifest."}
-            }
+            "description": "Lean proof of the assertion, under its assumptions or more generally: a node of a proof graph of the catalogue, or a theorem of an external formalization with a page that shows its proof.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["graph", "node"],
+                "properties": {
+                  "graph": {"$ref": "#/$defs/slug", "description": "Slug of the proof graph, the name of its directory in the proof-graphs repository."},
+                  "node": {"$ref": "#/$defs/slug", "description": "Identifier of the node in the graph's manifest."}
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["reference", "declaration", "url", "label"],
+                "properties": {
+                  "reference": {"$ref": "#/$defs/referenceId", "description": "Reference record of the external formalization."},
+                  "declaration": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.']*$", "description": "Full name of the Lean theorem that proves the assertion."},
+                  "url": {"type": "string", "format": "uri", "description": "Page that shows the proof, such as the formalization's proof map."},
+                  "label": {"$ref": "#/$defs/text", "description": "Short name of the page for its link, such as CFSG proof map."}
+                }
+              }
+            ]
           }
         }
       }

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000623
+name: Steiner quasigroup algebras
+slug: steiner-quasigroup-algebras
+symbol: 'R[Q(\mathcal{S})]'
+summary: >-
+  The commutative quasigroup algebras of the Steiner quasigroups of Steiner triple systems on v
+  points, of dimension v.
+tags:
+  - algebra
+  - quasigroup-algebra
+  - nonassociative-algebra
+structure: algebra
+families: [F000186]
+
+parameters:
+  v:
+    type: positive-integer
+    description: 'The number of points, congruent to $1$ or $3$ modulo $6$.'
+  S:
+    type: other
+    description: 'A Steiner triple system on the points $1, \ldots, v$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $Q(\mathcal{S})$ be the Steiner quasigroup of a Steiner triple system $\mathcal{S}$ on
+    the points $1, \ldots, v$. The quasigroup algebra $R[Q(\mathcal{S})]$ over a commutative
+    ring $R$ with identity is the free $R$-module with basis $[1], \ldots, [v]$, in that order,
+    and the product $[x][y] \coloneqq [xy]$, extended bilinearly, so that $[x][x] = [x]$ and
+    $[x][y] = [z]$ for the block $\{x, y, z\}$. Its dimension is $v$, and the algebra is
+    commutative.
+
+dimension: {expression: v}
+
+references: [P001124]
+
+relationships:
+  - type: algebra-of
+    object: O000622
+    bindings: {v: {parameter: v}, S: {parameter: S}}
+    description: >-
+      It is the quasigroup algebra of the Steiner quasigroup $Q(\mathcal{S})$, with the
+      elements of the quasigroup as its basis.
+
+properties:
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: v, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      For distinct points $x$ and $y$, $[x]([x][y]) = [y]$ differs from $([x][x])[y] = [xy]$.
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stq-alg-not-associative}
+  - property: commutative
+    value: true
+    justification: The Steiner quasigroup is commutative.
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stq-alg-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SteinerQuasigroupAlgebras
+  path: definitions/Catalogue/SteinerQuasigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.SteinerQuasigroupAlgebras
+      lines: [11, 15]
+      source: |-
+        /-- The quasigroup algebra `R[Q(S)]` of the Steiner quasigroup of a Steiner triple system with table
+        `t`, over a commutative ring `R`: the free `R`-module with basis `[1], …, [v]` and the product
+        `[x][y] := [xy]`. -/
+        abbrev SteinerQuasigroupAlgebras {v : ℕ} (t : SteinerTable v) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (SteinerQuasigroups t)
+    - name: Catalogue.SteinerQuasigroupAlgebras.basis
+      lines: [17, 20]
+      source: |-
+        /-- The basis `[1], …, [v]` of `R[Q(S)]`, in which the point with label `i` has the index `i`. -/
+        noncomputable def SteinerQuasigroupAlgebras.basis {v : ℕ} (t : SteinerTable v) (R : Type*) [CommRing R] :
+            Basis (Fin (v)) R (SteinerQuasigroupAlgebras t R) :=
+          MagmaAlgebra.basis R (SteinerQuasigroups t) (SteinerQuasigroups.equiv t)
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M
+    - name: OpenTanuki.Structures.MagmaAlgebra.basis
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [18, 21]
+      source: |-
+        /-- The magma basis, ordered by an enumeration of its elements. -/
+        noncomputable def MagmaAlgebra.basis (M : Type*) [Mul M] (e : M ≃ Fin n) :
+            Basis (Fin n) R (MagmaAlgebra R M) :=
+          (MonoidAlgebra.basis M R).reindex e

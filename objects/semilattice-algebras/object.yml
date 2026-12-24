@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000647
+name: Semilattice algebras
+slug: semilattice-algebras
+symbol: 'R[S]'
+summary: >-
+  The semigroup algebras of finite semilattices, which Solomon's zeta transform identifies with
+  products of copies of the base ring.
+tags:
+  - algebra
+  - associative-algebra
+  - combinatorial-algebra
+structure: algebra
+families: [F000175]
+
+parameters:
+  S:
+    type: other
+    description: A finite meet-semilattice.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $(S, \wedge)$ be a finite semilattice with an enumeration $s_0, \ldots, s_{N-1}$, which
+    is part of the data. The semigroup algebra $R[S]$ over a commutative ring $R$ with identity
+    is the free $R$-module with basis $[s_0], \ldots, [s_{N-1}]$, in that order, and the product
+    $[x][y] \coloneqq [x \wedge y]$, extended bilinearly, so that its dimension is $|S|$.
+
+    Following Solomon, let $f_y$ for $y \in S$ be the standard idempotents of $R^S$ and send
+    $[x]$ to $\zeta([x]) \coloneqq \sum_{y \le x} f_y$. Then $\zeta([x])\zeta([y]) = \sum_{z \le
+    x \wedge y} f_z = \zeta([x \wedge y])$, and the matrix of $\zeta$ is unitriangular for any
+    order of $S$ that extends its partial order, so $\zeta$ is an isomorphism $R[S] \cong
+    R^{|S|}$ over every commutative ring, with inverse $f_y \mapsto \sum_{x \le y} \mu(x, y)[x]$
+    given by the Möbius function $\mu$ of $S$.
+
+references: [P001116]
+
+relationships:
+  - type: algebra-of
+    object: O000646
+    bindings: {S: {parameter: S}}
+    description: >-
+      It is the semigroup algebra of the semilattice $(S, \wedge)$, with the elements of the
+      semigroup as its basis.
+  - type: specialization-of
+    object: O000649
+    bindings: {S: {parameter: S}, R: {parameter: R}}
+    description: 'It is the algebra of the inverse semigroup $(S, \wedge)$.'
+  - type: has-specialization
+    object: O000286
+    description: >-
+      The Boolean union semilattice algebra $F[2^{[n]}, \cup]$ is the semilattice algebra of
+      the subsets of an $n$-element set under union.
+
+properties:
+  - property: unital
+    value: true
+    justification: >-
+      The isomorphism with $R^{|S|}$ carries the identity $\sum_y f_y$ to the element $\sum_{x
+      \le y} \mu(x, y)[x]$, summed over all pairs $x \le y$.
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: sla-unital}
+  - property: associative
+    value: true
+    justification: The meet is associative.
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: sla-associative}
+  - property: commutative
+    value: true
+    justification: The meet is commutative.
+    proof: {graph: semilattices-and-inverse-semigroups-properties, node: sla-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SemilatticeAlgebras
+  path: definitions/Catalogue/SemilatticeAlgebras.lean
+  declarations:
+    - name: Catalogue.SemilatticeAlgebras
+      lines: [15, 18]
+      source: |-
+        /-- The semigroup algebra `R[S]` of a finite semilattice `(S, ∧)` over `R`. -/
+        abbrev SemilatticeAlgebras (S : Type*) [SemilatticeInf S] [Finite S] (R : Type*) [CommRing R] :
+            Type _ :=
+          MagmaAlgebra R (Semilattices S)
+    - name: Catalogue.SemilatticeAlgebras.basis
+      lines: [24, 28]
+      source: |-
+        /-- The basis `[s_0], …, [s_{N-1}]` of `R[S]`, with `[x]` at the index `e x`. -/
+        noncomputable def SemilatticeAlgebras.basis (S : Type*) [SemilatticeInf S] [Finite S]
+            (R : Type*) [CommRing R] {N : ℕ} (e : S ≃ Fin N) :
+            Basis (Fin N) R (SemilatticeAlgebras S R) :=
+          MagmaAlgebra.basis R (Semilattices S) (SemilatticeAlgebras.equiv e)
+    - name: Catalogue.Semilattices
+      module: Catalogue.Semilattices
+      path: definitions/Catalogue/Semilattices.lean
+      lines: [13, 15]
+      source: |-
+        /-- The semilattice `(S, ∧)` of a finite meet-semilattice `S`: a copy of `S` with the product
+        `xy := x ⊓ y`. -/
+        def Semilattices (S : Type*) [SemilatticeInf S] [Finite S] : Type _ := S
+    - name: Catalogue.Semilattices.instMul
+      module: Catalogue.Semilattices
+      path: definitions/Catalogue/Semilattices.lean
+      lines: [27, 28]
+      source: |-
+        /-- The product `xy := x ⊓ y`. -/
+        instance : Mul (Semilattices S) := ⟨fun x y => mk (val x ⊓ val y)⟩

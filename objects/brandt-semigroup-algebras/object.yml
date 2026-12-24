@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000645
+name: Brandt semigroup algebras
+slug: brandt-semigroup-algebras
+symbol: 'R[B(G, n)]'
+summary: >-
+  The semigroup algebras of the Brandt semigroups of matrix units over finite groups, isomorphic
+  to the product of a matrix algebra over a group algebra and the base ring.
+tags:
+  - algebra
+  - associative-algebra
+  - combinatorial-algebra
+structure: algebra
+families: [F000175]
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  n:
+    type: positive-integer
+    description: 'The size of the index set $\{1, \ldots, n\}$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $G$ be a finite group with an enumeration $g_0, \ldots, g_{s-1}$, which is part of the
+    data, and let $B(G, n)$ be the Brandt semigroup of order $n^2s + 1$. The semigroup algebra
+    $R[B(G, n)]$ over a commutative ring $R$ with identity is the free $R$-module with basis
+    $[(i, g, j)]$, ordered lexicographically by $i$, the index of $g$, and $j$, followed by
+    $[0]$, and the product $[x][y] \coloneqq [xy]$, extended bilinearly, so that its dimension
+    is $n^2s + 1$.
+
+    The quotient by the ideal $R[0]$ is the contracted algebra $R_0[B(G, n)]$, in which $[(i, g,
+    j)][(k, h, l)] = [(i, gh, l)]$ for $j = k$ and $0$ otherwise; sending $[(i, g, j)]$ to the
+    matrix with the single entry $g$ at $(i, j)$ identifies it with the matrix algebra
+    $M_n(R[G])$ over the group algebra. The map $x \mapsto (\bar{x}, \varepsilon(x))$, with
+    $\varepsilon$ the sum of the coefficients, is an isomorphism $R[B(G, n)] \cong M_n(R[G])
+    \times R$.
+
+references: [P001115, P000431]
+
+relationships:
+  - type: algebra-of
+    object: O000644
+    bindings: {G: {parameter: G}, n: {parameter: n}}
+    description: >-
+      It is the semigroup algebra of the Brandt semigroup $B(G, n)$, with the elements of the
+      semigroup as its basis.
+  - type: specialization-of
+    object: O000649
+    bindings: {S: {literal: 'the Brandt semigroup B(G, n)'}, R: {parameter: R}}
+    description: 'It is the algebra of the inverse semigroup $B(G, n)$.'
+
+properties:
+  - property: unital
+    value: true
+    justification: >-
+      The element $\sum_{i=1}^{n} [(i, 1, i)] + (1 - n)[0]$ is the identity, the preimage of
+      the identity of $M_n(R[G]) \times R$.
+    proof: {graph: rees-matrix-semigroups-properties, node: bra-unital}
+  - property: associative
+    value: true
+    justification: The Brandt semigroup is associative.
+    proof: {graph: rees-matrix-semigroups-properties, node: bra-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The products $[(1, 1, 2)][(2, 1, 1)] = [(1, 1, 1)]$ and $[(2, 1, 1)][(1, 1, 2)] = [(2,
+      1, 2)]$ are different basis elements.
+    proof: {graph: rees-matrix-semigroups-properties, node: bra-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.BrandtSemigroupAlgebras
+  path: definitions/Catalogue/BrandtSemigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.BrandtSemigroupAlgebras
+      lines: [16, 19]
+      source: |-
+        /-- The semigroup algebra `R[B(G, n)]` of the Brandt semigroup over `R`. -/
+        abbrev BrandtSemigroupAlgebras (G : Type*) [Group G] [Fintype G] (n : ℕ) (R : Type*)
+            [CommRing R] : Type _ :=
+          MagmaAlgebra R (BrandtSemigroups G n)
+    - name: Catalogue.BrandtSemigroupAlgebras.basis
+      lines: [46, 51]
+      source: |-
+        /-- The basis of `R[B(G, n)]`: the elements `[(i, g, j)]`, ordered lexicographically by `i`, the
+        index `e g` of `g` in the enumeration `e`, and `j`, followed by `[0]`. -/
+        noncomputable def BrandtSemigroupAlgebras.basis (G : Type*) [Group G] [Fintype G] (n : ℕ)
+            (R : Type*) [CommRing R] {s : ℕ} (e : G ≃ Fin s) :
+            Basis (Fin (n * s * n + 1)) R (BrandtSemigroupAlgebras G n R) :=
+          MagmaAlgebra.basis R (BrandtSemigroups G n) (BrandtSemigroupAlgebras.equivFin e)
+    - name: Catalogue.BrandtSemigroupAlgebras.equivFin
+      lines: [25, 31]
+      source: |-
+        /-- The listing of `B(G, n)`: `(i, g, j)` has the index `(i s + e g) n + j`, and the zero has the
+        last index `n s n`. -/
+        def equivFin (e : G ≃ Fin s) : BrandtSemigroups G n ≃ Fin (n * s * n + 1) :=
+          BrandtSemigroups.equivOption.trans <|
+            (Equiv.optionCongr <|
+              ((Equiv.refl (Fin n)).prodCongr ((e.prodCongr (Equiv.refl (Fin n))).trans finProdFinEquiv)).trans
+                (finProdFinEquiv.trans (finCongr (Nat.mul_assoc n s n).symm))).trans finSuccEquivLast.symm
+    - name: Catalogue.BrandtSemigroups
+      module: Catalogue.BrandtSemigroups
+      path: definitions/Catalogue/BrandtSemigroups.lean
+      lines: [13, 18]
+      source: |-
+        /-- The Brandt semigroup `B(G, n)`: the triples `(i, g, j)` and a zero. -/
+        inductive BrandtSemigroups (G : Type*) [Group G] (n : ℕ) where
+          /-- The zero `0`. -/
+          | zero : BrandtSemigroups G n
+          /-- The triple `(i, g, j)`, which behaves as the matrix with the single entry `g` at `(i, j)`. -/
+          | elem (i : Fin n) (g : G) (j : Fin n) : BrandtSemigroups G n
+    - name: Catalogue.BrandtSemigroups.instMul
+      module: Catalogue.BrandtSemigroups
+      path: definitions/Catalogue/BrandtSemigroups.lean
+      lines: [24, 29]
+      source: |-
+        /-- The product `(i, g, j)(k, h, l) := (i, gh, l)` if `j = k` and `0` otherwise, with `0` a
+        zero. -/
+        instance : Mul (BrandtSemigroups G n) :=
+          ⟨fun x y => match x, y with
+            | elem i g j, elem k h l => if j = k then elem i (g * h) l else zero
+            | _, _ => zero⟩

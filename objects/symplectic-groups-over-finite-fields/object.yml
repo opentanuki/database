@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000733
+name: Symplectic groups over finite fields
+slug: symplectic-groups-over-finite-fields
+symbol: '\mathrm{Sp}_{2n}(q)'
+aliases:
+  - 'Finite symplectic groups'
+  - 'Sp(2n, q)'
+summary: >-
+  The symplectic groups Sp_{2n}(q) of the 2n x 2n matrices over the finite field 𝔽_q that
+  preserve a nondegenerate alternating form, of order q^(n^2) (q^2 - 1)(q^4 - 1) ...
+  (q^(2n) - 1).
+tags:
+  - group
+  - matrix-group
+  - lie-type-group
+structure: group
+families: [F000367]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'Half the size $2n$ of the matrices.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: matrix-generators
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements, let $n \geq 1$, and let $J$ be the
+    $2n \times 2n$ matrix with the blocks
+
+    $$J \coloneqq \begin{pmatrix} 0 & -I_n \\ I_n & 0 \end{pmatrix}\,.$$
+
+    The symplectic group $\mathrm{Sp}_{2n}(q)$ is the group of the $2n \times 2n$ matrices
+    $A$ over $\mathbb{F}_q$ with $AJA^{\mathsf{T}} = J$, the isometries of the nondegenerate
+    alternating form $(u, v) \mapsto u^{\mathsf{T}}Jv$, every one of which has determinant
+    $1$. Its order is
+
+    $$|\mathrm{Sp}_{2n}(q)| = q^{n^2}\prod_{i=1}^{n}(q^{2i} - 1)\,,$$
+
+    its center is $\{\pm I\}$, of order $\gcd(2, q - 1)$, and the quotient by the center is
+    the projective symplectic group $\mathrm{PSp}_{2n}(q) = C_n(q)$. The group
+    $\mathrm{Sp}_2(q)$ is the special linear group $\mathrm{SL}_2(q)$, and
+    $\mathrm{Sp}_4(2)$ is isomorphic to the symmetric group $S_6$.
+
+order: {expression: 'q^(n^2)*prod(i,1,n,q^(2*i)-1)', latex: 'q^{n^2}\prod_{i=1}^{n}(q^{2i}-1)'}
+
+references: [P001001, P001301]
+
+relationships:
+  - type: derived-from
+    object: O000863
+    description: >-
+      The finite symplectic group $\mathrm{Sp}_{2n}(q)$ is the group of points of the
+      algebraic group $\mathrm{Sp}_{2n}$ over the field $\mathbb{F}_q$.
+  - type: isomorphic-to
+    object: O000730
+    bindings: {n: 2, q: {parameter: q}}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    description: >-
+      The symplectic group $\mathrm{Sp}_2(q)$ is the special linear group
+      $\mathrm{SL}_2(q)$, since a $2 \times 2$ matrix preserves the alternating form exactly
+      when its determinant is $1$.
+  - type: isomorphic-to
+    object: O000717
+    bindings: {n: 6}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: equal, value: 2}
+    description: >-
+      The symplectic group $\mathrm{Sp}_4(2)$ of order $720$ is the symmetric group $S_6$.
+
+properties:
+  - property: abelian
+    value: false
+    justification: >-
+      The elementary matrices $I + E_{1,n+1}$ and $I + E_{n+1,1}$ are symplectic and do not
+      commute.
+    references: [P001301]
+    proof: {graph: finite-classical-groups-properties, node: sp-not-abelian}
+  - property: nilpotent
+    value: false
+    justification: >-
+      The group $\mathrm{Sp}_2(q) = \mathrm{SL}_2(q)$ is not nilpotent, and for $n \geq 2$
+      the group is not solvable.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: sp-not-nilpotent}
+  - property: solvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+      - {parameter: q, predicate: at-most, value: 3}
+    justification: >-
+      The groups $\mathrm{Sp}_2(2) = \mathrm{SL}_2(2)$ and $\mathrm{Sp}_2(3) =
+      \mathrm{SL}_2(3)$ are solvable.
+    references: [P001301]
+    proof: {graph: finite-classical-groups-properties, node: sp-solvable-one}
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      For $n \geq 2$ the group has the nonabelian simple section $\mathrm{PSp}_{2n}(q)$, or
+      $A_6$ in $\mathrm{Sp}_4(2) \cong S_6$.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: sp-not-solvable}
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+    justification: >-
+      The symplectic groups are perfect except for $\mathrm{Sp}_2(2)$, $\mathrm{Sp}_2(3)$,
+      and $\mathrm{Sp}_4(2)$.
+    references: [P001001]
+  - property: perfect
+    value: false
+    assumptions:
+      - {parameter: n, predicate: equal, value: 2}
+      - {parameter: q, predicate: equal, value: 2}
+    justification: >-
+      The group $\mathrm{Sp}_4(2)$ is isomorphic to $S_6$, whose derived subgroup is $A_6$.
+    references: [P001001]
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: q, predicate: custom, condition: '$q$ is even and $(n, q) \neq (1, 2), (2, 2)$'}
+    justification: >-
+      For even $q$ the center is trivial, so the group is $\mathrm{PSp}_{2n}(q)$, which is
+      simple except for $\mathrm{PSp}_2(2) \cong S_3$ and $\mathrm{PSp}_4(2) \cong S_6$. For
+      odd $q$ the center $\{\pm I\}$ is a proper nontrivial normal subgroup.
+    references: [P001001]
+
+links:
+  Symplectic group, Wikipedia: https://en.wikipedia.org/wiki/Symplectic_group
+  Symplectic Group, Wolfram MathWorld: https://mathworld.wolfram.com/SymplecticGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SymplecticGroupsOverFiniteFields
+  path: definitions/Catalogue/SymplecticGroupsOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.SymplecticGroupsOverFiniteFields
+      lines: [11, 13]
+      source: |-
+        /-- The symplectic group `Sp_{2n}(K)` of the matrices `A` with `A J Aᵀ = J` over the field `K`. -/
+        abbrev SymplecticGroupsOverFiniteFields (n : ℕ) (K : Type) [Field K] : Type :=
+          ↥(Matrix.symplecticGroup (Fin n) K)

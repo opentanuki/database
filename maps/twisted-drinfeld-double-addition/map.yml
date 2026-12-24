@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003534
+kind: polynomial
+name: 'Twisted Drinfeld double addition'
+slug: twisted-drinfeld-double-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the twisted Drinfeld doubles of finite groups, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, hopf-algebra, group-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  G:
+    type: other
+    description: A finite group, together with an enumeration of its elements.
+  omega:
+    type: other
+    description: A normalized 3-cocycle on G with values in the nonzero elements of F, trivial for the
+      untwisted double.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000276
+    bindings: {G: {parameter: G}, omega: {parameter: omega}, F: {parameter: F}}
+  - symbol: y
+    object: O000276
+    bindings: {G: {parameter: G}, omega: {parameter: omega}, F: {parameter: F}}
+output:
+  symbol: z
+  object: O000276
+  bindings: {G: {parameter: G}, omega: {parameter: omega}, F: {parameter: F}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $D^\omega(G)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsHopfQuiverLocal
+  path: definitions/Catalogue/NaturalMaps/AdditionsHopfQuiverLocal.lean
+  declarations:
+    - name: Catalogue.twistedDrinfeldDoubleAddition
+      lines: [160, 165]
+      source: |-
+        /-- Twisted Drinfeld double addition (M003534), `(x, y) ↦ x + y` in the twisted Drinfeld doubles of finite groups (O000276):
+        output coordinate `k` is `x_k + y_k` in the basis `TwistedDrinfeldDoubles.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def twistedDrinfeldDoubleAddition (G : Type*) [Group G] [DecidableEq G] (N : ℕ) (e : Fin N ≃ G) (F : Type*) [Field F] (ω : G → G → G → Fˣ) :
+            Fin (N * N) → MvPolynomial (Fin ((N * N) + (N * N))) F :=
+          basisAddition (TwistedDrinfeldDoubles.basis G N e F ω)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

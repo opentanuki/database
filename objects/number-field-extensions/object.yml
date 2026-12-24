@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000965
+name: Extensions of number fields
+slug: number-field-extensions
+symbol: 'L/K'
+aliases:
+  - Relative extensions of number fields
+summary: >-
+  An extension L = K[x]/(g) of degree m of a number field K by a monic irreducible polynomial g over
+  K, as a vector space over K in the power basis of a root of g.
+tags: [field, number-field, field-extension, polynomial-quotient]
+structure: field-extension
+families: [F000412]
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The degree $m = [L : K]$ of the extension.'
+  g:
+    type: element
+    description: 'A monic irreducible polynomial of degree $m$ over $K$.'
+  K:
+    type: field
+    domain: D000012
+    description: 'The base field $K$, a number field.'
+    constraints: ['K is a number field, a finite extension of the rational numbers.']
+
+base_ring: K
+
+construction:
+  type: quotient
+  definition: |
+    Let $K$ be a number field and $g$ a monic irreducible polynomial of degree $m$ over $K$. The
+    extension $L \coloneqq K[x]/(g)$ is a number field of degree $m\,[K : \mathbb{Q}]$, measured over
+    $K$ with the power basis $1, \theta, \ldots, \theta^{m-1}$, where $\theta$ is the class of $x$,
+    and the product of $\theta^i$ and $\theta^j$ is the remainder of $x^{i+j}$ on division by $g$.
+    Every extension of degree $m$ of $K$ has this form, by the primitive element theorem.
+
+    The relative norm $N_{L/K}(a)$ and the relative trace $\operatorname{Tr}_{L/K}(a)$ of an element
+    $a$ are the determinant and the trace of the $m \times m$ matrix over $K$ of multiplication by
+    $a$, which are the product and the sum of the images of $a$ under the $m$ embeddings of $L$
+    over $K$ into an algebraic closure. The extension is Galois exactly when $L$ contains all $m$
+    roots of $g$.
+
+dimension: {expression: 'm'}
+
+references: [P001501]
+
+relationships:
+  - type: specialization-of
+    object: O000395
+    bindings: {n: {parameter: m}, f: {parameter: g}, R: {parameter: K}}
+    description: >-
+      It is the quotient of $K[x]$ by the monic irreducible polynomial $g$.
+
+properties:
+  - property: field
+    value: true
+    justification: The polynomial $g$ is irreducible, so $(g)$ is a maximal ideal of $K[x]$.
+    proof: {graph: number-fields-and-extensions-properties, node: ext-field}
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: number-fields-and-extensions-properties, node: ext-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $K[x]$ to the quotient.
+    proof: {graph: number-fields-and-extensions-properties, node: ext-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $K[x]$ to the quotient.
+    proof: {graph: number-fields-and-extensions-properties, node: ext-commutative}
+  - property: separable
+    value: true
+    justification: >-
+      An irreducible polynomial over a field of characteristic $0$ is coprime to its derivative,
+      so it has distinct roots.
+    proof: {graph: number-fields-and-extensions-properties, node: ext-separable}
+  - property: perfect-field
+    value: true
+    justification: Every field of characteristic $0$ is perfect.
+    proof: {graph: number-fields-and-extensions-properties, node: ext-perfect}
+  - property: finite
+    value: false
+    justification: The field contains the infinitely many rational numbers.
+    proof: {graph: number-fields-and-extensions-properties, node: ext-infinite}
+
+links:
+  Field extension, Wikipedia: https://en.wikipedia.org/wiki/Field_extension
+  Extension Field, Wolfram MathWorld: https://mathworld.wolfram.com/ExtensionField.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NumberFieldExtensions
+  path: definitions/Catalogue/NumberFieldExtensions.lean
+  declarations:
+    - name: Catalogue.NumberFieldExtensions
+      lines: [16, 19]
+      source: |-
+        /-- The extension `L := K[x]/(g)` of a number field `K`, of degree `m` when `g` is monic
+        irreducible of degree `m`. -/
+        abbrev NumberFieldExtensions (K : Type*) [Field K] [NumberField K] (g : Polynomial K) : Type _ :=
+          AdjoinRoot g
+    - name: Catalogue.NumberFieldExtensions.basis
+      lines: [21, 26]
+      source: |-
+        /-- The power basis `1, θ, …, θ^(m - 1)` of `K[x]/(g)` over `K` for a monic `g` of degree `m`,
+        given by `g.degree ≤ m` and `g.coeff m = 1`. -/
+        noncomputable def NumberFieldExtensions.basis (m : ℕ) (K : Type*) [Field K] [NumberField K]
+            (g : Polynomial K) (hdeg : g.degree ≤ m) (hcoeff : g.coeff m = 1) :
+            Basis (Fin m) K (NumberFieldExtensions K g) :=
+          monicQuotientBasis g m hdeg hcoeff

@@ -1,0 +1,145 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000602
+name: Chein loops
+slug: chein-loops
+symbol: 'M(G, 2)'
+aliases:
+  - Chein doubles of groups
+summary: >-
+  The Moufang loops M(G, 2) of order 2|G| formed from two copies of a finite group G, which are
+  not associative exactly when G is not abelian.
+tags:
+  - loop
+structure: loop
+families: [F000331]
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+
+construction:
+  type: formula
+  definition: |
+    Let $G$ be a finite group. The Chein loop $M(G, 2)$ is the set $G \times \{0, 1\}$ of order
+    $2|G|$, whose elements are written $g$ for $(g, 0)$ and $gu$ for $(g, 1)$, with the product
+
+    $$(g, 0)(h, 0) \coloneqq (gh, 0)\,,\quad (g, 0)(h, 1) \coloneqq (hg, 1)\,,\quad (g, 1)(h, 0) \coloneqq (gh^{-1}, 1)\,,\quad (g, 1)(h, 1) \coloneqq (h^{-1}g, 0)\,.$$
+
+    The identity is $(1, 0)$, the copy $G \times \{0\}$ is a subgroup isomorphic to $G$, and
+    every element $(g, 1)$ of the other coset has order two. The loop $M(G, 2)$ is a Moufang
+    loop, and it is associative exactly when $G$ is abelian.
+
+references: [P001102]
+
+properties:
+  - property: moufang
+    value: true
+    justification: >-
+      Checking the identity $(xy)(zx) = x((yz)x)$ in the eight cases of cosets of $x, y, z$
+      reduces it to identities of the group $G$.
+    references: [P001102]
+    proof: {graph: chein-loops-properties, node: chein-moufang}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: G, predicate: custom, condition: '$G$ is not abelian'}
+    justification: >-
+      For $g, h \in G$ with $gh \ne hg$, the products $((1, 1)(g, 0))(h, 0) = (g^{-1}h^{-1},
+      1)$ and $(1, 1)((g, 0)(h, 0)) = (h^{-1}g^{-1}, 1)$ differ. For an abelian group $G$, on
+      the other hand, $M(G, 2)$ is the generalized dihedral group $G \rtimes C_2$ in which the
+      generator of $C_2$ inverts $G$.
+    references: [P001102]
+    proof: {graph: chein-loops-properties, node: chein-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: G, predicate: custom, condition: 'some element of $G$ has order greater than two'}
+    justification: >-
+      For $g \in G$ with $g^2 \ne 1$, the products $(g, 0)(1, 1) = (g, 1)$ and $(1, 1)(g, 0) =
+      (g^{-1}, 1)$ differ. When every element of $G$ has order at most two, $M(G, 2)$ is the
+      elementary abelian group $G \times C_2$.
+    proof: {graph: chein-loops-properties, node: chein-not-commutative}
+  - property: diassociative
+    value: true
+    justification: 'Moufang''s theorem makes every Moufang loop diassociative.'
+    references: [P001120]
+    proof: {graph: chein-loops-properties, node: chein-diassociative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: G, predicate: custom, condition: '$G$ is abelian'}
+    justification: >-
+      For an abelian group $G$ the eight cases of the associative law in $M(G, 2)$ reduce to
+      identities of $G$, and $M(G, 2)$ is the generalized dihedral group $G \rtimes C_2$.
+    proof: {graph: chein-loops-properties, node: chein-associative-abelian}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: G, predicate: custom, condition: 'every element of $G$ has order at most two'}
+    justification: >-
+      Then $G$ is an elementary abelian $2$-group, $g^{-1} = g$ for every $g \in G$, and the four
+      cases of $xy = yx$ in $M(G, 2)$ hold, so that $M(G, 2)$ is the elementary abelian group $G
+      \times C_2$.
+    proof: {graph: chein-loops-properties, node: chein-commutative-exponent-two}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CheinLoops
+  path: definitions/Catalogue/CheinLoops.lean
+  declarations:
+    - name: Catalogue.CheinLoops
+      lines: [14, 17]
+      source: |-
+        /-- The Chein loop `M(G, 2)` of a group `G`: the set `G × {0, 1}` with the product
+        `(g, 0)(h, 0) := (gh, 0)`, `(g, 0)(h, 1) := (hg, 1)`, `(g, 1)(h, 0) := (gh⁻¹, 1)`, and
+        `(g, 1)(h, 1) := (h⁻¹g, 0)`, where `false` stands for `0` and `true` for `1`. -/
+        abbrev CheinLoops (G : Type*) [Group G] : Type _ := CheinLoop G
+    - name: OpenTanuki.Structures.CheinLoop.instLoop
+      module: OpenTanuki.Structures.Chein
+      path: lean/OpenTanuki/Structures/Chein.lean
+      lines: [26, 54]
+      source: |-
+        instance : Loop (CheinLoop G) where
+          mul := mul
+          ldiv a b := mul (inv a) b
+          rdiv a b := mul a (inv b)
+          one := (1, false)
+          mul_ldiv
+            | (a, u), (b, v) => by
+              change mul (a, u) (mul (inv (a, u)) (b, v)) = (b, v)
+              cases u <;> cases v <;> simp [mul, inv]
+          ldiv_mul
+            | (a, u), (b, v) => by
+              change mul (inv (a, u)) (mul (a, u) (b, v)) = (b, v)
+              cases u <;> cases v <;> simp [mul, inv]
+          rdiv_mul
+            | (a, u), (b, v) => by
+              change mul (mul (a, u) (inv (b, v))) (b, v) = (a, u)
+              cases u <;> cases v <;> simp [mul, inv]
+          mul_rdiv
+            | (a, u), (b, v) => by
+              change mul (mul (a, u) (b, v)) (inv (b, v)) = (a, u)
+              cases u <;> cases v <;> simp [mul, inv]
+          one_mul
+            | (a, u) => by
+              change mul (1, false) (a, u) = (a, u)
+              cases u <;> simp [mul]
+          mul_one
+            | (a, u) => by
+              change mul (a, u) (1, false) = (a, u)
+              cases u <;> simp [mul]
+    - name: Catalogue.CheinLoops.equiv
+      lines: [19, 22]
+      source: |-
+        /-- The numbering of `M(G, 2)` from a numbering `e` of `G` with `m` elements: `(g, 0)` has the index
+        `e g` and `(g, 1)` the index `m + e g`. -/
+        def CheinLoops.equiv {G : Type*} [Group G] {m : ℕ} (e : G ≃ Fin m) : CheinLoops G ≃ Fin (m + m) :=
+          ((Equiv.prodComm G Bool).trans (Equiv.boolProdEquivSum G)).trans ((Equiv.sumCongr e e).trans finSumFinEquiv)
+    - name: OpenTanuki.Structures.CheinLoop
+      module: OpenTanuki.Structures.Chein
+      path: lean/OpenTanuki/Structures/Chein.lean
+      lines: [9, 10]
+      source: |-
+        /-- The Chein loop on two copies of a group. -/
+        def CheinLoop (G : Type*) : Type _ := G × Bool

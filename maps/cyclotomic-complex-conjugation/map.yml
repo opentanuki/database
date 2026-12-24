@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003106
+kind: multilinear
+name: Cyclotomic complex conjugation
+slug: cyclotomic-complex-conjugation
+symbol: 'z \mapsto \bar{z}'
+
+summary: >-
+  Complex conjugation on the cyclotomic field Q(ζ_n), the automorphism that sends the root of unity
+  to its inverse, linear over the rational numbers.
+
+tags: [field, number-field, field-extension]
+objects: [O000961]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The order $n$ of the root of unity.'
+  K:
+    type: field
+    domain: D000015
+    description: 'The field $\mathbb{Q}$ of rational numbers.'
+
+base_ring: K
+
+inputs:
+  - symbol: z
+    object: O000960
+    bindings: {n: {parameter: n}, K: {parameter: K}}
+output:
+  symbol: '\bar{z}'
+  object: O000960
+  bindings: {n: {parameter: n}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000960
+  bindings: {n: {parameter: n}, K: {parameter: K}}
+  operation: galois-automorphism
+  coefficient_ring: D000002
+  description: >-
+    Write $z = \sum_{i < \varphi(n)} z_i\zeta_n^i$ in the power basis. Under every embedding of
+    $\mathbb{Q}(\zeta_n)$ into $\mathbb{C}$, complex conjugation sends $\zeta_n$ to
+    $\zeta_n^{-1} = \zeta_n^{n-1}$, and the conjugate of $z$ is
+  expression: >-
+    \bar{z} \coloneqq \sum_{i=0}^{\varphi(n)-1} z_i\,\zeta_n^{(n-1)i}\,.
+
+relationships:
+  - type: specialization-of
+    map: M003105
+    bindings: {n: {parameter: n}, a: {expression: 'n - 1'}, K: {parameter: K}}
+    description: >-
+      It is the Galois automorphism $\sigma_{n-1} = \sigma_{-1}$.
+
+references: [P001504]
+
+links:
+  Cyclotomic field, Wikipedia: https://en.wikipedia.org/wiki/Cyclotomic_field
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CyclotomicFields
+  path: definitions/Catalogue/CyclotomicFields.lean
+  declarations:
+    - name: Catalogue.cyclotomicComplexConjugation
+      lines: [30, 34]
+      source: |-
+        /-- Cyclotomic complex conjugation, the automorphism of `ℚ(ζ_n)` that sends `ζ_n` to
+        `ζ_n^(-1) = ζ_n^(n-1)`, as a linear map over `ℚ`. -/
+        noncomputable def cyclotomicComplexConjugation (n : ℕ) [NeZero n] :
+            CyclotomicFields n →ₗ[ℚ] CyclotomicFields n :=
+          (OpenTanuki.FieldTheory.CycModel.conjugation n).toLinearMap

@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002815
+kind: polynomial
+name: Rotation group multiplication
+slug: rotation-group-multiplication
+symbol: '(A, B) \mapsto AB'
+
+summary: >-
+  The composition of two rotations of three-dimensional space, the product of their 3 by 3
+  rotation matrices, as a polynomial map on the rotation group SO(3).
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000855
+    bindings: {R: {parameter: R}}
+    dimension: 9
+    description: >-
+      A point of the rotation group $\mathrm{SO}(3)_R$, its entries in row-major order.
+  - symbol: 'B'
+    object: O000855
+    bindings: {R: {parameter: R}}
+    dimension: 9
+    description: >-
+      A point of the rotation group $\mathrm{SO}(3)_R$, its entries in row-major order.
+output:
+  symbol: 'AB'
+  object: O000855
+  bindings: {R: {parameter: R}}
+  dimension: 9
+  description: >-
+    The product, a point of the rotation group $\mathrm{SO}(3)_R$, its entries in
+    row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ be points of the rotation group $\mathrm{SO}(3)_R$, each a $3 \times
+    3$ matrix given by its entries in row-major order. Their product in the group is the
+    matrix product. Since the inputs are points of the group, the map is compared with
+    other polynomial maps only at such points, where the defining equations of the group
+    may be used. The entries of the product are
+  expression: >-
+    (AB)_{ij} \coloneqq \sum_{k=1}^{3} A_{ik}B_{kj}\,.
+
+references: [P000829, P001405]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.RotationGroup
+  path: definitions/Catalogue/RotationGroup.lean
+  declarations:
+    - name: Catalogue.rotationGroupMultiplication
+      lines: [23, 27]
+      source: |-
+        /-- The composition of rotations, the matrix product `(A, B) ↦ AB` on the nine entries of `A` and
+        then of `B`, each in row-major order. -/
+        noncomputable def rotationGroupMultiplication (R : Type*) [CommRing R] :
+            Fin (3 * 3) → MvPolynomial (Fin (3 * 3 + 3 * 3)) R :=
+          glMulPoly 3 R

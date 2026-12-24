@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002254
+kind: multilinear
+name: Truncated free magma algebra commutator
+slug: truncated-free-magma-algebra-commutator
+symbol: '[x, y]'
+
+summary: The commutator xy - yx of two elements of a truncated free magma algebra.
+
+tags:
+  - algebra
+  - nonassociative-algebra
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  d:
+    type: positive-integer
+    description: The largest degree of a word kept.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000632
+    bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+  - symbol: y
+    object: O000632
+    bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000632
+  bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000632
+  bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+  operation: commutator
+  description: 'The commutator of two elements $x$ and $y$ of $R\{X_k\}_{\le d}$ is'
+  expression: >-
+    z \coloneqq xy - yx\,.
+
+relationships:
+  - type: derived-from
+    map: M002252
+    bindings: {k: {parameter: k}, d: {parameter: d}, R: {parameter: R}}
+    description: It is the difference of the products of the two factors in both orders.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Maps.TruncatedFreeMagmaAlgebraMaps
+  path: definitions/Catalogue/Maps/TruncatedFreeMagmaAlgebraMaps.lean
+  declarations:
+    - name: Catalogue.truncatedFreeMagmaAlgebraCommutator
+      lines: [27, 32]
+      source: |-
+        /-- The commutator of `R{X_k}_{≤ d}`, the bilinear map `(x, y) ↦ xy - yx`. -/
+        noncomputable def truncatedFreeMagmaAlgebraCommutator (k d : ℕ) (R : Type*) [CommRing R] :
+            TruncatedFreeMagmaAlgebras k d R →ₗ[R] TruncatedFreeMagmaAlgebras k d R →ₗ[R]
+              TruncatedFreeMagmaAlgebras k d R :=
+          LinearMap.mul R (TruncatedFreeMagmaAlgebras k d R) -
+            (LinearMap.mul R (TruncatedFreeMagmaAlgebras k d R)).flip

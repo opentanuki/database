@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003667
+kind: rational
+name: 'Partition algebra inverse'
+slug: partition-algebra-inverse
+symbol: 'x \mapsto x^{-1}'
+
+summary: >-
+  The inverse of an invertible element of the partition algebras, whose coordinates are rational
+  functions of the coordinates of the element.
+
+tags: [algebra, associative-algebra, combinatorial-algebra]
+
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of points in each row.
+  delta:
+    type: scalar
+    description: The parameter, an element of F.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000260
+    bindings: {n: {parameter: n}, delta: {parameter: delta}, F: {parameter: F}}
+output:
+  symbol: y
+  object: O000260
+  bindings: {n: {parameter: n}, delta: {parameter: delta}, F: {parameter: F}}
+
+definition:
+  type: formula
+  description: >-
+    Let $L_x$ be the matrix of left multiplication by an element $x$ of $P_n(\delta)$ in the basis of
+    the algebra, and let $e$ be the coordinate vector of the identity. Since the algebra is
+    associative, unital, and finite-dimensional, $x$ is invertible exactly when
+    $\det L_x \ne 0$, and then the coordinates of its inverse are, by Cramer's rule, rational
+    functions of the coordinates of $x$ with the denominator $\det L_x$:
+  expression: >-
+    y \coloneqq x^{-1} = L_x^{-1} e\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.UnitInverses
+  path: definitions/Catalogue/NaturalMaps/UnitInverses.lean
+  declarations:
+    - name: Catalogue.partitionAlgebraInverse
+      lines: [97, 102]
+      source: |-
+        /-- Partition algebra inverse (M003667), `x ↦ x⁻¹` in the partition algebras (O000260) over a field: the
+        coordinates `L_x⁻¹ e` of the inverse of the generic element `x` in the basis of the algebra, as
+        rational functions of its coordinates, where `L_x` is the matrix of left multiplication by `x`
+        and `e` the coordinates of the identity. -/
+        noncomputable def partitionAlgebraInverse (n : ℕ) (F : Type*) [Field F] (δ : F) :=
+          StructAlg.unitInverseRational (PartitionAlgebras.tensor n F δ)
+    - name: Catalogue.StructAlg.unitInverseRational
+      module: Catalogue.Support.StructAlgInverse
+      path: definitions/Catalogue/Support/StructAlgInverse.lean
+      lines: [56, 61]
+      source: |-
+        /-- The coordinates of the inverse of the generic element of `StructAlg F T` as rational functions
+        of its coordinates: `L_x⁻¹ e`, where `L_x` is the matrix of left multiplication by the generic
+        element and `e` the coordinates of the identity. -/
+        noncomputable def unitInverseRational (T : Tensor d d d F) :
+            Fin d → StraightLine.Division.RatFun d F :=
+          (genericMulMatrix T)⁻¹.mulVec fun o => algebraMap F _ (identityCoords T o)
+    - name: Catalogue.StructAlg.genericMulMatrix
+      module: Catalogue.Support.StructAlgInverse
+      path: definitions/Catalogue/Support/StructAlgInverse.lean
+      lines: [49, 54]
+      source: |-
+        /-- The matrix of left multiplication by the generic element `x = ∑ i, X i • e_i` of
+        `StructAlg F T`, with entries in the rational functions: its entry `(o, j)` is
+        `∑ i, T i j o X i`, the coordinate `o` of `x e_j`. -/
+        noncomputable def genericMulMatrix (T : Tensor d d d F) :
+            Matrix (Fin d) (Fin d) (StraightLine.Division.RatFun d F) :=
+          Matrix.of fun o j => ∑ i, algebraMap F _ (T i j o) * StraightLine.Division.vars d F i
+    - name: Catalogue.StructAlg.identityCoords
+      module: Catalogue.Support.StructAlgInverse
+      path: definitions/Catalogue/Support/StructAlgInverse.lean
+      lines: [25, 29]
+      source: |-
+        /-- The coordinates of the two-sided identity of `StructAlg F T` when the product has one, which
+        is then unique, and `0` otherwise. -/
+        noncomputable def identityCoords (T : Tensor d d d F) : Fin d → F :=
+          open Classical in
+          if h : _root_.IsUnital (StructAlg F T) then equivFun (Classical.choose h.isUnital) else 0

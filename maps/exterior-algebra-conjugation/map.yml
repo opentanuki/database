@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003696
+kind: multilinear
+name: Exterior algebra conjugation
+slug: exterior-algebra-conjugation
+symbol: 'x \mapsto \bar{x}'
+
+summary: >-
+  The Clifford conjugation of the exterior algebra, the composite of the reversion and the grade involution, which multiplies each basis element of degree k by the sign (-1)^(k(k+1)/2).
+
+tags: [algebra, associative-algebra, clifford-algebra, local-algebra]
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: The rank of the free module.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000126
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: '\bar{x}'
+  object: O000126
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+definition:
+  type: object-operation
+  object: O000126
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_S x_Se_S$ over the subsets $S$ of $\{1, \ldots, n\}$ and $|S|$ for the number of
+    elements of $S$. The reversion multiplies $e_S$ by $(-1)^{|S|(|S|-1)/2}$ and the grade involution by
+    $(-1)^{|S|}$, so their composite, the Clifford conjugation of the exterior algebra viewed as the
+    Clifford algebra of the zero quadratic form, is
+  expression: >-
+    \bar{x} \coloneqq \sum_S (-1)^{|S|(|S|+1)/2}\,x_Se_S\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.InvolutionsNorms
+  path: definitions/Catalogue/NaturalMaps/InvolutionsNorms.lean
+  declarations:
+    - name: Catalogue.exteriorAlgebraConjugation
+      lines: [79, 85]
+      source: |-
+        /-- Exterior algebra conjugation (M003696): the linear map `e_S ↦ (-1)^{k(k+1)/2} e_S` for
+        `|S| = k` of `Λ(R^n)` (O000126), the composite of the reversion and the grade involution. -/
+        noncomputable def exteriorAlgebraConjugation (n : ℕ) (R : Type*) [CommRing R] :
+            ExteriorAlgebras n R →ₗ[R] ExteriorAlgebras n R :=
+          (ExteriorAlgebras.basis n R).constr R fun a =>
+            let k := (univ.filter fun s : Fin n => (a : ℕ).testBit s).card
+            (-1 : R) ^ (k * (k + 1) / 2) • ExteriorAlgebras.basis n R a

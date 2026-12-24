@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000869
+name: Special Euclidean groups
+slug: special-euclidean-groups
+symbol: '\mathrm{SE}(n)_R'
+aliases:
+  - 'SE(n)'
+  - 'Groups of rigid motions'
+  - 'Proper Euclidean groups'
+summary: >-
+  The special Euclidean group SE(n) of the rigid motions p -> Ap + b of R^n with A a
+  rotation, as an affine algebraic group over a commutative ring R whose inverse is
+  polynomial.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000393]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. For every commutative $R$-algebra $S$, the special Euclidean group
+    $\mathrm{SE}(n)_S$ is the group of the affine transformations $p \mapsto Ap + b$ of
+    $S^n$ whose linear part $A$ lies in the special orthogonal group,
+
+    $$A^{\mathsf T}A = I\,, \qquad \det A = 1\,,$$
+
+    realized by the $(n+1) \times (n+1)$ matrices with blocks $A$, $b$, $0$, and $1$, so
+    that it is the semidirect product $S^n \rtimes \mathrm{SO}_n(S)$. A point is stored
+    by its $n^2 + n$ coordinates, the entries of $A$ in row-major order followed by the
+    entries of $b$. In these coordinates the group law is
+    $(A, b)(A', b') = (AA', Ab' + b)$, and the inverse
+
+    $$(A, b)^{-1} = (A^{\mathsf T}, -A^{\mathsf T}b)$$
+
+    is a polynomial map of degree $2$. Over the real numbers its points are the rigid
+    motions of Euclidean space that preserve orientation, the compositions of a rotation
+    with a translation.
+
+references: [P000833, P001445, P000829]
+
+relationships:
+  - type: derived-from
+    object: O000868
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The special Euclidean group $\mathrm{SE}(n)_R$ is the subgroup of the affine group
+      $\mathrm{AGL}_n(R)$ of the transformations whose linear part is a rotation.
+  - type: derived-from
+    object: O000854
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The special Euclidean group $\mathrm{SE}(n)_R$ is the semidirect product of the
+      translations of $R^n$ with the special orthogonal group $\mathrm{SO}_n(R)$.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The quarter turn $A$ of the first two coordinates, with $Ae_1 = e_2$, and the
+      translation by $e_1$ do not commute, since their products in the two orders have
+      the translations $e_2$ and $e_1$.
+    references: [P000833]
+    proof: {graph: euclidean-and-affine-groups-properties, node: se-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      As an algebraic group over a field of characteristic other than $2$, $\mathrm{SE}(n)$
+      is connected, that is, the spectrum of its coordinate ring is connected, since as a
+      scheme it is the product of the affine space of translations and the connected group
+      $\mathrm{SO}_n$.
+    references: [P001400]
+  - property: reductive
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, the translations form a connected unipotent
+      normal subgroup of $\mathrm{SE}(n)$ that is not trivial.
+    references: [P001400]
+    proof: {graph: euclidean-and-affine-groups-properties, node: se-not-reductive}
+  - property: compact
+    value: false
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      The real points contain all translations, which are unbounded.
+    references: [P000829]
+    proof: {graph: euclidean-and-affine-groups-properties, node: se-not-compact}
+
+links:
+  Euclidean group, Wikipedia: https://en.wikipedia.org/wiki/Euclidean_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialEuclideanGroups
+  path: definitions/Catalogue/SpecialEuclideanGroups.lean
+  declarations:
+    - name: Catalogue.SpecialEuclideanGroups
+      lines: [18, 22]
+      source: |-
+        /-- The special Euclidean group `SE(n)` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the matrices `[[A, b], [0, 1]]` with `Aᵀ A = 1`, `det A = 1`, and `b ∈ Sⁿ`. -/
+        noncomputable abbrev SpecialEuclideanGroups (n : ℕ) (R : Type u) [CommRing R] :
+            MatrixAlgGroup.{u, v} R (n + 1) :=
+          (MatrixAlgGroup.specialFormIsometry.{u, v} (1 : Matrix (Fin n) (Fin n) R)).affine

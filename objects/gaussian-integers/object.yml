@@ -1,0 +1,143 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000959
+name: Gaussian integers
+slug: gaussian-integers
+symbol: '\mathbb{Z}[i]'
+summary: >-
+  The ring of Gaussian integers a + bi with integer coordinates and i² = -1, the ring of integers of
+  the field Q(i), which is a Euclidean domain whose units are 1, i, -1, and -i.
+tags: [ring, number-field]
+structure: ring
+families: [F000413]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+
+construction:
+  type: quotient
+  coefficient_ring: D000002
+  definition: |
+    The Gaussian integers form the ring $\mathbb{Z}[i] \coloneqq \mathbb{Z}[x]/(x^2 + 1)$, with
+    basis $1, i$, where $i$ is the class of $x$, so that $i^2 = -1$ and two elements multiply by
+
+    $$(a + bi)(c + ei) = (ac - be) + (ae + bc)\,i\,.$$
+
+    It is the subring of the complex numbers of the points with integer coordinates, a square
+    lattice in the plane, and the ring of integers of the field $\mathbb{Q}(i)$. The norm
+    $N(a + bi) \coloneqq a^2 + b^2$ is multiplicative and makes $\mathbb{Z}[i]$ a Euclidean domain,
+    and its units are the four elements of norm one, $\pm 1$ and $\pm i$. An odd prime $p$ of
+    $\mathbb{Z}$ stays prime in $\mathbb{Z}[i]$ when $p \equiv 3 \pmod 4$ and splits as
+    $p = (a + bi)(a - bi) = a^2 + b^2$ when $p \equiv 1 \pmod 4$, while $2 = -i(1 + i)^2$ ramifies.
+
+dimension: 2
+basis: ['1', 'i']
+
+references: [P001502]
+
+relationships:
+  - type: specialization-of
+    object: O000304
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the algebra of complex numbers over the integers, with basis $1, i$.
+  - type: specialization-of
+    object: O000958
+    bindings: {D: -4, R: {parameter: R}}
+    description: >-
+      It is the quadratic order of discriminant $-4$, with $\omega = i$.
+  - type: specialization-of
+    object: O000961
+    bindings: {n: 4, R: {parameter: R}}
+    description: >-
+      It is the ring of cyclotomic integers $\mathbb{Z}[\zeta_4]$, with $\zeta_4 = i$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $\mathbb{Z}[x]$ to the quotient.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $\mathbb{Z}[x]$ to the quotient.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-commutative}
+  - property: integral-domain
+    value: true
+    justification: The ring is a subring of the field $\mathbb{C}$.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-integral-domain}
+  - property: euclidean-domain
+    value: true
+    justification: >-
+      For $a$ and nonzero $b$, rounding the coordinates of $a/b \in \mathbb{Q}(i)$ to nearest
+      integers gives $q$ with $N(a/b - q) \leq 1/2$, so $r \coloneqq a - qb$ satisfies
+      $N(r) < N(b)$.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-euclidean}
+  - property: principal-ideal-domain
+    value: true
+    justification: Every Euclidean domain is a principal ideal domain.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-pid}
+  - property: unique-factorization-domain
+    value: true
+    justification: Every principal ideal domain is a unique factorization domain.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-ufd}
+  - property: dedekind-domain
+    value: true
+    justification: >-
+      The ring is the ring of integers of the number field $\mathbb{Q}(i)$, and every ring of
+      integers of a number field is a Dedekind domain.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-dedekind}
+  - property: noetherian
+    value: true
+    justification: Every principal ideal domain is noetherian.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-noetherian}
+  - property: reduced
+    value: true
+    justification: An integral domain has no nonzero nilpotent elements.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-reduced}
+  - property: field
+    value: false
+    justification: 'The element $1 + i$ has norm $2$, so it is not a unit.'
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-not-field}
+  - property: artinian
+    value: false
+    justification: >-
+      The ideals $(1 + i)^t$ for $t = 1, 2, \ldots$ form a strictly descending chain.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-not-artinian}
+  - property: local
+    value: false
+    justification: 'The ideals $(1 + i)$ and $(3)$ are distinct maximal ideals.'
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-not-local}
+  - property: finite
+    value: false
+    justification: The integers are infinitely many distinct elements.
+    proof: {graph: orders-and-rings-of-integers-properties, node: gi-infinite}
+
+links:
+  Gaussian integer, Wikipedia: https://en.wikipedia.org/wiki/Gaussian_integer
+  Gaussian Integer, Wolfram MathWorld: https://mathworld.wolfram.com/GaussianInteger.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GaussianIntegers
+  path: definitions/Catalogue/GaussianIntegers.lean
+  declarations:
+    - name: Catalogue.GaussianIntegers
+      lines: [13, 15]
+      source: |-
+        /-- The Gaussian integers `ℤ[i] := ℤ[x]/(x^2 + 1)`, the complex numbers over `ℤ`. -/
+        abbrev GaussianIntegers : Type :=
+          ComplexNumbers ℤ
+    - name: Catalogue.GaussianIntegers.basis
+      lines: [17, 19]
+      source: |-
+        /-- The basis `1, i` of the Gaussian integers. -/
+        noncomputable def GaussianIntegers.basis : Basis (Fin 2) ℤ GaussianIntegers :=
+          ComplexNumbers.basis ℤ

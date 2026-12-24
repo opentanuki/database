@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002853
+kind: polynomial
+name: Unitriangular group multiplication
+slug: unitriangular-group-multiplication
+symbol: '(N, M) \mapsto N + M + NM'
+
+summary: >-
+  The group law of the unitriangular group UT_n in the coordinates of the entries above
+  the diagonal, (I + N)(I + M) = I + (N + M + NM).
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: false
+operation: group-operation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'N'
+    object: O000874
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n*(n-1)/2'}
+    description: >-
+      A point $I + N$ of $\mathrm{UT}_n(R)$, the entries $N_{ij}$ with $i < j$ in
+      lexicographic order.
+  - symbol: 'M'
+    object: O000874
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n*(n-1)/2'}
+    description: >-
+      A point $I + M$ of $\mathrm{UT}_n(R)$, the entries $M_{ij}$ with $i < j$ in
+      lexicographic order.
+output:
+  symbol: 'N + M + NM'
+  object: O000874
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n*(n-1)/2'}
+  description: >-
+    The product $I + (N + M + NM)$, its entries above the diagonal in lexicographic order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point $I + N$ of the unitriangular group $\mathrm{UT}_n(R)$ is stored by the entries
+    $N_{ij}$, $i < j$, of the strictly upper triangular matrix $N$, in lexicographic order
+    of $(i, j)$; these coordinates are free. The product of two points is
+  expression: >-
+    (I + N)(I + M) \coloneqq I + (N + M + NM)\,, \qquad (N + M + NM)_{ij} = N_{ij} +
+    M_{ij} + \sum_{i < k < j} N_{ik}M_{kj}\,.
+
+relationships:
+  - type: uses
+    map: M000301
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It adds the product $NM$ of the strictly upper triangular parts to their sum.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitriangularGroups
+  path: definitions/Catalogue/UnitriangularGroups.lean
+  declarations:
+    - name: Catalogue.unitriangularGroupMultiplication
+      lines: [35, 41]
+      source: |-
+        /-- The group law of `UT_n`, `(I + N)(I + M) = I + (N + M + NM)`, on the coordinates of `N` followed
+        by those of `M`. -/
+        noncomputable def unitriangularGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * (n - 1) / 2) → MvPolynomial (Fin (n * (n - 1) / 2 + n * (n - 1) / 2)) R :=
+          let N := LieGroups.strictOfCoords n fun a => X (Fin.castAdd (n * (n - 1) / 2) a)
+          let M := LieGroups.strictOfCoords n fun a => X (Fin.natAdd (n * (n - 1) / 2) a)
+          LieGroups.strictEntries n (N + M + N * M)
+    - name: Catalogue.LieGroups.strictOfCoords
+      lines: [23, 27]
+      source: |-
+        /-- The strictly upper triangular matrix with the entries `x` above the diagonal in lexicographic
+        order. -/
+        def LieGroups.strictOfCoords {A : Type*} [Zero A] (n : ℕ) (x : Fin (n * (n - 1) / 2) → A) :
+            Matrix (Fin n) (Fin n) A :=
+          Matrix.of fun i j => if h : i < j then x (strictCoord n i j h) else 0
+    - name: Catalogue.LieGroups.strictEntries
+      lines: [29, 33]
+      source: |-
+        /-- The entries above the diagonal of an `n × n` matrix, in lexicographic order of `(i, j)`. -/
+        def LieGroups.strictEntries {A : Type*} (n : ℕ) (M : Matrix (Fin n) (Fin n) A) :
+            Fin (n * (n - 1) / 2) → A :=
+          fun o => M ((MatrixShape.skew.positions n n).get (Fin.cast (MatrixShape.dim_skew n).symm o)).1
+            ((MatrixShape.skew.positions n n).get (Fin.cast (MatrixShape.dim_skew n).symm o)).2

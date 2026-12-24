@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003405
+kind: multilinear
+name: Clebsch-Gordan decomposition of SO(3) tensor products
+slug: so3-tensor-product-decomposition
+symbol: 'V_l \otimes V_m \to \textstyle\bigoplus_k V_k'
+aliases:
+  - Full Clebsch-Gordan tensor product of SO(3)
+  - Coupling of two angular momenta
+
+summary: >-
+  The bilinear map that sends a pair in V_l x V_m to its Clebsch-Gordan products in all the
+  irreducible representations V_k, k = |l - m|, ..., l + m, which gives the decomposition of the
+  tensor product.
+
+tags: [representation, multiplication]
+
+operation: tensor-product-decomposition
+
+parameters:
+  l:
+    type: nonnegative-integer
+    description: 'The degree of the first factor $V_l$.'
+  m:
+    type: nonnegative-integer
+    description: 'The degree of the second factor $V_m$.'
+  K:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O001050
+    bindings: {l: {parameter: l}, K: {parameter: K}}
+    dimension: {expression: '2*l + 1', latex: '2l + 1'}
+  - symbol: y
+    object: O001050
+    bindings: {l: {parameter: m}, K: {parameter: K}}
+    dimension: {expression: '2*m + 1', latex: '2m + 1'}
+output:
+  symbol: z
+  dimension: {expression: '(2*l + 1)*(2*m + 1)', latex: '(2l + 1)(2m + 1)'}
+  description: >-
+    The direct sum of $V_k$ for $k = l + m, l + m - 1, \ldots, |l - m|$, in this order, each with
+    its basis of real solid harmonics.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    With the Clebsch-Gordan tensors $\mathrm{CG}_{l,m}^{k}$ of $SO(3)$ in the rational bases, the
+    map sends $(x, y)$ to the tuple of its components in the irreducible representations of
+    degrees $l + m$ down to $|l - m|$, whose dimensions $2k + 1$ add up to $(2l + 1)(2m + 1)$. The
+    linear map from $V_l \otimes V_m$ that it induces is an isomorphism of representations onto
+    $\bigoplus_k V_k$.
+  expression: >-
+    z \coloneqq \bigl(\mathrm{CG}_{l,m}^{l+m}(x, y),\ \mathrm{CG}_{l,m}^{l+m-1}(x, y),\ \ldots,\ \mathrm{CG}_{l,m}^{|l-m|}(x, y)\bigr)\,.
+
+relationships:
+  - type: uses
+    map: M003400
+    description: >-
+      Its component in $V_k$ is the Clebsch-Gordan tensor of $SO(3)$ for the degrees $l, m, k$.
+references: [P001609, P001617, P001612]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.So3IrreducibleRepresentations
+  path: definitions/Catalogue/So3IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.so3TensorProductDecomposition
+      lines: [49, 54]
+      source: |-
+        /-- The Clebsch-Gordan decomposition of `V_l ⊗ V_m`: the bilinear map into the direct sum of the
+        `V_(l+m-r)`, `r = 0, …, 2 min l m`, whose components are the Clebsch-Gordan tensors of SO(3). -/
+        noncomputable def so3TensorProductDecomposition (K : Type*) [Field K] [CharZero K] (l m : ℕ) :
+            So3IrreducibleRepresentations K l →ₗ[K] So3IrreducibleRepresentations K m →ₗ[K]
+              ⨁ r : Fin (2 * min l m + 1), So3IrreducibleRepresentations K (l + m - r) :=
+          TensorProduct.curry (SO3Rep.cgSum K l m).toLinearMap
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.cgSum
+      module: OpenTanuki.RepresentationTheory.SO3Decomposition
+      path: lean/OpenTanuki/RepresentationTheory/SO3Decomposition.lean
+      lines: [418, 423]
+      source: |-
+        /-- The rational Clebsch–Gordan tensors `V_l × V_m → V_(l+m-r)`, `r = 0, …, 2 min l m`, as one
+        so(3) map from the tensor product into the direct sum. -/
+        noncomputable def cgSum (l m : ℕ) :
+            SO3Rep K l ⊗[K] SO3Rep K m →ₗ⁅K, so (Fin 3) K⁆
+              ⨁ r : Fin (2 * min l m + 1), SO3Rep K (l + m - r) :=
+          lieSum fun r => (isLieEquivariant_cgBilin l m (l + m - r)).toLieModuleHom
+    - name: OpenTanuki.RepresentationTheory.lieSum
+      module: OpenTanuki.RepresentationTheory.SO3Decomposition
+      path: lean/OpenTanuki/RepresentationTheory/SO3Decomposition.lean
+      lines: [74, 80]
+      source: |-
+        /-- The Lie module map into a finite direct sum with given components. -/
+        noncomputable def lieSum (φ : ∀ i, M →ₗ⁅K,L⁆ N i) : M →ₗ⁅K,L⁆ ⨁ i, N i :=
+          { ∑ i, (DirectSum.lof K ι N i).comp (φ i : M →ₗ[K] N i) with
+            map_lie' := fun {x m} => by
+              ext i
+              simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, DirectSum.lie_module_bracket_apply,
+                sum_lof_apply, LieModuleHom.coe_toLinearMap, LieModuleHom.map_lie] }

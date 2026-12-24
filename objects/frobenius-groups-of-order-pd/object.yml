@@ -1,0 +1,195 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000716
+name: Frobenius groups of order pd
+slug: frobenius-groups-of-order-pd
+symbol: 'C_p \rtimes C_d'
+aliases:
+  - 'Metacyclic Frobenius groups of order pd'
+summary: >-
+  The groups C_p ⋊ C_d of order pd for a prime p and a divisor d of p - 1, in which a cyclic
+  group of order d acts faithfully on the cyclic group of order p, Frobenius groups for d at
+  least 2.
+tags:
+  - group
+structure: group
+families: [F000363]
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$, the order of the normal subgroup.'
+  d:
+    type: positive-integer
+    description: 'The order $d$ of the complement, a divisor of $p - 1$.'
+    constraints: ['The number d divides p - 1.']
+
+construction:
+  type: formula
+  definition: |
+    Let $p$ be a prime and $d$ a positive divisor of $p - 1$. The multiplicative group
+    $\mathbb{F}_p^\times$ is cyclic of order $p - 1$, so it has exactly one subgroup $\mu_d
+    \coloneqq \{\alpha : \alpha^d = 1\}$ of order $d$. The group
+
+    $$C_p \rtimes C_d \coloneqq \{x \mapsto \alpha x + \beta : \alpha \in \mu_d,\ \beta \in
+    \mathbb{F}_p\}$$
+
+    is the subgroup of the affine group $\mathrm{AGL}_1(p)$ of these maps, of order $pd$. For
+    any $r$ of multiplicative order $d$ modulo $p$ it has the presentation $\langle a, b \mid
+    a^p = b^d = 1,\ bab^{-1} = a^r \rangle$, with $a$ the translation $x \mapsto x + 1$ and
+    $b$ the multiplication $x \mapsto rx$, and different choices of $r$ give the same group.
+
+    For $d \geq 2$ it is a Frobenius group with kernel $C_p$ and complement $C_d$: every
+    element outside the kernel fixes exactly one point of $\mathbb{F}_p$. For $d = 1$ it is
+    the cyclic group $C_p$, for $d = 2$ the dihedral group $D_p$, and for $d = p - 1$ the
+    whole affine group $\mathrm{AGL}_1(p)$.
+
+order: {expression: 'p*d', latex: 'pd'}
+
+references: [P001301]
+
+relationships:
+  - type: derived-from
+    object: O000715
+    bindings: {q: {parameter: p}}
+    description: >-
+      The group $C_p \rtimes C_d$ is the subgroup of the affine group $\mathrm{AGL}_1(p)$ of
+      the maps $x \mapsto \alpha x + \beta$ with $\alpha^d = 1$.
+  - type: specialization-of
+    object: O000714
+    description: >-
+      The group $C_p \rtimes C_d$ is the metacyclic group with $a^p = b^d = 1$ and $bab^{-1}
+      = a^r$ for an integer $r$ of multiplicative order $d$ modulo $p$.
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: d, predicate: equal, value: 1}
+    justification: >-
+      For $d = 1$ the group is the cyclic group of the translations.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: d, predicate: at-least, value: 2}
+    justification: >-
+      For $d \geq 2$ a multiplication by $\alpha \neq 1$ does not commute with the
+      translation $x \mapsto x + 1$.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-not-abelian}
+  - property: cyclic
+    value: true
+    assumptions:
+      - {parameter: d, predicate: equal, value: 1}
+    justification: >-
+      For $d = 1$ the group is cyclic of order $p$.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-cyclic}
+  - property: cyclic
+    value: false
+    assumptions:
+      - {parameter: d, predicate: at-least, value: 2}
+    justification: >-
+      For $d \geq 2$ the group is not abelian.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-not-cyclic}
+  - property: nilpotent
+    value: true
+    assumptions:
+      - {parameter: d, predicate: equal, value: 1}
+    justification: >-
+      For $d = 1$ the group is abelian.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-nilpotent}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: d, predicate: at-least, value: 2}
+    justification: >-
+      For $d \geq 2$ the center is trivial, since a nonidentity multiplication does not
+      commute with the translations and a nonidentity translation does not commute with the
+      multiplications.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-not-nilpotent}
+  - property: solvable
+    value: true
+    justification: >-
+      The normal subgroup $C_p$ has the cyclic quotient $C_d$.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-solvable}
+  - property: supersolvable
+    value: true
+    justification: >-
+      The normal subgroup $C_p$ of prime order has a cyclic quotient, whose subgroups pull
+      back to normal subgroups.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-supersolvable}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: d, predicate: equal, value: 1}
+    justification: >-
+      For $d = 1$ the group has prime order $p$.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-simple}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: d, predicate: at-least, value: 2}
+    justification: >-
+      For $d \geq 2$ the translations form a proper nontrivial normal subgroup.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-not-simple}
+  - property: perfect
+    value: false
+    justification: >-
+      A nontrivial solvable group is not perfect.
+    references: [P001301]
+    proof: {graph: metacyclic-and-frobenius-groups-properties, node: frob-not-perfect}
+
+links:
+  Frobenius group, Wikipedia: https://en.wikipedia.org/wiki/Frobenius_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FrobeniusGroupsOfOrderPd
+  path: definitions/Catalogue/FrobeniusGroupsOfOrderPd.lean
+  declarations:
+    - name: Catalogue.FrobeniusGroupsOfOrderPd
+      lines: [18, 21]
+      source: |-
+        /-- The group `C_p ⋊ C_d`: the matrices `[[α, β], [0, 1]]` over `ZMod p` with `α^d = 1`, the affine
+        maps `x ↦ αx + β` with `α` in the subgroup of order `d` of `𝔽_p^×`. -/
+        abbrev FrobeniusGroupsOfOrderPd (p d : ℕ) : Type :=
+          ↥(MatrixAlgGroup.affineSubgroup (FrobeniusGroupsOfOrderPd.rootsMatrices p d))
+    - name: Catalogue.FrobeniusGroupsOfOrderPd.rootsMatrices
+      lines: [14, 16]
+      source: |-
+        /-- The units `α` of `ZMod p` with `α^d = 1`, as scalar `1 × 1` matrices. -/
+        def FrobeniusGroupsOfOrderPd.rootsMatrices (p d : ℕ) : Subgroup (GL (Fin 1) (ZMod p)) :=
+          (rootsOfUnity d (ZMod p)).map (Units.map (Matrix.scalar (Fin 1) : ZMod p →+* _).toMonoidHom)
+    - name: OpenTanuki.AlgebraicGroups.MatrixAlgGroup.affineSubgroup
+      module: OpenTanuki.AlgebraicGroups.Affine
+      path: lean/OpenTanuki/AlgebraicGroups/Affine.lean
+      lines: [133, 151]
+      source: |-
+        /-- The subgroup of matrices `[[A, v], [0, 1]]` with `A` in a given subgroup. -/
+        def affineSubgroup {S : Type*} [CommRing S] (H : Subgroup (GL (Fin n) S)) :
+            Subgroup (GL (Fin (n + 1)) S) where
+          carrier := {g | ∃ h ∈ H, ∃ v, g.val = affineMatrix h.val v}
+          one_mem' := ⟨1, H.one_mem, 0, by rw [Units.val_one, Units.val_one, affineMatrix_one]⟩
+          mul_mem' := by
+            rintro g g' ⟨h, hh, v, hv⟩ ⟨h', hh', v', hv'⟩
+            exact ⟨h * h', H.mul_mem hh hh', _, by rw [Units.val_mul, Units.val_mul, hv, hv',
+              affineMatrix_mul]⟩
+          inv_mem' := by
+            rintro g ⟨h, hh, v, hv⟩
+            refine ⟨h⁻¹, H.inv_mem hh, -((h⁻¹).val *ᵥ v), ?_⟩
+            have hm : affineMatrix (h⁻¹).val (-((h⁻¹).val *ᵥ v)) * g.val = 1 := by
+              rw [hv, affineMatrix_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, add_neg_cancel,
+                affineMatrix_one]
+            calc (g⁻¹).val = affineMatrix (h⁻¹).val (-((h⁻¹).val *ᵥ v)) * g.val * (g⁻¹).val := by
+                  rw [hm, Matrix.one_mul]
+              _ = _ := by rw [Matrix.mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+                  Matrix.mul_one]

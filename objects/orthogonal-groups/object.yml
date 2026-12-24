@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000853
+name: Orthogonal groups
+slug: orthogonal-groups
+symbol: '\mathrm{O}_n(R)'
+aliases:
+  - 'O(n, R)'
+  - 'Groups of orthogonal matrices'
+summary: >-
+  The orthogonal group O_n of the n by n matrices A with A^T A = I, the isometry group of
+  the standard symmetric bilinear form as an affine algebraic group over a commutative
+  ring R.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000391]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Let $n \geq 1$. For every commutative $R$-algebra $S$, the orthogonal group
+    $\mathrm{O}_n(S)$ is the group of the $n \times n$ matrices $A$ over $S$ that
+    preserve the standard symmetric bilinear form $(u, v) \mapsto u^{\mathsf T}v$, that
+    is,
+
+    $$A^{\mathsf T}A = I\,.$$
+
+    As an affine algebraic group over $R$, its coordinates are the entries of $A$ in
+    row-major order, and the $n^2$ entries of $A^{\mathsf T}A - I$ are its equations.
+    Every point is invertible with inverse $A^{-1} = A^{\mathsf T}$, and its determinant
+    satisfies $(\det A)^2 = 1$. When $2$ is invertible in $R$, the bilinear form
+    determines the quadratic form $u \mapsto u^{\mathsf T}u$, and $\mathrm{O}_n$ is also
+    the orthogonal group of that quadratic form; over a ring of characteristic $2$ the
+    equations define the isometry group of the bilinear form, which differs from the
+    orthogonal group of a quadratic form, and its Lie algebra is not
+    $\mathfrak{so}_n$. Over the field $\mathbb{F}_q$ with $q$ odd the points form the
+    finite orthogonal group of the form $x_1^2 + \cdots + x_n^2$.
+
+references: [P001400, P001401, P000829]
+
+relationships:
+  - type: derived-from
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The orthogonal group $\mathrm{O}_n(R)$ is the subgroup of the general linear group
+      $\mathrm{GL}_n(R)$ of the matrices with $A^{\mathsf T}A = I$.
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $\mathrm{O}_1(S)$ consists of the elements $a$ of $S$ with $a^2 = 1$,
+      under multiplication in the commutative ring $S$.
+    references: [P001401]
+    proof: {graph: orthogonal-groups-properties, node: o-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The rotations by a quarter turn about the first and the third coordinate axes are
+      orthogonal matrices with integer entries that do not commute, since their two
+      products send the first basis vector to $e_2$ and to $e_3$.
+    references: [P001401]
+    proof: {graph: orthogonal-groups-properties, node: o-not-abelian}
+  - property: connected
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      As an algebraic group over a field of characteristic other than $2$, the
+      determinant maps $\mathrm{O}_n$ onto $\{\pm 1\}$, a group with two points, so
+      $\mathrm{O}_n$ has two connected components, the special orthogonal group and its
+      complement.
+    references: [P001400]
+    proof: {graph: orthogonal-groups-properties, node: o-not-connected}
+  - property: compact
+    value: true
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      The real points $\mathrm{O}_n(\mathbb{R})$ form a closed subset of the space of
+      real matrices, bounded since each column of an orthogonal matrix is a unit vector.
+    references: [P000829]
+    proof: {graph: orthogonal-groups-properties, node: o-compact}
+
+links:
+  Orthogonal group, Wikipedia: https://en.wikipedia.org/wiki/Orthogonal_group
+  Orthogonal Group, Wolfram MathWorld: https://mathworld.wolfram.com/OrthogonalGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OrthogonalGroups
+  path: definitions/Catalogue/OrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.OrthogonalGroups
+      lines: [20, 23]
+      source: |-
+        /-- The orthogonal group `O_n` over a commutative ring `R`, the affine algebraic group whose points
+        over a commutative `R`-algebra `S` are the `n × n` matrices `A` over `S` with `Aᵀ A = 1`. -/
+        noncomputable abbrev OrthogonalGroups (n : ℕ) (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R n :=
+          MatrixAlgGroup.formIsometry.{u, v} (1 : Matrix (Fin n) (Fin n) R)

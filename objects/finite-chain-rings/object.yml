@@ -1,0 +1,170 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000954
+name: Finite chain rings
+slug: finite-chain-rings
+symbol: '\mathrm{GR}(p^k, r)[x]/(g)'
+aliases:
+  - Eisenstein extensions of Galois rings
+  - Totally ramified extensions of Galois rings
+summary: >-
+  The finite commutative chain rings that are free over Z/p^k, the extensions GR(p^k, r)[x]/(g) of a
+  Galois ring by an Eisenstein polynomial g of degree e, whose ideals form a single chain.
+tags: [ring, local-algebra]
+structure: ring
+families: [F000411]
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  k:
+    type: positive-integer
+    description: 'The exponent $k$ of the characteristic $p^k$.'
+  r:
+    type: positive-integer
+    description: 'The degree $r$ of the residue field $\mathbb{F}_{p^r}$ over $\mathbb{F}_p$.'
+  e:
+    type: positive-integer
+    description: 'The ramification index $e$, the degree of $g$.'
+  f:
+    type: element
+    description: 'A monic polynomial of degree $r$ over $R$ whose reduction modulo $p$ is irreducible over $\mathbb{F}_p$.'
+  g:
+    type: element
+    description: >-
+      An Eisenstein polynomial $x^e + p\,(a_{e-1}x^{e-1} + \cdots + a_0)$ of degree $e$ over the
+      Galois ring $R[y]/(f)$, with $a_0$ a unit.
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/p^k$ of integers modulo $p^k$.'
+    constraints: ['R is the ring of integers modulo p^k.']
+
+base_ring: R
+
+construction:
+  type: quotient
+  definition: |
+    Let $R \coloneqq \mathbb{Z}/p^k$, let $S \coloneqq R[y]/(f)$ be the Galois ring
+    $\mathrm{GR}(p^k, r)$, and let $g \coloneqq x^e + p\,(a_{e-1}x^{e-1} + \cdots + a_0)$ be an
+    Eisenstein polynomial over $S$ with $a_0$ a unit of $S$. The ring $S[x]/(g)$ is free over $R$
+    with basis the elements $y^ax^b$ for $0 \le a < r$ and $0 \le b < e$, ordered first by $b$ and
+    then by $a$, so that, counting from $0$, the element $y^ax^b$ is the basis element of index
+    $rb + a$. The product of $y^ax^b$ and $y^cx^d$ is $y^{a+c}x^{b+d}$, with $y^{a+c}$ reduced modulo
+    $f$ and $x^{b+d}$ reduced modulo $g$ by $x^e = -p\,(a_{e-1}x^{e-1} + \cdots + a_0)$.
+
+    The ring $S[x]/(g)$ has order $p^{kre}$ and is local, with maximal ideal $(x)$ and residue
+    field $\mathbb{F}_{p^r}$. Since $x^e$ is $p$ times a unit, its ideals form the single chain
+    $(1) \supset (x) \supset (x^2) \supset \cdots \supset (x^{ke}) = 0$. Every finite commutative
+    chain ring with residue field $\mathbb{F}_{p^r}$, characteristic $p^k$, and ramification index
+    $e$ is the quotient of such a ring by an ideal $(x^s)$ with $(k - 1)e < s \le ke$, and it is
+    free over $\mathbb{Z}/p^k$ only for $s = ke$. The rings with $e = 1$ are the Galois rings, and
+    those with $k = 1$ are the truncated polynomial rings $\mathbb{F}_{p^r}[x]/(x^e)$.
+
+dimension: {expression: 'r*e'}
+order: {expression: 'p^(k*r*e)'}
+
+references: [P001506, P001507]
+
+relationships:
+  - type: has-specialization
+    object: O000119
+    bindings: {r: {parameter: r}, l: {parameter: e}, g: {parameter: f}, K: {parameter: R}}
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    description: >-
+      The truncated polynomial rings $\mathbb{F}_{p^r}[t]/(t^e)$ over the finite field
+      $\mathbb{F}_{p^r}$, viewed over $\mathbb{F}_p$, are the finite chain rings of characteristic
+      $p$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $y^0x^0 = 1$ is the identity.
+    proof: {graph: galois-and-chain-rings-properties, node: chain-unital}
+  - property: associative
+    value: true
+    justification: Associativity passes from $S[x]$ to the quotient.
+    proof: {graph: galois-and-chain-rings-properties, node: chain-associative}
+  - property: commutative
+    value: true
+    justification: Commutativity passes from $S[x]$ to the quotient.
+    proof: {graph: galois-and-chain-rings-properties, node: chain-commutative}
+  - property: finite
+    value: true
+    justification: 'A free module of rank $re$ over $R$ has $p^{kre}$ elements.'
+    proof: {graph: galois-and-chain-rings-properties, node: chain-finite}
+  - property: local
+    value: true
+    justification: >-
+      The element $x$ is nilpotent, since $x^{ke}$ is $p^k$ times a unit, and the quotient by
+      $(x)$ is the field $S/(p) = \mathbb{F}_{p^r}$, so $(x)$ is the unique maximal ideal.
+    proof: {graph: galois-and-chain-rings-properties, node: chain-local}
+  - property: field
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+      - {parameter: e, predicate: equal, value: 1}
+    justification: 'For $k = e = 1$ the ring is the finite field $\mathbb{F}_{p^r}$.'
+    proof: {graph: galois-and-chain-rings-properties, node: chain-field-one-one}
+  - property: field
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+    justification: 'The element $p$ is nonzero and nilpotent, with $p^k = 0$.'
+    proof: {graph: galois-and-chain-rings-properties, node: chain-not-field-k}
+  - property: field
+    value: false
+    assumptions:
+      - {parameter: e, predicate: at-least, value: 2}
+    justification: 'The basis element $x$ is nonzero and nilpotent, with $x^{ke} = 0$.'
+    proof: {graph: galois-and-chain-rings-properties, node: chain-not-field-e}
+  - property: reduced
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+      - {parameter: e, predicate: equal, value: 1}
+    justification: A field has no nonzero nilpotent elements.
+    proof: {graph: galois-and-chain-rings-properties, node: chain-reduced-one-one}
+  - property: reduced
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+    justification: 'The element $p$ is nonzero and nilpotent, with $p^k = 0$.'
+    proof: {graph: galois-and-chain-rings-properties, node: chain-not-reduced-k}
+  - property: reduced
+    value: false
+    assumptions:
+      - {parameter: e, predicate: at-least, value: 2}
+    justification: 'The basis element $x$ is nonzero and nilpotent, with $x^{ke} = 0$.'
+    proof: {graph: galois-and-chain-rings-properties, node: chain-not-reduced-e}
+  - property: artinian
+    value: true
+    justification: A finite ring has no infinite chain of ideals.
+    proof: {graph: galois-and-chain-rings-properties, node: chain-artinian}
+  - property: noetherian
+    value: true
+    justification: A finite ring has no infinite chain of ideals.
+    proof: {graph: galois-and-chain-rings-properties, node: chain-noetherian}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FiniteChainRings
+  path: definitions/Catalogue/FiniteChainRings.lean
+  declarations:
+    - name: Catalogue.FiniteChainRings
+      lines: [19, 22]
+      source: |-
+        /-- The finite chain ring `S[x]/(g)` over the Galois ring `S = R[y]/(f)`, with `R = ZMod (p^k)`. -/
+        abbrev FiniteChainRings (p k : ℕ) (f : Polynomial (ZMod (p ^ k))) (g : Polynomial (AdjoinRoot f)) :
+            Type :=
+          AdjoinRoot g
+    - name: Catalogue.FiniteChainRings.basis
+      lines: [24, 30]
+      source: |-
+        /-- The basis `y^a x^b` of `S[x]/(g)` over `R = ZMod (p^k)`, in which `y^a x^b` has index `r b + a`,
+        for monic `f` and `g` of degrees `r` and `e`. -/
+        noncomputable def FiniteChainRings.basis (p k r e : ℕ) (f : Polynomial (ZMod (p ^ k)))
+            (g : Polynomial (AdjoinRoot f)) (hfdeg : f.degree ≤ r) (hfcoeff : f.coeff r = 1)
+            (hgdeg : g.degree ≤ e) (hgcoeff : g.coeff e = 1) :
+            Basis (Fin (e * r)) (ZMod (p ^ k)) (FiniteChainRings p k f g) :=
+          towerBasis (monicQuotientBasis f r hfdeg hfcoeff) (monicQuotientBasis g e hgdeg hgcoeff)

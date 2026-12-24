@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003410
+kind: polynomial
+name: Real spherical harmonics of degree l
+slug: real-spherical-harmonics
+symbol: 'v \mapsto \bigl(Y_{l,\mu}(v)\bigr)_{\mu}'
+aliases:
+  - Evaluation of real solid harmonics
+  - Spherical harmonic embedding of a direction
+
+summary: >-
+  The evaluation of the 2l + 1 real solid harmonics of degree l at a point of three-dimensional
+  space, which on the unit sphere gives the real spherical harmonics of degree l.
+
+tags: [representation, polynomial]
+
+polynomial:
+  equality: formal
+  degree: {expression: 'l'}
+  homogeneous: true
+operation: spherical-harmonics
+
+objects: [O001050]
+
+parameters:
+  l:
+    type: nonnegative-integer
+    description: 'The degree $l$ of the harmonics.'
+  K:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: K
+
+inputs:
+  - symbol: v
+    dimension: 3
+    basis: [x, y, z]
+    description: 'A point $v = (x, y, z)$, on the unit sphere $x^2 + y^2 + z^2 = 1$ for spherical harmonics.'
+output:
+  dimension: {expression: '2*l + 1', latex: '2l + 1'}
+  description: 'The values $Y_{l, \mu}(v)$ for $\mu = -l, \ldots, l$, in this order.'
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    With the zonal factors $\Pi_{l, a}(Z, S)$ of the basis of $V_l$, the real solid harmonics of
+    degree $l$ are the homogeneous polynomials
+    $Y_{l, \mu} = \Pi_{l, \mu}(z, x^2 + y^2)\, \mathrm{Re}\,(x + iy)^{\mu}$ for $\mu \ge 0$ and
+    $Y_{l, \mu} = \Pi_{l, |\mu|}(z, x^2 + y^2)\, \mathrm{Im}\,(x + iy)^{|\mu|}$ for $\mu < 0$, with
+    rational coefficients. The map evaluates all of them at one point:
+  expression: >-
+    v \mapsto \bigl(Y_{l, -l}(v),\ Y_{l, -l+1}(v),\ \ldots,\ Y_{l, l}(v)\bigr)\,.
+references: [P001606, P001605, P001610, P001611]
+
+links:
+  Spherical harmonics, Wikipedia: https://en.wikipedia.org/wiki/Spherical_harmonics
+  Solid Harmonic, Wolfram MathWorld: https://mathworld.wolfram.com/SolidHarmonic.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.So3IrreducibleRepresentations
+  path: definitions/Catalogue/So3IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.realSphericalHarmonics
+      lines: [67, 71]
+      source: |-
+        /-- The real spherical harmonics of degree `l`: the polynomial map `K³ → K^(2l+1)` that evaluates
+        the real solid harmonics `Y_{l,μ}`, `μ = -l, …, l`, at a point `(x, y, z)`. -/
+        noncomputable def realSphericalHarmonics (K : Type*) [Field K] [CharZero K] (l : ℕ) :
+            Fin (2 * l + 1) → MvPolynomial (Fin 3) K :=
+          fun i => solidHarmonic l i
+    - name: OpenTanuki.RepresentationTheory.solidHarmonic
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [1042, 1045]
+      source: |-
+        /-- The fixed rational basis of solid harmonics, in the order `m = -l, …, l`: index `i` has
+        `m = i - l`, cosine type for `m ≥ 0` and sine type for `m < 0`. -/
+        noncomputable def solidHarmonic (l : ℕ) (i : Fin (2 * l + 1)) : MvPolynomial (Fin 3) K :=
+          if l ≤ i.val then cosHarmonic l (i.val - l) else sinHarmonic l (l - i.val)
+    - name: OpenTanuki.RepresentationTheory.cosHarmonic
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [824, 826]
+      source: |-
+        /-- The cosine-type solid harmonic `Π(l, m)(z, x² + y²) Re (x + iy)^m`. -/
+        noncomputable def cosHarmonic (l m : ℕ) : MvPolynomial (Fin 3) K :=
+          zsSubst (zonalPoly (l - m) m) * cosPoly m
+    - name: OpenTanuki.RepresentationTheory.sinHarmonic
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [828, 830]
+      source: |-
+        /-- The sine-type solid harmonic `Π(l, m)(z, x² + y²) Im (x + iy)^m`. -/
+        noncomputable def sinHarmonic (l m : ℕ) : MvPolynomial (Fin 3) K :=
+          zsSubst (zonalPoly (l - m) m) * sinPoly m
+    - name: OpenTanuki.RepresentationTheory.zonalPoly
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [512, 514]
+      source: |-
+        /-- The zonal factor `∑ₖ zonalCoeff n m k S^k Z^(n-2k)` of order `m` and degree `n`. -/
+        noncomputable def zonalPoly (n m : ℕ) : MvPolynomial (Fin 2) K :=
+          ∑ k ∈ Finset.range (n / 2 + 1), monomial (ex2 k (n - 2 * k)) (zonalCoeff n m k)
+    - name: OpenTanuki.RepresentationTheory.zonalCoeff
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [337, 341]
+      source: |-
+        /-- The coefficient of `S^k Z^(n-2k)` in the zonal factor of order `m`, namely
+        `(-1)^k n!/(n-2k)! m! / (4^k k! (k+m)!)`. -/
+        noncomputable def zonalCoeff (n m k : ℕ) : K :=
+          (-1) ^ k * (n.descFactorial (2 * k) : K) * (m.factorial : K) /
+            (4 ^ k * (k.factorial : K) * ((k + m).factorial : K))

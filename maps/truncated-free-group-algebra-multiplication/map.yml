@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002862
+kind: multilinear
+name: Truncated free group algebra multiplication
+slug: truncated-free-group-algebra-multiplication
+symbol: '(f, g) \mapsto fg'
+
+summary: >-
+  The product of the group algebra of the free group F_r restricted to elements supported
+  on the reduced words of lengths at most a and at most b, with values in the span of the
+  words of length at most a + b.
+
+tags: [group, group-algebra, free-structure]
+
+operation: multiplication
+objects: [O000882]
+
+parameters:
+  r:
+    type: positive-integer
+    description: 'The rank $r$ of the free group.'
+    constraints: ['$r$ is at least $2$.']
+  a:
+    type: nonnegative-integer
+    description: 'The length bound $a$ of the first factor.'
+  b:
+    type: nonnegative-integer
+    description: 'The length bound $b$ of the second factor.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'f'
+    dimension: {expression: '1+2*r*((2*r-1)^a-1)/(2*r-2)'}
+    description: >-
+      A linear combination of the reduced words of length at most $a$, in the order of the
+      words given below.
+  - symbol: 'g'
+    dimension: {expression: '1+2*r*((2*r-1)^b-1)/(2*r-2)'}
+    description: >-
+      A linear combination of the reduced words of length at most $b$.
+output:
+  symbol: 'fg'
+  dimension: {expression: '1+2*r*((2*r-1)^(a+b)-1)/(2*r-2)'}
+  description: >-
+    The product, a linear combination of the reduced words of length at most $a + b$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Order the letters of the free group $F_r$ as $x_1, x_1^{-1}, x_2, x_2^{-1}, \ldots,
+    x_r, x_r^{-1}$, and order the reduced words of length at most $k$ first by length and
+    then lexicographically. For reduced words $u$ and $w$, let $u \ast w$ be the reduced
+    word of the product $uw$, obtained from the concatenation by cancelling adjacent
+    inverse letters, which has length at most the sum of the lengths. The truncated
+    product extends $\ast$ bilinearly,
+  expression: >-
+    fg \coloneqq \sum_{|u| \leq a} \sum_{|w| \leq b} f_u\,g_w\,(u \ast w)\,.
+
+references: [P001426, P001423]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeGroups
+  path: definitions/Catalogue/FreeGroups.lean
+  declarations:
+    - name: Catalogue.truncatedFreeGroupAlgebraMultiplication
+      lines: [60, 66]
+      source: |-
+        /-- The product of the group algebra of `F_r` on the elements supported on the reduced words of
+        lengths at most `a` and at most `b`, with values in the span of the words of length at most `a + b`,
+        in the bases of reduced words ordered by length and then lexicographically. -/
+        def truncatedFreeGroupAlgebraMultiplication (r a b : ℕ) (R : Type*) [CommRing R] :
+            (Fin (FreeGroups.ball r a).length → R) →ₗ[R] (Fin (FreeGroups.ball r b).length → R) →ₗ[R]
+              (Fin (FreeGroups.ball r (a + b)).length → R) :=
+          tensorBilin (FreeGroups.truncatedTensor R r a b)
+    - name: Catalogue.FreeGroups.truncatedTensor
+      lines: [51, 56]
+      source: |-
+        /-- The structure tensor of the truncated product: the entry `(i, j, k)` is `1` when the reduced
+        product of the `i`-th word of length at most `a` and the `j`-th word of length at most `b` is the
+        `k`-th word of length at most `a + b`. -/
+        def truncatedTensor (R : Type*) [CommRing R] (r a b : ℕ) :
+            Tensor (ball r a).length (ball r b).length (ball r (a + b)).length R :=
+          fun i j k => if reduce ((ball r a).get i ++ (ball r b).get j) = (ball r (a + b)).get k then 1 else 0
+    - name: Catalogue.FreeGroups.ball
+      lines: [47, 49]
+      source: |-
+        /-- The reduced words of length at most `a`, ordered by length and then lexicographically. -/
+        def ball (r a : ℕ) : List (List (Fin (2 * r))) :=
+          (List.range (a + 1)).flatMap (sphere r)
+    - name: Catalogue.FreeGroups.sphere
+      lines: [40, 45]
+      source: |-
+        /-- The reduced words of length exactly `k`, in lexicographic order. -/
+        def sphere (r : ℕ) : ℕ → List (List (Fin (2 * r)))
+          | 0 => [[]]
+          | k + 1 => (sphere r k).flatMap fun w =>
+              (List.finRange (2 * r)).filterMap fun c =>
+                if w.getLast? = some (invLetter c) then none else some (w ++ [c])
+    - name: Catalogue.FreeGroups.reduce
+      lines: [36, 38]
+      source: |-
+        /-- The reduced word of a word, cancelling adjacent inverse letters from left to right. -/
+        def reduce {r : ℕ} (w : List (Fin (2 * r))) : List (Fin (2 * r)) :=
+          (w.foldl push []).reverse
+    - name: Catalogue.FreeGroups.push
+      lines: [30, 34]
+      source: |-
+        /-- Appending a letter to a reduced word, cancelling it against the last letter when they are
+        inverse. Words are stored with their last letter first. -/
+        def push {r : ℕ} : List (Fin (2 * r)) → Fin (2 * r) → List (Fin (2 * r))
+          | c' :: w, c => if c' = invLetter c then w else c :: c' :: w
+          | [], c => [c]
+    - name: Catalogue.FreeGroups.invLetter
+      lines: [24, 28]
+      source: |-
+        /-- The inverse of a letter: `x_{i+1}` (the even letter `2i`) and `x_{i+1}⁻¹` (the odd letter
+        `2i + 1`) are exchanged. -/
+        def invLetter {r : ℕ} (c : Fin (2 * r)) : Fin (2 * r) :=
+          if h : (c : ℕ) % 2 = 0 then ⟨c + 1, by have := c.isLt; omega⟩
+          else ⟨c - 1, by have := c.isLt; omega⟩

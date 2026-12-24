@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002245
+kind: multilinear
+name: Affine quasigroup algebra right division
+slug: affine-quasigroup-algebra-right-division
+symbol: 'x / y'
+
+summary: >-
+  The bilinear extension of the right division of the affine quasigroup x·y = ax + by + c on a
+  finite commutative ring to its algebra, which sends two basis elements a and b to the solution c
+  of cb = a.
+
+tags:
+  - algebra
+  - quasigroup-algebra
+  - nonassociative-algebra
+
+parameters:
+  A:
+    type: other
+    description: A finite commutative ring with identity.
+  a:
+    type: other
+    description: A unit of A.
+  b:
+    type: other
+    description: A unit of A.
+  c:
+    type: other
+    description: An element of A.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000621
+    bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+  - symbol: y
+    object: O000621
+    bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000621
+  bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000621
+  bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+  operation: right-division
+  description: >-
+    For elements $a$ and $b$ of the quasigroup, the right division $a / b$ is the unique $c$
+    with $cb = a$. The right division of $R[\mathrm{Aff}(A; a, b, c)]$ extends $[a] / [b]
+    \coloneqq [a / b]$ bilinearly, so that for $x = \sum_a x_a[a]$ and $y = \sum_b y_b[b]$
+  expression: >-
+    z \coloneqq x / y = \sum_{a, b} x_a\,y_b\,[a / b]\,.
+
+relationships:
+  - type: derived-from
+    map: M002243
+    bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}, R: {parameter: R}}
+    description: >-
+      Its structure tensor is that of the multiplication with the first input and the output
+      exchanged.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineQuasigroupAlgebras
+  path: definitions/Catalogue/AffineQuasigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.affineQuasigroupAlgebraRightDivision
+      lines: [37, 42]
+      source: |-
+        /-- The right division of `R[Aff(A; a, b, c)]`, the bilinear map with `[a] / [b] := [a / b]`, where `a
+        / b` is the unique `c` with `c b = a`. -/
+        noncomputable def affineQuasigroupAlgebraRightDivision (A : Type*) [CommRing A] (a b : Aˣ) (c : A) (R : Type*) [CommRing R] :
+            AffineQuasigroupAlgebras A a b c R →ₗ[R] AffineQuasigroupAlgebras A a b c R
+              →ₗ[R] AffineQuasigroupAlgebras A a b c R :=
+          quasigroupRightDivision R (AffineQuasigroups A a b c)
+    - name: Catalogue.quasigroupRightDivision
+      module: Catalogue.Support.Loops
+      path: definitions/Catalogue/Support/Loops.lean
+      lines: [73, 77]
+      source: |-
+        /-- The right division of the algebra `R[Q]` of a quasigroup `Q`: the bilinear map with
+        `[a] / [b] := [a / b]`, where `a / b` is the unique `c` with `c b = a`. -/
+        noncomputable def quasigroupRightDivision (Q : Type*) [Quasigroup Q] :
+            MagmaAlgebra R Q →ₗ[R] MagmaAlgebra R Q →ₗ[R] MagmaAlgebra R Q :=
+          bilinearExtension R (Quasigroup.rdiv (Q := Q))
+    - name: Catalogue.bilinearExtension
+      module: Catalogue.Support.Loops
+      path: definitions/Catalogue/Support/Loops.lean
+      lines: [32, 37]
+      source: |-
+        /-- The bilinear extension of a binary operation `f` of a magma `M` to its magma algebra over `R`:
+        the bilinear map with `[a] ⋆ [b] := [f a b]` on the basis elements `[a] = MonoidAlgebra.single a 1`. -/
+        noncomputable def bilinearExtension (f : M → M → M) :
+            MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M :=
+          (MonoidAlgebra.basis M R).constr R fun a =>
+            (MonoidAlgebra.basis M R).constr R fun b => MonoidAlgebra.single (f a b) 1

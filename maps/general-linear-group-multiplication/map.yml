@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002800
+kind: polynomial
+name: General linear group multiplication
+slug: general-linear-group-multiplication
+symbol: '((A, \delta), (B, \delta'')) \mapsto (AB, \delta\delta'')'
+
+summary: >-
+  The group law of the general linear group GL_n in the coordinates of an algebraic group,
+  the matrix entries followed by the inverse of the determinant.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, \delta)'
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+1'}
+    description: >-
+      A point of $\mathrm{GL}_n(R)$: the entries of the matrix $A$ in row-major order,
+      followed by $\delta = (\det A)^{-1}$.
+  - symbol: '(B, \delta'')'
+    object: O000850
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+1'}
+    description: >-
+      A point of $\mathrm{GL}_n(R)$: the entries of the matrix $B$ in row-major order,
+      followed by $\delta' = (\det B)^{-1}$.
+output:
+  symbol: '(AB, \delta\delta'')'
+  object: O000850
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+1'}
+  description: >-
+    The product: the entries of $AB$ in row-major order, followed by the inverse of its
+    determinant.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the general linear group $\mathrm{GL}_n(R)$ has the coordinates of an
+    invertible matrix $A$, its entries in row-major order, followed by $\delta \coloneqq
+    (\det A)^{-1}$. Since the inputs are points of the group, the map is compared with
+    other polynomial maps only at such points, where the defining equations of the group
+    may be used. The product of two points is
+  expression: >-
+    (A, \delta)(B, \delta') \coloneqq (AB,\ \delta\delta')\,.
+
+references: [P001401, P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.GeneralLinearGroups
+  path: definitions/Catalogue/GeneralLinearGroups.lean
+  declarations:
+    - name: Catalogue.generalLinearGroupMultiplication
+      lines: [28, 32]
+      source: |-
+        /-- The group law of `GL_n`, `(A, δ)(B, δ') := (AB, δδ')`, on the entries of `A` in row-major
+        order followed by `δ = (det A)⁻¹`, and then those of `B` and `δ'`. -/
+        noncomputable def generalLinearGroupMultiplication (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + 1) → MvPolynomial (Fin ((n * n + 1) + (n * n + 1))) R :=
+          MatrixAlgGroup.mulPoly R n

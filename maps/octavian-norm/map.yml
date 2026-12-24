@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003120
+kind: polynomial
+name: Octavian norm
+slug: octavian-norm
+symbol: 'x \mapsto N(x)'
+
+summary: >-
+  The norm of a Cayley integral octonion, an integral quadratic form in its coordinates in the basis
+  b_0, ..., b_7 whose polar form is the even unimodular lattice E8.
+
+tags: [ring, octonions]
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: x
+    object: O000968
+    bindings: {R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: 'The norm, as an integer.'
+
+definition:
+  type: object-operation
+  object: O000968
+  bindings: {R: {parameter: R}}
+  operation: norm
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{i=0}^{7} x_ib_i$ in the basis $b_0, \ldots, b_7$ of the Cayley integral
+    octonions. The norm $N(x) \coloneqq x\bar{x}$ is the sum of the squares of the coordinates of
+    $x$ in the Cayley-Dickson basis, which in the basis $b_0, \ldots, b_7$ is the integral quadratic
+    form
+  expression: >-
+    N(x) \coloneqq \sum_{i=0}^{7} x_i^2 + \sum_{\{i,j\} \in P} x_ix_j\,,\quad P \coloneqq \{03, 05, 07, 13, 15, 16, 23, 26, 27, 35, 36, 37, 45, 46, 47, 56, 57, 67\}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000620
+    bindings: {R: D000015}
+    description: >-
+      It is the octonion norm over the rational numbers, restricted to the octavians and written
+      in the basis $b_0, \ldots, b_7$.
+
+references: [P001123, P001015]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CayleyIntegralOctonions
+  path: definitions/Catalogue/CayleyIntegralOctonions.lean
+  declarations:
+    - name: Catalogue.octavianNorm
+      lines: [66, 74]
+      source: |-
+        /-- The octavian norm `N(x) := ∑ i, x_i^2 + ∑ x_i x_j`, the second sum over the eighteen pairs
+        `03, 05, 07, 13, 15, 16, 23, 26, 27, 35, 36, 37, 45, 46, 47, 56, 57, 67`, which is the octonion
+        norm `x x̄` in the basis `b_0, …, b_7`. -/
+        noncomputable def octavianNorm : Fin 1 → MvPolynomial (Fin 8) ℤ :=
+          fun _ =>
+              (∑ i, X i ^ 2) +
+              X 0 * X 3 + X 0 * X 5 + X 0 * X 7 + X 1 * X 3 + X 1 * X 5 + X 1 * X 6 +
+              X 2 * X 3 + X 2 * X 6 + X 2 * X 7 + X 3 * X 5 + X 3 * X 6 + X 3 * X 7 +
+              X 4 * X 5 + X 4 * X 6 + X 4 * X 7 + X 5 * X 6 + X 5 * X 7 + X 6 * X 7

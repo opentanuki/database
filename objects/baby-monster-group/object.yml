@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000543
+name: Baby Monster group
+slug: baby-monster-group
+symbol: '\mathbb{B}'
+aliases:
+  - 'Baby Monster'
+  - 'F2'
+summary: >-
+  The Baby Monster 𝔹 of order about 4.2 × 10³³, the second largest sporadic simple group,
+  the quotient of the centralizer of a 2A involution of the Monster by its center.
+tags:
+  - group
+  - simple-group
+  - sporadic-group
+structure: group
+families: [F000310]
+
+parameters: {}
+
+construction:
+  type: quotient
+  definition: |
+    The Monster $\mathbb{M}$ has two conjugacy classes of involutions, $2A$ and $2B$.
+    The centralizer $C_{\mathbb{M}}(t)$ of an involution $t$ in class $2A$ is a double
+    cover $2 \cdot \mathbb{B}$ of order $2|\mathbb{B}|$ with center $\{1, t\}$, while
+    the centralizer of an involution in class $2B$ has the different order
+    $2^{25}|\mathrm{Co}_1|$. The Baby Monster is therefore the quotient
+
+    $$\mathbb{B} \coloneqq C_{\mathbb{M}}(t)/Z(C_{\mathbb{M}}(t))$$
+
+    for any involution $t$ of $\mathbb{M}$ whose centralizer has order $2|\mathbb{B}|$,
+    where $\mathbb{M}$ is the Monster defined through the Bimonster. Its order is
+
+    $$|\mathbb{B}| = 4{,}154{,}781{,}481{,}226{,}426{,}191{,}177{,}580{,}544{,}000{,}000 = 2^{41} \cdot 3^{13} \cdot 5^6 \cdot 7^2 \cdot 11 \cdot 13 \cdot 17 \cdot 19 \cdot 23 \cdot 31 \cdot 47\,.$$
+
+    The smallest faithful representation of $\mathbb{B}$ has dimension $4370$, over
+    $\mathbb{F}_2$, and its smallest permutation representation has
+    $13{,}571{,}955{,}000$ points.
+
+order: 4154781481226426191177580544000000
+
+references: [P001000, P001001, P001016]
+
+relationships:
+  - type: derived-from
+    object: O000544
+    bindings: {}
+    description: >-
+      The Baby Monster $\mathbb{B}$ is the quotient of the centralizer of a $2A$
+      involution of the Monster $\mathbb{M}$ by its center of order two.
+
+properties:
+  - property: simple
+    value: true
+    justification: >-
+      $\mathbb{B}$ has no normal subgroup other than the trivial subgroup and itself.
+    references: [P001000, P001001]
+    proof: {reference: P001200, declaration: CFSG.Milestones.cat_converse, url: 'https://cfsg.axiommath.ai/proof-map', label: CFSG proof map}
+  - property: perfect
+    value: true
+    justification: >-
+      $\mathbb{B}$ is simple and not abelian, so its derived subgroup, a nontrivial
+      normal subgroup, is all of $\mathbb{B}$.
+    references: [P001000, P001001]
+  - property: abelian
+    value: false
+    justification: >-
+      $\mathbb{B}$ is simple of composite order, and an abelian simple group has prime
+      order.
+    references: [P001000, P001001]
+  - property: cyclic
+    value: false
+    justification: >-
+      $\mathbb{B}$ is not abelian, so it is not cyclic.
+    references: [P001000, P001001]
+  - property: nilpotent
+    value: false
+    justification: >-
+      $\mathbb{B}$ has trivial center, so it is not nilpotent.
+    references: [P001000, P001001]
+  - property: solvable
+    value: false
+    justification: >-
+      $\mathbb{B}$ is simple and not abelian, so it is its own derived subgroup and is
+      not solvable.
+    references: [P001000, P001001]
+
+links:
+  Baby monster group, Wikipedia: https://en.wikipedia.org/wiki/Baby_monster_group
+  Baby Monster Group, Wolfram MathWorld: https://mathworld.wolfram.com/BabyMonsterGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.BabyMonsterGroup
+  path: definitions/Catalogue/BabyMonsterGroup.lean
+  declarations:
+    - name: Catalogue.BabyMonsterGroup
+      lines: [33, 36]
+      source: |-
+        /-- The Baby Monster `𝔹 := C_𝕄(t) / Z(C_𝕄(t))`, for the chosen involution `t` of the Monster whose
+        centralizer has order `2|𝔹|`. -/
+        abbrev BabyMonsterGroup : Type :=
+          BabyMonsterGroup.Centralizer ⧸ Subgroup.center BabyMonsterGroup.Centralizer
+    - name: Catalogue.BabyMonsterGroup.Centralizer
+      lines: [28, 29]
+      source: |-
+        /-- The centralizer `C_𝕄(t)` of the chosen involution `t` in the Monster. -/
+        abbrev Centralizer : Type := ↥(Subgroup.centralizer ({involution} : Set MonsterGroup))
+    - name: Catalogue.BabyMonsterGroup.involution
+      lines: [22, 26]
+      source: |-
+        /-- An involution `t` of the Monster whose centralizer has order `2|𝔹|`, chosen by Hilbert's
+        epsilon operator. -/
+        noncomputable def involution : MonsterGroup :=
+          Classical.epsilon fun t : MonsterGroup =>
+            t ^ 2 = 1 ∧ t ≠ 1 ∧ Nat.card (Subgroup.centralizer ({t} : Set MonsterGroup)) = 2 * order
+    - name: Catalogue.BabyMonsterGroup.order
+      lines: [19, 20]
+      source: |-
+        /-- The order `|𝔹| = 4154781481226426191177580544000000` of the Baby Monster. -/
+        def order : ℕ := 4154781481226426191177580544000000

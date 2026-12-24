@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000545
+name: Alternating group algebras
+slug: alternating-group-algebras
+symbol: 'R[A_n]'
+summary: >-
+  The group algebras R[Aₙ] of the alternating groups over a commutative ring R, whose
+  multiplication is convolution over the group.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+structure: algebra
+families: [F000312]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The number $n$ of letters permuted.'
+    constraints: ['The number n is at least 2.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $G \coloneqq A_n$ be the alternating group, of order
+
+    $$N \coloneqq \frac{n!}{2}\,.$$
+
+    Its elements are listed as $g_1, \ldots, g_N$ in the lexicographic order of their
+    one-line notations $(\sigma(1), \ldots, \sigma(n))$, as in the symmetric group
+    algebra. The group algebra $R[A_n]$ is the free $R$-module with the basis $e_{g_1},
+    \ldots, e_{g_N}$ and the product
+
+    $$e_ge_h \coloneqq e_{gh}\,,$$
+
+    extended bilinearly, so that its dimension is $N$ and the product of $\sum_g x_ge_g$
+    and $\sum_h y_he_h$ is the convolution $\sum_h \bigl(\sum_g
+    x_gy_{g^{-1}h}\bigr)e_h$.
+
+dimension: {expression: 'factorial(n)/2'}
+
+relationships:
+  - type: algebra-of
+    object: O000501
+    bindings: {n: {parameter: n}}
+    description: >-
+      It is the group algebra of the alternating group $A_n$, with the elements of the
+      group as its basis.
+  - type: specialization-of
+    object: O000124
+    bindings: {G: {literal: 'the alternating group A_n'}, R: {parameter: R}}
+    description: >-
+      It is the group algebra $R[G]$ of the finite group $G \coloneqq A_n$.
+
+references: [P000314, P001001]
+
+properties:
+  - property: unital
+    value: true
+    justification: >-
+      The basis element $e_1$ of the identity of $A_n$ is the identity of $R[A_n]$.
+    references: [P000314]
+    proof: {graph: alternating-groups-properties, node: ana-unital}
+  - property: associative
+    value: true
+    justification: >-
+      The product of $A_n$ is associative, and so is its bilinear extension.
+    references: [P000314]
+    proof: {graph: alternating-groups-properties, node: ana-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-most, value: 3}
+    justification: >-
+      The groups $A_2$ and $A_3$ are abelian, so their basis elements commute.
+    references: [P000314]
+    proof: {graph: alternating-groups-properties, node: ana-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 4}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The group $A_n$ is not abelian, so two of its elements $g$ and $h$ have $gh \neq
+      hg$, and the basis elements $e_ge_h = e_{gh}$ and $e_he_g = e_{hg}$ differ.
+    references: [P000314]
+    proof: {graph: alternating-groups-properties, node: ana-not-commutative}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: custom, condition: 'the order $n!/2$ of $A_n$ is invertible in $R$'}
+    justification: >-
+      Maschke's theorem: the group algebra of a finite group over a field whose
+      characteristic does not divide the order of the group is semisimple.
+    references: [P000314]
+    proof: {graph: alternating-groups-properties, node: ana-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_1$ pairs $e_g$ with $e_h$ to $1$
+      when $h = g^{-1}$ and to $0$ otherwise, which is nondegenerate.
+    references: [P000314]
+    proof: {graph: alternating-groups-properties, node: ana-frobenius}
+
+links:
+  Group ring, Wikipedia: https://en.wikipedia.org/wiki/Group_ring
+  Group Ring, Wolfram MathWorld: https://mathworld.wolfram.com/GroupRing.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AlternatingGroupAlgebras
+  path: definitions/Catalogue/AlternatingGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.AlternatingGroupAlgebras
+      lines: [25, 28]
+      source: |-
+        /-- The group algebra `R[A_n]` over a commutative ring `R`: the free `R`-module with basis `e_g` for
+        the elements `g` of the group `A_n` and the product `e_g e_h := e_{gh}`. -/
+        abbrev AlternatingGroupAlgebras (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (AlternatingGroups n)
+    - name: Catalogue.AlternatingGroupAlgebras.basis
+      lines: [59, 63]
+      source: |-
+        /-- The basis `e_σ` of `R[A_n]` for `n ≥ 2`, with the even permutations in the lexicographic order of
+        their one-line notations. -/
+        noncomputable def AlternatingGroupAlgebras.basis (n : ℕ) (hn : 2 ≤ n) (R : Type*) [CommRing R] :
+            Basis (Fin (n.factorial / 2)) R (AlternatingGroupAlgebras n R) :=
+          (MonoidAlgebra.basis _ R).reindex (AlternatingGroupAlgebras.order n hn)
+    - name: Catalogue.AlternatingGroupAlgebras.order
+      lines: [47, 57]
+      source: |-
+        /-- The numbering of the even permutations of `n` letters, for `n ≥ 2`, in the lexicographic order of
+        their one-line notations. -/
+        noncomputable def AlternatingGroupAlgebras.order (n : ℕ) (hn : 2 ≤ n) : AlternatingGroups n ≃ Fin (n.factorial / 2) :=
+          (Equiv.ofBijective (fun σ : AlternatingGroups n =>
+              (⟨toLex ⇑(σ : Equiv.Perm (Fin n)), Finset.mem_image_of_mem _ (Finset.mem_univ σ)⟩ :
+                AlternatingGroupAlgebras.oneLineNotations n))
+            ⟨fun σ τ h => AlternatingGroupAlgebras.oneLine_injective n (congrArg Subtype.val h),
+              fun ⟨x, hx⟩ => by
+                obtain ⟨σ, -, rfl⟩ := Finset.mem_image.mp hx
+                exact ⟨σ, rfl⟩⟩).trans
+            ((AlternatingGroupAlgebras.oneLineNotations n).orderIsoOfFin (AlternatingGroupAlgebras.card_oneLineNotations n hn)).symm.toEquiv
+    - name: Catalogue.AlternatingGroupAlgebras.oneLineNotations
+      lines: [30, 33]
+      source: |-
+        /-- The one-line notations `(σ(1), …, σ(n))` of the even permutations of `n` letters, in the
+        lexicographically ordered type `Lex (Fin n → Fin n)`. -/
+        noncomputable def AlternatingGroupAlgebras.oneLineNotations (n : ℕ) : Finset (Lex (Fin n → Fin n)) :=
+          Finset.univ.image fun σ : AlternatingGroups n => toLex ⇑(σ : Equiv.Perm (Fin n))

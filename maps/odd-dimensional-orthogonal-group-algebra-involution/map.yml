@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002015
+kind: multilinear
+name: Group algebra involution for the odd-dimensional orthogonal groups
+slug: odd-dimensional-orthogonal-group-algebra-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the orthogonal group Bₙ(q), an involutive
+  anti-automorphism of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$.'
+    constraints: ['The rank n is at least 2.']
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000547
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000547
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000547
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq B_n(q)$. The involution sends
+    each basis element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the orthogonal group B_n(q)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq B_n(q)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OddDimensionalOrthogonalGroupAlgebras
+  path: definitions/Catalogue/OddDimensionalOrthogonalGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.oddDimensionalOrthogonalGroupAlgebraInvolution
+      lines: [56, 60]
+      source: |-
+        /-- The involution of `R[B_n(q)]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def oddDimensionalOrthogonalGroupAlgebraInvolution (n : ℕ) (K : Type*) [Field K] (R :
+            Type*) [CommRing R] :
+            OddDimensionalOrthogonalGroupAlgebras n K R →ₗ[R] OddDimensionalOrthogonalGroupAlgebras n K R :=
+          GroupTheory.invol

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003116
+kind: multilinear
+name: Hurwitz quaternion trace
+slug: hurwitz-quaternion-trace
+symbol: 'q \mapsto \operatorname{Tr}(q)'
+
+summary: >-
+  The reduced trace q + q̄ of a Hurwitz quaternion, an integral linear form in its coordinates in
+  the basis 1, i, j, h.
+
+tags: [ring, quaternion-algebra]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: q
+    object: O000967
+    bindings: {R: {parameter: R}}
+output:
+  symbol: t
+  dimension: 1
+  description: 'The reduced trace, as an integer.'
+
+definition:
+  type: object-operation
+  object: O000967
+  bindings: {R: {parameter: R}}
+  operation: trace
+  coefficient_ring: D000002
+  description: >-
+    Write $q = a + bi + cj + dh$ in the basis $1, i, j, h$ of the Hurwitz quaternions, with
+    $h = (1 + i + j + k)/2$. The reduced trace $\operatorname{Tr}(q) \coloneqq q + \bar{q}$ is twice the real part
+    $a + d/2$ of $q$:
+  expression: >-
+    \operatorname{Tr}(q) \coloneqq 2a + d\,.
+
+references: [P000450]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HurwitzQuaternions
+  path: definitions/Catalogue/HurwitzQuaternions.lean
+  declarations:
+    - name: Catalogue.hurwitzQuaternionTrace
+      lines: [64, 67]
+      source: |-
+        /-- The Hurwitz quaternion trace `Tr(q) := q + q̄ = 2a + d` of `q = a + bi + cj + dh`, as a linear
+        map to `ℤ`. -/
+        noncomputable def hurwitzQuaternionTrace : HurwitzQuaternions →ₗ[ℤ] (Fin 1 → ℤ) :=
+          Matrix.toLin' (Matrix.of ![![2, 0, 0, 1]]) ∘ₗ StructAlg.equivFun.toLinearMap

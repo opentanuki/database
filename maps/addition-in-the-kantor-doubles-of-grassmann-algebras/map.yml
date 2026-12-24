@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003498
+kind: polynomial
+name: 'Addition in the Kantor doubles of Grassmann algebras'
+slug: addition-in-the-kantor-doubles-of-grassmann-algebras
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the Kantor doubles of the Grassmann-Poisson superalgebras, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, nonassociative-algebra, jordan-algebra, superalgebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of Grassmann generators.
+  F:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000240
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+  - symbol: y
+    object: O000240
+    bindings: {n: {parameter: n}, F: {parameter: F}}
+output:
+  symbol: z
+  object: O000240
+  bindings: {n: {parameter: n}, F: {parameter: F}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $J(\Gamma_n)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsJordanNonassociative
+  path: definitions/Catalogue/NaturalMaps/AdditionsJordanNonassociative.lean
+  declarations:
+    - name: Catalogue.additionInTheKantorDoublesOfGrassmannAlgebras
+      lines: [145, 150]
+      source: |-
+        /-- Addition in the Kantor doubles of Grassmann algebras (M003498), `(x, y) ↦ x + y` in the Kantor doubles of the Grassmann-Poisson superalgebras (O000240):
+        output coordinate `k` is `x_k + y_k` in the basis `KantorDoublesGrassmannPoisson.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def additionInTheKantorDoublesOfGrassmannAlgebras (n : ℕ) (F : Type*) [Field F] :
+            Fin (2 ^ (n + 1)) → MvPolynomial (Fin ((2 ^ (n + 1)) + (2 ^ (n + 1)))) F :=
+          basisAddition (KantorDoublesGrassmannPoisson.basis n F)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

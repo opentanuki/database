@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003408
+kind: polynomial
+name: Wigner D-matrix of SU(2) in quaternion coordinates
+slug: su2-wigner-d-matrix
+symbol: 'q \mapsto D^{n/2}(q)'
+aliases:
+  - Spin-j representation matrix of a unit quaternion
+  - Wigner rotation matrix of half-integer and integer spin
+
+summary: >-
+  The matrix of the spin-n/2 representation of SU(2) at a quaternion, in the monomial basis of
+  binary forms, whose entries are homogeneous polynomials of degree n in the four coordinates.
+
+tags: [representation, quaternion-algebra]
+
+polynomial:
+  equality: formal
+  degree: {expression: 'n'}
+  homogeneous: true
+operation: wigner-d-matrix
+
+objects: [O001051]
+
+parameters:
+  n:
+    type: nonnegative-integer
+    description: 'The degree of the binary forms, twice the spin $j = n/2$.'
+  K:
+    type: commutative-unital-ring
+    description: The base ring.
+  i:
+    type: scalar
+    description: 'A square root of $-1$ in $K$.'
+    constraints: ['i^2 = -1']
+
+base_ring: K
+
+inputs:
+  - symbol: q
+    object: O000004
+    bindings: {R: {parameter: K}}
+output:
+  dimension: {expression: '(n + 1)^2', latex: '(n + 1)^2'}
+  description: The entries of the matrix in row-major order.
+
+definition:
+  type: formula
+  description: >-
+    Write $q = a + bi + cj + dk$ in the Hamilton basis, and let
+    $U(q) \coloneqq \begin{pmatrix} a + \mathrm{i} b & -(c + \mathrm{i} d) \\ c - \mathrm{i} d &
+    a - \mathrm{i} b \end{pmatrix}$ be its complex matrix, with $\mathrm{i}$ the given square root
+    of $-1$, so that $U(qr) = U(q)U(r)$ and $\det U(q) = N(q) \coloneqq a^2 + b^2 + c^2 + d^2$;
+    thus $U(q) \in SL_2(K)$ when $N(q) = 1$, and $U(q) \in SU(2)$ for a real unit quaternion with
+    $K = \mathbb{C}$ and $\mathrm{i}$ the imaginary unit. A $2 \times 2$ matrix $g$ acts on binary forms of degree $n$ by the substitution
+    $x \mapsto g_{11} x + g_{21} y$, $y \mapsto g_{12} x + g_{22} y$, and the entry $(s, t)$,
+    $0 \le s, t \le n$, of the Wigner D-matrix is the coefficient of $x^s y^{n - s}$ in the image
+    of $x^t y^{n - t}$ under $g = U(q)$, which is a homogeneous polynomial of degree $n$ in
+    $a, b, c, d$:
+  expression: >-
+    D^{n/2}(q)_{st} \coloneqq \bigl[x^s y^{n-s}\bigr]\,\bigl(U(q)_{11} x + U(q)_{21} y\bigr)^t \bigl(U(q)_{12} x + U(q)_{22} y\bigr)^{n-t}\,.
+references: [P001603, P001614, P001618, P001615]
+
+links:
+  Wigner D-matrix, Wikipedia: https://en.wikipedia.org/wiki/Wigner_D-matrix
+  Wigner D-Function, Wolfram MathWorld: https://mathworld.wolfram.com/WignerD-Function.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Maps.Su2WignerDMatrix
+  path: definitions/Catalogue/Maps/Su2WignerDMatrix.lean
+  declarations:
+    - name: Catalogue.su2WignerDMatrix
+      lines: [9, 15]
+      source: |-
+        /-- The Wigner D-matrix of spin `n/2` in quaternion coordinates, with its entries in row-major
+        order as polynomials in the coordinates `a, b, c, d` of `q = a + bi + cj + dk`: entry `(s, t)` is
+        the coefficient of `x^s y^(n-s)` in the image of `x^t y^(n-t)` under the substitution by the
+        complex matrix `[[a + ib, -(c + id)], [c - id, a - ib]]`, for an element `i` of `K`. -/
+        noncomputable def su2WignerDMatrix (K : Type*) [CommRing K] (i : K) (n : ℕ) :
+            Fin ((n + 1) * (n + 1)) → MvPolynomial (Fin 4) K :=
+          vecOfMatrix (wignerSU2Quat i n)
+    - name: OpenTanuki.RepresentationTheory.wignerSU2Quat
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [418, 424]
+      source: |-
+        /-- The Wigner D-matrix of spin `n/2` in quaternion coordinates: the entries of the Wigner
+        D-matrix at the complex matrix of the quaternion `a + bi + cj + dk`, as polynomials in
+        `a = X 0, b = X 1, c = X 2, d = X 3` over a commutative ring containing `i`. -/
+        noncomputable def wignerSU2Quat (i : K) (n : ℕ) :
+            Matrix (Fin (n + 1)) (Fin (n + 1)) (MvPolynomial (Fin 4) K) :=
+          (wignerSU2 n).map (aeval fun ab : Fin 2 × Fin 2 =>
+            quaternionComplexMatrix (C i) (genericQuaternion K) ab.1 ab.2)
+    - name: OpenTanuki.RepresentationTheory.wignerSU2
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [58, 65]
+      source: |-
+        /-- The Wigner D-matrix of spin `n/2` as integer polynomials in the entries `g₀₀, g₀₁, g₁₀, g₁₁`
+        of a 2 × 2 matrix: the coefficients of the monomials of `(x, y) ↦ (x, y) g` applied to
+        `x^j y^(n-j)`. -/
+        noncomputable def wignerSU2 (n : ℕ) :
+            Matrix (Fin (n + 1)) (Fin (n + 1)) (MvPolynomial (Fin 2 × Fin 2) ℤ) :=
+          Matrix.of fun i j =>
+            (linearSubst (genericMatrix ℤ 2) (map (algebraMap ℤ _) (SU2Rep.monomialForm ℤ n j))).coeff
+              (SU2Rep.exponent n i)
+    - name: OpenTanuki.RepresentationTheory.quaternionComplexMatrix
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [384, 387]
+      source: |-
+        /-- The complex `2 × 2` matrix `[[a + bi, -(c + di)], [c - di, a - bi]]` of the quaternion
+        `a + bi + cj + dk`, for an element `i` of the coefficient ring. -/
+        def quaternionComplexMatrix (i : K) (q : ℍ[K]) : Matrix (Fin 2) (Fin 2) K :=
+          !![q.re + i * q.imI, -(q.imJ + i * q.imK); q.imJ - i * q.imK, q.re - i * q.imI]
+    - name: OpenTanuki.RepresentationTheory.genericQuaternion
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [414, 416]
+      source: |-
+        /-- The generic quaternion with coordinates `X 0, X 1, X 2, X 3`. -/
+        noncomputable def genericQuaternion (K : Type*) [CommRing K] : ℍ[MvPolynomial (Fin 4) K] :=
+          ⟨X 0, X 1, X 2, X 3⟩
+    - name: OpenTanuki.RepresentationTheory.genericMatrix
+      module: OpenTanuki.RepresentationTheory.Wigner
+      path: lean/OpenTanuki/RepresentationTheory/Wigner.lean
+      lines: [45, 48]
+      source: |-
+        /-- The generic `d × d` matrix with an independent variable for each entry. -/
+        noncomputable def genericMatrix (R : Type*) [CommRing R] (d : ℕ) :
+            Matrix (Fin d) (Fin d) (MvPolynomial (Fin d × Fin d) R) :=
+          Matrix.of fun a b => X (a, b)
+    - name: OpenTanuki.vecOfMatrix
+      module: OpenTanuki.Standard.MatrixMultiplication
+      path: lean/OpenTanuki/Standard/MatrixMultiplication.lean
+      lines: [18, 20]
+      source: |-
+        /-- A matrix flattened to a vector, row by row. -/
+        def vecOfMatrix (A : Matrix (Fin m) (Fin n) R) : Vec (m * n) R :=
+          fun x => A (finProdFinEquiv.symm x).1 (finProdFinEquiv.symm x).2

@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000766
+name: Group algebras of the complex reflection groups G(m, p, n)
+slug: complex-reflection-group-algebras
+symbol: 'R[G(m, p, n)]'
+summary: >-
+  The group algebras R[G(m, p, n)] of the complex reflection groups G(m, p, n) over a
+  commutative ring R, whose multiplication is convolution over the group.
+tags:
+  - algebra
+  - associative-algebra
+  - group-algebra
+structure: algebra
+families: [F000371]
+
+parameters:
+  m:
+    type: positive-integer
+    description: 'The order $m$ of the roots of unity that occur as entries.'
+  p:
+    type: positive-integer
+    description: 'The divisor $p$ of $m$, the index in $G(m, 1, n)$.'
+    constraints: ['The number p divides m.']
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $G \coloneqq G(m, p, n)$ be the complex reflection group, of order
+
+    $$N \coloneqq m^n\,n!/p\,.$$
+
+    Its elements are listed in a fixed order $g_1, \ldots, g_N$. The group algebra $R[G]$ is
+    the free $R$-module with the basis $e_{g_1}, \ldots, e_{g_N}$ and the product
+
+    $$e_ge_h \coloneqq e_{gh}\,,$$
+
+    extended bilinearly, so that its dimension is $N$ and the product of $\sum_g x_ge_g$ and
+    $\sum_h y_he_h$ is the convolution $\sum_h \bigl(\sum_g x_gy_{g^{-1}h}\bigr)e_h$.
+
+dimension: {expression: 'm^n*factorial(n)/p', latex: 'm^n\,n!/p'}
+
+relationships:
+  - type: algebra-of
+    object: O000728
+    bindings: {m: {parameter: m}, p: {parameter: p}, n: {parameter: n}}
+    description: >-
+      It is the group algebra of the complex reflection group $G(m, p, n)$, with the
+      elements of the group as its basis.
+    proof: {graph: symmetric-and-reflection-groups-properties, node: gmpn-alg-of}
+  - type: algebra-of
+    object: O000720
+    bindings: {n: {parameter: n}}
+    assumptions:
+      - {parameter: m, predicate: equal, value: 2}
+      - {parameter: p, predicate: equal, value: 2}
+      - {parameter: n, predicate: at-least, value: 2}
+    description: >-
+      For $m = p = 2$ and $n \geq 2$, it is the group algebra of the Coxeter group $W(D_n) =
+      G(2, 2, n)$.
+    proof: {graph: symmetric-and-reflection-groups-properties, node: gmpn-alg-of-dn}
+  - type: specialization-of
+    object: O000124
+    bindings: {G: {literal: 'the complex reflection group G(m, p, n)'}, R: {parameter: R}}
+    description: >-
+      It is the group algebra $R[G]$ of the finite group $G \coloneqq G(m, p, n)$.
+
+references: [P000314]
+
+properties:
+  - property: unital
+    value: true
+    justification: >-
+      The basis element $e_1$ of the identity of $G$ is the identity of the group algebra.
+    references: [P000314]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: gmpn-alg-unital}
+  - property: associative
+    value: true
+    justification: >-
+      The product of $G$ is associative, and so is its bilinear extension.
+    references: [P000314]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: gmpn-alg-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      For $n = 1$ the group is cyclic, so its basis elements commute.
+    references: [P000314]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: gmpn-alg-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 3}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      For $n \geq 3$ the group is not abelian, so two of its elements $g$ and $h$ have $gh
+      \neq hg$, and the basis elements $e_{gh}$ and $e_{hg}$ differ.
+    references: [P000314]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: gmpn-alg-not-commutative}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: custom, condition: 'the order of $G$ is invertible in $R$'}
+    justification: >-
+      Maschke's theorem: the group algebra of a finite group over a field whose
+      characteristic does not divide the order of the group is semisimple.
+    references: [P000314]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: gmpn-alg-semisimple}
+  - property: frobenius
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      The linear form taking the coefficient of $e_1$ pairs $e_g$ with $e_h$ to $1$ when $h
+      = g^{-1}$ and to $0$ otherwise, which is nondegenerate.
+    references: [P000314]
+    proof: {graph: symmetric-and-reflection-groups-properties, node: gmpn-alg-frobenius}
+
+links:
+  Group ring, Wikipedia: https://en.wikipedia.org/wiki/Group_ring
+  Group Ring, Wolfram MathWorld: https://mathworld.wolfram.com/GroupRing.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ComplexReflectionGroupAlgebras
+  path: definitions/Catalogue/ComplexReflectionGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.ComplexReflectionGroupAlgebras
+      lines: [14, 16]
+      source: |-
+        /-- The group algebra `R[G]` of the complex reflection group `G(m, p, n)` over a commutative ring `R`: the free `R`-module with basis `e_g` for the elements `g` of the group and the product `e_g e_h := e_{gh}`. -/
+        abbrev ComplexReflectionGroupAlgebras (m p n : ℕ) [NeZero m] [Fact (p ∣ m)] (R : Type*) [CommRing R] : Type _ :=
+          MonoidAlgebra R (ComplexReflectionGroups m p n)
+    - name: Catalogue.ComplexReflectionGroupAlgebras.basis
+      lines: [18, 21]
+      source: |-
+        /-- The basis `e_{g_0}, …, e_{g_{N-1}}` of `R[G]` for the elements of the group listed in the order `e : G ≃ Fin N`, so that `e_g` has the index `e g`. -/
+        noncomputable def ComplexReflectionGroupAlgebras.basis (m p n : ℕ) [NeZero m] [Fact (p ∣ m)] (R : Type*) [CommRing R] {N : ℕ} (e : ComplexReflectionGroups m p n ≃ Fin N) :
+            Basis (Fin N) R (ComplexReflectionGroupAlgebras m p n R) :=
+          (MonoidAlgebra.basis _ R).reindex e

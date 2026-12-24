@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003110
+kind: polynomial
+name: Finite chain ring norm
+slug: finite-chain-ring-norm
+symbol: 'u \mapsto N(u)'
+
+summary: >-
+  The norm of an element of the finite chain ring GR(p^k, r)[x]/(g) over Z/p^k, the determinant of
+  multiplication by the element, a homogeneous polynomial of degree re in its coordinates.
+
+tags: [ring, local-algebra]
+
+polynomial: {equality: formal, degree: {expression: 'r*e'}, multidegree: [{expression: 'r*e'}], homogeneous: true}
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  k:
+    type: positive-integer
+    description: 'The exponent $k$ of the characteristic $p^k$.'
+  r:
+    type: positive-integer
+    description: 'The degree $r$ of the residue field over $\mathbb{F}_p$.'
+  e:
+    type: positive-integer
+    description: 'The ramification index $e$.'
+  f:
+    type: element
+    description: 'A monic polynomial of degree $r$ over $R$ whose reduction modulo $p$ is irreducible over $\mathbb{F}_p$.'
+  g:
+    type: element
+    description: 'An Eisenstein polynomial of degree $e$ over the Galois ring $R[y]/(f)$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/p^k$ of integers modulo $p^k$.'
+    constraints: ['R is the ring of integers modulo p^k.']
+
+base_ring: R
+inputs:
+  - symbol: u
+    object: O000954
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+output:
+  symbol: N
+  dimension: 1
+  description: 'The norm, as an element of $R$.'
+
+definition:
+  type: object-operation
+  object: O000954
+  bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+  operation: norm
+  description: >-
+    Let $M_u$ be the $re \times re$ matrix over $R$ of multiplication by $u$ in the basis
+    $y^ax^b$, whose entries are linear in the coordinates of $u$. The norm of $u$ is its
+    determinant, which is a unit of $R$ exactly when $u$ is a unit of the ring:
+  expression: >-
+    N(u) \coloneqq \det(M_u)\,.
+
+relationships:
+  - type: derived-from
+    map: M003108
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+    description: The matrix $M_u$ holds the products of $u$ with the basis elements.
+
+references: [P001506]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FiniteChainRings
+  path: definitions/Catalogue/FiniteChainRings.lean
+  declarations:
+    - name: Catalogue.finiteChainRingNorm
+      lines: [58, 64]
+      source: |-
+        /-- The finite chain ring norm `N(u) := det(M_u)`, where `M_u` is the matrix of multiplication by
+        `u` in the basis `y^a x^b`, as a polynomial in the coordinates of `u`. -/
+        noncomputable def finiteChainRingNorm (p k r e : ℕ) (f : Polynomial (ZMod (p ^ k)))
+            (g : Polynomial (AdjoinRoot f)) (hfdeg : f.degree ≤ r) (hfcoeff : f.coeff r = 1)
+            (hgdeg : g.degree ≤ e) (hgcoeff : g.coeff e = 1) :
+            Fin 1 → MvPolynomial (Fin (e * r)) (ZMod (p ^ k)) :=
+          normPolynomial (FiniteChainRings.basis p k r e f g hfdeg hfcoeff hgdeg hgcoeff)

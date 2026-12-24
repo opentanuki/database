@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002861
+kind: polynomial
+name: Split G2 multiplication
+slug: split-g2-multiplication
+symbol: '(g, h) \mapsto gh'
+
+summary: >-
+  The group law of the split form of G2, the product of two automorphisms of the split
+  octonions as 8 by 8 matrices.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 2
+  multidegree: [1, 1]
+  homogeneous: true
+operation: group-operation
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000877
+    bindings: {R: {parameter: R}}
+    dimension: 64
+    description: >-
+      A point of the split form $G_2^{\mathrm{s}}(R)$ of $G_2$, its entries in row-major
+      order.
+  - symbol: 'B'
+    object: O000877
+    bindings: {R: {parameter: R}}
+    dimension: 64
+    description: >-
+      A point of the split form $G_2^{\mathrm{s}}(R)$ of $G_2$, its entries in row-major
+      order.
+output:
+  symbol: 'AB'
+  object: O000877
+  bindings: {R: {parameter: R}}
+  dimension: 64
+  description: >-
+    The product, a point of the split form $G_2^{\mathrm{s}}(R)$ of $G_2$, its entries in
+    row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ be points of the split form $G_2^{\mathrm{s}}(R)$ of $G_2$, each a $8
+    \times 8$ matrix given by its entries in row-major order. Their product in the group
+    is the matrix product. Since the inputs are points of the group, the map is compared
+    with other polynomial maps only at such points, where the defining equations of the
+    group may be used. The entries of the product are
+  expression: >-
+    (AB)_{ij} \coloneqq \sum_{k=1}^{8} A_{ik}B_{kj}\,.
+
+references: [P001449]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SplitG2
+  path: definitions/Catalogue/SplitG2.lean
+  declarations:
+    - name: Catalogue.splitG2Multiplication
+      lines: [22, 26]
+      source: |-
+        /-- The group law of the split form of `G₂`, the matrix product `(g, h) ↦ gh` on the sixty-four
+        entries of `g` and then of `h`, each in row-major order. -/
+        noncomputable def splitG2Multiplication (R : Type*) [CommRing R] :
+            Fin (8 * 8) → MvPolynomial (Fin (8 * 8 + 8 * 8)) R :=
+          glMulPoly 8 R

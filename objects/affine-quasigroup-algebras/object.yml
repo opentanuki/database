@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000621
+name: Affine quasigroup algebras
+slug: affine-quasigroup-algebras
+symbol: 'R[\mathrm{Aff}(A; a, b, c)]'
+summary: >-
+  The quasigroup algebras of the affine quasigroups x·y = ax + by + c on finite commutative rings,
+  whose structure tensors are equivalent to those of abelian group algebras.
+tags:
+  - algebra
+  - quasigroup-algebra
+  - nonassociative-algebra
+structure: algebra
+families: [F000186]
+
+parameters:
+  A:
+    type: other
+    description: A finite commutative ring with identity.
+  a:
+    type: other
+    description: A unit of A.
+  b:
+    type: other
+    description: A unit of A.
+  c:
+    type: other
+    description: An element of A.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $A$ be a finite commutative ring with an enumeration $t_0, \ldots, t_{N-1}$ of its
+    elements, which is part of the data, and let $\mathrm{Aff}(A; a, b, c)$ be the affine
+    quasigroup on $A$ with $x \cdot y \coloneqq ax + by + c$. The quasigroup algebra
+    $R[\mathrm{Aff}(A; a, b, c)]$ over a commutative ring $R$ with identity is the free
+    $R$-module with basis $[t_0], \ldots, [t_{N-1}]$, in that order, and the product
+
+    $$[x][y] \coloneqq [ax + by + c]\,,$$
+
+    extended bilinearly, so that its dimension is $|A|$. Its structure tensor is equivalent to
+    that of the group algebra $R[(A, +)]$, because the bijections $x \mapsto ax$ and $y \mapsto
+    by + c$ of the basis carry one product to the other.
+
+references: [P001121, P001122]
+
+relationships:
+  - type: algebra-of
+    object: O000620
+    bindings: {A: {parameter: A}, a: {parameter: a}, b: {parameter: b}, c: {parameter: c}}
+    description: >-
+      It is the quasigroup algebra of the affine quasigroup $\mathrm{Aff}(A; a, b, c)$, with
+      the elements of the quasigroup as its basis.
+
+properties:
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a = b = 1$'}
+    justification: 'The quasigroup is then a group isomorphic to $(A, +)$.'
+    proof: {graph: affine-quasigroups-properties, node: aff-alg-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a = b$'}
+    justification: The quasigroup is then commutative.
+    proof: {graph: affine-quasigroups-properties, node: aff-alg-commutative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a \neq 1$ or $b \neq 1$'}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The quasigroup is then not associative, and over a nonzero ring the basis elements are
+      independent, so a nonassociative triple of the quasigroup gives a nonassociative triple of
+      basis elements.
+    proof: {graph: affine-quasigroups-properties, node: aff-alg-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: a, predicate: custom, condition: '$a \neq b$'}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The quasigroup is then not commutative, and over a nonzero ring the basis elements are
+      independent, so two noncommuting elements give noncommuting basis elements.
+    proof: {graph: affine-quasigroups-properties, node: aff-alg-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineQuasigroupAlgebras
+  path: definitions/Catalogue/AffineQuasigroupAlgebras.lean
+  declarations:
+    - name: Catalogue.AffineQuasigroupAlgebras
+      lines: [12, 16]
+      source: |-
+        /-- The quasigroup algebra `R[Aff(A; a, b, c)]` of the affine quasigroup `x · y := ax + by + c` on a
+        commutative ring `A`, over a commutative ring `R`: the free `R`-module with basis `[x]` for `x ∈ A`
+        and the product `[x][y] := [ax + by + c]`. -/
+        abbrev AffineQuasigroupAlgebras (A : Type*) [CommRing A] (a b : Aˣ) (c : A) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (AffineQuasigroups A a b c)
+    - name: Catalogue.AffineQuasigroupAlgebras.basis
+      lines: [18, 22]
+      source: |-
+        /-- The basis `[t_0], …, [t_{N-1}]` of `R[Aff(A; a, b, c)]` for a numbering `e` of `A`, with `t_i :=
+        e.symm i`. -/
+        noncomputable def AffineQuasigroupAlgebras.basis (A : Type*) [CommRing A] (a b : Aˣ) (c : A) (R : Type*) [CommRing R] {N : ℕ} (e : A ≃ Fin N) :
+            Basis (Fin (N)) R (AffineQuasigroupAlgebras A a b c R) :=
+          MagmaAlgebra.basis R (AffineQuasigroups A a b c) (AffineQuasigroups.equiv a b c e)
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M
+    - name: OpenTanuki.Structures.MagmaAlgebra.basis
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [18, 21]
+      source: |-
+        /-- The magma basis, ordered by an enumeration of its elements. -/
+        noncomputable def MagmaAlgebra.basis (M : Type*) [Mul M] (e : M ≃ Fin n) :
+            Basis (Fin n) R (MagmaAlgebra R M) :=
+          (MonoidAlgebra.basis M R).reindex e

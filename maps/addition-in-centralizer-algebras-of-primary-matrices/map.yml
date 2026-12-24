@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003436
+kind: polynomial
+name: 'Addition in centralizer algebras of primary matrices'
+slug: addition-in-centralizer-algebras-of-primary-matrices
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the centralizer algebras of primary matrices, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, matrix-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  K:
+    type: field
+    description: The base field.
+  g:
+    type: element
+    description: A monic irreducible separable polynomial of degree d over K.
+  d:
+    type: positive-integer
+    description: The degree of g.
+  r:
+    type: positive-integer
+    description: The number of elementary divisors.
+  parts:
+    type: tuple
+    description: The exponents $\lambda_1 \ge \cdots \ge \lambda_r \ge 1$ of the elementary divisors $g^{\lambda_1},
+      \ldots, g^{\lambda_r}$.
+
+base_ring: K
+
+inputs:
+  - symbol: x
+    object: O000107
+    bindings: {K: {parameter: K}, g: {parameter: g}, d: {parameter: d}, r: {parameter: r}, parts: {parameter: parts}}
+  - symbol: y
+    object: O000107
+    bindings: {K: {parameter: K}, g: {parameter: g}, d: {parameter: d}, r: {parameter: r}, parts: {parameter: parts}}
+output:
+  symbol: z
+  object: O000107
+  bindings: {K: {parameter: K}, g: {parameter: g}, d: {parameter: d}, r: {parameter: r}, parts: {parameter: parts}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $C(X)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsMatrices
+  path: definitions/Catalogue/NaturalMaps/AdditionsMatrices.lean
+  declarations:
+    - name: Catalogue.additionInCentralizerAlgebrasOfPrimaryMatrices
+      lines: [64, 69]
+      source: |-
+        /-- Addition in centralizer algebras of primary matrices (M003436), `(x, y) ↦ x + y` in the centralizer algebras of primary matrices (O000107):
+        output coordinate `k` is `x_k + y_k` in the basis `PrimaryMatrixCentralizerAlgebras.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def additionInCentralizerAlgebrasOfPrimaryMatrices (K : Type*) [Field K] (g : K[X]) (d r : ℕ) (parts : Fin r → ℕ) :
+            Fin (d * ∑ i, ∑ j, min (parts i) (parts j)) → MvPolynomial (Fin ((d * ∑ i, ∑ j, min (parts i) (parts j)) + (d * ∑ i, ∑ j, min (parts i) (parts j)))) K :=
+          basisAddition (PrimaryMatrixCentralizerAlgebras.basis K g d r parts)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

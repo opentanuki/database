@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003111
+kind: multilinear
+name: Finite chain ring trace
+slug: finite-chain-ring-trace
+symbol: 'u \mapsto \operatorname{Tr}(u)'
+
+summary: >-
+  The trace of an element of the finite chain ring GR(p^k, r)[x]/(g) over Z/p^k, the trace of
+  multiplication by the element, a linear form in its coordinates.
+
+tags: [ring, local-algebra]
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  k:
+    type: positive-integer
+    description: 'The exponent $k$ of the characteristic $p^k$.'
+  r:
+    type: positive-integer
+    description: 'The degree $r$ of the residue field over $\mathbb{F}_p$.'
+  e:
+    type: positive-integer
+    description: 'The ramification index $e$.'
+  f:
+    type: element
+    description: 'A monic polynomial of degree $r$ over $R$ whose reduction modulo $p$ is irreducible over $\mathbb{F}_p$.'
+  g:
+    type: element
+    description: 'An Eisenstein polynomial of degree $e$ over the Galois ring $R[y]/(f)$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/p^k$ of integers modulo $p^k$.'
+    constraints: ['R is the ring of integers modulo p^k.']
+
+base_ring: R
+inputs:
+  - symbol: u
+    object: O000954
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+output:
+  symbol: t
+  dimension: 1
+  description: 'The trace, as an element of $R$.'
+
+definition:
+  type: object-operation
+  object: O000954
+  bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+  operation: trace
+  description: >-
+    Let $M_u$ be the $re \times re$ matrix over $R$ of multiplication by $u$ in the basis
+    $y^ax^b$. The trace of $u$ is the sum of the diagonal entries of $M_u$:
+  expression: >-
+    \operatorname{Tr}(u) \coloneqq \operatorname{tr}(M_u)\,.
+
+relationships:
+  - type: derived-from
+    map: M003108
+    bindings: {p: {parameter: p}, k: {parameter: k}, r: {parameter: r}, e: {parameter: e}, f: {parameter: f}, g: {parameter: g}, R: {parameter: R}}
+    description: The matrix $M_u$ holds the products of $u$ with the basis elements.
+
+references: [P001506]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FiniteChainRings
+  path: definitions/Catalogue/FiniteChainRings.lean
+  declarations:
+    - name: Catalogue.finiteChainRingTrace
+      lines: [66, 72]
+      source: |-
+        /-- The finite chain ring trace `Tr(u) := tr(M_u)`, where `M_u` is the matrix of multiplication by
+        `u` in the basis `y^a x^b`, as a linear map to `ZMod (p^k)`. -/
+        noncomputable def finiteChainRingTrace (p k r e : ℕ) (f : Polynomial (ZMod (p ^ k)))
+            (g : Polynomial (AdjoinRoot f)) (hfdeg : f.degree ≤ r) (hfcoeff : f.coeff r = 1)
+            (hgdeg : g.degree ≤ e) (hgcoeff : g.coeff e = 1) :
+            FiniteChainRings p k f g →ₗ[ZMod (p ^ k)] (Fin 1 → ZMod (p ^ k)) :=
+          traceForm (FiniteChainRings.basis p k r e f g hfdeg hfcoeff hgdeg hgcoeff)

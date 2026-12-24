@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000956
+name: Matrix rings over the integers modulo a prime power
+slug: matrix-rings-over-integers-modulo-prime-powers
+symbol: 'M_n(\mathbb{Z}/p^k)'
+summary: >-
+  The ring of n × n matrices over the integers modulo a prime power p^k, of order p^(kn²), which is
+  a free module of rank n² over Z/p^k with the matrix units as basis.
+tags: [ring, matrix-algebra]
+structure: ring
+families: [F000411]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  k:
+    type: positive-integer
+    description: 'The exponent $k$ of the characteristic $p^k$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The ring $\mathbb{Z}/p^k$ of integers modulo $p^k$.'
+    constraints: ['R is the ring of integers modulo p^k.']
+
+base_ring: R
+
+construction:
+  type: formula
+  definition: |
+    The matrix ring $M_n(\mathbb{Z}/p^k)$ consists of the $n \times n$ matrices with entries in
+    $R \coloneqq \mathbb{Z}/p^k$, under matrix addition and multiplication. It is free over $R$ with
+    basis the matrix units $E_{ij}$, ordered row by row, which multiply by $E_{ij}E_{lm} = E_{im}$
+    when $j = l$ and $E_{ij}E_{lm} = 0$ otherwise, and its order is $p^{kn^2}$. Reducing the entries
+    modulo $p$ maps it onto $M_n(\mathbb{F}_p)$, and the kernel $pM_n(R)$ is a nilpotent ideal,
+    which is the Jacobson radical.
+
+dimension: {expression: 'n^2'}
+order: {expression: 'p^(k*n^2)'}
+
+references: [P001506]
+
+relationships:
+  - type: specialization-of
+    object: O000100
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the matrix algebra $M_n(R)$ over $R = \mathbb{Z}/p^k$.
+
+properties:
+  - property: unital
+    value: true
+    justification: The identity matrix is the identity.
+    proof: {graph: finite-rings-and-fields-properties, node: mat-unital}
+  - property: associative
+    value: true
+    justification: Matrix multiplication is associative.
+    proof: {graph: finite-rings-and-fields-properties, node: mat-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: 'For $n = 1$ the ring is $\mathbb{Z}/p^k$.'
+    proof: {graph: finite-rings-and-fields-properties, node: mat-commutative-small}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: 'The matrix units satisfy $E_{12}E_{21} = E_{11} \neq E_{22} = E_{21}E_{12}$.'
+    proof: {graph: finite-rings-and-fields-properties, node: mat-not-commutative}
+  - property: finite
+    value: true
+    justification: 'A free module of rank $n^2$ over $R$ has $p^{kn^2}$ elements.'
+    proof: {graph: finite-rings-and-fields-properties, node: mat-finite}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    justification: 'For $k = 1$ it is the matrix ring over the field $\mathbb{F}_p$, which is simple.'
+    proof: {graph: finite-rings-and-fields-properties, node: mat-simple}
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+    justification: 'The matrices with all entries divisible by $p$ form a proper nonzero ideal.'
+    proof: {graph: finite-rings-and-fields-properties, node: mat-not-simple}
+  - property: semisimple
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    justification: 'A simple Artinian ring is semisimple.'
+    proof: {graph: finite-rings-and-fields-properties, node: mat-semisimple}
+  - property: semisimple
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+    justification: 'The ideal $pM_n(R)$ is nonzero and nilpotent.'
+    proof: {graph: finite-rings-and-fields-properties, node: mat-not-semisimple}
+  - property: frobenius
+    value: true
+    justification: >-
+      The trace form $(X, Y) \mapsto \operatorname{tr}(XY)$ is nondegenerate over $R$, since it pairs
+      $E_{ij}$ with $E_{ji}$, and it satisfies $\operatorname{tr}((XY)Z) = \operatorname{tr}(X(YZ))$.
+    proof: {graph: finite-rings-and-fields-properties, node: mat-frobenius}
+  - property: artinian
+    value: true
+    justification: A finite ring has no infinite chain of ideals.
+    proof: {graph: finite-rings-and-fields-properties, node: mat-artinian}
+  - property: noetherian
+    value: true
+    justification: A finite ring has no infinite chain of ideals.
+    proof: {graph: finite-rings-and-fields-properties, node: mat-noetherian}
+  - property: local
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: 'For $n = 1$ the ring is the local ring $\mathbb{Z}/p^k$.'
+    proof: {graph: finite-rings-and-fields-properties, node: mat-local-one}
+  - property: local
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The idempotents $E_{11}$ and $E_{22}$ are neither $0$ nor $1$, and a local ring has no
+      idempotents other than $0$ and $1$.
+    proof: {graph: finite-rings-and-fields-properties, node: mat-not-local}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.MatrixRingsOverIntegersModuloPrimePowers
+  path: definitions/Catalogue/MatrixRingsOverIntegersModuloPrimePowers.lean
+  declarations:
+    - name: Catalogue.MatrixRingsOverIntegersModuloPrimePowers
+      lines: [14, 16]
+      source: |-
+        /-- The ring `M_n(ℤ/p^k)` of `n × n` matrices over the integers modulo `p^k`. -/
+        abbrev MatrixRingsOverIntegersModuloPrimePowers (n p k : ℕ) : Type :=
+          MatrixAlgebras n (ZMod (p ^ k))
+    - name: Catalogue.MatrixRingsOverIntegersModuloPrimePowers.basis
+      lines: [18, 22]
+      source: |-
+        /-- The basis of matrix units `E_11, E_12, …, E_nn` of `M_n(ℤ/p^k)` over `ZMod (p^k)`, ordered by
+        rows: the element with index `n i + j` is `E_{i+1, j+1}`. -/
+        noncomputable def MatrixRingsOverIntegersModuloPrimePowers.basis (n p k : ℕ) :
+            Basis (Fin (n * n)) (ZMod (p ^ k)) (MatrixRingsOverIntegersModuloPrimePowers n p k) :=
+          MatrixAlgebras.basis n (ZMod (p ^ k))

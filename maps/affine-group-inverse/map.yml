@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002840
+kind: rational
+name: Affine group inverse
+slug: affine-group-inverse
+symbol: '(A, b) \mapsto (A^{-1}, -A^{-1}b)'
+
+summary: >-
+  The inverse of an affine transformation p -> Ap + b, a rational map of the coordinates
+  with the determinant of A as denominator.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: field
+    description: 'The base field.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, b)'
+    object: O000868
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      A point of $\mathrm{AGL}_n(R)$, the entries of $A$ in row-major order followed by
+      $b$.
+output:
+  symbol: '(A^{-1}, -A^{-1}b)'
+  object: O000868
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+n'}
+  description: >-
+    The inverse transformation, the entries of its linear part followed by its
+    translation.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the affine group $\mathrm{AGL}_n(R)$ over a field $R$ is the transformation
+    $p \mapsto Ap + b$ with $A$ invertible. A point is stored by its $n^2 + n$
+    coordinates, the entries of its linear part $A$ in row-major order followed by the
+    entries of its translation $b$. With $\operatorname{adj}(A)$ the adjugate of $A$, the
+    inverse transformation $p \mapsto A^{-1}(p - b)$ is
+  expression: >-
+    (A, b)^{-1} \coloneqq (A^{-1},\ -A^{-1}b)\,, \qquad A^{-1} =
+    \det(A)^{-1}\operatorname{adj}(A)\,.
+
+relationships:
+  - type: uses
+    map: M000639
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It inverts the linear part $A$.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AffineGroups
+  path: definitions/Catalogue/AffineGroups.lean
+  declarations:
+    - name: Catalogue.affineGroupInverse
+      lines: [52, 57]
+      source: |-
+        /-- The inverse in `AGL_n` over a field `F`, `(A, b)⁻¹ := (A⁻¹, -A⁻¹ b)`, as rational functions with
+        denominator `det A`. -/
+        noncomputable def affineGroupInverse (n : ℕ) (F : Type*) [Field F] :
+            Fin (n * n + n) → StraightLine.Division.RatFun (n * n + n) F :=
+          fun i => algebraMap _ _ (affineGroupInverse.numerator n F i) /
+            algebraMap _ _ (LieGroups.affineLinear F (n := n) id).det
+    - name: Catalogue.affineGroupInverse.numerator
+      lines: [44, 50]
+      source: |-
+        /-- The numerator `(adj(A), -adj(A) b)` of the inverse `(A⁻¹, -A⁻¹ b)` of an affine transformation,
+        over the common denominator `det A`. -/
+        noncomputable def affineGroupInverse.numerator (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin (n * n + n)) R :=
+          let A := LieGroups.affineLinear R id
+          let b := LieGroups.affineTranslation R id
+          Fin.append (vecOfMatrix A.adjugate) (-(A.adjugate *ᵥ b))

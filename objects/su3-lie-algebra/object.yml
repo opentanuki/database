@@ -64,6 +64,15 @@ construction:
 dimension: 8
 basis: [T_1, T_2, T_3, T_4, T_5, T_6, T_7, T_8]
 
+relationships:
+  - type: lie-algebra-of
+    object: O000862
+    bindings: {R: {parameter: F}}
+    description: >-
+      The Lie algebra $\mathfrak{su}(3)$ is the Lie algebra of the special unitary group
+      $\mathrm{SU}(3)$.
+    proof: {graph: unitary-and-symplectic-groups-properties, node: su3-lie-algebra}
+
 properties:
   - property: lie
     value: true
@@ -110,7 +119,7 @@ links:
   Gell-Mann Matrix, Wolfram MathWorld: https://mathworld.wolfram.com/Gell-MannMatrix.html
 formalization:
   reference: P000500
-  revision: 764e7b071cc05678329e4c6bb37d746a90a04e83
+  revision: 44802c7af0e5da665f7ac415d6279f0958b3a956
   module: Catalogue.Su3LieAlgebra
   path: definitions/Catalogue/Su3LieAlgebra.lean
   declarations:
@@ -152,18 +161,20 @@ formalization:
           else if (a, b, c) = (j, i, k) ∨ (a, b, c) = (i, k, j) ∨ (a, b, c) = (k, j, i) then -1
           else 0
     - name: Catalogue.Su3LieAlgebra.instLieRing
-      lines: [220, 224]
+      lines: [220, 225]
       source: |-
         /-- `su(3)` is a Lie ring whose bracket is its product. -/
         noncomputable instance Su3LieAlgebra.instLieRing : LieRing Su3LieAlgebra :=
           StructAlg.lieRing
-            (StructAlg.mul_self_of_tensor Su3LieAlgebra.tensor_lie.1 Su3LieAlgebra.tensor_lie.2.1)
+            (StructAlg.mul_self_of_tensor (fun i j k => Su3LieAlgebra.tensor_lie.2.1 j i k)
+              Su3LieAlgebra.tensor_lie.1)
             (StructAlg.leibniz_of_tensor Su3LieAlgebra.tensor_lie.2.2)
     - name: Catalogue.Su3LieAlgebra.instLieAlgebra
-      lines: [226, 230]
+      lines: [227, 232]
       source: |-
         /-- `su(3)` is a Lie algebra over `ℝ`. -/
         noncomputable instance Su3LieAlgebra.instLieAlgebra : LieAlgebra ℝ Su3LieAlgebra :=
           StructAlg.lieAlgebra
-            (StructAlg.mul_self_of_tensor Su3LieAlgebra.tensor_lie.1 Su3LieAlgebra.tensor_lie.2.1)
+            (StructAlg.mul_self_of_tensor (fun i j k => Su3LieAlgebra.tensor_lie.2.1 j i k)
+              Su3LieAlgebra.tensor_lie.1)
             (StructAlg.leibniz_of_tensor Su3LieAlgebra.tensor_lie.2.2)

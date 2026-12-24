@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003420
+kind: polynomial
+name: 'Octonion addition in characteristic 2'
+slug: octonion-addition-in-characteristic-2
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the octonions in characteristic 2, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, hypercomplex, cayley-dickson, octonions, characteristic-two]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  F:
+    type: field
+    domain: D000010
+    description: The base field.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000005
+    bindings: {F: {parameter: F}}
+  - symbol: y
+    object: O000005
+    bindings: {F: {parameter: F}}
+output:
+  symbol: z
+  object: O000005
+  bindings: {F: {parameter: F}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $\mathbb{O}_F$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsHypercomplex
+  path: definitions/Catalogue/NaturalMaps/AdditionsHypercomplex.lean
+  declarations:
+    - name: Catalogue.octonionAdditionInCharacteristic2
+      lines: [28, 33]
+      source: |-
+        /-- Octonion addition in characteristic 2 (M003420), `(x, y) ↦ x + y` in the octonions in characteristic 2 (O000005):
+        output coordinate `k` is `x_k + y_k` in the basis `OctonionsCharacteristic2.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def octonionAdditionInCharacteristic2 (F : Type*) [Field F] [CharP F 2] :
+            Fin 8 → MvPolynomial (Fin (8 + 8)) F :=
+          basisAddition (OctonionsCharacteristic2.basis F)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

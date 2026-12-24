@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003114
+kind: multilinear
+name: Hurwitz quaternion conjugation
+slug: hurwitz-quaternion-conjugation
+symbol: 'q \mapsto \bar{q}'
+
+summary: >-
+  The conjugate of a Hurwitz quaternion, which negates the imaginary part, linear over the integers
+  in the basis 1, i, j, h.
+
+tags: [ring, quaternion-algebra]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+inputs:
+  - symbol: q
+    object: O000967
+    bindings: {R: {parameter: R}}
+output:
+  symbol: '\bar{q}'
+  object: O000967
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000967
+  bindings: {R: {parameter: R}}
+  operation: conjugation
+  coefficient_ring: D000002
+  description: >-
+    Write $q = a + bi + cj + dh$ in the basis $1, i, j, h$ of the Hurwitz quaternions, with
+    $h = (1 + i + j + k)/2$. The conjugate negates $i$, $j$, and $k$, so that it sends $h$ to $1 - h$, and
+  expression: >-
+    \bar{q} \coloneqq (a + d) - bi - cj - dh\,.
+
+relationships:
+  - type: restriction-of
+    map: M000004
+    bindings: {R: D000015}
+    description: >-
+      It is quaternion conjugation over the rational numbers, restricted to the Hurwitz order and
+      written in the basis $1, i, j, h$.
+
+references: [P000450]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HurwitzQuaternions
+  path: definitions/Catalogue/HurwitzQuaternions.lean
+  declarations:
+    - name: Catalogue.hurwitzQuaternionConjugation
+      lines: [53, 57]
+      source: |-
+        /-- Hurwitz quaternion conjugation `a + bi + cj + dh ↦ (a + d) - bi - cj - dh`, the restriction of
+        quaternion conjugation, as a linear map over `ℤ`. -/
+        noncomputable def hurwitzQuaternionConjugation : HurwitzQuaternions →ₗ[ℤ] HurwitzQuaternions :=
+          StructAlg.equivFun.symm.toLinearMap ∘ₗ Matrix.toLin' HurwitzQuaternions.conjugationMatrix ∘ₗ
+            StructAlg.equivFun.toLinearMap
+    - name: Catalogue.HurwitzQuaternions.conjugationMatrix
+      lines: [47, 51]
+      source: |-
+        /-- The matrix of Hurwitz quaternion conjugation in the basis `1, i, j, h`: column `b` holds the
+        coordinates of the conjugate of the `b`-th basis element, which fixes `1`, negates `i` and `j`, and
+        sends `h` to `1 - h`. -/
+        def HurwitzQuaternions.conjugationMatrix : Matrix (Fin 4) (Fin 4) ℤ :=
+          Matrix.of ![![1, 0, 0, 1], ![0, -1, 0, 0], ![0, 0, -1, 0], ![0, 0, 0, -1]]

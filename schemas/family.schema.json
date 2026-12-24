@@ -55,7 +55,7 @@
     "dimension": {
       "type": "integer",
       "minimum": 1,
-      "description": "Dimension shared by every member, required for a family with census tables."
+      "description": "Dimension shared by every member, required for a family with census tables of algebras; a census of structures such as groups or loops, whose members have several orders, has none."
     },
     "censuses": {
       "type": "array",
@@ -82,6 +82,14 @@
           "$ref": "common.schema.json#/$defs/familyId"
         }
       }
+    },
+    "formalizations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/leanDefinition"
+      },
+      "description": "The Lean data modules of the family's census, one per module, each with the declarations that check its rows."
     }
   },
   "allOf": [
@@ -89,7 +97,27 @@
       "if": {
         "required": [
           "censuses"
-        ]
+        ],
+        "properties": {
+          "tags": {
+            "not": {
+              "contains": {
+                "enum": [
+                  "group",
+                  "loop",
+                  "quasigroup",
+                  "magma",
+                  "semigroup",
+                  "monoid",
+                  "quandle",
+                  "rack",
+                  "ring",
+                  "field"
+                ]
+              }
+            }
+          }
+        }
       },
       "then": {
         "required": [
@@ -104,7 +132,6 @@
       "additionalProperties": false,
       "required": [
         "field",
-        "domain",
         "table",
         "sha256",
         "members",
@@ -115,16 +142,23 @@
       "description": "One table listing every member over one finite field up to isomorphism, in which each row is the least code of an isomorphism class, as defined in tools/census.py. A column may record a complexity value of each member's product, which makes the table itself the evidence for those values.",
       "properties": {
         "field": {
-          "enum": [
-            2,
-            3,
-            4,
-            5,
-            7,
-            8,
-            9
+          "oneOf": [
+            {
+              "enum": [
+                2,
+                3,
+                4,
+                5,
+                7,
+                8,
+                9
+              ]
+            },
+            {
+              "const": "prime-ring"
+            }
           ],
-          "description": "Order of the field of scalars, whose elements are encoded as in tools/census.py."
+          "description": "Order of the field of scalars, whose elements are encoded as in tools/census.py, or prime-ring for a census of finite rings in which each row is measured over its own prime ring Z/c, c its characteristic."
         },
         "domain": {
           "$ref": "common.schema.json#/$defs/domainId",
@@ -173,7 +207,23 @@
           "$ref": "common.schema.json#/$defs/references",
           "description": "Sources for the classification and the values in the table."
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "type": "integer"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "domain"
+            ]
+          }
+        }
+      ]
     },
     "column": {
       "type": "object",
@@ -189,13 +239,15 @@
         "quantity": {
           "enum": [
             "tensor-rank",
+            "tensor-rank-lower-bound",
+            "tensor-rank-upper-bound",
             "border-rank",
             "border-rank-lower-bound",
             "border-rank-upper-bound",
             "orbit-size",
             "tensor-class"
           ],
-          "description": "What a complexity column records about each member's product: its tensor rank over the census field, its geometric border rank, or a bound on it. orbit-size counts the laws in the class and tensor-class names the class under independent basis changes."
+          "description": "What a complexity column records about each member's product: its tensor rank over the census field, a bound on its tensor rank where the exact value is not known, its geometric border rank, or a bound on it. orbit-size counts the laws in the class and tensor-class names the class under independent basis changes."
         }
       }
     }

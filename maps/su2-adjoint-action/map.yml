@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002827
+kind: polynomial
+name: SU(2) adjoint action
+slug: su2-adjoint-action
+symbol: '(q, X) \mapsto Z(q)XZ(q)^{-1}'
+
+summary: >-
+  The adjoint action of SU(2) on its Lie algebra su(2), quadratic in the unit quaternion
+  of the group element, which is the double covering of the rotation group SO(3).
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 3
+  multidegree: [2, 1]
+  homogeneous: true
+operation: adjoint-action
+
+parameters:
+  R:
+    type: field
+    domain: D000001
+    description: 'The real numbers.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'q'
+    object: O000861
+    bindings: {R: {parameter: R}}
+    dimension: 4
+    description: >-
+      A point of $\mathrm{SU}(2)$, the coordinates $(a, b, c, d)$ of its unit quaternion.
+  - symbol: 'X'
+    object: O000322
+    bindings: {F: {parameter: R}}
+    description: >-
+      An element of $\mathfrak{su}(2)$ in the basis $u_1, u_2, u_3$.
+output:
+  symbol: '\operatorname{Ad}_q(X)'
+  object: O000322
+  bindings: {F: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $q = a + bi + cj + dk$ be the unit quaternion of a point $Z(q)$ of
+    $\mathrm{SU}(2)$, and let $X = x_1u_1 + x_2u_2 + x_3u_3$ be an element of
+    $\mathfrak{su}(2)$ in the basis $u_a \coloneqq -\tfrac{i}{2}\sigma_a$ of the Pauli
+    matrices $\sigma_a$. Since the inputs are points of the group, the map is compared
+    with other polynomial maps only at such points, where the defining equations of the
+    group may be used. The conjugate $Z(q)XZ(q)^{-1}$ has the coordinates $M(q)x$, with
+    the matrix
+  expression: >-
+    M(q) \coloneqq \begin{pmatrix} a^2 - b^2 - c^2 + d^2 & 2(ab + cd) & 2(ac - bd) \\ 2(cd
+    - ab) & a^2 - b^2 + c^2 - d^2 & -2(ad + bc) \\ -2(ac + bd) & 2(ad - bc) & a^2 + b^2 -
+    c^2 - d^2 \end{pmatrix}\,.
+
+relationships:
+  - type: uses
+    map: M000012
+    bindings: {R: {parameter: R}}
+    description: >-
+      Its matrix, like the quaternion rotation matrix, consists of quadratic forms in the
+      coordinates of the quaternion, written in the basis of the Pauli matrices instead of
+      the Hamilton basis.
+
+references: [P000829, P000831]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialUnitaryGroupSu2
+  path: definitions/Catalogue/SpecialUnitaryGroupSu2.lean
+  declarations:
+    - name: Catalogue.su2AdjointAction
+      lines: [52, 65]
+      source: |-
+        /-- The adjoint action of `SU(2)` on `su(2)`, `(q, x) ↦ M(q) x`, on the coordinates `(a, b, c, d)`
+        of the unit quaternion followed by the coordinates of `x` in the basis `u_a = -(i/2) σ_a`, with
+        `M(q) = [[a² - b² - c² + d², 2(ab + cd), 2(ac - bd)], [2(cd - ab), a² - b² + c² - d², -2(ad + bc)],
+        [-2(ac + bd), 2(ad - bc), a² + b² - c² - d²]]`. -/
+        noncomputable def su2AdjointAction (R : Type*) [CommRing R] : Fin 3 → MvPolynomial (Fin (4 + 3)) R :=
+          let a : MvPolynomial (Fin (4 + 3)) R := X 0
+          let b : MvPolynomial (Fin (4 + 3)) R := X 1
+          let c : MvPolynomial (Fin (4 + 3)) R := X 2
+          let d : MvPolynomial (Fin (4 + 3)) R := X 3
+          let M : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin (4 + 3)) R) :=
+            !![a ^ 2 - b ^ 2 - c ^ 2 + d ^ 2, 2 * (a * b + c * d), 2 * (a * c - b * d);
+              2 * (c * d - a * b), a ^ 2 - b ^ 2 + c ^ 2 - d ^ 2, -(2 * (a * d + b * c));
+              -(2 * (a * c + b * d)), 2 * (a * d - b * c), a ^ 2 + b ^ 2 - c ^ 2 - d ^ 2]
+          fun i => ∑ j, M i j * X (Fin.natAdd 4 j)

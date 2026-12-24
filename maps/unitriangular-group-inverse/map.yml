@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002854
+kind: polynomial
+name: Unitriangular group inverse
+slug: unitriangular-group-inverse
+symbol: 'N \mapsto \sum_{k=1}^{n-1}(-N)^k'
+
+summary: >-
+  The inverse in the unitriangular group UT_n, the finite geometric series (I + N)^-1 = I
+  - N + N^2 - ..., a polynomial map in the entries above the diagonal.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n-1'}
+  multidegree: [{expression: 'n-1'}]
+  homogeneous: false
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'N'
+    object: O000874
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n*(n-1)/2'}
+    description: >-
+      A point $I + N$ of $\mathrm{UT}_n(R)$, the entries $N_{ij}$ with $i < j$ in
+      lexicographic order.
+output:
+  symbol: '(I + N)^{-1} - I'
+  object: O000874
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n*(n-1)/2'}
+  description: >-
+    The inverse, its entries above the diagonal in lexicographic order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point $I + N$ of the unitriangular group $\mathrm{UT}_n(R)$ is stored by the entries
+    above the diagonal of the strictly upper triangular matrix $N$, in lexicographic order
+    of $(i, j)$. Since $N^n = 0$, the inverse is $I + \sum_{k=1}^{n-1}(-N)^k$, so that its
+    coordinates are
+  expression: >-
+    (I + N)^{-1} - I \coloneqq \sum_{k=1}^{n-1}(-N)^k\,.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitriangularGroups
+  path: definitions/Catalogue/UnitriangularGroups.lean
+  declarations:
+    - name: Catalogue.unitriangularGroupInverse
+      lines: [43, 47]
+      source: |-
+        /-- The inverse in `UT_n`, `(I + N)⁻¹ - I = ∑_{k=1}^{n-1} (-N)^k`, on the coordinates of `N`. -/
+        noncomputable def unitriangularGroupInverse (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * (n - 1) / 2) → MvPolynomial (Fin (n * (n - 1) / 2)) R :=
+          let N := LieGroups.strictOfCoords n fun a => (X a : MvPolynomial (Fin (n * (n - 1) / 2)) R)
+          LieGroups.strictEntries n (∑ k ∈ Finset.Ico 1 n, (-N) ^ k)

@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002476
+kind: multilinear
+name: Group algebra conjugation action for the odd-dimensional orthogonal groups over finite fields
+slug: finite-odd-orthogonal-group-algebra-conjugation-action
+symbol: 'x \triangleright y'
+
+summary: >-
+  The bilinear extension of the conjugation action (g, h) ↦ ghg⁻¹ of the group O_2n+1(q)
+  to its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Witt index $n$, so that the matrices have size $(2n+1) \times (2n+1)$.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+    constraints: ['The number q is odd.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000773
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000773
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000773
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000773
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: conjugation-action
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{h \in G} y_he_h$ for $G \coloneqq
+    \mathrm{O}_{2n+1}(q)$. The conjugation action sends $(e_g, e_h)$ to $e_{ghg^{-1}}$, so
+    the coefficients of its value are, for $k \in G$,
+  expression: >-
+    z_k \coloneqq \sum_{g \in G} x_g\,y_{g^{-1}kg}\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields
+  path: definitions/Catalogue/OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.finiteOddOrthogonalGroupAlgebraConjugationAction
+      lines: [43, 46]
+      source: |-
+        /-- The conjugation action of `R[G]`, the bilinear map that sends `(e_g, e_h)` to `e_{ghg⁻¹}`. -/
+        noncomputable def finiteOddOrthogonalGroupAlgebraConjugationAction (n : ℕ) (K : Type) [Field K] (R : Type*) [CommRing R] :
+            OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields n K R →ₗ[R] OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields n K R →ₗ[R] OddDimensionalOrthogonalGroupAlgebrasOverFiniteFields n K R :=
+          GroupTheory.conjAction

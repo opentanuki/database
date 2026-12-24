@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003530
+kind: polynomial
+name: 'Split radical-square-zero algebra addition'
+slug: radical-square-zero-matrix-factor-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the split associative algebras with radical square zero, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, matrix-algebra, quiver-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  t:
+    type: positive-integer
+    description: The number of simple factors.
+  b:
+    type: tuple
+    description: The sizes b_1, ..., b_t of the simple matrix factors.
+  M:
+    type: matrix
+    description: A t by t matrix of nonnegative integers m_ij, the multiplicities of the bimodules.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000272
+    bindings: {t: {parameter: t}, b: {parameter: b}, M: {parameter: M}, F: {parameter: F}}
+  - symbol: y
+    object: O000272
+    bindings: {t: {parameter: t}, b: {parameter: b}, M: {parameter: M}, F: {parameter: F}}
+output:
+  symbol: z
+  object: O000272
+  bindings: {t: {parameter: t}, b: {parameter: b}, M: {parameter: M}, F: {parameter: F}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $R(b, M)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsHopfQuiverLocal
+  path: definitions/Catalogue/NaturalMaps/AdditionsHopfQuiverLocal.lean
+  declarations:
+    - name: Catalogue.radicalSquareZeroMatrixFactorAddition
+      lines: [132, 137]
+      source: |-
+        /-- Split radical-square-zero algebra addition (M003530), `(x, y) ↦ x + y` in the split associative algebras with radical square zero (O000272):
+        output coordinate `k` is `x_k + y_k` in the basis `RadicalSquareZeroAlgebrasMatrixFactors.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def radicalSquareZeroMatrixFactorAddition (t : ℕ) (b : Fin t → ℕ) (M : Fin t → Fin t → ℕ) (F : Type*) [Field F] :
+            Fin (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j) → MvPolynomial (Fin ((∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j) + (∑ i, b i ^ 2 + ∑ i, ∑ j, M i j * b i * b j))) F :=
+          basisAddition (RadicalSquareZeroAlgebrasMatrixFactors.basis t b M F)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

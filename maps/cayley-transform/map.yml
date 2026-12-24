@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002814
+kind: rational
+name: Cayley transform
+slug: cayley-transform
+symbol: 'X \mapsto (I - X)(I + X)^{-1}'
+
+summary: >-
+  The Cayley transform from the alternating n by n matrices to the special orthogonal
+  group SO_n, a rational map that is defined where I + X is invertible.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: cayley-transform
+objects: [O000854]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: field
+    description: 'The base field.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'X'
+    dimension: {expression: 'n^2'}
+    description: >-
+      An alternating $n \times n$ matrix, $X^{\mathsf T} = -X$, its entries in row-major
+      order.
+output:
+  symbol: '(I - X)(I + X)^{-1}'
+  object: O000854
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2'}
+  description: >-
+    A point of $\mathrm{SO}_n(R)$, its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $X$ be an $n \times n$ matrix over the field $R$ with $I + X$ invertible. When $X$
+    is alternating, its Cayley transform is orthogonal, of determinant $1$, and the
+    transform is a rational parametrization of the special orthogonal group
+    $\mathrm{SO}_n(R)$ near the identity. The transform is
+  expression: >-
+    \operatorname{Cay}(X) \coloneqq (I - X)(I + X)^{-1}\,.
+
+relationships:
+  - type: uses
+    map: M000639
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It inverts the matrix $I + X$.
+
+references: [P001438, P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialOrthogonalGroups
+  path: definitions/Catalogue/SpecialOrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.cayleyTransform
+      lines: [30, 35]
+      source: |-
+        /-- The Cayley transform `X ↦ (1 - X)(1 + X)⁻¹` of `n × n` matrices over a field `F`, with
+        numerator `(1 - X) adj(1 + X)` and denominator `det(1 + X)`, on the entries of `X` in row-major
+        order. -/
+        noncomputable def cayleyTransform (n : ℕ) (F : Type*) [Field F] :
+            Fin (n * n) → StraightLine.Division.RatFun (n * n) F :=
+          MatrixAlgGroup.cayleyRat n F

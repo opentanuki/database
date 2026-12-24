@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000502
+name: Projective special linear groups
+slug: projective-special-linear-groups
+symbol: 'A_n(q)'
+aliases:
+  - 'Chevalley groups of type A'
+  - 'PSL(n+1, q)'
+  - 'Linear groups L(n+1, q)'
+summary: >-
+  The projective special linear groups Aₙ(q) = PSL(n+1, q), the quotients of the special
+  linear groups over the field with q elements by their centers.
+tags:
+  - group
+  - simple-group
+  - lie-type-group
+  - matrix-group
+structure: group
+families: [F000303]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Lie rank $n$, so that the matrices have size $(n+1) \times (n+1)$.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+
+construction:
+  type: quotient
+  definition: |
+    Let $\mathbb{F}_q$ be the field with $q$ elements and let $n \geq 1$. The special
+    linear group $\mathrm{SL}_{n+1}(q)$ is the group of the $(n+1) \times (n+1)$
+    matrices over $\mathbb{F}_q$ with determinant $1$, and its center consists of the
+    $\gcd(n+1, q-1)$ scalar matrices $\lambda I$ with $\lambda^{n+1} = 1$. The
+    projective special linear group is the quotient
+
+    $$A_n(q) \coloneqq \mathrm{PSL}_{n+1}(q) \coloneqq \mathrm{SL}_{n+1}(q)/Z(\mathrm{SL}_{n+1}(q))\,,$$
+
+    written $L_{n+1}(q)$ in the notation of the ATLAS of Finite Groups, and its order is
+
+    $$|A_n(q)| = \frac{q^{n(n+1)/2}\prod_{i=1}^{n}(q^{i+1}-1)}{\gcd(n+1,\,q-1)}\,.$$
+
+    The group $A_n(q)$ is simple except for $A_1(2)$, which is isomorphic to the
+    symmetric group $S_3$, and $A_1(3)$, which is isomorphic to the alternating group
+    $A_4$. Among the simple members, $A_1(4)$ and $A_1(5)$ are isomorphic to $A_5$,
+    $A_1(9)$ to $A_6$, $A_3(2)$ to $A_8$, $A_1(7)$ to $A_2(2)$, and $A_1(8)$ to the
+    derived subgroup ${}^2G_2(3)'$ of the smallest Ree group, while $A_2(4)$ has the
+    order $20160$ of $A_8$ without being isomorphic to it.
+
+order: {expression: 'q^(n*(n+1)/2)*prod(i,1,n,q^(i+1)-1)/gcd(n+1,q-1)', latex: '\frac{q^{n(n+1)/2}\prod_{i=1}^{n}(q^{i+1}-1)}{\gcd(n+1,\,q-1)}'}
+
+references: [P001001, P001000, P000932, P001023]
+
+relationships:
+  - type: isomorphic-to
+    object: O000502
+    bindings: {n: 2, q: 2}
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+      - {parameter: q, predicate: equal, value: 7}
+    description: >-
+      The projective special linear group $A_1(7) = \mathrm{PSL}_2(7)$ is isomorphic
+      to $A_2(2) = \mathrm{PSL}_3(2)$.
+  - type: derived-from
+    object: O000730
+    bindings: {n: {expression: 'n+1'}, q: {parameter: q}}
+    description: >-
+      The projective special linear group $A_n(q) = \mathrm{PSL}_{n+1}(q)$ is the quotient
+      of the special linear group $\mathrm{SL}_{n+1}(q)$ by its center.
+
+properties:
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      $A_n(q)$ has no normal subgroup other than the trivial subgroup and itself.
+    references: [P001001, P000932]
+    proof: {reference: P001200, declaration: CFSG.Milestones.cat_converse, url: 'https://cfsg.axiommath.ai/proof-map', label: CFSG proof map}
+  - property: simple
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+      - {parameter: q, predicate: at-least, value: 4}
+    justification: >-
+      $A_n(q)$ has no normal subgroup other than the trivial subgroup and itself.
+    references: [P001001, P000932]
+    proof: {reference: P001200, declaration: CFSG.Milestones.cat_converse, url: 'https://cfsg.axiommath.ai/proof-map', label: CFSG proof map}
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      $A_n(q)$ is simple and not abelian, so its derived subgroup, a nontrivial normal
+      subgroup, is all of $A_n(q)$.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psl-perfect}
+  - property: perfect
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+      - {parameter: q, predicate: at-least, value: 4}
+    justification: >-
+      $A_n(q)$ is simple and not abelian, so its derived subgroup, a nontrivial normal
+      subgroup, is all of $A_n(q)$.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psl-perfect-rank-one}
+  - property: abelian
+    value: false
+    justification: >-
+      No member of the family $A_n(q)$ is abelian.
+    references: [P001001, P000932]
+    proof: {graph: lie-type-group-algebras-properties, node: psl-not-abelian}
+  - property: cyclic
+    value: false
+    justification: >-
+      No member of the family $A_n(q)$ is abelian, so none is cyclic.
+    references: [P001001, P000932]
+    proof: {graph: lie-type-group-algebras-properties, node: psl-not-cyclic}
+  - property: nilpotent
+    value: false
+    justification: >-
+      The simple members have trivial center, and so do $A_1(2) \cong S_3$ and $A_1(3)
+      \cong A_4$, so no member is nilpotent.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psl-not-nilpotent}
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      $A_n(q)$ is simple and not abelian, so it is its own derived subgroup and is not
+      solvable.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psl-not-solvable}
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+      - {parameter: q, predicate: at-least, value: 4}
+    justification: >-
+      $A_n(q)$ is simple and not abelian, so it is its own derived subgroup and is not
+      solvable.
+    references: [P001001, P000932]
+    proof: {graph: classical-lie-type-groups-properties, node: psl-not-solvable-rank-one}
+
+links:
+  Projective linear group, Wikipedia: https://en.wikipedia.org/wiki/Projective_linear_group
+  Projective Special Linear Group, Wolfram MathWorld: https://mathworld.wolfram.com/ProjectiveSpecialLinearGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ProjectiveSpecialLinearGroups
+  path: definitions/Catalogue/ProjectiveSpecialLinearGroups.lean
+  declarations:
+    - name: Catalogue.ProjectiveSpecialLinearGroups
+      lines: [11, 15]
+      source: |-
+        /-- The projective special linear group `A_n(q) = PSL_{n+1}(K) := SL_{n+1}(K)/Z(SL_{n+1}(K))` of the
+        `(n + 1) × (n + 1)` matrices over a field `K`; for the field `K = 𝔽_q` with `q` elements it is the
+        group `A_n(q)`. -/
+        abbrev ProjectiveSpecialLinearGroups (n : ℕ) (K : Type*) [Field K] : Type _ :=
+          Matrix.ProjectiveSpecialLinearGroup (Fin (n + 1)) K

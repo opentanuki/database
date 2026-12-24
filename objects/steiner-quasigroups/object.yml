@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000622
+name: Steiner quasigroups
+slug: steiner-quasigroups
+symbol: 'Q(\mathcal{S})'
+aliases:
+  - Squags
+  - Totally symmetric idempotent quasigroups
+summary: >-
+  The idempotent, commutative quasigroups of order v of a Steiner triple system on v points, in
+  which two distinct points multiply to the third point of their block.
+tags:
+  - quasigroup
+structure: quasigroup
+families: [F000332]
+
+parameters:
+  v:
+    type: positive-integer
+    description: 'The number of points, congruent to $1$ or $3$ modulo $6$.'
+  S:
+    type: other
+    description: >-
+      A Steiner triple system on the points $1, \ldots, v$: a set of three-element blocks such
+      that every two points lie in exactly one block.
+
+construction:
+  type: formula
+  definition: |
+    Let $\mathcal{S}$ be a Steiner triple system on the points $1, \ldots, v$. The Steiner
+    quasigroup $Q(\mathcal{S})$ is the set $\{1, \ldots, v\}$ of order $v$ with the product
+
+    $$xx \coloneqq x\,,\qquad xy \coloneqq z \text{ for } x \ne y\,,$$
+
+    where $\{x, y, z\}$ is the block of $\mathcal{S}$ that contains $x$ and $y$. It is
+    idempotent, commutative, and satisfies $x(xy) = y$, so both divisions equal the product, and
+    these three identities characterize the quasigroups that arise from Steiner triple systems.
+    The points and lines of the projective space $\mathrm{PG}(d, 2)$ give the Steiner quasigroup
+    on $\mathbb{F}_2^{d+1} \setminus \{0\}$ with $xy = x + y$ for $x \ne y$, and the points and
+    lines of the affine space $\mathrm{AG}(d, 3)$ give the Steiner quasigroup on
+    $\mathbb{F}_3^d$ with $xy = -x - y$, which is the affine quasigroup
+    $\mathrm{Aff}(\mathbb{F}_3^d; -1, -1, 0)$.
+
+order: {expression: v}
+
+references: [P001124, P001110]
+
+properties:
+  - property: idempotent
+    value: true
+    justification: 'By definition $xx = x$.'
+    references: [P001124]
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stq-idempotent}
+  - property: commutative
+    value: true
+    justification: 'The block through $x$ and $y$ is the block through $y$ and $x$.'
+    references: [P001124]
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stq-commutative}
+  - property: totally-symmetric
+    value: true
+    justification: 'The product is commutative and $x(xy) = y$, because $\{x, y, z\}$ is a block.'
+    references: [P001124]
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stq-totally-symmetric}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: v, predicate: at-least, value: 3}
+    justification: >-
+      For distinct points $x$ and $y$, the products $x(xy) = y$ and $(xx)y = xy$ differ.
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stq-not-associative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SteinerQuasigroups
+  path: definitions/Catalogue/SteinerQuasigroups.lean
+  declarations:
+    - name: Catalogue.SteinerQuasigroups
+      lines: [14, 16]
+      source: |-
+        /-- The Steiner quasigroup `Q(S)` of a Steiner triple system `S` on `v` points, given by its table
+        `t`: the points with `xx := x` and `xy := z` for distinct points `x`, `y` of the block `{x, y, z}`. -/
+        def SteinerQuasigroups {v : ℕ} (t : SteinerTable v) : Type := t.table.Carrier
+    - name: Catalogue.SteinerQuasigroups.instQuasigroup
+      lines: [31, 44]
+      source: |-
+        /-- Both divisions of the Steiner quasigroup are its product: `x(xy) = y` and `(yx)x = y`. -/
+        instance : Quasigroup (SteinerQuasigroups t) where
+          ldiv a b := t.table.get a b
+          rdiv a b := t.table.get a b
+          mul_ldiv a b := t.cancel a b
+          ldiv_mul a b := t.cancel a b
+          rdiv_mul a b := by
+            change t.table.get (t.table.get a b) b = a
+            rw [t.commutative (t.table.get a b) b, t.commutative a b]
+            exact t.cancel b a
+          mul_rdiv a b := by
+            change t.table.get (t.table.get a b) b = a
+            rw [t.commutative (t.table.get a b) b, t.commutative a b]
+            exact t.cancel b a
+    - name: Catalogue.SteinerQuasigroups.equiv
+      lines: [46, 47]
+      source: |-
+        /-- The numbering `1, …, v` of the points by their labels `0, …, v - 1`. -/
+        def equiv : SteinerQuasigroups t ≃ Fin v := Equiv.refl _
+    - name: OpenTanuki.Structures.SteinerTable
+      module: OpenTanuki.Structures.Steiner
+      path: lean/OpenTanuki/Structures/Steiner.lean
+      lines: [10, 15]
+      source: |-
+        /-- A Steiner triple system labeled by `Fin n`, with its operation extended by idempotence. -/
+        structure SteinerTable (n : ℕ) where
+          table : OpTable n
+          idempotent : ∀ a, table.get a a = a
+          commutative : ∀ a b, table.get a b = table.get b a
+          cancel : ∀ a b, table.get a (table.get a b) = b

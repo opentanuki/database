@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002852
+kind: polynomial
+name: Inverse in the Borel subgroup of SL_n
+slug: special-linear-borel-subgroup-inverse
+symbol: 'U \mapsto \operatorname{adj}(U)'
+
+summary: >-
+  The inverse in the Borel subgroup of SL_n, the adjugate of an upper triangular matrix of
+  determinant 1.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: {expression: 'n-1'}
+  multidegree: [{expression: 'n-1'}]
+  homogeneous: true
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'U'
+    object: O000873
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n*(n+1)/2'}
+    description: >-
+      An upper triangular matrix of determinant $1$, its entries $u_{ij}$ with $i \leq j$
+      ordered by rows.
+output:
+  symbol: 'U^{-1}'
+  object: O000873
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n*(n+1)/2'}
+  description: >-
+    The inverse, its entries on and above the diagonal ordered by rows.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point $U$ of the Borel subgroup $B_n(R) \cap \mathrm{SL}_n(R)$ is an upper
+    triangular matrix of determinant $1$, stored by its entries $u_{ij}$ with $i \leq j$,
+    and its adjugate $\operatorname{adj}(U)$ is upper triangular. Since the inputs are
+    points of the group, the map is compared with other polynomial maps only at such
+    points, where the defining equations of the group may be used. The inverse is
+  expression: >-
+    U^{-1} \coloneqq \operatorname{adj}(U)\,.
+
+references: [P001400]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SpecialLinearBorelSubgroups
+  path: definitions/Catalogue/SpecialLinearBorelSubgroups.lean
+  declarations:
+    - name: Catalogue.specialLinearBorelSubgroupInverse
+      lines: [32, 36]
+      source: |-
+        /-- The inverse in the Borel subgroup of `SL_n`, the adjugate `U ↦ adj(U)`, on the entries on and
+        above the diagonal in row-major order. -/
+        noncomputable def specialLinearBorelSubgroupInverse (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * (n + 1) / 2) → MvPolynomial (Fin (n * (n + 1) / 2)) R :=
+          upperEntries n (LieGroups.upperVariables R (n := n) id).adjugate

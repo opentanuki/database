@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002212
+kind: multilinear
+name: Code loop algebra multiplication
+slug: code-loop-algebra-multiplication
+symbol: '\mu_{R[L(C)]}'
+
+summary: >-
+  The bilinear multiplication of the algebra of the code loop of a doubly even binary code, which
+  extends the loop product to linear combinations of elements.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+  - multiplication
+
+parameters:
+  n:
+    type: positive-integer
+    description: The length of the code.
+  k:
+    type: nonnegative-integer
+    description: 'The dimension of the code over $\mathbb{F}_2$.'
+  C:
+    type: other
+    description: 'A doubly even binary linear code of length $n$ and dimension $k$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000605
+    bindings: {n: {parameter: n}, k: {parameter: k}, C: {parameter: C}, R: {parameter: R}}
+  - symbol: y
+    object: O000605
+    bindings: {n: {parameter: n}, k: {parameter: k}, C: {parameter: C}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000605
+  bindings: {n: {parameter: n}, k: {parameter: k}, C: {parameter: C}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000605
+  bindings: {n: {parameter: n}, k: {parameter: k}, C: {parameter: C}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $x = \sum_a x_a[a]$ and $y = \sum_b y_b[b]$ with $a$ and $b$ running over the loop.
+    The product of $R[L(C)]$ extends $[a][b] \coloneqq [ab]$ bilinearly, so that
+  expression: >-
+    z \coloneqq xy = \sum_{a, b} x_a\,y_b\,[ab]\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CodeLoopAlgebras
+  path: definitions/Catalogue/CodeLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.codeLoopAlgebraMultiplication
+      lines: [24, 27]
+      source: |-
+        /-- The multiplication of `R[L(C)]`, the bilinear map `(x, y) ↦ xy`. -/
+        noncomputable def codeLoopAlgebraMultiplication {n : ℕ} {C : Submodule (ZMod 2) (Fin n → ZMod 2)} (h : IsDoublyEven C) (f : CodeFactorSet C) (R : Type*) [CommRing R] :
+            CodeLoopAlgebras h f R →ₗ[R] CodeLoopAlgebras h f R →ₗ[R] CodeLoopAlgebras h f R :=
+          LinearMap.mul R (CodeLoopAlgebras h f R)

@@ -1,0 +1,253 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O001050
+name: Irreducible representations of SO(3)
+slug: so3-irreducible-representations
+symbol: 'V_l'
+aliases:
+  - Harmonic polynomials of degree l
+  - Spaces of spherical harmonics of degree l
+  - Spin-l representations of SO(3)
+summary: >-
+  The irreducible representation of dimension 2l + 1 of the rotation group SO(3), the space of
+  harmonic homogeneous polynomials of degree l in three variables, with the basis of real solid
+  harmonics with rational coefficients.
+tags: [representation]
+structure: representation
+families: [F000430]
+
+parameters:
+  l:
+    type: nonnegative-integer
+    description: 'The degree $l$ of the harmonic polynomials, which is the spin of the representation.'
+  K:
+    type: field
+    domain: D000012
+    description: The base field, of characteristic zero.
+
+base_ring: K
+
+construction:
+  type: formula
+  coefficient_ring: D000002
+  definition: |
+    Let $K$ be a field of characteristic zero and $l \ge 0$ an integer. The representation $V_l$ is
+    the $K$-vector space of homogeneous polynomials $p$ of degree $l$ in $x$, $y$, $z$ over $K$ that
+    are harmonic, $\partial_x^2 p + \partial_y^2 p + \partial_z^2 p = 0$. A matrix $g$ of the special
+    orthogonal group $SO(3, K)$ acts by $(g \cdot p)(v) \coloneqq p(g^{-1} v) = p(g^{\mathsf{T}} v)$
+    for $v = (x, y, z)$, and a skew-symmetric matrix $A$ of the Lie algebra $\mathfrak{so}(3)$ acts
+    as the derivative of this action, the vector field
+    $p \mapsto \sum_{i, j} A_{ji} x_j \, \partial p / \partial x_i$ with $(x_1, x_2, x_3) \coloneqq
+    (x, y, z)$.
+
+    For $0 \le m \le l$, let
+
+    $$\Pi_{l, m}(Z, S) \coloneqq \sum_{k = 0}^{\lfloor (l - m)/2 \rfloor} (-1)^k \frac{(l - m)!\, m!}{4^k\, k!\, (k + m)!\, (l - m - 2k)!}\, S^k Z^{l - m - 2k}\,,$$
+
+    whose coefficient of $Z^{l - m}$ is one. The basis of $V_l$ consists of the real solid harmonics
+    $Y_{l, m}$ for $m = -l, \ldots, l$, in this order, where
+
+    $$Y_{l, m} \coloneqq \Pi_{l, m}(z, x^2 + y^2)\, \mathrm{Re}\,(x + iy)^m \quad (m \ge 0)\,, \qquad Y_{l, m} \coloneqq \Pi_{l, |m|}(z, x^2 + y^2)\, \mathrm{Im}\,(x + iy)^{|m|} \quad (m < 0)\,,$$
+
+    so that $V_1$ has the basis $y$, $z$, $x$ and $V_2$ has the basis $2xy$, $yz$,
+    $z^2 - (x^2 + y^2)/2$, $xz$, $x^2 - y^2$. In spherical coordinates, $Y_{l, m}$ is a rational
+    multiple of $r^l P_l^{|m|}(\cos\theta)$ times $\cos m\varphi$ for $m \ge 0$ and times
+    $\sin |m|\varphi$ for $m < 0$, where $P_l^m$ is the associated Legendre function, and its
+    restriction to the unit sphere is a real spherical harmonic of degree $l$.
+
+dimension: {expression: '2*l + 1', latex: '2l + 1'}
+
+relationships:
+  - type: isomorphic-to
+    object: O001051
+    bindings: {n: {expression: '2*l'}, K: {parameter: K}}
+    assumptions:
+      - {parameter: K, predicate: custom, condition: 'K contains a square root of -1'}
+    description: >-
+      Over a field containing a square root of $-1$, the harmonic polynomials of degree $l$ are
+      isomorphic, as a module of $\mathfrak{so}(3) \cong \mathfrak{sl}_2$, to the binary forms of
+      degree $2l$, the spin-$l$ representation of $SU(2)$.
+    proof: {graph: rotation-group-representations-properties, node: so3-binary-forms}
+  - type: representation-of
+    object: O000855
+    bindings: {R: {parameter: K}}
+    description: >-
+      The rotation group $\mathrm{SO}(3)$ over $K$ acts on the harmonic polynomials of degree $l$
+      by $(g \cdot p)(v) \coloneqq p(g^{\mathsf{T}} v)$, and $V_l$ is an irreducible
+      representation of it.
+    proof: {graph: rotation-group-representations-properties, node: so3-irreducible}
+  - type: representation-of
+    object: O000321
+    bindings: {R: {parameter: K}}
+    description: >-
+      The Lie algebra $\mathfrak{so}(3)_K$ acts on the harmonic polynomials of degree $l$ through
+      the skew-symmetric matrices $[u]_\times$, by the vector fields $p \mapsto \sum_{i, j}
+      ([u]_\times)_{ji} x_j \, \partial p / \partial x_i$, and $V_l$ is an irreducible module of
+      it.
+    proof: {graph: rotation-group-representations-properties, node: so3-irreducible-cross-product}
+
+properties:
+  - property: irreducible
+    value: true
+    justification: >-
+      The representation $V_l$ is irreducible, both for $\mathfrak{so}(3)$ and for $SO(3, K)$.
+      Over a field containing a square root $i$ of $-1$, the polynomial $(x + iy)^l$ spans the
+      highest weight space, and $V_l$ is isomorphic to the irreducible module of $\mathfrak{sl}_2$
+      of highest weight $2l$, of the same dimension $2l + 1$. A subspace of $V_l$ invariant over
+      $K$ spans a subspace invariant over the algebraic closure of $K$, which is zero or
+      everything and has dimension at most that of the subspace, so the subspace is zero or all of
+      $V_l$; and a subspace invariant under $SO(3, K)$ is invariant under $\mathfrak{so}(3)$, by
+      differentiating the Cayley transforms of skew-symmetric matrices.
+    proof: {graph: rotation-group-representations-properties, node: so3-irreducible}
+featured_maps: [M003400, M003405, M003407, M003401, M003402, M003409, M003410]
+
+references: [P001603, P001602, P001600, P001601]
+
+links:
+  Spherical harmonics, Wikipedia: https://en.wikipedia.org/wiki/Spherical_harmonics
+  Spherical Harmonic, Wolfram MathWorld: https://mathworld.wolfram.com/SphericalHarmonic.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.So3IrreducibleRepresentations
+  path: definitions/Catalogue/So3IrreducibleRepresentations.lean
+  declarations:
+    - name: Catalogue.So3IrreducibleRepresentations
+      lines: [16, 20]
+      source: |-
+        /-- The irreducible representation `V_l` of SO(3) over a field `K`: the harmonic homogeneous
+        polynomials of degree `l` in `x, y, z`, on which `SO(3, K)` acts by `(g·p)(v) = p(g⁻¹v)` and
+        so(3) by the vector fields of skew-symmetric matrices. -/
+        abbrev So3IrreducibleRepresentations (K : Type*) [Field K] (l : ℕ) : Type _ :=
+          SO3Rep K l
+    - name: Catalogue.So3IrreducibleRepresentations.basis
+      lines: [22, 26]
+      source: |-
+        /-- The basis of real solid harmonics `Y_{l,μ}`, `μ = -l, …, l`, of `V_l` over a field of
+        characteristic zero, with rational coefficients. -/
+        noncomputable def So3IrreducibleRepresentations.basis (K : Type*) [Field K] [CharZero K] (l : ℕ) :
+            Basis (Fin (2 * l + 1)) K (So3IrreducibleRepresentations K l) :=
+          SO3Rep.basis K l
+    - name: OpenTanuki.RepresentationTheory.SO3Rep
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [133, 135]
+      source: |-
+        /-- Harmonic homogeneous polynomials of degree `l` in `x = X 0`, `y = X 1`, `z = X 2`, the
+        space of the spin `l` representation of SO(3). -/
+        abbrev SO3Rep := ↥(harmonicSubmodule K l)
+    - name: OpenTanuki.RepresentationTheory.harmonicSubmodule
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [129, 131]
+      source: |-
+        /-- The harmonic homogeneous polynomials of degree `l` in three variables. -/
+        noncomputable def harmonicSubmodule : Submodule K (MvPolynomial (Fin 3) K) :=
+          homogeneousSubmodule (Fin 3) K l ⊓ LinearMap.ker laplacian
+    - name: OpenTanuki.RepresentationTheory.laplacian
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [55, 57]
+      source: |-
+        /-- The Laplacian `∂ₓ² + ∂ᵧ² + ∂_z²` on polynomials in three variables. -/
+        noncomputable def laplacian : MvPolynomial (Fin 3) K →ₗ[K] MvPolynomial (Fin 3) K :=
+          ∑ i, (pderiv i).toLinearMap ∘ₗ (pderiv i).toLinearMap
+    - name: OpenTanuki.RepresentationTheory.representation
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [155, 166]
+      source: |-
+        /-- The special orthogonal group acts on harmonic polynomials by `(g·p)(x) = p(gᵀx) = p(g⁻¹x)`. -/
+        noncomputable def representation :
+            Representation K (Matrix.specialOrthogonalGroup (Fin 3) K) (SO3Rep K l) where
+          toFun g := (linearSubst g.val).toLinearMap.restrict fun _ hp =>
+            linearSubst_mem_harmonicSubmodule (transpose_mul_self_of_mem K g.property) hp
+          map_one' := LinearMap.ext fun p => Subtype.ext <| by
+            change linearSubst 1 (p : MvPolynomial (Fin 3) K) = p
+            rw [linearSubst_one, AlgHom.id_apply]
+          map_mul' g h := LinearMap.ext fun p => Subtype.ext <| by
+            change linearSubst (g.val * h.val) (p : MvPolynomial (Fin 3) K) =
+              linearSubst g.val (linearSubst h.val p)
+            rw [linearSubst_mul, AlgHom.comp_apply]
+    - name: OpenTanuki.RepresentationTheory.SO3Rep.basis
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [1228, 1231]
+      source: |-
+        /-- The fixed rational basis of real solid harmonics, in the order `m = -l, …, l`. -/
+        noncomputable def basis : Basis (Fin (2 * l + 1)) K (SO3Rep K l) :=
+          basisOfLinearIndependentOfCardEqFinrank (linearIndependent_basisVector K l)
+            (by rw [Fintype.card_fin, finrank_eq])
+    - name: OpenTanuki.RepresentationTheory.solidHarmonic
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [1042, 1045]
+      source: |-
+        /-- The fixed rational basis of solid harmonics, in the order `m = -l, …, l`: index `i` has
+        `m = i - l`, cosine type for `m ≥ 0` and sine type for `m < 0`. -/
+        noncomputable def solidHarmonic (l : ℕ) (i : Fin (2 * l + 1)) : MvPolynomial (Fin 3) K :=
+          if l ≤ i.val then cosHarmonic l (i.val - l) else sinHarmonic l (l - i.val)
+    - name: OpenTanuki.RepresentationTheory.cosHarmonic
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [824, 826]
+      source: |-
+        /-- The cosine-type solid harmonic `Π(l, m)(z, x² + y²) Re (x + iy)^m`. -/
+        noncomputable def cosHarmonic (l m : ℕ) : MvPolynomial (Fin 3) K :=
+          zsSubst (zonalPoly (l - m) m) * cosPoly m
+    - name: OpenTanuki.RepresentationTheory.sinHarmonic
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [828, 830]
+      source: |-
+        /-- The sine-type solid harmonic `Π(l, m)(z, x² + y²) Im (x + iy)^m`. -/
+        noncomputable def sinHarmonic (l m : ℕ) : MvPolynomial (Fin 3) K :=
+          zsSubst (zonalPoly (l - m) m) * sinPoly m
+    - name: OpenTanuki.RepresentationTheory.zonalPoly
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [512, 514]
+      source: |-
+        /-- The zonal factor `∑ₖ zonalCoeff n m k S^k Z^(n-2k)` of order `m` and degree `n`. -/
+        noncomputable def zonalPoly (n m : ℕ) : MvPolynomial (Fin 2) K :=
+          ∑ k ∈ Finset.range (n / 2 + 1), monomial (ex2 k (n - 2 * k)) (zonalCoeff n m k)
+    - name: OpenTanuki.RepresentationTheory.zonalCoeff
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [337, 341]
+      source: |-
+        /-- The coefficient of `S^k Z^(n-2k)` in the zonal factor of order `m`, namely
+        `(-1)^k n!/(n-2k)! m! / (4^k k! (k+m)!)`. -/
+        noncomputable def zonalCoeff (n m k : ℕ) : K :=
+          (-1) ^ k * (n.descFactorial (2 * k) : K) * (m.factorial : K) /
+            (4 ^ k * (k.factorial : K) * ((k + m).factorial : K))
+    - name: OpenTanuki.RepresentationTheory.zsSubst
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [703, 705]
+      source: |-
+        /-- The substitution `S ↦ x² + y²`, `Z ↦ z`. -/
+        noncomputable def zsSubst : MvPolynomial (Fin 2) K →ₐ[K] MvPolynomial (Fin 3) K :=
+          aeval ![X 0 ^ 2 + X 1 ^ 2, X 2]
+    - name: OpenTanuki.RepresentationTheory.cosPoly
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [221, 222]
+      source: |-
+        /-- The real part `Re (x + iy)^m`. -/
+        noncomputable def cosPoly (m : ℕ) : MvPolynomial (Fin 3) K := (sectoral m).1
+    - name: OpenTanuki.RepresentationTheory.sinPoly
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [224, 225]
+      source: |-
+        /-- The imaginary part `Im (x + iy)^m`. -/
+        noncomputable def sinPoly (m : ℕ) : MvPolynomial (Fin 3) K := (sectoral m).2
+    - name: OpenTanuki.RepresentationTheory.sectoral
+      module: OpenTanuki.RepresentationTheory.SO3
+      path: lean/OpenTanuki/RepresentationTheory/SO3.lean
+      lines: [216, 219]
+      source: |-
+        /-- The real and imaginary parts of `(x + iy)^m`, computed together. -/
+        noncomputable def sectoral : ℕ → MvPolynomial (Fin 3) K × MvPolynomial (Fin 3) K
+          | 0 => (1, 0)
+          | m + 1 => (X 0 * (sectoral m).1 - X 1 * (sectoral m).2, X 0 * (sectoral m).2 + X 1 * (sectoral m).1)

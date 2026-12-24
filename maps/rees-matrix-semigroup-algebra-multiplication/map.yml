@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002256
+kind: multilinear
+name: Rees matrix semigroup algebra multiplication
+slug: rees-matrix-semigroup-algebra-multiplication
+symbol: '\mu_{R[\mathcal{M}[G; I, \Lambda; P]]}'
+
+summary: >-
+  The bilinear multiplication of the algebra of the Rees matrix semigroup over a finite group,
+  which extends the semigroup product to linear combinations of elements.
+
+tags:
+  - algebra
+  - associative-algebra
+  - combinatorial-algebra
+  - multiplication
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  m:
+    type: positive-integer
+    description: 'The size of the index set $I = \{1, \ldots, m\}$.'
+  n:
+    type: positive-integer
+    description: 'The size of the index set $\Lambda = \{1, \ldots, n\}$.'
+  P:
+    type: matrix
+    description: 'The sandwich matrix, an $n \times m$ matrix with entries in G.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000642
+    bindings: {G: {parameter: G}, m: {parameter: m}, n: {parameter: n}, P: {parameter: P}, R: {parameter: R}}
+  - symbol: y
+    object: O000642
+    bindings: {G: {parameter: G}, m: {parameter: m}, n: {parameter: n}, P: {parameter: P}, R: {parameter: R}}
+output:
+  symbol: z
+  object: O000642
+  bindings: {G: {parameter: G}, m: {parameter: m}, n: {parameter: n}, P: {parameter: P}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000642
+  bindings: {G: {parameter: G}, m: {parameter: m}, n: {parameter: n}, P: {parameter: P}, R: {parameter: R}}
+  operation: multiplication
+  description: >-
+    Write $x = \sum_a x_a[a]$ and $y = \sum_b y_b[b]$ with $a$ and $b$ running over the
+    semigroup. The product of $R[\mathcal{M}[G; I, \Lambda; P]]$ extends $[a][b] \coloneqq [ab]$
+    bilinearly, so that
+  expression: >-
+    z \coloneqq xy = \sum_{a, b} x_a\,y_b\,[ab]\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Maps.SemigroupAlgebraProducts
+  path: definitions/Catalogue/Maps/SemigroupAlgebraProducts.lean
+  declarations:
+    - name: Catalogue.reesMatrixSemigroupAlgebraMultiplication
+      lines: [16, 22]
+      source: |-
+        /-- The multiplication of the Rees matrix semigroup algebra, the bilinear map `(x, y) ↦ xy` with
+        `[(i, g, λ)][(j, h, μ)] = [(i, g p_{λ j} h, μ)]`. -/
+        noncomputable def reesMatrixSemigroupAlgebraMultiplication (G : Type*) [Group G] [Fintype G] (m n : ℕ)
+            (P : Matrix (Fin n) (Fin m) G) (R : Type*) [CommRing R] :
+            ReesMatrixSemigroupAlgebras G m n P R →ₗ[R] ReesMatrixSemigroupAlgebras G m n P R →ₗ[R]
+              ReesMatrixSemigroupAlgebras G m n P R :=
+          LinearMap.mul R (ReesMatrixSemigroupAlgebras G m n P R)

@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002846
+kind: polynomial
+name: Rigid motion adjoint action
+slug: rigid-motion-adjoint-action
+symbol: '((A, t), (\omega, v)) \mapsto (A\omega, Av + t \times A\omega)'
+
+summary: >-
+  The adjoint action of the rigid motion group SE(3) on twists, the 6 by 6 matrix that
+  transforms velocities between coordinate frames in robotics.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+polynomial:
+  equality: pointwise
+  degree: 3
+  multidegree: [2, 1]
+  homogeneous: false
+operation: adjoint-action
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, t)'
+    object: O000870
+    bindings: {R: {parameter: R}}
+    dimension: 12
+    description: >-
+      A rigid motion, the entries of $A$ in row-major order followed by $t$.
+  - symbol: '(\omega, v)'
+    object: O000324
+    bindings: {R: {parameter: R}}
+    description: >-
+      A twist in $\mathfrak{se}(3)_R$, in the basis $J_1, J_2, J_3, P_1, P_2, P_3$.
+output:
+  symbol: '\operatorname{Ad}_{(A, t)}(\omega, v)'
+  object: O000324
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $(A, t)$ be a point of the rigid motion group $\mathrm{SE}(3)_R$, let $(\omega,
+    v)$ be a twist with angular part $\omega$ and linear part $v$, and write $u \times w$
+    for the cross product. Conjugating the matrix $\begin{pmatrix} [\omega]_\times & v \\
+    0 & 0 \end{pmatrix}$ by $\begin{pmatrix} A & t \\ 0 & 1 \end{pmatrix}$ gives the twist
+    $\operatorname{Ad}_{(A, t)}(\omega, v)$. Since the inputs are points of the group, the
+    map is compared with other polynomial maps only at such points, where the defining
+    equations of the group may be used. The adjoint action is
+  expression: >-
+    \operatorname{Ad}_{(A, t)}(\omega, v) \coloneqq (A\omega,\ Av + t \times A\omega)\,.
+
+references: [P000833, P001446, P001448]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.RigidMotionGroup
+  path: definitions/Catalogue/RigidMotionGroup.lean
+  declarations:
+    - name: Catalogue.rigidMotionAdjointAction
+      lines: [29, 39]
+      source: |-
+        /-- The adjoint action of `SE(3)` on `se(3)_R`, `((A, t), (ω, v)) ↦ (Aω, Av + t × Aω)`, on the twelve
+        coordinates of the motion followed by the coordinates `ω_1, ω_2, ω_3, v_1, v_2, v_3` of the twist. -/
+        noncomputable def rigidMotionAdjointAction (R : Type*) [CommRing R] :
+            Fin (3 + 3) → MvPolynomial (Fin ((3 * 3 + 3) + (3 + 3))) R :=
+          let A := LieGroups.affineLinear R (Fin.castAdd (3 + 3))
+          let t := LieGroups.affineTranslation R (Fin.castAdd (3 + 3))
+          let ω : Fin 3 → MvPolynomial (Fin ((3 * 3 + 3) + (3 + 3))) R :=
+            fun i => X (Fin.natAdd (3 * 3 + 3) (Fin.castAdd 3 i))
+          let v : Fin 3 → MvPolynomial (Fin ((3 * 3 + 3) + (3 + 3))) R :=
+            fun i => X (Fin.natAdd (3 * 3 + 3) (Fin.natAdd 3 i))
+          Fin.append (A *ᵥ ω) (A *ᵥ v + crossProduct t (A *ᵥ ω))

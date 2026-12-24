@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002425
+kind: polynomial
+name: Group algebra squaring for the unitriangular groups over finite fields
+slug: finite-unitriangular-group-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the group algebra of the group UT_n(q), the convolution of a
+  function on the group with itself.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000765
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000765
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000765
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq \mathrm{UT}_n(q)$. The coefficients
+    of the square of $x$ are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,x_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000685
+    bindings: {G: {literal: 'the unitriangular group UT_n(q)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      \mathrm{UT}_n(q)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitriangularGroupAlgebrasOverFiniteFields
+  path: definitions/Catalogue/UnitriangularGroupAlgebrasOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.finiteUnitriangularGroupAlgebraSquaring
+      lines: [28, 31]
+      source: |-
+        /-- Squaring `x ↦ x^2` in `R[G]`, with the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}` in the basis of the record, as polynomials in those of `x`. -/
+        noncomputable def finiteUnitriangularGroupAlgebraSquaring (n : ℕ) (K : Type) [Field K] (R : Type*) [CommRing R] {N : ℕ} (e : UnitriangularGroupsOverFiniteFields n K ≃ Fin N) :
+            Fin (N) → MvPolynomial (Fin (N)) R :=
+          diagonalPolynomial (UnitriangularGroupAlgebrasOverFiniteFields.basis n K R e) (UnitriangularGroupAlgebrasOverFiniteFields.basis n K R e) (LinearMap.mul R (UnitriangularGroupAlgebrasOverFiniteFields n K R))

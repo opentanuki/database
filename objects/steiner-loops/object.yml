@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000608
+name: Steiner loops
+slug: steiner-loops
+symbol: 'L(\mathcal{S})'
+aliases:
+  - Sloops
+summary: >-
+  The commutative loops of order v + 1 of exponent two formed from a Steiner triple system on v
+  points, in which two distinct points multiply to the third point of their block.
+tags:
+  - loop
+structure: loop
+families: [F000332]
+
+parameters:
+  v:
+    type: positive-integer
+    description: 'The number of points, congruent to $1$ or $3$ modulo $6$.'
+  S:
+    type: other
+    description: >-
+      A Steiner triple system on the points $1, \ldots, v$: a set of three-element blocks such
+      that every two points lie in exactly one block.
+
+construction:
+  type: formula
+  definition: |
+    Let $\mathcal{S}$ be a Steiner triple system on the points $1, \ldots, v$, which exists
+    exactly when $v \equiv 1$ or $3 \pmod 6$. The Steiner loop $L(\mathcal{S})$ is the set $\{e,
+    1, \ldots, v\}$ of order $v + 1$ with identity $e$ and, for points $x$ and $y$,
+
+    $$xx \coloneqq e\,,\qquad xy \coloneqq z \text{ for } x \ne y\,,$$
+
+    where $\{x, y, z\}$ is the block of $\mathcal{S}$ that contains $x$ and $y$. The product is
+    commutative and satisfies $x(xy) = y$, so both divisions equal the product. The Steiner loop
+    of the projective Steiner triple system of the points and lines of $\mathrm{PG}(d, 2)$ is
+    the elementary abelian group $C_2^{d+1}$.
+
+order: {expression: 'v + 1'}
+
+references: [P001124, P001107]
+
+relationships:
+  - type: derived-from
+    object: O000622
+    bindings: {v: {parameter: v}, S: {parameter: S}}
+    description: >-
+      The Steiner loop of a Steiner triple system is its Steiner quasigroup with an identity
+      adjoined, in which every point squares to the identity.
+
+properties:
+  - property: commutative
+    value: true
+    justification: 'The block through $x$ and $y$ is the block through $y$ and $x$.'
+    references: [P001124]
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stl-commutative}
+  - property: totally-symmetric
+    value: true
+    justification: >-
+      The product is commutative and $x(xy) = y$ for all $x, y$, because $\{x, y, z\}$ is a
+      block and $xx = e$.
+    references: [P001124]
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stl-totally-symmetric}
+  - property: inverse-property
+    value: true
+    justification: 'Every element is its own inverse and $x(xy) = y$.'
+    references: [P001124]
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stl-inverse-property}
+  - property: diassociative
+    value: true
+    justification: >-
+      Two points $x \ne y$ generate the subloop $\{e, x, y, xy\}$, which is the Klein
+      four-group, and a point with $e$ generates the group of order two.
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stl-diassociative}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: S, predicate: custom, condition: '$\mathcal{S}$ is not the system of points and lines of a projective space $\mathrm{PG}(d, 2)$'}
+    justification: >-
+      An associative Steiner loop is an elementary abelian $2$-group, whose blocks $\{x, y, x
+      + y\}$ are the lines of a projective space over $\mathbb{F}_2$; conversely, the
+      projective systems give the groups $C_2^{d+1}$.
+    references: [P001124]
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stl-not-associative-nonprojective}
+  - property: moufang
+    value: false
+    assumptions:
+      - {parameter: S, predicate: custom, condition: '$\mathcal{S}$ is not the system of points and lines of a projective space $\mathrm{PG}(d, 2)$'}
+    justification: >-
+      A commutative Moufang loop has associators of order dividing three, so a commutative
+      Moufang loop of exponent two is associative.
+    references: [P001107]
+    proof: {graph: steiner-loops-and-quasigroups-properties, node: stl-not-moufang-nonprojective}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SteinerLoops
+  path: definitions/Catalogue/SteinerLoops.lean
+  declarations:
+    - name: Catalogue.SteinerLoops
+      lines: [15, 18]
+      source: |-
+        /-- The Steiner loop `L(S)` of a Steiner triple system `S` on `v` points, given by its table `t`: the
+        points and an identity `e`, with `xx := e` and `xy := z` for distinct points `x`, `y` of the block
+        `{x, y, z}`. -/
+        abbrev SteinerLoops {v : ℕ} (t : SteinerTable v) : Type := SteinerLoop t
+    - name: OpenTanuki.Structures.SteinerLoop.instLoop
+      module: OpenTanuki.Structures.Steiner
+      path: lean/OpenTanuki/Structures/Steiner.lean
+      lines: [46, 62]
+      source: |-
+        instance : Loop (SteinerLoop t) where
+          mul := mul t
+          ldiv := mul t
+          rdiv := mul t
+          one := none
+          mul_ldiv := mul_left_inverse t
+          ldiv_mul := mul_left_inverse t
+          rdiv_mul a b := by
+            change mul t (mul t a b) b = a
+            rw [mul_comm t (mul t a b) b, mul_comm t a b]
+            exact mul_left_inverse t b a
+          mul_rdiv a b := by
+            change mul t (mul t a b) b = a
+            rw [mul_comm t (mul t a b) b, mul_comm t a b]
+            exact mul_left_inverse t b a
+          one_mul _ := rfl
+          mul_one x := by cases x <;> rfl
+    - name: Catalogue.SteinerLoops.equiv
+      lines: [20, 23]
+      source: |-
+        /-- The numbering `e, 1, …, v` of the Steiner loop: `e` has the index `0` and the point with label
+        `i` the index `i + 1`. -/
+        def SteinerLoops.equiv {v : ℕ} (t : SteinerTable v) : SteinerLoops t ≃ Fin (v + 1) :=
+          (finSuccEquiv v).symm
+    - name: OpenTanuki.Structures.SteinerLoop
+      module: OpenTanuki.Structures.Steiner
+      path: lean/OpenTanuki/Structures/Steiner.lean
+      lines: [17, 18]
+      source: |-
+        /-- The points of a Steiner triple system with one extra element for the identity. -/
+        def SteinerLoop {n : ℕ} (_t : SteinerTable n) : Type := Option (Fin n)
+    - name: OpenTanuki.Structures.SteinerTable
+      module: OpenTanuki.Structures.Steiner
+      path: lean/OpenTanuki/Structures/Steiner.lean
+      lines: [10, 15]
+      source: |-
+        /-- A Steiner triple system labeled by `Fin n`, with its operation extended by idempotence. -/
+        structure SteinerTable (n : ℕ) where
+          table : OpTable n
+          idempotent : ∀ a, table.get a a = a
+          commutative : ∀ a b, table.get a b = table.get b a
+          cancel : ∀ a b, table.get a (table.get a b) = b

@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002001
+kind: polynomial
+name: Group algebra squaring for the alternating groups
+slug: alternating-group-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the group algebra of the alternating group Aₙ, the
+  convolution of a function on the group with itself.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The number $n$ of letters permuted.'
+    constraints: ['The number n is at least 2.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000545
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000545
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000545
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq A_n$. The coefficients of the
+    square of $x$ are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,x_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000685
+    bindings: {G: {literal: 'the alternating group A_n'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for $G \coloneqq A_n$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.AlternatingGroupAlgebras
+  path: definitions/Catalogue/AlternatingGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.alternatingGroupAlgebraSquaring
+      lines: [71, 75]
+      source: |-
+        /-- Squaring `x ↦ x^2` in `R[A_n]`, with the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}`: the coordinates of
+        `x^2` in the basis of the even permutations in lexicographic order, as polynomials in those of `x`. -/
+        noncomputable def alternatingGroupAlgebraSquaring (n : ℕ) (hn : 2 ≤ n) (R : Type*) [CommRing R] :
+            Fin (n.factorial / 2) → MvPolynomial (Fin (n.factorial / 2)) R :=
+          diagonalPolynomial (AlternatingGroupAlgebras.basis n hn R) (AlternatingGroupAlgebras.basis n hn R) (LinearMap.mul R (AlternatingGroupAlgebras n R))

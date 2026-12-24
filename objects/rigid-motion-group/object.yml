@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000870
+name: Rigid motion group SE(3)
+slug: rigid-motion-group
+symbol: '\mathrm{SE}(3)_R'
+aliases:
+  - 'SE(3)'
+  - 'Group of rigid-body motions'
+  - 'Special Euclidean group of three-space'
+summary: >-
+  The group SE(3) of the rigid motions p -> Ap + t of three-dimensional space, a rotation A
+  followed by a translation t, as an affine algebraic group over a commutative ring R, the
+  configuration space of a rigid body in robotics.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000393]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    For every commutative $R$-algebra $S$, the rigid motion group $\mathrm{SE}(3)_S$ is
+    the group of the transformations $p \mapsto Ap + t$ of $S^3$ with $A$ in the rotation
+    group $\mathrm{SO}(3)_S$ and $t \in S^3$, realized by the homogeneous transformation
+    matrices
+
+    $$T(A, t) \coloneqq \begin{pmatrix} A & t \\ 0 & 1 \end{pmatrix}\,.$$
+
+    A point is stored by its twelve coordinates, the nine entries of $A$ in row-major
+    order followed by the three entries of $t$. In these coordinates the group law is
+    $(A, t)(A', t') = (AA', At' + t)$, the composition of rigid motions, and the inverse
+    is $(A^{\mathsf T}, -A^{\mathsf T}t)$. The Lie algebra of $\mathrm{SE}(3)$, when $2$
+    is not a zero divisor in $R$, is the algebra $\mathfrak{se}(3)_R$ of twists
+    $(\omega, v)$, the matrices $\begin{pmatrix} [\omega]_\times & v \\ 0 & 0 \end{pmatrix}$,
+    and the adjoint action of $(A, t)$ on a twist is
+
+    $$\operatorname{Ad}_{(A, t)}(\omega, v) = (A\omega,\ Av + t \times A\omega)\,,$$
+
+    the $6 \times 6$ matrix $\begin{pmatrix} A & 0 \\ [t]_\times A & A \end{pmatrix}$ that
+    transforms velocities and, through its transpose inverse, forces between coordinate
+    frames.
+
+references: [P000833, P001445, P001446]
+
+relationships:
+  - type: specialization-of
+    object: O000869
+    bindings: {n: 3, R: {parameter: R}}
+    description: >-
+      The rigid motion group $\mathrm{SE}(3)_R$ is the special Euclidean group of
+      three-dimensional space.
+  - type: derived-from
+    object: O000326
+    bindings: {R: {parameter: R}}
+    description: >-
+      The rigid motion group $\mathrm{SE}(3)_R$ consists of the homogeneous
+      transformation matrices whose linear part is a rotation.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The quarter turn about the third axis, with $Ae_1 = e_2$, and the translation by
+      $e_1$ do not commute, since their products in the two orders have the translations
+      $e_2$ and $e_1$.
+    references: [P000833]
+    proof: {graph: euclidean-and-affine-groups-properties, node: se3-not-abelian}
+  - property: connected
+    value: true
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      As an algebraic group over a field of characteristic other than $2$, $\mathrm{SE}(3)$
+      is connected, that is, the spectrum of its coordinate ring is connected, since as a
+      scheme it is the product of the affine space of translations and the connected group
+      $\mathrm{SO}(3)$.
+    references: [P001400]
+  - property: reductive
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+    justification: >-
+      As an algebraic group over a field, the translations form a connected unipotent
+      normal subgroup that is not trivial.
+    references: [P001400]
+    proof: {graph: euclidean-and-affine-groups-properties, node: se3-not-reductive}
+  - property: compact
+    value: false
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      The real points contain all translations, which are unbounded.
+    references: [P000833]
+    proof: {graph: euclidean-and-affine-groups-properties, node: se3-not-compact}
+
+links:
+  Rigid transformation, Wikipedia: https://en.wikipedia.org/wiki/Rigid_transformation
+  Euclidean group, Wikipedia: https://en.wikipedia.org/wiki/Euclidean_group
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.RigidMotionGroup
+  path: definitions/Catalogue/RigidMotionGroup.lean
+  declarations:
+    - name: Catalogue.RigidMotionGroup
+      lines: [18, 21]
+      source: |-
+        /-- The rigid motion group `SE(3)` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the matrices `[[A, t], [0, 1]]` with `A` in `SO(3)` over `S` and `t ∈ S³`. -/
+        noncomputable abbrev RigidMotionGroup (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R (3 + 1) :=
+          (MatrixAlgGroup.specialFormIsometry.{u, v} (1 : Matrix (Fin 3) (Fin 3) R)).affine

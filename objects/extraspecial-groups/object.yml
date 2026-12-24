@@ -1,0 +1,205 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000711
+name: Extraspecial groups
+slug: extraspecial-groups
+symbol: 'p^{1+2n}_{\pm}'
+aliases:
+  - 'Extra special groups'
+summary: >-
+  The extraspecial groups p^(1+2n)_+ and p^(1+2n)_- of order p^(2n+1), the p-groups whose
+  center has order p and equals the derived subgroup, with an elementary abelian quotient.
+tags:
+  - group
+structure: group
+families: [F000362]
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  n:
+    type: positive-integer
+    description: 'Half the rank $n$ of the quotient by the center, so that the group has order $p^{2n+1}$.'
+  sign:
+    type: string
+    description: 'The type, $+$ or $-$, of the group.'
+    constraints: ['The sign is + or -.']
+
+construction:
+  type: formula
+  definition: |
+    Let $p$ be a prime and $n \geq 1$. A finite $p$-group $E$ is extraspecial when its
+    center $Z(E)$ has order $p$, equals the derived subgroup, and has an elementary abelian
+    quotient $E/Z(E)$. Such a group has order $p^{2n+1}$, and the commutator makes $E/Z(E)
+    \cong \mathbb{F}_p^{2n}$ a nondegenerate symplectic space. For each $p$ and $n$ there
+    are exactly two extraspecial groups of order $p^{2n+1}$ up to isomorphism, written
+    $p^{1+2n}_+$ and $p^{1+2n}_-$. For an odd prime $p$, the group $p^{1+2n}_+$ has exponent
+    $p$ and $p^{1+2n}_-$ has exponent $p^2$, while for $p = 2$ the group $2^{1+2n}_+$ is the
+    central product of $n$ dihedral groups $D_4$ of order eight and $2^{1+2n}_-$ the central
+    product of $n - 1$ copies of $D_4$ and one quaternion unit group $Q_8$.
+
+    Concretely, $p^{1+2n}_\pm$ is the set of the triples $(a, b, c)$ with $a, b \in
+    \mathbb{F}_p^n$ and $c \in \mathbb{F}_p$, with the product
+
+    $$(a, b, c)(a', b', c') \coloneqq \bigl(a + a',\ b + b',\ c + c' + a \cdot b' +
+    \delta_\pm(a, b, a', b')\bigr)\,,$$
+
+    where $a \cdot b' \coloneqq \sum_i a_ib'_i$ and the correction $\delta_\pm$ is as
+    follows. For the sign $+$ it is $\delta_+ \coloneqq 0$. For the sign $-$ and $p = 2$ it
+    is $\delta_- \coloneqq a_1a'_1 + b_1b'_1$. For the sign $-$ and an odd prime $p$, with
+    $a_1$ and $a'_1$ represented by integers in $\{0, \ldots, p - 1\}$, it is the carry
+    $\delta_- \coloneqq 1$ when $a_1 + a'_1 \geq p$ and $\delta_- \coloneqq 0$ otherwise,
+    so that $(a_1, c)$ adds like the base-$p$ digits of an element of $\mathbb{Z}/p^2$. In
+    each case the elements $(0, 0, c)$ form the center, the commutator of $(a, b, c)$ and
+    $(a', b', c')$ is $(0, 0, a \cdot b' - a' \cdot b)$, and the square of $(a, b, c)$ for
+    $p = 2$ is $(0, 0, a \cdot b + \delta(a, b, a, b))$, whose quadratic form has Arf
+    invariant $0$ for the sign $+$ and $1$ for the sign $-$.
+
+order: {expression: 'p^(2*n+1)'}
+
+references: [P001301, P001300]
+
+relationships:
+  - type: isomorphic-to
+    object: O000712
+    bindings: {n: {parameter: n}, q: {parameter: p}}
+    assumptions:
+      - {parameter: sign, predicate: custom, condition: 'the sign is $+$'}
+    description: >-
+      The extraspecial group $p^{1+2n}_+$ is the Heisenberg group $H_{2n+1}(p)$ over the
+      field $\mathbb{F}_p$.
+  - type: isomorphic-to
+    object: O000705
+    bindings: {n: 4}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 2}
+      - {parameter: n, predicate: equal, value: 1}
+      - {parameter: sign, predicate: custom, condition: 'the sign is $+$'}
+    description: >-
+      The extraspecial group $2^{1+2}_+$ is the dihedral group $D_4$ of order eight.
+  - type: isomorphic-to
+    object: O000708
+    bindings: {n: 3}
+    assumptions:
+      - {parameter: p, predicate: equal, value: 2}
+      - {parameter: n, predicate: equal, value: 1}
+      - {parameter: sign, predicate: custom, condition: 'the sign is $-$'}
+    description: >-
+      The extraspecial group $2^{1+2}_-$ is the quaternion unit group $Q_8$.
+
+properties:
+  - property: abelian
+    value: false
+    justification: >-
+      The commutator pairing $(a \cdot b' - a' \cdot b)$ on $E/Z(E)$ is nondegenerate, so
+      some pair of elements does not commute.
+    references: [P001301]
+    proof: {graph: finite-p-groups-properties, node: ext-not-abelian}
+  - property: cyclic
+    value: false
+    justification: >-
+      The group is not abelian.
+    references: [P001301]
+    proof: {graph: finite-p-groups-properties, node: ext-not-cyclic}
+  - property: p-group
+    value: true
+    justification: >-
+      The order is $p^{2n+1}$.
+    references: [P001301]
+    proof: {graph: finite-p-groups-properties, node: ext-p-group}
+  - property: nilpotent
+    value: true
+    justification: >-
+      Every finite $p$-group is nilpotent, and an extraspecial group has nilpotency class
+      two, since its derived subgroup is central.
+    references: [P001301]
+    proof: {graph: finite-p-groups-properties, node: ext-nilpotent}
+  - property: solvable
+    value: true
+    justification: >-
+      A finite nilpotent group is solvable.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: ext-solvable}
+  - property: supersolvable
+    value: true
+    justification: >-
+      A finite nilpotent group is supersolvable.
+    references: [P001300]
+    proof: {graph: finite-p-groups-properties, node: ext-supersolvable}
+  - property: simple
+    value: false
+    justification: >-
+      The center of order $p$ is a proper nontrivial normal subgroup.
+    references: [P001301]
+    proof: {graph: finite-p-groups-properties, node: ext-not-simple}
+  - property: perfect
+    value: false
+    justification: >-
+      The derived subgroup has order $p$, which is smaller than $p^{2n+1}$.
+    references: [P001301]
+    proof: {graph: finite-p-groups-properties, node: ext-not-perfect}
+
+links:
+  Extra special group, Wikipedia: https://en.wikipedia.org/wiki/Extra_special_group
+  Extraspecial Group, Wolfram MathWorld: https://mathworld.wolfram.com/ExtraspecialGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExtraspecialGroups
+  path: definitions/Catalogue/ExtraspecialGroups.lean
+  declarations:
+    - name: Catalogue.ExtraspecialGroups
+      lines: [18, 27]
+      source: |-
+        /-- The element `(a, b, c)` of the extraspecial group `p^{1+2n}_±`, with `a, b : Fin n → ZMod p` and
+        `c : ZMod p`; the Boolean `minus` is `false` for the sign `+` and `true` for the sign `-`. -/
+        @[ext]
+        structure ExtraspecialGroups (p n : ℕ) (minus : Bool) where
+          /-- The first vector `a ∈ 𝔽_p^n`. -/
+          a : Fin n → ZMod p
+          /-- The second vector `b ∈ 𝔽_p^n`. -/
+          b : Fin n → ZMod p
+          /-- The central coordinate `c ∈ 𝔽_p`. -/
+          c : ZMod p
+    - name: Catalogue.ExtraspecialGroups.instMul
+      lines: [88, 90]
+      source: |-
+        /-- The product `(a, b, c)(a', b', c') := (a + a', b + b', c + c' + a · b' + δ_±(a, b, a', b'))`. -/
+        instance : Mul (ExtraspecialGroups p n minus) :=
+          ⟨fun x y => ⟨x.a + y.a, x.b + y.b, x.c + y.c + x.a ⬝ᵥ y.b + delta p n minus x.a x.b y.a y.b⟩⟩
+    - name: Catalogue.ExtraspecialGroups.delta
+      lines: [37, 44]
+      source: |-
+        /-- The correction `δ_±(a, b, a', b')` of the central coordinate: `0` for the sign `+`, and for the
+        sign `-` either `a_1 a'_1 + b_1 b'_1` (for `p = 2`) or the carry of `a_1` and `a'_1` (for odd `p`). -/
+        def delta (p n : ℕ) (minus : Bool) (a b a' b' : Fin n → ZMod p) : ZMod p :=
+          if minus then
+            if h : 0 < n then
+              if p = 2 then a ⟨0, h⟩ * a' ⟨0, h⟩ + b ⟨0, h⟩ * b' ⟨0, h⟩ else carry p (a ⟨0, h⟩) (a' ⟨0, h⟩)
+            else 0
+          else 0
+    - name: Catalogue.ExtraspecialGroups.carry
+      lines: [33, 35]
+      source: |-
+        /-- The carry `1` when the representatives of `u` and `v` in `{0, …, p - 1}` add to at least `p`,
+        and `0` otherwise. -/
+        def carry (p : ℕ) (u v : ZMod p) : ZMod p := if p ≤ u.val + v.val then 1 else 0
+    - name: Catalogue.ExtraspecialGroups.instGroup
+      lines: [103, 118]
+      source: |-
+        /-- The extraspecial group is a group. -/
+        instance [NeZero p] : Group (ExtraspecialGroups p n minus) :=
+          Group.ofLeftAxioms
+            (fun x y z => by
+              simp only [mul_def, ExtraspecialGroups.mk.injEq, add_assoc, true_and]
+              rw [add_dotProduct, dotProduct_add]
+              have := delta_cocycle (minus := minus) x.a x.b y.a y.b z.a z.b
+              linear_combination this)
+            (fun x => by
+              show (⟨0 + x.a, 0 + x.b, 0 + x.c + (0 : Fin n → ZMod p) ⬝ᵥ x.b + delta p n minus 0 0 x.a x.b⟩ :
+                ExtraspecialGroups p n minus) = x
+              ext <;> simp [delta_zero_left])
+            (fun x => by
+              show (⟨-x.a + x.a, -x.b + x.b, -x.c + x.a ⬝ᵥ x.b - delta p n minus (-x.a) (-x.b) x.a x.b + x.c +
+                  (-x.a) ⬝ᵥ x.b + delta p n minus (-x.a) (-x.b) x.a x.b⟩ : ExtraspecialGroups p n minus) = ⟨0, 0, 0⟩
+              ext <;> simp only [neg_dotProduct, Pi.add_apply, Pi.neg_apply, Pi.zero_apply] <;> ring)

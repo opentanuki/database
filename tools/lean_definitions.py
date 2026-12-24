@@ -7,6 +7,8 @@ the library (a record may show the definition it is built from), takes its sourc
 docstring to the end of its body, and writes the `formalization` field of the record. With
 `--revision`, the files are read from that commit; without it, from the working tree, for previews.
 With `--check`, it writes nothing and reports records whose stored source differs from the files.
+A stored definition that names a revision and still matches the files keeps that revision, so that
+a new commit of the formalization rewrites only the records whose definitions it changed.
 
     python3 -m tools.lean_definitions --repo ../machine-proofs [--revision SHA] [--check] [--part NAME ...]
 
@@ -85,18 +87,42 @@ def declarations(text):
 
 
 
-def block(entry):
-    """The YAML text of a formalization field, with each source as a literal block."""
-    out = ["formalization:", f"  reference: {entry['reference']}"]
+def entry_lines(entry, indent):
+    """The YAML lines of one Lean definition, at the given indentation, with each source as a literal block."""
+    pad = " " * indent
+    out = [f"{pad}reference: {entry['reference']}"]
     if entry.get("revision"):
-        out.append(f"  revision: {entry['revision']}")
-    out += [f"  module: {entry['module']}", f"  path: {entry['path']}", "  declarations:"]
+        out.append(f"{pad}revision: {entry['revision']}")
+    out += [f"{pad}module: {entry['module']}", f"{pad}path: {entry['path']}", f"{pad}declarations:"]
     for d in entry["declarations"]:
-        out.append(f"    - name: {d['name']}")
+        out.append(f"{pad}  - name: {d['name']}")
         if d.get("path"):
-            out += [f"      module: {d['module']}", f"      path: {d['path']}"]
-        out += [f"      lines: [{d['lines'][0]}, {d['lines'][1]}]", "      source: |-"]
-        out += [("        " + s) if s else "" for s in d["source"].split("\n")]
+            out += [f"{pad}    module: {d['module']}", f"{pad}    path: {d['path']}"]
+        out += [f"{pad}    lines: [{d['lines'][0]}, {d['lines'][1]}]", f"{pad}    source: |-"]
+        out += [(f"{pad}      " + s) if s else "" for s in d["source"].split("\n")]
+    return out
+
+
+def unchanged(stored, entry):
+    """Whether a stored definition names a revision and shows the same declarations as entry. Its line
+    numbers may differ, since they locate the declarations in the stored revision."""
+    def shown(e):
+        return (e.get("reference"), e.get("module"), e.get("path"),
+                [(d["name"], d.get("path"), d["source"]) for d in e.get("declarations", [])])
+    return bool(stored and stored.get("revision")) and shown(stored) == shown(entry)
+
+
+def block(entry):
+    """The YAML text of a formalization field."""
+    return "\n".join(["formalization:"] + entry_lines(entry, 2)) + "\n"
+
+
+def family_block(entries):
+    """The YAML text of the formalizations field of a census family, one entry per Lean module."""
+    out = ["formalizations:"]
+    for entry in entries:
+        lines = entry_lines(entry, 4)
+        out += ["  - " + lines[0][4:]] + lines[1:]
     return "\n".join(out) + "\n"
 
 
@@ -110,7 +136,7 @@ def main():
     args = ap.parse_args()
 
     records = {}
-    for kind in ("objects/*/object.yml", "maps/*/map.yml"):
+    for kind in ("objects/*/object.yml", "maps/*/map.yml", "families/*/family.yml"):
         for f in ROOT.glob(kind):
             m = re.search(r"^id: (\S+)", f.read_text(encoding="utf-8"), re.M)
             records[m.group(1)] = f
@@ -156,6 +182,7 @@ def main():
             return library[name], cache[library[name]][name]
         return None, None
 
+    family_entries = {}
     for item in index:
         rid, module = item["record"], item["module"]
         path = "definitions/" + module.replace(".", "/") + ".lean"
@@ -178,6 +205,10 @@ def main():
         entry = {"reference": args.reference, "revision": args.revision, "module": module, "path": path,
                  "declarations": decls}
         f = records[rid]
+        if rid.startswith("F"):
+            # a census family collects the entries of all its modules and writes them together below
+            family_entries.setdefault(rid, []).append(entry)
+            continue
         text = f.read_text(encoding="utf-8")
         current = yaml.safe_load(text).get("formalization")
         if args.check:
@@ -185,11 +216,27 @@ def main():
             if stored != [(d["name"], d.get("path"), d["source"]) for d in decls]:
                 problems.append(f"{rid}: stored source differs from {path}")
             continue
+        if unchanged(current, entry):
+            continue
         text = re.sub(r"^formalization:\n(?:(?:[ ].*)?\n)*", "", text, flags=re.M).rstrip("\n") + "\n"
         f.write_text(text + block(entry), encoding="utf-8")
         assert yaml.safe_load(f.read_text(encoding="utf-8"))["formalization"]["declarations"][0]["source"] == decls[0]["source"]
         written += 1
-    missing = sorted(set(records) - {i["record"] for i in index})
+    for rid, entries in family_entries.items():
+        f = records[rid]
+        text = f.read_text(encoding="utf-8")
+        if args.check:
+            continue
+        stored = {e.get("module"): e for e in yaml.safe_load(text).get("formalizations") or []}
+        entries = [stored[e["module"]] if unchanged(stored.get(e["module"]), e) else e for e in entries]
+        if all(e is stored.get(e["module"]) for e in entries) and len(entries) == len(stored):
+            continue
+        text = re.sub(r"^formalizations:\n(?:(?:[ ].*)?\n)*", "", text, flags=re.M).rstrip("\n") + "\n"
+        f.write_text(text + family_block(entries), encoding="utf-8")
+        assert len(yaml.safe_load(f.read_text(encoding="utf-8"))["formalizations"]) == len(entries)
+        written += 1
+    # families need a Lean definition only when they hold a census
+    missing = sorted(r for r in set(records) - {i["record"] for i in index} if not r.startswith("F"))
     if args.part:
         missing = []
     print(f"{len(index)} index entries; {written} records written; {len(missing)} records without a Lean definition")

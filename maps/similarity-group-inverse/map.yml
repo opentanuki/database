@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002848
+kind: rational
+name: Similarity group inverse
+slug: similarity-group-inverse
+symbol: '(A, b) \mapsto (\lambda^{-1}A^{\mathsf T}, -\lambda^{-1}A^{\mathsf T}b)'
+
+summary: >-
+  The inverse of a similarity transformation p -> Ap + b, which divides the transpose of A
+  by its multiplier, a rational map.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The dimension $n$ of the space acted on.'
+  R:
+    type: field
+    description: 'The base field.'
+
+base_ring: R
+
+inputs:
+  - symbol: '(A, b)'
+    object: O000871
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2+n'}
+    description: >-
+      A point of $\mathrm{Sim}(n)_R$, the entries of $A$ in row-major order followed by
+      $b$.
+output:
+  symbol: '(A, b)^{-1}'
+  object: O000871
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2+n'}
+  description: >-
+    The inverse transformation, the entries of its linear part followed by its
+    translation.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    A point of the similarity group $\mathrm{Sim}(n)_R$ over a field $R$ is the
+    transformation $p \mapsto Ap + b$ with $A^{\mathsf T}A = \lambda I$ for the multiplier
+    $\lambda \coloneqq \sum_{k=1}^{n} A_{k1}^2$. A point is stored by its $n^2 + n$
+    coordinates, the entries of its linear part $A$ in row-major order followed by the
+    entries of its translation $b$. The inverse is
+  expression: >-
+    (A, b)^{-1} \coloneqq (\lambda^{-1}A^{\mathsf T},\ -\lambda^{-1}A^{\mathsf T}b)\,.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SimilarityGroups
+  path: definitions/Catalogue/SimilarityGroups.lean
+  declarations:
+    - name: Catalogue.similarityGroupInverse
+      lines: [38, 43]
+      source: |-
+        /-- The inverse in `Sim(n)` over a field `F`, `(A, b)⁻¹ := (λ⁻¹ Aᵀ, -λ⁻¹ Aᵀ b)` with the multiplier
+        `λ = ∑_k A_k1²`, as rational functions of the coordinates. -/
+        noncomputable def similarityGroupInverse (n : ℕ) [NeZero n] (F : Type*) [Field F] :
+            Fin (n * n + n) → StraightLine.Division.RatFun (n * n + n) F :=
+          fun i => algebraMap _ _ (similarityGroupInverse.numerator n F i) /
+            algebraMap _ _ (∑ k, LieGroups.affineLinear F (n := n) id k 0 ^ 2)
+    - name: Catalogue.similarityGroupInverse.numerator
+      lines: [30, 36]
+      source: |-
+        /-- The numerator `(Aᵀ, -Aᵀ b)` of the inverse of a similarity, over the multiplier
+        `λ = ∑_k A_k1²`. -/
+        noncomputable def similarityGroupInverse.numerator (n : ℕ) (R : Type*) [CommRing R] :
+            Fin (n * n + n) → MvPolynomial (Fin (n * n + n)) R :=
+          let A := LieGroups.affineLinear R id
+          let b := LieGroups.affineTranslation R id
+          Fin.append (vecOfMatrix Aᵀ) (-(Aᵀ *ᵥ b))

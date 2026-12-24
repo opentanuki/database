@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000967
+name: Hurwitz quaternions
+slug: hurwitz-quaternions
+symbol: '\mathcal{H}'
+aliases:
+  - Hurwitz integers
+  - Hurwitz order
+summary: >-
+  The ring of quaternions whose coordinates are all integers or all halves of odd integers, a
+  maximal order of the rational quaternions, with integral basis 1, i, j, and h = (1 + i + j + k)/2
+  and 24 units forming the binary tetrahedral group.
+tags: [ring, quaternion-algebra]
+structure: ring
+families: [F000414]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+
+construction:
+  type: formula
+  coefficient_ring: D000002
+  definition: |
+    Let $1, i, j, k$ be the basis of the rational quaternions, with
+    $i^2 = j^2 = k^2 = ijk = -1$, and let $h \coloneqq (1 + i + j + k)/2$. The Hurwitz quaternions
+    form the ring $\mathcal{H}$ of the quaternions $a + bi + cj + dk$ whose four coordinates are
+    either all integers or all halves of odd integers, which is the union of the Lipschitz
+    quaternions and their translate by $h$. It is free over $\mathbb{Z}$ with basis $1, i, j, h$,
+    in which $k = 2h - 1 - i - j$, and the products of the basis elements other than $1$ are
+
+    $$\begin{aligned} i^2 &= -1, & ij &= 2h - 1 - i - j, & ih &= h - 1 - j,\\ ji &= 1 + i + j - 2h, & j^2 &= -1, & jh &= i + j - h,\\ hi &= i + j - h, & hj &= h - 1 - i, & h^2 &= h - 1. \end{aligned}$$
+
+    The norm $N(q) \coloneqq q\bar{q}$ takes integer values on $\mathcal{H}$, and the $24$ units, the
+    elements of norm one, are $\pm 1, \pm i, \pm j, \pm k$ and the sixteen elements
+    $(\pm 1 \pm i \pm j \pm k)/2$; they form the binary tetrahedral group, a nonsplit extension of
+    the alternating group $A_4$ by $\{\pm 1\}$, and the vertices of the regular polytope called the
+    24-cell. The ring $\mathcal{H}$ is a maximal order of the rational quaternions, and division
+    with remainder for the norm makes every left ideal and every right ideal principal.
+
+dimension: 4
+basis: ['1', 'i', 'j', 'h']
+
+references: [P001509, P000450, P001123]
+
+relationships:
+  - type: subalgebra-of
+    object: O000004
+    bindings: {R: D000015}
+    description: >-
+      The Hurwitz quaternions form a maximal order, a subring of rank four over $\mathbb{Z}$, of
+      the quaternions over the rational numbers.
+
+properties:
+  - property: unital
+    value: true
+    justification: The basis element $1$ is the identity.
+    proof: {graph: integral-quaternions-and-octonions-properties, node: hur-unital}
+  - property: associative
+    value: true
+    justification: Quaternion multiplication is associative.
+    proof: {graph: integral-quaternions-and-octonions-properties, node: hur-associative}
+  - property: commutative
+    value: false
+    justification: 'The units satisfy $ij = k$ and $ji = -k$.'
+    proof: {graph: integral-quaternions-and-octonions-properties, node: hur-not-commutative}
+  - property: division-ring
+    value: false
+    justification: 'The element $1 + i$ has norm $2$, so it is not a unit.'
+    proof: {graph: integral-quaternions-and-octonions-properties, node: hur-not-division-ring}
+  - property: noetherian
+    value: true
+    justification: >-
+      The ring is a finitely generated module over the noetherian ring $\mathbb{Z}$, so every left
+      or right ideal is finitely generated.
+    proof: {graph: integral-quaternions-and-octonions-properties, node: hur-noetherian}
+  - property: finite
+    value: false
+    justification: The integers are infinitely many distinct elements.
+    proof: {graph: integral-quaternions-and-octonions-properties, node: hur-infinite}
+
+links:
+  Hurwitz quaternion, Wikipedia: https://en.wikipedia.org/wiki/Hurwitz_quaternion
+  Hurwitz Integer, Wolfram MathWorld: https://mathworld.wolfram.com/HurwitzInteger.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.HurwitzQuaternions
+  path: definitions/Catalogue/HurwitzQuaternions.lean
+  declarations:
+    - name: Catalogue.HurwitzQuaternions
+      lines: [27, 30]
+      source: |-
+        /-- The Hurwitz quaternions, the quaternions whose coordinates are all integers or all halves of
+        odd integers, as the free module over `ℤ` with basis `1, i, j, h` and the quaternion product. -/
+        abbrev HurwitzQuaternions : Type :=
+          StructAlg ℤ HurwitzQuaternions.tensor
+    - name: Catalogue.HurwitzQuaternions.tensor
+      lines: [17, 25]
+      source: |-
+        /-- The structure constants of the Hurwitz quaternions in the basis `1, i, j, h` (indices
+        `0, …, 3`), with `h := (1 + i + j + k)/2`: entry `(a, b, c)` is the coefficient of the `c`-th basis
+        element in the product of the `a`-th and the `b`-th. For instance `ij = 2h - 1 - i - j`,
+        `ih = h - 1 - j`, and `h^2 = h - 1`. -/
+        def HurwitzQuaternions.tensor : Tensor 4 4 4 ℤ :=
+          ![![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1]],
+            ![![0, 1, 0, 0], ![-1, 0, 0, 0], ![-1, -1, -1, 2], ![-1, 0, -1, 1]],
+            ![![0, 0, 1, 0], ![1, 1, 1, -2], ![-1, 0, 0, 0], ![0, 1, 1, -1]],
+            ![![0, 0, 0, 1], ![0, 1, 1, -1], ![-1, -1, 0, 1], ![-1, 0, 0, 1]]]
+    - name: Catalogue.HurwitzQuaternions.basis
+      lines: [32, 34]
+      source: |-
+        /-- The basis `1, i, j, h` of the Hurwitz quaternions, with `h := (1 + i + j + k)/2`. -/
+        noncomputable def HurwitzQuaternions.basis : Basis (Fin 4) ℤ HurwitzQuaternions :=
+          StructAlg.basis

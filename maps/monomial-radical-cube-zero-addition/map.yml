@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003529
+kind: polynomial
+name: 'Radical-cube-zero monomial algebra addition'
+slug: monomial-radical-cube-zero-addition
+symbol: '(x, y) \mapsto x + y'
+
+summary: >-
+  Addition in the monomial algebras with radical cube zero, which adds the coordinates of two elements in the basis of the
+  algebra.
+
+tags: [algebra, associative-algebra, quiver-algebra]
+
+polynomial:
+  equality: formal
+  degree: 1
+  multidegree: [1, 1]
+  homogeneous: true
+operation: addition
+
+parameters:
+  r:
+    type: positive-integer
+    description: The number of letters.
+  S:
+    type: other
+    description: A list $w_1, \ldots, w_s$ of distinct words of length two in the letters, which contains
+      the r squares in the unital version.
+  unital:
+    type: boolean
+    description: True for the local algebra with an identity, false for the nonunital algebra spanned
+      by the letters and the words in S.
+  F:
+    type: field
+    description: The base field.
+
+base_ring: F
+
+inputs:
+  - symbol: x
+    object: O000271
+    bindings: {r: {parameter: r}, S: {parameter: S}, unital: {parameter: unital}, F: {parameter: F}}
+  - symbol: y
+    object: O000271
+    bindings: {r: {parameter: r}, S: {parameter: S}, unital: {parameter: unital}, F: {parameter: F}}
+output:
+  symbol: z
+  object: O000271
+  bindings: {r: {parameter: r}, S: {parameter: S}, unital: {parameter: unital}, F: {parameter: F}}
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    The sum of two elements $x$ and $y$ of $M(r, S)$, taken coordinate by coordinate in the basis
+    of the algebra, is
+  expression: >-
+    z \coloneqq x + y\,.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.NaturalMaps.AdditionsHopfQuiverLocal
+  path: definitions/Catalogue/NaturalMaps/AdditionsHopfQuiverLocal.lean
+  declarations:
+    - name: Catalogue.monomialRadicalCubeZeroAddition
+      lines: [125, 130]
+      source: |-
+        /-- Radical-cube-zero monomial algebra addition (M003529), `(x, y) ↦ x + y` in the monomial algebras with radical cube zero (O000271):
+        output coordinate `k` is `x_k + y_k` in the basis `MonomialAlgebrasRadicalCubeZero.basis`, in the variables of `x`
+        followed by those of `y`. -/
+        noncomputable def monomialRadicalCubeZeroAddition (r s : ℕ) (S : Fin s ↪ Fin r × Fin r) (unital : Bool) (F : Type*) [Field F] :
+            Fin ((if unital then 1 else 0) + r + s) → MvPolynomial (Fin (((if unital then 1 else 0) + r + s) + ((if unital then 1 else 0) + r + s))) F :=
+          basisAddition (MonomialAlgebrasRadicalCubeZero.basis r s S unital F)
+    - name: Catalogue.basisAddition
+      module: Catalogue.Support.NaturalMaps
+      path: definitions/Catalogue/Support/NaturalMaps.lean
+      lines: [13, 18]
+      source: |-
+        /-- The coordinates of `x + y` in a basis `b` indexed by `Fin d`, as polynomials in the coordinates
+        `x_0, …, x_(d-1)` of `x` followed by the coordinates `y_0, …, y_(d-1)` of `y`: output coordinate `k`
+        is `x_k + y_k`. Coordinates in a basis are linear, so these polynomials are the same for every basis
+        of the same size, as `eval_basisAddition` shows. -/
+        noncomputable def basisAddition (_b : Basis (Fin d) R M) : Fin d → MvPolynomial (Fin (d + d)) R :=
+          fun k => X (Fin.castAdd d k) + X (Fin.natAdd d k)

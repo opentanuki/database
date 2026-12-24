@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002838
+kind: rational
+name: Conformal orthogonal group inverse
+slug: conformal-orthogonal-group-inverse
+symbol: 'A \mapsto \lambda(A)^{-1}A^{\mathsf T}'
+
+summary: >-
+  The inverse in the conformal orthogonal group CO_n, the transpose divided by the
+  multiplier, a rational map of the entries.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: field
+    description: 'The base field.'
+
+base_ring: R
+
+inputs:
+  - symbol: 'A'
+    object: O000867
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^2'}
+    description: >-
+      A point of $\mathrm{CO}_n(R)$, its entries in row-major order.
+output:
+  symbol: 'A^{-1}'
+  object: O000867
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^2'}
+  description: >-
+    The inverse, its entries in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ be a point of the conformal orthogonal group $\mathrm{CO}_n(R)$ over a field
+    $R$, so that $A^{\mathsf T}A = \lambda(A)I$ with the multiplier $\lambda(A) \coloneqq
+    \sum_{k=1}^{n} A_{k1}^2$, which is nonzero. The inverse is the rational map
+  expression: >-
+    A^{-1} \coloneqq \lambda(A)^{-1}A^{\mathsf T}\,.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ConformalOrthogonalGroups
+  path: definitions/Catalogue/ConformalOrthogonalGroups.lean
+  declarations:
+    - name: Catalogue.conformalOrthogonalGroupInverse
+      lines: [27, 32]
+      source: |-
+        /-- The inverse in `CO_n` over a field `F`, `A ↦ λ(A)⁻¹ Aᵀ` with the multiplier
+        `λ(A) = ∑_k A_k1²`, as rational functions of the entries of `A` in row-major order. -/
+        noncomputable def conformalOrthogonalGroupInverse (n : ℕ) [NeZero n] (F : Type*) [Field F] :
+            Fin (n * n) → StraightLine.Division.RatFun (n * n) F :=
+          let A := matrixVariables F (n := n) id
+          fun i => algebraMap _ _ (vecOfMatrix A.transpose i) / algebraMap _ _ (∑ k, A k 0 ^ 2)

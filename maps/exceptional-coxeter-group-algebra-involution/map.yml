@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002439
+kind: multilinear
+name: Group algebra involution for the exceptional finite Coxeter groups
+slug: exceptional-coxeter-group-algebra-involution
+symbol: 'x \mapsto x^{*}'
+
+summary: >-
+  The linear extension of inversion in the exceptional finite Coxeter group W, an involutive
+  anti-automorphism of its group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+
+parameters:
+  W:
+    type: string
+    description: 'The group: one of the exceptional finite Coxeter groups $W(E_6)$, $W(E_7)$, $W(E_8)$, $W(F_4)$, $W(H_3)$, and $W(H_4)$, named as in its record.'
+    constraints: ['W is one of E6, E7, E8, F4, H3, and H4.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000767
+    bindings: {W: {parameter: W}, R: {parameter: R}}
+output:
+  symbol: 'x^{*}'
+  object: O000767
+  bindings: {W: {parameter: W}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000767
+  bindings: {W: {parameter: W}, R: {parameter: R}}
+  operation: group-involution
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq W$. The involution sends each basis
+    element $e_g$ to $e_{g^{-1}}$, so the image of $x$ is
+  expression: >-
+    x^{*} \coloneqq \sum_{g \in G} x_g\,e_{g^{-1}} = \sum_{g \in G} x_{g^{-1}}\,e_g\,.
+
+relationships:
+  - type: specialization-of
+    map: M000687
+    bindings: {G: {literal: 'the exceptional finite Coxeter group W'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq W$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExceptionalCoxeterGroupAlgebras
+  path: definitions/Catalogue/ExceptionalCoxeterGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.exceptionalCoxeterGroupAlgebraInvolution
+      lines: [79, 82]
+      source: |-
+        /-- The involution of `R[G]`, the linear map that sends each basis element `e_g` to `e_{g⁻¹}`. -/
+        noncomputable def exceptionalCoxeterGroupAlgebraInvolution (W : ExceptionalCoxeterGroupAlgebras.Name) (R : Type*) [CommRing R] :
+            ExceptionalCoxeterGroupAlgebras W R →ₗ[R] ExceptionalCoxeterGroupAlgebras W R :=
+          GroupTheory.invol

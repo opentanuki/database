@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002413
+kind: polynomial
+name: Group algebra squaring for the extraspecial groups
+slug: extraspecial-p-group-algebra-squaring
+symbol: 'x \mapsto x^2'
+
+summary: >-
+  The square of an element of the group algebra of the group p^(1+2n)_+-, the convolution of
+  a function on the group with itself.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - squaring
+
+polynomial: {equality: formal, degree: 2, multidegree: [2], homogeneous: true}
+
+parameters:
+  p:
+    type: prime
+    description: 'The prime $p$.'
+  n:
+    type: positive-integer
+    description: 'Half the rank $n$ of the quotient by the center, so that the group has order $p^{2n+1}$.'
+  sign:
+    type: string
+    description: 'The type, $+$ or $-$, of the group.'
+    constraints: ['The sign is + or -.']
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000763
+    bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000763
+  bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000763
+  bindings: {p: {parameter: p}, n: {parameter: n}, sign: {parameter: sign}, R: {parameter: R}}
+  operation: squaring
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ for $G \coloneqq p^{1+2n}_{\pm}$. The coefficients of
+    the square of $x$ are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,x_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000685
+    bindings: {G: {literal: 'the extraspecial group p^(1+2n) of the given sign'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      p^{1+2n}_{\pm}$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ExtraspecialGroupAlgebras
+  path: definitions/Catalogue/ExtraspecialGroupAlgebras.lean
+  declarations:
+    - name: Catalogue.extraspecialPGroupAlgebraSquaring
+      lines: [39, 42]
+      source: |-
+        /-- Squaring `x ↦ x^2` in `R[G]`, with the coordinates `z_h := ∑ g, x_g x_{g⁻¹h}` in the basis of the record, as polynomials in those of `x`. -/
+        noncomputable def extraspecialPGroupAlgebraSquaring (p n : ℕ) (minus : Bool) [NeZero p] (R : Type*) [CommRing R] :
+            Fin (p ^ (2 * n + 1)) → MvPolynomial (Fin (p ^ (2 * n + 1))) R :=
+          diagonalPolynomial (ExtraspecialGroupAlgebras.basis p n minus R) (ExtraspecialGroupAlgebras.basis p n minus R) (LinearMap.mul R (ExtraspecialGroupAlgebras p n minus R))

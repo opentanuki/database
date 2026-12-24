@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000858
+name: Lorentz group
+slug: lorentz-group
+symbol: '\mathrm{O}(1,3)_R'
+aliases:
+  - 'O(1,3)'
+  - 'Group of Lorentz transformations'
+summary: >-
+  The Lorentz group O(1, 3) of the 4 by 4 matrices preserving the Minkowski form
+  diag(-1, 1, 1, 1) of spacetime, as an affine algebraic group over a commutative ring R.
+tags:
+  - group
+  - lie-group
+  - algebraic-group
+  - matrix-group
+structure: algebraic-group
+families: [F000391]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: polynomial-equations
+  coefficient_ring: D000002
+  definition: |
+    Index the rows and columns of $4 \times 4$ matrices by $0, 1, 2, 3$, with $0$ for
+    time, and let $\eta \coloneqq \operatorname{diag}(-1, 1, 1, 1)$ be the Minkowski
+    form. For every commutative $R$-algebra $S$, the Lorentz group $\mathrm{O}(1, 3)_S$
+    is the group of the $4 \times 4$ matrices $\Lambda$ over $S$ that preserve the
+    Minkowski form,
+
+    $$\Lambda^{\mathsf T}\eta\Lambda = \eta\,.$$
+
+    Its coordinates are the sixteen entries of $\Lambda$ in row-major order, and the
+    inverse of a point is $\Lambda^{-1} = \eta\Lambda^{\mathsf T}\eta$. Since
+    $-\eta$ defines the same group, $\mathrm{O}(1, 3)$ is also the isometry group of the
+    form $\operatorname{diag}(1, -1, -1, -1)$. Over the real numbers its points are the
+    Lorentz transformations of special relativity, the linear maps of spacetime that
+    preserve the interval $-t^2 + x^2 + y^2 + z^2$; the proper orthochronous Lorentz
+    group $\mathrm{SO}^+(1, 3)$ of the transformations with $\det\Lambda = 1$ and
+    $\Lambda_{00} > 0$ is the identity component of the real points, cut out by an
+    inequality and so not an algebraic group of its own. The Lie algebra of
+    $\mathrm{O}(1, 3)$ consists of the matrices $X$ with $X^{\mathsf T}\eta + \eta X = 0$,
+    which when $2$ is not a zero divisor in $R$ is the Lorentz algebra
+    $\mathfrak{so}(1, 3)_R$ of three rotations and three boosts.
+
+references: [P000829, P001407, P001408]
+
+relationships:
+  - type: specialization-of
+    object: O000856
+    bindings: {p: 1, q: 3, R: {parameter: R}}
+    description: >-
+      The Lorentz group $\mathrm{O}(1, 3)_R$ is the indefinite orthogonal group of the
+      form $\operatorname{diag}(1, -1, -1, -1)$, the negative of the Minkowski form,
+      which has the same isometries.
+
+properties:
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The rotations by a quarter turn about the first and the third spatial axes preserve
+      $\eta$ and do not commute.
+    references: [P000829]
+    proof: {graph: orthogonal-groups-properties, node: lor-not-abelian}
+  - property: connected
+    value: false
+    assumptions:
+      - {parameter: R, predicate: field}
+      - {parameter: R, predicate: characteristic-not-equal, value: 2}
+    justification: >-
+      As an algebraic group over a field of characteristic other than $2$, the
+      determinant maps $\mathrm{O}(1, 3)$ onto $\{\pm 1\}$, since the reflection of
+      one spatial coordinate preserves $\eta$.
+    references: [P001400]
+    proof: {graph: orthogonal-groups-properties, node: lor-not-connected}
+  - property: compact
+    value: false
+    assumptions:
+      - {parameter: R, predicate: equals-domain, domain: D000001}
+    justification: >-
+      The real points contain the boosts along the first spatial axis, with entries
+      $\cosh t$ and $\sinh t$, which are unbounded as $t$ grows.
+    references: [P000829]
+    proof: {graph: orthogonal-groups-properties, node: lor-not-compact}
+
+links:
+  Lorentz group, Wikipedia: https://en.wikipedia.org/wiki/Lorentz_group
+  Lorentz Group, Wolfram MathWorld: https://mathworld.wolfram.com/LorentzGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.LorentzGroup
+  path: definitions/Catalogue/LorentzGroup.lean
+  declarations:
+    - name: Catalogue.LorentzGroup
+      lines: [19, 23]
+      source: |-
+        /-- The Lorentz group `O(1, 3)` over a commutative ring `R`, whose points over a commutative
+        `R`-algebra `S` are the `4 × 4` matrices `Λ` over `S` with `Λᵀ η Λ = η` for
+        `η = diag(-1, 1, 1, 1)`. -/
+        noncomputable abbrev LorentzGroup (R : Type u) [CommRing R] : MatrixAlgGroup.{u, v} R 4 :=
+          MatrixAlgGroup.formIsometry.{u, v} (MatrixAlgGroup.lorentzForm R)

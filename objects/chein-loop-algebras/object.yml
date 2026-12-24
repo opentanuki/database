@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000603
+name: Chein loop algebras
+slug: chein-loop-algebras
+symbol: 'R[M(G, 2)]'
+summary: 'The loop algebras of the Chein loops M(G, 2) of finite groups G, of dimension 2|G|.'
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+structure: algebra
+families: [F000186]
+
+parameters:
+  G:
+    type: other
+    description: A finite group.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $G$ be a finite group with an enumeration $g_0, \ldots, g_{m-1}$, which is part of the
+    data, and let $M(G, 2)$ be its Chein loop on $G \times \{0, 1\}$, of order $2m$. The loop
+    algebra $R[M(G, 2)]$ over a commutative ring $R$ with identity is the free $R$-module with
+    basis $[x]$ for $x \in M(G, 2)$ and the product $[x][y] \coloneqq [xy]$, extended
+    bilinearly, so that its dimension is $2m$. The basis is ordered $[(g_0, 0)], \ldots,
+    [(g_{m-1}, 0)], [(g_0, 1)], \ldots, [(g_{m-1}, 1)]$.
+
+references: [P001102]
+
+relationships:
+  - type: algebra-of
+    object: O000602
+    bindings: {G: {parameter: G}}
+    description: >-
+      It is the loop algebra of the Chein loop $M(G, 2)$, with the elements of the loop as its
+      basis.
+
+properties:
+  - property: unital
+    value: true
+    justification: 'The basis element $[(1, 0)]$ of the identity of $M(G, 2)$ is the identity.'
+    proof: {graph: chein-loops-properties, node: chein-alg-unital}
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: G, predicate: custom, condition: '$G$ is not abelian'}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The Chein loop $M(G, 2)$ is then not associative, and over a nonzero ring the basis
+      elements are independent, so a nonassociative triple of elements gives a nonassociative
+      triple of basis elements; for an abelian group $G$ the loop is a group and its algebra a
+      group algebra.
+    proof: {graph: chein-loops-properties, node: chein-alg-not-associative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: G, predicate: custom, condition: '$G$ is abelian'}
+    justification: >-
+      The Chein loop $M(G, 2)$ is then associative, so $([x][y])[z] = [x]([y][z])$ on basis
+      elements, and by trilinearity for all elements.
+    proof: {graph: chein-loops-properties, node: chein-alg-associative}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: G, predicate: custom, condition: 'every element of $G$ has order at most two'}
+    justification: >-
+      The Chein loop $M(G, 2)$ is then commutative, so $[x][y] = [y][x]$ on basis elements, and by
+      bilinearity for all elements.
+    proof: {graph: chein-loops-properties, node: chein-alg-commutative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: G, predicate: custom, condition: 'some element of $G$ has order greater than two'}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The Chein loop $M(G, 2)$ is then not commutative, and over a nonzero ring the basis elements
+      are independent, so two noncommuting elements of the loop give noncommuting basis elements.
+    proof: {graph: chein-loops-properties, node: chein-alg-not-commutative}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CheinLoopAlgebras
+  path: definitions/Catalogue/CheinLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.CheinLoopAlgebras
+      lines: [16, 19]
+      source: |-
+        /-- The loop algebra `R[M(G, 2)]` of the Chein loop of a group `G` over a commutative ring `R`: the
+        free `R`-module with basis `[x]` for `x ∈ M(G, 2)` and the product `[x][y] := [xy]`. -/
+        abbrev CheinLoopAlgebras (G : Type*) [Group G] (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (CheinLoops G)
+    - name: Catalogue.CheinLoopAlgebras.basis
+      lines: [21, 25]
+      source: |-
+        /-- The basis `[(g_0, 0)], …, [(g_{m-1}, 0)], [(g_0, 1)], …, [(g_{m-1}, 1)]` of `R[M(G, 2)]` for a
+        numbering `e` of `G`, with `g_i := e.symm i`. -/
+        noncomputable def CheinLoopAlgebras.basis (G : Type*) [Group G] (R : Type*) [CommRing R] {m : ℕ}
+            (e : G ≃ Fin m) : Basis (Fin (m + m)) R (CheinLoopAlgebras G R) :=
+          MagmaAlgebra.basis R (CheinLoops G) (CheinLoops.equiv e)
+    - name: OpenTanuki.Structures.MagmaAlgebra
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [13, 14]
+      source: |-
+        /-- The free `R`-module on a magma, with its product extended bilinearly. -/
+        abbrev MagmaAlgebra (R M : Type*) [CommRing R] [Mul M] := MonoidAlgebra R M
+    - name: OpenTanuki.Structures.MagmaAlgebra.basis
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [18, 21]
+      source: |-
+        /-- The magma basis, ordered by an enumeration of its elements. -/
+        noncomputable def MagmaAlgebra.basis (M : Type*) [Mul M] (e : M ≃ Fin n) :
+            Basis (Fin n) R (MagmaAlgebra R M) :=
+          (MonoidAlgebra.basis M R).reindex e

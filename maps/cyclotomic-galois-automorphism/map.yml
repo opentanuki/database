@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003105
+kind: multilinear
+name: Cyclotomic Galois automorphism
+slug: cyclotomic-galois-automorphism
+symbol: '\sigma_a'
+
+summary: >-
+  The automorphism σ_a of the cyclotomic field Q(ζ_n) that raises the root of unity to the power a
+  for a residue a prime to n, linear over the rational numbers with an integer matrix in the power
+  basis.
+
+tags: [field, number-field, field-extension]
+objects: [O000961]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The order $n$ of the root of unity.'
+  a:
+    type: integer
+    description: 'The exponent $a$, an integer prime to $n$.'
+    constraints: ['The integers a and n are coprime.']
+  K:
+    type: field
+    domain: D000015
+    description: 'The field $\mathbb{Q}$ of rational numbers.'
+
+base_ring: K
+
+inputs:
+  - symbol: z
+    object: O000960
+    bindings: {n: {parameter: n}, K: {parameter: K}}
+output:
+  symbol: '\sigma_a(z)'
+  object: O000960
+  bindings: {n: {parameter: n}, K: {parameter: K}}
+
+definition:
+  type: object-operation
+  object: O000960
+  bindings: {n: {parameter: n}, K: {parameter: K}}
+  operation: galois-automorphism
+  coefficient_ring: D000002
+  description: >-
+    Write $z = \sum_{i < \varphi(n)} z_i\zeta_n^i$ in the power basis. The automorphism $\sigma_a$
+    fixes $\mathbb{Q}$ and sends $\zeta_n$ to $\zeta_n^a$, so that its matrix holds the coordinates
+    of the remainders of $x^{ai}$ on division by $\Phi_n$, which are integers; it therefore maps the
+    ring of cyclotomic integers $\mathbb{Z}[\zeta_n]$ onto itself. The image of $z$ is
+  expression: >-
+    \sigma_a(z) \coloneqq \sum_{i=0}^{\varphi(n)-1} z_i\,\zeta_n^{ai}\,.
+
+references: [P001504]
+
+links:
+  Cyclotomic field, Wikipedia: https://en.wikipedia.org/wiki/Cyclotomic_field
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.CyclotomicFields
+  path: definitions/Catalogue/CyclotomicFields.lean
+  declarations:
+    - name: Catalogue.cyclotomicGaloisAutomorphism
+      lines: [22, 28]
+      source: |-
+        /-- The cyclotomic Galois automorphism `σ_a`, the `ℚ`-linear map that sends each basis element
+        `ζ_n^i` to `ζ_n^(a i)`; for `a` prime to `n` it is the automorphism of `ℚ(ζ_n)` with
+        `σ_a(ζ_n) = ζ_n^a`. -/
+        noncomputable def cyclotomicGaloisAutomorphism (n : ℕ) [NeZero n] (a : ℤ) :
+            CyclotomicFields n →ₗ[ℚ] CyclotomicFields n :=
+          (CyclotomicFields.basis n).constr ℚ fun i =>
+            OpenTanuki.FieldTheory.CycModel.root n ^ (a * (i : ℤ))

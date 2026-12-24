@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003101
+kind: multilinear
+name: Integer multiplication
+slug: integer-multiplication
+symbol: '(a, b) \mapsto ab'
+
+summary: >-
+  The product of two integers, a bilinear map of rank one over the integers in the basis 1.
+
+tags: [ring, multiplication]
+
+parameters:
+  R:
+    type: integral-domain
+    domain: D000002
+    description: 'The base ring $\mathbb{Z}$.'
+
+base_ring: R
+
+inputs:
+  - symbol: a
+    object: O000950
+    bindings: {R: {parameter: R}}
+  - symbol: b
+    object: O000950
+    bindings: {R: {parameter: R}}
+output:
+  symbol: c
+  object: O000950
+  bindings: {R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000950
+  bindings: {R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    In the basis $1$ of $\mathbb{Z}$ over itself, the coordinate of an integer is the integer, and
+    the product of two integers $a$ and $b$ is
+  expression: >-
+    c \coloneqq ab\,.
+
+relationships:
+  - type: specialization-of
+    map: M001454
+    bindings: {n: 1, f: {literal: 'x'}, R: {parameter: R}}
+    description: >-
+      It is multiplication modulo the monic polynomial $x$ of degree one over the integers.
+
+references: [P001502]
+
+links:
+  Multiplication algorithm, Wikipedia: https://en.wikipedia.org/wiki/Multiplication_algorithm
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.Integers
+  path: definitions/Catalogue/Integers.lean
+  declarations:
+    - name: Catalogue.integerMultiplication
+      lines: [21, 23]
+      source: |-
+        /-- Integer multiplication, the bilinear map `(a, b) ↦ ab` of rank one over the integers. -/
+        noncomputable def integerMultiplication : Integers →ₗ[ℤ] Integers →ₗ[ℤ] Integers :=
+          LinearMap.mul ℤ Integers

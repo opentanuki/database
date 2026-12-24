@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000653
+name: Free rack algebras
+slug: free-rack-algebras
+symbol: 'R[FR_k]'
+summary: The infinite-dimensional rack algebras of the free racks on k generators.
+tags:
+  - algebra
+  - nonassociative-algebra
+  - combinatorial-algebra
+  - free-structure
+structure: algebra
+families: [F000177]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $FR_k$ be the free rack on $k$ generators, realized as $X \times F(X)$ with $(a, w)
+    \triangleright (b, v) \coloneqq (a, wv^{-1}bv)$. The rack algebra $R[FR_k]$ over a
+    commutative ring $R$ with identity is the free $R$-module with basis $[x]$ for $x \in FR_k$
+    and the product $[x][y] \coloneqq [x \triangleright y]$, extended bilinearly. It has
+    infinite dimension.
+
+references: [P001118]
+
+relationships:
+  - type: algebra-of
+    object: O000652
+    bindings: {k: {parameter: k}}
+    description: >-
+      It is the rack algebra of the free rack $FR_k$, with the elements of the rack as its
+      basis.
+
+properties:
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      In the free rack, $((x_1, 1) \triangleright (x_1, 1)) \triangleright (x_1, 1) = (x_1,
+      x_1^2)$ differs from $(x_1, 1) \triangleright ((x_1, 1) \triangleright (x_1, 1)) = (x_1,
+      x_1)$, and over a nonzero ring the basis elements are independent, so the basis elements
+      differ.
+    proof: {graph: free-racks-and-quandles-properties, node: fra-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The products $(x_1, 1) \triangleright (x_1, x_1) = (x_1, x_1)$ and $(x_1, x_1)
+      \triangleright (x_1, 1) = (x_1, x_1^2)$ differ, and over a nonzero ring the basis
+      elements are independent, so the basis elements differ.
+    proof: {graph: free-racks-and-quandles-properties, node: fra-not-commutative}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      Right multiplication in the free rack is injective, so for $x = (x_1, 1)$ a left identity $u$
+      would have the coefficient $1$ at $[x]$, from $x \triangleright (x_1, x_1) = (x_1, x_1)$, and
+      the coefficient $0$, from $x \triangleright x = (x_1, x_1) \ne x$.
+    proof: {graph: free-racks-and-quandles-properties, node: fra-not-unital}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeRackAlgebras
+  path: definitions/Catalogue/FreeRackAlgebras.lean
+  declarations:
+    - name: Catalogue.FreeRackAlgebras
+      lines: [14, 17]
+      source: |-
+        /-- The free rack algebra `R[FR_k]`: the magma algebra over `R` of the free rack on `k`
+        generators. -/
+        abbrev FreeRackAlgebras (k : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (FreeRacks k)
+    - name: Catalogue.FreeRackAlgebras.basis
+      lines: [19, 22]
+      source: |-
+        /-- The basis `[x]` of `R[FR_k]`, indexed by the elements `x` of the free rack. -/
+        noncomputable def FreeRackAlgebras.basis (k : ℕ) (R : Type*) [CommRing R] :
+            Basis (FreeRacks k) R (FreeRackAlgebras k R) :=
+          MonoidAlgebra.basis (FreeRacks k) R
+    - name: Catalogue.FreeRacks
+      module: Catalogue.FreeRacks
+      path: definitions/Catalogue/FreeRacks.lean
+      lines: [11, 17]
+      source: |-
+        /-- The free rack `FR_k`: the pairs `(a, w)` of a letter `a ∈ X` and a word `w ∈ F(X)`. -/
+        @[ext] structure FreeRacks (k : ℕ) where
+          /-- The letter `a ∈ X`. -/
+          a : Fin k
+          /-- The element `w` of the free group `F(X)`. -/
+          w : FreeGroup (Fin k)
+          deriving DecidableEq
+    - name: Catalogue.FreeRacks.instMul
+      module: Catalogue.FreeRacks
+      path: definitions/Catalogue/FreeRacks.lean
+      lines: [23, 24]
+      source: |-
+        /-- The operation `(a, w) ▷ (b, v) := (a, w v⁻¹ b v)`. -/
+        instance : Mul (FreeRacks k) := ⟨fun x y => ⟨x.a, x.w * y.w⁻¹ * FreeGroup.of y.a * y.w⟩⟩

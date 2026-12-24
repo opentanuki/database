@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002478
+kind: multilinear
+name: Group algebra multiplication for the plus-type orthogonal groups over finite fields
+slug: finite-plus-orthogonal-group-algebra-multiplication
+symbol: 'x \ast y'
+
+summary: >-
+  The convolution of two functions on the group O+_2n(q), which is the multiplication of its
+  group algebra.
+
+tags:
+  - algebra
+  - group-algebra
+  - associative-algebra
+  - multiplication
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The Witt index $n$, so that the matrices have size $2n \times 2n$.'
+  q:
+    type: prime-power
+    description: 'The number $q$ of elements of the finite field $\mathbb{F}_q$.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring $R$.'
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000774
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  - symbol: y
+    object: O000774
+    bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+output:
+  symbol: 'z'
+  object: O000774
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000774
+  bindings: {n: {parameter: n}, q: {parameter: q}, R: {parameter: R}}
+  operation: multiplication
+  coefficient_ring: D000002
+  description: >-
+    Write $x = \sum_{g \in G} x_ge_g$ and $y = \sum_{g \in G} y_ge_g$ for $G \coloneqq
+    \mathrm{O}^+_{2n}(q)$. The coefficients of their product are, for $h \in G$,
+  expression: >-
+    z_h \coloneqq \sum_{g \in G} x_g\,y_{g^{-1}h}\,.
+
+relationships:
+  - type: specialization-of
+    map: M000324
+    bindings: {G: {literal: 'the plus-type orthogonal group O+_2n(q)'}, R: {parameter: R}}
+    description: >-
+      It is the map of the generic group algebra $R[G]$ for the group $G \coloneqq
+      \mathrm{O}^+_{2n}(q)$.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.PlusTypeOrthogonalGroupAlgebrasOverFiniteFields
+  path: definitions/Catalogue/PlusTypeOrthogonalGroupAlgebrasOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.finitePlusOrthogonalGroupAlgebraMultiplication
+      lines: [23, 26]
+      source: |-
+        /-- Group algebra multiplication `(x, y) ↦ xy` in `R[G]`, whose coordinates are `z_h := ∑ g, x_g y_{g⁻¹h}`. -/
+        noncomputable def finitePlusOrthogonalGroupAlgebraMultiplication (n : ℕ) (K : Type) [Field K] (R : Type*) [CommRing R] :
+            PlusTypeOrthogonalGroupAlgebrasOverFiniteFields n K R →ₗ[R] PlusTypeOrthogonalGroupAlgebrasOverFiniteFields n K R →ₗ[R] PlusTypeOrthogonalGroupAlgebrasOverFiniteFields n K R :=
+          LinearMap.mul R (PlusTypeOrthogonalGroupAlgebrasOverFiniteFields n K R)

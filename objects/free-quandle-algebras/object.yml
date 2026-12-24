@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000655
+name: Free quandle algebras
+slug: free-quandle-algebras
+symbol: 'R[FQ_k]'
+summary: >-
+  The quandle algebras of the free quandles on k generators, infinite-dimensional for two or more
+  generators.
+tags:
+  - algebra
+  - nonassociative-algebra
+  - combinatorial-algebra
+  - free-structure
+structure: algebra
+families: [F000177]
+
+parameters:
+  k:
+    type: positive-integer
+    description: The number of free generators.
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+construction:
+  type: multiplication-table
+  coefficient_ring: D000002
+  definition: |
+    Let $FQ_k$ be the free quandle on $k$ generators, the conjugates of the generators in the
+    free group $F(X)$ with $u \triangleright v \coloneqq v^{-1}uv$. The quandle algebra
+    $R[FQ_k]$ over a commutative ring $R$ with identity is the free $R$-module with basis $[u]$
+    for $u \in FQ_k$ and the product $[u][v] \coloneqq [v^{-1}uv]$, extended bilinearly. It has
+    infinite dimension for $k \ge 2$, and for $k = 1$ it is the one-dimensional algebra $R$.
+
+references: [P000421, P000422]
+
+relationships:
+  - type: algebra-of
+    object: O000654
+    bindings: {k: {parameter: k}}
+    description: >-
+      It is the quandle algebra of the free quandle $FQ_k$, with the elements of the quandle
+      as its basis.
+
+properties:
+  - property: associative
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The products $([x_1][x_2])[x_2] = [x_2^{-2}x_1x_2^2]$ and $[x_1]([x_2][x_2]) =
+      [x_2^{-1}x_1x_2]$ are different basis elements.
+    proof: {graph: free-racks-and-quandles-properties, node: fqa-not-associative}
+  - property: commutative
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      The products $[x_1][x_2] = [x_2^{-1}x_1x_2]$ and $[x_2][x_1] = [x_1^{-1}x_2x_1]$ are
+      different basis elements.
+    proof: {graph: free-racks-and-quandles-properties, node: fqa-not-commutative}
+  - property: associative
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    justification: >-
+      For one generator the algebra is $R$ with $[x_1][x_1] = [x_1]$.
+    proof: {graph: free-racks-and-quandles-properties, node: fqa-associative-one}
+  - property: commutative
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    justification: >-
+      For one generator the algebra is $R$ with $[x_1][x_1] = [x_1]$.
+    proof: {graph: free-racks-and-quandles-properties, node: fqa-commutative-one}
+  - property: unital
+    value: true
+    assumptions:
+      - {parameter: k, predicate: equal, value: 1}
+    justification: >-
+      For one generator the algebra is $R$ with $[x_1][x_1] = [x_1]$, so $[x_1]$ is the identity.
+    proof: {graph: free-racks-and-quandles-properties, node: fqa-unital-one}
+  - property: unital
+    value: false
+    assumptions:
+      - {parameter: k, predicate: at-least, value: 2}
+      - {parameter: R, predicate: nonzero-ring}
+    justification: >-
+      Right multiplication by an element of the free quandle is injective, so a left identity $u$
+      would have the coefficient $1$ at $[x_1]$, and then $u[x_2]$ would have the coefficient $1$ at
+      $[x_2^{-1}x_1x_2] \ne [x_2]$.
+    proof: {graph: free-racks-and-quandles-properties, node: fqa-not-unital}
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.FreeQuandleAlgebras
+  path: definitions/Catalogue/FreeQuandleAlgebras.lean
+  declarations:
+    - name: Catalogue.FreeQuandleAlgebras
+      lines: [14, 17]
+      source: |-
+        /-- The free quandle algebra `R[FQ_k]`: the magma algebra over `R` of the free quandle on `k`
+        generators. -/
+        abbrev FreeQuandleAlgebras (k : ℕ) (R : Type*) [CommRing R] : Type _ :=
+          MagmaAlgebra R (FreeQuandles k)
+    - name: Catalogue.FreeQuandleAlgebras.basis
+      lines: [19, 22]
+      source: |-
+        /-- The basis `[u]` of `R[FQ_k]`, indexed by the elements `u` of the free quandle. -/
+        noncomputable def FreeQuandleAlgebras.basis (k : ℕ) (R : Type*) [CommRing R] :
+            Basis (FreeQuandles k) R (FreeQuandleAlgebras k R) :=
+          MonoidAlgebra.basis (FreeQuandles k) R
+    - name: Catalogue.FreeQuandles
+      module: Catalogue.FreeQuandles
+      path: definitions/Catalogue/FreeQuandles.lean
+      lines: [12, 15]
+      source: |-
+        /-- The free quandle `FQ_k`: the conjugates `w⁻¹ x_i w` of the generators in the free group on
+        `k` generators. -/
+        def FreeQuandles (k : ℕ) : Type :=
+          {u : FreeGroup (Fin k) // ∃ (i : Fin k) (w : FreeGroup (Fin k)), u = w⁻¹ * FreeGroup.of i * w}
+    - name: Catalogue.FreeQuandles.instMul
+      module: Catalogue.FreeQuandles
+      path: definitions/Catalogue/FreeQuandles.lean
+      lines: [27, 32]
+      source: |-
+        /-- The operation `u ▷ v := v⁻¹ u v`; a conjugate of a conjugate of `x_i` is a conjugate of
+        `x_i`. -/
+        instance : Mul (FreeQuandles k) :=
+          ⟨fun u v => ⟨v.1⁻¹ * u.1 * v.1, by
+            obtain ⟨i, w, hw⟩ := u.2
+            exact ⟨i, w * v.1, by rw [hw, mul_inv_rev]; group⟩⟩⟩

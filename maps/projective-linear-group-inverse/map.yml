@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002809
+kind: multilinear
+name: Projective linear group inverse
+slug: projective-linear-group-inverse
+symbol: '\varphi \mapsto \varphi^{-1}'
+
+summary: >-
+  The inverse of an automorphism of the matrix algebra M_n, a point of PGL_n, which is a
+  permutation of the entries of its n^2 by n^2 matrix.
+
+tags: [group, lie-group, algebraic-group, matrix-group]
+
+operation: inverse
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  R:
+    type: commutative-unital-ring
+    description: 'The base ring.'
+
+base_ring: R
+
+inputs:
+  - symbol: '\varphi'
+    object: O000852
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    dimension: {expression: 'n^4'}
+    description: >-
+      A point of $\mathrm{PGL}_n(R)$, its $n^2 \times n^2$ matrix in row-major order.
+output:
+  symbol: '\varphi^{-1}'
+  object: O000852
+  bindings: {n: {parameter: n}, R: {parameter: R}}
+  dimension: {expression: 'n^4'}
+  description: >-
+    The inverse automorphism, its matrix in row-major order.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Index the rows and columns of the $n^2 \times n^2$ matrix $\varphi$ of an automorphism
+    of $M_n(R)$ by the pairs $(i, j)$ of the matrix units $E_{ij}$, ordered by rows. Every
+    automorphism preserves the trace form $(X, Y) \mapsto \operatorname{tr}(XY)$, whose
+    matrix exchanges $E_{ij}$ and $E_{ji}$, so that the inverse is the linear map
+  expression: >-
+    (\varphi^{-1})_{(i,j),(a,b)} \coloneqq \varphi_{(b,a),(j,i)}\,.
+
+references: [P001401]
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.ProjectiveLinearGroups
+  path: definitions/Catalogue/ProjectiveLinearGroups.lean
+  declarations:
+    - name: Catalogue.projectiveLinearGroupInverse
+      lines: [37, 41]
+      source: |-
+        /-- The inverse in `PGL_n`, the linear map `(φ⁻¹)_{(i,j),(a,b)} := φ_{(b,a),(j,i)}` on the entries
+        of the `n² × n²` matrix in row-major order. -/
+        noncomputable def projectiveLinearGroupInverse (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (n * n * (n * n)) → R) →ₗ[R] (Fin (n * n * (n * n)) → R) :=
+          LinearMap.funLeft R R (projectiveLinearGroupInverseIndex n)
+    - name: Catalogue.projectiveLinearGroupInverseIndex
+      lines: [30, 35]
+      source: |-
+        /-- The index of the entry of `φ` at row `(b, a)` and column `(j, i)`, for the entry of `φ⁻¹` at
+        row `(i, j)` and column `(a, b)`, all in the row-major flattening. -/
+        def projectiveLinearGroupInverseIndex (n : ℕ) (k : Fin (n * n * (n * n))) : Fin (n * n * (n * n)) :=
+          let ij := finProdFinEquiv.symm (finProdFinEquiv.symm k).1
+          let ab := finProdFinEquiv.symm (finProdFinEquiv.symm k).2
+          finProdFinEquiv (finProdFinEquiv (ab.2, ab.1), finProdFinEquiv (ij.2, ij.1))

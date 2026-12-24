@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M002226
+kind: multilinear
+name: Steiner loop algebra associator
+slug: steiner-loop-algebra-associator
+symbol: '(x, y, z)'
+
+summary: >-
+  The associator (xy)z - x(yz) of three elements of the algebra of the Steiner loop of a Steiner
+  triple system, which measures the failure of associativity.
+
+tags:
+  - algebra
+  - loop-algebra
+  - nonassociative-algebra
+
+parameters:
+  v:
+    type: positive-integer
+    description: 'The number of points, congruent to $1$ or $3$ modulo $6$.'
+  S:
+    type: other
+    description: 'A Steiner triple system on the points $1, \ldots, v$.'
+  R:
+    type: commutative-unital-ring
+    description: The base ring.
+
+base_ring: R
+
+inputs:
+  - symbol: x
+    object: O000609
+    bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+  - symbol: y
+    object: O000609
+    bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+  - symbol: z
+    object: O000609
+    bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+output:
+  symbol: w
+  object: O000609
+  bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+
+definition:
+  type: object-operation
+  object: O000609
+  bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+  operation: associator
+  description: 'The associator of three elements $x$, $y$, and $z$ of $R[L(\mathcal{S})]$ is'
+  expression: >-
+    w \coloneqq (xy)z - x(yz)\,.
+
+relationships:
+  - type: derived-from
+    map: M002224
+    bindings: {v: {parameter: v}, S: {parameter: S}, R: {parameter: R}}
+    description: It is the difference of the two bracketings of a product of three factors.
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.SteinerLoopAlgebras
+  path: definitions/Catalogue/SteinerLoopAlgebras.lean
+  declarations:
+    - name: Catalogue.steinerLoopAlgebraAssociator
+      lines: [34, 38]
+      source: |-
+        /-- The associator of `R[L(S)]`, the trilinear map `(x, y, z) ↦ (xy)z - x(yz)`. -/
+        noncomputable def steinerLoopAlgebraAssociator {v : ℕ} (t : SteinerTable v) (R : Type*) [CommRing R] :
+            SteinerLoopAlgebras t R →ₗ[R] SteinerLoopAlgebras t R →ₗ[R] SteinerLoopAlgebras t R
+              →ₗ[R] SteinerLoopAlgebras t R :=
+          MagmaAlgebra.associatorMap (M := SteinerLoops t) R
+    - name: OpenTanuki.Structures.MagmaAlgebra.associatorMap
+      module: OpenTanuki.Structures.MagmaAlgebra
+      path: lean/OpenTanuki/Structures/MagmaAlgebra.lean
+      lines: [71, 74]
+      source: |-
+        /-- The trilinear associator is the difference between the two bracketings of the product. -/
+        noncomputable def MagmaAlgebra.associatorMap :
+            MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M →ₗ[R] MagmaAlgebra R M :=
+          Hypercomplex.associatorMap R (MagmaAlgebra R M)

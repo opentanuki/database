@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=../../schemas/object.schema.json
+id: O000737
+name: Unitary groups over finite fields
+slug: unitary-groups-over-finite-fields
+symbol: '\mathrm{U}_n(q)'
+aliases:
+  - 'Finite unitary groups'
+  - 'GU(n, q)'
+summary: >-
+  The unitary groups U_n(q) of the n x n matrices over the finite field 𝔽_{q²} that preserve
+  the standard Hermitian form, of order q^(n(n-1)/2) (q + 1)(q^2 - 1)(q^3 + 1) ... (q^n - (-1)^n).
+tags:
+  - group
+  - matrix-group
+  - lie-type-group
+structure: group
+families: [F000367]
+
+parameters:
+  n:
+    type: positive-integer
+    description: 'The size $n$ of the matrices.'
+  q:
+    type: prime-power
+    description: 'The number $q$, so that the matrices have entries in the field $\mathbb{F}_{q^2}$ with $q^2$ elements.'
+
+construction:
+  type: matrix-generators
+  definition: |
+    Let $\mathbb{F}_{q^2}$ be the field with $q^2$ elements, with the automorphism $\bar{x}
+    \coloneqq x^q$ of order two, and for a matrix $A$ let $\bar{A}$ be the matrix of the
+    conjugates of its entries. For $n \geq 1$, the unitary group $\mathrm{U}_n(q)$ is the
+    group of the $n \times n$ matrices $A$ over $\mathbb{F}_{q^2}$ with
+    $\bar{A}^{\mathsf{T}}A = I$, the isometries of the Hermitian form $(u, v) \mapsto
+    \bar{u}^{\mathsf{T}}v$, written $\mathrm{GU}_n(q)$ by some authors, while the ATLAS of
+    Finite Groups writes $U_n(q)$ for its simple section. Its order is
+
+    $$|\mathrm{U}_n(q)| = q^{n(n-1)/2}\prod_{i=1}^{n}\bigl(q^i - (-1)^i\bigr)\,.$$
+
+    The determinant maps $\mathrm{U}_n(q)$ onto the cyclic group of the $q + 1$ elements
+    $\lambda \in \mathbb{F}_{q^2}$ with $\bar{\lambda}\lambda = 1$, with the special unitary
+    group $\mathrm{SU}_n(q)$ as its kernel, and the center consists of the $q + 1$ scalar
+    matrices $\lambda I$ with $\bar{\lambda}\lambda = 1$. The quotient of
+    $\mathrm{SU}_n(q)$ by its center is the projective special unitary group
+    $\mathrm{PSU}_n(q) = {}^2A_{n-1}(q^2)$, and every nondegenerate Hermitian form on
+    $\mathbb{F}_{q^2}^n$ is isometric to the standard one.
+
+order: {expression: 'q^(n*(n-1)/2)*prod(i,1,n,q^i-(-1)^i)', latex: 'q^{n(n-1)/2}\prod_{i=1}^{n}(q^i-(-1)^i)'}
+
+references: [P001001, P001301]
+
+properties:
+  - property: abelian
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $\mathrm{U}_1(q)$ is the cyclic group of the elements of norm one in
+      $\mathbb{F}_{q^2}^\times$.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: u-abelian}
+  - property: abelian
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      For $n \geq 2$ the subgroup $\mathrm{SU}_2(q) \cong \mathrm{SL}_2(q)$ acting on two
+      coordinates is not abelian.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: u-not-abelian}
+  - property: cyclic
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      A finite subgroup of the multiplicative group of a field is cyclic.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: u-cyclic}
+  - property: cyclic
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The group is not abelian for $n \geq 2$.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: u-not-cyclic}
+  - property: nilpotent
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $\mathrm{U}_1(q)$ is abelian.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: u-nilpotent}
+  - property: nilpotent
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The subgroup $\mathrm{SU}_2(q) \cong \mathrm{SL}_2(q)$ is not nilpotent.
+    references: [P001001]
+  - property: solvable
+    value: true
+    assumptions:
+      - {parameter: n, predicate: equal, value: 1}
+    justification: >-
+      The group $\mathrm{U}_1(q)$ is abelian.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: u-solvable}
+  - property: solvable
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 4}
+    justification: >-
+      For $n \geq 4$ the section $\mathrm{PSU}_n(q)$ is simple and nonabelian.
+    references: [P001001]
+  - property: simple
+    value: false
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    justification: >-
+      The center of order $q + 1 \geq 3$ is a proper nontrivial normal subgroup.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: u-not-simple}
+  - property: perfect
+    value: false
+    justification: >-
+      The determinant maps the group onto a nontrivial cyclic group of order $q + 1$.
+    references: [P001001]
+    proof: {graph: finite-classical-groups-properties, node: u-not-perfect}
+
+links:
+  Unitary group, Wikipedia: https://en.wikipedia.org/wiki/Unitary_group
+  Unitary Group, Wolfram MathWorld: https://mathworld.wolfram.com/UnitaryGroup.html
+formalization:
+  reference: P000500
+  revision: 76f1c64fd1380482de575ddb6da1e2a2fa3acae3
+  module: Catalogue.UnitaryGroupsOverFiniteFields
+  path: definitions/Catalogue/UnitaryGroupsOverFiniteFields.lean
+  declarations:
+    - name: Catalogue.UnitaryGroupsOverFiniteFields
+      lines: [40, 44]
+      source: |-
+        /-- The unitary group `U_n(q)` for `q = p^f`: the matrices `A` over the field `GaloisField p (2f)`
+        with `q^2` elements with `Āᵀ A = I`, where `x̄ := x^q`. -/
+        abbrev UnitaryGroupsOverFiniteFields (n p f : ℕ) [Fact p.Prime] : Type :=
+          ↥(UnitaryGroupsOverFiniteFields.unitary n (GaloisField p (2 * f))
+            (iterateFrobenius (GaloisField p (2 * f)) p f))
+    - name: Catalogue.UnitaryGroupsOverFiniteFields.unitary
+      lines: [15, 38]
+      source: |-
+        /-- The matrices `A ∈ GL_n(K)` with `(A.map σ)ᵀ * A = 1`, the unitary group of the Hermitian form
+        `(u, v) ↦ σ(u)ᵀ v` when `σ` is an automorphism of order two. -/
+        def UnitaryGroupsOverFiniteFields.unitary (n : ℕ) (K : Type*) [Field K] (σ : K →+* K) :
+            Subgroup (GL (Fin n) K) where
+          carrier := {A | (A.val.map σ)ᵀ * A.val = 1}
+          one_mem' := by simp
+          mul_mem' := fun {A B} hA hB => by
+            simp only [Set.mem_ofPred_eq, Units.val_mul, Matrix.map_mul, Matrix.transpose_mul] at hA hB ⊢
+            rw [Matrix.mul_assoc, ← Matrix.mul_assoc (A.val.map σ)ᵀ, hA, Matrix.one_mul, hB]
+          inv_mem' := fun {A} hA => by
+            simp only [Set.mem_ofPred_eq] at hA ⊢
+            have h1 : (A.val.map σ)ᵀ = (A⁻¹).val := by
+              calc (A.val.map σ)ᵀ = (A.val.map σ)ᵀ * (A.val * (A⁻¹).val) := by
+                    rw [← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.mul_one]
+                _ = (A⁻¹).val := by rw [← Matrix.mul_assoc, hA, Matrix.one_mul]
+            have h2 : (A.val.map σ)ᵀ * ((A⁻¹).val.map σ)ᵀ = 1 := by
+              rw [← Matrix.transpose_mul, ← Matrix.map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+                Matrix.map_one _ (map_zero σ) (map_one σ), Matrix.transpose_one]
+            rw [h1] at h2
+            have h3 : ((A⁻¹).val.map σ)ᵀ = A.val := by
+              calc ((A⁻¹).val.map σ)ᵀ = (A.val * (A⁻¹).val) * ((A⁻¹).val.map σ)ᵀ := by
+                    rw [← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mul]
+                _ = A.val := by rw [Matrix.mul_assoc, h2, Matrix.mul_one]
+            rw [h3, ← Units.val_mul, mul_inv_cancel, Units.val_one]
