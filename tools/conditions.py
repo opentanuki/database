@@ -110,11 +110,13 @@ def overlap(facts, declarations, records=None):
     return None if unknown else True
 
 
-def property_conflicts(record, records=None):
+def property_conflicts(record, records=None, reviews=()):
     """Reject established contradictions and flag possible overlaps for review."""
     warnings = []
     declarations = record.get("parameters", {})
-    for left, right in combinations(record.get("properties", []), 2):
+    properties = record.get("properties", [])
+    reviewed = reviewed_pairs(reviews, properties)
+    for (i, left), (j, right) in combinations(enumerate(properties), 2):
         if left["property"] != right["property"] or left["value"] == right["value"]:
             continue
         a, b = left.get("assumptions", []), right.get("assumptions", [])
@@ -122,6 +124,34 @@ def property_conflicts(record, records=None):
         result = overlap(a + b, declarations, records)
         if identical or result is True:
             raise ValueError(f"Conflicting values for {left['property']} under overlapping conditions")
-        if result is None:
+        if result is None and (i, j) not in reviewed:
             warnings.append(f"Review possibly overlapping conditions for {left['property']}")
     return warnings
+
+
+def reviewed_pairs(entries, properties):
+    """Resolve each reviewed pair against both complete assertions in this object."""
+    pairs = set()
+    if not isinstance(entries, (list, tuple)):
+        raise ValueError("Expected a list of disjointness reviews")
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {"property", "holds", "fails"}:
+            raise ValueError("A disjointness review needs a property and both sets of conditions")
+        sides = (entry["holds"], entry["fails"])
+        if not all(isinstance(side, list) and side for side in sides) or not any(
+                isinstance(f, dict) and f.get("predicate") == "custom" for side in sides for f in side):
+            raise ValueError("A review requires conditional assertions involving a custom condition")
+        indices = []
+        for value, field in ((True, "holds"), (False, "fails")):
+            facts = entry[field]
+            matches = [i for i, item in enumerate(properties)
+                       if item["property"] == entry["property"] and item["value"] is value
+                       and item.get("assumptions") == facts]
+            if len(matches) != 1:
+                raise ValueError(f"Stale disjointness review for {entry['property']} ({field})")
+            indices.append(matches[0])
+        pair = tuple(sorted(indices))
+        if pair in pairs:
+            raise ValueError("Duplicate disjointness review")
+        pairs.add(pair)
+    return pairs

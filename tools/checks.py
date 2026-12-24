@@ -312,14 +312,110 @@ def result_link(result, link, question, records):
     require(result["relation"] in allowed[role], f"Relation cannot serve as {role} for {question['objective']}")
 
 
+def check_software(project, records):
+    if "repository" in project:
+        source = records[project["repository"]]
+        require("repository" in source or source["type"] == "repository",
+                "Software repository must identify a source repository")
+    for kind in ("object", "map"):
+        for case in project.get("supports", {}).get(kind + "s", []):
+            subject = records[case[kind]]
+            base = subject.get("base_ring")
+            if "domain" in case:
+                require(base, "Software support with a domain requires a base ring")
+                require(base not in case.get("parameters", {}), "Specify the supported base ring only once")
+            fixed = scope(case, subject, records)
+            choices(fixed, subject["parameters"], records)
+            assumptions(case.get("assumptions", []), subject["parameters"], fixed, records)
+
+
+def architecture(value):
+    name = value.lower().replace("-", "_")
+    return {"amd64": "x86_64", "arm64": "aarch64"}.get(name, name)
+
+
+def precision(value):
+    name = value.lower()
+    return {"float": "float32", "binary32": "float32", "double": "float64", "binary64": "float64"}.get(name, name)
+
+
+def extensions(record, field="instruction_sets"):
+    return {name.lower().replace("-", "") for name in record.get(field, [])}
+
+
+def check_kernel(kernel, records):
+    impl = records[kernel["implementation"]]
+    circuit = records[kernel["circuit"]]
+    require(impl["algorithm"] == circuit["algorithm"], "Kernel and implementation use different algorithms")
+    require(impl.get("circuit", circuit["id"]) == circuit["id"], "Kernel and implementation use different circuits")
+    alg = records[impl["algorithm"]]
+    mapping = records[alg["map"]]
+    chain = [alg, impl, circuit]
+    combine(impl.get("options", {}), circuit.get("options", {}))
+    if "fallback" in kernel:
+        other = records[kernel["fallback"]["circuit"]]
+        require(other["id"] != circuit["id"], "A fallback must use a different circuit")
+        alternate = records[other["algorithm"]]
+        require(alternate["map"] == mapping["id"], "Fallback computes a different map")
+        chain.extend([alternate, other])
+    fixed = combine(*(scope(item, mapping, records) for item in chain))
+    # Restrictions on the shared map parameters apply across both evaluation paths.
+    shared = [fact for item in chain for fact in item.get("assumptions", [])
+              if fact["parameter"] in mapping["parameters"]]
+    assumptions(shared, mapping["parameters"], fixed, records)
+
+    arch = architecture(kernel["architecture"])
+    isa = extensions(kernel)
+    if "architectures" in impl:
+        require(arch in {architecture(a) for a in impl["architectures"]}, "Unsupported kernel architecture")
+    require(arch != "generic" or not isa, "A generic kernel cannot require processor extensions")
+    for feature in isa:
+        if feature.startswith(("avx", "sse")):
+            require(arch in {"x86", "x86_64"}, "x86 extension on a non-x86 kernel")
+        if feature in {"neon", "sve", "sve2"}:
+            require(arch in {"arm", "aarch64"}, "Arm extension on a non-Arm kernel")
+    require(extensions(impl) <= isa, "Kernel omits an implementation requirement")
+    if "optional_instruction_sets" in impl:
+        available = extensions(impl) | extensions(impl, "optional_instruction_sets")
+        require(isa <= available, "Unsupported kernel instruction set")
+    if "data_types" in impl:
+        require(set(map(precision, kernel["data_types"])) <= set(map(precision, impl["data_types"])),
+                "Unsupported kernel coefficient type")
+    if "symbols" in kernel:
+        require(set(kernel["symbols"]) == set(kernel["data_types"]), "Kernel symbols must cover its data types")
+
+
+def check_measured_kernel(study, participant, kernel):
+    require(participant["id"] == kernel["implementation"], "Kernel belongs to a different implementation")
+    environment = study["environment"]
+    target = architecture(kernel["architecture"])
+    if "architecture" in environment:
+        require(target in {"generic", architecture(environment["architecture"])}, "Benchmark architecture mismatch")
+    settings = participant if "instruction_sets" in participant else environment
+    if "instruction_sets" in settings:
+        require(extensions(kernel) <= extensions(settings), "Benchmark lacks a required kernel instruction set")
+    types = set(map(precision, kernel["data_types"]))
+    for field in ("input", "output"):
+        require(precision(study["arithmetic"][field]) in types, f"Unsupported kernel {field} type")
+    if "revision" in participant:
+        require(participant["revision"] == kernel["source"]["revision"], "Benchmark kernel revision mismatch")
+
+
 def benchmark(study, records, mapping, fixed):
+    circuits = {}
     for name, participant in study["implementations"].items():
         impl = records[participant["id"]]
         alg = records[impl["algorithm"]]
         require(alg["map"] == mapping["id"], f"Benchmark participant {name} computes a different map")
         choices(participant.get("options", {}), alg.get("options", {}), records,
                 mapping["parameters"] | alg.get("options", {}))
-        combine(impl.get("options", {}), participant.get("options", {}))
+        circuit = impl.get("circuit")
+        if "kernel" in participant:
+            kernel = records[participant["kernel"]]
+            check_measured_kernel(study, participant, kernel)
+            circuit = kernel["circuit"]
+        circuits[name] = records[circuit] if circuit else {}
+        combine(impl.get("options", {}), participant.get("options", {}), circuits[name].get("options", {}))
     for name, experiment in study["experiments"].items():
         values = combine(fixed, scope(experiment, mapping, records))
         rows = experiment["measurements"]
@@ -329,7 +425,17 @@ def benchmark(study, records, mapping, fixed):
             require(alias in study["implementations"], f"Unknown participant {alias} in {name}")
             impl = records[study["implementations"][alias]["id"]]
             alg = records[impl["algorithm"]]
-            combine(values, scope(impl, mapping, records), scope(alg, mapping, records))
+            chain = [impl, alg, circuits[alias]]
+            participant = study["implementations"][alias]
+            if "kernel" in participant:
+                kernel = records[participant["kernel"]]
+                if "fallback" in kernel:
+                    fallback = records[kernel["fallback"]["circuit"]]
+                    chain.extend([fallback, records[fallback["algorithm"]]])
+            selected = combine(values, *(scope(item, mapping, records) for item in chain))
+            facts = [fact for item in [study, experiment, *chain] for fact in item.get("assumptions", [])
+                     if fact["parameter"] in mapping["parameters"]]
+            assumptions(facts, mapping["parameters"], selected, records)
             both = "accuracy" in experiment and "timing" in experiment
             accuracy = (row["accuracy"] if both else row) if metrics else {}
             measured[alias] = accuracy

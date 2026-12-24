@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/kernel.schema.json",
+  "title": "Open TANUKI kernel",
+  "description": "One native routine in opentanuki/kernels. Separate routines for AVX2 and AVX-512 have distinct identifiers even when both evaluate the same circuit. Revisions and builds of the same routine keep its identifier.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "implementation", "circuit", "architecture", "data_types", "source"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/kernelId" },
+    "name": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the routine, including the processor target when it distinguishes otherwise similar routines." },
+    "slug": { "$ref": "common.schema.json#/$defs/slug", "description": "Name used in the URL of the kernel page when it differs from the identifier." },
+    "summary": { "$ref": "common.schema.json#/$defs/text", "description": "What distinguishes this routine from other ways to evaluate the same circuit." },
+    "implementation": { "$ref": "common.schema.json#/$defs/implementationId", "description": "Implementation that provides this routine." },
+    "circuit": { "$ref": "common.schema.json#/$defs/circuitId", "description": "Primary straight-line program evaluated by the routine. Its algorithm determines the map." },
+    "fallback": {
+      "description": "An alternative circuit for the same map and the rule for using it. The primary circuit's operation count excludes the test and any recomputation.",
+      "type": "object", "additionalProperties": false,
+      "required": ["circuit", "when"],
+      "properties": {
+        "circuit": { "$ref": "common.schema.json#/$defs/circuitId", "description": "Circuit used to compute the alternative result." },
+        "when": { "$ref": "common.schema.json#/$defs/text", "description": "Conditions under which the routine selects or recomputes an output with the alternative circuit." }
+      }
+    },
+    "source": {
+      "description": "Location of this routine in the Open TANUKI kernels repository.",
+      "type": "object", "additionalProperties": false,
+      "required": ["revision", "path"],
+      "properties": {
+        "revision": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$(?![\\s\\S])", "description": "Full Git commit ID of the source in opentanuki/kernels." },
+        "path": { "$ref": "common.schema.json#/$defs/relativePath", "pattern": "^kernels/", "description": "Source file relative to the root of opentanuki/kernels, including the kernels/ directory." },
+        "manifest": { "$ref": "common.schema.json#/$defs/relativePath", "description": "Path from the repository root to the build manifest, which several routines may share." }
+      }
+    },
+    "architecture": { "$ref": "common.schema.json#/$defs/text", "description": "Target processor architecture, such as x86_64 or aarch64. Use generic for portable code." },
+    "instruction_sets": { "$ref": "common.schema.json#/$defs/textList", "description": "Processor extensions required together, such as avx2 and fma. Omit this list for a routine requiring no extensions." },
+    "data_types": { "$ref": "common.schema.json#/$defs/textList", "minItems": 1, "description": "Coefficient types accepted at the routine's input and output, such as float32 and float64." },
+    "symbols": {
+      "description": "Exported function name for each coefficient type when the routine has a public entry point.",
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/text" },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/text" }
+    },
+    "abi_version": { "type": "integer", "minimum": 1, "description": "Version of the binary interface that specifies how callers pass inputs and receive outputs." },
+    "layout": { "$ref": "common.schema.json#/$defs/text", "description": "Order of coefficients in memory, including any requirements on strides." },
+    "batched": { "type": "boolean", "description": "Whether one call can evaluate a batch of independent inputs." },
+    "references": { "$ref": "common.schema.json#/$defs/references" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Further constraints on callers or details of floating-point evaluation." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "properties": { "replaced_by": { "$ref": "common.schema.json#/$defs/kernelId" } }
+    }
+  }
+}

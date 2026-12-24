@@ -60,7 +60,7 @@ The linter finds records by their location, so every YAML or JSON file in the
 repository must be a record, a file that a record refers to, or one of the
 files that define the catalogue itself:
 
-- A record lives in the directory named by the plural of its type, either as a
+- A record lives in its collection directory, such as `software/` or `kernels/`, either as a
   file named by its identifier or slug, such as `references/P000001.yml`, or as
   a file named after its type inside a directory named by its identifier or
   slug, such as `maps/quaternion-squaring/map.yml`. A file named by an
@@ -98,9 +98,15 @@ and with the files they refer to:
 - **Straight-line programs.** Inputs, constants, gate order, outputs, and
   permitted operations, both in records and in separate files, and the costs
   stated for circuits under a weighted-sum measure.
-- **Realizations and benchmarks.** The links among maps, algorithms, circuits,
-  and implementations, and the participant names, accuracy metrics, ratios,
-  and interval endpoints of benchmarks.
+- **Software and kernels.** The subjects and parameter choices in support
+  entries, featured links, matching algorithms and circuits, and processor
+  and coefficient requirements. Native source paths and commit IDs are
+  checked for form only. Reviewers check the actual code at that revision.
+- **Benchmarks.** Participants must compute the benchmark's map. A named
+  kernel must belong to the implementation, accept the input and output types,
+  and agree with any specified architecture, extensions and source revision.
+  The linter also checks participant names, accuracy metrics, ratios, and
+  interval endpoints.
 
 The linter also compares assertions of the same property with opposite values,
 which contradict each other when some case satisfies both sets of hypotheses.
@@ -111,6 +117,15 @@ characteristic 2 and noncommutative over every other nonzero ring, while
 rejecting assertions that overlap. When a custom predicate or another condition
 that it cannot evaluate leaves the overlap uncertain, it reports a warning and
 leaves the decision to a reviewer.
+
+After confirming that two sets of conditions are mutually exclusive, record
+both under the object's slug in `disjoint_conditions` in
+[vocabulary/terms.yml](../vocabulary/terms.yml). Copy the property name and
+the complete assumptions of the true assertion into `holds` and those of the
+false assertion into `fails`. For example, a group cannot both be abelian and
+have two elements that fail to commute. This review applies only to that pair.
+Changing either list invalidates the review. Other uncertain pairs still raise
+warnings, and a review cannot override a contradiction detected by the linter.
 
 ## Comparing straight-line programs exactly
 

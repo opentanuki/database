@@ -20,6 +20,7 @@ from .assessments import COLORS, accepted, assessments, associated, check_assess
 from .catalogue import ROOT, SCHEMAS, _target_ids, validate
 from .checks import combine, pin, require
 from .conditions import property_conflicts
+from .relationships import realization_links
 from .programs import OPERATION_CLASSES, check_program
 
 KINDS = sorted(SCHEMAS.keys() - {"common", "straight-line-program"})
@@ -74,8 +75,8 @@ def data_files(root):
             yield path
 
 
-# the directory of each record type is its plural
-DIRECTORIES = {kind: "families" if kind == "family" else kind + "s" for kind in KINDS}
+DIRECTORIES = {kind: kind + "s" for kind in KINDS}
+DIRECTORIES.update(family="families", software="software")
 
 
 def record_type(relative):
@@ -417,7 +418,11 @@ def check_record(kind, record, records, path):
         for census in record.get("censuses", []):
             check_census(census, records, path)
         return
-    if kind in ("map", "object", "domain"):
+    if kind == "software":
+        checks.check_software(record, records)
+    elif kind == "kernel":
+        checks.check_kernel(record, records)
+    elif kind in ("map", "object", "domain"):
         check_page(kind, record, records, path)
     elif kind in VERSIONED:
         check_definition(kind, record, records)
@@ -521,6 +526,11 @@ def lint(root=ROOT):
             questions.setdefault(problem_scope(item), set()).add(key)
     try:
         terms = load((root if (root / "vocabulary/terms.yml").is_file() else ROOT) / "vocabulary/terms.yml")
+        reviews = terms.get("disjoint_conditions", {})
+        require(isinstance(reviews, dict), "Expected disjoint conditions grouped by object slug")
+        if (root / "vocabulary/terms.yml").is_file():
+            for slug in reviews:
+                require(("object", slug) in slugs, f"Disjointness review for unknown object {slug}")
         for name, definition in (("parameter_types", "parameterType"), ("scalar_types", "scalarType")):
             require(terms[name] == SCHEMAS["common"]["$defs"][definition]["enum"], f"Outdated {name}")
         gates = SCHEMAS["straight-line-program"]["$defs"]["gate"]["properties"]["op"]["enum"]
@@ -553,7 +563,9 @@ def lint(root=ROOT):
                 warnings.extend(f"{relative} — {msg}" for msg in vocabulary(kind, record, terms))
             check_record(kind, record, records, path)
             if kind in ("map", "domain", "object"):
-                warnings.extend(f"{relative} — {msg}" for msg in property_conflicts(record, records))
+                reviews = (terms or {}).get("disjoint_conditions", {}) if kind == "object" else {}
+                warnings.extend(f"{relative} — {msg}" for msg in
+                                property_conflicts(record, records, reviews.get(record["slug"], [])))
         except ERRORS as error:
             errors.append(f"{relative} — {error_text(error)}")
     for name, graph in graphs.items():
@@ -561,6 +573,14 @@ def lint(root=ROOT):
             TopologicalSorter(graph).prepare()
         except CycleError as error:
             errors.append(f"Cycle in {name} — {error.args[1]}")
+    if not errors:
+        links = realization_links(records)
+        for key, (kind, path) in sources.items():
+            if kind in ("object", "map"):
+                for field in ("software", "kernels"):
+                    for target in records[key].get("featured_" + field, []):
+                        if target not in links.get(key, {}).get(field, []):
+                            errors.append(f"{path.relative_to(root)} — Unrelated featured {field} entry {target}")
     return records, errors, warnings
 
 
@@ -568,13 +588,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", type=Path, default=ROOT)
     parser.add_argument("--strict", action="store_true", help="Fail on warnings as well as errors.")
-    parser.add_argument("--status", action="store_true", help="Show object and map overview colors after validation.")
+    display = parser.add_mutually_exclusive_group()
+    display.add_argument("--links", metavar="ID", help="Print the computational links for a record as JSON.")
+    display.add_argument("--status", action="store_true", help="Show object and map overview colors after validation.")
     args = parser.parse_args()
     records, errors, warnings = lint(args.root)
     for label, messages in [("error", errors), ("warning", warnings)]:
         for msg in messages:
             print(f"{label}: {msg}", file=sys.stderr)
-    print(f"{len(records)} records, {len(errors)} errors, {len(warnings)} warnings")
+    print(f"{len(records)} records, {len(errors)} errors, {len(warnings)} warnings",
+          file=sys.stderr if args.links else sys.stdout)
+    if args.links and not errors:
+        if args.links not in records:
+            parser.error(f"Unknown record {args.links}")
+        print(json.dumps(realization_links(records).get(args.links, {}), indent=2, sort_keys=True))
     if args.status and not errors:
         for key, item in records.items():
             if isinstance(key, str) and key[0] in ("M", "O"):

@@ -5,15 +5,16 @@ the theoretical complexity and practical efficiency of
 computing multilinear and polynomial maps, such as quaternion multiplication. It
 records the maps and the objects they act on, the rules for counting the cost
 of a computation, the proved and conjectured bounds on that cost, and the
-algorithms, circuits, software, checks, and benchmarks behind those bounds. This
+algorithms, circuits, software, implementations, kernels, checks, and benchmarks behind those bounds. This
 repository holds the records that the website displays, together with the JSON
 schemas that define their format and the tools that check them.
 
 ## Repository layout
 
-Each type of record has its own directory, named by the plural of the type, such
-as `maps/` for maps and `references/` for cited sources, while the remaining
-directories define and check those records:
+Each record type has its own directory, such as `maps/`, `software/`, or
+`kernels/`. See [Software, implementations and kernels](docs/catalogue.md#software-implementations-and-kernels)
+for an example of how to link a project to the routines it provides.
+The remaining directories define and check the records.
 
 - `schemas/` holds a JSON schema for each record type, together with
   `common.schema.json` for the definitions that they share.

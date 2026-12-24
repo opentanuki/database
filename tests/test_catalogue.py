@@ -273,6 +273,21 @@ class AuditCases(unittest.TestCase):
         square["definition"]["operation"] = "squaring"
         self.assertFalse(validator("map").is_valid(square))
 
+    def test_disjointness_reviews_match_both_assertions(self):
+        from tools.conditions import property_conflicts
+        obj = load("objects/affine-quasigroups/object.yml")
+        reviews = load("vocabulary/terms.yml")["disjoint_conditions"][obj["slug"]]
+        self.assertTrue(property_conflicts(obj))
+        self.assertEqual(property_conflicts(obj, reviews=reviews), [])
+        self.assertTrue(property_conflicts(obj, reviews=reviews[:-1]))
+        changed = deepcopy(reviews)
+        changed[0]["fails"][0]["condition"] = "A different hypothesis."
+        with self.assertRaisesRegex(ValueError, "Stale disjointness review"):
+            property_conflicts(obj, reviews=changed)
+        obj["properties"].extend([dict(property="associative", value=v) for v in (True, False)])
+        with self.assertRaisesRegex(ValueError, "Conflicting values"):
+            property_conflicts(obj, reviews=reviews)
+
     def test_integer_ranges(self):
         from tools.conditions import overlap
         declarations = {"n": {"type": "positive-integer"}}

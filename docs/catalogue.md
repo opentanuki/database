@@ -41,7 +41,9 @@ and it lives in the directory named after that type:
 | Result | `R` | `results/` | One claim about that cost, with its evidence |
 | Algorithm | `A` | `algorithms/` | A procedure for computing a map |
 | Circuit | `C` | `circuits/` | A fixed sequence of arithmetic operations realizing an algorithm |
-| Implementation | `I` | `implementations/` | Software realizing an algorithm |
+| Software | `S` | `software/` | A library, application, or other software project |
+| Implementation | `I` | `implementations/` | Code realizing an algorithm, standalone or part of a project |
+| Kernel | `K` | `kernels/` | A particular native routine in `opentanuki/kernels` |
 | Verification | `V` | `verifications/` | A replayable check of other records |
 | Benchmark | `B` | `benchmarks/` | Measurements of the speed or accuracy of implementations |
 | Reference | `P` | `references/` | A cited source |
@@ -540,6 +542,103 @@ which is `established` when a proof or derivation is supplied or cited and
 `conjectured` otherwise, and the catalogue's `review` of the claim, and only
 accepted, established results contribute to the best known bounds. Algorithms
 and circuits carry a review status as well, which is `unreviewed` when omitted.
+
+## Software, implementations and kernels
+
+An algorithm names one map. Each circuit names one algorithm and fixes the
+order of its arithmetic operations. Write its inputs, gates and outputs in the
+record or supply a separate straight-line program. The gate arguments give
+the edges of the circuit graph. The map is recoverable from the algorithm.
+
+A software record describes a project. A program can support quaternion
+multiplication even when the particular algorithm it uses is unknown. For
+example, the following project documents support for real quaternions and
+their product in release 2.0.
+
+```yaml
+# software/example/software.yml
+id: S000001
+name: Example
+slug: example
+type: library
+summary: Arithmetic on quaternion arrays.
+supports:
+  objects:
+    - {object: O000004, domain: D000001, version: '2.0'}
+  maps:
+    - {map: M000001, domain: D000001, version: '2.0'}
+```
+
+Support for a map links the project to the objects used by that map. Support
+for an object alone says nothing about which of its maps the project computes.
+Use `parameters` and `assumptions` on a support entry to describe a narrower
+case. The object or map declares the available parameters.
+
+An implementation records code that evaluates a particular algorithm. A single
+file may have an implementation record even when it belongs to no project.
+When the project is known, put its identifier in `software`. This also links
+the project to the algorithm's map, so only add an explicit support entry if
+it conveys more information.
+
+```yaml
+# implementations/I000001.yml
+id: I000001
+name: Example quaternion product
+slug: example-product
+summary: Multiplies two arrays of real quaternions in the Hamilton basis.
+algorithm: A000001
+circuit: C000001
+software: S000001
+language: C
+source: {reference: P000001, path: kernels/quaternion-multiplication}
+architectures: [x86_64]
+optional_instruction_sets: [avx2, avx512f]
+data_types: [float64]
+```
+
+A kernel identifies one native routine in `opentanuki/kernels`. Give the AVX2
+and AVX-512 routines separate records even if they share an implementation,
+circuit, and build manifest. A new build of the same routine keeps its ID.
+The source path starts at the root of that repository. The following
+identifiers, paths and commit are illustrative.
+
+```yaml
+# kernels/K000001.yml
+id: K000001
+name: example-product-avx2
+implementation: I000001
+circuit: C000001
+architecture: x86_64
+instruction_sets: [avx2]
+data_types: [float64]
+source:
+  revision: abcdef0123456789abcdef0123456789abcdef01
+  path: kernels/quaternion-multiplication/example-product-avx2.c
+```
+
+The kernel always names its primary circuit. The implementation may leave
+`circuit` unspecified if it provides several circuits for the same algorithm.
+For a guarded evaluation, record the alternative circuit in `fallback.circuit`
+and describe the decision in `fallback.when`. Both circuits must compute the
+same map. Account separately for the decision and any extra computation.
+
+A benchmark participant always names an implementation. Add `kernel` when the
+routine that ran is known. For example, these two participants compare two
+routines within the same implementation.
+
+```yaml
+implementations:
+  narrow: {id: I000001, kernel: K000001, instruction_sets: [avx2]}
+  wide: {id: I000001, kernel: K000002, instruction_sets: [avx512f]}
+```
+
+Run `python -m tools.lint --links M000001` to inspect a map's links as JSON.
+For a validated record index, `tools.relationships.realization_links(records)`
+returns the links for all records involved in these computations. Reverse
+lists contain distinct IDs in sorted order. Missing lists are empty. A
+circuit's `kernels` identifies its primary routines and `fallback_for` lists
+routines that may invoke it as an alternative. Use `featured_software` on an
+object or map and `featured_kernels` on a map to highlight existing links.
 
 ## Verifications
 

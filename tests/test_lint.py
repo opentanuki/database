@@ -9,6 +9,7 @@ from pathlib import Path
 from tools.assessments import COLORS, status_for
 from tools.catalogue import ROOT
 from tools.lint import lint, load
+from tools.relationships import realization_links
 
 
 class CatalogueGraph(unittest.TestCase):
@@ -17,13 +18,21 @@ class CatalogueGraph(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.data = {}
-        for path in ["maps/quaternion-multiplication/map.yml", "maps/quaternion-squaring/map.yml",
-                     "objects/quaternions/object.yml", "domains/real-numbers/domain.yml",
-                     "domains/integers/domain.yml", "references/P000002.yml",
-                     "families/hypercomplex-algebras/family.yml", "families/cayley-dickson-algebras/family.yml"]:
+        # Keep the fixture closed under references even as the live articles acquire
+        # new cross-links. The full catalogue is exercised by test_repository.
+        for path in ["domains/real-numbers/domain.yml", "domains/integers/domain.yml", "references/P000002.yml"]:
             self.data[path] = load(ROOT / path)
-        self.square = self.data["maps/quaternion-squaring/map.yml"]
-        self.obj = self.data["objects/quaternions/object.yml"]
+
+        def example(path, *fields):
+            source = load(ROOT / path)
+            self.data[path] = {key: source[key] for key in
+                               ("id", "name", "slug", "summary", "parameters", "tags", "base_ring", *fields)}
+            return self.data[path]
+
+        self.obj = example("objects/quaternions/object.yml", "construction", "dimension", "basis")
+        example("maps/quaternion-multiplication/map.yml", "kind", "inputs", "output", "definition")
+        self.square = example("maps/quaternion-squaring/map.yml", "kind", "inputs", "output",
+                              "definition", "polynomial", "operation")
         self.code = load(ROOT / "maps/quaternion-squaring/square.yml")
         self.data["maps/quaternion-squaring/square.yml"] = self.code
         self.model = dict(id="MOD000001", version=1, name="Arithmetic", slug="arithmetic",
@@ -160,11 +169,13 @@ class CatalogueGraph(unittest.TestCase):
     def add_census(self):
         """The census of two-dimensional algebras over F_2, with its parent family and field."""
         family = load(ROOT / "families/two-dimensional-algebras/family.yml")
+        family.pop("references", None)
         family["censuses"] = family["censuses"][:1]
         self.data["families/two-dimensional-algebras/family.yml"] = family
         for name in ("census-2d-f2.csv.gz", "census-2d.c"):
             self.data[f"families/two-dimensional-algebras/{name}"] = (ROOT / "families/two-dimensional-algebras" / name).read_bytes()
         self.data["families/small-finite-field-algebras/family.yml"] = load(ROOT / "families/small-finite-field-algebras/family.yml")
+        self.data["families/small-finite-field-algebras/family.yml"].pop("references", None)
         for q in (2, 3):
             self.data[f"domains/finite-field-{q}/domain.yml"] = load(ROOT / f"domains/finite-field-{q}/domain.yml")
         return family, family["censuses"][0]
@@ -282,6 +293,129 @@ class CatalogueGraph(unittest.TestCase):
         self.check("does not verify")
         self.result["dependencies"] = ["R000001"]
         self.check("Cycle in dependencies")
+
+    def add_kernels(self):
+        self.project = dict(id="S000001", name="Example", slug="example", type="library",
+                            summary="Quaternion operations.")
+        self.data["software/example/software.yml"] = self.project
+        self.impl.update(software="S000001", language="C", architectures=["x86-64"],
+                         data_types=["float64"], optional_instruction_sets=["avx2", "avx512f"])
+        self.bench["environment"]["architecture"] = "AMD64"
+        for i, (alias, isa) in enumerate([("a", "avx2"), ("b", "avx512f")], 1):
+            key = f"K{i:06}"
+            self.data[f"kernels/{key}.yml"] = dict(
+                id=key, name=f"square-{isa}", implementation="I000001", circuit="C000001",
+                source=dict(revision="a" * 40, path=f"kernels/square/{isa}.c"),
+                architecture="x86_64", instruction_sets=[isa], data_types=["float64"])
+            self.bench["implementations"][alias].update(kernel=key, instruction_sets=[isa.upper()])
+        self.kernel = self.data["kernels/K000001.yml"]
+
+    def test_kernel_navigation(self):
+        self.add_kernels()
+        self.square["featured_software"] = self.obj["featured_software"] = ["S000001"]
+        self.square["featured_kernels"] = ["K000002"]
+        records = self.check()
+        links = realization_links(records)
+        self.assertEqual(links, realization_links(dict(reversed(list(records.items())))))
+        for key in ("M000002", "A000001", "C000001", "I000001", "S000001", "B000001"):
+            self.assertEqual(links[key]["kernels"], ["K000001", "K000002"])
+        self.assertEqual(links["K000001"], dict(algorithm="A000001", map="M000002", circuit="C000001",
+                         implementation="I000001", software="S000001", benchmarks=["B000001"]))
+        self.assertEqual(links["O000004"]["software"], ["S000001"])
+        self.assertEqual(links["S000001"]["maps"], ["M000002"])
+        self.assertNotIn("kernels", records["C000001"])
+        # A comparison with an unlabelled routine must not credit every kernel.
+        del self.bench["implementations"]["b"]["kernel"]
+        links = realization_links(self.check())
+        self.assertNotIn("benchmarks", links["K000002"])
+
+    def test_software_without_known_implementation(self):
+        self.add_kernels()
+        del self.impl["software"]
+        self.project["supports"] = dict(objects=[dict(object="O000004", domain="D000001")],
+                                        maps=[dict(map="M000001", version="2.0")])
+        self.obj["featured_software"] = ["S000001"]
+        links = realization_links(self.check())
+        self.assertEqual(links["M000001"]["software"], ["S000001"])
+        self.assertNotIn("software", links["M000002"])
+        self.square["featured_software"] = ["S000001"]
+        self.check("Unrelated featured software")
+        del self.square["featured_software"]
+        support = self.project["supports"]["objects"][0]
+        support["parameters"] = {"n": 3}
+        self.check("Undeclared parameter or option n")
+        del support["parameters"]
+        support["assumptions"] = [dict(parameter="R", predicate="characteristic-equal", value=2)]
+        self.check("Characteristic conflict")
+        self.project["supports"]["maps"][0]["map"] = "M999999"
+        self.check("missing record M999999")
+
+    def test_kernel_cardinality(self):
+        self.add_kernels()
+        self.data["circuits/alternate/circuit.yml"] = dict(self.circuit, id="C000002", slug="alternate",
+                                                file="alt.yml")
+        self.data["circuits/alternate/alt.yml"] = self.code
+        self.kernel["circuit"] = "C000002"
+        self.check("use different circuits")
+        del self.impl["circuit"]
+        self.check()
+        alternate = dict(self.algorithm, id="A000002", slug="other")
+        del alternate["featured_implementations"]
+        self.data["algorithms/A000002.yml"] = alternate
+        self.data["circuits/alternate/circuit.yml"]["algorithm"] = "A000002"
+        self.check("use different algorithms")
+        self.kernel["circuit"] = "C000001"
+        self.kernel["fallback"] = dict(circuit="C000002", when="Recompute small outputs.")
+        links = realization_links(self.check())
+        self.assertEqual(links["C000002"]["fallback_for"], ["K000001"])
+        self.assertNotIn("kernels", links["C000002"])
+        alternate["map"] = "M000001"
+        self.check("Fallback computes a different map")
+        self.kernel["fallback"]["circuit"] = "C000001"
+        self.check("fallback must use a different circuit")
+        del self.kernel["circuit"]
+        self.check("'circuit' is a required property")
+
+    def test_kernel_constraints(self):
+        self.add_kernels()
+        for patch, error in [
+            (dict(implementation="I999999"), "missing record I999999"),
+            (dict(circuit="C999999"), "missing record C999999"),
+            (dict(architecture="aarch64"), "Unsupported kernel architecture"),
+            (dict(instruction_sets=["neon"]), "Arm extension"),
+            (dict(instruction_sets=["sse2"]), "Unsupported kernel instruction set"),
+            (dict(data_types=["float32"]), "Unsupported kernel coefficient type"),
+            (dict(symbols={"float32": "square"}), "symbols must cover"),
+            (dict(source=dict(path="../outside.c", revision="a" * 40)), "source.path"),
+            (dict(source=dict(path="kernels/square.c", revision="main")), "source.revision"),
+            (dict(map="M000001"), "Additional properties"),
+        ]:
+            with self.subTest(patch=patch):
+                self.data["kernels/K000001.yml"] = dict(self.kernel, **patch)
+                self.check(error)
+        self.data["kernels/K000001.yml"] = self.kernel
+        self.data["maps/quaternion-multiplication/map.yml"]["featured_kernels"] = ["K000001"]
+        self.check("Unrelated featured kernels")
+
+    def test_benchmark_kernel_consistency(self):
+        self.add_kernels()
+        self.data["implementations/I000002.yml"] = dict(self.impl, id="I000002", slug="other")
+        participant = self.bench["implementations"]["a"]
+        for patch, error in [
+            (dict(kernel="K999999"), "missing record K999999"),
+            (dict(id="I000002"), "different implementation"),
+            (dict(instruction_sets=["sse2"]), "lacks a required kernel instruction set"),
+            (dict(revision="b" * 40), "revision mismatch"),
+        ]:
+            with self.subTest(patch=patch):
+                self.bench["implementations"]["a"] = dict(participant, **patch)
+                self.check(error)
+        self.bench["implementations"]["a"] = participant
+        self.bench["environment"]["architecture"] = "arm64"
+        self.check("Benchmark architecture mismatch")
+        self.bench["environment"]["architecture"] = "x86-64"
+        self.bench["arithmetic"]["input"] = "float32"
+        self.check("Unsupported kernel input type")
 
     def test_implementation_chain(self):
         self.data["algorithms/A000002.yml"] = dict(self.algorithm, id="A000002", slug="other")

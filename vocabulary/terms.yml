@@ -211,3 +211,233 @@ identifier_types:
 - isbn
 - zbmath
 - mr
+
+# These pairs of hypotheses cannot hold together. Each review applies only
+# to the named object, property and exact hypotheses on both assertions.
+# A changed condition needs a fresh review. See docs/validation.md.
+disjoint_conditions:
+  affine-quasigroup-algebras:
+    - property: associative
+      holds:
+        - {parameter: a, predicate: custom, condition: $a = b = 1$}
+      fails:
+        - {parameter: a, predicate: custom, condition: $a \neq 1$ or $b \neq 1$}
+        - {parameter: R, predicate: nonzero-ring}
+    - property: commutative
+      holds:
+        - {parameter: a, predicate: custom, condition: $a = b$}
+      fails:
+        - {parameter: a, predicate: custom, condition: $a \neq b$}
+        - {parameter: R, predicate: nonzero-ring}
+  affine-quasigroups:
+    - property: commutative
+      holds:
+        - {parameter: a, predicate: custom, condition: $a = b$}
+      fails:
+        - {parameter: a, predicate: custom, condition: $a \neq b$}
+    - property: associative
+      holds:
+        - {parameter: a, predicate: custom, condition: $a = b = 1$}
+      fails:
+        - {parameter: a, predicate: custom, condition: $a \neq 1$ or $b \neq 1$}
+    - property: unital
+      holds:
+        - {parameter: a, predicate: custom, condition: $a = b = 1$}
+      fails:
+        - {parameter: a, predicate: custom, condition: $a \neq 1$ or $b \neq 1$}
+  alexander-quandle-algebras:
+    - property: commutative
+      holds:
+        - {parameter: phi, predicate: custom, condition: phi(a) + phi(a) = a for every a in A.}
+      fails:
+        - {parameter: phi, predicate: custom, condition: phi(a) + phi(a) is not a for some a in A.}
+    - property: associative
+      holds:
+        - {parameter: phi, predicate: custom, condition: phi is the identity of A.}
+      fails:
+        - {parameter: phi, predicate: custom, condition: phi is not the identity of A.}
+  algebras-with-structure-constants:
+    - property: commutative
+      holds:
+        - {parameter: c, predicate: custom, condition: '$c_{ijk} = c_{jik}$ for all $i, j, k$.'}
+      fails:
+        - {parameter: c, predicate: custom, condition: '$c_{ijk} \neq c_{jik}$ for some $i, j, k$.'}
+    - property: associative
+      holds:
+        - {parameter: c, predicate: custom, condition: '$\sum_m c_{ijm} c_{mkl} = \sum_m c_{jkm} c_{iml}$ for all $i, j, k, l$.'}
+      fails:
+        - {parameter: c, predicate: custom, condition: '$\sum_m c_{ijm} c_{mkl} \neq \sum_m c_{jkm} c_{iml}$ for some $i, j, k, l$.'}
+    - property: unital
+      holds:
+        - {parameter: c, predicate: custom, condition: 'Some $u \in R^d$ has $\sum_i u_i c_{ijk} = \sum_i u_i c_{jik}$ equal to $1$ when $j = k$ and to $0$ otherwise.'}
+      fails:
+        - {parameter: c, predicate: custom, condition: 'No $u \in R^d$ has $\sum_i u_i c_{ijk} = \sum_i u_i c_{jik}$ equal to $1$ when $j = k$ and to $0$ otherwise.'}
+  chein-loop-algebras:
+    - property: associative
+      holds:
+        - {parameter: G, predicate: custom, condition: $G$ is abelian}
+      fails:
+        - {parameter: G, predicate: custom, condition: $G$ is not abelian}
+        - {parameter: R, predicate: nonzero-ring}
+    - property: commutative
+      holds:
+        - {parameter: G, predicate: custom, condition: every element of $G$ has order at most two}
+      fails:
+        - {parameter: G, predicate: custom, condition: some element of $G$ has order greater than two}
+        - {parameter: R, predicate: nonzero-ring}
+  chein-loops:
+    - property: associative
+      holds:
+        - {parameter: G, predicate: custom, condition: $G$ is abelian}
+      fails:
+        - {parameter: G, predicate: custom, condition: $G$ is not abelian}
+    - property: commutative
+      holds:
+        - {parameter: G, predicate: custom, condition: every element of $G$ has order at most two}
+      fails:
+        - {parameter: G, predicate: custom, condition: some element of $G$ has order greater than two}
+  code-loop-algebras:
+    - property: associative
+      holds:
+        - {parameter: C, predicate: custom, condition: every three codewords of $C$ meet in an even number of coordinates}
+      fails:
+        - {parameter: C, predicate: custom, condition: some three codewords of $C$ meet in an odd number of coordinates}
+        - {parameter: R, predicate: nonzero-ring}
+    - property: commutative
+      holds:
+        - {parameter: C, predicate: custom, condition: every two codewords of $C$ meet in a number of coordinates divisible by four}
+      fails:
+        - {parameter: C, predicate: custom, condition: some two codewords of $C$ meet in a number of coordinates congruent to two modulo four}
+        - {parameter: R, predicate: nonzero-ring}
+  code-loops:
+    - property: associative
+      holds:
+        - {parameter: C, predicate: custom, condition: every three codewords of $C$ meet in an even number of coordinates}
+      fails:
+        - {parameter: C, predicate: custom, condition: some three codewords of $C$ meet in an odd number of coordinates}
+    - property: commutative
+      holds:
+        - {parameter: C, predicate: custom, condition: every two codewords of $C$ meet in a number of coordinates divisible by four}
+      fails:
+        - {parameter: C, predicate: custom, condition: some two codewords of $C$ meet in a number of coordinates congruent to two modulo four}
+  conjugation-quandle-algebras:
+    - property: associative
+      holds:
+        - {parameter: G, predicate: custom, condition: $G$ is abelian}
+      fails:
+        - {parameter: G, predicate: custom, condition: G is not abelian.}
+  cyclic-group-algebras:
+    - property: semisimple
+      holds:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: invertible, value: {expression: n}}
+      fails:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R divides n.}
+  dihedral-group-algebras:
+    - property: semisimple
+      holds:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: invertible, value: {expression: 2*N}}
+      fails:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: 2N is zero in R.}
+  dihedral-quandle-algebras:
+    - property: commutative
+      holds:
+        - {parameter: n, predicate: custom, condition: $n$ is $1$ or $3$}
+      fails:
+        - {parameter: n, predicate: custom, condition: $n$ is neither $1$ nor $3$}
+  dihedral-quandles:
+    - property: commutative
+      holds:
+        - {parameter: n, predicate: custom, condition: $n$ is $1$ or $3$}
+      fails:
+        - {parameter: n, predicate: custom, condition: $n$ is neither $1$ nor $3$}
+  finite-abelian-group-algebras:
+    - property: semisimple
+      holds:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R does not divide the order of the group.}
+      fails:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R divides the order of the group.}
+  group-algebras:
+    - property: semisimple
+      holds:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R does not divide the order of G.}
+      fails:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R divides the order of G.}
+  nilcoxeter-algebras:
+    - property: commutative
+      holds:
+        - {parameter: W, predicate: custom, condition: W is abelian.}
+      fails:
+        - {parameter: W, predicate: custom, condition: W is not abelian.}
+  products-of-matrix-algebras:
+    - property: commutative
+      holds:
+        - {parameter: sizes, predicate: custom, condition: Every size $n_l$ is at most 1.}
+      fails:
+        - {parameter: sizes, predicate: custom, condition: Some size $n_l$ is at least 2.}
+        - {parameter: R, predicate: nonzero-ring}
+  radical-square-zero-path-algebras:
+    - property: commutative
+      holds:
+        - {parameter: Q, predicate: custom, condition: Every arrow of Q is a loop.}
+      fails:
+        - {parameter: Q, predicate: custom, condition: Some arrow of Q joins two distinct vertices.}
+  sandwich-matrix-algebras:
+    - property: unital
+      holds:
+        - {parameter: P, predicate: custom, condition: $a = b$ and $P$ is invertible.}
+      fails:
+        - {parameter: a, predicate: not-equal, value: {expression: b}}
+        - {parameter: R, predicate: nonzero-ring}
+    - property: unital
+      holds:
+        - {parameter: P, predicate: custom, condition: $a = b$ and $P$ is invertible.}
+      fails:
+        - {parameter: P, predicate: custom, condition: $a = b$ and $P$ is not invertible.}
+    - property: commutative
+      holds:
+        - {parameter: a, predicate: equal, value: 1}
+        - {parameter: b, predicate: equal, value: 1}
+      fails:
+        - {parameter: P, predicate: custom, condition: '$P \ne 0$, and $a \ge 2$ or $b \ge 2$.'}
+    - property: commutative
+      holds:
+        - {parameter: P, predicate: custom, condition: $P = 0$.}
+      fails:
+        - {parameter: P, predicate: custom, condition: '$P \ne 0$, and $a \ge 2$ or $b \ge 2$.'}
+  symmetric-group-algebras:
+    - property: semisimple
+      holds:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R is 0 or greater than n.}
+      fails:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R is positive and at most n.}
+  wreath-product-group-algebras:
+    - property: semisimple
+      holds:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R does not divide the order of the wreath product.}
+      fails:
+        - {parameter: R, predicate: field}
+        - {parameter: R, predicate: custom, condition: The characteristic of R divides the order of the wreath product.}
+    - property: commutative
+      holds:
+        - {parameter: G, predicate: custom, condition: 'n = 1 and G is abelian, or n = 2 and G is trivial.'}
+      fails:
+        - {parameter: R, predicate: nonzero-ring}
+        - {parameter: G, predicate: custom, condition: '$n \geq 3$, or $n = 2$ and $G$ is nontrivial, or $n = 1$ and $G$ is not abelian.'}
+  wreath-rook-monoid-algebras:
+    - property: commutative
+      holds:
+        - {parameter: n, predicate: at-most, value: 1}
+        - {parameter: G, predicate: custom, condition: $G$ is abelian.}
+      fails:
+        - {parameter: G, predicate: custom, condition: $G$ is not abelian.}

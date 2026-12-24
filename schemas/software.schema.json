@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/software.schema.json",
+  "title": "Open TANUKI software",
+  "description": "A library, application, or other software project. Its documentation may establish which objects and operations it supports even when the algorithms it uses are unknown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "slug", "summary", "type"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/softwareId" },
+    "name": { "$ref": "common.schema.json#/$defs/text", "description": "Name used by the project." },
+    "slug": { "$ref": "common.schema.json#/$defs/slug", "description": "Name used in the URL of the software page." },
+    "summary": { "$ref": "common.schema.json#/$defs/text", "description": "What the software computes and who it is intended for." },
+    "type": {
+      "enum": ["library", "application", "computer-algebra-system", "framework", "package", "service", "other"],
+      "description": "Primary way the software is used, such as a library called from other programs or a standalone application."
+    },
+    "repository": { "$ref": "common.schema.json#/$defs/referenceId", "description": "Reference identifying the project's source repository." },
+    "homepage": { "$ref": "common.schema.json#/$defs/url", "description": "Main page of the project." },
+    "documentation": { "$ref": "common.schema.json#/$defs/url", "description": "User guide or API documentation." },
+    "languages": { "$ref": "common.schema.json#/$defs/textList", "description": "Languages in which the software is written." },
+    "bindings": { "$ref": "common.schema.json#/$defs/textList", "description": "Languages from which users can call the software." },
+    "license": { "$ref": "common.schema.json#/$defs/text", "description": "License covering the software, preferably an SPDX expression." },
+    "authors": { "$ref": "common.schema.json#/$defs/contributors", "description": "People or organizations credited by the project." },
+    "installation": { "$ref": "common.schema.json#/$defs/text", "description": "How to obtain and install the software." },
+    "supports": {
+      "description": "Objects the software can represent and maps it can evaluate. List each supported case separately when the available domains, parameters, or releases differ. Implementations that name this project already link it to their maps.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "objects": {
+          "description": "Objects that the software can work with. An entry here makes no claim about which operations are available.",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/support", "required": ["object"], "not": {"required": ["map"]} }
+        },
+        "maps": {
+          "description": "Operations provided by the software, including those whose implementation has no separate record.",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/support", "required": ["map"], "not": {"required": ["object"]} }
+        }
+      }
+    },
+    "references": { "$ref": "common.schema.json#/$defs/references" },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "notes": { "$ref": "common.schema.json#/$defs/text", "description": "Other details about availability or use." },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "properties": { "replaced_by": { "$ref": "common.schema.json#/$defs/softwareId" } }
+    }
+  },
+  "$defs": {
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "object": { "$ref": "common.schema.json#/$defs/objectId" },
+        "map": { "$ref": "common.schema.json#/$defs/mapId" },
+        "domain": { "$ref": "common.schema.json#/$defs/domainId", "description": "Scalar domain for this case, assigned to the object's or map's base ring." },
+        "parameters": { "$ref": "common.schema.json#/$defs/parameterValues", "description": "Values of the object's or map's parameters for this case." },
+        "assumptions": { "$ref": "common.schema.json#/$defs/assumptions", "description": "Further conditions on the parameters under which support is available." },
+        "version": { "$ref": "common.schema.json#/$defs/text", "description": "Release or range of releases for which this support is documented." },
+        "notes": { "$ref": "common.schema.json#/$defs/text", "description": "How to use this feature and any limitations, such as a restriction to machine precision." }
+      }
+    }
+  }
+}
