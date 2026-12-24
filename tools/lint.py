@@ -4,6 +4,7 @@ import argparse
 import csv
 import gzip
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -368,20 +369,16 @@ def holds(fact, values):
     return tests.get(op)
 
 
-def character_sums(entry, order, values, where):
+def character_sums(entry, order, params, values, where):
     """The class number counts the characters, and the squares of the degrees add up to the order."""
     def count(value):
-        n = checks.number(value, values.keys() | entry_names(value), values)
+        n = checks.number(value, params, values)
         require(n is not None and n.denominator == 1 and n >= 0, f"{where}: {value} is not a nonnegative integer")
         return int(n)
     pairs = [(count(d["degree"]), count(d["multiplicity"])) for d in entry["degrees"]]
     require(sum(m for _, m in pairs) == count(entry["class_number"]),
             f"{where}: the multiplicities do not add up to the class number")
     require(sum(m * d * d for d, m in pairs) == count(order), f"{where}: the squared degrees do not add up to the order")
-
-
-def entry_names(value):
-    return set(checks.variables(checks.parse(value["expression"]))) if isinstance(value, dict) else set()
 
 
 def check_characters(record, records):
@@ -397,19 +394,19 @@ def check_characters(record, records):
             kinds = [SAMPLES.get(params[n]["type"]) for n in names]
             tested = 0
             if all(kinds):
-                for point in __import__("itertools").product(*kinds):
+                for point in itertools.product(*kinds):
                     values = dict(zip(names, point))
                     decided = [holds(f, values) for f in facts]
                     if None in decided or not all(decided):
                         continue
-                    character_sums(case, order, values, f"characters at {values}")
+                    character_sums(case, order, params, values, f"characters at {values}")
                     tested += 1
                     if tested == 60:
                         break
         for member in case.get("values", []):
             values = member["parameters"]
             require(all(holds(f, values) is not False for f in facts), f"{values} does not satisfy the entry's conditions")
-            character_sums(member, order, values, f"characters at {values}")
+            character_sums(member, order, params, values, f"characters at {values}")
 
 
 def check_record(kind, record, records, path):

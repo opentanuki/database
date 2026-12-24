@@ -200,9 +200,12 @@ assumptions:
 The first assumption states that 2 has a multiplicative inverse in `R`, which is
 stronger than excluding characteristic 2, since the integers have
 characteristic 0 and 2 has no inverse there. The predicate `in-domain` states
-membership in a family or class of domains, and `custom` covers any other
-condition, which is then stated in words in `condition` and must be checked by a
-reviewer before a claim is applied to another case.
+membership in a family or class of domains. The predicate `congruent` fixes the
+remainder of an integer parameter, as in `{parameter: q, predicate: congruent,
+value: 1, modulus: 4}` for q ≡ 1 (mod 4), so that the tools can decide it. The
+predicate `custom` covers any other condition, which is then stated in words in
+`condition` and must be checked by a reviewer before a claim is applied to
+another case.
 
 ## Numerical formulas
 
@@ -300,6 +303,33 @@ The first command accepts a census code or the coefficients in code order, and
 the second needs numpy. Censuses cover dimension two over the fields with at
 most nine elements and dimension three over the field with two elements.
 Larger cases are recorded only through bounds on whole families.
+
+### Characters of finite groups
+
+The complexity of a finite group's algebra depends on its irreducible complex
+characters, so the record of a finite group gives them in `characters`. Each
+entry covers the parameters that satisfy its assumptions and states the number
+of conjugacy classes, which is also the number of irreducible characters, and
+the character degrees with their multiplicities. The dihedral groups need two
+entries because their characters depend on the parity of n:
+
+```yaml
+characters:
+  - assumptions:
+      - {parameter: n, predicate: congruent, value: 0, modulus: 2}
+    class_number: {expression: '(n+6)/2', latex: '(n+6)/2'}
+    degrees:
+      - {degree: 1, multiplicity: 4}
+      - {degree: 2, multiplicity: {expression: '(n-2)/2', latex: '(n-2)/2'}}
+    references: [P000871]
+```
+
+A family whose degrees have no closed form, such as the symmetric groups, whose
+characters are indexed by the partitions of n, describes them in `description`
+and lists exact data for some members in `values`. The linter checks that the
+multiplicities add up to the class number and that the squared degrees, counted
+with multiplicity, add up to the order of the group. It checks every listed
+member and the formulas at small parameter values where the assumptions hold.
 
 ## Maps
 
