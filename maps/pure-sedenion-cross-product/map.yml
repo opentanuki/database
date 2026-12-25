@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003706
+kind: multilinear
+name: Cross product of pure sedenions
+slug: pure-sedenion-cross-product
+symbol: 'u \times v'
+
+summary: >-
+  The cross product of the coordinates of two pure sedenions, the imaginary part of their product.
+
+tags:
+  - algebra
+  - hypercomplex
+  - cayley-dickson
+  - nonassociative-algebra
+
+operation: cross-product
+objects: [O000011]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, including rings in which 2 is not invertible.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    dimension: 15
+    basis: [e_1, e_2, e_3, e_4, e_5, e_6, e_7, e_8, e_9, e_10, e_11, e_12, e_13, e_14, e_15]
+    description: A pure sedenion, given by its coordinates in $e_1, \ldots, e_{15}$.
+  - symbol: v
+    dimension: 15
+    basis: [e_1, e_2, e_3, e_4, e_5, e_6, e_7, e_8, e_9, e_10, e_11, e_12, e_13, e_14, e_15]
+    description: A pure sedenion, given by its coordinates in $e_1, \ldots, e_{15}$.
+output:
+  dimension: 15
+  basis: [e_1, e_2, e_3, e_4, e_5, e_6, e_7, e_8, e_9, e_10, e_11, e_12, e_13, e_14, e_15]
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $u = u_1 e_1 + \cdots + u_{15} e_{15}$ and $v = v_1 e_1 + \cdots + v_{15} e_{15}$ for
+    two pure sedenions. In the basis of the sedenions, $e_i e_j = s(i, j)\, e_{i \oplus j}$ with a
+    sign $s(i, j) = \pm 1$, where $\oplus$ is the bitwise exclusive or, and
+    $s(j, i) = -s(i, j)$ for distinct $i, j \ge 1$. The cross product of $u$ and $v$ is the
+    imaginary part of their product:
+  expression: >-
+    u \times v \coloneqq \operatorname{Im}(uv) = \sum_{1 \le i < j \le 15} s(i, j)\, (u_i v_j - u_j v_i)\, e_{i \oplus j}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000018
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the product of two pure sedenions followed by the projection to the imaginary part.
+  - type: restriction-of
+    map: M000623
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: invertible, value: 2}
+    description: >-
+      When $2$ is invertible in $R$, it is half the commutator of two pure sedenions, since
+      $\operatorname{Im}(vu) = -\operatorname{Im}(uv)$ and the real part of the commutator vanishes.
+  - type: restriction-of
+    map: M003707
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the cross product of two pure trigintaduonions in the span of $e_1, \ldots, e_{15}$,
+      whose value stays in that span, since $e_0, \ldots, e_{15}$ span the sedenions inside the
+      trigintaduonions.
+
+references: [P000304]
+
+links:
+  Sedenion, Wikipedia: https://en.wikipedia.org/wiki/Sedenion
+formalization:
+  reference: P000500
+  module: Catalogue.Sedenions
+  path: definitions/Catalogue/Sedenions.lean
+  declarations:
+    - name: Catalogue.pureSedenionCrossProduct
+      lines: [63, 66]
+      source: |-
+        /-- The cross product of pure sedenions `u × v := Im(uv)` on their coordinates in `e_1, …, e_15`. -/
+        noncomputable def pureSedenionCrossProduct (R : Type*) [CommRing R] :
+            (Fin 15 → R) →ₗ[R] (Fin 15 → R) →ₗ[R] (Fin 15 → R) :=
+          cayleyDicksonCrossProduct 4 R
+    - name: Catalogue.cayleyDicksonCrossProduct
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [111, 116]
+      source: |-
+        /-- The cross product `u × v := Im(uv)` of pure elements of `A_n` on their coordinates in
+        `e_1, …, e_{2^n - 1}`. -/
+        noncomputable def cayleyDicksonCrossProduct (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (2 ^ n - 1) → R) →ₗ[R] (Fin (2 ^ n - 1) → R) →ₗ[R] (Fin (2 ^ n - 1) → R) :=
+          ((LinearMap.mul R (CayleyDicksonAlgebras n R)).compl₁₂ (CayleyDicksonAlgebras.ofPure n R)
+            (CayleyDicksonAlgebras.ofPure n R)).compr₂ (CayleyDicksonAlgebras.imPart n R)
+    - name: Catalogue.CayleyDicksonAlgebras.ofPure
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [90, 102]
+      source: |-
+        /-- The pure element `u_1 e_1 + ⋯ + u_{2^n - 1} e_{2^n - 1}` of `A_n` with coordinates `u` in
+        `e_1, …, e_{2^n - 1}`, where `u i` is the coordinate of `e_{i + 1}`. -/
+        def CayleyDicksonAlgebras.ofPure (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (2 ^ n - 1) → R) →ₗ[R] CayleyDicksonAlgebras n R where
+          toFun u := fun k : Fin (2 ^ n) =>
+            if h : (k : ℕ) = 0 then 0 else u ⟨k - 1, by have := k.isLt; omega⟩
+          map_add' u v := StructAlg.ext fun k => by
+            change (if h : (k : ℕ) = 0 then 0 else (u + v) _) =
+              (if h : (k : ℕ) = 0 then 0 else u _) + (if h : (k : ℕ) = 0 then 0 else v _)
+            split_ifs <;> simp
+          map_smul' c u := StructAlg.ext fun k => by
+            change (if h : (k : ℕ) = 0 then 0 else (c • u) _) = c * (if h : (k : ℕ) = 0 then 0 else u _)
+            split_ifs <;> simp
+    - name: Catalogue.CayleyDicksonAlgebras.imPart
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [104, 109]
+      source: |-
+        /-- The imaginary part of an element of `A_n`, its coordinates in `e_1, …, e_{2^n - 1}`. -/
+        def CayleyDicksonAlgebras.imPart (n : ℕ) (R : Type*) [CommRing R] :
+            CayleyDicksonAlgebras n R →ₗ[R] (Fin (2 ^ n - 1) → R) where
+          toFun x := fun i => x ⟨i + 1, by have := i.isLt; omega⟩
+          map_add' _ _ := rfl
+          map_smul' _ _ := rfl

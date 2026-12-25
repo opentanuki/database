@@ -41,8 +41,12 @@ SIGNS = model("MOD000011", "straight-line-programs-counted-signs", operations=OP
 PRODUCTS = model("MEAS000003", "products")
 ADDITIONS = model("MEAS000004", "additions")
 TOTAL = model("MEAS000006", "total-operations")
+# version 2 of total operations is defined under dyadic programs with divisions as well
+TOTAL_V2 = dict(TOTAL, version=2)
 WITH_DIVISIONS = model("MEAS000007", "total-operations-with-divisions")
 NONSCALAR_OPERATIONS = model("MEAS000008", "nonscalar-operations")
+# version 2 of nonscalar operations counts a reciprocal as one division
+NONSCALAR_OPERATIONS_V2 = dict(NONSCALAR_OPERATIONS, version=2)
 RANK = model("MEAS000001", "tensor-rank")
 
 # the quaternion inverse q -> conj(q) / N(q), with a quotient for each coordinate
@@ -585,6 +589,23 @@ class ExtendedCosts(unittest.TestCase):
         with self.assertRaisesRegex(circuits.CircuitError, "the weight 3"):
             self.cost(QUATERNION_INVERSE.replace("n = u + v", "n = u + 3*v"), DIVISIONS, WITH_DIVISIONS)
 
+    def test_total_operations_v2(self):
+        # under dyadic programs with divisions, version 2 of total operations equals total operations with divisions
+        for text, value in ((QUATERNION_INVERSE, 11), (RECIPROCAL_INVERSE, 12), (FUSED, 7), (KARATSUBA, 8)):
+            with self.subTest(value=value):
+                self.assertEqual(self.cost(text, DIVISIONS, TOTAL_V2), value)
+                self.assertEqual(self.cost(text, DIVISIONS, WITH_DIVISIONS), value)
+        # under the other models it agrees with version 1
+        scaled = HEADER + "x = 2*a0 - a1\nc0 = x * b0\nm = a1 * b1\nc1 = -m\n"
+        for text, rules in ((KARATSUBA, SEPARATED), (KARATSUBA, OPERATIONS), (scaled, OPERATIONS), (scaled, SIGNS),
+                            (scaled, DYADIC), (FUSED, DYADIC)):
+            with self.subTest(model=rules["id"]):
+                self.assertEqual(self.cost(text, rules, TOTAL_V2), self.cost(text, rules, TOTAL))
+        with self.assertRaisesRegex(circuits.CircuitError, "line 10: MOD000004 allows no division"):
+            self.cost(QUATERNION_INVERSE, DYADIC, TOTAL_V2)
+        with self.assertRaisesRegex(circuits.CircuitError, "no rule evaluates MEAS000006 v2 under MOD000013"):
+            self.cost(QUATERNION_INVERSE, NONSCALAR, TOTAL_V2)
+
     def test_nonscalar(self):
         self.assertEqual(self.cost(QUATERNION_INVERSE, NONSCALAR, NONSCALAR_OPERATIONS), 8)
         self.assertEqual(self.cost(FUSED, NONSCALAR, NONSCALAR_OPERATIONS), 4)
@@ -594,6 +615,12 @@ class ExtendedCosts(unittest.TestCase):
         with self.assertRaisesRegex(circuits.CircuitError, "line 10: MEAS000008 v1 does not state whether a "
                                                            "reciprocal 1 / x counts"):
             self.cost(RECIPROCAL_INVERSE, NONSCALAR, NONSCALAR_OPERATIONS)
+        # version 2 counts the reciprocal as one division, besides the eight products
+        self.assertEqual(self.cost(RECIPROCAL_INVERSE, NONSCALAR, NONSCALAR_OPERATIONS_V2), 9)
+        self.assertEqual(self.cost("input x\noutput z\nz = 1 / x\n", NONSCALAR, NONSCALAR_OPERATIONS_V2), 1)
+        for text in (QUATERNION_INVERSE, FUSED):
+            self.assertEqual(self.cost(text, NONSCALAR, NONSCALAR_OPERATIONS_V2),
+                             self.cost(text, NONSCALAR, NONSCALAR_OPERATIONS))
         # the model itself permits a reciprocal, as a division of the constant 1
         program = circuits.parse(RECIPROCAL_INVERSE)
         circuits.conforms(program, circuits.analyze(program), NONSCALAR)

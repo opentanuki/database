@@ -22,6 +22,7 @@ from .checks import combine, pin, require
 from .conditions import property_conflicts
 from .relationships import realization_links
 from .programs import OPERATION_CLASSES, check_program
+from .questions import check_question, check_theorem
 
 KINDS = sorted(SCHEMAS.keys() - {"common", "straight-line-program"})
 VERSIONED = {"model", "measure"}
@@ -523,6 +524,12 @@ def check_record(kind, record, records, path, context=None):
         require(len(fields) == len(set(fields)), "A family has at most one census for each field")
         for census in record.get("censuses", []):
             check_census(census, records, path)
+        return
+    if kind == "question":
+        check_question(record)
+        return
+    if kind == "theorem":
+        check_theorem(record, records)
         return
     if kind == "software":
         checks.check_software(record, records)

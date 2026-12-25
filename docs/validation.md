@@ -103,6 +103,14 @@ and with the files they refer to:
   entries, featured links, matching algorithms and circuits, and processor
   and coefficient requirements. Native source paths and commit IDs are
   checked for form only. Reviewers check the actual code at that revision.
+- **Questions and theorems.** The coordinates of a question are among its
+  variables. Each formula in a theorem's region uses the coordinates alone and
+  is nondecreasing in them, and the region is closed upward, closed downward,
+  or a box. A witness bounds every coordinate within the least values of the
+  variables, and beside an upward closure its region starts at the upper
+  bounds of the coordinates. A theorem's domains match the scalars of its
+  question, and a formalization cites a declaration and a revision together,
+  or neither and notes on what remains.
 - **Benchmarks.** Participants must compute the benchmark's map. A named
   kernel must belong to the implementation, accept the input and output types,
   and agree with any specified architecture, extensions and source revision.

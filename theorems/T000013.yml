@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../schemas/theorem.schema.json
+
+id: T000013
+question: QM000001
+name: An explicit pair of integer tensors
+statement: >-
+  Let $K$ be $\mathbb{Q}$, $\mathbb{R}$, or $\mathbb{C}$, and let $r$ and $s$
+  be integers with $r, s \ge 2069$. Then there are tensors $T$ and $T'$
+  over $K$ with $\operatorname{R}(T) = r$, $\operatorname{R}(T') = s$, and
+  $\operatorname{R}(T \oplus T') < r + s$.
+verdict: fails
+region:
+  - {expression: 'min(r, s)', relation: at-least, value: 2069}
+domains: [D000015, D000001, D000013]
+witness:
+  description: >-
+    The pair consists of two explicit tensors $T_1$ and $T_2$ with integer
+    entries. Over each of $\mathbb{Q}$, $\mathbb{R}$, and $\mathbb{C}$, they
+    satisfy $2056 \le \operatorname{R}(T_i) \le 2069$ for $i = 1, 2$ and
+    $4085 \le \operatorname{R}(T_1 \oplus T_2) \le 4111$. Hence
+    $\operatorname{R}(T_1 \oplus T_2) \le 4111 < 4112 \le \operatorname{R}(T_1) + \operatorname{R}(T_2)$.
+  bounds:
+    r: {at_least: 2056, at_most: 2069}
+    s: {at_least: 2056, at_most: 2069}
+    t: {at_least: 4085, at_most: 4111}
+evidence:
+  - role: formalization
+    citation:
+      reference: P000500
+      path: lean/OpenTanuki/Additivity/ExplicitPair/AgreementSystem.lean
+      notes: >-
+        The Lean proof is not yet complete. The main theorem of this module
+        derives the rank bounds and the failure of additivity over the
+        rational, real, and complex numbers from one hypothesis that remains
+        to be proved.
+notes: >-
+  Padding the two tensors with unit tensors, as in the upward closure of the
+  question, raises their ranks to any values $r, s \ge 2069$ and keeps the
+  failure of additivity. The theorem is not yet proved in Lean.

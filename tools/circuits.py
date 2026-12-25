@@ -1137,8 +1137,10 @@ MEASURE_RULES = {
     ("MEAS000003", 1, "products"): "products",
     ("MEAS000004", 1, "additions"): "additions",
     ("MEAS000006", 1, "total-operations"): "total",
+    ("MEAS000006", 2, "total-operations"): "total-and-divisions",
     ("MEAS000007", 1, "total-operations-with-divisions"): "total-with-divisions",
     ("MEAS000008", 1, "nonscalar-operations"): "nonscalar",
+    ("MEAS000008", 2, "nonscalar-operations"): "nonscalar-and-reciprocals",
 }
 DYADIC_FORMS = frozenset({"dyadic", "dyadic-separated", "dyadic-affine", "dyadic-unit-affine", "dyadic-unit-quadratic",
                           "dyadic-divisions"})
@@ -1261,15 +1263,17 @@ def operations(program, analysis, permitted):
     return counts
 
 
-def nonscalar_operations(program, measure):
+def nonscalar_operations(program, measure, reciprocals):
     """The multiplications and divisions of two values that both depend on the inputs: products, fused multiply-adds,
-    and quotients, since the format gives no product, quotient, or fused factor a constant argument. The measure does
-    not say whether a reciprocal 1 / x, which divides a constant by such a value, counts, so a reciprocal fails."""
-    for line in program.lines:
-        if line.is_reciprocal:
-            raise CircuitError(line.number, f"{measure['id']} v{measure['version']} does not state whether a "
-                                            f"reciprocal 1 / x counts, so no rule evaluates it")
-    return sum(line.is_product or line.is_fma or line.is_quotient for line in program.lines)
+    and quotients, since the format gives no product, quotient, or fused factor a constant argument. A reciprocal
+    1 / x divides a constant by such a value, and it counts as one division when reciprocals is true; otherwise the
+    measure does not say whether it counts, and a reciprocal fails."""
+    if not reciprocals:
+        for line in program.lines:
+            if line.is_reciprocal:
+                raise CircuitError(line.number, f"{measure['id']} v{measure['version']} does not state whether a "
+                                                f"reciprocal 1 / x counts, so no rule evaluates it")
+    return sum(line.is_product or line.is_fma or line.divides for line in program.lines)
 
 
 def cost(program, analysis, model, measure, resolve=None, domain=()):
@@ -1301,19 +1305,21 @@ def cost(program, analysis, model, measure, resolve=None, domain=()):
     if form in DYADIC_FORMS:
         gates = dyadic_gates(program, analysis, form)
         counts = {"products": analysis.products, "additions": gates}
+        # total-and-divisions extends total to the programs with divisions, where it equals total-with-divisions
         if form == "dyadic-divisions":
-            counts["total-with-divisions"] = analysis.products + gates + analysis.divisions
+            total = analysis.products + gates + analysis.divisions
+            counts["total-with-divisions"] = counts["total-and-divisions"] = total
         else:
-            counts["total"] = analysis.products + gates
+            counts["total"] = counts["total-and-divisions"] = analysis.products + gates
         if quantity in counts:
             return Fraction(counts[quantity])
-    if form in ("operations", "operations-with-signs") and quantity == "total":
+    if form in ("operations", "operations-with-signs") and quantity in ("total", "total-and-divisions"):
         operations(program, analysis, model.get("operations", []))
         total = analysis.products + analysis.additions_and_subtractions + analysis.scalar_multiplications
         return Fraction(total + (analysis.negations if form == "operations-with-signs" else 0))
-    if form == "nonscalar" and quantity == "nonscalar":
+    if form == "nonscalar" and quantity in ("nonscalar", "nonscalar-and-reciprocals"):
         operations(program, analysis, model.get("operations", []))
-        return Fraction(nonscalar_operations(program, measure))
+        return Fraction(nonscalar_operations(program, measure, quantity == "nonscalar-and-reciprocals"))
     raise CircuitError(None, f"no rule evaluates {measure['id']} v{measure['version']} under "
                              f"{model['id']} v{model['version']} on a circuit file")
 

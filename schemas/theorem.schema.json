@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/theorem.schema.json",
+  "title": "Open TANUKI theorem answering a question",
+  "description": "One theorem that answers a question record on a region of its coordinates, over stated scalar domains, either by proving the property for every case in the region or by proving that it fails for some case at every point of the region, together with the sources and the evidence behind it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "question", "name", "statement", "verdict", "evidence"],
+  "if": { "properties": { "verdict": { "const": "holds" } }, "required": ["verdict"] },
+  "then": { "required": ["region"], "properties": { "witness": false } },
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/theoremId" },
+    "question": {
+      "$ref": "common.schema.json#/$defs/questionId",
+      "description": "Identifier of the question that the theorem answers."
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Short title naming the cases that the theorem settles, such as 'One summand of rank at most 2'."
+    },
+    "statement": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Full statement of the theorem in Markdown and LaTeX, in the form 'Let ... Then ...', which introduces every object before the formula that uses it."
+    },
+    "verdict": {
+      "description": "Answer on the region: holds when every case whose coordinates lie in the region has the property, and fails when, for every point of the region, some case with those coordinates fails it. A theorem that fails without a region states only that some case fails.",
+      "enum": ["holds", "fails"]
+    },
+    "region": {
+      "description": "Points of the coordinate space that the theorem decides, as a conjunction of comparisons, each between a nondecreasing formula in the coordinates of the question and an integer. Either all comparisons use at-least, or all use at-most, or each compares a single coordinate, so that the region is closed upward, closed downward, or a box. Whether it contains or meets a range of points then follows from the values of its formulas at the corners of the range.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expression", "relation", "value"],
+        "properties": {
+          "expression": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^(?=.*[A-Za-z0-9])[A-Za-z0-9_ +*/^(),.-]+$(?![\\s\\S])",
+            "format": "tanuki-expression",
+            "description": "Formula in the coordinates of the question, built from coordinates and nonnegative numbers with +, *, min, and max alone so that it is nondecreasing in every coordinate, such as min(r, s) or r + s."
+          },
+          "relation": {
+            "description": "Comparison of the formula with the value: at-most and at-least for inclusive bounds, and exactly for equality.",
+            "enum": ["at-most", "at-least", "exactly"]
+          },
+          "value": {
+            "type": "integer",
+            "description": "Integer that the formula is compared with, such as 8 in min(r, s) <= 8."
+          }
+        }
+      }
+    },
+    "domains": {
+      "$ref": "common.schema.json#/$defs/domains",
+      "description": "Scalar domains over which the theorem holds, omitted when it holds over every domain of the kind that the question names, such as every field."
+    },
+    "witness": {
+      "description": "Bounds on the variables of a failing case whose coordinates are known only within bounds, such as an explicit pair of tensors with bracketed ranks, from which the points that may hold a copy of it are read.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "bounds"],
+      "properties": {
+        "description": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "The failing case, in Markdown and LaTeX."
+        },
+        "bounds": {
+          "description": "Inclusive lower and upper bounds on variables of the question, keyed by their names and including every coordinate.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at_least", "at_most"],
+            "properties": {
+              "at_least": { "type": "integer", "description": "Least value that the variable may take." },
+              "at_most": { "type": "integer", "description": "Greatest value that the variable may take." }
+            }
+          }
+        }
+      }
+    },
+    "evidence": { "$ref": "common.schema.json#/$defs/evidence" },
+    "annotations": {
+      "description": "Remarks about the theorem that other sources make without changing its verdict, such as a preprint that disputes a lemma used in its proof, each located in its source and explained in notes.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/locatedCitation", "required": ["notes"] }
+    },
+    "references": {
+      "$ref": "common.schema.json#/$defs/references",
+      "description": "Sources consulted for background, as distinct from those that support the theorem in evidence."
+    },
+    "notes": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Remarks on the scope of the theorem, its proof, or its relation to other theorems, in Markdown and LaTeX."
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "properties": { "replaced_by": { "$ref": "common.schema.json#/$defs/theoremId" } }
+    }
+  }
+}

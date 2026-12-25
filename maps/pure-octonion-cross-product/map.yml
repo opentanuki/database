@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003705
+kind: multilinear
+name: Cross product of pure octonions
+slug: pure-octonion-cross-product
+symbol: 'u \times v'
+aliases:
+  - Seven-dimensional cross product
+
+summary: >-
+  The seven-dimensional cross product of the coordinates of two pure octonions, the imaginary part of their product.
+
+tags:
+  - algebra
+  - hypercomplex
+  - cayley-dickson
+  - nonassociative-algebra
+
+operation: cross-product
+objects: [O000010]
+
+parameters:
+  R:
+    type: commutative-unital-ring
+    description: The base ring, including rings in which 2 is not invertible.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    dimension: 7
+    basis: [e_1, e_2, e_3, e_4, e_5, e_6, e_7]
+    description: A pure octonion, given by its coordinates in $e_1, \ldots, e_7$.
+  - symbol: v
+    dimension: 7
+    basis: [e_1, e_2, e_3, e_4, e_5, e_6, e_7]
+    description: A pure octonion, given by its coordinates in $e_1, \ldots, e_7$.
+output:
+  dimension: 7
+  basis: [e_1, e_2, e_3, e_4, e_5, e_6, e_7]
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $u = u_1 e_1 + \cdots + u_7 e_7$ and $v = v_1 e_1 + \cdots + v_7 e_7$ for two pure
+    octonions. In the basis of the octonions, $e_a e_b = e_c = -e_b e_a$ for the seven triples
+    $(a, b, c)$ equal to $(1, 2, 3)$, $(1, 4, 5)$, $(1, 7, 6)$, $(2, 4, 6)$, $(2, 5, 7)$,
+    $(3, 4, 7)$, and $(3, 6, 5)$ and for their cyclic permutations, twenty-one triples in all.
+    The cross product of $u$ and $v$ is the imaginary part of their product, a sum over these
+    triples:
+  expression: >-
+    u \times v \coloneqq \operatorname{Im}(uv) = \sum_{(a, b, c)} (u_a v_b - u_b v_a)\, e_c\,.
+
+relationships:
+  - type: restriction-of
+    map: M000017
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the product of two pure octonions followed by the projection to the imaginary part.
+  - type: restriction-of
+    map: M000617
+    bindings: {R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: invertible, value: 2}
+    description: >-
+      When $2$ is invertible in $R$, it is half the commutator of two pure octonions, since
+      $\operatorname{Im}(vu) = -\operatorname{Im}(uv)$ and the real part of the commutator vanishes.
+  - type: restriction-of
+    map: M003706
+    bindings: {R: {parameter: R}}
+    description: >-
+      It is the cross product of two pure sedenions in the span of $e_1, \ldots, e_7$, whose
+      value stays in that span, since $e_0, \ldots, e_7$ span the octonions inside the sedenions.
+
+references: [P000304]
+
+links:
+  Seven-dimensional cross product, Wikipedia: https://en.wikipedia.org/wiki/Seven-dimensional_cross_product
+  Octonion § Commutator and cross product, Wikipedia: https://en.wikipedia.org/wiki/Octonion#Commutator_and_cross_product
+formalization:
+  reference: P000500
+  module: Catalogue.Octonions
+  path: definitions/Catalogue/Octonions.lean
+  declarations:
+    - name: Catalogue.pureOctonionCrossProduct
+      lines: [63, 66]
+      source: |-
+        /-- The cross product of pure octonions `u × v := Im(uv)` on their coordinates in `e_1, …, e_7`. -/
+        noncomputable def pureOctonionCrossProduct (R : Type*) [CommRing R] :
+            (Fin 7 → R) →ₗ[R] (Fin 7 → R) →ₗ[R] (Fin 7 → R) :=
+          cayleyDicksonCrossProduct 3 R
+    - name: Catalogue.cayleyDicksonCrossProduct
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [111, 116]
+      source: |-
+        /-- The cross product `u × v := Im(uv)` of pure elements of `A_n` on their coordinates in
+        `e_1, …, e_{2^n - 1}`. -/
+        noncomputable def cayleyDicksonCrossProduct (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (2 ^ n - 1) → R) →ₗ[R] (Fin (2 ^ n - 1) → R) →ₗ[R] (Fin (2 ^ n - 1) → R) :=
+          ((LinearMap.mul R (CayleyDicksonAlgebras n R)).compl₁₂ (CayleyDicksonAlgebras.ofPure n R)
+            (CayleyDicksonAlgebras.ofPure n R)).compr₂ (CayleyDicksonAlgebras.imPart n R)
+    - name: Catalogue.CayleyDicksonAlgebras.ofPure
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [90, 102]
+      source: |-
+        /-- The pure element `u_1 e_1 + ⋯ + u_{2^n - 1} e_{2^n - 1}` of `A_n` with coordinates `u` in
+        `e_1, …, e_{2^n - 1}`, where `u i` is the coordinate of `e_{i + 1}`. -/
+        def CayleyDicksonAlgebras.ofPure (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (2 ^ n - 1) → R) →ₗ[R] CayleyDicksonAlgebras n R where
+          toFun u := fun k : Fin (2 ^ n) =>
+            if h : (k : ℕ) = 0 then 0 else u ⟨k - 1, by have := k.isLt; omega⟩
+          map_add' u v := StructAlg.ext fun k => by
+            change (if h : (k : ℕ) = 0 then 0 else (u + v) _) =
+              (if h : (k : ℕ) = 0 then 0 else u _) + (if h : (k : ℕ) = 0 then 0 else v _)
+            split_ifs <;> simp
+          map_smul' c u := StructAlg.ext fun k => by
+            change (if h : (k : ℕ) = 0 then 0 else (c • u) _) = c * (if h : (k : ℕ) = 0 then 0 else u _)
+            split_ifs <;> simp
+    - name: Catalogue.CayleyDicksonAlgebras.imPart
+      module: Catalogue.CayleyDicksonAlgebras
+      path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+      lines: [104, 109]
+      source: |-
+        /-- The imaginary part of an element of `A_n`, its coordinates in `e_1, …, e_{2^n - 1}`. -/
+        def CayleyDicksonAlgebras.imPart (n : ℕ) (R : Type*) [CommRing R] :
+            CayleyDicksonAlgebras n R →ₗ[R] (Fin (2 ^ n - 1) → R) where
+          toFun x := fun i => x ⟨i + 1, by have := i.isLt; omega⟩
+          map_add' _ _ := rfl
+          map_smul' _ _ := rfl

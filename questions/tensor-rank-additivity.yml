@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../schemas/question.schema.json
+
+id: QM000001
+name: Additivity of tensor rank
+slug: tensor-rank-additivity
+measure: {id: MEAS000001, version: 1}
+scalars: field
+statement: >-
+  Let $K$ be a field, and let $T \in K^{a} \otimes K^{b} \otimes K^{c}$ and
+  $T' \in K^{a'} \otimes K^{b'} \otimes K^{c'}$ be nonzero tensors of order
+  three. Their direct sum $T \oplus T'$ is the tensor in
+  $K^{a+a'} \otimes K^{b+b'} \otimes K^{c+c'}$ that has $T$ and $T'$ as
+  diagonal blocks and zeros elsewhere. For vectors $u_i$, $v_i$, and $w_i$
+  over $K$, the tensor rank
+  $\operatorname{R}(T) \coloneqq \min\{r : T = \sum_{i=1}^{r} u_i \otimes v_i \otimes w_i\}$
+  is the least number of tensors of rank one whose sum is $T$. Joining
+  decompositions of $T$ and $T'$ gives
+  $\operatorname{R}(T \oplus T') \le \operatorname{R}(T) + \operatorname{R}(T')$.
+  Is $\operatorname{R}(T \oplus T') = \operatorname{R}(T) + \operatorname{R}(T')$
+  for every such pair?
+variables:
+  r:
+    symbol: '\operatorname{R}(T)'
+    description: Rank of the first summand $T$.
+    minimum: 1
+  s:
+    symbol: "\\operatorname{R}(T')"
+    description: Rank of the second summand $T'$.
+    minimum: 1
+  t:
+    symbol: "\\operatorname{R}(T \\oplus T')"
+    description: Rank of the direct sum $T \oplus T'$.
+    minimum: 1
+coordinates: [r, s]
+upward_closure:
+  statement: >-
+    Let $T$ and $T'$ be tensors over a field $K$, and let $a$ and $b$ be
+    natural numbers. For the standard basis $e_1, \dots, e_a$ of $K^a$, let
+    $\langle a \rangle \coloneqq \sum_{i=1}^{a} e_i \otimes e_i \otimes e_i$ be
+    the unit tensor of size $a$. Then
+    $\operatorname{R}(T \oplus \langle a \rangle) = \operatorname{R}(T) + a$.
+    Moreover, if
+    $\operatorname{R}(T \oplus T') < \operatorname{R}(T) + \operatorname{R}(T')$,
+    then the padded summands $T \oplus \langle a \rangle$ and
+    $T' \oplus \langle b \rangle$ again have a direct sum of rank less than
+    the sum of their ranks.
+  evidence:
+    - role: formalization
+      citation:
+        reference: P000500
+        revision: 468d4c60923fd11c1f32e4797f70ce76df2495e6
+        path: lean/OpenTanuki/Tensor/Additivity.lean
+        declaration: OpenTanuki.tensorRank_directSum_unit_lt
+        lines: [502, 511]
+        notes: Padding keeps a failure of additivity.
+    - role: formalization
+      citation:
+        reference: P000500
+        revision: 468d4c60923fd11c1f32e4797f70ce76df2495e6
+        path: lean/OpenTanuki/Tensor/Additivity.lean
+        declaration: OpenTanuki.tensorRank_directSum_unit_gap
+        lines: [475, 488]
+        notes: Padding raises the ranks by the sizes of the unit tensors and keeps the rank saved by the direct sum.
+    - role: formalization
+      citation:
+        reference: P000500
+        revision: 468d4c60923fd11c1f32e4797f70ce76df2495e6
+        path: lean/OpenTanuki/Tensor/Additivity.lean
+        declaration: OpenTanuki.tensorRank_directSum_unit
+        lines: [459, 465]
+        notes: A unit tensor of size $a$ raises the rank of every tensor by $a$.
+references: [P001900]
+notes: >-
+  Strassen posed the question in 1973 as Vermutung 3 of a paper on avoiding
+  divisions, for tensors over an infinite field. Shitov showed in 2019 that
+  the answer is negative over every infinite field. His tensors exist only for
+  a generic choice of parameters, however, and he gives no bound on their
+  ranks. The question that remains open is therefore for which ranks of the
+  summands additivity holds.

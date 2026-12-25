@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentanuki.com/schemas/v1/question.schema.json",
+  "title": "Open TANUKI question about a measure",
+  "description": "A yes-or-no question about a measure over all inputs of a given kind, such as whether tensor rank is additive under direct sums over a field. Numerical coordinates, such as the ranks of the two summands, index its cases, so that theorem records can answer it region by region.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "slug", "measure", "scalars", "statement", "variables", "coordinates"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/questionId" },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Short title for the question, such as 'Additivity of tensor rank'."
+    },
+    "slug": {
+      "$ref": "common.schema.json#/$defs/slug",
+      "description": "Name used in the URL of the question's page."
+    },
+    "measure": {
+      "$ref": "common.schema.json#/$defs/measureReference",
+      "description": "Measure that the question is about, in a stated version, such as tensor rank."
+    },
+    "scalars": {
+      "$ref": "common.schema.json#/$defs/scalarType",
+      "description": "Kind of scalar domain over which the question is posed, such as field, so that a theorem holds over every such domain unless it lists the domains it covers."
+    },
+    "statement": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Full statement of the question in Markdown and LaTeX, which introduces every object before the formula that uses it and ends with the question itself."
+    },
+    "variables": {
+      "description": "Integer quantities attached to each case of the question, such as the ranks of two summands and of their direct sum, keyed by the names under which regions and witnesses refer to them.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symbol", "description", "minimum"],
+        "properties": {
+          "symbol": {
+            "$ref": "common.schema.json#/$defs/text",
+            "description": "LaTeX notation for the quantity without math delimiters, such as \\operatorname{R}(T)."
+          },
+          "description": {
+            "$ref": "common.schema.json#/$defs/text",
+            "description": "Meaning of the quantity in a case of the question."
+          },
+          "minimum": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Least value of the quantity among the cases that the question considers, such as 1 for the rank of a nonzero tensor."
+          }
+        }
+      }
+    },
+    "coordinates": {
+      "description": "Variables that index the cases, in the order of the axes of a table of them, such as the ranks of the first and the second summand; theorem regions are written in these variables alone.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/identifier" }
+    },
+    "upward_closure": {
+      "description": "Theorem that failures are closed under increasing the coordinates: if some case with coordinates x fails the property, then for every point y with each coordinate at least that of x, some case with coordinates y fails it as well. A failing case then decides every point above its coordinates, and a failing case whose coordinates are known only within bounds decides every point above their upper bounds.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "evidence"],
+      "properties": {
+        "statement": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "The theorem in Markdown and LaTeX, including the construction that raises the coordinates of a failing case."
+        },
+        "evidence": { "$ref": "common.schema.json#/$defs/evidence" }
+      }
+    },
+    "references": {
+      "$ref": "common.schema.json#/$defs/references",
+      "description": "Sources that pose the question or discuss its history."
+    },
+    "notes": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "History of the question and its connections with related questions, in Markdown and LaTeX."
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "contributors": { "$ref": "common.schema.json#/$defs/catalogueContributors" },
+    "lifecycle": {
+      "$ref": "common.schema.json#/$defs/lifecycle",
+      "properties": { "replaced_by": { "$ref": "common.schema.json#/$defs/questionId" } }
+    }
+  }
+}

@@ -13,7 +13,8 @@ and it is best read through once before writing a first record and consulted
 section by section afterwards. It begins with how the record types fit together
 and how records are identified and revised, then covers the parameters and
 formulas that most records share, and goes on through maps, the rules for
-counting costs, the problems and results built on them, and the algorithms,
+counting costs, the problems and results built on them, the questions about a
+measure as a whole and the theorems that answer them, and the algorithms,
 circuits, software, and verifications behind those results, ending with the
 progress assessments shown on overview pages. The
 [quaternions](../objects/quaternions/object.yml) and [quaternion
@@ -40,6 +41,8 @@ and it lives in the directory named after that type:
 | Measure | `MEAS` | `measures/` | What a computation costs and how costs are compared |
 | Problem | `Q` | `problems/` | One question about the cost of computing a map |
 | Result | `R` | `results/` | One claim about that cost, with its evidence |
+| Question | `QM` | `questions/` | A question about a measure on all inputs of a kind, such as whether tensor rank is additive |
+| Theorem | `T` | `theorems/` | One theorem that answers a question on a region of its cases |
 | Algorithm | `A` | `algorithms/` | A procedure for computing a map |
 | Circuit | `C` | `circuits/` | A fixed sequence of arithmetic operations realizing an algorithm |
 | Software | `S` | `software/` | A library, application, or other software project |
@@ -51,9 +54,9 @@ and it lives in the directory named after that type:
 
 References between records point from the more specific record to the more
 general one: a map names the objects that supply its spaces, an algorithm names
-the map it computes, a circuit or an implementation names its algorithm, and a
+the map it computes, a circuit or an implementation names its algorithm, a
 result names its map, model, and measure, together with the problems that it
-addresses. Lists in the other direction, such as every algorithm for a map, are
+addresses, and a theorem names the question that it answers. Lists in the other direction, such as every algorithm for a map, are
 built by following these references backwards, and the featured lists on
 overview pages only choose and order entries from them.
 
@@ -513,22 +516,32 @@ measures take:
 | Straight-line programs, `MOD000009` | Permitted operations | The total of products, additions and subtractions, and scalar multiplications |
 | Straight-line programs with counted sign changes, `MOD000011` | Permitted operations | The same total together with negations |
 | Quadratic algorithms, `MOD000012` | Linear factors | Products |
-| Nonscalar programs with divisions, `MOD000013` | Permitted operations | Products, fused multiply-adds, and quotients |
+| Nonscalar programs with divisions, `MOD000013` | Permitted operations | Products, fused multiply-adds, quotients, and reciprocals |
 
 A separated circuit has two inputs, multiplies a linear form in the first input
 by a linear form in the second in every product, and after the products
 combines only products, while affine and linear factors are those of degree one
 in the inputs, read from the program as written. A wire of the unit-sphere
 quadratic model has the degree of its polynomial after cancellation, and the
-product inside a fused multiply-add counts as a wire. Tensor rank
-(`MEAS000001`) and products (`MEAS000003`) take the products, additions
-(`MEAS000004`) takes the gates, and products and additions (`MEAS000005`) takes
-both. Total operations (`MEAS000006`) takes the total of products and gates
-under the dyadic models and the total of the counted operations under
-straight-line programs, total operations with divisions (`MEAS000007`) adds the
-divisions, and nonscalar operations (`MEAS000008`) takes the multiplications
-and divisions of two input-dependent values. These models and measures state
-their rules in words, so the rules for each pinned version are fixed in
+product inside a fused multiply-add counts as a wire.
+
+Tensor rank (`MEAS000001`) and products (`MEAS000003`) take the products,
+additions (`MEAS000004`) takes the gates, and products and additions
+(`MEAS000005`) takes both. Total operations (`MEAS000006`) takes the total of
+products and gates under the dyadic models without divisions and the total of
+the counted operations under straight-line programs. Total operations with
+divisions (`MEAS000007`) takes the total of products, gates, and divisions
+under the dyadic programs with divisions, where each quotient and each
+reciprocal is one division. Version 2 of total operations differs from version
+1 only in being defined under this model as well, and it takes the same total
+there. Nonscalar operations (`MEAS000008`) takes the multiplications and
+divisions of two input-dependent values, which in a circuit are its products,
+fused multiply-adds, and quotients. A reciprocal `1 / x` divides a constant by
+an input-dependent value, so it is neither such a division nor a division by a
+constant. Version 2 of the measure counts it as one division, while version 1
+leaves it without a count, so a cost of a circuit with a reciprocal under
+version 1 fails the check. These models and measures state their rules in
+words, so the rules for each pinned version are fixed in
 [tools/circuits.py](../tools/circuits.py), and a circuit cost under any other
 combination fails the check until a rule is added for it.
 
@@ -538,13 +551,10 @@ allow quotients and reciprocals. The unit-sphere models (`MOD000006` and
 `MOD000007`) supply the constant 1 alone and require correctness only on the
 inputs whose squared norm is 1, so a circuit under them may declare one
 constant of value 1 and the unit sphere as its input domain. Straight-line
-programs (`MOD000009`) and nonscalar programs allow any constants, and every
-other model supplies none and requires correctness on every input. Nonscalar
-operations leave a reciprocal `1 / x` without a count: the measure counts the
-multiplications and divisions of two input-dependent values and leaves out
-divisions by constants, while `1 / x` divides a constant by an input-dependent
-value, so a cost of a circuit with a reciprocal under this measure fails the
-check.
+programs (`MOD000009`) and nonscalar programs allow any constants, each of
+which is a wire available from the start. Every other model, including
+straight-line programs with counted sign changes (`MOD000011`), supplies none
+and requires correctness on every input.
 
 A measure can also state how its costs combine in a form that the linter
 evaluates directly. With `aggregation_rule: weighted-sum`, the cost of a circuit
@@ -622,6 +632,81 @@ which is `established` when a proof or derivation is supplied or cited and
 `conjectured` otherwise, and the catalogue's `review` of the claim, and only
 accepted, established results contribute to the best known bounds. Algorithms
 and circuits carry a review status as well, which is `unreviewed` when omitted.
+
+## Questions and theorems
+
+Some questions concern a measure on all inputs of a kind rather than the cost
+of one map, such as Strassen's question whether tensor rank is additive under
+direct sums. A question record states such a question once, and theorem
+records answer it piece by piece. The question names the measure, the kind of
+scalars over which it is posed, and a statement that ends with the question
+itself. Its `variables` are the integer quantities attached to each case, each
+with LaTeX notation and the least value that it takes. Its `coordinates` are
+the variables that index the cases, in the order of the axes of a table, so
+the additivity question takes the ranks of the two summands as coordinates and
+the rank of their direct sum as a further variable:
+
+```yaml
+id: QM000001
+measure: {id: MEAS000001, version: 1}
+scalars: field
+variables:
+  r: {symbol: '\operatorname{R}(T)', description: Rank of the first summand $T$., minimum: 1}
+  s: {symbol: "\\operatorname{R}(T')", description: Rank of the second summand $T'$., minimum: 1}
+  t: {symbol: "\\operatorname{R}(T \\oplus T')", description: Rank of the direct sum., minimum: 1}
+coordinates: [r, s]
+```
+
+A theorem answers its question on a region of the coordinates, over every
+scalar domain of the kind that the question names unless it lists its domains
+in `domains`. With the verdict `holds`, every case whose coordinates lie in the
+region has the property. With the verdict `fails`, every point of the region
+has some case with those coordinates that fails it, while a theorem that fails
+without a region states only that some case fails. A region is a list of
+comparisons that hold together, each between a formula in the coordinates and
+an integer, under the relation `at-most`, `at-least`, or `exactly`:
+
+```yaml
+id: T000009
+question: QM000001
+verdict: holds
+region:
+  - {expression: 'min(r, s)', relation: at-most, value: 8}
+```
+
+Each formula is built from coordinates and nonnegative numbers with `+`, `*`,
+`min`, and `max` alone, so that it is nondecreasing in every coordinate.
+Either all comparisons of a region use `at-least`, or all use `at-most`, or
+each compares a single coordinate. Over a range of points, such as the ranks
+from 9 to 99 in one coordinate and every rank from 100 in the other, each
+formula then takes its least and greatest values at the two corners of the
+range. The corners therefore decide whether the region contains the whole
+range or meets it, as the functions `contains` and `meets` of
+[tools/regions.py](../tools/regions.py) compute. The conditions
+`min(r, s) <= 8` and `r + s <= 17`, the single point with `r = 7` and `s = 7`,
+and the quadrant `min(r, s) >= 2069` are all regions of this form.
+
+A question may record in `upward_closure`, with its evidence, the theorem that
+failures are closed under increasing the coordinates. For tensor rank this is
+padding: adding a unit tensor of size a to a summand raises its rank by exactly
+a and keeps a failure of additivity. A counterexample with ranks (r, s)
+therefore gives one at every pair of ranks (r', s') with r' >= r and s' >= s.
+A failing case whose variables are known only within bounds is described in
+`witness`, whose `bounds` give an inclusive range for every coordinate and for
+any further variable. When the question records an upward closure, the region
+of such a theorem starts at the upper bounds of the coordinates, which the
+linter checks. A point that reaches the lower bounds in every coordinate but
+lies outside the region may then hold a padded copy of the witness without
+being decided.
+
+A theorem supports its claim in `evidence`, as a result does. It counts as
+proved in Lean only when a formalization entry cites the declaration that
+proves it together with the revision that contains the proof. A formalization
+in progress is cited by its path alone, with notes saying what remains to be
+proved, and the linter rejects a declaration without a revision or a revision
+without a declaration. Remarks that other sources make about a theorem without
+changing its verdict, such as a preprint that disputes a lemma used in its
+proof, go in `annotations`, each a located citation with notes.
 
 ## Algorithms and circuits
 
