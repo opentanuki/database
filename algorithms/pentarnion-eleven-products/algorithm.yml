@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000001
+name: Eleven-product pentarnion multiplication
+slug: pentarnion-eleven-products
+summary: >-
+  A bilinear algorithm that multiplies two pentarnions with eleven products of a
+  linear form in each factor, whose coefficients are all among 1, 2, and 1/2 up
+  to sign.
+map: M000021
+tags: [hypercomplex, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the factors as $x = x_0 + x_1I + x_2J + x_3K + x_4L$ and
+    $y = y_0 + y_1I + y_2J + y_3K + y_4L$ in the basis $1, I, J, K, L$, and set
+    $s \coloneqq x_0 + x_1 + x_2 + x_3 - x_4$,
+    $t \coloneqq y_0 - y_1 - y_2 - y_3 - y_4$, and $u \coloneqq t + 2y_4$. The
+    algorithm forms the eleven products $m_0, \ldots, m_{10}$ and combines them
+    into the coordinates of the product $z \coloneqq xy$ as follows:
+  expression: >-
+    \begin{aligned}
+    m_0 &\coloneqq (s + 2x_4)\,y_4, & m_1 &\coloneqq (x_1 + x_2 + x_3)\,t,\\
+    m_2 &\coloneqq (s - 2x_1)\,y_2, & m_3 &\coloneqq (s - 2x_2)\,y_3,\\
+    m_4 &\coloneqq (s - 2x_3)\,y_1, & m_5 &\coloneqq (s + 2x_4)(y_1 + y_2 + y_3),\\
+    m_6 &\coloneqq x_3\,(u + 2y_2), & m_7 &\coloneqq x_2\,(u + 2y_1),\\
+    m_8 &\coloneqq x_1\,(u + 2y_3), & m_9 &\coloneqq x_4\,t,\\
+    m_{10} &\coloneqq x_0\,(y_0 + 2y_1 + 2y_2 + 2y_3 + 2y_4),\\[4pt]
+    z_0 &= m_{10} - 2m_0 - m_1 - m_2 - m_3 - m_4 - m_5 + m_6 + m_7 + m_8,\\
+    z_1 &= \tfrac{1}{2}(m_1 - m_2 - m_3 + m_4 + m_5 - m_6 - m_7 + m_8),\\
+    z_2 &= \tfrac{1}{2}(m_1 + m_2 - m_3 - m_4 + m_5 - m_6 + m_7 - m_8),\\
+    z_3 &= \tfrac{1}{2}(m_1 - m_2 + m_3 - m_4 + m_5 + m_6 - m_7 - m_8),\\
+    z_4 &= m_0 + m_9 + \tfrac{1}{2}(m_1 - m_2 - m_3 - m_4 + m_5 - m_6 - m_7 - m_8)\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in $x$ by a linear
+      form in $y$, and each coordinate of $z$ is a linear combination of them.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000012
+      locator: Theorem on the minimum of 44 operations
+references: [P000012]

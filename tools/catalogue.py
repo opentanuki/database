@@ -124,7 +124,7 @@ def validate(kind, record):
         raise ValueError("A record cannot replace itself")
     if kind in ("object", "map"):
         _check_parameters(kind, record)
-    if kind == "straight-line-program" or (kind == "circuit" and "gates" in record):
+    if kind == "straight-line-program":
         check_program(record)
     if kind == "model" and record.get("division_free"):
         if set(record.get("operations", [])) & {"divide", "inverse"}:

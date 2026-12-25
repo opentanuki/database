@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000002
+name: Direct pentarnion multiplication
+slug: pentarnion-direct-multiplication
+summary: >-
+  Evaluates the coordinate formula of the product, which multiplies every
+  coordinate of one factor by every coordinate of the other.
+map: M000021
+tags: [hypercomplex]
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write the factors as $x = x_0 + x_1I + x_2J + x_3K + x_4L$ and
+    $y = y_0 + y_1I + y_2J + y_3K + y_4L$ in the basis $1, I, J, K, L$, and set
+    $w_{rs} \coloneqq x_ry_s - x_sy_r$ for $1 \le r < s \le 4$. The algorithm
+    computes the coordinates of the product $z \coloneqq xy$ from the formula
+  expression: >-
+    \begin{aligned}
+    z_0 &= x_0y_0 - 2(x_1y_1 + x_2y_2 + x_3y_3 + x_4y_4),\\
+    z_1 &= x_0y_1 + x_1y_0 + w_{23} - w_{24} - w_{34},\\
+    z_2 &= x_0y_2 + x_2y_0 - w_{13} - w_{14} - w_{34},\\
+    z_3 &= x_0y_3 + x_3y_0 + w_{12} - w_{14} - w_{24},\\
+    z_4 &= x_0y_4 + x_4y_0 + w_{12} - w_{13} + w_{23}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      The formula is a linear combination of the 25 products $x_ry_s$ of a
+      coordinate of $x$ and a coordinate of $y$.
+evidence:
+  - role: proof
+    derivation: >-
+      The formula is the product of the pentarnions in the basis
+      $1, I, J, K, L$, written out coordinate by coordinate.

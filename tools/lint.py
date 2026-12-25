@@ -15,7 +15,7 @@ from pathlib import Path
 import yaml
 from jsonschema import ValidationError
 
-from . import checks
+from . import checks, circuits
 from .assessments import COLORS, accepted, assessments, associated, check_assessment, status_for
 from .catalogue import ROOT, SCHEMAS, _target_ids, validate
 from .checks import combine, pin, require
@@ -62,9 +62,11 @@ def data_files(root):
         dirs[:] = sorted(d for d in dirs if d not in {".git", ".venv", "__pycache__", "node_modules"})
         for name in sorted(names):
             path = base / name
-            if path.suffix.lower() not in {".yaml", ".yml", ".json"}:
-                continue
             relative = path.relative_to(root)
+            # circuit programs are text files, which a circuit record must claim
+            program = path.suffix == ".txt" and relative.parts[0] == "circuits"
+            if path.suffix.lower() not in {".yaml", ".yml", ".json"} and not program:
+                continue
             if relative == Path("vocabulary/terms.yml"):
                 continue
             if (relative.parent == Path("schemas") and name.endswith(".schema.json")
@@ -175,13 +177,40 @@ def attachments(record, path):
 
 
 def program(entry, path):
-    if "file" not in entry:
-        return entry
-    if entry.get("format", "straight-line-program") != "straight-line-program":
-        return None
+    """The straight-line program that defines a polynomial or rational map, from its separate file."""
     code = load(local_file(path, entry["file"]))
     validate("straight-line-program", code)
     return code
+
+
+def circuit_program(record, path):
+    """Parse a circuit's program file, naming the file in any error."""
+    file = local_file(path, record["file"])
+    try:
+        return circuits.parse(file.read_text(encoding="utf-8"))
+    except (circuits.CircuitError, UnicodeDecodeError) as error:
+        raise ValueError(f"{record['file']}: {error}") from None
+
+
+def circuit_rule(record, call, *args):
+    try:
+        return call(*args)
+    except circuits.CircuitError as error:
+        raise ValueError(f"{record['file']}: {error}") from None
+
+
+def map_reference(mapping, context):
+    """The polynomials of a map defined by a division-free straight-line program, or None for any other definition."""
+    definition = mapping["definition"]
+    if definition["type"] != "straight-line-program" or mapping["kind"] == "rational":
+        return None
+    if mapping.get("polynomial", {}).get("equality") == "pointwise":
+        return None
+    path = context["sources"][mapping["id"]][1]
+    try:
+        return circuits.evaluate_slp(program(definition, path))
+    except circuits.TooLarge:
+        return None
 
 
 def check_page(kind, record, records, path):
@@ -265,7 +294,7 @@ def check_claim(kind, record, mapping, fixed, records):
             combine(fixed, checks.scope(algorithm, mapping, records))
 
 
-def check_realization(kind, record, algorithm, mapping, fixed, records, path):
+def check_realization(kind, record, algorithm, mapping, fixed, records, path, context=None):
     options = algorithm.get("options", {})
     names = mapping["parameters"] | options
     if kind != "algorithm":
@@ -305,22 +334,66 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path):
         checks.cost(entry, mapping, records, selected, names)
     if kind != "circuit":
         return
-    code = program(record, path)
-    if code is not None:
-        check_program(code, sizes, division_free=mapping["kind"] == "polynomial")
-        key = fixed.get(mapping["base_ring"])
-        domain = records[key] if isinstance(key, str) else {}
-        checks.constants(code, domain)
+    code = circuit_program(record, path)
+    analysis = circuits.analyze(code)
+    circuit_rule(record, circuits.check_shape, code, sizes)
+    base = mapping["base_ring"]
+    facts = [*record.get("assumptions", []), *algorithm.get("assumptions", [])]
+    primes = set().union(*map(circuits.prime_factors, circuits.denominators(code)))
+    checks.invertible_primes(primes, facts, base, fixed.get(base), records)
     for entry in [record, *record.get("costs", [])]:
-        if "model" in entry:
-            model = records[pin(entry["model"])]
-            current = combine(fixed, checks.scope(entry, mapping, records))
-            checks.compatible(model, mapping, current.get(mapping["base_ring"]), records)
-            if code is not None:
-                counts = check_program(code, checks.dimensions(mapping, records, current),
-                                       operations=model.get("operations"), division_free=model.get("division_free", False))
-                if "measure" in entry:
-                    checks.circuit_cost(entry, counts, records, current, record.get("options", {}))
+        if "model" not in entry:
+            continue
+        model = records[pin(entry["model"])]
+        current = combine(fixed, checks.scope(entry, mapping, records))
+        checks.compatible(model, mapping, current.get(base), records)
+        circuit_rule(record, circuits.check_shape, code, checks.dimensions(mapping, records, current))
+        circuit_rule(record, circuits.conforms, code, analysis, model)
+        if "measure" in entry:
+            measure = records[pin(entry["measure"])]
+            value = circuit_rule(record, circuits.cost, code, analysis, model, measure, lambda ref: records[pin(ref)])
+            checks.circuit_claim(entry, value, current, record.get("options", {}))
+    if context is None:
+        return
+    try:
+        outputs = circuits.evaluate(code)
+    except circuits.TooLarge:
+        return
+    modulus = checks.characteristic(facts, base, fixed.get(base), records)
+    reference = map_reference(mapping, context)
+    if reference is not None:
+        if len(reference) != len(outputs):
+            raise ValueError(f"{record['file']}: the map's program has {len(reference)} outputs")
+        wrong = circuits.differences(circuits.reduce(outputs, modulus), circuits.reduce(reference, modulus), code.outputs)
+        require(not wrong, f"{record['file']}: the outputs {', '.join(wrong)} differ from the map's definition")
+    # circuits over different scalar domains are compared through their characteristics
+    values = {k: v for k, v in fixed.items() if k != base}
+    context["circuits"][record["id"]] = dict(map=mapping["id"], outputs=outputs, modulus=modulus, names=code.outputs,
+                                             parameters=json.dumps(values, sort_keys=True, default=str))
+
+
+def circuit_agreement(found):
+    """Every two circuits for the same map and parameters compute the same polynomials over a common characteristic."""
+    errors = {}
+    keys = sorted(found)
+    for i, a in enumerate(keys):
+        for b in keys[:i]:
+            x, y = found[a], found[b]
+            if x["map"] != y["map"] or x["parameters"] != y["parameters"] or len(x["outputs"]) != len(y["outputs"]):
+                continue
+            moduli = {x["modulus"], y["modulus"]} - {0}
+            if len(moduli) > 1:
+                continue
+            modulus = moduli.pop() if moduli else 0
+            try:
+                wrong = circuits.differences(circuits.reduce(x["outputs"], modulus),
+                                             circuits.reduce(y["outputs"], modulus), x["names"])
+            except ValueError:
+                # a coefficient of one circuit divides by the other's characteristic
+                continue
+            if wrong and a not in errors:
+                errors[a] = f"The outputs {', '.join(wrong)} differ from those of {b}, which computes the same map"
+    return errors
 
 
 def check_census(census, records, path):
@@ -410,7 +483,7 @@ def check_characters(record, records):
             character_sums(member, order, params, values, f"characters at {values}")
 
 
-def check_record(kind, record, records, path):
+def check_record(kind, record, records, path, context=None):
     check_links(kind, record, records)
     if kind == "family":
         fields = [census["field"] for census in record.get("censuses", [])]
@@ -445,7 +518,7 @@ def check_record(kind, record, records, path):
         elif kind == "benchmark":
             checks.benchmark(record, records, mapping, fixed)
         else:
-            check_realization(kind, record, algorithm, mapping, fixed, records, path)
+            check_realization(kind, record, algorithm, mapping, fixed, records, path, context)
 
 
 def vocabulary(kind, record, terms):
@@ -492,7 +565,7 @@ def lint(root=ROOT):
     claimed = set()
     for path in sorted(data_files(root)):
         relative = path.relative_to(root)
-        kind = record_type(relative)
+        kind = record_type(relative) if path.suffix != ".txt" else None
         if not kind:
             auxiliary.add(path)
             continue
@@ -541,6 +614,7 @@ def lint(root=ROOT):
     except ERRORS as error:
         errors.append(f"vocabulary/terms.yml — {error_text(error)}")
         terms = None
+    context = {"sources": sources, "circuits": {}}
     for key, record in records.items():
         kind, path = sources[key]
         relative = path.relative_to(root)
@@ -561,13 +635,15 @@ def lint(root=ROOT):
                 graphs["replacements"].setdefault(record["id"], set()).add(record["lifecycle"]["replaced_by"])
             if terms:
                 warnings.extend(f"{relative} — {msg}" for msg in vocabulary(kind, record, terms))
-            check_record(kind, record, records, path)
+            check_record(kind, record, records, path, context)
             if kind in ("map", "domain", "object"):
                 reviews = (terms or {}).get("disjoint_conditions", {}) if kind == "object" else {}
                 warnings.extend(f"{relative} — {msg}" for msg in
                                 property_conflicts(record, records, reviews.get(record["slug"], [])))
         except ERRORS as error:
             errors.append(f"{relative} — {error_text(error)}")
+    for key, message in circuit_agreement(context["circuits"]).items():
+        errors.append(f"{sources[key][1].relative_to(root)} — {message}")
     for name, graph in graphs.items():
         try:
             TopologicalSorter(graph).prepare()

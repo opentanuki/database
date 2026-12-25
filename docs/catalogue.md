@@ -13,8 +13,9 @@ and it is best read through once before writing a first record and consulted
 section by section afterwards. It begins with how the record types fit together
 and how records are identified and revised, then covers the parameters and
 formulas that most records share, and goes on through maps, the rules for
-counting costs, and the problems, results, and verifications built on them,
-ending with the progress assessments shown on overview pages. The
+counting costs, the problems and results built on them, and the algorithms,
+circuits, software, and verifications behind those results, ending with the
+progress assessments shown on overview pages. The
 [quaternions](../objects/quaternions/object.yml) and [quaternion
 multiplication](../maps/quaternion-multiplication/map.yml) are complete records
 that are worth reading alongside the guide, while the identifiers in its other
@@ -459,39 +460,85 @@ outside the scope of the catalogue's format.
 
 ### Counting products
 
-Many measures count multiplications, and some of them count a product by a
-constant, a scalar multiplication, separately from a product of two quantities
-that both depend on the inputs. A circuit writes every product with the
-`multiply` gate, and the model decides how products are counted: when its
-`operations` list `multiply` alone, every product counts as `multiply`, and when
-its operations also include `scalar-multiply`, a product with an operand that
-depends only on constants counts as `scalar-multiply` instead. For example, if
-`c` and `d` are constants and `x` is an input, the gate computing `(c+d)*x`
-counts as a scalar multiplication. The checker follows dependencies through
-earlier gates, so a gate whose operands are all constants, including a product
-of two constants, is itself treated as a constant, while it never simplifies
-expressions, so `x-x` still depends on `x`. A fused multiply-add is a single
-`fma` gate.
+Many measures count multiplications, and some of them count a multiplication by
+a constant, a scalar multiplication, separately from a product of two
+quantities that both depend on the inputs. A circuit, whose file format is
+described in [Circuit files](#circuit-files), is a list of lines, each of which
+either multiplies two earlier values or combines earlier values linearly with
+rational coefficients. Every value is computed from the inputs, so each product
+line multiplies two input-dependent values, and scalar multiplications occur
+only as coefficients. The linter reads the following counts from a circuit
+file:
 
-A measure can also state how its costs combine in a form that the linter can
-check. With `aggregation_rule: weighted-sum`, the cost of an explicit
-straight-line program is the sum, over all its gates, including gates whose
-results are never used, of the weight that `costs` assigns to the gate's
-operation, and the linter recomputes every exact cost and finite bound stated
-for a circuit under such a measure. Each operation that a circuit uses then
-needs an exact nonnegative weight, each claimed cost must become a concrete
-number once the parameters are substituted, and the model must permit every
-operation that `costs` names. The following measure counts only products of two
+- **Products.** The number of product lines.
+- **Additions and subtractions.** A combination of k terms, such as
+  `y = a - 2*b + c` with k = 3, costs k - 1 of them.
+- **Scalar multiplications.** One for each coefficient other than 1 and -1, in
+  combinations and in products alike.
+- **Negations.** A sign is free wherever a subtraction or a scalar
+  multiplication absorbs it, since `-a + b` is the subtraction `b - a`, so a
+  negation is counted only for a line whose coefficients all equal -1, such as
+  `y = -a` or `y = -a - b`.
+- **Depth.** The number of steps on the longest path from an input to an
+  output, where a product, the scaling of a single term, and a negation take
+  one step each, and a combination adds its terms from left to right, one step
+  per term after the first, with each weight applied in the same step as its
+  addition, as a fused multiply-add does. A copy `y = x` costs nothing and
+  takes no step.
+
+A model turns these counts into costs. Under the dyadic models, which allow
+gates `a u + b v` with weights among 1, 2, and 1/2 up to sign, a combination of
+k terms is k - 1 such gates, so every one of its weights must be dyadic, while
+a single scaled term `c*x` is the one gate `a x + b x` with `a + b = c`, a
+product with a coefficient is a product followed by one gate, and changing the
+sign of an output is free. The following table gives the rules for the models
+and measures that the linter evaluates on circuit files:
+
+| Model | Form required of the circuit | Products | Additions | Total operations |
+|---|---|---|---|---|
+| Bilinear algorithms, `MOD000001` | Separated | Products | | |
+| Separated dyadic circuits, `MOD000003` | Separated, dyadic weights | Products | Gates | Products and gates |
+| Dyadic straight-line programs, `MOD000004` | Dyadic weights | Products | Gates | Products and gates |
+| Affine-factor dyadic programs, `MOD000005` | Dyadic weights, affine factors | Products | Gates | Products and gates |
+| Straight-line programs, `MOD000009` | Permitted operations | | | Products, additions and subtractions, and scalar multiplications |
+| Straight-line programs with counted sign changes, `MOD000011` | Permitted operations | | | The same together with negations |
+| Quadratic algorithms, `MOD000012` | Linear factors | Products | | |
+
+A separated circuit has two inputs, multiplies a linear form in the first input
+by a linear form in the second in every product, and after the products
+combines only products, while affine and linear factors are those of degree one
+in the inputs. The columns name what the measures count: tensor rank
+(`MEAS000001`) and products (`MEAS000003`) count products, additions
+(`MEAS000004`) counts gates, total operations (`MEAS000006`) counts the total,
+and products and additions (`MEAS000005`) gives both of its components. These
+models and measures state their rules in words, so the rules for each pinned
+version are fixed in [tools/circuits.py](../tools/circuits.py), and a circuit
+cost under any other combination fails the check until a rule is added for it.
+
+A measure can also state how its costs combine in a form that the linter
+evaluates directly. With `aggregation_rule: weighted-sum`, the cost of a circuit
+is the sum, over all its lines, including lines whose results are never used,
+of the weights that `costs` assigns to their operations. Under a model that
+lists its operations, a product line uses `multiply`, a combination uses `add`
+and `subtract` as counted above, a coefficient other than 1 and -1 uses
+`scalar-multiply` when the model lists it and `multiply` otherwise, and a
+negation uses `negate`. Each operation that a circuit uses then needs an exact
+nonnegative weight, each claimed cost must become a concrete number once the
+parameters are substituted, and the model must permit every operation that
+`costs` names. The following measure counts only products of two
 input-dependent quantities:
 
 ```yaml
 costs: {multiply: 1, scalar-multiply: 0, add: 0, subtract: 0}
-aggregation: Sum the weights of all gates in the program.
+aggregation: Sum the weights of all operations in the circuit.
 aggregation_rule: weighted-sum
 ```
 
 A measure with asymptotic formulas or with another rule, such as circuit depth,
-omits `aggregation_rule` and states its rule in `aggregation` alone.
+omits `aggregation_rule` and states its rule in `aggregation` alone. The linter
+recomputes every exact cost and finite bound that a circuit record states under
+a measure it can evaluate: an exact cost must equal the count, a lower bound
+must not exceed it, and an upper bound must not fall below it.
 
 ## Problems and results
 
@@ -543,12 +590,105 @@ which is `established` when a proof or derivation is supplied or cited and
 accepted, established results contribute to the best known bounds. Algorithms
 and circuits carry a review status as well, which is `unreviewed` when omitted.
 
-## Software, implementations and kernels
+## Algorithms and circuits
 
-An algorithm names one map. Each circuit names one algorithm and fixes the
-order of its arithmetic operations. Write its inputs, gates and outputs in the
-record or supply a separate straight-line program. The gate arguments give
-the edges of the circuit graph. The map is recoverable from the algorithm.
+An algorithm describes a procedure for computing one map, in words and
+formulas, while a circuit fixes every arithmetic operation of one way to carry
+it out, so that its costs can be counted and its correctness checked by
+machine. The algorithm names the map and any coordinate conventions, and
+several circuits can realize the same algorithm, differing for example in the
+order of their additions and therefore in depth. A circuit record names its
+algorithm and holds the metadata, such as the costs, the authors, and the
+evidence, while its straight-line program is exactly one text file in the
+record's directory, named in `file`:
+
+```text
+circuits/pentarnion-multiplication-44/circuit.yml
+circuits/pentarnion-multiplication-44/pentarnion-multiplication-44.txt
+```
+
+### Circuit files
+
+A circuit file, in the format `circuit-text`, is a straight-line program in
+which header lines name the inputs and the outputs and every other line assigns
+a new name. The following file multiplies two complex numbers
+`a0 + a1 i` and `b0 + b1 i` with three products:
+
+```text
+# (a0 + a1 i)(b0 + b1 i) with three products
+input a0 a1
+input b0 b1
+output c0 c1
+p = a0 * b0
+q = a1 * b1
+sa = a0 + a1
+sb = b0 + b1
+r = sa * sb
+c0 = p - q
+c1 = r - p - q
+```
+
+There is one `input` line for each argument of the map, in the map's order of
+arguments, and each lists the coordinates of its argument in basis order, so
+that the file above reads the first factor from `a0` and `a1`. The single
+`output` line lists, in basis order, the names that hold the output
+coordinates, which may repeat and may include inputs. Every other line either
+multiplies two earlier names or combines earlier names linearly, and a
+combination is evaluated from left to right. In the following grammar, braces
+mean repetition, brackets mean an optional part, and quoted text is literal:
+
+```text
+file        = input { input } output { assignment }
+input       = "input" name { name }
+output      = "output" name { name }
+assignment  = name "=" ( product | combination )
+product     = [ "-" ] [ ( integer | fraction ) "*" ] name "*" name
+combination = [ "-" ] term { ( "+" | "-" ) term }
+term        = name | integer "*" name | name "/" integer | fraction "*" name
+fraction    = integer "/" integer
+```
+
+Each input line, the output line, and each assignment occupy one line of the
+file, and comment lines and blank lines may appear anywhere between them.
+
+A name starts with an ASCII letter and continues with letters, digits, and
+underscores, and the words `input` and `output` are reserved. A comment line
+starts with `#`, every other line starts in the first column, spaces between
+symbols are optional, and lines end with a newline alone. Each coefficient has
+exactly one spelling, so that the same program is always written the same
+way: an integer is written in decimal without leading zeros, and a coefficient
+is never 0 or written as 1. In a combination a coefficient n is written `n*x`,
+1/q is written `x/q`, and p/q with p greater than 1 is written `p/q*x`, always
+in lowest terms, while a product writes its coefficient before the factors, as
+in `3/2*x*y` or `1/2*x*y`. A name may appear only once in a combination, so
+that `x + x` is written `2*x`.
+
+The linter rejects a file that breaks any of these rules, and a file whose
+names are defined twice, used before their definition, or listed as outputs
+without a definition, giving the line of each error. It also checks the file
+against the records:
+
+- **Shape.** The input lines and the output line have the numbers of
+  coordinates that the map's spaces declare.
+- **Coefficients.** Each prime that divides a denominator must be invertible in
+  the base ring, through an `invertible` assumption of the circuit or its
+  algorithm, or through a field of another characteristic.
+- **Costs.** Each cost is recomputed from the file as described in [Counting
+  products](#counting-products).
+- **Correctness.** The program is evaluated exactly over the rational numbers,
+  each output becoming a polynomial in the input coordinates. The outputs must
+  equal the polynomials of the map when a straight-line program defines the
+  map, and the outputs of any two circuits for the same map and parameters must
+  always agree, compared modulo p when either circuit is restricted to
+  characteristic p.
+
+A map defined in any other way, such as an operation of an object, has no
+definition that the linter can evaluate, so its circuits are checked only
+against each other, and their agreement with the map is left to reviewers.
+Programs with more than 20,000 lines, or whose expansion needs more than two
+million operations on terms, are not evaluated.
+
+## Software, implementations and kernels
 
 A software record describes a project. A program can support quaternion
 multiplication even when the particular algorithm it uses is unknown. For

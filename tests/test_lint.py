@@ -12,6 +12,39 @@ from tools.lint import lint, load
 from tools.relationships import realization_links
 
 
+# the squaring program of maps/quaternion-squaring as a circuit file
+SQUARE = """\
+input a b c d
+output real i j k
+aa = a * a
+bb = b * b
+cc = c * c
+dd = d * d
+real = aa - bb - cc - dd
+twice_a = 2*a
+i = twice_a * b
+j = twice_a * c
+k = twice_a * d
+"""
+
+
+def hamilton(wrong=False):
+    """A circuit file for quaternion multiplication in the basis 1, i, j, k, with one sign changed when wrong."""
+    signs = [[1, -1, -1, -1], [1, 1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1]]
+    pairs = [[(0, 0), (1, 1), (2, 2), (3, 3)], [(0, 1), (1, 0), (2, 3), (3, 2)],
+             [(0, 2), (1, 3), (2, 0), (3, 1)], [(0, 3), (1, 2), (2, 1), (3, 0)]]
+    if wrong:
+        signs[2][1] = 1
+    lines = ["input x0 x1 x2 x3", "input y0 y1 y2 y3", "output z0 z1 z2 z3"]
+    for k in range(4):
+        terms = []
+        for sign, (r, s) in zip(signs[k], pairs[k]):
+            lines.append(f"p{k}{r}{s} = x{r} * y{s}")
+            terms.append(("- " if sign < 0 else "+ ") + f"p{k}{r}{s}")
+        lines.append(f"z{k} = " + " ".join(terms)[2:])
+    return "\n".join(lines) + "\n"
+
+
 class CatalogueGraph(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -66,9 +99,9 @@ class CatalogueGraph(unittest.TestCase):
                               featured_implementations=["I000001"])
         self.data["algorithms/A000001.yml"] = self.algorithm
         self.circuit = dict(id="C000001", name="Square", slug="square", algorithm="A000001",
-                            model=model.copy(), file="code.yml")
+                            model=model.copy(), file="square.txt")
         self.data["circuits/square/circuit.yml"] = self.circuit
-        self.data["circuits/square/code.yml"] = deepcopy(self.code)
+        self.data["circuits/square/square.txt"] = SQUARE
         self.impl = dict(id="I000001", name="Square", slug="square", algorithm="A000001",
                          summary="A coordinate formula.", language="Lean",
                          source={"reference": "P000002"}, circuit="C000001")
@@ -146,7 +179,7 @@ class CatalogueGraph(unittest.TestCase):
         for path, item in self.data.items():
             dest = self.root / path
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(json.dumps(item), encoding="utf-8")
+            dest.write_text(item if isinstance(item, str) else json.dumps(item), encoding="utf-8")
         records, errors, warnings = lint(self.root)
         self.assertEqual(errors, [])
         self.assertIn("possible link to Q000001", " ".join(warnings))
@@ -242,7 +275,7 @@ class CatalogueGraph(unittest.TestCase):
 
     def test_model_and_dimensions(self):
         self.model["operations"].remove("subtract")
-        self.check("Model does not permit subtract")
+        self.check("square.txt: line 7: the model does not permit subtract")
         self.model["operations"].append("subtract")
         self.model["arities"] = [2]
         self.check("Incorrect arity")
@@ -353,8 +386,8 @@ class CatalogueGraph(unittest.TestCase):
     def test_kernel_cardinality(self):
         self.add_kernels()
         self.data["circuits/alternate/circuit.yml"] = dict(self.circuit, id="C000002", slug="alternate",
-                                                file="alt.yml")
-        self.data["circuits/alternate/alt.yml"] = self.code
+                                                file="alt.txt")
+        self.data["circuits/alternate/alt.txt"] = SQUARE
         self.kernel["circuit"] = "C000002"
         self.check("use different circuits")
         del self.impl["circuit"]
@@ -443,14 +476,51 @@ class CatalogueGraph(unittest.TestCase):
         self.check("unmeasured metric")
 
     def test_sidecars(self):
-        path = "circuits/square/code.yml"
-        self.data[path]["gates"][0]["op"] = "divide"
-        self.check("Division-free")
-        self.data[path] = dict(self.code, outputs=["i"])
-        self.check("Coordinate counts")
-        self.data[path] = self.code
-        self.circuit["file"] = "missing.yml"
+        path = "circuits/square/square.txt"
+        self.data[path] = SQUARE.replace("output real i j k", "output real i j")
+        self.check("square.txt: line 2: output has 3 coordinates, and the map's has 4")
+        self.data[path] = SQUARE.replace("k = twice_a * d", "k = twice_a / d")
+        self.check("square.txt: line 11: expected + or - before '/'")
+        self.data[path] = SQUARE
+        self.circuit["file"] = "missing.txt"
         self.check("Missing or unsafe file")
+        self.circuit["file"] = "square.yml"
+        self.check("file")
+        self.circuit["file"] = "square.txt"
+        self.data["circuits/square/notes.txt"] = "input a\noutput a\n"
+        self.check("circuits/square/notes.txt — Unrecognized data file or unreferenced attachment")
+
+    def test_circuit_against_the_map(self):
+        path = "circuits/square/square.txt"
+        self.data[path] = SQUARE.replace("real = aa - bb - cc - dd", "real = aa + bb - cc - dd")
+        self.check("square.txt: the outputs real differ from the map's definition")
+        # modulo 2 the sign of b^2 does not matter
+        del self.data["benchmarks/B000001.yml"]
+        (self.root / "benchmarks/B000001.yml").unlink()
+        self.circuit["domain"] = "D000003"
+        self.data["domains/finite-field-2/domain.yml"] = load(ROOT / "domains/finite-field-2/domain.yml")
+        self.check()
+
+    def test_circuits_for_the_same_map_agree(self):
+        for key, slug, wrong in (("C000002", "hamilton", False), ("C000003", "typo", True)):
+            self.data[f"circuits/{slug}/circuit.yml"] = dict(id=key, name=slug, slug=slug, algorithm="A000002",
+                                                            file=f"{slug}.txt")
+            self.data[f"circuits/{slug}/{slug}.txt"] = hamilton(wrong)
+        self.data["algorithms/A000002.yml"] = dict(self.algorithm, id="A000002", slug="product", map="M000001")
+        del self.data["algorithms/A000002.yml"]["featured_implementations"]
+        self.check("circuits/typo/circuit.yml — The outputs z2 differ from those of C000002, which computes the same map")
+        self.data["circuits/typo/typo.txt"] = hamilton()
+        self.check()
+
+    def test_denominators_need_invertible_scalars(self):
+        path = "circuits/square/square.txt"
+        self.data[path] = SQUARE.replace("twice_a = 2*a", "half = a/2\ntwice_a = 4*half")
+        self.check("A coefficient divides by 2")
+        self.circuit["assumptions"] = [{"parameter": "R", "predicate": "invertible", "value": 2}]
+        self.check()
+        del self.circuit["assumptions"]
+        self.circuit["domain"] = "D000001"
+        self.check()
 
     def test_bindings_and_duplicates(self):
         self.square["inputs"][0]["bindings"] = {}
@@ -502,15 +572,12 @@ class CatalogueGraph(unittest.TestCase):
         self.check("Relation cannot serve as lower-bound")
 
     def test_discovered_program_checks(self):
-        code = self.data["circuits/square/code.yml"]
-        for patch, text in (({"args": ["aa", "b"]}, "before it is defined"),
-                            ({"id": "a"}, "Repeated input")):
-            old = code["gates"][0]
-            code["gates"][0] = dict(old, **patch)
+        path = "circuits/square/square.txt"
+        for old, new, text in (("i = twice_a * b", "i = twice * b", "line 9: twice is used before it is defined"),
+                               ("aa = a * a", "a = a * a", "line 3: a is already defined on line 1"),
+                               ("output real i j k", "output real i j m", "line 2: the output m is never defined")):
+            self.data[path] = SQUARE.replace(old, new)
             self.check(text)
-            code["gates"][0] = old
-        code["outputs"][0] = "missing"
-        self.check("Undefined output")
 
     def test_review_and_sat_defaults(self):
         self.verification.update(method="sat-certificate", sat={"format": "drat", "delivery": "stored"},
@@ -571,10 +638,6 @@ class CatalogueGraph(unittest.TestCase):
 
     def test_circuit_cost_under_scalar_classification(self):
         self.model["operations"].append("scalar-multiply")
-        code = self.data["circuits/square/code.yml"]
-        code["constants"] = {"one": 1}
-        code["gates"][7:8] = [dict(id="two", op="add", args=["one", "one"]),
-                               dict(id="twice_a", op="multiply", args=["two", "a"])]
         self.measure.update(aggregation_rule="weighted-sum",
                             costs={"multiply": 1, "scalar-multiply": 0, "add": 0, "subtract": 0})
         cost = dict(model=self.result["model"], measure=self.result["measure"],
@@ -582,12 +645,22 @@ class CatalogueGraph(unittest.TestCase):
         self.circuit["costs"] = [cost]
         self.check()
         self.measure["costs"]["scalar-multiply"] = {"expression": "1/2"}
-        self.check("Weighted gate cost 15/2")
+        self.check("the weight of scalar-multiply in MEAS000001 is not a number")
+        self.measure["costs"]["scalar-multiply"] = 0.5
+        self.check("The circuit file gives the cost 15/2, which conflicts with exact 7")
         cost["value"] = {"expression": "15/2"}
         self.check()
+        cost["relation"] = "upper-bound"
+        cost["value"] = 7
+        self.check("conflicts with upper-bound 7")
+        cost["relation"] = "lower-bound"
+        self.check()
+        cost["relation"] = "exact"
         del self.measure["costs"]["scalar-multiply"]
-        self.check("Missing weight for scalar-multiply")
+        self.check("MEAS000001 gives no weight for scalar-multiply")
         self.model["operations"].remove("scalar-multiply")
         cost["value"] = 8
         self.check()
-
+        self.model["operations"].remove("multiply")
+        self.measure["costs"] = {"add": 0, "subtract": 0}
+        self.check("square.txt: line 3: the model does not permit multiply")

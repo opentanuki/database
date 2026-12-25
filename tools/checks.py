@@ -178,14 +178,44 @@ def dimensions(mapping, records, fixed=None):
     return sizes
 
 
-def constants(program, domain):
-    characteristic = domain.get("characteristic")
-    for name, value in program.get("constants", {}).items():
-        if isinstance(value, dict) and "denominator" in value:
-            denominator = int(value["denominator"])
-            if isinstance(characteristic, int) and characteristic > 0:
-                require(gcd(characteristic, denominator) == 1,
-                        f"Noninvertible denominator in constant {name}")
+def invertible_primes(primes, facts, base, domain, records):
+    """Require every prime dividing a coefficient's denominator to be invertible in the base ring."""
+    record = records[domain] if isinstance(domain, str) else {}
+    characteristic = record.get("characteristic")
+    field = record.get("type") in ("field", "finite-field")
+    excluded = set()
+    units = []
+    for fact in facts:
+        if fact["parameter"] != base:
+            continue
+        predicate, value = fact["predicate"], fact.get("value")
+        if predicate == "field":
+            field = True
+        elif predicate == "characteristic-equal" and isinstance(value, int):
+            characteristic = value
+        elif predicate == "characteristic-not-equal" and isinstance(value, int):
+            excluded.add(value)
+        elif predicate == "invertible" and type(value) is int:
+            units.append(value)
+    for prime in sorted(primes):
+        if any(u % prime == 0 for u in units):
+            continue
+        if field and (prime in excluded or isinstance(characteristic, int) and characteristic != prime):
+            continue
+        raise ValueError(f"A coefficient divides by {prime}, which needs the assumption "
+                         f"{{parameter: {base}, predicate: invertible, value: {prime}}} or a field of another characteristic")
+
+
+def characteristic(facts, base, domain, records):
+    """The positive characteristic that a scope fixes for the base ring, or 0."""
+    value = records[domain].get("characteristic") if isinstance(domain, str) else None
+    if isinstance(value, int) and value > 0:
+        return value
+    for fact in facts:
+        if (fact["parameter"] == base and fact["predicate"] == "characteristic-equal"
+                and isinstance(fact.get("value"), int) and fact["value"] > 0):
+            return fact["value"]
+    return 0
 
 
 def compatible(rule, mapping, domain, records):
@@ -256,24 +286,25 @@ def cost(record, mapping, records, fixed, names):
                 require(n >= 0, "Negative cost")
 
 
-def circuit_cost(entry, counts, records, fixed, options):
-    """Recompute opt-in scalar weighted sums for a concrete straight-line program."""
-    measure = records[pin(entry["measure"])]
-    if measure.get("aggregation_rule") != "weighted-sum" or "asymptotic" in entry:
+def circuit_claim(entry, computed, fixed, options):
+    """Compare a cost recomputed from a circuit file with the cost that the record states for it."""
+    if "asymptotic" in entry:
         return
     parameters = combine(fixed, substitute(combine(options, entry.get("options", {})), fixed))
     for ref in ("model", "measure"):
         parameters = combine(parameters, substitute(entry[ref].get("parameters", {}), parameters))
-    total = Fraction(0)
-    for operation, count in counts.items():
-        require(operation in measure["costs"], f"Missing weight for {operation}")
-        weight = number(measure["costs"][operation], parameters, parameters)
-        require(weight is not None and weight >= 0, f"Expected an exact nonnegative weight for {operation}")
-        total += count * weight
-    claimed = number(entry["value"], parameters, parameters)
-    require(claimed is not None, "Expected a concrete cost for a weighted-sum check")
-    matches = {"exact": total == claimed, "lower-bound": total >= claimed, "upper-bound": total <= claimed}
-    require(matches[entry["relation"]], f"Weighted gate cost {total} conflicts with {entry['relation']} {claimed}")
+    value = entry["value"]
+    if isinstance(computed, dict):
+        require(isinstance(value, dict) and "costs" in value, "Expected a cost vector for a measure with components")
+        pairs = [(f"{key} ", computed[key], value["costs"][key]) for key in computed]
+    else:
+        pairs = [("", computed, value)]
+    for label, total, stated in pairs:
+        claimed = number(stated, parameters, parameters)
+        require(claimed is not None, "Expected a concrete cost for a circuit")
+        matches = {"exact": total == claimed, "lower-bound": total >= claimed, "upper-bound": total <= claimed}
+        require(matches.get(entry["relation"], True),
+                f"The circuit file gives the {label}cost {total}, which conflicts with {entry['relation']} {claimed}")
 
 
 def result_link(result, link, question, records):

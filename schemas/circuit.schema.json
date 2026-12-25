@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/circuit.schema.json",
   "title": "Open TANUKI arithmetic circuit",
-  "description": "A realization of an algorithm that fixes the arithmetic operations and their dependencies, given as a straight-line program in this record or in a separate file.",
+  "description": "A realization of an algorithm that fixes the arithmetic operations and their dependencies, given as a straight-line program in a text file beside the record.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "slug", "algorithm"],
+  "required": ["id", "name", "slug", "algorithm", "file"],
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/circuitId" },
     "name": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the circuit, including a distinguishing feature when several circuits realize the same algorithm." },
@@ -35,17 +35,15 @@
       "$ref": "common.schema.json#/$defs/assumptions",
       "description": "Additional conditions needed for this circuit to evaluate the map correctly, including any needed to interpret constants and to make divisions valid on every admissible input."
     },
-    "inputs": { "$ref": "straight-line-program.schema.json#/$defs/inputs" },
-    "constants": { "$ref": "straight-line-program.schema.json#/$defs/constants" },
-    "gates": { "$ref": "straight-line-program.schema.json#/$defs/gates" },
-    "outputs": { "$ref": "straight-line-program.schema.json#/$defs/outputs" },
     "file": {
-      "$ref": "common.schema.json#/$defs/relativePath",
-      "description": "Path from the circuit directory to a file containing the entire circuit, in which case the inputs, constants, gates, and outputs appear only in that file."
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*[.]txt$(?![\\s\\S])",
+      "description": "Name of the text file in the circuit directory that holds the straight-line program, which lists the inputs and outputs and every operation of the circuit."
     },
     "format": {
-      "$ref": "common.schema.json#/$defs/slug",
-      "description": "Format of the separate circuit file, by default straight-line-program for a YAML or JSON document conforming to straight-line-program.schema.json."
+      "enum": ["circuit-text"],
+      "default": "circuit-text",
+      "description": "Format of the program file, circuit-text for the line format of the catalogue guide."
     },
     "costs": {
       "description": "Costs of this particular circuit under specified models and measures, which can differ between circuits for the same algorithm, for example in depth.",
@@ -74,16 +72,5 @@
       "$ref": "common.schema.json#/$defs/lifecycle",
       "properties": { "replaced_by": {"$ref": "common.schema.json#/$defs/circuitId"} }
     }
-  },
-  "if": { "required": ["file"] },
-  "then": {
-    "properties": {
-      "format": { "default": "straight-line-program" },
-      "inputs": false, "constants": false, "gates": false, "outputs": false
-    }
-  },
-  "else": {
-    "required": ["inputs", "gates", "outputs"],
-    "properties": { "format": false }
   }
 }
