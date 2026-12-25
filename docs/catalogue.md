@@ -455,8 +455,9 @@ operations: [add, subtract, multiply, negate]
 A division-free model excludes the `divide` and `inverse` gates, and a constant
 fraction such as one half is then admissible only when the model's constants
 allow it and its denominator is a unit, that is, invertible in the scalar ring.
-Maps whose coordinates are rational functions rather than polynomials are
-outside the scope of the catalogue's format.
+A map whose coordinates are rational functions, such as an inverse, needs a
+model that allows division, and a circuit that divides states where its
+divisions are defined, as described in [Circuit files](#circuit-files).
 
 ### Counting products
 
@@ -464,69 +465,101 @@ Many measures count multiplications, and some of them count a multiplication by
 a constant, a scalar multiplication, separately from a product of two
 quantities that both depend on the inputs. A circuit, whose file format is
 described in [Circuit files](#circuit-files), is a list of lines, each of which
-either multiplies two earlier values or combines earlier values linearly with
-rational coefficients. Every value is computed from the inputs, so each product
-line multiplies two input-dependent values, and scalar multiplications occur
-only as coefficients. The linter reads the following counts from a circuit
-file:
+multiplies two earlier values, combines earlier values linearly with rational
+coefficients, divides, or computes a fused multiply-add. The format gives no
+product, quotient, or factor of a fused multiply-add a constant argument, so
+each of them involves two input-dependent values, and scalar multiplications
+occur only as coefficients. The linter reads the following counts from a
+circuit file:
 
-- **Products.** The number of product lines.
+- **Products.** The number of product lines and fused multiply-add lines.
 - **Additions and subtractions.** A combination of k terms, such as
-  `y = a - 2*b + c` with k = 3, costs k - 1 of them.
+  `y = a - 2*b + c` with k = 3, costs k - 1 of them, and a fused multiply-add
+  costs one addition.
 - **Scalar multiplications.** One for each coefficient other than 1 and -1, in
   combinations and in products alike.
 - **Negations.** A sign is free wherever a subtraction or a scalar
   multiplication absorbs it, since `-a + b` is the subtraction `b - a`, so a
   negation is counted only for a line whose coefficients all equal -1, such as
   `y = -a` or `y = -a - b`.
-- **Depth.** The number of steps on the longest path from an input to an
-  output, where a product and a line with a single scaled or negated term take
-  one step each, and a combination adds its terms from left to right, one step
-  per term after the first, with each weight and sign applied in the same step
-  as its addition, as a fused multiply-add does. A copy `y = x` costs nothing
-  and takes no step.
+- **Divisions.** The number of quotient and reciprocal lines.
+- **Depth.** The number of steps on the longest path from an input or a
+  constant to an output, where a product, a quotient, a reciprocal, a fused
+  multiply-add, and a line with a single scaled or negated term take one step
+  each, and a combination adds its terms from left to right, one step per term
+  after the first, with each weight and sign applied in the same step as its
+  addition. A copy `y = x` costs nothing and takes no step.
 
 A model turns these counts into costs. Under the dyadic models, which allow
 gates `a u + b v` with weights among 1, 2, and 1/2 up to sign, a combination of
 k terms is k - 1 such gates, so every one of its weights must be dyadic, while
 a single scaled term `c*x` is the one gate `a x + b x` with `a + b = c`, a
-product with a coefficient is a product followed by one gate, and changing the
-sign of an output is free. The following table gives the rules for the models
-and measures that the linter evaluates on circuit files:
+product with a coefficient is a product followed by one gate, a fused
+multiply-add is a product followed by the gate that adds its third argument,
+and changing the sign of an output is free. A constant is a wire like any
+other, so that `x - one/2` is one gate. The following table gives the rules for
+the models that the linter evaluates on circuit files and the counts that their
+measures take:
 
-| Model | Form required of the circuit | Products | Additions | Total operations |
-|---|---|---|---|---|
-| Bilinear algorithms, `MOD000001` | Separated | Products | | |
-| Separated dyadic circuits, `MOD000003` | Separated, dyadic weights | Products | Gates | Products and gates |
-| Dyadic straight-line programs, `MOD000004` | Dyadic weights | Products | Gates | Products and gates |
-| Affine-factor dyadic programs, `MOD000005` | Dyadic weights, affine factors | Products | Gates | Products and gates |
-| Straight-line programs, `MOD000009` | Permitted operations | | | Products, additions and subtractions, and scalar multiplications |
-| Straight-line programs with counted sign changes, `MOD000011` | Permitted operations | | | The same together with negations |
-| Quadratic algorithms, `MOD000012` | Linear factors | Products | | |
+| Model | Form required of the circuit | Counts |
+|---|---|---|
+| Bilinear algorithms, `MOD000001` | Separated | Products |
+| Separated dyadic circuits, `MOD000003` | Separated, dyadic weights | Products, gates, and their total |
+| Dyadic straight-line programs, `MOD000004` | Dyadic weights | Products, gates, and their total |
+| Affine-factor dyadic programs, `MOD000005` | Dyadic weights, affine factors | Products, gates, and their total |
+| Unit-sphere affine-factor dyadic programs, `MOD000006` | Dyadic weights, affine factors | Products, gates, and their total |
+| Unit-sphere quadratic dyadic programs, `MOD000007` | Dyadic weights, wires of degree at most two | Products, gates, and their total |
+| Dyadic straight-line programs with divisions, `MOD000008` | Dyadic weights | Products, gates, and the total of products, gates, and divisions |
+| Straight-line programs, `MOD000009` | Permitted operations | The total of products, additions and subtractions, and scalar multiplications |
+| Straight-line programs with counted sign changes, `MOD000011` | Permitted operations | The same total together with negations |
+| Quadratic algorithms, `MOD000012` | Linear factors | Products |
+| Nonscalar programs with divisions, `MOD000013` | Permitted operations | Products, fused multiply-adds, and quotients |
 
 A separated circuit has two inputs, multiplies a linear form in the first input
 by a linear form in the second in every product, and after the products
 combines only products, while affine and linear factors are those of degree one
-in the inputs. The columns name what the measures count: tensor rank
-(`MEAS000001`) and products (`MEAS000003`) count products, additions
-(`MEAS000004`) counts gates, total operations (`MEAS000006`) counts the total,
-and products and additions (`MEAS000005`) gives both of its components. These
-models and measures state their rules in words, so the rules for each pinned
-version are fixed in [tools/circuits.py](../tools/circuits.py), and a circuit
-cost under any other combination fails the check until a rule is added for it.
+in the inputs, read from the program as written. A wire of the unit-sphere
+quadratic model has the degree of its polynomial after cancellation, and the
+product inside a fused multiply-add counts as a wire. Tensor rank
+(`MEAS000001`) and products (`MEAS000003`) take the products, additions
+(`MEAS000004`) takes the gates, and products and additions (`MEAS000005`) takes
+both. Total operations (`MEAS000006`) takes the total of products and gates
+under the dyadic models and the total of the counted operations under
+straight-line programs, total operations with divisions (`MEAS000007`) adds the
+divisions, and nonscalar operations (`MEAS000008`) takes the multiplications
+and divisions of two input-dependent values. These models and measures state
+their rules in words, so the rules for each pinned version are fixed in
+[tools/circuits.py](../tools/circuits.py), and a circuit cost under any other
+combination fails the check until a rule is added for it.
+
+A model also fixes what a circuit may use besides its steps. Only the dyadic
+programs with divisions (`MOD000008`) and the nonscalar programs (`MOD000013`)
+allow quotients and reciprocals. The unit-sphere models (`MOD000006` and
+`MOD000007`) supply the constant 1 alone and require correctness only on the
+inputs whose squared norm is 1, so a circuit under them may declare one
+constant of value 1 and the unit sphere as its input domain. Straight-line
+programs (`MOD000009`) and nonscalar programs allow any constants, and every
+other model supplies none and requires correctness on every input. Nonscalar
+operations leave a reciprocal `1 / x` without a count: the measure counts the
+multiplications and divisions of two input-dependent values and leaves out
+divisions by constants, while `1 / x` divides a constant by an input-dependent
+value, so a cost of a circuit with a reciprocal under this measure fails the
+check.
 
 A measure can also state how its costs combine in a form that the linter
 evaluates directly. With `aggregation_rule: weighted-sum`, the cost of a circuit
-is the sum, over all its lines, including lines whose results are never used,
-of the weights that `costs` assigns to their operations. Under a model that
-lists its operations, a product line uses `multiply`, a combination uses `add`
-and `subtract` as counted above, a coefficient other than 1 and -1 uses
-`scalar-multiply` when the model lists it and `multiply` otherwise, and a
-negation uses `negate`. Each operation that a circuit uses then needs an exact
-nonnegative weight, each claimed cost must become a concrete number once the
-parameters are substituted, and the model must permit every operation that
-`costs` names. The following measure counts only products of two
-input-dependent quantities:
+is the sum, over all its lines, including lines whose results are never used, of
+the weights that `costs` assigns to their operations. Under a model that lists
+its operations, a product line uses `multiply`, a combination uses `add` and
+`subtract` as counted above, a coefficient other than 1 and -1 uses
+`scalar-multiply` when the model lists it and `multiply` otherwise, a negation
+uses `negate`, a quotient uses `divide`, a reciprocal uses `inverse` when the
+model lists it and `divide` otherwise, and a fused multiply-add uses `fma` when
+the model lists it and `multiply` and `add` otherwise. Each operation that a
+circuit uses then needs an exact nonnegative weight, each claimed cost must
+become a concrete number once the parameters are substituted, and the model must
+permit every operation that `costs` names. The following measure counts only
+products of two input-dependent quantities:
 
 ```yaml
 costs: {multiply: 1, scalar-multiply: 0, add: 0, subtract: 0}
@@ -610,8 +643,8 @@ circuits/pentarnion-multiplication-44/pentarnion-multiplication-44.txt
 ### Circuit files
 
 A circuit file, in the format `circuit-text`, is a straight-line program in
-which header lines name the inputs and the outputs and every other line assigns
-a new name. The following file multiplies two complex numbers
+which header lines name the inputs, any constants, and the outputs, and every
+other line assigns a new name. The following file multiplies two complex numbers
 `a0 + a1 i` and `b0 + b1 i` with three products:
 
 ```text
@@ -632,36 +665,94 @@ There is one `input` line for each argument of the map, in the map's order of
 arguments, and each lists the coordinates of its argument in basis order, so
 that the file above reads the first factor from `a0` and `a1`. The single
 `output` line lists, in basis order, the names that hold the output
-coordinates, which may repeat and may include inputs. Every other line either
-multiplies two earlier names or combines earlier names linearly, and a
-combination is evaluated from left to right. In the following grammar, braces
-mean repetition, brackets mean an optional part, and quoted text is literal:
+coordinates, which may repeat and may include inputs and constants. Every
+other line multiplies two earlier names, combines earlier names linearly,
+divides, or computes a fused multiply-add, and a combination is evaluated from
+left to right. In the following grammar, braces mean repetition, brackets mean
+an optional part, and quoted text is literal:
 
 ```text
-file        = input { input } output { assignment }
+file        = input { input } { constant } output { assignment }
 input       = "input" name { name }
+constant    = "constant" name "=" ( integer | fraction )
 output      = "output" name { name }
-assignment  = name "=" ( product | combination )
+assignment  = name "=" ( product | combination | quotient | reciprocal | fused )
 product     = [ "-" ] [ ( integer | fraction ) "*" ] name "*" name
 combination = [ "-" ] term { ( "+" | "-" ) term }
 term        = name | integer "*" name | name "/" integer | fraction "*" name
+quotient    = name "/" name
+reciprocal  = "1" "/" name
+fused       = "fma" "(" name "," name "," name ")"
 fraction    = integer "/" integer
 ```
 
-Each input line, the output line, and each assignment occupy one line of the
-file, and comment lines and blank lines may appear anywhere between them.
+Each input line, constant line, the output line, and each assignment occupy
+one line of the file, and comment lines and blank lines may appear anywhere
+between them.
 
 A name starts with an ASCII letter and continues with letters, digits, and
-underscores, and the words `input` and `output` are reserved. A comment line
-starts with `#`, every other line starts in the first column, spaces between
-symbols are optional, and lines end with a newline alone. Each coefficient has
-exactly one spelling, so that the same program is always written the same
-way: an integer is written in decimal without leading zeros, and a coefficient
-is never 0 or written as 1. In a combination a coefficient n is written `n*x`,
-1/q is written `x/q`, and p/q with p greater than 1 is written `p/q*x`, always
-in lowest terms, while a product writes its coefficient before the factors, as
-in `3/2*x*y` or `1/2*x*y`. A name may appear only once in a combination, so
-that `x + x` is written `2*x`.
+underscores, and the words `input`, `output`, `constant`, and `fma` are
+reserved. A comment line starts with `#`, every other line starts in the first
+column, spaces between symbols are optional, and lines end with a newline alone.
+Each coefficient has exactly one spelling, so that the same program is always
+written the same way: an integer is written in decimal without leading zeros,
+and a coefficient is never 0 or written as 1. In a combination a coefficient n
+is written `n*x`, 1/q is written `x/q`, and p/q with p greater than 1 is written
+`p/q*x`, always in lowest terms, while a product writes its coefficient before
+the factors, as in `3/2*x*y` or `1/2*x*y`. A name may appear only once in a
+combination, so that `x + x` is written `2*x`.
+
+A constant line, such as `constant one = 1` or `constant half = 1/2`, names a
+positive integer or a positive fraction in lowest terms. A constant is a wire
+whose value does not depend on the inputs, distinct from every input, and no
+two constants share a value. It may appear as a term of a combination, as the
+third argument of a fused multiply-add, and on the output line, and its sign is
+written where it is used, as in `x - one/2`. Every other use of a constant has
+another spelling, so the format rejects it: a product with a constant factor is
+a scaled term such as `2*x`, a quotient by a constant is a term such as `x/2`, a
+constant divided by a wire is the reciprocal `1 / x` followed by a scaling, and
+a line whose arguments are all constants computes a value that a constant line
+declares.
+
+A quotient `z = x / y` divides one earlier name by another, and a reciprocal
+`z = 1 / x` inverts one, where neither `x` nor `y` is a constant. A fused
+multiply-add `z = fma(x, y, w)` computes x·y + w as one operation with a single
+rounding, where the factors `x` and `y` are not constants and the addend `w`
+may be one. Each of these lines stands alone, without a coefficient or a sign,
+so that the negative of a quotient is a quotient followed by a negation.
+
+A fused multiply-add differs from a dyadic weighted gate such as `z = w + 2*v`,
+which is a combination. The dyadic models count such a gate as one gate, and
+since a weight among ±1, ±2, and ±1/2 scales a binary floating-point number
+exactly, apart from overflow and underflow, the gate rounds once whether an
+implementation evaluates it as a scaling followed by an addition or with a
+fused instruction. A fused multiply-add instead adds w to the product x·y
+before rounding it, which separate instructions cannot reproduce. A circuit
+record therefore states in `fused_multiply_add` whether its program has an
+`fma` line, and the linter requires the field to be true exactly when it does.
+
+Two fields of the circuit record restrict where the circuit must be correct,
+since they concern the inputs rather than the program. The field
+`input_domain` lists polynomial equations in the input names of the file, and
+the circuit must compute the map only at the inputs that satisfy all of them,
+such as the unit quaternions. The field `nonvanishing` lists polynomials in the
+input names whose values the circuit assumes invertible, and it is required
+exactly when the program divides:
+
+```yaml
+input_domain:
+  equations: ['a0^2 + a1^2 + a2^2 + a3^2 = 1']
+  description: The unit quaternions.
+nonvanishing:
+  polynomials: ['a0^2 + a1^2 + a2^2 + a3^2']
+  description: The squared norm is invertible.
+```
+
+An equation reads `p = q`, and each polynomial is written with integers, input
+names, the operators `+`, `-`, and `*`, `^` with a nonnegative integer exponent
+of at most 64, `/` by a positive integer, and parentheses. A record lists at
+most 16 equations and 16 polynomials, and each of them must depend on the
+inputs.
 
 The linter rejects a file that breaks any of these rules, and a file whose
 names are defined twice, used before their definition, or listed as outputs
@@ -670,23 +761,69 @@ against the records:
 
 - **Shape.** The input lines and the output line have the numbers of
   coordinates that the map's spaces declare.
-- **Coefficients.** Each prime that divides a denominator must be invertible in
-  the base ring, through an `invertible` assumption of the circuit or its
-  algorithm, or through a field of another characteristic.
+- **Coefficients.** Each prime that divides the denominator of a coefficient, a
+  constant, or a number in the record's equations and polynomials must be
+  invertible in the base ring, through an `invertible` assumption of the
+  circuit or its algorithm, or through a field of another characteristic.
+- **Fused multiply-adds.** The field `fused_multiply_add` is true exactly when
+  the file has an `fma` line.
+- **Models.** Every model that the record names allows the circuit's
+  divisions, constants, and input domain, as described in [Counting
+  products](#counting-products).
 - **Costs.** Each cost is recomputed from the file as described in [Counting
   products](#counting-products).
+- **Divisions.** Every divisor is a nonzero rational function whose numerator
+  is a nonzero constant times a product of powers of the nonvanishing
+  polynomials, each of which divides some divisor, and with an input domain no
+  divisor vanishes on all of it. Every denominator that the evaluation meets is
+  then a product of earlier divisors, so that the divisions are defined
+  wherever the listed polynomials are invertible.
 - **Correctness.** The program is evaluated exactly over the rational numbers,
-  each output becoming a polynomial in the input coordinates. The outputs must
-  equal the polynomials of the map when a straight-line program defines the
-  map, and the outputs of any two circuits for the same map and parameters must
-  always agree, compared modulo p when either circuit is restricted to
-  characteristic p.
+  each output becoming a rational function n/d, a quotient of polynomials in
+  the input coordinates, and two outputs n/d and n'/d' agree when the
+  polynomial n d' - n' d is zero. When either circuit has an input domain, the
+  linter reduces this polynomial modulo a Gröbner basis of the ideal that the
+  equations of both domains generate, and a remainder of zero proves that the
+  outputs agree wherever the equations hold and the denominators are nonzero.
+  The outputs must equal the polynomials of the map when a straight-line
+  program defines the map, and the outputs of any two circuits for the same map
+  and parameters must always agree, compared modulo p when either circuit is
+  restricted to characteristic p.
 
 A map defined in any other way, such as an operation of an object, has no
 definition that the linter can evaluate, so its circuits are checked only
 against each other, and their agreement with the map is left to reviewers.
 Programs with more than 20,000 lines, or whose expansion needs more than two
-million operations on terms, are not evaluated.
+million operations on terms, are not evaluated, and their divisions and outputs
+then go unchecked.
+
+A circuit also receives a Lean proof that it computes its map, which covers the
+maps that the linter cannot evaluate. The script `code/circuit_to_lean.py` of
+the Lean repository [lean-proofs](https://github.com/opentanuki/lean-proofs),
+cited as P000500, reads each circuit file with
+[tools/circuits.py](../tools/circuits.py) and writes the module
+`circuits/Circuits/<ID>.lean`, in which the program becomes a Lean definition
+over every commutative ring, each prime that divides a denominator becomes the
+hypothesis that it is invertible, and the theorem `Circuits.<ID>.correct` states
+that the outputs are the coordinates of the map's Lean definition, in the basis
+of its object's Lean definition, for all inputs. The script has proof rules for
+programs without constants, divisions, or fused multiply-adds whose records
+state no input domain, and it reports every other circuit as having no proof
+rule, so that the circuit has no Lean proof until a rule is added. With the
+option `--check`, the script fails when a circuit has no module or a module no
+longer matches its circuit file. The circuit record cites the theorem in an
+evidence entry with the role `formalization`, adding the commit that contains
+the module as `revision` when there is one, and the linter warns about every
+circuit without such an entry:
+
+```yaml
+evidence:
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000001.lean
+      declaration: Circuits.C000001.correct
+```
 
 ## Software, implementations and kernels
 

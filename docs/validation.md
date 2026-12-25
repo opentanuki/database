@@ -31,8 +31,9 @@ python -m unittest discover -s tests -v
 The linter prints one line for each error and warning, followed by a count, and
 exits with a nonzero status when it finds an error. Its warnings report a term
 outside the suggested vocabulary lists, a result that has the same scope as a
-problem without linking to it, and two property assertions whose hypotheses
-might overlap, and `--strict` makes warnings fail as well. With `--status`, the
+problem without linking to it, two property assertions whose hypotheses might
+overlap, and a circuit whose evidence cites no formalization, and `--strict`
+makes warnings fail as well. With `--status`, the
 linter also prints the overview color of every object and map when there are no
 errors, and an optional directory argument checks another checkout in place of
 the repository that contains the tools.

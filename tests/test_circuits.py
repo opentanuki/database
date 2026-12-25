@@ -28,14 +28,87 @@ def model(key, slug, **fields):
 
 
 SEPARATED = model("MOD000003", "separated-dyadic-circuits")
-DYADIC = model("MOD000004", "dyadic-straight-line-programs")
+DYADIC = model("MOD000004", "dyadic-straight-line-programs", division_free=True)
+AFFINE = model("MOD000005", "affine-factor-dyadic-programs", division_free=True)
+UNIT_AFFINE = model("MOD000006", "unit-sphere-affine-factor-dyadic-programs", division_free=True)
+UNIT_QUADRATIC = model("MOD000007", "unit-sphere-quadratic-dyadic-programs", division_free=True)
+DIVISIONS = model("MOD000008", "dyadic-straight-line-programs-with-divisions", division_free=False)
+NONSCALAR = model("MOD000013", "nonscalar-programs-with-divisions", division_free=False,
+                  operations=["add", "subtract", "multiply", "divide", "scalar-multiply", "negate"])
 BILINEAR = model("MOD000001", "bilinear-algorithms")
 OPERATIONS = model("MOD000009", "straight-line-programs", operations=["add", "subtract", "multiply", "scalar-multiply", "negate"])
 SIGNS = model("MOD000011", "straight-line-programs-counted-signs", operations=OPERATIONS["operations"])
 PRODUCTS = model("MEAS000003", "products")
 ADDITIONS = model("MEAS000004", "additions")
 TOTAL = model("MEAS000006", "total-operations")
+WITH_DIVISIONS = model("MEAS000007", "total-operations-with-divisions")
+NONSCALAR_OPERATIONS = model("MEAS000008", "nonscalar-operations")
 RANK = model("MEAS000001", "tensor-rank")
+
+# the quaternion inverse q -> conj(q) / N(q), with a quotient for each coordinate
+QUATERNION_INVERSE = """\
+input a0 a1 a2 a3
+output c0 c1 c2 c3
+p0 = a0 * a0
+p1 = a1 * a1
+p2 = a2 * a2
+p3 = a3 * a3
+u = p0 + p1
+v = p2 + p3
+n = u + v
+c0 = a0 / n
+r1 = a1 / n
+r2 = a2 / n
+r3 = a3 / n
+c1 = -r1
+c2 = -r2
+c3 = -r3
+"""
+# the same inverse with one reciprocal and four products
+RECIPROCAL_INVERSE = QUATERNION_INVERSE.replace("c0 = a0 / n\nr1 = a1 / n\nr2 = a2 / n\nr3 = a3 / n\n", """\
+i = 1 / n
+c0 = a0 * i
+r1 = a1 * i
+r2 = a2 * i
+r3 = a3 * i
+""")
+NORM = "a0^2 + a1^2 + a2^2 + a3^2"
+# the diagonal of the rotation matrix of a quaternion, on every input and, using the constant 1, on the unit sphere
+DIAGONAL = """\
+input a0 a1 a2 a3
+output r00 r11 r22
+A = a0 * a0
+B = a1 * a1
+C = a2 * a2
+D = a3 * a3
+s = A + B
+t = C + D
+u = A - B
+w = C - D
+r00 = s - t
+r11 = u + w
+r22 = u - w
+"""
+UNIT_DIAGONAL = """\
+input a0 a1 a2 a3
+constant one = 1
+output r00 r11 r22
+A = a0 * a0
+B = a1 * a1
+C = a2 * a2
+D = a3 * a3
+c = 2*A - one
+r00 = c + 2*B
+r11 = c + 2*C
+r22 = c + 2*D
+"""
+# complex multiplication with two fused multiply-adds
+FUSED = HEADER + """\
+m = -a1 * b1
+c0 = fma(a0, b0, m)
+r = a1 * b0
+c1 = fma(a0, b1, r)
+"""
 
 
 def pentarnion_product():
@@ -252,6 +325,298 @@ class Evaluation(unittest.TestCase):
         program = circuits.parse(HEADER + "x = a0/6 + 3/4*a1\nc0 = x * b0\nc1 = 5/9*a1 * b1\n")
         self.assertEqual(circuits.denominators(program), {6, 4, 9})
         self.assertEqual(set().union(*map(circuits.prime_factors, circuits.denominators(program))), {2, 3})
+        program = circuits.parse("input x\nconstant third = 1/3\noutput y\ny = x + third\n")
+        self.assertEqual(circuits.denominators(program), {3})
+
+
+class Extensions(unittest.TestCase):
+    """Constants, quotients, reciprocals, and fused multiply-adds."""
+
+    def test_constants(self):
+        program = circuits.parse("input x y\nconstant one = 1\nconstant half = 1/2\noutput z one\n"
+                                 "z = x - one/2 + 3*half\n")
+        self.assertEqual(program.constants, {"one": 1, "half": Fraction(1, 2)})
+        self.assertEqual(program.constant_lines, {"one": 2, "half": 3})
+        self.assertEqual(program.lines[0].terms, ((1, "x"), (Fraction(-1, 2), "one"), (3, "half")))
+        self.assertEqual(circuits.evaluate(program), [{(0,): 1, (): 1}, {(): 1}])
+
+    def test_operations(self):
+        program = circuits.parse("input x y\noutput q r f\nq = x / y\nr = 1 / x\nf = fma(x, y, q)\n")
+        q, r, f = program.lines
+        self.assertEqual((q.kind, q.args, q.operands()), ("quotient", ("x", "y"), ["x", "y"]))
+        self.assertEqual((r.kind, r.args, r.divides), ("reciprocal", ("x",), True))
+        self.assertEqual((f.kind, f.args, f.is_product, f.is_copy), ("fma", ("x", "y", "q"), False, False))
+        self.assertTrue(circuits.divides(program))
+        self.assertEqual(circuits.fused_lines(program), [f])
+
+    def test_errors_name_the_line(self):
+        for text, line, message in [
+            ("constant c = 1\ninput x\noutput x\n", 1, "follow the input lines"),
+            ("input x\noutput x\nconstant c = 1\n", 3, "before the output line"),
+            ("input x\nconstant c = 1\ninput y\noutput x\n", 3, "input lines come before the constant lines"),
+            ("input x\nconstant c = 0\noutput x\n", 2, "a constant cannot be zero"),
+            ("input x\nconstant c = -1\noutput x\n", 2, "a constant is positive"),
+            ("input x\nconstant c = 2/4\noutput x\n", 2, "lowest terms"),
+            ("input x\nconstant c = 1/1\noutput x\n", 2, "lowest terms"),
+            ("input x\nconstant c = 3 + 1\noutput x\n", 2, "a constant line reads"),
+            ("input x\nconstant c\noutput x\n", 2, "a constant line reads"),
+            ("input x\nconstant a = 2\nconstant b = 2\noutput x\n", 3, "the constant a on line 2 already has the value 2"),
+            ("input x\nconstant x = 2\noutput x\n", 2, "x is already defined on line 1"),
+            ("input x\nconstant fma = 2\noutput x\n", 2, "reserved word"),
+            ("input constant\noutput constant\n", 1, "reserved word"),
+            ("input x\nconstant two = 2\noutput z\nz = two * x\n", 4, "write the product as the term 2*x"),
+            ("input x\nconstant two = 2\noutput z\nz = -x * two\n", 4, "write the product as the term -2*x"),
+            ("input x\nconstant two = 2\noutput z\nz = x / two\n", 4, "write the quotient as the term x/2"),
+            ("input x\nconstant two = 2\noutput z\nz = two / x\n", 4, "write the reciprocal 1 / x and scale it"),
+            ("input x\nconstant one = 1\noutput z\nz = one / x\n", 4, "write the reciprocal 1 / x"),
+            ("input x\nconstant two = 2\noutput z\nz = 1 / two\n", 4, "declare its value on a constant line"),
+            ("input x\nconstant two = 2\noutput z\nz = 3*two\n", 4, "constants alone"),
+            ("input x\nconstant two = 2\nconstant one = 1\noutput z\nz = two * one\n", 5, "constants alone"),
+            ("input x\nconstant half = 1/2\noutput z\nz = fma(half, x, x)\n", 4, "multiplies two values that depend"),
+            ("input x y\noutput z\nz = 2 / y\n", 3, "a reciprocal is written 1 / y"),
+            ("input x y\noutput z\nz = 1 / y + x\n", 3, "a reciprocal stands alone"),
+            ("input x y\noutput z\nz = -x / y\n", 3, "a quotient stands alone"),
+            ("input x y\noutput z\nz = x / y + x\n", 3, "a quotient stands alone on its line, as x / y"),
+            ("input x y\noutput z\nz = x * y / x\n", 3, "a quotient stands alone"),
+            ("input x y\noutput z\nz = x / w\n", 3, "w is used before it is defined"),
+            ("input x y\noutput z\nz = fma(x, y)\n", 3, "fma(x, y, w) with three names"),
+            ("input x y\noutput z\nz = fma(x, 2, y)\n", 3, "fma(x, y, w) with three names"),
+            ("input x y\noutput z\nz = fma(x, y, -y)\n", 3, "fma(x, y, w) with three names"),
+            ("input x y\noutput z\nz = fma(x, y, y) + x\n", 3, "fma(x, y, w) with three names"),
+            ("input x y\noutput z\nz = fma(x, y, w)\n", 3, "w is used before it is defined"),
+            ("input x y\noutput z\nz = (x + y)\n", 3, "parentheses and commas appear only in fma(x, y, w)"),
+            ("input x y\noutput z\nz = x, y\n", 3, "parentheses and commas"),
+            ("input x y\noutput z\nfma = x + y\nz = fma\n", 3, "reserved word"),
+            ("input x y\noutput z\nz = x + fma\n", 3, "fma is a reserved word"),
+        ]:
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(circuits.CircuitError, re.escape(message)) as caught:
+                    circuits.parse(text)
+                self.assertEqual(caught.exception.line, line)
+
+    def test_analysis(self):
+        a = circuits.analyze(circuits.parse(QUATERNION_INVERSE))
+        self.assertEqual((a.products, a.additions, a.quotients, a.reciprocals, a.divisions, a.negations),
+                         (4, 3, 4, 0, 4, 3))
+        self.assertEqual((a.depths["n"], a.depths["c0"], a.depth), (3, 4, 5))
+        self.assertIsNone(a.degrees["c0"])
+        self.assertFalse(a.separated or a.bilinear)
+        a = circuits.analyze(circuits.parse(RECIPROCAL_INVERSE))
+        self.assertEqual((a.products, a.quotients, a.reciprocals), (8, 0, 1))
+        # a fused multiply-add is one product and one addition in one step
+        a = circuits.analyze(circuits.parse(FUSED))
+        self.assertEqual((a.products, a.additions, a.fused, a.depths["c0"], a.degrees["c0"]), (4, 2, 2, 2, 2))
+        a = circuits.analyze(circuits.parse(UNIT_DIAGONAL))
+        self.assertEqual((a.depths["one"], a.degrees["one"], a.degrees["c"], a.uses["one"]), (0, 0, 2, 1))
+
+    def test_fused_tag(self):
+        program = circuits.parse(FUSED)
+        circuits.check_fused_tag(program, True)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 5: fused_multiply_add is false, and this line"):
+            circuits.check_fused_tag(program, False)
+        program = circuits.parse(KARATSUBA)
+        circuits.check_fused_tag(program, False)
+        with self.assertRaisesRegex(circuits.CircuitError, "fused_multiply_add is true, and the program has no fma"):
+            circuits.check_fused_tag(program, True)
+
+
+class RationalEvaluation(unittest.TestCase):
+    def test_inverse(self):
+        n = {(0, 0): 1, (1, 1): 1, (2, 2): 1, (3, 3): 1}
+        expected = [({(0,): 1}, n), ({(1,): -1}, n), ({(2,): -1}, n), ({(3,): -1}, n)]
+        self.assertEqual(circuits.evaluate_rational(circuits.parse(QUATERNION_INVERSE)), expected)
+        self.assertEqual(circuits.evaluate_rational(circuits.parse(RECIPROCAL_INVERSE)), expected)
+        with self.assertRaisesRegex(circuits.CircuitError, "the program divides"):
+            circuits.evaluate(circuits.parse(QUATERNION_INVERSE))
+
+    def test_cancellation(self):
+        # (x / (x y)) y = 1 and 1 / (1 / (x + y)) = x + y are polynomials again
+        program = circuits.parse("input x y\noutput z w\nn = x * y\nm = x / n\nz = m * y\ns = x + y\ni = 1 / s\n"
+                                 "w = 1 / i\n")
+        self.assertEqual(circuits.evaluate_rational(program),
+                         [({(): 1}, circuits.ONE), ({(0,): 1, (1,): 1}, circuits.ONE)])
+        # x / (x + y) + y / (x + y) = 1 over a common denominator
+        program = circuits.parse("input x y\noutput z\ns = x + y\np = x / s\nq = y / s\nz = p + q\n")
+        self.assertEqual(circuits.evaluate_rational(program), [({(): 1}, circuits.ONE)])
+
+    def test_division_by_zero(self):
+        program = circuits.parse("input x y\noutput z\nc = x\nd = x - c\nz = y / d\n")
+        with self.assertRaisesRegex(circuits.CircuitError, "line 5: the divisor d is zero as a rational function"):
+            circuits.rational_values(program)
+
+    def test_disagreements(self):
+        left = circuits.evaluate_rational(circuits.parse(QUATERNION_INVERSE))
+        right = circuits.evaluate_rational(circuits.parse(RECIPROCAL_INVERSE))
+        self.assertEqual(circuits.disagreements(left, right), [])
+        wrong = circuits.parse(QUATERNION_INVERSE.replace("c2 = -r2", "c2 = r2"))
+        self.assertEqual(circuits.disagreements(left, circuits.evaluate_rational(wrong), labels=wrong.outputs), ["c2"])
+        # modulo 2 the sign does not matter
+        self.assertEqual(circuits.disagreements(left, circuits.evaluate_rational(wrong), modulus=2), [])
+
+    def test_input_domain(self):
+        unit = circuits.parse(UNIT_DIAGONAL)
+        general = circuits.evaluate_rational(circuits.parse(DIAGONAL))
+        sphere = circuits.record_polynomials(unit, [f"{NORM} = 1"], "equation")
+        self.assertEqual(sphere, [circuits.unit_sphere(unit)])
+        self.assertTrue(circuits.is_unit_sphere(unit, sphere))
+        self.assertTrue(circuits.is_unit_sphere(unit, circuits.record_polynomials(unit, [f"2 = 2*({NORM})"], "equation")))
+        self.assertFalse(circuits.is_unit_sphere(unit, circuits.record_polynomials(unit, [f"{NORM} = 2"], "equation")))
+        outputs = circuits.evaluate_rational(unit)
+        self.assertEqual(circuits.disagreements(outputs, general, domain=sphere, labels=unit.outputs), [])
+        self.assertEqual(circuits.disagreements(outputs, general, labels=unit.outputs), ["r00", "r11", "r22"])
+        self.assertEqual(circuits.disagreements(outputs, general, modulus=7, domain=sphere), [])
+
+    def test_groebner(self):
+        # the ideal of x y = 1 and x = y contains x^2 - 1, which neither generator divides
+        program = circuits.parse("input x y\noutput x\n")
+        domain = circuits.record_polynomials(program, ["x*y = 1", "x = y"], "equation")
+        basis = circuits.groebner(domain)
+        self.assertEqual(circuits._reduce_by({(0, 0): 1, (): -1}, basis, circuits._Budget(1000)), {})
+        self.assertNotEqual(circuits._reduce_by({(0,): 1, (): -1}, basis, circuits._Budget(1000)), {})
+        square = [({(0, 0): Fraction(1)}, circuits.ONE)]
+        self.assertEqual(circuits.disagreements(square, [(dict(circuits.ONE), circuits.ONE)], domain=domain), [])
+
+    def test_record_polynomials(self):
+        program = circuits.parse("input a0 a1\noutput a0\n")
+        self.assertEqual(circuits.polynomial("(a0 - a1)^2/2 + 3", ["a0", "a1"]),
+                         {(0, 0): Fraction(1, 2), (0, 1): -1, (1, 1): Fraction(1, 2), (): 3})
+        for texts, kind, message in [
+            (["a0 + b0"], "polynomial", "polynomial 1: b0 is not an input"),
+            (["a0 % 2"], "polynomial", "unexpected character '%'"),
+            (["a0^65"], "polynomial", "an exponent above 64"),
+            (["a0^a1"], "polynomial", "expected an integer exponent"),
+            (["a0/a1"], "polynomial", "a positive integer after /"),
+            (["a0/0"], "polynomial", "a division by zero"),
+            (["(a0 + 1"], "polynomial", "expected )"),
+            (["a0 a1"], "polynomial", "unexpected 'a1'"),
+            (["a0 - a0 + 2"], "polynomial", "polynomial 1 is constant"),
+            (["a0 = a0"], "equation", "equation 1 is constant"),
+            (["a0 = 1 = a1"], "equation", "exactly one ="),
+            (["a0"] * 17, "polynomial", "more than 16 polynomials"),
+        ]:
+            with self.subTest(texts=texts[0]):
+                with self.assertRaisesRegex(circuits.CircuitError, re.escape(message)):
+                    circuits.record_polynomials(program, texts, kind)
+
+    def test_nonvanishing_hypotheses(self):
+        program = circuits.parse(QUATERNION_INVERSE)
+        values = circuits.rational_values(program)
+        norm = circuits.record_polynomials(program, [NORM], "polynomial")
+        circuits.check_divisors(program, values, norm)
+        reciprocal = circuits.parse(RECIPROCAL_INVERSE)
+        circuits.check_divisors(reciprocal, circuits.rational_values(reciprocal), norm)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 10: the nonvanishing hypothesis does not make the "
+                                                           "divisor n invertible"):
+            circuits.check_divisors(program, values, circuits.record_polynomials(program, ["a0"], "polynomial"))
+        extra = circuits.record_polynomials(program, [NORM, "a1"], "polynomial")
+        with self.assertRaisesRegex(circuits.CircuitError, "nonvanishing polynomial 2 divides no divisor"):
+            circuits.check_divisors(program, values, extra)
+        # dividing by n^2 needs n twice, and dividing by x y needs both factors
+        program = circuits.parse("input x y\noutput z\nn = x + y\nm = n * n\np = x * y\nq = m / p\nz = 1 / q\n")
+        values = circuits.rational_values(program)
+        circuits.check_divisors(program, values, circuits.record_polynomials(program, ["x", "y", "x + y"], "polynomial"))
+        with self.assertRaisesRegex(circuits.CircuitError, "line 7: the nonvanishing hypothesis does not make the "
+                                                           "divisor q"):
+            circuits.check_divisors(program, values, circuits.record_polynomials(program, ["x", "y"], "polynomial"))
+        # a divisor in the ideal of the domain vanishes wherever the circuit must be correct
+        program = circuits.parse("input x y\noutput z\nd = x - y\nz = 1 / d\n")
+        values = circuits.rational_values(program)
+        hypothesis = circuits.record_polynomials(program, ["x - y"], "polynomial")
+        circuits.check_divisors(program, values, hypothesis)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 4: the divisor d vanishes on the whole input domain"):
+            circuits.check_divisors(program, values, hypothesis, circuits.record_polynomials(program, ["x = y"],
+                                                                                             "equation"))
+
+
+class ExtendedCosts(unittest.TestCase):
+    def cost(self, text, model, measure, domain=(), resolve=None):
+        program = circuits.parse(text)
+        return circuits.cost(program, circuits.analyze(program), model, measure, resolve, domain)
+
+    def sphere(self, text):
+        return circuits.record_polynomials(circuits.parse(text), [f"{NORM} = 1"], "equation")
+
+    def test_unit_sphere_models(self):
+        sphere = self.sphere(UNIT_DIAGONAL)
+        for rules in (UNIT_AFFINE, UNIT_QUADRATIC):
+            with self.subTest(model=rules["id"]):
+                self.assertEqual(self.cost(UNIT_DIAGONAL, rules, PRODUCTS, sphere), 4)
+                self.assertEqual(self.cost(UNIT_DIAGONAL, rules, ADDITIONS, sphere), 4)
+                self.assertEqual(self.cost(UNIT_DIAGONAL, rules, TOTAL, sphere), 8)
+                pair = model("MEAS000005", "pair", components={"p": {"measure": "products"}, "a": {"measure": "additions"}})
+                self.assertEqual(self.cost(UNIT_DIAGONAL, rules, pair, sphere,
+                                           {"products": PRODUCTS, "additions": ADDITIONS}.get), {"p": 4, "a": 4})
+                # a circuit correct on every input is correct on the sphere as well
+                self.assertEqual(self.cost(DIAGONAL, rules, TOTAL), 11)
+                with self.assertRaisesRegex(circuits.CircuitError, "line 2: .* supplies the constant 1 alone"):
+                    self.cost(UNIT_DIAGONAL.replace("one = 1", "one = 2"), rules, TOTAL, sphere)
+                other = circuits.record_polynomials(circuits.parse(UNIT_DIAGONAL), [f"{NORM} = 2"], "equation")
+                with self.assertRaisesRegex(circuits.CircuitError, "squared norm 1, and the input domain is another"):
+                    self.cost(UNIT_DIAGONAL, rules, TOTAL, other)
+        # the other models supply no constants and require correctness on every input
+        with self.assertRaisesRegex(circuits.CircuitError, "line 2: MOD000004 supplies no constants"):
+            self.cost(UNIT_DIAGONAL, DYADIC, TOTAL, sphere)
+        with self.assertRaisesRegex(circuits.CircuitError, "MOD000004 requires correctness on every input"):
+            self.cost(DIAGONAL, DYADIC, TOTAL, self.sphere(DIAGONAL))
+        # MOD000006 needs affine factors, and MOD000007 needs every wire, read as a polynomial, of degree at most two
+        cubic = "input a0 a1 a2 a3\noutput r\nA = a0 * a0\nB = A * a1\nC = a1 * a1\nr = B - C\n"
+        with self.assertRaisesRegex(circuits.CircuitError, "line 4: the factor A is not affine"):
+            self.cost(cubic, UNIT_AFFINE, PRODUCTS)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 4: B has degree 3, above two"):
+            self.cost(cubic, UNIT_QUADRATIC, PRODUCTS)
+        # W is written as a product of degree three, but Z cancels to 0, so that W has no degree above two
+        cancels = "input a0 a1 a2 a3\noutput r\nA = a0 * a0\nB = a0 * a0\nZ = A - B\nW = Z * a1\nr = W + A\n"
+        self.assertEqual(self.cost(cancels, UNIT_QUADRATIC, PRODUCTS), 3)
+
+    def test_divisions(self):
+        self.assertEqual(self.cost(QUATERNION_INVERSE, DIVISIONS, WITH_DIVISIONS), 11)
+        self.assertEqual(self.cost(QUATERNION_INVERSE, DIVISIONS, PRODUCTS), 4)
+        self.assertEqual(self.cost(RECIPROCAL_INVERSE, DIVISIONS, WITH_DIVISIONS), 12)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 10: MOD000004 allows no division"):
+            self.cost(QUATERNION_INVERSE, DYADIC, TOTAL)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 10: MOD000009 allows no division"):
+            self.cost(QUATERNION_INVERSE, dict(OPERATIONS, division_free=True), TOTAL)
+        with self.assertRaisesRegex(circuits.CircuitError, "no rule evaluates MEAS000006 v1 under MOD000008"):
+            self.cost(QUATERNION_INVERSE, DIVISIONS, TOTAL)
+        with self.assertRaisesRegex(circuits.CircuitError, "no rule evaluates MEAS000007 v1 under MOD000004"):
+            self.cost(KARATSUBA, DYADIC, WITH_DIVISIONS)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 2: MOD000008 supplies no constants"):
+            self.cost("input x\nconstant one = 1\noutput y\ny = x + one\n", DIVISIONS, WITH_DIVISIONS)
+        with self.assertRaisesRegex(circuits.CircuitError, "the weight 3"):
+            self.cost(QUATERNION_INVERSE.replace("n = u + v", "n = u + 3*v"), DIVISIONS, WITH_DIVISIONS)
+
+    def test_nonscalar(self):
+        self.assertEqual(self.cost(QUATERNION_INVERSE, NONSCALAR, NONSCALAR_OPERATIONS), 8)
+        self.assertEqual(self.cost(FUSED, NONSCALAR, NONSCALAR_OPERATIONS), 4)
+        # constants and scalings are free
+        self.assertEqual(self.cost("input x y\nconstant c = 3/2\noutput z\ns = 5*x + c\nz = s / y\n", NONSCALAR,
+                                   NONSCALAR_OPERATIONS), 1)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 10: MEAS000008 v1 does not state whether a "
+                                                           "reciprocal 1 / x counts"):
+            self.cost(RECIPROCAL_INVERSE, NONSCALAR, NONSCALAR_OPERATIONS)
+        # the model itself permits a reciprocal, as a division of the constant 1
+        program = circuits.parse(RECIPROCAL_INVERSE)
+        circuits.conforms(program, circuits.analyze(program), NONSCALAR)
+
+    def test_fused_multiply_add(self):
+        # a fused multiply-add is a product followed by the gate that adds its third argument
+        self.assertEqual(self.cost(FUSED, DYADIC, PRODUCTS), 4)
+        self.assertEqual(self.cost(FUSED, DYADIC, ADDITIONS), 3)
+        self.assertEqual(self.cost(FUSED, DIVISIONS, WITH_DIVISIONS), 7)
+        self.assertEqual(self.cost(FUSED, OPERATIONS, TOTAL), 6)
+        self.assertEqual(self.cost(FUSED, SIGNS, TOTAL), 7)
+        weighted = model("MEAS000099", "weighted", aggregation_rule="weighted-sum",
+                         costs={"add": 1, "multiply": 1, "negate": 1, "fma": 1})
+        self.assertEqual(self.cost(FUSED, OPERATIONS, weighted), 7)
+        # a model that lists fma counts it as one operation
+        self.assertEqual(self.cost(FUSED, dict(OPERATIONS, operations=["multiply", "negate", "fma"]), weighted), 5)
+        cubic = HEADER + "s = a0 * b0\nc0 = fma(s, b1, a1)\nc1 = a1 * b1\n"
+        with self.assertRaisesRegex(circuits.CircuitError, "line 5: the factor s is not affine"):
+            self.cost(cubic, AFFINE, PRODUCTS)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 5: the product of s and b1 has degree above two"):
+            self.cost(cubic, UNIT_QUADRATIC, PRODUCTS)
+        with self.assertRaisesRegex(circuits.CircuitError, "separated circuit"):
+            self.cost(FUSED, SEPARATED, PRODUCTS)
 
 
 if __name__ == "__main__":

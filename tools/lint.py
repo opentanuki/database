@@ -337,9 +337,19 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path, co
     code = circuit_program(record, path)
     analysis = circuits.analyze(code)
     circuit_rule(record, circuits.check_shape, code, sizes)
+    circuit_rule(record, circuits.check_fused_tag, code, record["fused_multiply_add"])
+    domain = record_polynomials(record, code, "input_domain", "equations", "equation")
+    hypotheses = record_polynomials(record, code, "nonvanishing", "polynomials", "polynomial")
+    if circuits.divides(code):
+        require(hypotheses, f"{record['file']}: the program divides, so the record needs a nonvanishing hypothesis")
+    else:
+        require(not hypotheses, f"{record['file']}: the program divides by no wire, so the record states no "
+                                "nonvanishing hypothesis")
     base = mapping["base_ring"]
     facts = [*record.get("assumptions", []), *algorithm.get("assumptions", [])]
-    primes = set().union(*map(circuits.prime_factors, circuits.denominators(code)))
+    fractions = [c for poly in [*domain, *hypotheses] for c in poly.values()]
+    found = circuits.denominators(code) | {c.denominator for c in fractions if c.denominator != 1}
+    primes = set().union(*map(circuits.prime_factors, found))
     checks.invertible_primes(primes, facts, base, fixed.get(base), records)
     for entry in [record, *record.get("costs", [])]:
         if "model" not in entry:
@@ -348,32 +358,55 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path, co
         current = combine(fixed, checks.scope(entry, mapping, records))
         checks.compatible(model, mapping, current.get(base), records)
         circuit_rule(record, circuits.check_shape, code, checks.dimensions(mapping, records, current))
-        circuit_rule(record, circuits.conforms, code, analysis, model)
+        circuit_rule(record, circuits.conforms, code, analysis, model, domain)
         if "measure" in entry:
             measure = records[pin(entry["measure"])]
-            value = circuit_rule(record, circuits.cost, code, analysis, model, measure, lambda ref: records[pin(ref)])
+            value = circuit_rule(record, circuits.cost, code, analysis, model, measure, lambda ref: records[pin(ref)],
+                                 domain)
             checks.circuit_claim(entry, value, current, record.get("options", {}))
     if context is None:
         return
     try:
-        outputs = circuits.evaluate(code)
+        wires = circuit_rule(record, circuits.rational_values, code)
+        circuit_rule(record, circuits.check_divisors, code, wires, hypotheses, domain)
     except circuits.TooLarge:
         return
+    outputs = [wires[name] for name in code.outputs]
     modulus = checks.characteristic(facts, base, fixed.get(base), records)
     reference = map_reference(mapping, context)
     if reference is not None:
         if len(reference) != len(outputs):
             raise ValueError(f"{record['file']}: the map's program has {len(reference)} outputs")
-        wrong = circuits.differences(circuits.reduce(outputs, modulus), circuits.reduce(reference, modulus), code.outputs)
+        try:
+            wrong = circuits.disagreements(outputs, [(poly, circuits.ONE) for poly in reference], modulus, domain,
+                                           code.outputs)
+        except circuits.TooLarge:
+            wrong = []
         require(not wrong, f"{record['file']}: the outputs {', '.join(wrong)} differ from the map's definition")
     # circuits over different scalar domains are compared through their characteristics
     values = {k: v for k, v in fixed.items() if k != base}
     context["circuits"][record["id"]] = dict(map=mapping["id"], outputs=outputs, modulus=modulus, names=code.outputs,
-                                             parameters=json.dumps(values, sort_keys=True, default=str))
+                                             domain=domain, parameters=json.dumps(values, sort_keys=True, default=str))
+
+
+def record_polynomials(record, code, field, key, kind):
+    """The polynomials that a circuit record states in a field, such as the equations of its input domain, written in
+    the input names of its circuit file."""
+    texts = record.get(field, {}).get(key, [])
+    try:
+        return circuits.record_polynomials(code, texts, kind)
+    except circuits.CircuitError as error:
+        raise ValueError(f"{field}: {error}") from None
+
+
+def formalized(record):
+    """Whether a record's evidence cites a formalization, such as the generated Lean proof of a circuit."""
+    return any(item["role"] == "formalization" for item in record.get("evidence", []))
 
 
 def circuit_agreement(found):
-    """Every two circuits for the same map and parameters compute the same polynomials over a common characteristic."""
+    """Every two circuits for the same map and parameters compute the same rational functions over a common
+    characteristic, wherever the equations of both input domains hold."""
     errors = {}
     keys = sorted(found)
     for i, a in enumerate(keys):
@@ -386,10 +419,10 @@ def circuit_agreement(found):
                 continue
             modulus = moduli.pop() if moduli else 0
             try:
-                wrong = circuits.differences(circuits.reduce(x["outputs"], modulus),
-                                             circuits.reduce(y["outputs"], modulus), x["names"])
+                wrong = circuits.disagreements(x["outputs"], y["outputs"], modulus, [*x["domain"], *y["domain"]],
+                                               x["names"])
             except ValueError:
-                # a coefficient of one circuit divides by the other's characteristic
+                # a coefficient of one circuit divides by the other's characteristic, or the comparison is too large
                 continue
             if wrong and a not in errors:
                 errors[a] = f"The outputs {', '.join(wrong)} differ from those of {b}, which computes the same map"
@@ -636,6 +669,9 @@ def lint(root=ROOT):
             if terms:
                 warnings.extend(f"{relative} — {msg}" for msg in vocabulary(kind, record, terms))
             check_record(kind, record, records, path, context)
+            if kind == "circuit" and not formalized(record):
+                warnings.append(f"{relative} — No formalization in evidence; cite the generated Lean proof "
+                                "that the circuit computes its map")
             if kind in ("map", "domain", "object"):
                 reviews = (terms or {}).get("disjoint_conditions", {}) if kind == "object" else {}
                 warnings.extend(f"{relative} — {msg}" for msg in

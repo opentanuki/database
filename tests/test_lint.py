@@ -45,6 +45,12 @@ def hamilton(wrong=False):
     return "\n".join(lines) + "\n"
 
 
+def formalization(key):
+    """The evidence entry that cites a circuit's generated Lean proof."""
+    return [dict(role="formalization", citation=dict(reference="P000002", path=f"circuits/Circuits/{key}.lean",
+                                                     declaration=f"Circuits.{key}.correct"))]
+
+
 class CatalogueGraph(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -99,7 +105,8 @@ class CatalogueGraph(unittest.TestCase):
                               featured_implementations=["I000001"])
         self.data["algorithms/A000001.yml"] = self.algorithm
         self.circuit = dict(id="C000001", name="Square", slug="square", algorithm="A000001",
-                            model=model.copy(), file="square.txt")
+                            model=model.copy(), file="square.txt", fused_multiply_add=False,
+                            evidence=formalization("C000001"))
         self.data["circuits/square/circuit.yml"] = self.circuit
         self.data["circuits/square/square.txt"] = SQUARE
         self.impl = dict(id="I000001", name="Square", slug="square", algorithm="A000001",
@@ -126,7 +133,7 @@ class CatalogueGraph(unittest.TestCase):
         self.search = dict(date="2026-12-21", outcome="no-results", references=["P000002"],
                            links={"zbMATH Open": "https://zbmath.org/"})
 
-    def check(self, error=None):
+    def write_and_lint(self):
         for path, item in self.data.items():
             dest = self.root / path
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -134,7 +141,10 @@ class CatalogueGraph(unittest.TestCase):
                 dest.write_bytes(item)
             else:
                 dest.write_text(json.dumps(item) if isinstance(item, dict) else item, encoding="utf-8")
-        records, errors, warnings = lint(self.root)
+        return lint(self.root)
+
+    def check(self, error=None):
+        records, errors, warnings = self.write_and_lint()
         if error:
             self.assertIn(error, "\n".join(errors))
         else:
@@ -479,8 +489,8 @@ class CatalogueGraph(unittest.TestCase):
         path = "circuits/square/square.txt"
         self.data[path] = SQUARE.replace("output real i j k", "output real i j")
         self.check("square.txt: line 2: output has 3 coordinates, and the map's has 4")
-        self.data[path] = SQUARE.replace("k = twice_a * d", "k = twice_a / d")
-        self.check("square.txt: line 11: expected + or - before '/'")
+        self.data[path] = SQUARE.replace("k = twice_a * d", "k = twice_a / d + a")
+        self.check("square.txt: line 11: a quotient stands alone on its line, as twice_a / d")
         self.data[path] = SQUARE
         self.circuit["file"] = "missing.txt"
         self.check("Missing or unsafe file")
@@ -489,6 +499,52 @@ class CatalogueGraph(unittest.TestCase):
         self.circuit["file"] = "square.txt"
         self.data["circuits/square/notes.txt"] = "input a\noutput a\n"
         self.check("circuits/square/notes.txt — Unrecognized data file or unreferenced attachment")
+
+    def test_circuits_cite_a_formalization(self):
+        del self.circuit["evidence"]
+        _, errors, warnings = self.write_and_lint()
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, ["circuits/square/circuit.yml — No formalization in evidence; cite the generated "
+                                    "Lean proof that the circuit computes its map"])
+        self.circuit["evidence"] = [dict(role="construction", derivation="Expand the square.")]
+        self.assertEqual(len(self.write_and_lint()[2]), 1)
+        self.circuit["evidence"] += formalization("C000001")
+        self.check()
+
+    def test_circuit_tags_and_hypotheses(self):
+        path = "circuits/square/square.txt"
+        # 2ab as the fused a*b + ab, which the fixture's model permits as a product and an addition
+        self.data[path] = SQUARE.replace("i = twice_a * b", "ab = a * b\ni = fma(a, b, ab)")
+        self.check("square.txt: line 10: fused_multiply_add is false, and this line is an fma gate")
+        self.circuit["fused_multiply_add"] = True
+        self.check()
+        self.data[path] = SQUARE
+        self.check("fused_multiply_add is true, and the program has no fma line")
+        self.circuit["fused_multiply_add"] = False
+        del self.circuit["fused_multiply_add"]
+        self.check("'fused_multiply_add' is a required property")
+        self.circuit["fused_multiply_add"] = False
+        # a nonvanishing hypothesis belongs to a program that divides, which the division-free model forbids
+        self.circuit["nonvanishing"] = {"polynomials": ["a^2 + b^2"]}
+        self.check("square.txt: the program divides by no wire, so the record states no nonvanishing hypothesis")
+        del self.circuit["nonvanishing"]
+        self.data[path] = SQUARE.replace("k = twice_a * d", "n = a + b\nk = d / n")
+        self.check("square.txt: the program divides, so the record needs a nonvanishing hypothesis")
+        self.circuit["nonvanishing"] = {"polynomials": ["a + b"]}
+        self.check("square.txt: line 12: MOD000001 allows no division")
+        del self.circuit["nonvanishing"]
+        self.data[path] = SQUARE
+        self.circuit["input_domain"] = {"equations": ["a^2 + b^2 + c^2 + d^2 = 1"]}
+        self.check("MOD000001 requires correctness on every input, and the circuit has an input domain")
+        self.circuit["input_domain"] = {"equations": ["a^2 + e^2 = 1"]}
+        self.check("input_domain: equation 1: e is not an input of the circuit file")
+        self.circuit["input_domain"] = {"equations": ["a^2 + b^2"]}
+        self.check("input_domain")
+        del self.circuit["input_domain"]
+        # a constant is a wire that the fixture's model does not supply
+        self.data[path] = SQUARE.replace("output real i j k", "constant one = 1\noutput real i j k").replace(
+            "twice_a = 2*a", "twice_a = 2*a\nshifted = a + one")
+        self.check("square.txt: line 2: MOD000001 supplies no constants")
 
     def test_circuit_against_the_map(self):
         path = "circuits/square/square.txt"
@@ -504,7 +560,8 @@ class CatalogueGraph(unittest.TestCase):
     def test_circuits_for_the_same_map_agree(self):
         for key, slug, wrong in (("C000002", "hamilton", False), ("C000003", "typo", True)):
             self.data[f"circuits/{slug}/circuit.yml"] = dict(id=key, name=slug, slug=slug, algorithm="A000002",
-                                                            file=f"{slug}.txt")
+                                                            file=f"{slug}.txt", fused_multiply_add=False,
+                                                            evidence=formalization(key))
             self.data[f"circuits/{slug}/{slug}.txt"] = hamilton(wrong)
         self.data["algorithms/A000002.yml"] = dict(self.algorithm, id="A000002", slug="product", map="M000001")
         del self.data["algorithms/A000002.yml"]["featured_implementations"]

@@ -6,13 +6,13 @@ the standard library, so that other programs, such as the site generator, can lo
 
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from math import gcd
 
 FORMAT = "circuit-text"
-RESERVED = frozenset({"input", "output"})
-TOKEN = re.compile(r"[ \t]*(?:(?P<name>[A-Za-z][A-Za-z0-9_]*)|(?P<number>[0-9]+)|(?P<op>[-+*/=]))")
+RESERVED = frozenset({"input", "output", "constant", "fma"})
+TOKEN = re.compile(r"[ \t]*(?:(?P<name>[A-Za-z][A-Za-z0-9_]*)|(?P<number>[0-9]+)|(?P<op>[-+*/=(),]))")
 # weights of a dyadic gate a u + b v, up to sign
 DYADIC_WEIGHTS = frozenset({Fraction(1), Fraction(2), Fraction(1, 2)})
 SIGNED_WEIGHTS = frozenset(w * s for w in DYADIC_WEIGHTS for s in (1, -1))
@@ -21,6 +21,9 @@ DYADIC_SINGLES = frozenset(a + b for a in SIGNED_WEIGHTS for b in SIGNED_WEIGHTS
 # limits of the exact evaluation, beyond which a check is reported as not run
 EVALUATION_LINES = 20000
 EVALUATION_TERMS = 2_000_000
+# limits of the polynomials that a circuit record states for its input domain and its nonvanishing hypothesis
+RECORD_POLYNOMIALS = 16
+RECORD_EXPONENT = 64
 
 
 class CircuitError(ValueError):
@@ -37,13 +40,23 @@ class TooLarge(ValueError):
 
 @dataclass(frozen=True)
 class Line:
-    """One assignment: a combination of terms (coefficient, name), or a product of two names with a coefficient."""
+    """One assignment: a combination of terms (coefficient, name), a product of two names with a coefficient, or an
+    operation with arguments, which is a quotient x / y, a reciprocal 1 / x, or a fused multiply-add fma(x, y, w)."""
     number: int
     name: str
     text: str
     terms: tuple = ()
     factors: tuple = ()
     coefficient: Fraction = Fraction(1)
+    operation: str = ""
+    args: tuple = ()
+
+    @property
+    def kind(self):
+        """One of combination, product, quotient, reciprocal, and fma."""
+        if self.factors:
+            return "product"
+        return self.operation or "combination"
 
     @property
     def is_product(self):
@@ -53,8 +66,28 @@ class Line:
     def is_copy(self):
         return not self.factors and len(self.terms) == 1 and self.terms[0][0] == 1
 
+    @property
+    def is_quotient(self):
+        return self.operation == "quotient"
+
+    @property
+    def is_reciprocal(self):
+        return self.operation == "reciprocal"
+
+    @property
+    def is_fma(self):
+        return self.operation == "fma"
+
+    @property
+    def divides(self):
+        return self.operation in ("quotient", "reciprocal")
+
     def operands(self):
-        return list(self.factors) if self.factors else [name for _, name in self.terms]
+        if self.factors:
+            return list(self.factors)
+        if self.operation:
+            return list(self.args)
+        return [name for _, name in self.terms]
 
 
 @dataclass
@@ -66,9 +99,14 @@ class Program:
     input_lines: list
     output_line: int
     source: list
+    constants: dict = field(default_factory=dict)
+    constant_lines: dict = field(default_factory=dict)
 
     def by_name(self):
         return {line.name: line for line in self.lines}
+
+    def input_names(self):
+        return [name for group in self.inputs for name in group]
 
 
 def _coefficient_value(tokens, i, number):
@@ -82,14 +120,14 @@ def _coefficient_value(tokens, i, number):
     return Fraction(numerator), i + 1
 
 
-def _integer(text, number):
+def _integer(text, number, what="a coefficient"):
     if len(text) > 1 and text[0] == "0":
         raise CircuitError(number, f"the number {text} has a leading zero")
     if len(text) > 40:
         raise CircuitError(number, f"the number {text} is too long")
     value = int(text)
     if value == 0:
-        raise CircuitError(number, "a coefficient cannot be zero")
+        raise CircuitError(number, f"{what} cannot be zero")
     return value
 
 
@@ -133,6 +171,34 @@ def _term(tokens, i, number):
     return value, name, explicit is not None, i
 
 
+def _operation(tokens, number):
+    """The right side of a quotient x / y, a reciprocal 1 / x, or a fused multiply-add fma(x, y, w), as (operation,
+    arguments), or None for a product or a combination."""
+    kinds = [kind for kind, _ in tokens]
+    if tokens and tokens[0] == ("name", "fma"):
+        shape = ["name", "op", "name", "op", "name", "op", "name", "op"]
+        punctuation = [tokens[k][1] for k in (1, 3, 5, 7)] if len(tokens) == 8 else []
+        if kinds != shape or punctuation != ["(", ",", ",", ")"]:
+            raise CircuitError(number, "write a fused multiply-add as fma(x, y, w) with three names")
+        return "fma", (tokens[2][1], tokens[4][1], tokens[6][1])
+    if any(op in tokens for op in (("op", "("), ("op", ")"), ("op", ","))):
+        raise CircuitError(number, "parentheses and commas appear only in fma(x, y, w)")
+    if kinds[:3] == ["number", "op", "name"] and tokens[1] == ("op", "/"):
+        if tokens[0][1] != "1":
+            raise CircuitError(number, f"a reciprocal is written 1 / {tokens[2][1]}; scale it on another line")
+        if len(tokens) != 3:
+            raise CircuitError(number, f"a reciprocal stands alone on its line, as 1 / {tokens[2][1]}")
+        return "reciprocal", (tokens[2][1],)
+    if kinds[:3] == ["name", "op", "name"] and tokens[1] == ("op", "/"):
+        if len(tokens) != 3:
+            raise CircuitError(number, f"a quotient stands alone on its line, as {tokens[0][1]} / {tokens[2][1]}")
+        return "quotient", (tokens[0][1], tokens[2][1])
+    for left, right in zip(tokens, tokens[1:]):
+        if left == ("op", "/") and right[0] == "name":
+            raise CircuitError(number, f"a quotient stands alone on its line, as x / {right[1]}")
+    return None
+
+
 def _expression(tokens, number):
     """The right side of an assignment, as (terms, factors, coefficient)."""
     i, sign = 0, 1
@@ -173,6 +239,71 @@ def _expression(tokens, number):
     return tuple(terms), (), Fraction(1)
 
 
+def spelling(c, name):
+    """The one spelling of the term c*name in a combination, such as 2*x, x/2, or 3/2*x."""
+    sign, c = ("-" if c < 0 else ""), abs(c)
+    if c == 1:
+        return f"{sign}{name}"
+    if c.numerator == 1:
+        return f"{sign}{name}/{c.denominator}"
+    return f"{sign}{c}*{name}"
+
+
+def _constant(tokens, number):
+    """The name and value of a constant line constant name = n or constant name = p/q."""
+    usage = "a constant line reads constant name = value, where the value is a positive integer or fraction"
+    if len(tokens) < 4 or tokens[1][0] != "name" or tokens[2] != ("op", "="):
+        raise CircuitError(number, usage)
+    if tokens[3] == ("op", "-"):
+        raise CircuitError(number, "a constant is positive; write its sign where it is used")
+    if tokens[3][0] != "number" or len(tokens) not in (4, 6):
+        raise CircuitError(number, usage)
+    value = Fraction(_integer(tokens[3][1], number, "a constant"))
+    if len(tokens) == 6:
+        if tokens[4] != ("op", "/") or tokens[5][0] != "number":
+            raise CircuitError(number, usage)
+        denominator = _integer(tokens[5][1], number, "a denominator")
+        if denominator < 2 or gcd(value.numerator, denominator) != 1:
+            raise CircuitError(number, f"write the fraction {value.numerator}/{denominator} in lowest terms with a "
+                                       f"denominator above 1")
+        value = Fraction(value.numerator, denominator)
+    return tokens[1][1], value
+
+
+def _check_constants(entry, constants):
+    """Reject constants where the format has another spelling: as factors, divisors, and dividends, and as the only
+    terms of a line, which would compute a constant from constants alone."""
+    number = entry.number
+    if (entry.is_product or entry.is_quotient) and all(name in constants for name in entry.operands()):
+        raise CircuitError(number, "the line computes a constant from constants alone; declare its value on a "
+                                   "constant line")
+    if entry.is_product:
+        x, y = entry.factors
+        if x in constants or y in constants:
+            name, other = (x, y) if x in constants else (y, x)
+            raise CircuitError(number, f"the factor {name} is a constant; write the product as the term "
+                                       f"{spelling(constants[name] * entry.coefficient, other)}")
+    elif entry.is_quotient:
+        x, y = entry.args
+        if y in constants:
+            raise CircuitError(number, f"the divisor {y} is a constant; write the quotient as the term "
+                                       f"{spelling(1 / constants[y], x)}")
+        if x in constants:
+            scale = "" if constants[x] == 1 else " and scale it on another line"
+            raise CircuitError(number, f"the dividend {x} is a constant; write the reciprocal 1 / {y}{scale}")
+    elif entry.is_reciprocal:
+        if entry.args[0] in constants:
+            raise CircuitError(number, f"1 / {entry.args[0]} is a constant; declare its value on a constant line")
+    elif entry.is_fma:
+        for name in entry.args[:2]:
+            if name in constants:
+                raise CircuitError(number, f"the factor {name} is a constant, and fma(x, y, w) multiplies two values "
+                                           f"that depend on the inputs; write the weighted sum as a combination")
+    elif all(name in constants for _, name in entry.terms):
+        raise CircuitError(number, "the line computes a constant from constants alone; declare its value on a "
+                                   "constant line")
+
+
 def parse(text):
     """Parse a circuit file strictly and check its names, raising CircuitError with the line number."""
     if not isinstance(text, str):
@@ -181,6 +312,7 @@ def parse(text):
     if source and source[-1] == "":
         source.pop()
     inputs, input_lines, outputs, output_line, lines = [], [], None, None, []
+    constants, constant_lines, values = {}, {}, {}
     defined = {}
     for number, raw in enumerate(source, 1):
         if "\r" in raw:
@@ -193,6 +325,22 @@ def parse(text):
             raise CircuitError(number, "a line must start in the first column")
         tokens = _tokens(line, number)
         head = tokens[0]
+        if head == ("name", "constant"):
+            if not inputs:
+                raise CircuitError(number, "constant lines follow the input lines")
+            if outputs is not None or lines:
+                raise CircuitError(number, "constant lines come before the output line and the assignments")
+            name, value = _constant(tokens, number)
+            if name in RESERVED:
+                raise CircuitError(number, f"{name} is a reserved word")
+            if name in defined:
+                raise CircuitError(number, f"{name} is already defined on line {defined[name]}")
+            if value in values:
+                raise CircuitError(number, f"the constant {values[value]} on line {constant_lines[values[value]]} "
+                                           f"already has the value {value}")
+            defined[name] = constant_lines[name] = number
+            constants[name], values[value] = value, name
+            continue
         if head in (("name", "input"), ("name", "output")):
             names = [value for kind, value in tokens[1:]]
             if not names or any(kind != "name" for kind, _ in tokens[1:]):
@@ -200,6 +348,8 @@ def parse(text):
             if head[1] == "input":
                 if outputs is not None or lines:
                     raise CircuitError(number, "input lines come before the output line and the assignments")
+                if constants:
+                    raise CircuitError(number, "input lines come before the constant lines")
                 for name in names:
                     if name in RESERVED:
                         raise CircuitError(number, f"{name} is a reserved word")
@@ -226,11 +376,18 @@ def parse(text):
             raise CircuitError(number, f"{name} is a reserved word")
         if name in defined:
             raise CircuitError(number, f"{name} is already defined on line {defined[name]}")
-        terms, factors, coefficient = _expression(tokens[2:], number)
-        entry = Line(number, name, line, terms, factors, coefficient)
+        operation = _operation(tokens[2:], number)
+        if operation:
+            entry = Line(number, name, line, operation=operation[0], args=operation[1])
+        else:
+            terms, factors, coefficient = _expression(tokens[2:], number)
+            entry = Line(number, name, line, terms, factors, coefficient)
         for operand in entry.operands():
+            if operand in RESERVED:
+                raise CircuitError(number, f"{operand} is a reserved word")
             if operand not in defined:
                 raise CircuitError(number, f"{operand} is used before it is defined")
+        _check_constants(entry, constants)
         defined[name] = number
         lines.append(entry)
     if not inputs:
@@ -240,7 +397,27 @@ def parse(text):
     for name in outputs:
         if name not in defined:
             raise CircuitError(output_line, f"the output {name} is never defined")
-    return Program(inputs, outputs, lines, input_lines, output_line, source)
+    return Program(inputs, outputs, lines, input_lines, output_line, source, constants, constant_lines)
+
+
+def divides(program):
+    """Whether the program divides by a wire, in a quotient or a reciprocal."""
+    return any(line.divides for line in program.lines)
+
+
+def fused_lines(program):
+    """The fused multiply-add lines of a program."""
+    return [line for line in program.lines if line.is_fma]
+
+
+def check_fused_tag(program, tagged):
+    """Compare the tag fused_multiply_add of a circuit record with its program: the tag is true exactly when the
+    program has an fma line, whose two factors the format requires to depend on the inputs."""
+    found = fused_lines(program)
+    if tagged and not found:
+        raise CircuitError(None, "fused_multiply_add is true, and the program has no fma line")
+    if not tagged and found:
+        raise CircuitError(found[0].number, "fused_multiply_add is false, and this line is an fma gate")
 
 
 @dataclass
@@ -260,10 +437,18 @@ class Analysis:
     bilinear: bool
     separated: bool
     unused: list
+    quotients: int = 0
+    reciprocals: int = 0
+    fused: int = 0
+    cache: dict = field(default_factory=dict, repr=False)
 
     @property
     def additions_and_subtractions(self):
         return self.additions + self.subtractions
+
+    @property
+    def divisions(self):
+        return self.quotients + self.reciprocals
 
 
 def _signs(line):
@@ -280,26 +465,52 @@ def _signs(line):
     return ops.count("add"), ops.count("subtract"), 0
 
 
+def _degree_sum(*degrees):
+    return None if None in degrees else sum(degrees)
+
+
+def _degree_max(*degrees):
+    return None if None in degrees else max(degrees)
+
+
 def analyze(program):
     """Count the operations of a parsed program and classify every name.
 
     A combination of k terms costs k - 1 additions and subtractions and one scalar multiplication for each coefficient
     other than 1 and -1, and a product costs one product and, for a coefficient other than 1 and -1, one scalar
     multiplication. A sign is free where a subtraction or a scaling absorbs it, so a negation is counted only for a
-    line whose coefficients all equal -1. A copy y = x costs nothing.
+    line whose coefficients all equal -1. A copy y = x costs nothing. A fused multiply-add costs one product and one
+    addition, which it performs in one step, and quotients and reciprocals are counted apart. Constants have depth 0
+    and degree 0, and a value that divides has no degree.
     """
     depths, arguments, degrees = {}, {}, {}
     for index, group in enumerate(program.inputs):
         for name in group:
             depths[name], arguments[name], degrees[name] = 0, frozenset({index}), 1
+    for name in program.constants:
+        depths[name], arguments[name], degrees[name] = 0, frozenset(), 0
     uses = Counter()
     counts = Counter()
-    stages = {name: arguments[name] for name in arguments}
-    separated = len(program.inputs) == 2
+    stages = {name: arguments[name] for name in arguments if name not in program.constants}
+    separated = len(program.inputs) == 2 and not program.constants
     for line in program.lines:
         operands = line.operands()
         uses.update(operands)
         arguments[line.name] = frozenset().union(*(arguments[n] for n in operands))
+        if line.operation:
+            separated = False
+            stages[line.name] = None
+            depths[line.name] = max(depths[n] for n in operands) + 1
+            if line.is_fma:
+                x, y, w = line.args
+                counts["products"] += 1
+                counts["additions"] += 1
+                counts["fused"] += 1
+                degrees[line.name] = _degree_max(_degree_sum(degrees[x], degrees[y]), degrees[w])
+            else:
+                counts["quotients" if line.is_quotient else "reciprocals"] += 1
+                degrees[line.name] = None
+            continue
         if line.is_product:
             x, y = line.factors
             counts["products"] += 1
@@ -308,7 +519,7 @@ def analyze(program):
             elif line.coefficient == -1:
                 counts["negations"] += 1
             depths[line.name] = max(depths[x], depths[y]) + 1
-            degrees[line.name] = degrees[x] + degrees[y]
+            degrees[line.name] = _degree_sum(degrees[x], degrees[y])
             pair = {stages.get(x), stages.get(y)}
             if pair == {frozenset({0}), frozenset({1})}:
                 stages[line.name] = "product"
@@ -330,7 +541,7 @@ def analyze(program):
         for _, name in line.terms[1:]:
             depth = max(depth, depths[name]) + 1
         depths[line.name] = depth
-        degrees[line.name] = max(degrees[n] for _, n in line.terms)
+        degrees[line.name] = _degree_max(*(degrees[n] for _, n in line.terms))
         kinds = {stages.get(n) for _, n in line.terms}
         stage = kinds.pop() if len(kinds) == 1 else None
         if stage is None:
@@ -342,7 +553,7 @@ def analyze(program):
     depth = max((depths[n] for n in program.outputs), default=0)
     return Analysis(counts["products"], counts["additions"], counts["subtractions"], counts["scalar_multiplications"],
                     counts["negations"], counts["copies"], depth, depths, uses, arguments, degrees, bilinear,
-                    separated, unused)
+                    separated, unused, counts["quotients"], counts["reciprocals"], counts["fused"])
 
 
 def stage_of(program, analysis):
@@ -376,8 +587,8 @@ def check_shape(program, dimensions):
 
 
 def denominators(program):
-    """Every denominator of a coefficient in the program."""
-    out = set()
+    """Every denominator of a coefficient or a constant in the program."""
+    out = {c.denominator for c in program.constants.values() if c.denominator != 1}
     for line in program.lines:
         for c in [line.coefficient, *(c for c, _ in line.terms)]:
             if c.denominator != 1:
@@ -397,41 +608,198 @@ def prime_factors(n):
     return out
 
 
-def evaluate(program, limit=EVALUATION_TERMS):
-    """The output coordinates of a program as polynomials over the rationals in its input coordinates, numbered in
-    input order. A polynomial maps each monomial, the sorted tuple of the numbers of its input coordinates with
-    repetition, to a nonzero Fraction."""
+# Polynomials map each monomial, the sorted tuple of the numbers of its input coordinates with repetition, to a nonzero
+# coefficient, a Fraction over the rationals or an integer from 0 to p - 1 modulo a prime p. Monomials are ordered by
+# degree and then lexicographically with the first coordinate largest, which is a monomial order.
+
+ONE = {(): Fraction(1)}
+
+
+def _order(m):
+    return len(m), tuple(-i for i in m)
+
+
+def _lead(poly):
+    return max(poly, key=_order)
+
+
+def _monomial_divides(a, b):
+    """Whether the monomial a divides the monomial b, both sorted tuples."""
+    i = 0
+    for x in b:
+        if i < len(a) and a[i] == x:
+            i += 1
+        elif i < len(a) and a[i] < x:
+            return False
+    return i == len(a)
+
+
+def _monomial_quotient(b, a):
+    out = list(b)
+    for x in a:
+        out.remove(x)
+    return tuple(out)
+
+
+def _monomial_lcm(a, b):
+    return tuple(sorted((Counter(a) | Counter(b)).elements()))
+
+
+class _Budget:
+    """A count of operations on terms that raises TooLarge once it runs out."""
+
+    def __init__(self, limit):
+        self.limit, self.left = limit, limit
+
+    def spend(self, n):
+        self.left -= n
+        if self.left < 0:
+            raise TooLarge(f"the expansion exceeds {self.limit} term operations")
+
+
+def _field(c, modulus):
+    return c % modulus if modulus else c
+
+
+def _inverse(c, modulus):
+    return pow(c, -1, modulus) if modulus else 1 / Fraction(c)
+
+
+def _combine(pairs, budget, modulus=0):
+    """The sum of c * poly over the pairs (c, poly)."""
+    out = {}
+    for c, poly in pairs:
+        budget.spend(len(poly))
+        for m, v in poly.items():
+            out[m] = _field(out.get(m, 0) + c * v, modulus)
+    return {m: v for m, v in out.items() if v}
+
+
+def _multiply(left, right, budget, modulus=0):
+    budget.spend(len(left) * len(right))
+    out = {}
+    for m1, a in left.items():
+        for m2, b in right.items():
+            m = tuple(sorted(m1 + m2))
+            out[m] = _field(out.get(m, 0) + a * b, modulus)
+    return {m: v for m, v in out.items() if v}
+
+
+def _exact_quotient(f, g, budget):
+    """The polynomial q with f = q g, or None when g does not divide f. Division by the single polynomial g leaves the
+    remainder 0 exactly when g divides f, since g alone is a Groebner basis of the ideal it generates."""
+    lg, cg = _lead(g), g[_lead(g)]
+    rest, quotient = dict(f), {}
+    while rest:
+        m = _lead(rest)
+        if not _monomial_divides(lg, m):
+            return None
+        shift, c = _monomial_quotient(m, lg), rest[m] / cg
+        quotient[shift] = c
+        budget.spend(len(g))
+        for mg, v in g.items():
+            key = tuple(sorted(shift + mg))
+            value = rest.get(key, 0) - c * v
+            if value:
+                rest[key] = value
+            else:
+                rest.pop(key, None)
+    return quotient
+
+
+def _normalize(num, den, budget):
+    """A fraction of polynomials with a monic denominator, cancelled when one part divides the other."""
+    if not num:
+        return {}, ONE
+    if den is ONE:
+        return num, ONE
+    if len(den) == 1 and () in den:
+        return _combine([(1 / den[()], num)], budget), ONE
+    c = den[_lead(den)]
+    if c != 1:
+        num, den = _combine([(1 / c, num)], budget), _combine([(1 / c, den)], budget)
+    whole = _exact_quotient(num, den, budget)
+    if whole is not None:
+        return whole, ONE
+    if set(num) != {()}:
+        part = _exact_quotient(den, num, budget)
+        if part is not None:
+            # num divides den, so the fraction is 1 / part, normalized again to a monic denominator
+            return _normalize({(): Fraction(1)}, part, budget)
+    return num, den
+
+
+def _sum(terms, budget):
+    """The sum of c * (num / den) over the terms (c, (num, den)), over the product of the distinct denominators."""
+    dens = []
+    for _, (_, den) in terms:
+        if den is not ONE and all(den != d for d in dens):
+            dens.append(den)
+    if not dens:
+        return _combine([(c, num) for c, (num, _) in terms], budget), ONE
+    common = dens[0]
+    for den in dens[1:]:
+        common = _multiply(common, den, budget)
+    parts = []
+    for c, (num, den) in terms:
+        factor = ONE
+        for other in dens:
+            if other is not den and other != den:
+                factor = _multiply(factor, other, budget)
+        parts.append((c, _multiply(num, factor, budget)))
+    return _normalize(_combine(parts, budget), common, budget)
+
+
+def _times(left, right, budget):
+    (n1, d1), (n2, d2) = left, right
+    den = d2 if d1 is ONE else d1 if d2 is ONE else _multiply(d1, d2, budget)
+    return _normalize(_multiply(n1, n2, budget), den, budget)
+
+
+def rational_values(program, limit=EVALUATION_TERMS):
+    """The value of every name of a program as a rational function over the rationals in the input coordinates,
+    numbered in input order: a pair (numerator, denominator) of polynomials, whose denominator is ONE for a polynomial.
+    A division by a value that is zero as a rational function raises CircuitError at its line."""
     if len(program.lines) > EVALUATION_LINES:
         raise TooLarge(f"the program has more than {EVALUATION_LINES} lines")
-    values, index, budget = {}, 0, [limit]
-    for group in program.inputs:
-        for name in group:
-            values[name] = {(index,): Fraction(1)}
-            index += 1
-
-    def spend(n):
-        budget[0] -= n
-        if budget[0] < 0:
-            raise TooLarge(f"the expansion exceeds {limit} term operations")
-
+    values, budget = {}, _Budget(limit)
+    for index, name in enumerate(program.input_names()):
+        values[name] = ({(index,): Fraction(1)}, ONE)
+    for name, c in program.constants.items():
+        values[name] = ({(): c}, ONE)
     for line in program.lines:
         if line.is_product:
-            left, right = (values[n] for n in line.factors)
-            spend(len(left) * len(right))
-            out = {}
-            for m1, a in left.items():
-                for m2, b in right.items():
-                    m = tuple(sorted(m1 + m2))
-                    out[m] = out.get(m, 0) + a * b
-            values[line.name] = {m: line.coefficient * v for m, v in out.items() if v}
+            num, den = _times(values[line.factors[0]], values[line.factors[1]], budget)
+            if line.coefficient != 1:
+                num = _combine([(line.coefficient, num)], budget)
+            values[line.name] = (num, den)
+        elif line.is_fma:
+            x, y, w = (values[n] for n in line.args)
+            values[line.name] = _sum([(1, _times(x, y, budget)), (1, w)], budget)
+        elif line.divides:
+            num, den = (ONE, ONE) if line.is_reciprocal else values[line.args[0]]
+            divisor = values[line.args[-1]]
+            if not divisor[0]:
+                raise CircuitError(line.number, f"the divisor {line.args[-1]} is zero as a rational function")
+            values[line.name] = _times((num, den), (divisor[1], divisor[0]), budget)
         else:
-            out = {}
-            for c, name in line.terms:
-                spend(len(values[name]))
-                for m, v in values[name].items():
-                    out[m] = out.get(m, 0) + c * v
-            values[line.name] = {m: v for m, v in out.items() if v}
+            values[line.name] = _sum([(c, values[n]) for c, n in line.terms], budget)
+    return values
+
+
+def evaluate_rational(program, limit=EVALUATION_TERMS):
+    """The output coordinates of a program as rational functions, pairs (numerator, denominator) of polynomials."""
+    values = rational_values(program, limit)
     return [values[name] for name in program.outputs]
+
+
+def evaluate(program, limit=EVALUATION_TERMS):
+    """The output coordinates of a program that does not divide as polynomials over the rationals in its input
+    coordinates, numbered in input order. A polynomial maps each monomial, the sorted tuple of the numbers of its input
+    coordinates with repetition, to a nonzero Fraction."""
+    if divides(program):
+        raise CircuitError(None, "the program divides, so its outputs are rational functions; use evaluate_rational")
+    return [num for num, _ in evaluate_rational(program, limit)]
 
 
 def evaluate_slp(code, limit=EVALUATION_TERMS):
@@ -503,22 +871,283 @@ def differences(left, right, labels=None):
     return [labels[i] if labels else i for i, (a, b) in enumerate(zip(left, right, strict=True)) if a != b]
 
 
+# Polynomial equations on the inputs, which a circuit record states for its input domain and its nonvanishing
+# hypothesis, and their Groebner bases
+
+POLYNOMIAL_TOKEN = re.compile(r"\s*(?:(?P<name>[A-Za-z][A-Za-z0-9_]*)|(?P<number>[0-9]+)|(?P<op>[-+*/^()]))")
+
+
+def polynomial(text, names, limit=EVALUATION_TERMS):
+    """A polynomial written with integers, the given names of input coordinates, the signs + and -, the operators
+    +, -, *, ^ with a nonnegative integer exponent, / by a positive integer, and parentheses."""
+    tokens, position = [], 0
+    while position < len(text):
+        match = POLYNOMIAL_TOKEN.match(text, position)
+        if not match or match.end() == position:
+            rest = text[position:].strip()
+            if not rest:
+                break
+            raise ValueError(f"unexpected character {rest[0]!r}")
+        tokens.append((match.lastgroup, match.group(match.lastgroup)))
+        position = match.end()
+    index = {name: k for k, name in enumerate(names)}
+    budget, at = _Budget(limit), [0]
+
+    def peek():
+        return tokens[at[0]] if at[0] < len(tokens) else (None, None)
+
+    def take():
+        token = peek()
+        at[0] += 1
+        return token
+
+    def integer(token, what):
+        if token[0] != "number" or (len(token[1]) > 1 and token[1][0] == "0") or len(token[1]) > 40:
+            raise ValueError(f"expected {what}")
+        return int(token[1])
+
+    def atom():
+        kind, value = take()
+        if kind == "number":
+            return {(): Fraction(integer((kind, value), "a number"))} if int(value) else {}
+        if kind == "name":
+            if value not in index:
+                raise ValueError(f"{value} is not an input of the circuit file")
+            return {(index[value],): Fraction(1)}
+        if (kind, value) == ("op", "("):
+            inner = expression()
+            if take() != ("op", ")"):
+                raise ValueError("expected )")
+            return inner
+        raise ValueError("expected a number, an input, or (")
+
+    def power():
+        base = atom()
+        if peek() == ("op", "^"):
+            take()
+            n = integer(take(), "an integer exponent")
+            if n > RECORD_EXPONENT:
+                raise ValueError(f"an exponent above {RECORD_EXPONENT}")
+            out = dict(ONE)
+            for _ in range(n):
+                out = _multiply(out, base, budget)
+            return out
+        return base
+
+    def term():
+        out = power()
+        while peek() in (("op", "*"), ("op", "/")):
+            if take() == ("op", "*"):
+                out = _multiply(out, power(), budget)
+            else:
+                n = integer(take(), "a positive integer after /")
+                if n == 0:
+                    raise ValueError("a division by zero")
+                out = _combine([(Fraction(1, n), out)], budget)
+        return out
+
+    def expression():
+        sign = 1
+        if peek() in (("op", "-"), ("op", "+")):
+            sign = -1 if take() == ("op", "-") else 1
+        out = _combine([(sign, term())], budget)
+        while peek() in (("op", "+"), ("op", "-")):
+            sign = 1 if take() == ("op", "+") else -1
+            out = _combine([(1, out), (sign, term())], budget)
+        return out
+
+    out = expression()
+    if at[0] != len(tokens):
+        raise ValueError(f"unexpected {peek()[1]!r}")
+    return out
+
+
+def equation(text, names):
+    """The polynomial p - q of an equation p = q between polynomials in the given names."""
+    sides = text.split("=")
+    if len(sides) != 2:
+        raise ValueError("an equation has exactly one =")
+    return _combine([(1, polynomial(sides[0], names)), (-1, polynomial(sides[1], names))], _Budget(EVALUATION_TERMS))
+
+
+def record_polynomials(program, texts, kind):
+    """The polynomials of a list of equations (kind "equation") or polynomials (kind "polynomial") in the input names
+    of a program, each nonconstant."""
+    if len(texts) > RECORD_POLYNOMIALS:
+        raise CircuitError(None, f"more than {RECORD_POLYNOMIALS} {kind}s")
+    out = []
+    for k, text in enumerate(texts, 1):
+        try:
+            poly = (equation if kind == "equation" else polynomial)(text, program.input_names())
+        except (ValueError, TooLarge) as error:
+            raise CircuitError(None, f"{kind} {k}: {error}") from None
+        if not poly or set(poly) == {()}:
+            raise CircuitError(None, f"{kind} {k} is constant")
+        out.append(poly)
+    return out
+
+
+def _reduce_by(poly, basis, budget, modulus=0):
+    """The remainder of a polynomial on division by a list of monic polynomials, reducing every term."""
+    leads = [_lead(g) for g in basis]
+    rest, remainder = dict(poly), {}
+    while rest:
+        m = _lead(rest)
+        c = rest.pop(m)
+        for g, lg in zip(basis, leads):
+            if _monomial_divides(lg, m):
+                shift = _monomial_quotient(m, lg)
+                budget.spend(len(g))
+                for mg, v in g.items():
+                    if mg == lg:
+                        continue
+                    key = tuple(sorted(shift + mg))
+                    value = _field(rest.get(key, 0) - c * v, modulus)
+                    if value:
+                        rest[key] = value
+                    else:
+                        rest.pop(key, None)
+                break
+        else:
+            remainder[m] = c
+    return remainder
+
+
+def _monic(poly, modulus):
+    c = _inverse(poly[_lead(poly)], modulus)
+    return {m: _field(v * c, modulus) for m, v in poly.items()}
+
+
+def groebner(polys, modulus=0, limit=EVALUATION_TERMS):
+    """A Groebner basis of the ideal that the polynomials generate, over the rationals or modulo a prime, by
+    Buchberger's algorithm, skipping pairs whose leading monomials are coprime."""
+    budget = _Budget(limit)
+    basis = [_monic(f, modulus) for f in polys if f]
+    pairs = [(i, j) for j in range(len(basis)) for i in range(j)]
+    while pairs:
+        i, j = pairs.pop()
+        a, b = _lead(basis[i]), _lead(basis[j])
+        if not set(a) & set(b):
+            continue
+        lcm = _monomial_lcm(a, b)
+        left = {tuple(sorted(_monomial_quotient(lcm, a) + m)): v for m, v in basis[i].items()}
+        right = {tuple(sorted(_monomial_quotient(lcm, b) + m)): v for m, v in basis[j].items()}
+        s = _reduce_by(_combine([(1, left), (-1, right)], budget, modulus), basis, budget, modulus)
+        if s:
+            basis.append(_monic(s, modulus))
+            pairs.extend((k, len(basis) - 1) for k in range(len(basis) - 1))
+    return basis
+
+
+def disagreements(left, right, modulus=0, domain=(), labels=None, limit=EVALUATION_TERMS):
+    """The output positions at which two lists of rational functions (numerator, denominator) differ, comparing
+    n1 d2 - n2 d1 with zero after reducing it modulo a prime and modulo the ideal of the domain polynomials. A zero
+    remainder modulo a Groebner basis proves that the difference lies in the ideal, so that the two outputs agree
+    wherever the domain equations hold and the denominators do not vanish."""
+    budget = _Budget(limit)
+    basis = groebner(reduce(list(domain), modulus), modulus, limit) if domain else None
+    out = []
+    for k, ((n1, d1), (n2, d2)) in enumerate(zip(left, right, strict=True)):
+        if d1 == d2:
+            diff = _combine([(1, n1), (-1, n2)], budget)
+        else:
+            diff = _combine([(1, _multiply(n1, d2, budget)), (-1, _multiply(n2, d1, budget))], budget)
+        diff = reduce([diff], modulus)[0]
+        if basis is not None:
+            diff = _reduce_by(diff, basis, budget, modulus)
+        if diff:
+            out.append(labels[k] if labels else k)
+    return out
+
+
+def unit_sphere(program):
+    """The polynomial whose zeros are the inputs of a program of one argument with squared norm 1."""
+    poly = {(i, i): Fraction(1) for i in range(len(program.input_names()))}
+    poly[()] = Fraction(-1)
+    return poly
+
+
+def is_unit_sphere(program, domain):
+    """Whether the domain equations of a program of one argument state exactly that the squared norm is 1."""
+    if len(program.inputs) != 1 or len(domain) != 1:
+        return False
+    poly, sphere = domain[0], unit_sphere(program)
+    if set(poly) != set(sphere):
+        return False
+    c = poly[()] / sphere[()]
+    return all(poly[m] == c * v for m, v in sphere.items())
+
+
+def check_divisors(program, values, hypotheses, domain=(), limit=EVALUATION_TERMS):
+    """Check that a nonvanishing hypothesis makes every division of a program defined. The numerator of each divisor
+    must be a nonzero constant times a product of powers of the hypothesis polynomials, each of which must divide some
+    divisor, and no divisor may vanish identically on the input domain. Since every denominator of the evaluation is a
+    product of earlier divisors, the divisions are then defined at every input where the polynomials are invertible."""
+    budget, used = _Budget(limit), set()
+    basis = groebner(domain, 0, limit) if domain else None
+    for line in program.lines:
+        if not line.divides:
+            continue
+        rest = values[line.args[-1]][0]
+        for k, factor in enumerate(hypotheses):
+            while set(rest) != {()}:
+                quotient = _exact_quotient(rest, factor, budget)
+                if quotient is None:
+                    break
+                rest = quotient
+                used.add(k)
+        if set(rest) != {()}:
+            raise CircuitError(line.number, f"the nonvanishing hypothesis does not make the divisor "
+                                            f"{line.args[-1]} invertible")
+        if basis is not None and not _reduce_by(values[line.args[-1]][0], basis, budget):
+            raise CircuitError(line.number, f"the divisor {line.args[-1]} vanishes on the whole input domain")
+    for k in range(len(hypotheses)):
+        if k not in used:
+            raise CircuitError(None, f"nonvanishing polynomial {k + 1} divides no divisor of the program")
+
+
+def wire_degrees(program, analysis, limit=EVALUATION_TERMS):
+    """The degree of every name of a program that does not divide, read from its polynomial after cancellation, with
+    -1 for the zero polynomial; computed once for each analysis."""
+    if "degrees" not in analysis.cache:
+        try:
+            values = rational_values(program, limit)
+        except TooLarge as error:
+            raise CircuitError(None, f"the degrees of the wires need the exact evaluation, and {error}") from None
+        analysis.cache["degrees"] = {name: max((len(m) for m in num), default=-1) for name, (num, _) in values.items()}
+    return analysis.cache["degrees"]
+
+
 # counting rules for pinned versions of the models and measures that state their rules in words
 MODEL_RULES = {
     ("MOD000001", 1, "bilinear-algorithms"): "bilinear",
     ("MOD000003", 1, "separated-dyadic-circuits"): "dyadic-separated",
     ("MOD000004", 1, "dyadic-straight-line-programs"): "dyadic",
     ("MOD000005", 1, "affine-factor-dyadic-programs"): "dyadic-affine",
+    ("MOD000006", 1, "unit-sphere-affine-factor-dyadic-programs"): "dyadic-unit-affine",
+    ("MOD000007", 1, "unit-sphere-quadratic-dyadic-programs"): "dyadic-unit-quadratic",
+    ("MOD000008", 1, "dyadic-straight-line-programs-with-divisions"): "dyadic-divisions",
     ("MOD000009", 1, "straight-line-programs"): "operations",
     ("MOD000011", 1, "straight-line-programs-counted-signs"): "operations-with-signs",
     ("MOD000012", 1, "quadratic-algorithms"): "quadratic",
+    ("MOD000013", 1, "nonscalar-programs-with-divisions"): "nonscalar",
 }
 MEASURE_RULES = {
     ("MEAS000001", 1, "tensor-rank"): "products",
     ("MEAS000003", 1, "products"): "products",
     ("MEAS000004", 1, "additions"): "additions",
     ("MEAS000006", 1, "total-operations"): "total",
+    ("MEAS000007", 1, "total-operations-with-divisions"): "total-with-divisions",
+    ("MEAS000008", 1, "nonscalar-operations"): "nonscalar",
 }
+DYADIC_FORMS = frozenset({"dyadic", "dyadic-separated", "dyadic-affine", "dyadic-unit-affine", "dyadic-unit-quadratic",
+                          "dyadic-divisions"})
+# the constants that each form supplies: any constant, only the constant 1, or none when a form is absent
+CONSTANTS = {"operations": "any", "nonscalar": "any", "dyadic-unit-affine": "one", "dyadic-unit-quadratic": "one"}
+# forms whose correctness is required only on inputs with squared norm 1
+UNIT_SPHERE_FORMS = frozenset({"dyadic-unit-affine", "dyadic-unit-quadratic"})
+# forms that allow quotients and reciprocals
+DIVIDING_FORMS = frozenset({"dyadic-divisions", "nonscalar"})
 
 
 def rule(record, table):
@@ -527,18 +1156,53 @@ def rule(record, table):
     return table.get((record["id"], record["version"], record.get("slug")))
 
 
+def admissible(program, model, domain=()):
+    """Check what a model allows besides the form of its steps: divisions, constants, and an input domain."""
+    form, label = rule(model, MODEL_RULES), model["id"]
+    if model.get("division_free") or (form is not None and form not in DIVIDING_FORMS):
+        line = next((line for line in program.lines if line.divides), None)
+        if line:
+            raise CircuitError(line.number, f"{label} allows no division")
+    supplied = CONSTANTS.get(form)
+    for name, value in program.constants.items():
+        if supplied is None:
+            raise CircuitError(program.constant_lines[name], f"{label} supplies no constants")
+        if supplied == "one" and value != 1:
+            raise CircuitError(program.constant_lines[name], f"{label} supplies the constant 1 alone")
+    if domain:
+        if form in UNIT_SPHERE_FORMS:
+            if not is_unit_sphere(program, domain):
+                raise CircuitError(None, f"{label} requires correctness on the inputs with squared norm 1, and the "
+                                         f"input domain is another set")
+        else:
+            raise CircuitError(None, f"{label} requires correctness on every input, and the circuit has an input "
+                                     f"domain")
+
+
 def dyadic_gates(program, analysis, form):
-    """The number of linear gates a u + b v under a dyadic model, after checking the model's form."""
+    """The number of linear gates a u + b v under a dyadic model, after checking the model's form. A fused
+    multiply-add is a product followed by the gate that adds its third argument."""
     if form == "dyadic-separated" and not analysis.separated:
         raise CircuitError(None, "a separated circuit multiplies a linear form of the first input by one of the second "
                                  "and combines only products after them")
+    if form == "dyadic-unit-quadratic":
+        degrees = wire_degrees(program, analysis)
+        for line in program.lines:
+            if line.is_fma and degrees[line.args[0]] + degrees[line.args[1]] > 2:
+                raise CircuitError(line.number, f"the product of {line.args[0]} and {line.args[1]} has degree "
+                                                f"above two")
+            if degrees[line.name] > 2:
+                raise CircuitError(line.number, f"{line.name} has degree {degrees[line.name]}, above two")
     gates = 0
     for line in program.lines:
-        if line.is_product:
-            if form == "dyadic-affine":
-                for name in line.factors:
+        if line.is_product or line.is_fma:
+            if form in ("dyadic-affine", "dyadic-unit-affine"):
+                for name in line.operands()[:2]:
                     if analysis.degrees[name] != 1:
                         raise CircuitError(line.number, f"the factor {name} is not affine in the inputs")
+            if line.is_fma:
+                gates += 1
+                continue
             c = line.coefficient
             if c == -1:
                 gates += analysis.uses[line.name] > 0
@@ -546,6 +1210,8 @@ def dyadic_gates(program, analysis, form):
                 if c not in DYADIC_SINGLES:
                     raise CircuitError(line.number, f"one dyadic gate cannot scale by {c}")
                 gates += 1
+            continue
+        if line.divides:
             continue
         coefficients = [c for c, _ in line.terms]
         if len(coefficients) > 1:
@@ -564,12 +1230,20 @@ def dyadic_gates(program, analysis, form):
 
 
 def operations(program, analysis, permitted):
-    """The operations of a program under a model that lists its operations, checking that the model permits them."""
+    """The operations of a program under a model that lists its operations, checking that the model permits them.
+    A quotient uses divide, a reciprocal uses inverse when the model lists it and divide otherwise, and a fused
+    multiply-add uses fma when the model lists it and multiply and add otherwise."""
     scalar = "scalar-multiply" in permitted
     counts = Counter()
     for line in program.lines:
         used = Counter()
-        if line.is_product:
+        if line.is_quotient:
+            used["divide"] += 1
+        elif line.is_reciprocal:
+            used["inverse" if "inverse" in permitted else "divide"] += 1
+        elif line.is_fma:
+            used.update(["fma"] if "fma" in permitted else ["multiply", "add"])
+        elif line.is_product:
             used["multiply"] += 1
             if abs(line.coefficient) != 1:
                 used["scalar-multiply" if scalar else "multiply"] += 1
@@ -587,12 +1261,25 @@ def operations(program, analysis, permitted):
     return counts
 
 
-def cost(program, analysis, model, measure, resolve=None):
+def nonscalar_operations(program, measure):
+    """The multiplications and divisions of two values that both depend on the inputs: products, fused multiply-adds,
+    and quotients, since the format gives no product, quotient, or fused factor a constant argument. The measure does
+    not say whether a reciprocal 1 / x, which divides a constant by such a value, counts, so a reciprocal fails."""
+    for line in program.lines:
+        if line.is_reciprocal:
+            raise CircuitError(line.number, f"{measure['id']} v{measure['version']} does not state whether a "
+                                            f"reciprocal 1 / x counts, so no rule evaluates it")
+    return sum(line.is_product or line.is_fma or line.is_quotient for line in program.lines)
+
+
+def cost(program, analysis, model, measure, resolve=None, domain=()):
     """The cost of a program under a model and a measure, both records, as a Fraction, or a dictionary of the
-    components of a vector measure; resolve maps a measure reference to its record."""
+    components of a vector measure; resolve maps a measure reference to its record, and domain holds the polynomials
+    of the circuit's input domain."""
     if "components" in measure:
-        return {key: cost(program, analysis, model, resolve(item["measure"]), resolve)
+        return {key: cost(program, analysis, model, resolve(item["measure"]), resolve, domain)
                 for key, item in measure["components"].items()}
+    admissible(program, model, domain)
     if measure.get("aggregation_rule") == "weighted-sum":
         if "operations" not in model:
             raise CircuitError(None, f"{model['id']} lists no operations to weigh")
@@ -609,24 +1296,33 @@ def cost(program, analysis, model, measure, resolve=None):
     if quantity is None:
         raise CircuitError(None, f"no rule evaluates {measure['id']} v{measure['version']} on a circuit file")
     if form in ("bilinear", "quadratic") and quantity == "products":
-        conforms(program, analysis, model)
+        conforms(program, analysis, model, domain)
         return Fraction(analysis.products)
-    if form in ("dyadic", "dyadic-separated", "dyadic-affine"):
+    if form in DYADIC_FORMS:
         gates = dyadic_gates(program, analysis, form)
-        return Fraction({"products": analysis.products, "additions": gates,
-                         "total": analysis.products + gates}[quantity])
+        counts = {"products": analysis.products, "additions": gates}
+        if form == "dyadic-divisions":
+            counts["total-with-divisions"] = analysis.products + gates + analysis.divisions
+        else:
+            counts["total"] = analysis.products + gates
+        if quantity in counts:
+            return Fraction(counts[quantity])
     if form in ("operations", "operations-with-signs") and quantity == "total":
         operations(program, analysis, model.get("operations", []))
         total = analysis.products + analysis.additions_and_subtractions + analysis.scalar_multiplications
         return Fraction(total + (analysis.negations if form == "operations-with-signs" else 0))
+    if form == "nonscalar" and quantity == "nonscalar":
+        operations(program, analysis, model.get("operations", []))
+        return Fraction(nonscalar_operations(program, measure))
     raise CircuitError(None, f"no rule evaluates {measure['id']} v{measure['version']} under "
                              f"{model['id']} v{model['version']} on a circuit file")
 
 
-def conforms(program, analysis, model):
+def conforms(program, analysis, model, domain=()):
     """Check that a program has the form a model requires, independently of any measure."""
+    admissible(program, model, domain)
     form = rule(model, MODEL_RULES)
-    if form in ("dyadic", "dyadic-separated", "dyadic-affine"):
+    if form in DYADIC_FORMS:
         dyadic_gates(program, analysis, form)
     elif form == "bilinear":
         if not analysis.separated:
@@ -634,7 +1330,7 @@ def conforms(program, analysis, model):
                                      "second and combines only products")
     elif form == "quadratic":
         for line in program.lines:
-            if line.is_product and any(analysis.degrees[n] != 1 for n in line.factors):
+            if (line.is_product or line.is_fma) and any(analysis.degrees[n] != 1 for n in line.operands()[:2]):
                 raise CircuitError(line.number, "a quadratic algorithm multiplies two linear forms")
     elif "operations" in model:
         operations(program, analysis, model["operations"])

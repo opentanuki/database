@@ -5,7 +5,7 @@
   "description": "A realization of an algorithm that fixes the arithmetic operations and their dependencies, given as a straight-line program in a text file beside the record.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "slug", "algorithm", "file"],
+  "required": ["id", "name", "slug", "algorithm", "file", "fused_multiply_add"],
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/circuitId" },
     "name": { "$ref": "common.schema.json#/$defs/text", "description": "Name of the circuit, including a distinguishing feature when several circuits realize the same algorithm." },
@@ -21,7 +21,7 @@
     },
     "domain": {
       "$ref": "common.schema.json#/$defs/domainId",
-      "description": "Further restriction on the base ring or field for this circuit, omitted when the circuit works over every scalar domain allowed by the algorithm and remaining hypotheses."
+      "description": "Further restriction on the base ring or field for this circuit, omitted when the circuit works over every scalar domain allowed by the algorithm and remaining hypotheses; a restriction of the inputs belongs in input_domain."
     },
     "parameters": {
       "$ref": "common.schema.json#/$defs/parameterValues",
@@ -44,6 +44,44 @@
       "enum": ["circuit-text"],
       "default": "circuit-text",
       "description": "Format of the program file, circuit-text for the line format of the catalogue guide."
+    },
+    "fused_multiply_add": {
+      "type": "boolean",
+      "description": "Whether the program uses a fused multiply-add fma(x, y, w), which computes x*y + w with a single rounding, as the linter checks against the file; a dyadic gate such as w + 2*v is a combination and does not count."
+    },
+    "input_domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equations"],
+      "description": "Set of inputs on which the circuit must compute the map, given by polynomial equations in the input names of the program file, omitted when the circuit is correct on every input.",
+      "properties": {
+        "equations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "description": "Equations p = q between polynomials in the input names, written with integers, +, -, *, ^ with a nonnegative integer exponent, / by a positive integer, and parentheses, such as a0^2 + a1^2 + a2^2 + a3^2 = 1.",
+          "items": { "type": "string", "maxLength": 512, "pattern": "^[A-Za-z0-9_ +*/^()-]+=[A-Za-z0-9_ +*/^()-]+$(?![\\s\\S])" }
+        },
+        "description": { "$ref": "common.schema.json#/$defs/text", "description": "The domain in words, such as the unit quaternions." }
+      }
+    },
+    "nonvanishing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["polynomials"],
+      "description": "Hypothesis that makes every division of the program defined, present exactly when the program divides: each listed polynomial in the input names takes an invertible value.",
+      "properties": {
+        "polynomials": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "description": "Polynomials in the input names, in the notation of the input domain's equations, such as the squared norm a0^2 + a1^2 + a2^2 + a3^2.",
+          "items": { "type": "string", "maxLength": 512, "pattern": "^[A-Za-z0-9_ +*/^()-]+$(?![\\s\\S])" }
+        },
+        "description": { "$ref": "common.schema.json#/$defs/text", "description": "The hypothesis in words, such as that the norm is invertible." }
+      }
     },
     "costs": {
       "description": "Costs of this particular circuit under specified models and measures, which can differ between circuits for the same algorithm, for example in depth.",
