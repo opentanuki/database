@@ -67,9 +67,6 @@ class Program:
     output_line: int
     source: list
 
-    def defining_line(self, name):
-        return self.by_name().get(name)
-
     def by_name(self):
         return {line.name: line for line in self.lines}
 
@@ -400,15 +397,10 @@ def prime_factors(n):
     return out
 
 
-# Exact evaluation over the rationals. A polynomial maps a monomial, the sorted tuple of the indices of its input
-# coordinates with repetition, to a nonzero Fraction.
-
-def _scale(poly, c):
-    return {m: c * v for m, v in poly.items()}
-
-
 def evaluate(program, limit=EVALUATION_TERMS):
-    """The output coordinates of a program as polynomials in its input coordinates, numbered in input order."""
+    """The output coordinates of a program as polynomials over the rationals in its input coordinates, numbered in
+    input order. A polynomial maps each monomial, the sorted tuple of the numbers of its input coordinates with
+    repetition, to a nonzero Fraction."""
     if len(program.lines) > EVALUATION_LINES:
         raise TooLarge(f"the program has more than {EVALUATION_LINES} lines")
     values, index, budget = {}, 0, [limit]
@@ -511,10 +503,7 @@ def differences(left, right, labels=None):
     return [labels[i] if labels else i for i, (a, b) in enumerate(zip(left, right, strict=True)) if a != b]
 
 
-# Costs under the catalogue's models and measures. Most models and measures state their counting rules in words, so
-# the rules for circuit files are fixed here for each pinned version, whose meaning never changes. The slug guards
-# against applying a rule to another record with the same identifier, such as a test fixture.
-
+# counting rules for pinned versions of the models and measures that state their rules in words
 MODEL_RULES = {
     ("MOD000001", 1, "bilinear-algorithms"): "bilinear",
     ("MOD000003", 1, "separated-dyadic-circuits"): "dyadic-separated",
@@ -533,6 +522,8 @@ MEASURE_RULES = {
 
 
 def rule(record, table):
+    """The rule for a model or measure version, whose meaning never changes. The slug guards against applying a rule
+    to another record with the same identifier, such as a test fixture."""
     return table.get((record["id"], record["version"], record.get("slug")))
 
 

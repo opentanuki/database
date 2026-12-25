@@ -480,11 +480,11 @@ file:
   negation is counted only for a line whose coefficients all equal -1, such as
   `y = -a` or `y = -a - b`.
 - **Depth.** The number of steps on the longest path from an input to an
-  output, where a product, the scaling of a single term, and a negation take
+  output, where a product and a line with a single scaled or negated term take
   one step each, and a combination adds its terms from left to right, one step
-  per term after the first, with each weight applied in the same step as its
-  addition, as a fused multiply-add does. A copy `y = x` costs nothing and
-  takes no step.
+  per term after the first, with each weight and sign applied in the same step
+  as its addition, as a fused multiply-add does. A copy `y = x` costs nothing
+  and takes no step.
 
 A model turns these counts into costs. Under the dyadic models, which allow
 gates `a u + b v` with weights among 1, 2, and 1/2 up to sign, a combination of
