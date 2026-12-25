@@ -59,7 +59,6 @@ links:
   Associator, Wolfram MathWorld: https://mathworld.wolfram.com/Associator.html
 formalization:
   reference: P000500
-  revision: 44802c7af0e5da665f7ac415d6279f0958b3a956
   module: Catalogue.NullFiliformZinbielAlgebras
   path: definitions/Catalogue/NullFiliformZinbielAlgebras.lean
   declarations:
@@ -73,12 +72,11 @@ formalization:
               NullFiliformZinbielAlgebras d F →ₗ[F] NullFiliformZinbielAlgebras d F :=
           associatorMap F (NullFiliformZinbielAlgebras d F)
     - name: Catalogue.associatorMap
-      module: Catalogue.Support.JordanNonassociative
-      path: definitions/Catalogue/Support/JordanNonassociative.lean
-      lines: [33, 37]
+      module: Catalogue.Support.Associator
+      path: definitions/Catalogue/Support/Associator.lean
+      lines: [21, 24]
       source: |-
-        /-- The associator `(x, y, z) := (xy)z - x(yz)` of an algebra `A` over `R`, a trilinear map. -/
-        noncomputable def associatorMap (R : Type*) [CommRing R] (A : Type*) [NonUnitalNonAssocRing A]
-            [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] : A →ₗ[R] A →ₗ[R] A →ₗ[R] A :=
+        /-- The associator of an algebra `A`, the trilinear map `(x, y, z) ↦ (xy)z - x(yz)`. -/
+        noncomputable def associatorMap : A →ₗ[R] A →ₗ[R] A →ₗ[R] A :=
           (LinearMap.mul R A).compr₂ (LinearMap.mul R A) -
-            (LinearMap.llcomp R A A A).compl₁₂ (LinearMap.mul R A) (LinearMap.mul R A)
+            (LinearMap.llcomp R A A A ∘ₗ LinearMap.mul R A).compl₂ (LinearMap.mul R A)
