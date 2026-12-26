@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000010
+name: Direct quaternion multiplication
+slug: quaternion-multiplication-direct
+summary: >-
+  All sixteen products of a coordinate of each factor and twelve gates, the point
+  with the fewest gates on the Pareto front of products and gates in separated dyadic
+  circuits over fields of characteristic 0.
+algorithm: A000009
+file: quaternion-multiplication-direct.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: Twelve lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The sixteen products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The sixteen products and the twelve additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+authors:
+  - {given: Harrison, family: Lemley, handle: algebraity}
+evidence:
+  - role: original-source
+    citation:
+      reference: P000004
+      revision: 9605b4cb77dc06f4a57336fec5ab8e7316fd1ee6
+      path: data/programs/mul16.txt
+  - role: construction
+    derivation: >-
+      The program evaluates the Hamilton product in the basis $1, i, j, k$ term
+      by term, adding four products into each coordinate with three gates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000010.lean
+      declaration: Circuits.C000010.correct

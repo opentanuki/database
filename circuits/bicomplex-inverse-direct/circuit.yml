@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000103
+name: Bicomplex inverse by division
+slug: bicomplex-inverse-direct
+summary: >-
+  Sixteen products, ten gates, and four divisions, which multiply the conjugate
+  of type 2 by the complex conjugate $u - vi_1$ of the norm $u + vi_1$ and divide
+  by $u^2 + v^2$.
+algorithm: A000088
+file: bicomplex-inverse-direct.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - (a0^2 - a1^2 + a2^2 - a3^2)^2 + 4*(a0*a1 + a2*a3)^2
+  description: >-
+    The squared modulus $u^2 + v^2$ of the complex norm $u + vi_1$ is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 30
+    derivation: The sixteen products, the ten gates, and the four divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the norm as $z_1^2 + z_2^2 = u + vi_1$ and set $\delta \coloneqq u^2
+      + v^2$. Then $x^{-1} = (u - vi_1)(z_1 - z_2i_2)/\delta$. The program computes
+      $u$, $v$, and $\delta$, multiplies the two complex coordinates of the conjugate
+      by $u - vi_1$, and divides the four results by $\delta$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000103.lean
+      declaration: Circuits.C000103.correct

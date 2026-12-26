@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000065
+name: Biquaternion squaring with twelve products
+slug: biquaternion-squaring-12-products
+summary: >-
+  Twelve products and 40 gates, which square the six complex forms $W \pm hX$, $W
+  \pm Y$, and $W \pm hZ$ in the coefficients of $x = W + Xi + Yj + Zk$.
+algorithm: A000056
+file: biquaternion-squaring-12-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: Twelve lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      30 lines combine two terms, one gate each, and two lines combine six terms,
+      five gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 52
+    derivation: The twelve products and the 40 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      The twelve products and the 40 additions and subtractions, together with twelve
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program squares each of $W \pm hX$, $W \pm Y$, and $W \pm hZ$ with two
+      real products. Half the sum of each pair gives $W^2 - X^2$, $W^2 + Y^2$, or
+      $W^2 - Z^2$, and the signed average of the three gives the scalar part $W^2
+      - X^2 - Y^2 - Z^2$. The differences within the pairs give $2WX$, $2WY$, and
+      $2WZ$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000065.lean
+      declaration: Circuits.C000065.correct

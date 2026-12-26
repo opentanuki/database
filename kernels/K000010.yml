@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../schemas/kernel.schema.json
+
+id: K000010
+name: pentarnion-multiplication-guarded-44-neon
+summary: >-
+  NEON routine that evaluates four rows per vector in single precision and two in
+  double precision, with fused multiply-add for the weighted gates. When a block
+  holds a row that the fallback rule selects, the routine recomputes the block by
+  the direct product and keeps the direct result for the selected rows.
+implementation: I000002
+circuit: C000002
+fallback:
+  circuit: C000003
+  when: >-
+    A row is recomputed by the direct product when any input magnitude lies
+    outside [2^-12, 8], including zero and nonfinite values, or when any output
+    magnitude of the balanced circuit lies below 2^-12.
+architecture: aarch64
+instruction_sets: [neon]
+data_types: [float32, float64]
+abi_version: 3
+layout: >-
+  Each row holds the coefficients of one element in basis order, one row per
+  evaluation. The planar routine reads and writes coefficient j of row i at position
+  j * stride + i, with one stride for every input and the output.
+batched: true
+source:
+  path: kernels/pentarnion-multiplication/guarded-44/neon.c
+  manifest: kernels/pentarnion-multiplication/guarded-44/implementation.yml
+notes: >-
+  Each weighted gate is one fused multiply-add instruction. Its weight is a power of
+  two, so the result matches the scalar routine unless a scaled value overflows or
+  leaves the normal range.

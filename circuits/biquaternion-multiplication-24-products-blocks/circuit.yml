@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000054
+name: Biquaternion multiplication with 24 products over the integers
+slug: biquaternion-multiplication-24-products-blocks
+summary: >-
+  Twenty-four products of linear forms with integer coefficients and 95 gates, which
+  apply Gauss's identity to the quaternion blocks with the eight-product quaternion
+  multiplication.
+algorithm: A000048
+file: biquaternion-multiplication-24-products-blocks.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 95
+    derivation: >-
+      87 lines combine two terms, one gate each, and four lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 119
+    derivation: The 24 products and the 95 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 137
+    derivation: >-
+      The 24 products and the 95 additions and subtractions, together with eighteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = a + hb$ and $y = c + hd$ with quaternions $a$, $b$, $c$, and $d$.
+      The program computes $ac$, $bd$, and $(a + b)(c + d)$ with the eight-product
+      quaternion multiplication. It returns $ac - bd$ as the first block and $(a
+      + b)(c + d) - ac - bd$ as the second.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000054.lean
+      declaration: Circuits.C000054.correct

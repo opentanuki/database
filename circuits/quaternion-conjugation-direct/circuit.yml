@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000013
+name: Quaternion conjugation
+slug: quaternion-conjugation-direct
+summary: >-
+  The real coordinate passes through, and the three imaginary coordinates change
+  sign, which is free at an output.
+algorithm: A000012
+file: quaternion-conjugation-direct.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 0
+    derivation: No line multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 0
+    derivation: >-
+      No line combines or scales values. Changing the sign of an output is free.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 0
+    derivation: The zero gates alone.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 0
+    derivation: >-
+      The zero products, with no multiplication by a constant other than $\pm 1$.
+authors:
+  - {given: Harrison, family: Lemley, handle: algebraity}
+evidence:
+  - role: original-source
+    citation:
+      reference: P000004
+      revision: 9605b4cb77dc06f4a57336fec5ab8e7316fd1ee6
+      path: lean/QuaternionComplexity/Addition.lean
+      declaration: QuaternionComplexity.conjugate
+  - role: construction
+    derivation: >-
+      The conjugate of $x = x_0 + x_1i + x_2j + x_3k$ is $x_0 - x_1i - x_2j - x_3k$,
+      so the program copies $x_0$ and negates the other three coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000013.lean
+      declaration: Circuits.C000013.correct

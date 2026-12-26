@@ -41,8 +41,8 @@ and it lives in the directory named after that type:
 | Measure | `MEAS` | `measures/` | What a computation costs and how costs are compared |
 | Problem | `Q` | `problems/` | One question about the cost of computing a map |
 | Result | `R` | `results/` | One claim about that cost, with its evidence |
-| Question | `QM` | `questions/` | A question about a measure on all inputs of a kind, such as whether tensor rank is additive |
-| Theorem | `T` | `theorems/` | One theorem that answers a question on a region of its cases |
+| Question | `QM` | `questions/` | A question about a measure as a whole, such as whether tensor rank is additive or what the exponent of matrix multiplication is |
+| Theorem | `T` | `theorems/` | One theorem that answers a question on a region of its cases, or bounds the constant that it asks for |
 | Algorithm | `A` | `algorithms/` | A procedure for computing a map |
 | Circuit | `C` | `circuits/` | A fixed sequence of arithmetic operations realizing an algorithm |
 | Software | `S` | `software/` | A library, application, or other software project |
@@ -635,16 +635,23 @@ and circuits carry a review status as well, which is `unreviewed` when omitted.
 
 ## Questions and theorems
 
-Some questions concern a measure on all inputs of a kind rather than the cost
-of one map, such as Strassen's question whether tensor rank is additive under
-direct sums. A question record states such a question once, and theorem
-records answer it piece by piece. The question names the measure, the kind of
-scalars over which it is posed, and a statement that ends with the question
-itself. Its `variables` are the integer quantities attached to each case, each
-with LaTeX notation and the least value that it takes. Its `coordinates` are
-the variables that index the cases, in the order of the axes of a table, so
-the additivity question takes the ranks of the two summands as coordinates and
-the rank of their direct sum as a further variable:
+Some questions concern a measure as a whole rather than the cost of one map,
+such as Strassen's question whether tensor rank is additive under direct sums,
+or the value of the exponent of matrix multiplication. A question record states
+such a question once, and theorem records answer it piece by piece. The
+question names the measure, the kind of scalars over which it is posed, and a
+statement that ends with the question itself. Its `kind` is `property` when it
+asks whether every case has a property, which is the default, and `value` when
+it asks for the value of a real constant. The maps and objects that a question
+concerns may be listed in `maps` and `objects`, so that their pages link to the
+page of the question.
+
+A question about a property lists in `variables` the integer quantities
+attached to each case, each with LaTeX notation and the least value that it
+takes. Its `coordinates` are the variables that index the cases, in the order
+of the axes of a table, so the additivity question takes the ranks of the two
+summands as coordinates and the rank of their direct sum as a further
+variable:
 
 ```yaml
 id: QM000001
@@ -699,14 +706,72 @@ linter checks. A point that reaches the lower bounds in every coordinate but
 lies outside the region may then hold a padded copy of the witness without
 being decided.
 
+A question about a value names its constant in `constant`, with LaTeX
+notation and a short description, and its statement defines the constant
+before asking for its value. The exponent of matrix multiplication, for
+example, is a constant defined from the tensor rank of square matrix
+multiplication over a field, and it concerns the map of matrix multiplication
+and the matrix algebras:
+
+```yaml
+id: QM000002
+kind: value
+measure: {id: MEAS000001, version: 1}
+scalars: field
+constant: {symbol: '\omega(K)', description: Exponent of matrix multiplication over $K$.}
+maps: [M000100]
+objects: [O000100]
+```
+
+A theorem on such a question states a `bound` in place of a verdict and a
+region. Its relation is `at-most` for an upper bound, `at-least` for a lower
+bound, and `exactly` for the value itself, and its value is an integer or a
+formula without variables. A value such as `log2(7)` lies outside the range of
+exact evaluation, so the tools compare bounds through a floating-point
+approximation. With it, the linter rejects a lower bound that exceeds an upper
+bound when both theorems hold over every domain or name a common one:
+
+```yaml
+question: QM000002
+bound:
+  relation: at-most
+  value: {expression: 'log2(7)', latex: '\log_2 7'}
+```
+
 A theorem supports its claim in `evidence`, as a result does. It counts as
-proved in Lean only when a formalization entry cites the declaration that
-proves it together with the revision that contains the proof. A formalization
-in progress is cited by its path alone, with notes saying what remains to be
-proved, and the linter rejects a declaration without a revision or a revision
-without a declaration. Remarks that other sources make about a theorem without
-changing its verdict, such as a preprint that disputes a lemma used in its
-proof, go in `annotations`, each a located citation with notes.
+proved in Lean only when a formalization entry cites the declaration that proves
+it together with the revision that contains the proof, whether the formalization
+belongs to the catalogue's own Lean library or to another project with a
+reference record of its own. A formalization in progress is cited by its path
+alone, with notes saying what remains to be proved, and the linter rejects a
+declaration without a revision or a revision without a declaration. Remarks that
+other sources make about a theorem without changing its claim, such as a
+preprint that disputes a lemma used in its proof, go in `annotations`, each a
+located citation with notes.
+
+A Lean proof from another project counts as fully as one in the catalogue's own
+library, but its provenance is marked. A citation of a declaration in a
+formalization other than lean-proofs adds `external: true` when no verification
+run by the catalogue has rebuilt that proof. The mark tells a reader that the
+proof rests on the checks of the cited project, and it applies equally to the
+evidence of a result or a circuit, to an annotation, and to the external proof
+of a property:
+
+```yaml
+evidence:
+  - role: formalization
+    citation:
+      reference: P000123
+      revision: 0123456789abcdef0123456789abcdef01234567
+      path: src/Main.lean
+      declaration: Example.exponent_lt
+      external: true
+```
+
+The linter rejects the mark on a citation without a declaration, on a reference
+that is not a formalization, and on lean-proofs itself. It also rejects the
+mark on a record for which a run by the catalogue has passed a verification
+whose source is the same formalization, since that run rebuilt the proof.
 
 ## Algorithms and circuits
 
@@ -887,19 +952,29 @@ maps that the linter cannot evaluate. The script `code/circuit_to_lean.py` of
 the Lean repository [lean-proofs](https://github.com/opentanuki/lean-proofs),
 cited as P000500, reads each circuit file with
 [tools/circuits.py](../tools/circuits.py) and writes the module
-`circuits/Circuits/<ID>.lean`, in which the program becomes a Lean definition
-over every commutative ring, each prime that divides a denominator becomes the
-hypothesis that it is invertible, and the theorem `Circuits.<ID>.correct` states
-that the outputs are the coordinates of the map's Lean definition, in the basis
-of its object's Lean definition, for all inputs. The script has proof rules for
-programs without constants, divisions, or fused multiply-adds whose records
-state no input domain, and it reports every other circuit as having no proof
-rule, so that the circuit has no Lean proof until a rule is added. With the
-option `--check`, the script fails when a circuit has no module or a module no
-longer matches its circuit file. The circuit record cites the theorem in an
-evidence entry with the role `formalization`, adding the commit that contains
-the module as `revision` when there is one, and the linter warns about every
-circuit without such an entry:
+`circuits/Circuits/<ID>.lean`. There the program becomes a Lean definition over
+every commutative ring, or over every field when it divides, and each prime that
+divides a denominator becomes the hypothesis that it is invertible. The theorem
+`Circuits.<ID>.correct` states that the outputs are the coordinates of the map's
+Lean definition, in the basis of its object's Lean definition, at every input
+that satisfies the equations of the input domain. For a map given by rational
+functions, it compares the outputs at the generic point, the variables of the
+field of rational functions, and the theorem `Circuits.<ID>.nonvanishing` shows
+that the nonvanishing polynomials are nonzero there.
+
+The script proves multilinear, polynomial, and rational maps on the objects
+whose elements its support lemmas write in coordinates, and it reports every
+other circuit as having no proof rule, so that the circuit has no Lean proof
+until a rule is added. With the option `--check`, the script fails when a
+circuit has no module or a module no longer matches its circuit file. Two
+further scripts check that each module transcribes its circuit file:
+`code/check_circuits.py` prints the Lean program back as circuit text and
+compares it with the file line by line, and `code/check_circuit_values.py`
+evaluates it in Lean at random rational points and compares the values with
+those of [tools/circuits.py](../tools/circuits.py). The circuit record cites the
+theorem in an evidence entry with the role `formalization`, adding the commit
+that contains the module as `revision` when there is one, and the linter warns
+about every circuit without such an entry:
 
 ```yaml
 evidence:
@@ -977,6 +1052,16 @@ source:
   revision: abcdef0123456789abcdef0123456789abcdef01
   path: kernels/quaternion-multiplication/example-product-avx2.c
 ```
+
+The revision is a commit of `opentanuki/kernels` that contains the routine. A
+record omits it only until such a commit exists, and the linter warns about
+each kernel without one. Each manifest of that repository, at
+`kernels/<map>/<implementation>/implementation.yml`, gives the identifiers of
+one implementation and of its kernels. With a checkout of the kernels
+repository beside this one, `python -m tools.kernels` checks that the manifests
+and the records agree in both directions. With `--stamp`, it also adds the
+checked-out commit to every kernel record without a revision, provided that the
+commit holds the routine's source and manifest unchanged.
 
 The kernel always names its primary circuit. The implementation may leave
 `circuit` unspecified if it provides several circuits for the same algorithm.

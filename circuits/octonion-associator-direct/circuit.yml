@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000131
+name: Direct octonion associator
+slug: octonion-associator-direct
+summary: >-
+  Four direct multiplications and eight subtractions, for 256 products and 232 gates.
+algorithm: A000109
+file: octonion-associator-direct.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 256
+    derivation: >-
+      Each of the 256 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 232
+    derivation: >-
+      Eight lines combine two terms, one gate each, and 32 lines combine eight terms,
+      seven gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 488
+    derivation: The 256 products and the 232 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 488
+    derivation: >-
+      The 256 products and the 232 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program computes $xy$ and $yz$, then $(xy)z$ and $x(yz)$, each with the
+      64 products and 56 gates of the direct multiplication. It subtracts the eight
+      coordinates of $x(yz)$ from those of $(xy)z$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000131.lean
+      declaration: Circuits.C000131.correct

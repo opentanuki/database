@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000062
+name: Direct biquaternion squaring
+slug: biquaternion-squaring-direct
+summary: >-
+  Twenty-four products and sixteen gates, which form the complex squares and the
+  doubled complex products of the square term by term.
+algorithm: A000053
+file: biquaternion-squaring-direct.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Eleven lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line combines four terms, three gates. Every weight is
+      among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: The 24 products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      The 24 products and the sixteen additions and subtractions, together with
+      fourteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = W + Xi + Yj + Zk$ with complex coefficients $W = x_0 + x_4h$, $X
+      = x_1 + x_5h$, $Y = x_2 + x_6h$, and $Z = x_3 + x_7h$. Since the coefficients
+      commute and $i$, $j$, $k$ anticommute, $x^2 = (W^2 - X^2 - Y^2 - Z^2) + 2W(Xi
+      + Yj + Zk)$. The program forms $p^2 - q^2$ and $2pq$ for each coefficient
+      $p + qh$ and the products $2WX$, $2WY$, and $2WZ$ with four real products
+      each.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000062.lean
+      declaration: Circuits.C000062.correct

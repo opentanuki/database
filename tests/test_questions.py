@@ -9,6 +9,7 @@ from pathlib import Path
 
 from tools.catalogue import ROOT
 from tools.lint import lint, load
+from tools.expressions import approximate
 from tools.questions import proved_formally
 from tools.regions import contains, meets, point, shape
 
@@ -114,6 +115,57 @@ class Records(unittest.TestCase):
         self.fails["domains"] = ["D000001"]
         self.question["coordinates"] = ["r", "u"]
         self.check("Coordinate u is not a declared variable")
+
+
+class Values(Records):
+    """A question about the value of a constant, answered by theorems that bound it."""
+
+    def setUp(self):
+        super().setUp()
+        self.value = dict(
+            id="QM000002", name="Exponent", slug="exponent", kind="value", measure={"id": "MEAS000001", "version": 1},
+            scalars="field", statement="What is the exponent?",
+            constant=dict(symbol=r"\omega(K)", description="Exponent of matrix multiplication over $K$."))
+        self.upper = dict(id="T000003", question="QM000002", name="Strassen", statement="The exponent is small.",
+                          bound=dict(relation="at-most", value=dict(expression="log2(7)", latex=r"\log_2 7")),
+                          evidence=[dict(role="formalization", citation=dict(LEAN))])
+        self.lower = dict(id="T000004", question="QM000002", name="Trivial", statement="The exponent is large.",
+                          bound=dict(relation="at-least", value=2), domains=["D000001"],
+                          evidence=[dict(role="proof", derivation="The product has many entries.")])
+        self.data["domains/complex-numbers/domain.yml"] = load(ROOT / "domains/complex-numbers/domain.yml")
+        self.data["questions/exponent.yml"] = self.value
+        self.data["theorems/T000003.yml"] = self.upper
+        self.data["theorems/T000004.yml"] = self.lower
+
+    def test_valid(self):
+        records = self.check()
+        self.assertEqual((records["QM000001"]["kind"], records["QM000002"]["kind"]), ("property", "value"))
+        self.assertTrue(proved_formally(records["T000003"]))
+        self.assertAlmostEqual(approximate("log2(7)"), 2.807354922057604)
+
+    def test_shapes(self):
+        self.value["coordinates"] = ["r"]
+        self.check("False schema does not allow")
+        del self.value["coordinates"]
+        del self.value["constant"]
+        self.check("'constant' is a required property")
+        self.value["constant"] = dict(symbol=r"\omega", description="The exponent.")
+        self.upper["verdict"] = "holds"
+        self.check("is not valid under any of the given schemas")
+        del self.upper["verdict"]
+        self.holds["bound"] = self.lower["bound"]
+        del self.holds["verdict"], self.holds["region"]
+        self.check("states a verdict rather than a bound")
+
+    def test_bounds(self):
+        self.upper["bound"]["value"] = dict(expression="log2(n)")
+        self.check("uses n, but a constant has no variables")
+        self.upper["bound"]["value"] = dict(expression="3/2")
+        self.check("The lower bound 2 of T000004 exceeds the upper bound 1.5 of T000003")
+        self.upper["domains"] = ["D000013"]
+        self.check()
+        self.value["maps"] = ["M999999"]
+        self.check("refers to missing record M999999")
 
 
 if __name__ == "__main__":

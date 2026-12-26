@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../schemas/software.schema.json
+
+id: S000001
+name: Open TANUKI kernels
+slug: opentanuki-kernels
+summary: >-
+  Native C routines with a NumPy interface that evaluate catalogue circuits on
+  batches of single- and double-precision coefficients, with scalar, SSE2, AVX2,
+  AVX-512, and NEON kernels selected at run time.
+type: library
+repository: P001974
+homepage: https://github.com/opentanuki/kernels
+languages: [C, Python]
+bindings: [Python]
+license: MIT
+authors:
+  - name: Open TANUKI
+    github: opentanuki
+installation: |-
+  From a checkout of the repository, with Python 3.10 or later and a C compiler,
+  install the package and its test dependencies:
+
+  ```sh
+  python -m pip install . PyYAML "jsonschema>=4.18"
+  ```
+
+  The C library and the benchmark build with CMake 3.18 or later:
+
+  ```sh
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOT_BENCHMARKS=ON
+  cmake --build build --config Release --parallel
+  ```
+notes: >-
+  Each implementation evaluates one circuit of the catalogue and provides one
+  kernel for each instruction set it supports. Automatic dispatch runs the widest
+  vector routine that the processor supports and that the batch fills at least
+  once.

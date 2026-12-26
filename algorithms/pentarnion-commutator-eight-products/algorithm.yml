@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000037
+name: Eight-product pentarnion commutator
+slug: pentarnion-commutator-eight-products
+summary: >-
+  A bilinear algorithm that writes each imaginary coordinate of the commutator as
+  twice a determinant of linear forms.
+map: M000023
+tags: [hypercomplex, bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $x = x_0 + x_1I + x_2J + x_3K + x_4L$ and $y = y_0 + y_1I + y_2J + y_3K
+    + y_4L$. The algorithm forms the products $m_0, m_1, \ldots$ and combines them
+    into the coordinates of the commutator $z \coloneqq xy - yx$ as follows:
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_2 + x_4)(y_3 - y_4),\\
+    m_1 &\coloneqq (x_3 - x_4)(y_2 + y_4),\\
+    m_2 &\coloneqq (x_3 + x_4)(y_1 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_3)(y_3 + y_4),\\
+    m_4 &\coloneqq (x_1 + x_4)(y_2 - y_4),\\
+    m_5 &\coloneqq (x_2 - x_4)(y_1 + y_4),\\
+    m_6 &\coloneqq (x_1 - x_3)(y_2 - y_3),\\
+    m_7 &\coloneqq (x_2 - x_3)(y_1 - y_3),\\
+    z_0 &= 0,\\
+    z_1 &= 2m_0 - 2m_1,\\
+    z_2 &= 2m_2 - 2m_3,\\
+    z_3 &= 2m_4 - 2m_5,\\
+    z_4 &= 2m_6 - 2m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Expanding the eight products gives the coordinates of $(0, 2\,u \times v)$.

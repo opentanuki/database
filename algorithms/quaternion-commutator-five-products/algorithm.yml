@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000019
+name: Five-product quaternion commutator
+slug: quaternion-commutator-five-products
+summary: >-
+  Computes the commutator as twice the five-product cross product of the imaginary
+  parts.
+map: M000010
+tags: [hypercomplex, bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$. The
+    algorithm forms the products $m_0, m_1, \ldots$ and combines them into the coordinates
+    of $w \coloneqq \operatorname{Im}(xy - yx)$ as follows:
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1\,y_3,\\
+    m_1 &\coloneqq x_3\,y_1,\\
+    m_2 &\coloneqq x_2(y_2 - y_1 - y_3),\\
+    m_3 &\coloneqq (x_1 + x_3 - x_2)y_2,\\
+    m_4 &\coloneqq (x_1 - x_2)(y_2 - y_3),\\
+    w_1 &= 2m_0 + 2m_4 - 2m_3,\\
+    w_2 &= 2m_1 - 2m_0,\\
+    w_3 &= 2m_0 + 2m_2 + 2m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000004
+      revision: 9605b4cb77dc06f4a57336fec5ab8e7316fd1ee6
+      path: data/programs/comm5.txt

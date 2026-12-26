@@ -2,10 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/theorem.schema.json",
   "title": "Open TANUKI theorem answering a question",
-  "description": "One theorem that answers a question record on a region of its coordinates, over stated scalar domains, either by proving the property for every case in the region or by proving that it fails for some case at every point of the region, together with the sources and the evidence behind it.",
+  "description": "One theorem that answers a question record over stated scalar domains, together with the sources and the evidence behind it. For a question about a property, it decides a region of the coordinates, either by proving the property for every case in the region or by proving that it fails for some case at every point of the region; for a question about a value, it bounds the constant from above or below, or determines it.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "question", "name", "statement", "verdict", "evidence"],
+  "required": ["id", "question", "name", "statement", "evidence"],
+  "oneOf": [
+    { "required": ["verdict"], "properties": { "bound": false } },
+    { "required": ["bound"], "properties": { "verdict": false, "region": false, "witness": false } }
+  ],
   "if": { "properties": { "verdict": { "const": "holds" } }, "required": ["verdict"] },
   "then": { "required": ["region"], "properties": { "witness": false } },
   "properties": {
@@ -16,18 +20,34 @@
     },
     "name": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "Short title naming the cases that the theorem settles, such as 'One summand of rank at most 2'."
+      "description": "Short title naming the cases that the theorem settles or the work that proves its bound, such as 'One summand of rank at most 2' or 'Strassen's algorithm'."
     },
     "statement": {
       "$ref": "common.schema.json#/$defs/text",
       "description": "Full statement of the theorem in Markdown and LaTeX, in the form 'Let ... Then ...', which introduces every object before the formula that uses it."
     },
     "verdict": {
-      "description": "Answer on the region: holds when every case whose coordinates lie in the region has the property, and fails when, for every point of the region, some case with those coordinates fails it. A theorem that fails without a region states only that some case fails.",
+      "description": "Answer to a question about a property on the region: holds when every case whose coordinates lie in the region has the property, and fails when, for every point of the region, some case with those coordinates fails it. A theorem that fails without a region states only that some case fails.",
       "enum": ["holds", "fails"]
     },
+    "bound": {
+      "description": "Bound on the constant of a question about a value, such as omega(K) <= log2 7 for the exponent of matrix multiplication, which holds over every domain that the theorem covers.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation", "value"],
+      "properties": {
+        "relation": {
+          "description": "Comparison of the constant with the value: at-most for an upper bound, at-least for a lower bound, and exactly for the value itself, each inclusive.",
+          "enum": ["at-most", "at-least", "exactly"]
+        },
+        "value": {
+          "$ref": "common.schema.json#/$defs/scalarValue",
+          "description": "Real number that the constant is compared with, as an integer or as a formula without variables, such as log2(7) with the LaTeX \\log_2 7 or 2.3728639."
+        }
+      }
+    },
     "region": {
-      "description": "Points of the coordinate space that the theorem decides, as a conjunction of comparisons, each between a nondecreasing formula in the coordinates of the question and an integer. Either all comparisons use at-least, or all use at-most, or each compares a single coordinate, so that the region is closed upward, closed downward, or a box. Whether it contains or meets a range of points then follows from the values of its formulas at the corners of the range.",
+      "description": "Points of the coordinate space of a question about a property that the theorem decides, as a conjunction of comparisons, each between a nondecreasing formula in the coordinates of the question and an integer. Either all comparisons use at-least, or all use at-most, or each compares a single coordinate, so that the region is closed upward, closed downward, or a box. Whether it contains or meets a range of points then follows from the values of its formulas at the corners of the range.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -87,7 +107,7 @@
     },
     "evidence": { "$ref": "common.schema.json#/$defs/evidence" },
     "annotations": {
-      "description": "Remarks about the theorem that other sources make without changing its verdict, such as a preprint that disputes a lemma used in its proof, each located in its source and explained in notes.",
+      "description": "Remarks about the theorem that other sources make without changing its claim, such as a preprint that disputes a lemma used in its proof, each located in its source and explained in notes.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,

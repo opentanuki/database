@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000038
+name: Seven-product pentarnion commutator
+slug: pentarnion-commutator-seven-products
+summary: >-
+  A bilinear algorithm for the pentarnion commutator with seven products of linear
+  forms whose coefficients are integers.
+map: M000023
+tags: [hypercomplex, bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $x = x_0 + x_1I + x_2J + x_3K + x_4L$ and $y = y_0 + y_1I + y_2J + y_3K
+    + y_4L$. The algorithm forms the products $m_0, m_1, \ldots$ and combines them
+    into the coordinates of the commutator $z \coloneqq xy - yx$ as follows:
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_2 - x_3 - x_4)y_1,\\
+    m_1 &\coloneqq x_1(y_2 - y_3 - y_4),\\
+    m_2 &\coloneqq x_4(y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_2 + x_3)y_4,\\
+    m_4 &\coloneqq x_2(y_1 + y_4 - y_3),\\
+    m_5 &\coloneqq (x_1 + x_4 - x_3)y_2,\\
+    m_6 &\coloneqq x_3(y_1 - y_2 - y_4),\\
+    z_0 &= 0,\\
+    z_1 &= 2m_0 + 2m_2 + 2m_6 - 2m_4,\\
+    z_2 &= 2m_1 + 2m_2 + 2m_6 - 2m_5,\\
+    z_3 &= 2m_5 - 2m_0 - 2m_3 - 2m_6,\\
+    z_4 &= 2m_1 + 2m_3 + 2m_6 - 2m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: proof
+    derivation: >-
+      With $f \coloneqq x_2 - x_3 - x_4$, $g \coloneqq x_1 - x_3 + x_4$, $h \coloneqq
+      x_1 - x_2 - x_4$, and $k \coloneqq x_1 + x_2 + x_3$, the identity $x_1f +
+      x_4k - x_2g + x_3h = 0$ holds. Its polarization is a linear relation among
+      eight products of these forms, which removes $y_3h$. Expanding the seven remaining
+      products gives the coordinates of $(0, 2\,u \times v)$.

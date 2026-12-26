@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000138
+name: Direct dual quaternion multiplication
+slug: dual-quaternion-multiplication-direct
+summary: >-
+  Three direct quaternion products and four additions, for 48 products and 40 gates.
+algorithm: A000112
+file: dual-quaternion-multiplication-direct.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Each of the 48 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      Four lines combine two terms, one gate each, and twelve lines combine four
+      terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 88
+    derivation: The 48 products and the 40 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 88
+    derivation: >-
+      The 48 products and the 40 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $\sigma = p + \varepsilon q$ and $\tau = r + \varepsilon s$ with quaternions
+      $p$, $q$, $r$, and $s$. Then $\sigma\tau = pr + \varepsilon(ps + qr)$. The
+      program computes $pr$, $ps$, and $qr$ with sixteen products and twelve gates
+      each and adds the last two.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000138.lean
+      declaration: Circuits.C000138.correct

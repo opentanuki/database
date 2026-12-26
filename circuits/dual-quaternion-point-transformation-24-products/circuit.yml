@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000163
+name: Dual quaternion point transformation with 24 products
+slug: dual-quaternion-point-transformation-24-products
+summary: >-
+  Twenty-four products and 21 gates, which add twice the dual part $q$ to $px$ before
+  one product with $\bar{p}$, for the dual quaternion $p + \varepsilon q$ and the
+  point $x$.
+algorithm: A000131
+file: dual-quaternion-point-transformation-24-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Four lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and three lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: The 24 products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 49
+    derivation: >-
+      The 24 products and the 21 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Since $p\bar{q}$ is the conjugate of $q\bar{p}$ and $p\,x\,\bar{p}$ is pure,
+      $w = \operatorname{Im}\big((px + 2q)\,\bar{p}\big)$. The program forms $px$
+      with twelve products and eight gates and adds $2q$ with four weighted gates.
+      It takes the imaginary part of the product with $\bar{p}$ with twelve products
+      and nine gates. The identity needs no unit norm and no division.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000163.lean
+      declaration: Circuits.C000163.correct

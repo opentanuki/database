@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000032
+name: Direct pentarnion multiplication with a grouped scalar sum
+slug: pentarnion-multiplication-direct-grouped
+summary: >-
+  The 25 products and 26 gates of the direct formula, in which the scalar coordinate
+  weights the sum of the four imaginary products by 2 only once.
+algorithm: A000002
+file: pentarnion-multiplication-direct-grouped.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Ten lines combine two terms, one gate each, and four lines combine five terms,
+      four gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 51
+    derivation: The 25 products and the 26 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      The 25 products and the 26 additions and subtractions, together with one multiplication
+      by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = x_0 + x_1I + x_2J + x_3K + x_4L$ and $y = y_0 + y_1I + y_2J + y_3K
+      + y_4L$. As in the direct circuit, the program forms each difference $x_ry_s
+      - x_sy_r$ with $1 \le r < s \le 4$ once and adds it to two imaginary coordinates.
+      The scalar coordinate is $x_0y_0 - 2s$ with $s \coloneqq (x_1y_1 + x_2y_2)
+      + (x_3y_3 + x_4y_4)$, so that one gate with weight $-2$ takes the place of
+      four doublings.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000032.lean
+      declaration: Circuits.C000032.correct

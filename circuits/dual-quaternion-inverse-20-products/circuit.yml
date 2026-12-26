@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000161
+name: Dual quaternion inverse with one reciprocal
+slug: dual-quaternion-inverse-20-products
+summary: >-
+  Twenty products, ten gates, and one reciprocal, which share the reciprocal of
+  the norm of the quaternion part across both blocks.
+algorithm: A000129
+file: dual-quaternion-inverse-20-products.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - a0^2 + a1^2 + a2^2 + a3^2
+  description: >-
+    The norm $a_0^2 + a_1^2 + a_2^2 + a_3^2$ of the quaternion part is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 31
+    derivation: The twenty products, the ten gates, and the reciprocal.
+evidence:
+  - role: construction
+    derivation: >-
+      Set $N \coloneqq p \cdot p$, $u \coloneqq p/N$, and $v \coloneqq q/N$, so
+      that $(p + \varepsilon q)^{-1} = \bar{u} + \varepsilon\, \overline{v - 2(u
+      \cdot q)\,u}$. The program forms $1/N$ once and multiplies the eight coordinates
+      by it. The rest follows the circuit with eight divisions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000161.lean
+      declaration: Circuits.C000161.correct

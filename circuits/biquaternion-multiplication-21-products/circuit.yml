@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000057
+name: Biquaternion multiplication with 21 products
+slug: biquaternion-multiplication-21-products
+summary: >-
+  Twenty-one products and 87 gates, which apply Strassen's seven products to the
+  complex matrices and Gauss's identity to each complex product.
+algorithm: A000051
+file: biquaternion-multiplication-21-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 87
+    derivation: >-
+      69 lines combine two terms, one gate each, and nine lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 108
+    derivation: The 21 products and the 87 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 139
+    derivation: >-
+      The 21 products and the 87 additions and subtractions, together with 31 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program multiplies the complex $2 \times 2$ matrices $M(x)$ and $M(y)$
+      that represent the factors with Strassen's seven products and computes each
+      complex product with three real products by Gauss's identity. The halves of
+      the inverse change of coordinates move into the factors, and shared differences
+      give the coordinates of $xy$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000057.lean
+      declaration: Circuits.C000057.correct

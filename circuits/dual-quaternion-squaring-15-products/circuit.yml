@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000151
+name: Dual quaternion squaring with fifteen products
+slug: dual-quaternion-squaring-15-products
+summary: >-
+  Fifteen products and thirteen gates, which reuse the sum of the first two coordinates
+  in the factored real square and in one mixed product.
+algorithm: A000121
+file: dual-quaternion-squaring-15-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: Fifteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Eight lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and one line scales a single term, one gate. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The fifteen products and the thirteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      The fifteen products and the twelve additions and subtractions, together with
+      nine multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $\sigma = p + \varepsilon q$ with coordinates $p_t$ and $q_t$. The dual
+      coordinate on $\varepsilon i$ is $2(p_0q_1 + p_1q_0)$, and $p_0q_1 + p_1q_0
+      = (p_0 + p_1)(q_0 + q_1) - p_0q_0 - p_1q_1$, where the products $p_0q_0$ and
+      $p_1q_1$ also enter the scalar dual coordinate. The program uses this identity
+      for the coordinate on $\varepsilon i$ and reuses $p_0 + p_1$ from the factor
+      $(p_0 + p_1)(p_0 - p_1)$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000151.lean
+      declaration: Circuits.C000151.correct

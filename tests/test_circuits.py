@@ -319,7 +319,7 @@ class Evaluation(unittest.TestCase):
     def test_pentarnion_circuits(self):
         """Every recorded pentarnion circuit computes the coordinate formula of the pentarnion product."""
         files = sorted(Path(ROOT / "circuits").glob("pentarnion-multiplication-*/*.txt"))
-        self.assertEqual(len(files), 3)
+        self.assertEqual(len(files), 6)
         for file in files:
             with self.subTest(file=file.name):
                 program = circuits.parse(file.read_text(encoding="utf-8"))

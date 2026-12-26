@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000140
+name: >-
+  Cariow-Cariowa-Witczak dual quaternion multiplication with dyadic weights
+slug: dual-quaternion-multiplication-24-products-walsh
+summary: >-
+  Twenty-four products and 64 gates, which split each quarter of the Walsh factorization
+  into halves in the transform of the second factor and in the output gates.
+algorithm: A000113
+file: dual-quaternion-multiplication-24-products-walsh.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      64 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 88
+    derivation: The 24 products and the 64 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 120
+    derivation: >-
+      The 24 products and the 64 additions and subtractions, together with 32 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001972
+      locator: Equations (2) and (3)
+  - role: construction
+    derivation: >-
+      The program uses the identity $D(xb) = H\big((Hx) \odot (Hb/4)\big) - 2(x_0b_0,
+      x_3b_2, x_1b_3, x_2b_1)$ for the three quaternion products. It halves the
+      last butterfly of the transform of the second factor and combines a halved
+      result with a doubled correction in each output gate, so that every weight
+      is dyadic.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000140.lean
+      declaration: Circuits.C000140.correct

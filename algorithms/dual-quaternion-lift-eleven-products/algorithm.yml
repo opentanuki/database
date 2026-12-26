@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000118
+name: >-
+  Dual quaternion multiplication lifted from eleven-product quaternion multiplication
+slug: dual-quaternion-lift-eleven-products
+summary: >-
+  Lifts the eleven-product quaternion multiplication to dual numbers, which gives
+  33 products.
+map: M001057
+tags: [hypercomplex, bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $\sigma = p + \varepsilon q$ and $\tau = r + \varepsilon s$. Each product
+    $uv$ of linear forms in the quaternion algorithm becomes the three products
+    $uv$, $uv'$, and $u'v$, where $u'$ and $v'$ are the same forms in $q$ and $s$.
+    Numbering the coordinates of $\sigma$ and $\tau$ from $0$ to $7$ in the basis
+    $1, i, j, k, \varepsilon, \varepsilon i, \varepsilon j, \varepsilon k$, its
+    products and outputs are
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3(y_3 - y_2),\\
+    m_1 &\coloneqq x_3(y_7 - y_6),\\
+    m_2 &\coloneqq x_7(y_3 - y_2),\\
+    m_3 &\coloneqq x_3(y_0 + y_1),\\
+    m_4 &\coloneqq x_3(y_4 + y_5),\\
+    m_5 &\coloneqq x_7(y_0 + y_1),\\
+    m_6 &\coloneqq x_2(y_2 + y_3),\\
+    m_7 &\coloneqq x_2(y_6 + y_7),\\
+    m_8 &\coloneqq x_6(y_2 + y_3),\\
+    m_9 &\coloneqq x_2(y_1 - y_0),\\
+    m_{10} &\coloneqq x_2(y_5 - y_4),\\
+    m_{11} &\coloneqq x_6(y_1 - y_0),\\
+    m_{12} &\coloneqq (x_3 - x_2)y_0,\\
+    m_{13} &\coloneqq (x_3 - x_2)y_4,\\
+    m_{14} &\coloneqq (x_7 - x_6)y_0,\\
+    m_{15} &\coloneqq x_1(y_3 - y_2),\\
+    m_{16} &\coloneqq x_1(y_7 - y_6),\\
+    m_{17} &\coloneqq x_5(y_3 - y_2),\\
+    m_{18} &\coloneqq x_1(y_0 + y_1),\\
+    m_{19} &\coloneqq x_1(y_4 + y_5),\\
+    m_{20} &\coloneqq x_5(y_0 + y_1),\\
+    m_{21} &\coloneqq x_0(y_2 + y_3),\\
+    m_{22} &\coloneqq x_0(y_6 + y_7),\\
+    m_{23} &\coloneqq x_4(y_2 + y_3),\\
+    m_{24} &\coloneqq x_0(y_1 - y_0),\\
+    m_{25} &\coloneqq x_0(y_5 - y_4),\\
+    m_{26} &\coloneqq x_4(y_1 - y_0),\\
+    m_{27} &\coloneqq (x_0 + x_1)y_3,\\
+    m_{28} &\coloneqq (x_0 + x_1)y_7,\\
+    m_{29} &\coloneqq (x_4 + x_5)y_3,\\
+    m_{30} &\coloneqq (x_0 + x_1 + x_3 - x_2)(y_3 - y_0),\\
+    m_{31} &\coloneqq (x_0 + x_1 + x_3 - x_2)(y_7 - y_4),\\
+    m_{32} &\coloneqq (x_4 + x_5 + x_7 - x_6)(y_3 - y_0),\\
+    z_0 &= m_{27} - m_6 - m_{12} - m_{18} - m_{30},\\
+    z_1 &= m_0 + m_{24} + m_{27} - m_{12} - m_{30},\\
+    z_2 &= m_3 + m_{21} - m_{12} - m_{27},\\
+    z_3 &= m_{12} + m_{27} - m_9 - m_{15},\\
+    z_4 &= m_{28} + m_{29} - m_7 - m_8 - m_{13} - m_{14} - m_{19} - m_{20} - m_{31} - m_{32},\\
+    z_5 &= m_1 + m_2 + m_{25} + m_{26} + m_{28} + m_{29} - m_{13} - m_{14} - m_{31} - m_{32},\\
+    z_6 &= m_4 + m_5 + m_{22} + m_{23} - m_{13} - m_{14} - m_{28} - m_{29},\\
+    z_7 &= m_{13} + m_{14} + m_{28} + m_{29} - m_{10} - m_{11} - m_{16} - m_{17}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      Each of the 33 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+relationships:
+  - type: derived-from
+    algorithm: A000006
+    description: >-
+      Each product of the eleven-product quaternion multiplication becomes three
+      products.
+evidence:
+  - role: proof
+    derivation: >-
+      The dual quaternions are the quaternions over the dual numbers $R[\varepsilon]/(\varepsilon^2)$,
+      so a bilinear algorithm for quaternions over any commutative ring applies
+      with coefficients in the dual numbers. A product of two dual numbers is $uv
+      + \varepsilon(uv' + u'v)$.

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000061
+name: Cariow-Cariowa biquaternion multiplication with four halvings
+slug: biquaternion-multiplication-cariow-cariowa-four-halvings
+summary: >-
+  The 24 products of the Cariow-Cariowa factorization and 60 gates, which halve
+  one result of each butterfly on the second factor and recover the other by a subtraction.
+algorithm: A000052
+file: biquaternion-multiplication-cariow-cariowa-four-halvings.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 60
+    derivation: >-
+      56 lines combine two terms, one gate each, and four lines scale a single term,
+      one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: The 24 products and the 60 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      The 24 products and the 56 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001970
+      locator: Equations (3.1) to (3.6)
+  - role: construction
+    derivation: >-
+      For each butterfly $(e \pm f)/2$ on the coordinates of $y$, the program forms
+      $m \coloneqq (e + f)/2$ with one halving and $e - m = (e - f)/2$ by a subtraction.
+      The rest of the program follows the 56-gate circuit.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000061.lean
+      declaration: Circuits.C000061.correct

@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000067
+name: Biquaternion squaring with sixteen products
+slug: biquaternion-squaring-16-products
+summary: >-
+  Sixteen products and 24 gates, which recover $W^2 - X^2$ and $2WX$ from the squares
+  of $W \pm hX$ for $x = W + Xi + Yj + Zk$.
+algorithm: A000058
+file: biquaternion-squaring-16-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: Sixteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Eighteen lines combine two terms, one gate each, and two lines combine four
+      terms, three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: The sixteen products and the 24 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      The sixteen products and the 24 additions and subtractions, together with
+      fourteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Half the sum of $(W + hX)^2$ and $(W - hX)^2$ is $W^2 - X^2$, and their difference
+      is $4hWX$. The program squares $W \pm hX$ with two real products each and
+      obtains $2WX$ from half the difference. It factors $Y^2$ and $Z^2$ as differences
+      of real squares and forms $2WY$ and $2WZ$ with four real products each.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000067.lean
+      declaration: Circuits.C000067.correct

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000085
+name: Bicomplex multiplication through the idempotent split
+slug: bicomplex-multiplication-8-products-split
+summary: >-
+  Eight products and sixteen gates, which multiply the two complex components of
+  the idempotent split with four real products each.
+algorithm: A000075
+file: bicomplex-multiplication-8-products-split.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 24
+    derivation: The eight products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      The eight products and the sixteen additions and subtractions, together with
+      eight multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001973
+      locator: Equations (9) and (10)
+  - role: construction
+    derivation: >-
+      Write $x = x_0 + x_1i_1 + x_2i_2 + x_3j$. Setting $i_2 = -i_1$ and $i_2 =
+      i_1$ gives the complex components $P \coloneqq (x_0 + x_3) + (x_1 - x_2)i_1$
+      and $Q \coloneqq (x_0 - x_3) + (x_1 + x_2)i_1$, which multiply componentwise.
+      The program forms these components of both factors with eight gates and their
+      two complex products. Half-sums and half-differences recover the coordinates
+      of the product, since $x_0 = (P_r + Q_r)/2$, $x_3 = (P_r - Q_r)/2$, $x_1 =
+      (P_i + Q_i)/2$, and $x_2 = (Q_i - P_i)/2$ for the real and imaginary parts
+      $P_r$, $P_i$, $Q_r$, and $Q_i$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000085.lean
+      declaration: Circuits.C000085.correct

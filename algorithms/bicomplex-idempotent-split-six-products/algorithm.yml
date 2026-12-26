@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000077
+name: Bicomplex multiplication through the idempotent split with six products
+slug: bicomplex-idempotent-split-six-products
+summary: >-
+  Multiplies both complex components of the idempotent split with three real products
+  each by Gauss's identity.
+map: M001030
+tags: [hypercomplex, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x = x_0 + x_1i_1 + x_2i_2 + x_3j$, and let $P(x) \coloneqq (x_0 + x_3)
+    + (x_1 - x_2)i_1$ and $Q(x) \coloneqq (x_0 - x_3) + (x_1 + x_2)i_1$ be its values
+    at $i_2 = -i_1$ and $i_2 = i_1$. Then $P(xy) = P(x)P(y)$ and $Q(xy) = Q(x)Q(y)$,
+    and the algorithm forms these complex products and maps them back with half-sums
+    and half-differences. Its products and outputs are
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_1 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_3 - x_2)(y_0 + y_1 + y_3 - y_2),\\
+    m_3 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_4 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_2 - x_3)(y_0 + y_1 + y_2 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_4,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4,\\
+    z_2 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4,\\
+    z_3 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+relationships:
+  - type: derived-from
+    algorithm: A000075
+    description: >-
+      The algorithm replaces the four real products of each component by three.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001973
+      locator: Equations (9) and (10)
+  - role: proof
+    derivation: >-
+      Gauss's identity multiplies two complex numbers with three real products.

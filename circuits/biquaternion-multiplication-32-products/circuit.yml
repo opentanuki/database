@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000055
+name: Biquaternion multiplication through complex matrices
+slug: biquaternion-multiplication-32-products
+summary: >-
+  Thirty-two products and 48 gates, which multiply the complex $2 \times 2$ matrices
+  of the factors with four real products for each complex product.
+algorithm: A000049
+file: biquaternion-multiplication-32-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      48 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: The 32 products and the 48 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      The 32 products and the 48 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = W + Xi + Yj + Zk$ with complex coefficients in $R[h]$, and set
+      $M(x) \coloneqq \begin{pmatrix} W + hX & Y + hZ \\ -Y + hZ & W - hX \end{pmatrix}$,
+      which is multiplicative. The program computes the eight complex products of
+      $M(x)M(y)$ with four real products each. Half-sums and half-differences of
+      the entries give the eight coordinates of $xy$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000055.lean
+      declaration: Circuits.C000055.correct

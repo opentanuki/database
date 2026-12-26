@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000076
+name: Biquaternion inverse by division
+slug: biquaternion-inverse-direct
+summary: >-
+  Thirty products, twenty gates, and eight divisions, which multiply the conjugate
+  by the complex conjugate $u - vh$ of the norm $u + vh$ and divide by $u^2 + v^2$.
+algorithm: A000067
+file: biquaternion-inverse-direct.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - >-
+      (a0^2 + a1^2 + a2^2 + a3^2 - a4^2 - a5^2 - a6^2 - a7^2)^2 + 4*(a0*a4 + a1*a5
+      + a2*a6 + a3*a7)^2
+  description: >-
+    The squared modulus $u^2 + v^2$ of the complex norm $u + vh$ is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 58
+    derivation: The 30 products, the twenty gates, and the eight divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the norm as $N(x) = u + vh$ and set $\delta \coloneqq u^2 + v^2$. Then
+      $x^{-1} = (u - vh)\,\bar{x}/\delta$. The program computes $u$ and $v$, multiplies
+      each coefficient $x_t + x_{t+4}h$ by $u - vh$ with four products, and divides
+      the eight results by $\delta$. The six vector coordinates change sign at the
+      outputs.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000076.lean
+      declaration: Circuits.C000076.correct

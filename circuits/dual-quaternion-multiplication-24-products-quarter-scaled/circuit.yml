@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000139
+name: Cariow-Cariowa-Witczak dual quaternion multiplication
+slug: dual-quaternion-multiplication-24-products-quarter-scaled
+summary: >-
+  Twenty-four products, 64 additions and subtractions, and sixteen multiplications
+  by $1/4$ or $2$, which follow the factorization of Cariow, Cariowa, and Witczak
+  with shared Walsh coefficients.
+algorithm: A000113
+file: dual-quaternion-multiplication-24-products-quarter-scaled.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 104
+    derivation: >-
+      The 24 products and the 64 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001972
+      locator: Equations (2) and (3)
+  - role: construction
+    derivation: >-
+      Let $H$ be the Walsh-Hadamard matrix of order 4 and $D \coloneqq \operatorname{diag}(-1,
+      1, 1, 1)$, and let $\odot$ multiply coordinatewise. For quaternions $x$ and
+      $b$, $D(xb) = H\big((Hx) \odot (Hb/4)\big) - 2(x_0b_0, x_3b_2, x_1b_3, x_2b_1)$.
+      The program applies this identity to $pr$, $ps$, and $qr$, shares the coefficients
+      of $r$ between $pr$ and $qr$, and adds the two dual contributions before the
+      backward transforms. The weights $1/4$ place it outside the dyadic models.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000139.lean
+      declaration: Circuits.C000139.correct

@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000104
+name: Bicomplex inverse through the idempotent split
+slug: bicomplex-inverse-4-products
+summary: >-
+  Four products, ten gates, and four divisions, which invert the two complex components
+  of the idempotent split separately.
+algorithm: A000089
+file: bicomplex-inverse-4-products.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+nonvanishing:
+  polynomials:
+    - (a0 + a3)^2 + (a1 - a2)^2
+    - (a0 - a3)^2 + (a1 + a2)^2
+  description: >-
+    The squared moduli $(a_0 + a_3)^2 + (a_1 - a_2)^2$ and $(a_0 - a_3)^2 + (a_1
+    + a_2)^2$ of the two complex components are invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 18
+    derivation: The four products, the ten gates, and the four divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      With $p = x_0 + x_3$, $r = x_1 - x_2$, $q = x_0 - x_3$, and $s = x_1 + x_2$,
+      the complex components of $x$ are $p + ri_1$ and $q + si_1$. Set $A \coloneqq
+      2(p^2 + r^2)$ and $B \coloneqq 2(q^2 + s^2)$. Then $x^{-1}$ has the coordinates
+      $p/A + q/B$, $-r/A - s/B$, $r/A - s/B$, and $p/A - q/B$, where the doubled
+      denominators absorb the halves of the inverse change of coordinates. The program
+      divides $p$, $r$, $q$, and $s$ by $A$ or $B$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000104.lean
+      declaration: Circuits.C000104.correct

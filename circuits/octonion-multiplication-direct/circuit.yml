@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000109
+name: Direct octonion multiplication
+slug: octonion-multiplication-direct
+summary: >-
+  All 64 products of a coordinate of each factor and 56 gates, which add eight signed
+  products into each coordinate.
+algorithm: A000091
+file: octonion-multiplication-direct.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      Each of the 64 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 56
+    derivation: Eight lines combine eight terms, seven gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 120
+    derivation: The 64 products and the 56 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 120
+    derivation: >-
+      The 64 products and the 56 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      In the Cayley-Dickson basis $e_0, \ldots, e_7$ the product of two basis elements
+      is $e_re_s = \pm e_{r \oplus s}$, where $\oplus$ is the bitwise exclusive
+      or. The program adds the products $x_ry_s$ with the signs of this table into
+      the coordinate of index $r \oplus s$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000109.lean
+      declaration: Circuits.C000109.correct

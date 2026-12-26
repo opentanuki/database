@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000141
+name: Dual quaternion multiplication with 24 products over the integers
+slug: dual-quaternion-multiplication-24-products
+summary: >-
+  Twenty-four products of linear forms with integer coefficients and 58 gates, which
+  lift the eight-product quaternion multiplication to dual numbers.
+algorithm: A000114
+file: dual-quaternion-multiplication-24-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      58 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: The 24 products and the 58 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: >-
+      The 24 products and the 58 additions and subtractions, together with twelve
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Every wire of a quaternion circuit carries a value and a dual part, and a
+      linear gate acts on both parts. A product of two such pairs takes three products
+      and one gate, since $(u + \varepsilon u')(v + \varepsilon v') = uv + \varepsilon(uv'
+      + u'v)$. The program lifts the quaternion circuit in this way, so that $P$
+      products and $G$ gates become $3P$ products and $2G + P$ gates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000141.lean
+      declaration: Circuits.C000141.correct

@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000077
+name: Biquaternion inverse with two divisions
+slug: biquaternion-inverse-two-divisions
+summary: >-
+  Twenty-two products, 25 gates, and two divisions, which divide the two coordinates
+  of the norm $u + vh$ by $u^2 + v^2$ before the products.
+algorithm: A000068
+file: biquaternion-inverse-two-divisions.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - >-
+      (a0^2 + a1^2 + a2^2 + a3^2 - a4^2 - a5^2 - a6^2 - a7^2)^2 + 4*(a0*a4 + a1*a5
+      + a2*a6 + a3*a7)^2
+  description: >-
+    The squared modulus $u^2 + v^2$ of the complex norm $u + vh$ is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 49
+    derivation: The 22 products, the 25 gates, and the two divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the norm as $N(x) = u + vh$. With $\delta \coloneqq u^2 + v^2$, the
+      program forms $U \coloneqq u/\delta$ and $V \coloneqq v/\delta$. For each
+      coefficient $x_t + x_{t+4}h$ it reuses the sum $x_t + x_{t+4}$ from the factored
+      norm and sets $T \coloneqq U(x_t + x_{t+4})$. The real and imaginary parts
+      of $(U - Vh)(x_t + x_{t+4}h)$ are $T + (V - U)x_{t+4}$ and $T - (U + V)x_t$,
+      three products for each coefficient.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000077.lean
+      declaration: Circuits.C000077.correct

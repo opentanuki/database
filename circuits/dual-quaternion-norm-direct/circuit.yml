@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000157
+name: Dual quaternion norm
+slug: dual-quaternion-norm-direct
+summary: >-
+  Eight products and seven gates, which double the completed dot product of the
+  two quaternion blocks once.
+algorithm: A000127
+file: dual-quaternion-norm-direct.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Three lines combine two terms, one gate each, one line combines four terms,
+      three gates, and one line scales a single term, one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 15
+    derivation: The eight products and the seven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      The eight products and the six additions and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The norm of $p + \varepsilon q$ is $p \cdot p + 2\varepsilon\,p \cdot q$,
+      where $\cdot$ is the dot product of the four coordinates. The program forms
+      both dot products with four products each and doubles the second one at the
+      end.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000157.lean
+      declaration: Circuits.C000157.correct

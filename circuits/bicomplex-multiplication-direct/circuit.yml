@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000080
+name: Direct bicomplex multiplication
+slug: bicomplex-multiplication-direct
+summary: >-
+  All sixteen products of a coordinate of each factor and twelve gates, which add
+  four signed products into each coordinate.
+algorithm: A000070
+file: bicomplex-multiplication-direct.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: Four lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The sixteen products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The sixteen products and the twelve additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program evaluates the product in the basis $1, i_1, i_2, j$ term by term,
+      with $i_1^2 = i_2^2 = -1$, $j^2 = 1$, and $i_1i_2 = j$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000080.lean
+      declaration: Circuits.C000080.correct

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000110
+name: Octonion multiplication with 44 products
+slug: octonion-multiplication-44-products
+summary: >-
+  Forty-four products and 60 additions and subtractions, the octonion schedule of
+  the fastCD library in its original order.
+algorithm: A000092
+file: octonion-multiplication-44-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 44
+    derivation: >-
+      Each of the 44 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 60
+    derivation: 60 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 104
+    derivation: The 44 products and the 60 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 104
+    derivation: >-
+      The 44 products and the 60 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000801
+      revision: af730aa9b843d77eab3dccd8732a4200eefa56ea
+      path: tools/generate_kernels.py
+      lines:
+        - 170
+        - 194
+  - role: construction
+    derivation: >-
+      The sixteen gates before the products form the linear forms of the decomposition,
+      and the 44 gates after them combine the 44 products into the output coordinates.
+      The program is the cited schedule, whose linear forms are sums and differences
+      of two coordinates and whose outputs are chains of sums of products.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000110.lean
+      declaration: Circuits.C000110.correct

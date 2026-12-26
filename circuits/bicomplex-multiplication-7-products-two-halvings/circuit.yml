@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000089
+name: Bicomplex multiplication with seven products and two halvings
+slug: bicomplex-multiplication-7-products-two-halvings
+summary: >-
+  The seven products of the split circuit with one Gauss product and 21 gates, which
+  halve one output of each pair and recover the other by a subtraction.
+algorithm: A000076
+file: bicomplex-multiplication-7-products-two-halvings.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Seventeen lines combine two terms, one gate each, one line combines three
+      terms, two gates, and two lines scale a single term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The seven products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The seven products and the nineteen additions and subtractions, together with
+      two multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001973
+      locator: Equations (9) and (10)
+  - role: construction
+    derivation: >-
+      The program forms the products of the complex components as in the split circuit
+      with the same products. For each pair of outputs $(e \pm f)/2$ it forms $m
+      \coloneqq (e + f)/2$ with one halving and the partner $e - m$ by a subtraction,
+      so that two halvings remain.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000089.lean
+      declaration: Circuits.C000089.correct

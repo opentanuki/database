@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000075
+name: Bicomplex multiplication through the idempotent split
+slug: bicomplex-idempotent-split
+summary: >-
+  Maps both factors to their two complex components, multiplies these componentwise
+  with four real products each, and maps the result back.
+map: M001030
+tags: [hypercomplex, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x = x_0 + x_1i_1 + x_2i_2 + x_3j$, and let $P(x) \coloneqq (x_0 + x_3)
+    + (x_1 - x_2)i_1$ and $Q(x) \coloneqq (x_0 - x_3) + (x_1 + x_2)i_1$ be its values
+    at $i_2 = -i_1$ and $i_2 = i_1$. Then $P(xy) = P(x)P(y)$ and $Q(xy) = Q(x)Q(y)$,
+    and the algorithm forms these complex products and maps them back with half-sums
+    and half-differences. Its products and outputs are
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_1 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_3)(y_1 - y_2),\\
+    m_3 &\coloneqq (x_1 - x_2)(y_0 + y_3),\\
+    m_4 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_5 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_6 &\coloneqq (x_0 - x_3)(y_1 + y_2),\\
+    m_7 &\coloneqq (x_1 + x_2)(y_0 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_5,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7,\\
+    z_2 &= \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3,\\
+    z_3 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001973
+      locator: Equations (9) and (10)
+  - role: proof
+    derivation: >-
+      The maps $P$ and $Q$ are the ring homomorphisms to the complex numbers that
+      send $i_2$ to $-i_1$ and to $i_1$. Together they are an isomorphism when 2
+      is invertible, with inverse $(x_0, x_1, x_2, x_3) = ((P_r + Q_r)/2, (P_i +
+      Q_i)/2, (Q_i - P_i)/2, (P_r - Q_r)/2)$.

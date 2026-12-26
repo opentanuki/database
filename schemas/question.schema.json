@@ -2,10 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentanuki.com/schemas/v1/question.schema.json",
   "title": "Open TANUKI question about a measure",
-  "description": "A yes-or-no question about a measure over all inputs of a given kind, such as whether tensor rank is additive under direct sums over a field. Numerical coordinates, such as the ranks of the two summands, index its cases, so that theorem records can answer it region by region.",
+  "description": "A question about a measure as a whole rather than about the cost of one map: either whether a property holds on all inputs of a given kind, such as whether tensor rank is additive under direct sums over a field, or what value a real constant defined from the measure takes, such as the exponent of matrix multiplication. Numerical coordinates, such as the ranks of the two summands, index the cases of a question about a property, so that theorem records can answer it region by region, while theorem records bound the value of a constant from above or below.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "slug", "measure", "scalars", "statement", "variables", "coordinates"],
+  "required": ["id", "name", "slug", "measure", "scalars", "statement"],
+  "if": { "properties": { "kind": { "const": "value" } }, "required": ["kind"] },
+  "then": {
+    "required": ["constant"],
+    "properties": { "variables": false, "coordinates": false, "upward_closure": false }
+  },
+  "else": { "required": ["variables", "coordinates"], "properties": { "constant": false } },
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/questionId" },
     "name": {
@@ -15,6 +21,11 @@
     "slug": {
       "$ref": "common.schema.json#/$defs/slug",
       "description": "Name used in the URL of the question's page."
+    },
+    "kind": {
+      "description": "Kind of answer that the question asks for: property when it asks whether every case has a property, so that theorems give a verdict on regions of its coordinates, and value when it asks for the value of a real constant, so that theorems bound the constant from above or below.",
+      "enum": ["property", "value"],
+      "default": "property"
     },
     "measure": {
       "$ref": "common.schema.json#/$defs/measureReference",
@@ -26,10 +37,26 @@
     },
     "statement": {
       "$ref": "common.schema.json#/$defs/text",
-      "description": "Full statement of the question in Markdown and LaTeX, which introduces every object before the formula that uses it and ends with the question itself."
+      "description": "Full statement of the question in Markdown and LaTeX, which introduces every object before the formula that uses it, defines the constant of a question about a value, and ends with the question itself."
+    },
+    "constant": {
+      "description": "The real constant whose value a question of kind value asks for, such as the exponent of matrix multiplication over a field, which the statement defines.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol", "description"],
+      "properties": {
+        "symbol": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "LaTeX notation for the constant without math delimiters, such as \\omega(K)."
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Meaning of the constant in a few words, such as 'Exponent of matrix multiplication over $K$.'"
+        }
+      }
     },
     "variables": {
-      "description": "Integer quantities attached to each case of the question, such as the ranks of two summands and of their direct sum, keyed by the names under which regions and witnesses refer to them.",
+      "description": "Integer quantities attached to each case of a question about a property, such as the ranks of two summands and of their direct sum, keyed by the names under which regions and witnesses refer to them.",
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
@@ -55,14 +82,14 @@
       }
     },
     "coordinates": {
-      "description": "Variables that index the cases, in the order of the axes of a table of them, such as the ranks of the first and the second summand; theorem regions are written in these variables alone.",
+      "description": "Variables that index the cases of a question about a property, in the order of the axes of a table of them, such as the ranks of the first and the second summand; theorem regions are written in these variables alone.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "common.schema.json#/$defs/identifier" }
     },
     "upward_closure": {
-      "description": "Theorem that failures are closed under increasing the coordinates: if some case with coordinates x fails the property, then for every point y with each coordinate at least that of x, some case with coordinates y fails it as well. A failing case then decides every point above its coordinates, and a failing case whose coordinates are known only within bounds decides every point above their upper bounds.",
+      "description": "Theorem that failures of the property are closed under increasing the coordinates: if some case with coordinates x fails the property, then for every point y with each coordinate at least that of x, some case with coordinates y fails it as well. A failing case then decides every point above its coordinates, and a failing case whose coordinates are known only within bounds decides every point above their upper bounds.",
       "type": "object",
       "additionalProperties": false,
       "required": ["statement", "evidence"],
@@ -73,6 +100,20 @@
         },
         "evidence": { "$ref": "common.schema.json#/$defs/evidence" }
       }
+    },
+    "maps": {
+      "description": "Maps that the question concerns, such as matrix multiplication for its exponent, so that their pages link to the page of the question.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/mapId" }
+    },
+    "objects": {
+      "description": "Objects that the question concerns, such as the matrix algebras for the exponent of matrix multiplication, so that their pages link to the page of the question.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/objectId" }
     },
     "references": {
       "$ref": "common.schema.json#/$defs/references",

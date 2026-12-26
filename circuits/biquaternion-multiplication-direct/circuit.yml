@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000052
+name: Direct biquaternion multiplication
+slug: biquaternion-multiplication-direct
+summary: >-
+  All 64 products of a coordinate of each factor and 56 gates, which add eight signed
+  products into each coordinate.
+algorithm: A000046
+file: biquaternion-multiplication-direct.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      Each of the 64 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 56
+    derivation: Eight lines combine eight terms, seven gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 120
+    derivation: The 64 products and the 56 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 120
+    derivation: >-
+      The 64 products and the 56 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = a + hb$ and $y = c + hd$ with quaternions $a$, $b$, $c$, and $d$.
+      The program evaluates $xy = (ac - bd) + h(ad + bc)$ term by term, so that
+      each coordinate is a signed sum of eight products of a coordinate of $x$ and
+      a coordinate of $y$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000052.lean
+      declaration: Circuits.C000052.correct

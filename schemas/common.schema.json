@@ -379,10 +379,15 @@
             "reference": {"$ref": "#/$defs/referenceId", "description": "Reference record of the external formalization."},
             "declaration": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.']*$(?![\\s\\S])", "description": "Full name of the Lean theorem that proves the assertion."},
             "url": {"type": "string", "format": "uri", "description": "Page that shows the proof, such as the formalization's proof map."},
-            "label": {"$ref": "#/$defs/text", "description": "Short name of the page for its link, such as CFSG proof map."}
+            "label": {"$ref": "#/$defs/text", "description": "Short name of the page for its link, such as CFSG proof map."},
+            "external": {"$ref": "#/$defs/externalProof"}
           }
         }
       ]
+    },
+    "externalProof": {
+      "const": true,
+      "description": "Marks a Lean declaration of a formalization other than the catalogue's Lean library lean-proofs whose proof no verification run by the catalogue has rebuilt. The proof keeps its weight as evidence, while the mark shows that it rests on the checks of the cited project."
     },
     "relativePath": {
       "type": "string",
@@ -681,8 +686,10 @@
         "notes": {
           "$ref": "#/$defs/text",
           "description": "Explanation of how the cited material supports the record that cites it."
-        }
-      }
+        },
+        "external": {"$ref": "#/$defs/externalProof"}
+      },
+      "dependentRequired": { "external": ["declaration"] }
     },
     "lifecycle": {
       "description": "Retirement status of the record, which is active when this field is omitted and can be replaced only by a record of the same type.",

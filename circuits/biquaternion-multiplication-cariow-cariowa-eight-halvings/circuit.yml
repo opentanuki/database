@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000060
+name: Cariow-Cariowa biquaternion multiplication with eight halvings
+slug: biquaternion-multiplication-cariow-cariowa-eight-halvings
+summary: >-
+  The 24 products of the Cariow-Cariowa factorization and 64 gates, in which the
+  eight halvings of the coefficient transform are separate gates.
+algorithm: A000052
+file: biquaternion-multiplication-cariow-cariowa-eight-halvings.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      56 lines combine two terms, one gate each, and eight lines scale a single
+      term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 88
+    derivation: The 24 products and the 64 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 88
+    derivation: >-
+      The 24 products and the 56 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001970
+      locator: Equations (3.1) to (3.6)
+  - role: construction
+    derivation: >-
+      The program follows the 56-gate circuit, except that each of the eight coefficients
+      that the factorization halves is first formed as a sum or difference and then
+      halved on its own line.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000060.lean
+      declaration: Circuits.C000060.correct

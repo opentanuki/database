@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000066
+name: Biquaternion squaring with twenty products
+slug: biquaternion-squaring-20-products
+summary: >-
+  Twenty products and 21 gates, which form the doubled vector products from sums
+  and differences of coordinates, so that one doubling remains.
+algorithm: A000057
+file: biquaternion-squaring-20-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: Twenty lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, two lines combine four terms,
+      three gates each, and one line scales a single term, one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: The twenty products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: >-
+      The twenty products and the twenty additions and subtractions, together with
+      one multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Set $s_t \coloneqq x_t + x_{t+4}$ and $d_t \coloneqq x_t - x_{t+4}$ for $t
+      = 0, 1, 2, 3$. The program squares each coefficient as $s_td_t + 2x_tx_{t+4}\,h$,
+      and the coordinates of $2W$ times the coefficient of index $t \ge 1$ are $s_0d_t
+      + d_0s_t$ and $s_0s_t - d_0d_t$. Only the imaginary part of the scalar coordinate
+      needs an explicit doubling.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000066.lean
+      declaration: Circuits.C000066.correct

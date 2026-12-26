@@ -3,7 +3,7 @@
 from fractions import Fraction
 from math import gcd
 
-from .catalogue import SCHEMAS, validator
+from .catalogue import SCHEMAS, _target_ids, validator
 from .expressions import UnsupportedValue, evaluate, parse
 from .values import bind_parameters, parameter_name, substitute, variables
 
@@ -341,6 +341,52 @@ def result_link(result, link, question, records):
                "lower-bound": {"exact", "lower-bound", "big-omega", "little-omega", "big-theta", "asymptotic-equivalence"},
                "upper-bound": {"exact", "upper-bound", "big-o", "little-o", "big-theta", "asymptotic-equivalence"}}
     require(result["relation"] in allowed[role], f"Relation cannot serve as {role} for {question['objective']}")
+
+
+# the catalogue's own Lean library, whose proofs are never marked external
+LIBRARY = "P000500"
+
+
+def marked_external(node):
+    """Every citation or proof within a record that is marked external, wherever it occurs."""
+    if isinstance(node, dict):
+        if node.get("external") is True and "reference" in node:
+            yield node
+        for value in node.values():
+            yield from marked_external(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from marked_external(value)
+
+
+def has_passed_run(verification, key, origin):
+    """Whether a run of a verification from the given origin passed for the record with this identifier."""
+    for run in verification.get("runs", []):
+        outcome = run["outcomes"].get(key, {}).get("outcome") if "outcomes" in run else run.get("outcome")
+        if run["origin"] == origin and outcome == "passed":
+            return True
+    return False
+
+
+def check_external(record, records):
+    """A proof marked external cites a declaration of a formalization other than the catalogue's own library, and no
+    run of a verification by the catalogue has rebuilt that formalization for the record."""
+    found = list(marked_external(record))
+    if not found:
+        return
+    require(not record["id"].startswith("V"), "A verification states the origin of each run instead of marking its "
+                                              "source external")
+    verifications = [v for k, v in records.items() if isinstance(k, str) and k.startswith("V")]
+    for citation in found:
+        key = citation["reference"]
+        require("declaration" in citation, "A citation marked external names the declaration that proves the claim")
+        require(key != LIBRARY, f"{key} is the catalogue's own Lean library, so its proofs are not external")
+        require(records[key]["type"] == "formalization", f"{key} is not a formalization, so it cannot be marked external")
+        for verification in verifications:
+            if (verification["source"]["reference"] == key and record["id"] in set(_target_ids(verification))
+                    and has_passed_run(verification, record["id"], "opentanuki")):
+                raise ValueError(f"{verification['id']} rebuilt the proof in {key} for {record['id']}, so it is not "
+                                 "external")
 
 
 def check_software(project, records):

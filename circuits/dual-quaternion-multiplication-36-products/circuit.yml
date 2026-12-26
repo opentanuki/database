@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000142
+name: Dual quaternion multiplication with 36 products
+slug: dual-quaternion-multiplication-36-products
+summary: >-
+  Thirty-six products and 44 additions and subtractions, which lift the twelve-product
+  quaternion multiplication to dual numbers.
+algorithm: A000115
+file: dual-quaternion-multiplication-36-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 44
+    derivation: 44 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: The 36 products and the 44 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: >-
+      The 36 products and the 44 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Every wire of a quaternion circuit carries a value and a dual part, and a
+      linear gate acts on both parts. A product of two such pairs takes three products
+      and one gate, since $(u + \varepsilon u')(v + \varepsilon v') = uv + \varepsilon(uv'
+      + u'v)$. The program lifts the quaternion circuit in this way, so that $P$
+      products and $G$ gates become $3P$ products and $2G + P$ gates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000142.lean
+      declaration: Circuits.C000142.correct

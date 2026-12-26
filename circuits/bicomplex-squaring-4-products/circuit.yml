@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000094
+name: Bicomplex squaring with four products
+slug: bicomplex-squaring-4-products
+summary: >-
+  Four products and twelve gates, which square each complex component of the idempotent
+  split with two real products.
+algorithm: A000080
+file: bicomplex-squaring-4-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: The four products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      The four products and the twelve additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      With the complex components $P = p + ri_1$ and $Q = q + si_1$ of the idempotent
+      split, the squares are $P^2 = (p + r)(p - r) + 2pr\,i_1$ and $Q^2 = (q + s)(q
+      - s) + 2qs\,i_1$. The program forms the four products and recovers the coordinates
+      of $x^2$ from half-sums and half-differences.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000094.lean
+      declaration: Circuits.C000094.correct

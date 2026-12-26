@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000056
+name: Biquaternion multiplication through complex matrices with 24 products
+slug: biquaternion-multiplication-24-products-matrices
+summary: >-
+  Twenty-four products and 56 gates, which add the two terms of each entry of the
+  matrix product before recovering its real and imaginary parts by Gauss's identity.
+algorithm: A000050
+file: biquaternion-multiplication-24-products-matrices.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      48 lines combine two terms, one gate each, and four lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: The 24 products and the 56 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      The 24 products and the 56 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = W + Xi + Yj + Zk$ with complex coefficients in $R[h]$, and set
+      $M(x) \coloneqq \begin{pmatrix} W + hX & Y + hZ \\ -Y + hZ & W - hX \end{pmatrix}$,
+      which is multiplicative. Each entry of $M(x)M(y)$ is a sum of two complex
+      products. For each entry the program forms three real sums of two products,
+      of the real parts, of the imaginary parts, and of the sums of real and imaginary
+      parts. Gauss's identity then gives the real and imaginary parts of the entry,
+      and half-sums and half-differences give the coordinates of $xy$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000056.lean
+      declaration: Circuits.C000056.correct

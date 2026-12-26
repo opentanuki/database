@@ -107,6 +107,8 @@ def apply_defaults(kind, record):
     """Materialize defaults only after validating values supplied by the author."""
     if kind in ("algorithm", "circuit"):
         record.setdefault("review", SCHEMAS[kind]["properties"]["review"]["default"])
+    if kind == "question":
+        record.setdefault("kind", SCHEMAS[kind]["properties"]["kind"]["default"])
     if kind == "verification" and "sat" in record:
         sat = SCHEMAS[kind]["$defs"]["sat"]["properties"]
         record["sat"].setdefault("expected_result", sat["expected_result"]["default"])
@@ -519,6 +521,7 @@ def check_characters(record, records):
 
 def check_record(kind, record, records, path, context=None):
     check_links(kind, record, records)
+    checks.check_external(record, records)
     if kind == "family":
         fields = [census["field"] for census in record.get("censuses", [])]
         require(len(fields) == len(set(fields)), "A family has at most one census for each field")
@@ -679,6 +682,9 @@ def lint(root=ROOT):
             if kind == "circuit" and not formalized(record):
                 warnings.append(f"{relative} — No formalization in evidence; cite the generated Lean proof "
                                 "that the circuit computes its map")
+            if kind == "kernel" and "revision" not in record["source"]:
+                warnings.append(f"{relative} — No source revision; add the commit of opentanuki/kernels "
+                                "that contains the routine")
             if kind in ("map", "domain", "object"):
                 reviews = (terms or {}).get("disjoint_conditions", {}) if kind == "object" else {}
                 warnings.extend(f"{relative} — {msg}" for msg in

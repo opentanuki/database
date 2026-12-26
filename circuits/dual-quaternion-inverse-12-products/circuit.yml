@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000160
+name: Dual quaternion inverse with twelve products
+slug: dual-quaternion-inverse-12-products
+summary: >-
+  Twelve products, ten gates, and eight divisions, which divide both quaternion
+  blocks by the norm of the real part.
+algorithm: A000129
+file: dual-quaternion-inverse-12-products.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - a0^2 + a1^2 + a2^2 + a3^2
+  description: >-
+    The norm $a_0^2 + a_1^2 + a_2^2 + a_3^2$ of the quaternion part is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 30
+    derivation: The twelve products, the ten gates, and the eight divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      Set $N \coloneqq p \cdot p$, $u \coloneqq p/N$, and $v \coloneqq q/N$. Then
+      $(p + \varepsilon q)^{-1} = \bar{u} + \varepsilon\, \overline{v - 2(u \cdot
+      q)\,u}$. The program forms $u$ and $v$ with eight divisions, the dot product
+      $u \cdot q$ with four products, and the correction with four more. The conjugations
+      change signs at the outputs.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000160.lean
+      declaration: Circuits.C000160.correct

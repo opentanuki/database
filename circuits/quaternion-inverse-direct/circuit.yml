@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000030
+name: Quaternion inverse by division
+slug: quaternion-inverse-direct
+summary: >-
+  Four squares, three additions, and four divisions, which divide each coordinate
+  by the squared norm and change the signs of the imaginary outputs at no cost.
+algorithm: A000029
+file: quaternion-inverse-direct.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - a0^2 + a1^2 + a2^2 + a3^2
+  description: The squared norm $a_0^2 + a_1^2 + a_2^2 + a_3^2$ is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 11
+    derivation: The four products, the three gates, and the four divisions.
+authors:
+  - {given: Harrison, family: Lemley, handle: algebraity}
+evidence:
+  - role: original-source
+    citation:
+      reference: P000004
+      revision: 9605b4cb77dc06f4a57336fec5ab8e7316fd1ee6
+      path: lean/QuaternionComplexity/Division/Inverse.lean
+      declaration: QuaternionComplexity.inv443
+  - role: construction
+    derivation: >-
+      The inverse of $x = x_0 + x_1i + x_2j + x_3k$ is $\bar{x}/N$ with $N \coloneqq
+      x_0^2 + x_1^2 + x_2^2 + x_3^2$. The program forms $N$ in a balanced tree,
+      divides each coordinate of $x$ by $N$, and negates the three imaginary quotients
+      at the outputs.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000030.lean
+      declaration: Circuits.C000030.correct

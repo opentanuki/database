@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000158
+name: Dual quaternion norm with a weighted gate
+slug: dual-quaternion-norm-weighted
+summary: >-
+  Eight products and six gates, which combine two partial dot products in one gate
+  with weights 2.
+algorithm: A000127
+file: dual-quaternion-norm-weighted.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Three lines combine two terms, one gate each, and one line combines four terms,
+      three gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The eight products and the six gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      The eight products and the six additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The norm of $p + \varepsilon q$ is $p \cdot p + 2\varepsilon\,p \cdot q$.
+      The program forms $p \cdot q$ as two partial sums of two products each and
+      adds twice each partial sum in one gate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000158.lean
+      declaration: Circuits.C000158.correct

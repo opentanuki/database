@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000159
+name: Dual quaternion inverse through the inverse of the real part
+slug: dual-quaternion-inverse-direct
+summary: >-
+  Thirty-six products, 27 gates, and four divisions, which invert the quaternion
+  part $p$ of $p + \varepsilon q$ and form the negative sandwich $-p^{-1}qp^{-1}$.
+algorithm: A000128
+file: dual-quaternion-inverse-direct.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - a0^2 + a1^2 + a2^2 + a3^2
+  description: >-
+    The norm $a_0^2 + a_1^2 + a_2^2 + a_3^2$ of the quaternion part is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 67
+    derivation: The 36 products, the 27 gates, and the four divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      The inverse of $p + \varepsilon q$ is $p^{-1} - \varepsilon\,p^{-1}qp^{-1}$
+      with $p^{-1} = \bar{p}/N$ and $N \coloneqq p \cdot p$. The program forms $p^{-1}$
+      with four divisions and the two quaternion products $p^{-1}q$ and $(p^{-1}q)p^{-1}$
+      with sixteen products each.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000159.lean
+      declaration: Circuits.C000159.correct

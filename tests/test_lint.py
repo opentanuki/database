@@ -440,6 +440,16 @@ class CatalogueGraph(unittest.TestCase):
         self.data["maps/quaternion-multiplication/map.yml"]["featured_kernels"] = ["K000001"]
         self.check("Unrelated featured kernels")
 
+    def test_kernels_cite_a_revision(self):
+        self.add_kernels()
+        del self.kernel["source"]["revision"]
+        _, errors, warnings = self.write_and_lint()
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, ["kernels/K000001.yml — No source revision; add the commit of "
+                                    "opentanuki/kernels that contains the routine"])
+        self.kernel["source"]["revision"] = "a" * 40
+        self.check()
+
     def test_benchmark_kernel_consistency(self):
         self.add_kernels()
         self.data["implementations/I000002.yml"] = dict(self.impl, id="I000002", slug="other")
@@ -510,6 +520,31 @@ class CatalogueGraph(unittest.TestCase):
         self.assertEqual(len(self.write_and_lint()[2]), 1)
         self.circuit["evidence"] += formalization("C000001")
         self.check()
+
+    def test_external_lean_proofs(self):
+        # the fixture's formalization P000002 lies outside lean-proofs, so its proofs may be marked external
+        citation = self.circuit["evidence"][0]["citation"]
+        citation["external"] = True
+        self.check()
+        del citation["declaration"]
+        self.check("'declaration' is a dependency of 'external'")
+        citation["declaration"] = "Circuits.C000001.correct"
+        self.data["references/P000500.yml"] = load(ROOT / "references/P000500.yml")
+        citation["reference"] = "P000500"
+        self.check("P000500 is the catalogue's own Lean library")
+        citation["reference"] = "P000002"
+        self.verification["source"]["external"] = True
+        self.verification["source"]["declaration"] = "Example.identity"
+        self.check("A verification states the origin of each run")
+        del self.verification["source"]["external"]
+        # a run by the catalogue that rebuilds the proof for the record contradicts the mark
+        self.result["evidence"].append(dict(role="formalization", citation=dict(
+            reference="P000002", path="Example.lean", declaration="Example.identity", revision="a" * 40,
+            external=True)))
+        self.verification["runs"] = [dict(date="2026-12-21", origin="author-reported", outcome="passed")]
+        self.check()
+        self.verification["runs"][0]["origin"] = "opentanuki"
+        self.check("V000001 rebuilt the proof in P000002 for R000001, so it is not external")
 
     def test_circuit_tags_and_hypotheses(self):
         path = "circuits/square/square.txt"

@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000022
+name: Seven-product multiplication of pure quaternions
+slug: pure-quaternion-multiplication-seven-products
+summary: >-
+  A bilinear algorithm for the product of two pure quaternions with seven products
+  of a linear form in each factor.
+map: M000011
+tags: [hypercomplex, bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $u = u_1i + u_2j + u_3k$ and $v = v_1i + v_2j + v_3k$. The algorithm forms
+    the products $m_0, m_1, \ldots$ and combines them into the coordinates of $z
+    \coloneqq uv$ in the basis $1, i, j, k$ as follows:
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq u_1(v_1 + v_2 + v_3),\\
+    m_1 &\coloneqq (u_1 - u_3)v_3,\\
+    m_2 &\coloneqq u_3(v_1 - v_3),\\
+    m_3 &\coloneqq (u_1 - u_2)v_2,\\
+    m_4 &\coloneqq u_2(v_1 - v_2),\\
+    m_5 &\coloneqq u_2\,v_3,\\
+    m_6 &\coloneqq u_3\,v_2,\\
+    z_0 &= m_1 + m_3 - m_0,\\
+    z_1 &= m_5 - m_6,\\
+    z_2 &= m_2 - m_1,\\
+    z_3 &= m_3 - m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000004
+      revision: 9605b4cb77dc06f4a57336fec5ab8e7316fd1ee6
+      path: data/programs/imag7.txt

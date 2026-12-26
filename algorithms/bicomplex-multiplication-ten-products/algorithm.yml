@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000072
+name: Ten-product bicomplex multiplication
+slug: bicomplex-multiplication-ten-products
+summary: >-
+  A bilinear algorithm for bicomplex multiplication with ten products and integer
+  coefficients.
+map: M001030
+tags: [hypercomplex, bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the factors as $x = x_0 + x_1i_1 + x_2i_2 + x_3j$ and $y = y_0 + y_1i_1
+    + y_2i_2 + y_3j$. The algorithm forms the products $m_0, m_1, \ldots$ and combines
+    them into the coordinates of $z \coloneqq xy$ as follows:
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2\,y_2,\\
+    m_1 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_2 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_3 &\coloneqq x_1\,y_1,\\
+    m_4 &\coloneqq x_3\,y_3,\\
+    m_5 &\coloneqq x_0\,y_0,\\
+    m_6 &\coloneqq (x_0 - x_3)(y_1 + y_2),\\
+    m_7 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_8 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_9 &\coloneqq (x_1 + x_2)(y_0 - y_3),\\
+    z_0 &= m_4 + m_5 - m_0 - m_3,\\
+    z_1 &= m_2 + m_6 + m_8 + m_9 - m_0 - m_3 - m_4 - m_5,\\
+    z_2 &= m_0 + m_3 + m_4 + m_5 - m_2 - m_8,\\
+    z_3 &= m_4 + m_5 + m_7 - m_0 - m_1 - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: Expanding the products gives the coordinates of the product.

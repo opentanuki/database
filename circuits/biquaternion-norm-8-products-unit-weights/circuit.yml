@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000075
+name: Complex norm of a biquaternion with eight products and unit weights
+slug: biquaternion-norm-8-products-unit-weights
+summary: >-
+  Eight products and fourteen gates with unit weights, which write the norm of $x
+  = W + Xi + Yj + Zk$ as $(W + hX)(W - hX) + (Y + hZ)(Y - hZ)$.
+algorithm: A000066
+file: biquaternion-norm-8-products-unit-weights.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Eight lines combine two terms, one gate each, and two lines combine four terms,
+      three gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: The eight products and the fourteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      The eight products and the fourteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The norm factors as $W^2 + X^2 + Y^2 + Z^2 = (W + hX)(W - hX) + (Y + hZ)(Y
+      - hZ)$. The program computes each complex product with four real products
+      and adds the results with unit weights.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000075.lean
+      declaration: Circuits.C000075.correct

@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000051
+name: Biquaternion multiplication by Strassen's algorithm on complex matrices
+slug: biquaternion-strassen
+summary: >-
+  Multiplies the complex matrices of the factors with Strassen's seven products
+  and each complex product with three real products.
+map: M001050
+tags: [hypercomplex, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x = W + Xi + Yj + Zk$ with complex coefficients in $R[h]$ and set $M(x)
+    \coloneqq \begin{pmatrix} W + hX & Y + hZ \\ -Y + hZ & W - hX \end{pmatrix}$,
+    so that $M(xy) = M(x)M(y)$. The algorithm computes the complex products of $M(x)M(y)$
+    with real products and recovers $W$ and $X$ from the diagonal and $Y$ and $Z$
+    from the other two entries. Numbering the coordinates from $0$ to $7$ in the
+    basis $1, i, j, k, h, hi, hj, hk$, its products and outputs are
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_4\,y_4,\\
+    m_2 &\coloneqq (x_0 + x_4)(y_0 + y_4),\\
+    m_3 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_2 - \tfrac{1}{2}x_7)(y_0 - y_5),\\
+    m_4 &\coloneqq (\tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 - \tfrac{1}{2}x_1 - \tfrac{1}{2}x_6)(y_1 + y_4),\\
+    m_5 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_1 - \tfrac{1}{2}x_2 - \tfrac{1}{2}x_6 - \tfrac{1}{2}x_7)(y_0 + y_1 + y_4 - y_5),\\
+    m_6 &\coloneqq (x_0 - x_5)(\tfrac{1}{2}y_2 - \tfrac{1}{2}y_0 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_7),\\
+    m_7 &\coloneqq (x_1 + x_4)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_6 - \tfrac{1}{2}y_4),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_4 - x_5)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_2 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_6 - \tfrac{1}{2}y_0 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_7),\\
+    m_9 &\coloneqq (x_0 + x_5)(\tfrac{1}{2}y_5 - \tfrac{1}{2}y_0 - \tfrac{1}{2}y_2 - \tfrac{1}{2}y_7),\\
+    m_{10} &\coloneqq (x_4 - x_1)(\tfrac{1}{2}y_3 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_6),\\
+    m_{11} &\coloneqq (x_0 + x_4 + x_5 - x_1)(\tfrac{1}{2}y_3 + \tfrac{1}{2}y_5 - \tfrac{1}{2}y_0 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_2 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_6 - \tfrac{1}{2}y_7),\\
+    m_{12} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_2 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_7)(y_0 + y_5),\\
+    m_{13} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_6)(y_4 - y_1),\\
+    m_{14} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{2}x_2 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_6 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_7)(y_0 + y_4 + y_5 - y_1),\\
+    m_{15} &\coloneqq (\tfrac{1}{2}x_5 - \tfrac{1}{2}x_0 - \tfrac{1}{2}x_2 - \tfrac{1}{2}x_7)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_2 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_7),\\
+    m_{16} &\coloneqq (\tfrac{1}{2}x_3 - \tfrac{1}{2}x_1 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_6)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_4 + \tfrac{1}{2}y_6),\\
+    m_{17} &\coloneqq (\tfrac{1}{2}x_3 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_0 - \tfrac{1}{2}x_1 - \tfrac{1}{2}x_2 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_6 - \tfrac{1}{2}x_7)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_1 + \tfrac{1}{2}y_2 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_4 + \tfrac{1}{2}y_6 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_7),\\
+    m_{18} &\coloneqq (\tfrac{1}{2}x_2 - \tfrac{1}{2}x_0 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_7)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_5 - \tfrac{1}{2}y_2 - \tfrac{1}{2}y_7),\\
+    m_{19} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_6 - \tfrac{1}{2}x_4)(\tfrac{1}{2}y_3 + \tfrac{1}{2}y_4 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_6),\\
+    m_{20} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_2 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_6 - \tfrac{1}{2}x_0 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_7)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_4 + \tfrac{1}{2}y_5 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_2 - \tfrac{1}{2}y_6 - \tfrac{1}{2}y_7),\\
+    z_0 &= 4m_0 + m_4 + m_6 + m_9 + m_{13} + 2m_{15} + 2m_{18} - 4m_1 - m_3 - m_7 - m_{10} - m_{12} - 2m_{16} - 2m_{19},\\
+    z_1 &= m_5 + m_6 + m_7 + m_{11} + m_{12} + m_{13} + 2m_{15} + 2m_{16} + 2m_{20} - m_3 - m_4 - m_8 - m_9 - m_{10} - m_{14} - 2m_{17} - 2m_{18} - 2m_{19},\\
+    z_2 &= m_4 + m_6 + m_{10} + m_{12} - m_3 - m_7 - m_9 - m_{13},\\
+    z_3 &= m_5 + m_8 + m_{11} + m_{14} - m_3 - m_4 - m_6 - m_7 - m_9 - m_{10} - m_{12} - m_{13},\\
+    z_4 &= 4m_2 + m_3 + m_4 + m_8 + m_{11} + m_{12} + m_{13} + 2m_{17} + 2m_{20} - 4m_0 - 4m_1 - m_5 - m_6 - m_7 - m_9 - m_{10} - m_{14} - 2m_{15} - 2m_{16} - 2m_{18} - 2m_{19},\\
+    z_5 &= m_4 + m_6 + m_{10} + m_{12} + 2m_{15} + 2m_{19} - m_3 - m_7 - m_9 - m_{13} - 2m_{16} - 2m_{18},\\
+    z_6 &= m_3 + m_4 + m_8 + m_9 + m_{10} + m_{14} - m_5 - m_6 - m_7 - m_{11} - m_{12} - m_{13},\\
+    z_7 &= m_4 + m_7 + m_{10} + m_{13} - m_3 - m_6 - m_9 - m_{12}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+relationships:
+  - type: derived-from
+    algorithm: A000049
+    description: >-
+      The algorithm multiplies the same complex matrices with seven complex products.
+evidence:
+  - role: proof
+    derivation: >-
+      Strassen's seven products multiply $2 \times 2$ matrices over any commutative
+      ring, and Gauss's identity multiplies complex numbers with three real products.
+      The halves of the inverse change of coordinates move into the linear forms
+      of the factors.

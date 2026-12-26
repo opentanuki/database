@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000059
+name: Biquaternion multiplication through complex matrices with four halvings
+slug: biquaternion-multiplication-24-products-matrices-halved
+summary: >-
+  The products of the 24-product matrix circuit and 60 gates, which halve one output
+  of each pair and recover the other by a subtraction.
+algorithm: A000050
+file: biquaternion-multiplication-24-products-matrices-halved.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 60
+    derivation: >-
+      48 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and four lines scale a single term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: The 24 products and the 60 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      The 24 products and the 56 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $M(x)$ for the complex $2 \times 2$ matrix that represents $x$, as in
+      the other matrix circuits. The program computes the entries of $M(x)M(y)$
+      as in the 24-product matrix circuit. For each pair of outputs $(e \pm f)/2$
+      it forms $m \coloneqq (e + f)/2$ with one halving and the partner $e - m$
+      by a subtraction, so that four halvings remain.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000059.lean
+      declaration: Circuits.C000059.correct

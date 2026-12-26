@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000053
+name: Biquaternion multiplication with 36 products from quaternion blocks
+slug: biquaternion-multiplication-36-products
+summary: >-
+  Thirty-six products and 68 gates, which apply Gauss's three-product identity to
+  the quaternion blocks and multiply each pair of blocks with twelve products.
+algorithm: A000047
+file: biquaternion-multiplication-36-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 68
+    derivation: >-
+      60 lines combine two terms, one gate each, and four lines combine three terms,
+      two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 104
+    derivation: The 36 products and the 68 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 104
+    derivation: >-
+      The 36 products and the 68 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = a + hb$ and $y = c + hd$ with quaternions $a$, $b$, $c$, and $d$.
+      Since $h$ is central with $h^2 = -1$, $xy = (ac - bd) + h\big((a + b)(c +
+      d) - ac - bd\big)$. The program computes the three quaternion products $ac$,
+      $bd$, and $(a + b)(c + d)$ with the twelve-product quaternion multiplication
+      and combines them.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000053.lean
+      declaration: Circuits.C000053.correct

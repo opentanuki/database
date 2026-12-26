@@ -226,6 +226,39 @@ _OPERATIONS = {
 }
 
 
+_APPROXIMATE = {
+    "+": lambda x, y: x + y, "-": lambda x, y: x - y, "*": lambda x, y: x * y, "/": lambda x, y: x / y,
+    "^": lambda x, y: x ** y, "sqrt": math.sqrt, "log2": math.log2, "log": math.log, "min": min, "max": max,
+    "floor": math.floor, "ceil": math.ceil,
+}
+
+
+def approximate(source):
+    """Return a float close to the value of a formula without variables, such as log2(7), so that real constants
+    that exact evaluation cannot reach can still be compared and plotted."""
+
+    def visit(node):
+        op, *args = node
+        if op == "number":
+            return float(args[0])
+        if op == "unary":
+            value = visit(args[1])
+            return value if args[0] == "+" else -value
+        if op == "variable":
+            raise ValueError(f"The formula {source} uses the variable {args[0]}")
+        if op not in _APPROXIMATE:
+            raise UnsupportedValue(f"No approximation for {op}")
+        try:
+            value = _APPROXIMATE[op](*(visit(child) for child in args))
+        except (ArithmeticError, ValueError) as error:
+            raise ValueError(f"Undefined value in {source}: {error}") from None
+        if isinstance(value, complex) or not math.isfinite(value):
+            raise ValueError(f"Undefined value in {source}")
+        return float(value)
+
+    return visit(parse(source))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("expression")

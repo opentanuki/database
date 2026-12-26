@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000018
+name: Direct cross product
+slug: pure-quaternion-direct-cross-product
+summary: >-
+  Forms each coordinate of the cross product as a difference of two products.
+map: M000009
+tags: [hypercomplex, bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $u = u_1i + u_2j + u_3k$ and $v = v_1i + v_2j + v_3k$. The algorithm forms
+    the products $m_0, m_1, \ldots$ and combines them into the coordinates of $w
+    \coloneqq u \times v$ as follows:
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq u_2\,v_3,\\
+    m_1 &\coloneqq u_3\,v_2,\\
+    m_2 &\coloneqq u_3\,v_1,\\
+    m_3 &\coloneqq u_1\,v_3,\\
+    m_4 &\coloneqq u_1\,v_2,\\
+    m_5 &\coloneqq u_2\,v_1,\\
+    w_1 &= m_0 - m_1,\\
+    w_2 &= m_2 - m_3,\\
+    w_3 &= m_4 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000004
+      revision: 9605b4cb77dc06f4a57336fec5ab8e7316fd1ee6
+      path: data/programs/cross6.txt

@@ -32,8 +32,8 @@ The linter prints one line for each error and warning, followed by a count, and
 exits with a nonzero status when it finds an error. Its warnings report a term
 outside the suggested vocabulary lists, a result that has the same scope as a
 problem without linking to it, two property assertions whose hypotheses might
-overlap, and a circuit whose evidence cites no formalization, and `--strict`
-makes warnings fail as well. With `--status`, the
+overlap, a circuit whose evidence cites no formalization, and a kernel without
+a source revision, and `--strict` makes warnings fail as well. With `--status`, the
 linter also prints the overview color of every object and map when there are no
 errors, and an optional directory argument checks another checkout in place of
 the repository that contains the tools.
@@ -45,6 +45,16 @@ and rerun the linter.
 GitHub Actions runs the strict linter and the tests on every push and pull
 request, and a run succeeds only when both pass, with the tests running even
 after the linter fails, so that both sets of failures are reported together.
+
+The kernel and implementation records can also be compared with the manifests
+of the kernels repository. With a checkout of that repository beside this one,
+the following command reports every manifest without matching records and every
+record without a matching manifest, as described in [Software, implementations
+and kernels](catalogue.md#software-implementations-and-kernels):
+
+```sh
+python -m tools.kernels
+```
 
 The expression evaluator can also be run on its own, which is a quick way to
 check a formula before writing it into a record. Given the formula and values
@@ -103,14 +113,22 @@ and with the files they refer to:
   entries, featured links, matching algorithms and circuits, and processor
   and coefficient requirements. Native source paths and commit IDs are
   checked for form only. Reviewers check the actual code at that revision.
-- **Questions and theorems.** The coordinates of a question are among its
-  variables. Each formula in a theorem's region uses the coordinates alone and
-  is nondecreasing in them, and the region is closed upward, closed downward,
-  or a box. A witness bounds every coordinate within the least values of the
-  variables, and beside an upward closure its region starts at the upper
-  bounds of the coordinates. A theorem's domains match the scalars of its
+- **Questions and theorems.** The coordinates of a question about a property
+  are among its variables, and a theorem answers it with a verdict, while a
+  theorem on a question about a value states a bound. Each formula in a
+  theorem's region uses the coordinates alone and is nondecreasing in them,
+  and the region is closed upward, closed downward, or a box. A witness bounds
+  every coordinate within the least values of the variables, and beside an
+  upward closure its region starts at the upper bounds of the coordinates. The
+  value of a bound is a formula without variables, and no lower bound of a
+  constant exceeds an upper bound of it when both theorems hold over every
+  domain or name a common one. A theorem's domains match the scalars of its
   question, and a formalization cites a declaration and a revision together,
   or neither and notes on what remains.
+- **External Lean proofs.** A citation marked `external` names a declaration
+  of a formalization other than lean-proofs, and no passed run by the
+  catalogue of a verification from that formalization covers the citing
+  record.
 - **Benchmarks.** Participants must compute the benchmark's map. A named
   kernel must belong to the implementation, accept the input and output types,
   and agree with any specified architecture, extensions and source revision.

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000058
+name: Cariow-Cariowa biquaternion multiplication
+slug: biquaternion-multiplication-cariow-cariowa
+summary: >-
+  Twenty-four products and 56 gates, which follow the factorization of Cariow and
+  Cariowa for the product of Pauli numbers, with every halving inside a gate.
+algorithm: A000052
+file: biquaternion-multiplication-cariow-cariowa.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      56 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: The 24 products and the 56 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      The 24 products and the 56 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001970
+      locator: Equations (3.1) to (3.6)
+  - role: construction
+    derivation: >-
+      With the Pauli units $e_1 = hi$, $e_2 = hj$, and $e_3 = hk$, a signed permutation
+      and butterflies of sums and differences reduce the product to six real $2
+      \times 2$ matrix-vector products. Their twelve coefficients come from $y$
+      and serve both branches. Final sums and differences undo the butterflies.
+      Each gate that halves its terms carries the weights $\pm 1/2$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000058.lean
+      declaration: Circuits.C000058.correct

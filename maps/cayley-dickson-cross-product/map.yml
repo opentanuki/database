@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=../../schemas/map.schema.json
+
+id: M003708
+kind: multilinear
+name: Cayley-Dickson cross product
+slug: cayley-dickson-cross-product
+symbol: 'u \times v'
+
+summary: >-
+  The cross product of the coordinates of two pure elements of a Cayley-Dickson algebra, the imaginary part of their product.
+
+tags:
+  - algebra
+  - hypercomplex
+  - cayley-dickson
+
+operation: cross-product
+objects: [O000006]
+
+parameters:
+  n:
+    type: positive-integer
+    description: The number of doublings, so that the pure elements of $A_n$ form a module of dimension $2^n - 1$.
+  R:
+    type: commutative-unital-ring
+    description: The base ring, including rings in which 2 is not invertible.
+
+base_ring: R
+
+inputs:
+  - symbol: u
+    dimension: {expression: '2^n-1', latex: '2^n - 1'}
+    description: A pure element of $A_n$, given by its coordinates in $e_1, \ldots, e_{2^n - 1}$.
+  - symbol: v
+    dimension: {expression: '2^n-1', latex: '2^n - 1'}
+    description: A pure element of $A_n$, given by its coordinates in $e_1, \ldots, e_{2^n - 1}$.
+output:
+  dimension: {expression: '2^n-1', latex: '2^n - 1'}
+  description: A pure element of $A_n$, given by its coordinates in $e_1, \ldots, e_{2^n - 1}$.
+
+definition:
+  type: formula
+  coefficient_ring: D000002
+  description: >-
+    Write $u = u_1 e_1 + \cdots + u_{2^n - 1} e_{2^n - 1}$ and
+    $v = v_1 e_1 + \cdots + v_{2^n - 1} e_{2^n - 1}$ for two pure elements of the
+    Cayley-Dickson algebra $A_n$. In the basis of $A_n$,
+    $e_i e_j = s_n(i, j)\, e_{i \oplus j}$ with a sign $s_n(i, j) = \pm 1$, where
+    $\oplus$ is the bitwise exclusive or, and $s_n(j, i) = -s_n(i, j)$ for distinct
+    $i, j \ge 1$. The cross product of $u$ and $v$ is the imaginary part of their
+    product:
+  expression: >-
+    u \times v \coloneqq \operatorname{Im}(uv) = \sum_{1 \le i < j \le 2^n - 1} s_n(i, j)\, (u_i v_j - u_j v_i)\, e_{i \oplus j}\,.
+
+relationships:
+  - type: restriction-of
+    map: M000013
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the product of two pure elements of $A_n$ followed by the projection to the imaginary part.
+  - type: restriction-of
+    map: M000607
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    assumptions:
+      - {parameter: R, predicate: invertible, value: 2}
+    description: >-
+      When $2$ is invertible in $R$, it is half the commutator of two pure elements of $A_n$, since
+      $\operatorname{Im}(vu) = -\operatorname{Im}(uv)$ and the real part of the commutator vanishes.
+
+references: [P000304, P000312]
+
+links:
+  Cayley–Dickson construction § General Cayley–Dickson construction, Wikipedia: https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction#General_Cayley%E2%80%93Dickson_construction
+formalization:
+  reference: P000500
+  revision: 946fb9ebe88b604daea5d49faa052dc4e6693f60
+  module: Catalogue.CayleyDicksonAlgebras
+  path: definitions/Catalogue/CayleyDicksonAlgebras.lean
+  declarations:
+    - name: Catalogue.cayleyDicksonCrossProduct
+      lines: [111, 116]
+      source: |-
+        /-- The cross product `u × v := Im(uv)` of pure elements of `A_n` on their coordinates in
+        `e_1, …, e_{2^n - 1}`. -/
+        noncomputable def cayleyDicksonCrossProduct (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (2 ^ n - 1) → R) →ₗ[R] (Fin (2 ^ n - 1) → R) →ₗ[R] (Fin (2 ^ n - 1) → R) :=
+          ((LinearMap.mul R (CayleyDicksonAlgebras n R)).compl₁₂ (CayleyDicksonAlgebras.ofPure n R)
+            (CayleyDicksonAlgebras.ofPure n R)).compr₂ (CayleyDicksonAlgebras.imPart n R)
+    - name: Catalogue.CayleyDicksonAlgebras.ofPure
+      lines: [90, 102]
+      source: |-
+        /-- The pure element `u_1 e_1 + ⋯ + u_{2^n - 1} e_{2^n - 1}` of `A_n` with coordinates `u` in
+        `e_1, …, e_{2^n - 1}`, where `u i` is the coordinate of `e_{i + 1}`. -/
+        def CayleyDicksonAlgebras.ofPure (n : ℕ) (R : Type*) [CommRing R] :
+            (Fin (2 ^ n - 1) → R) →ₗ[R] CayleyDicksonAlgebras n R where
+          toFun u := fun k : Fin (2 ^ n) =>
+            if h : (k : ℕ) = 0 then 0 else u ⟨k - 1, by have := k.isLt; omega⟩
+          map_add' u v := StructAlg.ext fun k => by
+            change (if h : (k : ℕ) = 0 then 0 else (u + v) _) =
+              (if h : (k : ℕ) = 0 then 0 else u _) + (if h : (k : ℕ) = 0 then 0 else v _)
+            split_ifs <;> simp
+          map_smul' c u := StructAlg.ext fun k => by
+            change (if h : (k : ℕ) = 0 then 0 else (c • u) _) = c * (if h : (k : ℕ) = 0 then 0 else u _)
+            split_ifs <;> simp
+    - name: Catalogue.CayleyDicksonAlgebras.imPart
+      lines: [104, 109]
+      source: |-
+        /-- The imaginary part of an element of `A_n`, its coordinates in `e_1, …, e_{2^n - 1}`. -/
+        def CayleyDicksonAlgebras.imPart (n : ℕ) (R : Type*) [CommRing R] :
+            CayleyDicksonAlgebras n R →ₗ[R] (Fin (2 ^ n - 1) → R) where
+          toFun x := fun i => x ⟨i + 1, by have := i.isLt; omega⟩
+          map_add' _ _ := rfl
+          map_smul' _ _ := rfl
