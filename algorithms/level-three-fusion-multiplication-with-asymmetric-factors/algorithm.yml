@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002560
+name: Level-three fusion multiplication with asymmetric factors
+slug: level-three-fusion-multiplication-with-asymmetric-factors
+summary: >-
+  The final coefficient pair uses an asymmetric product, so each input contributes
+  only one new partial sum before the signed factors are formed.
+map: M000549
+tags: [bilinear-complexity]
+parameters:
+  k: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Put $s\coloneqq V_3$ and $t\coloneqq V_2$, so $s^2=1$, $t^2=1+t$, and $st=V_1$.
+    Write the inputs as $A+Bt$ and $C+Dt$ over the span of $1,s$. For $P\coloneqq
+    AC$, $Q\coloneqq BD$, and $H\coloneqq (A+B)(C+D)$, the output is $(P+Q)+(H-P)t$.
+    Compute the constant terms of $P$ and $Q$ directly, and evaluate all three products
+    at $s=1$. Write $A+B=x+ys$ and $C+D=u+vs$. Compute the constant term of $H$
+    as $(x-y)u+y(u+v)$, using $x-y=(x+y)-2y$. Subtract each constant coefficient
+    of the result from its value at $s=1$ to get the coefficient of $s$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_3\,y_3,\\
+    m_2 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq x_1\,y_1,\\
+    m_5 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_6 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2),\\
+    m_7 &\coloneqq (x_1 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    z_0 &= m_0 + m_1 + m_3 + m_4,\\
+    z_1 &= m_0 + m_1 + m_8 - m_2 - m_6 - m_7,\\
+    z_2 &= m_6 + m_7 - m_0 - m_1,\\
+    z_3 &= m_2 + m_5 - m_0 - m_1 - m_3 - m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Put $s\coloneqq V_3$ and $t\coloneqq V_2$, so $s^2=1$, $t^2=1+t$, and $st=V_1$.
+      Write the inputs as $A+Bt$ and $C+Dt$ over the span of $1,s$. For $P\coloneqq
+      AC$, $Q\coloneqq BD$, and $H\coloneqq (A+B)(C+D)$, the output is $(P+Q)+(H-P)t$.
+      Compute the constant terms of $P$ and $Q$ directly, and evaluate all three
+      products at $s=1$. Write $A+B=x+ys$ and $C+D=u+vs$. Compute the constant term
+      of $H$ as $(x-y)u+y(u+v)$, using $x-y=(x+y)-2y$. Subtract each constant coefficient
+      of the result from its value at $s=1$ to get the coefficient of $s$.

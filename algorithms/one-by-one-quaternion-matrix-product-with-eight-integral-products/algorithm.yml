@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002629
+name: One-by-one quaternion matrix product with eight integral products
+slug: one-by-one-quaternion-matrix-product-with-eight-integral-products
+summary: >-
+  Signed linear forms evaluate the single quaternion entry with 8 products and 25
+  dyadic gates.
+map: M001550
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a$ and $b$ for the entries of the two matrices, in the basis $1,i,j,k$.
+    The single output entry is the Hamilton product $ab$. Use the four left forms
+    $a_2-a_0$, $a_2+a_1$, $a_3+a_0$, and $a_3-a_1$. Two further factors come from
+    adding twice a coordinate to the sum of the first and last forms. Use the corresponding
+    signed right forms and share the sum $a_2(b_2+b_0)+a_3(b_3+b_1)$ across the
+    output combinations.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3(y_1 + y_3),\\
+    m_1 &\coloneqq x_2(y_0 + y_2),\\
+    m_2 &\coloneqq (x_3 - x_1)(y_1 - y_0),\\
+    m_3 &\coloneqq (x_1 + x_2)(y_0 + y_2 + y_3 - y_1),\\
+    m_4 &\coloneqq (x_0 + x_3)(y_0 + y_1 + y_3 - y_2),\\
+    m_5 &\coloneqq (x_2 - x_0)(y_3 - y_2),\\
+    m_6 &\coloneqq (x_0 + x_2 + x_3 - x_1)y_0,\\
+    m_7 &\coloneqq (x_1 + x_2 + x_3 - x_0)y_3,\\
+    z_0 &= m_2 + m_6 - m_0 - m_1,\\
+    z_1 &= m_1 + m_4 + m_5 - m_0 - m_6,\\
+    z_2 &= m_0 + m_1 + m_5 - m_7,\\
+    z_3 &= m_0 + m_3 - m_1 - m_2 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the entries of the two matrices, in the basis $1,i,j,k$.
+      The single output entry is the Hamilton product $ab$. Use the four left forms
+      $a_2-a_0$, $a_2+a_1$, $a_3+a_0$, and $a_3-a_1$. Two further factors come from
+      adding twice a coordinate to the sum of the first and last forms. Use the
+      corresponding signed right forms and share the sum $a_2(b_2+b_0)+a_3(b_3+b_1)$
+      across the output combinations.

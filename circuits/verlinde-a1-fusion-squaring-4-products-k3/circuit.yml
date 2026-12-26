@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002826
+name: Level-three fusion squaring with four products
+slug: verlinde-a1-fusion-squaring-4-products-k3
+summary: >-
+  When two is invertible, a pair of products at opposite signs gives the two middle
+  coefficients.
+algorithm: A002549
+file: verlinde-a1-fusion-squaring-4-products-k3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  k: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Fourteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The four products and the fourteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      The four products and the fourteen additions and subtractions, together with
+      twelve multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the input in increasing label order as $(a,b,c,d)$, and write the output
+      as $(z_0,z_1,z_2,z_3)$. For each sign $\epsilon$ in $\{1,-1\}$ put $x_\epsilon\coloneqq
+      a+\epsilon d$ and $y_\epsilon\coloneqq c+\epsilon b$. Form $T_\epsilon\coloneqq
+      y_\epsilon(2x_\epsilon+y_\epsilon)$, which equals $z_2+\epsilon z_1$. Recover
+      $z_2$ and $z_1$ by the half-sum and half-difference. For each sign, $x_\epsilon(x_\epsilon-2y_\epsilon)+T_\epsilon=z_0+\epsilon
+      z_3$. The same half-sum and half-difference recover these two coefficients.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002826.lean
+      declaration: Circuits.C002826.correct

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002913
+name: Commutator of upper triangular matrices of order three by seven products
+slug: upper-triangular-matrix-commutator-paired-seven-n3
+summary: >-
+  Pairing the linear terms in the first superdiagonal allows two products to enter
+  the top right entry as well.
+algorithm: A002632
+file: upper-triangular-matrix-commutator-paired-seven-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: Twenty lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: The seven products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      The seven products and the twenty additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $(a,b,c,d,e,f)$ for the upper triangular entries of a matrix, in row
+      order. For the second matrix use the corresponding capital letters. Put $u\coloneqq
+      a-d+b$ and $v\coloneqq d-f+e$. Form $s\coloneqq uB$, $t\coloneqq b(A-D+B)$,
+      $g\coloneqq vE$, and $w\coloneqq e(D-F+E)$. The first superdiagonal is $(s-t,g-w)$.
+      For the top right entry add $(u-e)(B+C)-(v-b)(E-C)-c(A-F)$ to $g-s$. The diagonal
+      entries vanish. The thirteen gates before the products form the linear forms
+      of the decomposition, and the seven gates after them combine the seven products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002913.lean
+      declaration: Circuits.C002913.correct

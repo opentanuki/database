@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002908
+name: One-by-one quaternion matrix product with eight integral products
+slug: quaternion-matrix-multiplication-hamilton-8-n1
+summary: >-
+  Signed linear forms evaluate the single quaternion entry with 8 products and 25
+  dyadic gates.
+algorithm: A002629
+file: quaternion-matrix-multiplication-hamilton-8-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      25 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 33
+    derivation: The eight products and the 25 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: >-
+      The eight products and the 25 additions and subtractions, together with six
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the entries of the two matrices, in the basis $1,i,j,k$.
+      The single output entry is the Hamilton product $ab$. Use the four left forms
+      $a_2-a_0$, $a_2+a_1$, $a_3+a_0$, and $a_3-a_1$. Two further factors come from
+      adding twice a coordinate to the sum of the first and last forms. Use the
+      corresponding signed right forms and share the sum $a_2(b_2+b_0)+a_3(b_3+b_1)$
+      across the output combinations. The fourteen gates before the products form
+      the linear forms of the decomposition, and the eleven gates after them combine
+      the eight products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002908.lean
+      declaration: Circuits.C002908.correct

@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002627
+name: >-
+  Octonion multiplication with thirty-two products and sixty-eight dyadic gates
+slug: >-
+  octonion-multiplication-with-thirty-two-products-and-sixty-eight-dyadic-gates
+summary: >-
+  Four weighted quaternion formulas share linear forms across the two halves of
+  each argument and of the output.
+map: M000017
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the inputs as quaternion pairs $(a,b)$ and $(c,d)$, and let the bar denote
+    conjugation. The two output quaternions are $ac-\bar d b$ and $da+b\bar c$.
+    Use eight products for each of the four quaternion terms. In the order $ac$,
+    $da$, $b\bar c$, and $-\bar d b$, the first and second formulas carry half weights
+    on some of their products. The common sums in each quaternion argument are evaluated
+    once, and the output sums are obtained by transposing a shared circuit for the
+    two sets of output directions. Rescaling intermediate quantities by powers of
+    two absorbs the half weights into adjacent additions.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_2 - x_3)(y_1 - y_2),\\
+    m_1 &\coloneqq (x_2 + x_3)(y_0 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_0 - y_2),\\
+    m_3 &\coloneqq (x_0 + x_2 + x_3 - x_1)y_0,\\
+    m_4 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{2}x_2 - \tfrac{1}{2}x_3)y_1,\\
+    m_5 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 - \tfrac{1}{2}x_2 - \tfrac{1}{2}x_3)(y_1 + y_3),\\
+    m_6 &\coloneqq (x_1 + x_2)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_2),\\
+    m_7 &\coloneqq (x_1 - x_2)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_2 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_3),\\
+    m_8 &\coloneqq (x_1 + x_2)y_7,\\
+    m_9 &\coloneqq (x_1 - x_2)y_4,\\
+    m_{10} &\coloneqq (x_2 + x_3)(y_5 + y_7),\\
+    m_{11} &\coloneqq (x_0 + x_2 + x_3 - x_1)(y_4 + y_5),\\
+    m_{12} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{2}x_2 - \tfrac{1}{2}x_3)(y_6 - y_7),\\
+    m_{13} &\coloneqq (x_2 - x_3)(y_4 - y_6),\\
+    m_{14} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 - \tfrac{1}{2}x_2 - \tfrac{1}{2}x_3)(y_4 + y_6 - y_5 - y_7),\\
+    m_{15} &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_4 + y_5 - y_6 - y_7),\\
+    m_{16} &\coloneqq (x_4 + x_6 + x_7 - x_5)y_1,\\
+    m_{17} &\coloneqq (x_4 + x_5 + x_6 - x_7)y_0,\\
+    m_{18} &\coloneqq (x_6 + x_7)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_2),\\
+    m_{19} &\coloneqq (x_5 + x_6)(y_0 - y_2),\\
+    m_{20} &\coloneqq (x_4 + x_7)(y_1 + y_3),\\
+    m_{21} &\coloneqq (x_4 + x_5)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_2 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_3),\\
+    m_{22} &\coloneqq x_7(y_0 + y_3),\\
+    m_{23} &\coloneqq x_5(y_1 - y_2),\\
+    m_{24} &\coloneqq (x_5 + x_6)(y_4 + y_5 - y_6 - y_7),\\
+    m_{25} &\coloneqq (x_4 + x_7)(y_4 + y_6 - y_5 - y_7),\\
+    m_{26} &\coloneqq (x_6 + x_7)(y_4 - y_6),\\
+    m_{27} &\coloneqq x_7(y_6 - y_7),\\
+    m_{28} &\coloneqq x_5(y_4 + y_5),\\
+    m_{29} &\coloneqq (x_4 + x_5)(y_5 + y_7),\\
+    m_{30} &\coloneqq (x_4 + x_6 + x_7 - x_5)y_4,\\
+    m_{31} &\coloneqq (x_4 + x_5 + x_6 - x_7)y_7,\\
+    z_0 &= m_3 + m_6 + m_7 + m_{26} + m_{27} - m_1 - m_{28} - m_{30},\\
+    z_1 &= 2m_4 + m_6 + m_7 + m_{27} + m_{29} - m_0 - m_{28} - m_{31},\\
+    z_2 &= m_3 + m_7 + m_{25} + m_{29} - m_0 - m_2 - m_6 - m_{27} - m_{28} - m_{30},\\
+    z_3 &= m_1 + 2m_5 + m_7 + m_{24} + m_{31} - 2m_4 - m_6 - m_{26} - m_{27} - m_{28},\\
+    z_4 &= \tfrac{1}{2}m_{11} + m_{14} + m_{17} + m_{22} + m_{23} - m_{10} - m_{12} - m_{19},\\
+    z_5 &= 2m_9 + \tfrac{1}{2}m_{11} + m_{12} + m_{13} + m_{19} + m_{22} - m_{14} - m_{16} - 2m_{18} - m_{23},\\
+    z_6 &= 2m_8 + \tfrac{1}{2}m_{11} + m_{12} + m_{17} + m_{22} - m_{10} - \tfrac{1}{2}m_{15} - m_{20} - 2m_{21} - m_{23},\\
+    z_7 &= \tfrac{1}{2}m_{11} + m_{16} + m_{22} + m_{23} - m_{12} - m_{13} - \tfrac{1}{2}m_{15} - m_{20}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as quaternion pairs $(a,b)$ and $(c,d)$, and let the bar
+      denote conjugation. The two output quaternions are $ac-\bar d b$ and $da+b\bar
+      c$. Use eight products for each of the four quaternion terms. In the order
+      $ac$, $da$, $b\bar c$, and $-\bar d b$, the first and second formulas carry
+      half weights on some of their products. The common sums in each quaternion
+      argument are evaluated once, and the output sums are obtained by transposing
+      a shared circuit for the two sets of output directions. Rescaling intermediate
+      quantities by powers of two absorbs the half weights into adjacent additions.

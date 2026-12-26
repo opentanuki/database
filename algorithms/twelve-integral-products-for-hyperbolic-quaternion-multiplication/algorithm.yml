@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002620
+name: Twelve integral products for hyperbolic quaternion multiplication
+slug: twelve-integral-products-for-hyperbolic-quaternion-multiplication
+summary: >-
+  Four products of pairs each use three scalar products, with one new linear form
+  per input pair.
+map: M001065
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as $x$ and $y$ in the basis $1,i,j,k$, with the scalar at index
+    zero. Split each input into the pairs at indices $(0,1)$ and $(2,3)$. Reuse
+    $x_0+x_1$, $x_2-x_3$, $y_0+y_1$, and $y_2+y_3$ across the four pairings. For
+    each pairing multiply the two matching coordinates separately and then multiply
+    the shared forms. Subtract the diagonal contributions with their signs to recover
+    the mixed terms.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq x_0\,y_2,\\
+    m_4 &\coloneqq x_1\,y_3,\\
+    m_5 &\coloneqq (x_0 + x_1)(y_2 + y_3),\\
+    m_6 &\coloneqq x_2\,y_0,\\
+    m_7 &\coloneqq x_3\,y_1,\\
+    m_8 &\coloneqq (x_2 - x_3)(y_0 + y_1),\\
+    m_9 &\coloneqq x_2\,y_2,\\
+    m_{10} &\coloneqq x_3\,y_3,\\
+    m_{11} &\coloneqq (x_2 - x_3)(y_2 + y_3),\\
+    z_0 &= m_0 + m_1 + m_9 + m_{10},\\
+    z_1 &= m_2 + m_{10} + m_{11} - m_0 - m_1 - m_9,\\
+    z_2 &= m_3 + m_6 + m_7 - m_4,\\
+    z_3 &= m_5 + m_6 - m_3 - m_4 - m_7 - m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $x$ and $y$ in the basis $1,i,j,k$, with the scalar at
+      index zero. Split each input into the pairs at indices $(0,1)$ and $(2,3)$.
+      Reuse $x_0+x_1$, $x_2-x_3$, $y_0+y_1$, and $y_2+y_3$ across the four pairings.
+      For each pairing multiply the two matching coordinates separately and then
+      multiply the shared forms. Subtract the diagonal contributions with their
+      signs to recover the mixed terms.

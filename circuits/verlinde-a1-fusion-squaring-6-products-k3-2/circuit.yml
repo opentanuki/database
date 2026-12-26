@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002858
+name: Level-three fusion squaring with six products
+slug: verlinde-a1-fusion-squaring-6-products-k3-2
+summary: >-
+  Compute the odd coefficients first and recover the even coefficients from pairwise
+  sums of the inputs.
+algorithm: A002580
+file: verlinde-a1-fusion-squaring-6-products-k3-2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  k: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: Six lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Six lines combine two terms, one gate each, and two lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: The six products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      The six products and the ten additions and subtractions, together with five
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the input in increasing label order as $(a,b,c,d)$, and write the output
+      as $(z_0,z_1,z_2,z_3)$. Form $P\coloneqq ad$, $Q\coloneqq bc$, and $H\coloneqq
+      (a+c)(d+b)$. The two odd coefficients are $z_1=2(H-P)$ and $z_3=2(P+Q)$. Set
+      $x\coloneqq a+d$ and $y\coloneqq c+b$. Compute $x^2$, $xy$, and $y^2$. The
+      two even coefficients are $z_0=x^2+y^2-z_3$ and $z_2=2xy+y^2-z_1$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002858.lean
+      declaration: Circuits.C002858.correct

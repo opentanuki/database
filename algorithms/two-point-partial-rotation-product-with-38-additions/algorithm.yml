@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002566
+name: Two-point partial rotation product with 38 additions
+slug: two-point-partial-rotation-product-with-38-additions
+summary: >-
+  A change of basis in the action on two points shares additions with the scalar
+  projection and the cyclic convolution.
+map: M000540
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Order the partial maps lexicographically and index them from zero. To the vector
+    x associate its coefficient sum, the action matrix with rows (x3 + x4, x1 +
+    x6) and (x5 + x6, x2 + x4), and the permutation pair (x4, x6). Each projection
+    respects multiplication. Write A and B for the two action matrices. Using row
+    notation, put P := ((0, 1), (1, 1)), Q := ((0, 1), (1, 0)), and S := ((0, 1),
+    (-1, 1)). Multiply P A Q^(-1) by Q B S^(-1) with seven products, then recover
+    AB by multiplying on the left by P^(-1) and on the right by S. The chosen bases
+    let the action share additions with the coefficient sums. For the cyclic convolution,
+    take the dot product of the permutation pairs to obtain the identity coefficient,
+    then subtract this coefficient from the product of the pair sums to obtain the
+    other coefficient. Subtract the permutation contributions from the four entries
+    of AB. The empty map coefficient is the product of the two coefficient sums
+    minus the other six output coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_2 + x_4)(y_2 + y_4 + y_5 + y_6),\\
+    m_1 &\coloneqq (x_5 + x_6)(y_1 + y_3 + y_4 + y_6),\\
+    m_2 &\coloneqq (x_1 + x_3 + x_4 + x_6)(y_3 + y_4),\\
+    m_3 &\coloneqq (x_3 + x_4 + x_5 + x_6)(y_1 + y_6 - y_2 - y_4),\\
+    m_4 &\coloneqq (x_1 + x_2 + x_3 + 2x_4 + x_5 + 2x_6)(y_2 + y_4),\\
+    m_5 &\coloneqq (x_1 + x_3 + x_4 + x_5 + 2x_6)(y_2 + y_3 + 2y_4),\\
+    m_6 &\coloneqq (x_1 + x_6)(y_5 + y_6 - y_3 - y_4),\\
+    m_7 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6),\\
+    m_8 &\coloneqq (x_4 + x_6)(y_4 + y_6),\\
+    m_9 &\coloneqq x_4\,y_4,\\
+    m_{10} &\coloneqq x_6\,y_6,\\
+    z_0 &= m_7 + m_8 - m_0 - m_3 - m_5 - m_6,\\
+    z_1 &= m_3 + m_5 + m_9 + m_{10} - m_1 - m_2 - m_8,\\
+    z_2 &= m_1 + m_2 + m_4 - m_5 - m_9 - m_{10},\\
+    z_3 &= m_2 + m_6 - m_9 - m_{10},\\
+    z_4 &= m_9 + m_{10},\\
+    z_5 &= m_0 + m_5 + m_9 + m_{10} - m_2 - m_4 - m_8,\\
+    z_6 &= m_8 - m_9 - m_{10}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Order the partial maps lexicographically and index them from zero. To the
+      vector x associate its coefficient sum, the action matrix with rows (x3 +
+      x4, x1 + x6) and (x5 + x6, x2 + x4), and the permutation pair (x4, x6). Each
+      projection respects multiplication. Write A and B for the two action matrices.
+      Using row notation, put P := ((0, 1), (1, 1)), Q := ((0, 1), (1, 0)), and
+      S := ((0, 1), (-1, 1)). Multiply P A Q^(-1) by Q B S^(-1) with seven products,
+      then recover AB by multiplying on the left by P^(-1) and on the right by S.
+      The chosen bases let the action share additions with the coefficient sums.
+      For the cyclic convolution, take the dot product of the permutation pairs
+      to obtain the identity coefficient, then subtract this coefficient from the
+      product of the pair sums to obtain the other coefficient. Subtract the permutation
+      contributions from the four entries of AB. The empty map coefficient is the
+      product of the two coefficient sums minus the other six output coefficients.

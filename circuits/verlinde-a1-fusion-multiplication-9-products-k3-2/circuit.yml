@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002837
+name: Level-three fusion multiplication with asymmetric factors
+slug: verlinde-a1-fusion-multiplication-9-products-k3-2
+summary: >-
+  The final coefficient pair uses an asymmetric product, so each input contributes
+  only one new partial sum before the signed factors are formed.
+algorithm: A002560
+file: verlinde-a1-fusion-multiplication-9-products-k3-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  k: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Nine lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, and two lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: The nine products and the eighteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The nine products and the eighteen additions and subtractions, together with
+      one multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Put $s\coloneqq V_3$ and $t\coloneqq V_2$, so $s^2=1$, $t^2=1+t$, and $st=V_1$.
+      Write the inputs as $A+Bt$ and $C+Dt$ over the span of $1,s$. For $P\coloneqq
+      AC$, $Q\coloneqq BD$, and $H\coloneqq (A+B)(C+D)$, the output is $(P+Q)+(H-P)t$.
+      Compute the constant terms of $P$ and $Q$ directly, and evaluate all three
+      products at $s=1$. Write $A+B=x+ys$ and $C+D=u+vs$. Compute the constant term
+      of $H$ as $(x-y)u+y(u+v)$, using $x-y=(x+y)-2y$. Subtract each constant coefficient
+      of the result from its value at $s=1$ to get the coefficient of $s$. The nine
+      gates before the products form the linear forms of the decomposition, and
+      the nine gates after them combine the nine products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002837.lean
+      declaration: Circuits.C002837.correct

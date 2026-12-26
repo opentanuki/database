@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002884
+name: Octavian norm by two parallel product sums
+slug: octavian-norm-two-accumulators
+summary: >-
+  Six fused multiply-adds and two ordinary products evaluate the integral norm in
+  five stages.
+algorithm: A002606
+file: octavian-norm-two-accumulators.txt
+fused_multiply_add: true
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply two values that depend on the inputs, six of them inside
+      fused multiply-adds.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Eleven lines combine two terms, one gate each, and six fused multiply-adds
+      add their third argument with one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The eight products and the seventeen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      The eight products and the seventeen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a_0,\ldots,a_7$ for the coordinates in the integral basis, and put
+      $x\coloneqq (a_0,a_1,a_2,a_4)$ and $y\coloneqq(a_6,a_7,a_5,a_3)$. The mixed
+      terms are $x_i y_j$ for $i\ne j$ and $y_i y_j$ for $i<j$. Put $r\coloneqq
+      y_0+y_1$ and $s\coloneqq y_2+y_3$. Use the four products $x_0(x_0+y_1)$, $x_1(x_1+y_0)$,
+      $(x_2+r)(x_2+y_3)$, and $(x_3+r)(x_3+y_2)$. The other four products are $y_0r$,
+      $y_1^2$, $(x_0+x_1+y_2)s$, and $y_3^2$. Accumulate two groups in parallel,
+      each starting with a square. Each product, addition, or fused multiply-add
+      takes one stage.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002884.lean
+      declaration: Circuits.C002884.correct

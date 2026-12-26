@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002796
+name: Lie bracket of sl₄ with 50 products on two paths
+slug: sl4-lie-bracket-two-paths-50
+summary: >-
+  Using adjacent row differences in the test matrix saves two additions in the output
+  calculation.
+algorithm: A002459
+file: sl4-lie-bracket-two-paths-50.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 50
+    derivation: >-
+      Each of the 50 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 164
+    derivation: >-
+      164 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 214
+    derivation: The 50 products and the 164 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 218
+    derivation: >-
+      The 50 products and the 164 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let X denote a matrix in the trace expansion, and write R_i for its row sum
+      at index i. For i < j, define h_ij := R_i - R_j - Xij + Xji. The input factors
+      use differences along the path 1, 0, 3, 2. For the test matrix, instead use
+      the path 0, 1, 2, 3. Along the latter path the diagonal differences are the
+      individual test coordinates. Each of its edges uses a five-product evaluation
+      with test factors h_ij, h_ij + Xij, and R_i - R_j, up to signs. Compute the
+      other row differences by adding adjacent ones. Transpose this calculation
+      to recover the output coordinates. The 88 gates before the products form the
+      linear forms of the decomposition, and the 76 gates after them combine the
+      50 products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002796.lean
+      declaration: Circuits.C002796.correct

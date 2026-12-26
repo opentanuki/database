@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002893
+name: Octavian norm by four products on the coordinate sphere
+slug: octavian-norm-sphere-four
+summary: >-
+  Four products collect all eighteen mixed terms of the integral norm on the coordinate
+  sphere.
+algorithm: A002615
+file: octavian-norm-sphere-four.txt
+fused_multiply_add: true
+model: {id: MOD000006, version: 1}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 + a4^2 + a5^2 + a6^2 + a7^2 = 1
+  description: The eight coordinates in the integral basis have sum of squares one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply two values that depend on the inputs, three of them inside
+      fused multiply-adds.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Ten lines combine two terms, one gate each, and three fused multiply-adds
+      add their third argument with one gate each.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: The four products and the thirteen gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply two values that depend on the inputs, three of them inside
+      fused multiply-adds.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Ten lines combine two terms, one gate each, and three fused multiply-adds
+      add their third argument with one gate each.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: The four products and the thirteen gates.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a_0,\ldots,a_7$ for the coordinates in the integral basis, and put
+      $x\coloneqq (a_0,a_1,a_2,a_4)$ and $y\coloneqq(a_6,a_7,a_5,a_3)$. The mixed
+      terms are $x_i y_j$ for $i\ne j$ and $y_i y_j$ for $i<j$. On the coordinate
+      sphere $\sum_i a_i^2=1$, replace the eight diagonal terms by their known sum.
+      For each $i$, multiply $y_i$ by $\sum_{j\ne i} x_j+\sum_{j>i}y_j$. Reuse $x_0+x_1$
+      in the final two factors and $(x_2+y_2)+(x_3+y_3)$ in the first two. Add the
+      four products to one.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002893.lean
+      declaration: Circuits.C002893.correct

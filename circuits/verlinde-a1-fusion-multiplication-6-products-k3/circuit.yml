@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002807
+name: >-
+  Level-three fusion multiplication by sums and differences with six products
+slug: verlinde-a1-fusion-multiplication-6-products-k3
+summary: >-
+  Evaluating the element of order two at the two signs reduces the product to six
+  scalar multiplications when two is invertible.
+algorithm: A002530
+file: verlinde-a1-fusion-multiplication-6-products-k3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  k: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: The six products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      The six products and the twenty additions and subtractions, together with
+      eight multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Put $s\coloneqq V_3$ and $t\coloneqq V_2$. Since $s^2=1$, $t^2=1+t$, and $st=V_1$,
+      substituting $s=1$ and $s=-1$ gives two products in the basis $1,t$. For $(x+yt)(u+vt)$,
+      the constant coefficient is $xu+yv$. In each product the other coefficient
+      is $(x+y)(u+v)-xu$. Combine matching coefficients by half-sums and half-differences.
+      The twelve gates before the products form the linear forms of the decomposition,
+      and the eight gates after them combine the six products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002807.lean
+      declaration: Circuits.C002807.correct

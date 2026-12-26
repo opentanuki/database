@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../schemas/kernel.schema.json
+
+id: K007200
+name: verlinde-a1-fusion-multiplication-k3-6-products-neon
+summary: >-
+  NEON routine that evaluates four rows per vector in single precision and two in
+  double precision, with fused multiply-add for the weighted gates.
+implementation: I001440
+circuit: C002807
+architecture: aarch64
+instruction_sets: [neon]
+data_types: [float32, float64]
+abi_version: 3
+layout: >-
+  Each row holds the coefficients of one element in basis order, one row per
+  evaluation. The planar routine reads and writes coefficient j of row i at position
+  j * stride + i, with one stride for every input and the output.
+batched: true
+source:
+  path: kernels/verlinde-a1-fusion-multiplication-k3/6-products/neon.c
+  manifest: kernels/verlinde-a1-fusion-multiplication-k3/6-products/implementation.yml
+notes: >-
+  Each weighted gate is one fused multiply-add instruction. Its weight is a power of
+  two, so the result matches the scalar routine unless a scaled value overflows or
+  leaves the normal range.

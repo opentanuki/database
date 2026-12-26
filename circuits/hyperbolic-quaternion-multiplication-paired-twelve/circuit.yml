@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002898
+name: Twelve integral products for hyperbolic quaternion multiplication
+slug: hyperbolic-quaternion-multiplication-paired-twelve
+summary: >-
+  Four products of pairs each use three scalar products, with one new linear form
+  per input pair.
+algorithm: A002620
+file: hyperbolic-quaternion-multiplication-paired-twelve.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Eight lines combine two terms, one gate each, one line combines three terms,
+      two gates, and two lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The twelve products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The twelve products and the sixteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $x$ and $y$ in the basis $1,i,j,k$, with the scalar at
+      index zero. Split each input into the pairs at indices $(0,1)$ and $(2,3)$.
+      Reuse $x_0+x_1$, $x_2-x_3$, $y_0+y_1$, and $y_2+y_3$ across the four pairings.
+      For each pairing multiply the two matching coordinates separately and then
+      multiply the shared forms. Subtract the diagonal contributions with their
+      signs to recover the mixed terms. The four gates before the products form
+      the linear forms of the decomposition, and the twelve gates after them combine
+      the twelve products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002898.lean
+      declaration: Circuits.C002898.correct

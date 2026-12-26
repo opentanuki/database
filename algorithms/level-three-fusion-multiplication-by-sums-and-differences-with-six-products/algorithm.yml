@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002530
+name: >-
+  Level-three fusion multiplication by sums and differences with six products
+slug: >-
+  level-three-fusion-multiplication-by-sums-and-differences-with-six-products
+summary: >-
+  Evaluating the element of order two at the two signs reduces the product to six
+  scalar multiplications when two is invertible.
+map: M000549
+tags: [bilinear-complexity]
+parameters:
+  k: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Put $s\coloneqq V_3$ and $t\coloneqq V_2$. Since $s^2=1$, $t^2=1+t$, and $st=V_1$,
+    substituting $s=1$ and $s=-1$ gives two products in the basis $1,t$. For $(x+yt)(u+vt)$,
+    the constant coefficient is $xu+yv$. In each product the other coefficient is
+    $(x+y)(u+v)-xu$. Combine matching coefficients by half-sums and half-differences.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_1 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_4 &\coloneqq (x_2 - x_1)(y_2 - y_1),\\
+    m_5 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_5,\\
+    z_2 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_3,\\
+    z_3 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Put $s\coloneqq V_3$ and $t\coloneqq V_2$. Since $s^2=1$, $t^2=1+t$, and $st=V_1$,
+      substituting $s=1$ and $s=-1$ gives two products in the basis $1,t$. For $(x+yt)(u+vt)$,
+      the constant coefficient is $xu+yv$. In each product the other coefficient
+      is $(x+y)(u+v)-xu$. Combine matching coefficients by half-sums and half-differences.
