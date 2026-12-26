@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000530
+name: Hyper-dual norm with a doubled determinant
+slug: hyper-dual-norm-double-determinant
+summary: >-
+  Subtracting the two products before doubling the difference saves one scalar multiplication.
+algorithm: A000152
+file: hyper-dual-norm-double-determinant.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 3
+    derivation: Three lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Two lines combine two terms, one gate each, and one line scales a single term,
+      one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: The three products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      The three products and the two additions and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a_0,a_1,a_2,a_3$ for the input coordinates in the basis $1,\varepsilon_1,\varepsilon_2,\varepsilon_1\varepsilon_2$.
+      Put $d \coloneqq a_0a_3-a_1a_2$, so that the nonzero coordinates are $a_0^2$
+      and $2d$. Subtracting a copy of the scalar input from itself gives the shared
+      zero.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000530.lean
+      declaration: Circuits.C000530.correct

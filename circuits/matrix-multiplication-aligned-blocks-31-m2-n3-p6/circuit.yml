@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002053
+name: >-
+  Two-by-three times three-by-six matrix multiplication with 31 products and aligned
+  left factors
+slug: matrix-multiplication-aligned-blocks-31-m2-n3-p6
+summary: >-
+  The circuit computes all 12 entries with 31 products and 71 additions or subtractions.
+algorithm: A001808
+file: matrix-multiplication-aligned-blocks-31-m2-n3-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      Each of the 31 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 71
+    derivation: 71 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 102
+    derivation: The 31 products and the 71 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 102
+    derivation: >-
+      The 31 products and the 71 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The two blocks use 11 shared additions or subtractions to prepare the left
+      factors. The right factors need 15 gates for the first block and eight for
+      the second. Combining the products requires 19 and 18 gates, respectively.
+      The 34 gates before the products form the linear forms of the decomposition,
+      and the 37 gates after them combine the 31 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002053.lean
+      declaration: Circuits.C002053.correct

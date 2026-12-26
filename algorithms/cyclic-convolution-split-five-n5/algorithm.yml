@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000984
+name: Five-point cyclic convolution with ten products when five is invertible
+slug: cyclic-convolution-split-five-n5
+summary: >-
+  The projection onto the fifth cyclotomic component uses nine products, and the
+  projection at one uses a single product.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 5}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Work modulo the fifth cyclotomic polynomial in $z$ and write $q \coloneqq z+z^{-1}$.
+    Since $q^2=1-q$ and $z^2=qz-1$, each input has the form $X+zY$ with $X$ and
+    $Y$ linear in $q$. Evaluate these expressions at $z=0$ and $z=1$, and take the
+    coefficients of $z$. Multiply the resulting pairs in $q$ by evaluating at $-1$,
+    zero, and infinity. Interpolate at both stages to obtain a lift of the product
+    to five coordinates. Multiply the sums of the two inputs and subtract the coordinate
+    sum of the lift. Add one fifth of this difference to every coordinate to restore
+    the value at one.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3 - x_2 - x_4)(y_0 + y_3 - y_2 - y_4),\\
+    m_1 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_2 &\coloneqq (x_4 - x_3)(y_4 - y_3),\\
+    m_3 &\coloneqq (x_1 + x_3 - x_2 - x_4)(y_1 + y_3 - y_2 - y_4),\\
+    m_4 &\coloneqq (x_1 - x_4)(y_1 - y_4),\\
+    m_5 &\coloneqq (x_2 - x_3)(y_2 - y_3),\\
+    m_6 &\coloneqq (x_0 + x_1 + 2x_3 - 2x_2 - 2x_4)(y_0 + y_1 + 2y_3 - 2y_2 - 2y_4),\\
+    m_7 &\coloneqq (x_0 + x_1 - x_2 - x_4)(y_0 + y_1 - y_2 - y_4),\\
+    m_8 &\coloneqq (x_2 + x_4 - 2x_3)(y_2 + y_4 - 2y_3),\\
+    m_9 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4)(y_0 + y_1 + y_2 + y_3 + y_4),\\
+    z_0 &= m_0 + m_2 + m_3 + \tfrac{2}{5}m_7 + \tfrac{1}{5}m_9 - m_4 - \tfrac{3}{5}m_6 - \tfrac{1}{5}m_8,\\
+    z_1 &= \tfrac{2}{5}m_6 + \tfrac{2}{5}m_7 + \tfrac{4}{5}m_8 + \tfrac{1}{5}m_9 - m_0 - m_2 - m_3 - m_5,\\
+    z_2 &= m_0 + m_3 + m_5 + \tfrac{2}{5}m_7 + \tfrac{1}{5}m_9 - m_1 - \tfrac{3}{5}m_6 - \tfrac{1}{5}m_8,\\
+    z_3 &= m_4 + \tfrac{2}{5}m_6 + \tfrac{1}{5}m_9 - m_3 - \tfrac{3}{5}m_7 - \tfrac{1}{5}m_8,\\
+    z_4 &= m_1 + \tfrac{2}{5}m_6 + \tfrac{1}{5}m_9 - m_0 - \tfrac{3}{5}m_7 - \tfrac{1}{5}m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Work modulo the fifth cyclotomic polynomial in $z$ and write $q \coloneqq
+      z+z^{-1}$. Since $q^2=1-q$ and $z^2=qz-1$, each input has the form $X+zY$
+      with $X$ and $Y$ linear in $q$. Evaluate these expressions at $z=0$ and $z=1$,
+      and take the coefficients of $z$. Multiply the resulting pairs in $q$ by evaluating
+      at $-1$, zero, and infinity. Interpolate at both stages to obtain a lift of
+      the product to five coordinates. Multiply the sums of the two inputs and subtract
+      the coordinate sum of the lift. Add one fifth of this difference to every
+      coordinate to restore the value at one.

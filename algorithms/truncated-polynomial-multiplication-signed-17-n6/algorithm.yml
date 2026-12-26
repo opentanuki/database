@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001229
+name: Truncated multiplication through degree five with 17 integral products
+slug: truncated-polynomial-multiplication-signed-17-n6
+summary: >-
+  An integral decomposition uses 17 products and 22 additions or subtractions without
+  scalar division.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Use sums at indices zero and one and differences at indices zero and two in
+    each input. The two low-degree outputs share the sum of diagonal products. For
+    degree four, multiply the low pair sum of each input by the high pair sum at
+    indices three and four of the other input. Their sum reuses corrections from
+    degrees three and five.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_2 &\coloneqq x_0\,y_3,\\
+    m_3 &\coloneqq x_3\,y_0,\\
+    m_4 &\coloneqq x_1\,y_4,\\
+    m_5 &\coloneqq (x_3 + x_4)(y_0 + y_1),\\
+    m_6 &\coloneqq x_0\,y_5,\\
+    m_7 &\coloneqq x_5\,y_0,\\
+    m_8 &\coloneqq x_1\,y_2,\\
+    m_9 &\coloneqq x_2\,y_1,\\
+    m_{10} &\coloneqq (x_0 + x_1)(y_3 + y_4),\\
+    m_{11} &\coloneqq x_4\,y_1,\\
+    m_{12} &\coloneqq x_2\,y_2,\\
+    m_{13} &\coloneqq x_2\,y_3,\\
+    m_{14} &\coloneqq x_3\,y_2,\\
+    m_{15} &\coloneqq x_0\,y_0,\\
+    m_{16} &\coloneqq x_1\,y_1,\\
+    z_0 &= m_{15},\\
+    z_1 &= m_0 - m_{15} - m_{16},\\
+    z_2 &= m_{12} + m_{15} + m_{16} - m_1,\\
+    z_3 &= m_2 + m_3 + m_8 + m_9,\\
+    z_4 &= m_5 + m_{10} + m_{12} - m_2 - m_3 - m_4 - m_{11},\\
+    z_5 &= m_4 + m_6 + m_7 + m_{11} + m_{13} + m_{14}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Each of the seventeen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use sums at indices zero and one and differences at indices zero and two in
+      each input. The two low-degree outputs share the sum of diagonal products.
+      For degree four, multiply the low pair sum of each input by the high pair
+      sum at indices three and four of the other input. Their sum reuses corrections
+      from degrees three and five.

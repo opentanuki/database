@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000829
+name: >-
+  Length-four cyclic convolution with 11 products and 16 additions or subtractions
+slug: >-
+  length-four-cyclic-convolution-with-11-products-and-16-additions-or-subtractions
+summary: >-
+  Sharing signed sums across products gives a formula with 11 products and 16 additions
+  or subtractions over any commutative ring.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Subtract the opposite coordinates of the first input in pairs. Multiply each
+    difference by the two even coordinates of the second input and by the difference
+    of its odd coordinates. The remaining five products supply two shared partial
+    sums, one for each parity of the output index.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2\,y_3,\\
+    m_1 &\coloneqq x_3\,y_3,\\
+    m_2 &\coloneqq (x_0 - x_1)y_1,\\
+    m_3 &\coloneqq x_0(y_0 + y_1 + y_2),\\
+    m_4 &\coloneqq x_1(y_0 + y_1 + y_2),\\
+    m_5 &\coloneqq (x_0 - x_2)y_0,\\
+    m_6 &\coloneqq (x_0 - x_2)y_2,\\
+    m_7 &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_8 &\coloneqq (x_1 - x_3)y_0,\\
+    m_9 &\coloneqq (x_1 - x_3)y_2,\\
+    m_{10} &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    z_0 &= m_1 + m_3 - m_2 - m_6 - m_{10},\\
+    z_1 &= m_0 + m_2 + m_4 - m_9,\\
+    z_2 &= m_1 + m_3 - m_2 - m_5,\\
+    z_3 &= m_0 + m_2 + m_4 - m_7 - m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Subtract the opposite coordinates of the first input in pairs. Multiply each
+      difference by the two even coordinates of the second input and by the difference
+      of its odd coordinates. The remaining five products supply two shared partial
+      sums, one for each parity of the output index.

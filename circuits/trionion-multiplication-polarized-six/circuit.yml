@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001798
+name: Trionion multiplication with six products
+slug: trionion-multiplication-polarized-six
+summary: >-
+  Polarization recovers the last output from the diagonal products and one additional
+  product.
+algorithm: A001568
+file: trionion-multiplication-polarized-six.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Five lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and one line scales a single term, one gate. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: The six products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      The six products and the nine additions and subtractions, together with five
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $(a,b,c)$ and $(d,e,f)$, form $ad$, $be$, and $cf$ for the scalar
+      output $ad-6be-2cf$. Use $(a+2c)e+b(d-2f)$ for the middle coordinate, and
+      recover the last coordinate as $(a+c)(d+f)-ad-cf$. The four gates before the
+      products form the linear forms of the decomposition, and the six gates after
+      them combine the six products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001798.lean
+      declaration: Circuits.C001798.correct

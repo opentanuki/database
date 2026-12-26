@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001055
+name: Five-point cyclic convolution with five adjacent output pairs
+slug: cyclic-convolution-adjacent-pairs-n5
+summary: >-
+  Three preliminary additions or subtractions per input and five shared triples
+  of products yield the five cyclic coefficients.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For input coordinates $a_i$ and $b_i$, form the differences $a_0-a_1$, $a_3-a_4$,
+    $b_1-b_2$, and $b_0-b_4$. Reuse two differences to form $a_2-a_3+a_4$ and $b_1-b_2+b_3$.
+    Group fifteen products into five signed sums of three terms, one for each pair
+    of adjacent output coordinates in cyclic order. Add each sum to both coordinates
+    of its pair. The other five products supply corrections at indices zero, two,
+    and four.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_1)(y_0 - y_4),\\
+    m_1 &\coloneqq (x_0 - x_1)(y_1 - y_2),\\
+    m_2 &\coloneqq (x_2 + x_4 - x_3)(y_0 - y_4),\\
+    m_3 &\coloneqq x_2(y_1 - y_2),\\
+    m_4 &\coloneqq x_0\,y_1,\\
+    m_5 &\coloneqq x_0\,y_3,\\
+    m_6 &\coloneqq x_0\,y_4,\\
+    m_7 &\coloneqq x_1\,y_0,\\
+    m_8 &\coloneqq x_1\,y_2,\\
+    m_9 &\coloneqq (x_0 - x_1)y_3,\\
+    m_{10} &\coloneqq x_4(y_0 - y_4),\\
+    m_{11} &\coloneqq x_2\,y_1,\\
+    m_{12} &\coloneqq (x_2 + x_4 - x_3)(y_1 + y_3 - y_2),\\
+    m_{13} &\coloneqq x_2\,y_4,\\
+    m_{14} &\coloneqq x_3\,y_0,\\
+    m_{15} &\coloneqq x_3\,y_1,\\
+    m_{16} &\coloneqq (x_3 - x_4)y_3,\\
+    m_{17} &\coloneqq x_4\,y_0,\\
+    m_{18} &\coloneqq x_4\,y_2,\\
+    m_{19} &\coloneqq x_4\,y_3,\\
+    z_0 &= m_0 + m_6 + m_7 + m_{12} + m_{15} + m_{16} + m_{18} - m_3,\\
+    z_1 &= m_4 + m_7 + m_{13} + m_{16} + m_{18} + m_{19},\\
+    z_2 &= m_2 + m_4 + m_8 + m_{13} + m_{14} + m_{19} - m_1 - m_{10},\\
+    z_3 &= m_5 + m_8 + m_{11} + m_{14} + m_{17} - m_{10},\\
+    z_4 &= m_5 + m_6 + m_{11} + m_{15} + m_{17} - m_3 - m_9\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Each of the twenty products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For input coordinates $a_i$ and $b_i$, form the differences $a_0-a_1$, $a_3-a_4$,
+      $b_1-b_2$, and $b_0-b_4$. Reuse two differences to form $a_2-a_3+a_4$ and
+      $b_1-b_2+b_3$. Group fifteen products into five signed sums of three terms,
+      one for each pair of adjacent output coordinates in cyclic order. Add each
+      sum to both coordinates of its pair. The other five products supply corrections
+      at indices zero, two, and four.

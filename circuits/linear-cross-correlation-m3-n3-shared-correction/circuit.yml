@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000545
+name: Length-three cross-correlation with 7 products and 9 additions
+slug: linear-cross-correlation-m3-n3-shared-correction
+summary: The values at lags $-1$ and zero share the same initial correction.
+algorithm: A000478
+file: linear-cross-correlation-m3-n3-shared-correction.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Seven lines combine two terms, one gate each, and one line combines three
+      terms, two gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: The seven products and the nine gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      The seven products and the nine additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      For two triples $x$ and $y$, put $u_i \coloneqq x_{2-i}$ for $0 \le i \le 2$.
+      The correlation at lag $l$ is the coefficient of degree $2+l$ in the product of the polynomials
+      with coefficient vectors $u$ and $y$. Multiply the matching coordinates of $u$ and $y$, and add the first two products. To obtain the value at lag $-1$, subtract the product of their coordinate differences. For lag zero, add the third matching product and subtract the product of the differences between the endpoints. Two direct products give the value at lag one. The four gates before the products form the linear forms of the decomposition, and the five gates after them combine the seven products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000545.lean
+      declaration: Circuits.C000545.correct

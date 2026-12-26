@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000569
+name: Four-tap filtering by one three-product block and two direct blocks
+slug: four-tap-filtering-by-one-three-product-block-and-two-direct-blocks
+summary: >-
+  One block uses a tap difference, while two other blocks each use four direct products.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Partition the Hankel matrix into four blocks of order two. Add the common off-diagonal
+    block to each diagonal block, and apply the new diagonal blocks to the first
+    and last tap pairs. Only the first pair uses a three-product calculation. Apply
+    the common block directly to the difference of the pairs, and use it to correct
+    both halves.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 - x_3)y_3,\\
+    m_1 &\coloneqq (x_0 - x_2)y_3,\\
+    m_2 &\coloneqq (x_1 - x_3)y_4,\\
+    m_3 &\coloneqq (x_0 - x_2)y_2,\\
+    m_4 &\coloneqq x_3(y_3 + y_5),\\
+    m_5 &\coloneqq x_2(y_3 + y_5),\\
+    m_6 &\coloneqq x_3(y_4 + y_6),\\
+    m_7 &\coloneqq x_2(y_2 + y_4),\\
+    m_8 &\coloneqq (x_0 - x_1)(y_1 + y_3),\\
+    m_9 &\coloneqq x_1(y_1 + y_2 + y_3 + y_4),\\
+    m_{10} &\coloneqq x_0(y_0 + y_1 + y_2 + y_3),\\
+    z_0 &= m_{10} - m_0 - m_3 - m_8,\\
+    z_1 &= m_8 + m_9 - m_1 - m_2,\\
+    z_2 &= m_0 + m_3 + m_4 + m_7,\\
+    z_3 &= m_1 + m_2 + m_5 + m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Partition the Hankel matrix into four blocks of order two. Add the common
+      off-diagonal block to each diagonal block, and apply the new diagonal blocks
+      to the first and last tap pairs. Only the first pair uses a three-product
+      calculation. Apply the common block directly to the difference of the pairs,
+      and use it to correct both halves.

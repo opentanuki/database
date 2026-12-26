@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000885
+name: Quaternion group convolution with four characters and 12 products
+slug: quaternion-group-algebra-multiplication-characters-12
+summary: >-
+  Four character products and a quaternion product with 8 scalar multiplications
+  give the eight coefficients when two is invertible.
+algorithm: A000757
+file: quaternion-group-algebra-multiplication-characters-12.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 73
+    derivation: >-
+      73 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 85
+    derivation: The twelve products and the 73 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 107
+    derivation: >-
+      The twelve products and the 73 additions and subtractions, together with 22
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $z$ denote the central element of order two. Pair each basis element $g$
+      in $1,i,j,k$ with $zg$, and form the sum and difference of each input pair.
+      The sums multiply in the Klein four-group algebra, so a Walsh transform gives
+      four independent scalar products. The differences multiply as quaternions.
+      Two stages of half-sums and subtractions invert the Walsh transform. For each
+      pair, average the resulting sum and the quaternion coordinate, then subtract
+      the quaternion coordinate to recover the second coefficient. The 46 gates
+      before the products form the linear forms of the decomposition, and the 27
+      gates after them combine the twelve products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000885.lean
+      declaration: Circuits.C000885.correct

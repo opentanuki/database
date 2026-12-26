@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001208
+name: Six-point cyclic convolution with three halvings
+slug: cyclic-convolution-three-averages-n6
+summary: >-
+  Two three-point products and three halvings give fifty-one operations when scalar
+  multiplications are counted.
+algorithm: A000979
+file: cyclic-convolution-three-averages-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      Eighteen lines combine two terms, one gate each, six lines combine three terms,
+      two gates each, and three lines scale a single term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 51
+    derivation: The eighteen products and the 33 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 51
+    derivation: >-
+      The eighteen products and the 30 additions and subtractions, together with
+      three multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Form the sums and differences of opposite coordinates in residue order modulo
+      three. Compute the two cyclic convolutions directly. Add corresponding coefficients
+      before halving to obtain the even entries, and subtract these from the first
+      convolution for the odd entries. The twelve gates before the products form
+      the linear forms of the decomposition, and the 21 gates after them combine
+      the eighteen products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001208.lean
+      declaration: Circuits.C001208.correct

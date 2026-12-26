@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002028
+name: >-
+  Two-by-three times three-by-six matrix multiplication with 34 products from paired
+  columns
+slug: matrix-multiplication-paired-blocks-34-m2-n3-p6
+summary: >-
+  The circuit computes all 12 entries with 34 products and 42 additions or subtractions.
+algorithm: A001784
+file: matrix-multiplication-paired-blocks-34-m2-n3-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      Each of the 34 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 42
+    derivation: 42 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 76
+    derivation: The 34 products and the 42 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 76
+    derivation: >-
+      The 34 products and the 42 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The square blocks share four additions or subtractions on the first matrix.
+      Each pair needs four operations on the second matrix and seven to combine
+      its products. Four sums per pair add the contributions from the remaining
+      inner index. The twelve gates before the products form the linear forms of
+      the decomposition, and the 30 gates after them combine the 34 products into
+      the output coordinates. Some partial sums of products enter more than one
+      coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002028.lean
+      declaration: Circuits.C002028.correct

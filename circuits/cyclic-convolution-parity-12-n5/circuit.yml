@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001197
+name: Five-point cyclic convolution by parity with 12 products
+slug: cyclic-convolution-parity-12-n5
+summary: >-
+  Separating the even and odd coefficients of two cubics gives 12 products and 37
+  gates over every commutative ring.
+algorithm: A001025
+file: cyclic-convolution-parity-12-n5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 37
+    derivation: >-
+      27 lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and two lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 49
+    derivation: The twelve products and the 37 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 50
+    derivation: >-
+      The twelve products and the 37 additions and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $z$ be the polynomial variable and put $F \coloneqq 1+z+z^2+z^3+z^4$.
+      For each input $A$ with quartic coefficient $a_4$, set $D_A \coloneqq A-a_4F$
+      and $U_A \coloneqq D_A(1)$. Write $D_A$ as $E_A(z^2)+zO_A(z^2)$ with linear
+      polynomials $E_A$ and $O_A$, and use the same notation for the input $B$.
+      Multiply the even polynomials, the odd polynomials, and their respective differences.
+      Use three scalar products for each of the first two pairs and four for the
+      differences. Combine these products to recover $D_A D_B$ modulo $z^5-1$. In
+      this quotient $zF=F$ and $F^2=5F$. Thus adding $(U_A+a_4)b_4+a_4(U_B+4b_4)$
+      to every coefficient recovers the cyclic product. The 22 gates before the
+      products form the linear forms of the decomposition, and the fifteen gates
+      after them combine the twelve products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001197.lean
+      declaration: Circuits.C001197.correct

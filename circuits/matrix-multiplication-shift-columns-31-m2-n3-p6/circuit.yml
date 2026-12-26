@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001927
+name: >-
+  Two-by-three times three-by-six matrix multiplication with 31 products from column
+  shifts
+slug: matrix-multiplication-shift-columns-31-m2-n3-p6
+summary: >-
+  The circuit computes all 12 entries with 31 products and 54 additions or subtractions.
+algorithm: A001690
+file: matrix-multiplication-shift-columns-31-m2-n3-p6.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 6
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      Each of the 31 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 54
+    derivation: 54 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 85
+    derivation: The 31 products and the 54 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 85
+    derivation: >-
+      The 31 products and the 54 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit applies the shift identity to all six columns, then adds the contribution
+      from the third column of the left matrix.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001927.lean
+      declaration: Circuits.C001927.correct

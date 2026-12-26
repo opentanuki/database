@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001129
+name: >-
+  Clifford multiplication on three null generators with 24 integral products
+slug: degenerate-clifford-product-24-products-p0-q0-r3
+summary: >-
+  A decomposition of the trivector pairing uses 24 products and 34 additions or
+  subtractions over any commutative ring.
+algorithm: A000969
+file: degenerate-clifford-product-24-products-p0-q0-r3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 0
+  r: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      30 lines combine two terms, one gate each, and one line combines five terms,
+      four gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 58
+    derivation: The 24 products and the 34 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      The 24 products and the 34 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For binary subset indices, let $[z]_7$ denote the coefficient of the product
+      of all three generators in $z$. Since each generator has square zero, two
+      blades multiply to zero if their index sets intersect. Otherwise their product
+      is the blade of the union with the sign of the ordering permutation. Use the
+      trilinear form $T(a,b,c)\coloneqq [abc]_7$. It consists of the determinant
+      on coordinates $1,2,4$, the three scalar and trivector terms, and three permanents
+      on $(0,1,6)$, $(0,2,5)$, and $(0,4,3)$ with signs $+,-,+$. Use five simple
+      tensors for the determinant. Use five simple tensors for the first two permanents.
+      Expand the remaining terms directly. For coordinate $k$, extract the coefficient
+      of $c_{7-k}$ and reverse the sign if $k=2$ or $k=5$. The twelve gates before
+      the products form the linear forms of the decomposition, and the 22 gates
+      after them combine the 24 products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001129.lean
+      declaration: Circuits.C001129.correct

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001730
+name: Spacetime multiplication with 60 products and shared Winograd sums
+slug: spacetime-algebra-product-shared-winograd-60
+summary: In all 60 products and 223 gates.
+algorithm: A001503
+file: spacetime-algebra-product-shared-winograd-60.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 60
+    derivation: >-
+      Each of the 60 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 223
+    derivation: >-
+      The 202 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 283
+    derivation: The 60 products and the 223 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 323
+    derivation: >-
+      The 60 products and the 223 additions and subtractions, together with 40 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The 120 gates before the products form the linear forms of the decomposition,
+      and the 103 gates after them combine the 60 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001730.lean
+      declaration: Circuits.C001730.correct

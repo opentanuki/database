@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001643
+name: Clifford product in signature (0,2) with 10 products
+slug: clifford-product-linear-forms-10-p0-q2
+summary: >-
+  The four output coordinates require 10 products of linear forms and 21 dyadic
+  gates.
+algorithm: A001422
+file: clifford-product-linear-forms-10-p0-q2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Ten lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Eleven lines combine two terms, one gate each, and five lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 31
+    derivation: The ten products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 35
+    derivation: >-
+      The ten products and the 21 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit first forms signed sums of input coordinates and multiplies one
+      linear form from each argument. It groups the products by their contributions
+      to the scalar and nonscalar coordinates. The eight gates before the products
+      form the linear forms of the decomposition, and the thirteen gates after them
+      combine the ten products into the output coordinates. Some partial sums of
+      products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001643.lean
+      declaration: Circuits.C001643.correct

@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000792
+name: Split-complex squaring from the square of a sum
+slug: split-complex-squaring-square-of-sum
+summary: >-
+  A mixed product and the square of the sum give both coordinates in five operations.
+algorithm: A000680
+file: split-complex-squaring-square-of-sum.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: Two lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Two lines combine two terms, one gate each, and one line scales a single term,
+      one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 5
+    derivation: The two products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      The two products and the two additions and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $j$ satisfy $j^2=1$, and write the input as $a+bj$. Compute $y \coloneqq
+      2ab$ by doubling the product of the coordinates. Subtract $y$ from $(a+b)^2$
+      to obtain the scalar coefficient $a^2+b^2$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000792.lean
+      declaration: Circuits.C000792.correct

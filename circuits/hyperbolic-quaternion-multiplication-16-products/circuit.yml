@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001156
+name: Direct hyperbolic quaternion multiplication
+slug: hyperbolic-quaternion-multiplication-16-products
+summary: >-
+  Multiply all sixteen pairs of input coordinates and combine four signed products
+  for each output.
+algorithm: A000990
+file: hyperbolic-quaternion-multiplication-16-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: Four lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The sixteen products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The sixteen products and the twelve additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $s+u$ and $t+v$, where $s,t$ are scalars and $u,v$ are
+      vectors in the basis $i,j,k$. The scalar component is $st+u\cdot v$, and the
+      vector component is $sv+tu+u\times v$. Expand the dot and cross products in
+      the given basis. Each product multiplies a coordinate of each input, and the
+      twelve gates after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001156.lean
+      declaration: Circuits.C001156.correct

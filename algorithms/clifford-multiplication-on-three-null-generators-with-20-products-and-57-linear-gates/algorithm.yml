@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000925
+name: >-
+  Clifford multiplication on three null generators with 20 products and 57 linear
+  gates
+slug: >-
+  clifford-multiplication-on-three-null-generators-with-20-products-and-57-linear-gates
+summary: >-
+  The sum and difference of each complementary pair of blade coordinates give a
+  four-product block that reuses the scalar product.
+map: M001200
+tags: [bilinear-complexity]
+parameters:
+  p: 0
+  q: 0
+  r: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Use binary subset indices and let $(s,t)\coloneqq (a_0,b_0)$ be the scalar coordinates.
+    For $(i,j)$ among $(1,6)$, $(2,5)$, and $(4,3)$, set $u_\pm\coloneqq a_i\pm
+    a_j$ and $v_\pm\coloneqq b_i\pm b_j$. Put $R_\pm\coloneqq u_\pm v_\pm$ and $H_\pm\coloneqq
+    (s+u_\pm)(t+v_\pm)-R_\pm$. The average of $H_+$ and $H_-$ minus $st$ gives coordinate
+    $i$. Their half-difference gives the scalar contributions to coordinate $j$,
+    while $(R_+-R_-)/2$ gives the contribution of the pair to the top coordinate
+    up to sign. Combine the three top contributions with signs $+,-,+$ and add $a_7t+sb_7$.
+    Use a five-product cross product on the vector coordinates to complete coordinates
+    $6,5,3$, also with signs $+,-,+$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_7\,y_0,\\
+    m_2 &\coloneqq x_0\,y_7,\\
+    m_3 &\coloneqq x_1\,y_2,\\
+    m_4 &\coloneqq x_2\,y_1,\\
+    m_5 &\coloneqq (x_1 + x_4)(y_2 + y_4),\\
+    m_6 &\coloneqq (x_1 + x_2 + x_4)y_4,\\
+    m_7 &\coloneqq x_4(y_1 + y_2 + y_4),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_6)(y_0 + y_1 + y_6),\\
+    m_9 &\coloneqq (x_0 + x_1 - x_6)(y_0 + y_1 - y_6),\\
+    m_{10} &\coloneqq (x_1 + x_6)(y_1 + y_6),\\
+    m_{11} &\coloneqq (x_1 - x_6)(y_1 - y_6),\\
+    m_{12} &\coloneqq (x_0 + x_2 + x_5)(y_0 + y_2 + y_5),\\
+    m_{13} &\coloneqq (x_0 + x_2 - x_5)(y_0 + y_2 - y_5),\\
+    m_{14} &\coloneqq (x_2 + x_5)(y_2 + y_5),\\
+    m_{15} &\coloneqq (x_2 - x_5)(y_2 - y_5),\\
+    m_{16} &\coloneqq (x_0 + x_3 + x_4)(y_0 + y_3 + y_4),\\
+    m_{17} &\coloneqq (x_0 + x_4 - x_3)(y_0 + y_4 - y_3),\\
+    m_{18} &\coloneqq (x_3 + x_4)(y_3 + y_4),\\
+    m_{19} &\coloneqq (x_4 - x_3)(y_4 - y_3),\\
+    z_0 &= m_0,\\
+    z_1 &= \tfrac{1}{2}m_8 + \tfrac{1}{2}m_9 - m_0 - \tfrac{1}{2}m_{10} - \tfrac{1}{2}m_{11},\\
+    z_2 &= \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{13} - m_0 - \tfrac{1}{2}m_{14} - \tfrac{1}{2}m_{15},\\
+    z_3 &= m_3 + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{19} - m_4 - \tfrac{1}{2}m_{17} - \tfrac{1}{2}m_{18},\\
+    z_4 &= \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{17} - m_0 - \tfrac{1}{2}m_{18} - \tfrac{1}{2}m_{19},\\
+    z_5 &= m_5 + \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{15} - m_3 - m_7 - \tfrac{1}{2}m_{13} - \tfrac{1}{2}m_{14},\\
+    z_6 &= m_3 + m_6 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{11} - m_5 - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{10},\\
+    z_7 &= m_1 + m_2 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{18} - \tfrac{1}{2}m_{11} - \tfrac{1}{2}m_{14} - \tfrac{1}{2}m_{19}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Each of the twenty products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use binary subset indices and let $(s,t)\coloneqq (a_0,b_0)$ be the scalar
+      coordinates. For $(i,j)$ among $(1,6)$, $(2,5)$, and $(4,3)$, set $u_\pm\coloneqq
+      a_i\pm a_j$ and $v_\pm\coloneqq b_i\pm b_j$. Put $R_\pm\coloneqq u_\pm v_\pm$
+      and $H_\pm\coloneqq (s+u_\pm)(t+v_\pm)-R_\pm$. The average of $H_+$ and $H_-$
+      minus $st$ gives coordinate $i$. Their half-difference gives the scalar contributions
+      to coordinate $j$, while $(R_+-R_-)/2$ gives the contribution of the pair
+      to the top coordinate up to sign. Combine the three top contributions with
+      signs $+,-,+$ and add $a_7t+sb_7$. Use a five-product cross product on the
+      vector coordinates to complete coordinates $6,5,3$, also with signs $+,-,+$.

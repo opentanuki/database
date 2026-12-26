@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000310
+name: Pentarnion multiplication with a shared dot product and a common shift
+slug: pentarnion-multiplication-with-a-shared-dot-product-and-a-common-shift
+summary: >-
+  Fourteen products suffice when the scalar and imaginary outputs reuse the dot
+  product of the imaginary coordinates.
+map: M000021
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $a_0$ and $b_0$ be the scalar coordinates, and write $a$ and $b$ for the
+    respective vectors of imaginary coordinates. For a vector $t$ of length four,
+    put $H(t) \coloneqq (t_1+t_2-t_3-t_4,-t_1+t_2+t_3-t_4,t_1-t_2+t_3-t_4,t_1+t_2+t_3+t_4)$.
+    Form $m_i \coloneqq (a_0+H(a)_i)b_i$ and $n_i \coloneqq a_i(b_0-H(b)_i)$. The
+    correction $g \coloneqq \sum_i m_i-a\cdot b-a_0\sum_i b_i$ gives the imaginary
+    outputs $m_i+n_i-g$. The scalar output $a_0b_0-2a\cdot b$ reuses the same dot
+    product.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 - x_3 - x_4)y_1,\\
+    m_1 &\coloneqq (x_0 + x_2 + x_3 - x_1 - x_4)y_2,\\
+    m_2 &\coloneqq (x_0 + x_1 + x_3 - x_2 - x_4)y_3,\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4)y_4,\\
+    m_4 &\coloneqq x_1(y_0 + y_3 + y_4 - y_1 - y_2),\\
+    m_5 &\coloneqq x_2(y_0 + y_1 + y_4 - y_2 - y_3),\\
+    m_6 &\coloneqq x_3(y_0 + y_2 + y_4 - y_1 - y_3),\\
+    m_7 &\coloneqq x_4(y_0 - y_1 - y_2 - y_3 - y_4),\\
+    m_8 &\coloneqq x_0\,y_0,\\
+    m_9 &\coloneqq x_1\,y_1,\\
+    m_{10} &\coloneqq x_2\,y_2,\\
+    m_{11} &\coloneqq x_3\,y_3,\\
+    m_{12} &\coloneqq x_4\,y_4,\\
+    m_{13} &\coloneqq x_0(y_1 + y_2 + y_3 + y_4),\\
+    z_0 &= m_8 - 2m_9 - 2m_{10} - 2m_{11} - 2m_{12},\\
+    z_1 &= m_4 + m_9 + m_{10} + m_{11} + m_{12} + m_{13} - m_1 - m_2 - m_3,\\
+    z_2 &= m_5 + m_9 + m_{10} + m_{11} + m_{12} + m_{13} - m_0 - m_2 - m_3,\\
+    z_3 &= m_6 + m_9 + m_{10} + m_{11} + m_{12} + m_{13} - m_0 - m_1 - m_3,\\
+    z_4 &= m_7 + m_9 + m_{10} + m_{11} + m_{12} + m_{13} - m_0 - m_1 - m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a_0$ and $b_0$ be the scalar coordinates, and write $a$ and $b$ for the
+      respective vectors of imaginary coordinates. For a vector $t$ of length four,
+      put $H(t) \coloneqq (t_1+t_2-t_3-t_4,-t_1+t_2+t_3-t_4,t_1-t_2+t_3-t_4,t_1+t_2+t_3+t_4)$.
+      Form $m_i \coloneqq (a_0+H(a)_i)b_i$ and $n_i \coloneqq a_i(b_0-H(b)_i)$.
+      The correction $g \coloneqq \sum_i m_i-a\cdot b-a_0\sum_i b_i$ gives the imaginary
+      outputs $m_i+n_i-g$. The scalar output $a_0b_0-2a\cdot b$ reuses the same
+      dot product.

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001100
+name: Six-point cyclic convolution with 13 products from opposite pairs
+slug: six-point-cyclic-convolution-with-13-products-from-opposite-pairs
+summary: >-
+  Convolve the sums of opposite pairs in 6 products and the differences in 7.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Within each opposite pair, take the sum and the difference, placing these in
+    residue order modulo three. Convolve the sums together, convolve the differences
+    together, and average the two results for the even entries. Subtract these from
+    the first convolution for the odd entries. For a triple, subtracting a product
+    of coordinate differences from the dot product gives one cyclic coefficient.
+    Use this identity on selected coefficients, and compute any remaining coefficients
+    directly.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3 - x_1 - x_4)(y_0 + y_3 - y_1 - y_4),\\
+    m_1 &\coloneqq (x_1 + x_4 - x_2 - x_5)(y_1 + y_4 - y_2 - y_5),\\
+    m_2 &\coloneqq (x_0 + x_3 - x_2 - x_5)(y_0 + y_3 - y_2 - y_5),\\
+    m_3 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_4 &\coloneqq (x_1 + x_4)(y_1 + y_4),\\
+    m_5 &\coloneqq (x_2 + x_5)(y_2 + y_5),\\
+    m_6 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_7 &\coloneqq (x_4 - x_1)(y_4 - y_1),\\
+    m_8 &\coloneqq (x_2 - x_5)(y_2 - y_5),\\
+    m_9 &\coloneqq (x_4 + x_5 - x_1 - x_2)(y_4 + y_5 - y_1 - y_2),\\
+    m_{10} &\coloneqq (x_0 + x_1 - x_3 - x_4)(y_0 + y_1 - y_3 - y_4),\\
+    m_{11} &\coloneqq (x_0 - x_3)(y_2 - y_5),\\
+    m_{12} &\coloneqq (x_2 - x_5)(y_0 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_8 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_9,\\
+    z_1 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_{10} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7 - \tfrac{1}{2}m_8,\\
+    z_2 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{12} - \tfrac{1}{2}m_2,\\
+    z_3 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_9 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7 - \tfrac{1}{2}m_8,\\
+    z_4 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_8 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_{10},\\
+    z_5 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_7 - \tfrac{1}{2}m_{11} - \tfrac{1}{2}m_{12}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Within each opposite pair, take the sum and the difference, placing these
+      in residue order modulo three. Convolve the sums together, convolve the differences
+      together, and average the two results for the even entries. Subtract these
+      from the first convolution for the odd entries. For a triple, subtracting
+      a product of coordinate differences from the dot product gives one cyclic
+      coefficient. Use this identity on selected coefficients, and compute any remaining
+      coefficients directly.

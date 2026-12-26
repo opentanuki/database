@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002025
+name: >-
+  Multicomplex squaring with two imaginary units and one scalar multiplication
+slug: multicomplex-squaring-double-once-n2
+summary: Add the two products in the last coordinate before doubling their sum.
+algorithm: A001755
+file: multicomplex-squaring-double-once-n2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: Five lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Ten lines combine two terms, one gate each, and one line scales a single term,
+      one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: The five products and the eleven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      The five products and the ten additions and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. Write the input coordinates as $(a,b,c,d)$.
+      The products $(a+d)(b-c)$ and $(a-d)(b+c)$ give the two middle coordinates
+      by addition and subtraction. Compute $t\coloneqq ad+bc$ and double it for
+      the last coordinate. Subtract $2t$ from the factored difference $(a+d)^2-(b-c)^2$
+      for the first coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002025.lean
+      declaration: Circuits.C002025.correct

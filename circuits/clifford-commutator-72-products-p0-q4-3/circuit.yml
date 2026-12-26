@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001949
+name: Clifford commutator in signature (0,4) with fifteen final doublings
+slug: clifford-commutator-72-products-p0-q4-3
+summary: >-
+  Grouping the diagonal corrections before doubling reduces the number of scalar
+  multiplications to fifteen.
+algorithm: A001391
+file: clifford-commutator-72-products-p0-q4-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 72
+    derivation: >-
+      Each of the 72 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 153
+    derivation: >-
+      The 107 combinations of k terms cost k - 1 gates each, and nine further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 225
+    derivation: The 72 products and the 153 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 231
+    derivation: >-
+      The 72 products and the 144 additions and subtractions, together with fifteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates of the inputs $a,b$ by the masks of their blades, starting
+      at zero. Define $u_{ij}\coloneqq a_i b_j-a_j b_i$. In the twelve-determinant
+      formula take $t_0\coloneqq u_{14,1}$, $t_1\coloneqq u_{7,8}$, $t_2\coloneqq
+      u_{13,2}$, and $t_3\coloneqq u_{4,11}$. The contribution to the pseudoscalar
+      coordinate is $2(t_1+t_2+t_3-t_0)$. For the other six even coordinates, expand
+      the shared sum of all four terms before combining it with the diagonal corrections.
+      This leaves the three sums $t_0+t_i$ for $1\le i\le 3$ and the three differences
+      of the remaining pairs among $t_1,t_2,t_3$, up to sign. Fold each pair into
+      its output correction before doubling. For each of the eight odd coordinates,
+      double the entire signed sum just once. The 56 gates before the products form
+      the linear forms of the decomposition, and the 97 gates after them combine
+      the 72 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001949.lean
+      declaration: Circuits.C001949.correct

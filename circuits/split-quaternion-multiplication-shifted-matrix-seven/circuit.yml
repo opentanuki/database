@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000786
+name: >-
+  Split-quaternion multiplication in a shifted matrix basis with seven products
+slug: split-quaternion-multiplication-shifted-matrix-seven
+summary: >-
+  A choice of matrix bases lets seven products recover all four split-quaternion
+  coordinates.
+algorithm: A000679
+file: split-quaternion-multiplication-shifted-matrix-seven.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Eighteen lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line combines five terms, four gates. Every weight is among
+      $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 31
+    derivation: The seven products and the 24 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      The seven products and the 24 additions and subtractions, together with nine
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit forms seven linear combinations for each input and multiplies
+      them in pairs. The output stage combines the products with half weights, which
+      requires two to be invertible. Three intermediate combinations serve more
+      than one output coordinate. The fourteen gates before the products form the
+      linear forms of the decomposition, and the ten gates after them combine the
+      seven products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000786.lean
+      declaration: Circuits.C000786.correct

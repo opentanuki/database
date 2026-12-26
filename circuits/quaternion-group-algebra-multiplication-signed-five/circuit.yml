@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001074
+name: >-
+  Quaternion group convolution with five quotient products and shared signed sums
+slug: quaternion-group-algebra-multiplication-signed-five
+summary: >-
+  Seventeen products and sixty dyadic gates compute the convolution when two is
+  invertible.
+algorithm: A000921
+file: quaternion-group-algebra-multiplication-signed-five.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Seventeen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 60
+    derivation: >-
+      60 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 77
+    derivation: The seventeen products and the 60 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 98
+    derivation: >-
+      The seventeen products and the 60 additions and subtractions, together with
+      21 multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Pair the group elements by the central involution. The differences of the
+      input coefficients multiply as quaternions, and the sums multiply in the Klein
+      four-group algebra. For this latter product, split the four coordinates into
+      two pairs and multiply their sums and differences separately by cyclic convolutions
+      of length two. Use two character products for the sums. For the differences,
+      write the input pairs as $(a,b)$ and $(c,d)$, and form $p \coloneqq (a+b)(c-d)$,
+      $q \coloneqq a(c-d)$, and $r \coloneqq (a+b)c$. The resulting cyclic convolution
+      is $(q+r-p,r-q)$. Signed sums shared between the two cyclic convolutions reduce
+      the number of gates. The 32 gates before the products form the linear forms
+      of the decomposition, and the 28 gates after them combine the seventeen products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001074.lean
+      declaration: Circuits.C001074.correct

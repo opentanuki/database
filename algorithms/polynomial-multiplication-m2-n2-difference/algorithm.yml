@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000551
+name: Multiplication of linear polynomials by differencing coefficients
+slug: polynomial-multiplication-m2-n2-difference
+summary: >-
+  Three products and four additions or subtractions give all three coefficients.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $A(t) \coloneqq a_0+a_1t$ and $B(t) \coloneqq b_0+b_1t$ be the two input
+    polynomials. Write $p \coloneqq a_0b_0$ and $q \coloneqq a_1b_1$ for the constant
+    and quadratic coefficients of their product. For the remaining coefficient,
+    form the third product $r \coloneqq A(-1)B(-1)$. The product polynomial evaluated
+    at $-1$ is the sum of its endpoint coefficients less its linear coefficient,
+    so the latter is $p+q-r$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    z_0 &= m_0,\\
+    z_1 &= m_0 + m_1 - m_2,\\
+    z_2 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A(t) \coloneqq a_0+a_1t$ and $B(t) \coloneqq b_0+b_1t$ be the two input
+      polynomials. Write $p \coloneqq a_0b_0$ and $q \coloneqq a_1b_1$ for the constant
+      and quadratic coefficients of their product. For the remaining coefficient,
+      form the third product $r \coloneqq A(-1)B(-1)$. The product polynomial evaluated
+      at $-1$ is the sum of its endpoint coefficients less its linear coefficient,
+      so the latter is $p+q-r$.

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001037
+name: Five-point cyclic convolution with a common term of rank three
+slug: cyclic-convolution-common-three-n5
+summary: >-
+  Three products give a shared scalar, and ten further products use forms that vanish
+  on constant inputs.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For input coordinates $a_i$ and $b_j$, define $s \coloneqq a_0(b_0+b_4)-a_3(b_1-b_2-b_3)-(a_0-a_1-a_2-a_4)b_1$.
+    Its coefficient matrix has all row sums and column sums equal to one. Subtract
+    $s$ from each cyclic coefficient to obtain five bilinear forms that vanish if
+    either input is constant. Evaluate the residual forms jointly using ten products.
+    The first input uses the five differences along the cycle and two sums of differences,
+    while the second uses eight coordinate differences. Restore $s$ in all five
+    outputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_4)(y_3 - y_4),\\
+    m_1 &\coloneqq (x_0 - x_4)(y_0 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 - y_4),\\
+    m_3 &\coloneqq (x_3 - x_4)(y_0 - y_3),\\
+    m_4 &\coloneqq x_0(y_0 + y_4),\\
+    m_5 &\coloneqq (x_0 + x_3 - x_1 - x_4)(y_1 - y_2),\\
+    m_6 &\coloneqq (x_0 - x_1)(y_0 - y_2),\\
+    m_7 &\coloneqq (x_0 - x_1)(y_1 - y_4),\\
+    m_8 &\coloneqq (x_1 - x_2)(y_2 - y_3),\\
+    m_9 &\coloneqq x_3(y_1 - y_2 - y_3),\\
+    m_{10} &\coloneqq (x_0 - x_1 - x_2 - x_4)y_1,\\
+    m_{11} &\coloneqq (x_2 - x_3)(y_1 - y_3),\\
+    m_{12} &\coloneqq (x_1 - x_2)(y_1 - y_4),\\
+    z_0 &= m_4 + m_7 - m_9 - m_{10} - m_{11},\\
+    z_1 &= m_4 + m_5 + m_7 + m_{12} - m_6 - m_9 - m_{10},\\
+    z_2 &= m_2 + m_3 + m_4 + m_5 + m_{12} - m_1 - m_6 - m_9 - m_{10},\\
+    z_3 &= m_0 + m_3 + m_4 + m_5 - m_1 - m_9 - m_{10},\\
+    z_4 &= m_4 + m_5 - m_1 - m_8 - m_9 - m_{10} - m_{11}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For input coordinates $a_i$ and $b_j$, define $s \coloneqq a_0(b_0+b_4)-a_3(b_1-b_2-b_3)-(a_0-a_1-a_2-a_4)b_1$.
+      Its coefficient matrix has all row sums and column sums equal to one. Subtract
+      $s$ from each cyclic coefficient to obtain five bilinear forms that vanish
+      if either input is constant. Evaluate the residual forms jointly using ten
+      products. The first input uses the five differences along the cycle and two
+      sums of differences, while the second uses eight coordinate differences. Restore
+      $s$ in all five outputs.

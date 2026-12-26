@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001137
+name: Truncated multiplication through degree five with eleven products
+slug: truncated-polynomial-multiplication-odd-moments-11-n6
+summary: >-
+  Eight weighted evaluations and three endpoint products give all six coefficients
+  when 210 is invertible.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 210}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $a,b,c,d,e,f$ for the coefficients of each argument in ascending order.
+    Define $q(t)\coloneqq\prod_{j=1}^4(t^2-j^2)$ and $L(t)\coloneqq e-5c+24a+(d-10b)t+(c-15a)t^2+bt^3+at^4$.
+    For a linear form $X$, let $[X]$ denote its tensor cube. The sum of $[L(t)]/q'(t)$
+    over $t=\pm1,\pm2,\pm3,\pm4$, plus $([f+a]+[f-a])/2-[f]$, extracts the coefficient
+    of degree five from a triple product. Only moments seven, nine, and eleven survive
+    through degree twelve, with values $1,30,627$ respectively. The third argument
+    thus gives the output coordinates in reverse order.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_5\,y_5,\\
+    m_1 &\coloneqq (x_0 + x_5)(y_0 + y_5),\\
+    m_2 &\coloneqq (x_5 - x_0)(y_5 - y_0),\\
+    m_3 &\coloneqq (10x_0 + x_3 + x_4 - 9x_1 - 4x_2)(10y_0 + y_3 + y_4 - 9y_1 - 4y_2),\\
+    m_4 &\coloneqq (10x_0 + 9x_1 + x_4 - 4x_2 - x_3)(10y_0 + 9y_1 + y_4 - 4y_2 - y_3),\\
+    m_5 &\coloneqq (2x_3 + x_4 - 20x_0 - 12x_1 - x_2)(2y_3 + y_4 - 20y_0 - 12y_1 - y_2),\\
+    m_6 &\coloneqq (12x_1 + x_4 - 20x_0 - x_2 - 2x_3)(12y_1 + y_4 - 20y_0 - y_2 - 2y_3),\\
+    m_7 &\coloneqq (4x_2 + 3x_3 + x_4 - 30x_0 - 3x_1)(4y_2 + 3y_3 + y_4 - 30y_0 - 3y_1),\\
+    m_8 &\coloneqq (3x_1 + 4x_2 + x_4 - 30x_0 - 3x_3)(3y_1 + 4y_2 + y_4 - 30y_0 - 3y_3),\\
+    m_9 &\coloneqq (40x_0 + 24x_1 + 11x_2 + 4x_3 + x_4)(40y_0 + 24y_1 + 11y_2 + 4y_3 + y_4),\\
+    m_{10} &\coloneqq (40x_0 + 11x_2 + x_4 - 24x_1 - 4x_3)(40y_0 + 11y_2 + y_4 - 24y_1 - 4y_3),\\
+    z_0 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_2 - m_0,\\
+    z_1 &= \tfrac{1}{720}m_4 + \tfrac{1}{720}m_5 + \tfrac{1}{1680}m_8 + \tfrac{1}{10080}m_9 - \tfrac{1}{720}m_3 - \tfrac{1}{720}m_6 - \tfrac{1}{1680}m_7 - \tfrac{1}{10080}m_{10},\\
+    z_2 &= \tfrac{1}{360}m_5 + \tfrac{1}{360}m_6 + \tfrac{1}{2520}m_9 + \tfrac{1}{2520}m_{10} - \tfrac{1}{720}m_3 - \tfrac{1}{720}m_4 - \tfrac{1}{560}m_7 - \tfrac{1}{560}m_8,\\
+    z_3 &= \tfrac{1}{180}m_3 + \tfrac{1}{720}m_6 + \tfrac{1}{420}m_8 + \tfrac{11}{10080}m_9 - \tfrac{1}{180}m_4 - \tfrac{1}{720}m_5 - \tfrac{1}{420}m_7 - \tfrac{11}{10080}m_{10},\\
+    z_4 &= \tfrac{1}{80}m_3 + \tfrac{1}{80}m_4 + \tfrac{1}{560}m_7 + \tfrac{1}{560}m_8 + \tfrac{1}{420}m_9 + \tfrac{1}{420}m_{10} - \tfrac{1}{60}m_5 - \tfrac{1}{60}m_6,\\
+    z_5 &= \tfrac{1}{2}m_1 + \tfrac{1}{72}m_4 + \tfrac{1}{36}m_6 + \tfrac{1}{56}m_7 + \tfrac{1}{252}m_9 - \tfrac{1}{2}m_2 - \tfrac{1}{72}m_3 - \tfrac{1}{36}m_5 - \tfrac{1}{56}m_8 - \tfrac{1}{252}m_{10}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,c,d,e,f$ for the coefficients of each argument in ascending order.
+      Define $q(t)\coloneqq\prod_{j=1}^4(t^2-j^2)$ and $L(t)\coloneqq e-5c+24a+(d-10b)t+(c-15a)t^2+bt^3+at^4$.
+      For a linear form $X$, let $[X]$ denote its tensor cube. The sum of $[L(t)]/q'(t)$
+      over $t=\pm1,\pm2,\pm3,\pm4$, plus $([f+a]+[f-a])/2-[f]$, extracts the coefficient
+      of degree five from a triple product. Only moments seven, nine, and eleven
+      survive through degree twelve, with values $1,30,627$ respectively. The third
+      argument thus gives the output coordinates in reverse order.

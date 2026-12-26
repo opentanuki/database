@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000497
+name: Hyper-dual multiplication with seven products
+slug: hyper-dual-multiplication-diagonal-pair
+summary: >-
+  The sum and difference of the two linear coordinates diagonalize the mixed term
+  when two is invertible.
+algorithm: A000434
+file: hyper-dual-multiplication-diagonal-pair.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Eleven lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line combines four terms, three gates. Every weight is
+      among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: The seven products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      The seven products and the sixteen additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the input coordinates in the basis $1,\varepsilon_1,\varepsilon_2,\varepsilon_1\varepsilon_2$.
+      Put $u_\pm(x) \coloneqq x_1\pm x_2$, $p \coloneqq a_0b_0$, and $q_\pm \coloneqq
+      u_\pm(a)u_\pm(b)$. Subtract $q_\pm$ from $(a_0+u_\pm(a))(b_0+u_\pm(b))$ to
+      obtain the sum and difference of the two linear output coordinates, each increased
+      by $p$. Subtract $p$ from the half-sum and keep the half-difference to recover
+      those coordinates. The term $(q_+-q_-)/2$ supplies the mixed term alongside
+      $a_0b_3+a_3b_0$. The eight gates before the products form the linear forms
+      of the decomposition, and the eight gates after them combine the seven products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000497.lean
+      declaration: Circuits.C000497.correct

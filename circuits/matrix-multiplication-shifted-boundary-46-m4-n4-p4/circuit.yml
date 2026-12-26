@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001896
+name: Four-by-four matrix multiplication with 46 products on shifted rows
+slug: matrix-multiplication-shifted-boundary-46-m4-n4-p4
+summary: In all 46 products and 149 gates.
+algorithm: A001662
+file: matrix-multiplication-shifted-boundary-46-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      Each of the 46 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 149
+    derivation: >-
+      119 lines combine two terms, one gate each, and fifteen lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 195
+    derivation: The 46 products and the 149 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 209
+    derivation: >-
+      The 46 products and the 149 additions and subtractions, together with fourteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000565
+      locator: pp. 360-361
+  - role: construction
+    derivation: >-
+      The program computes the map with 46 products, 149 additions and subtractions,
+      and fourteen multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001896.lean
+      declaration: Circuits.C001896.correct

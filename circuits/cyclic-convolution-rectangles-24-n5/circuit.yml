@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001267
+name: Five-point cyclic convolution with 24 products from rectangles
+slug: cyclic-convolution-rectangles-24-n5
+summary: >-
+  Combining opposite corners of 1 rectangles gives 24 products and 23 additions
+  or subtractions.
+algorithm: A001091
+file: cyclic-convolution-rectangles-24-n5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Two lines combine two terms, one gate each, four lines combine five terms,
+      four gates each, and one line combines six terms, five gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 47
+    derivation: The 24 products and the 23 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 47
+    derivation: >-
+      The 24 products and the 23 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Start from the coordinate products $a_i b_j$ with output vectors $e_{i+j}$,
+      where the indices are taken modulo five. For two positions $(i,j)$ and $(k,l)$,
+      let $w$ and $st w$ be their current output vectors for signs $s,t \in \{1,-1\}$.
+      Use $(a_i+s a_k)(b_j+t b_l)$ with output vector $w$. Subtract $tw$ and $sw$
+      from the vectors at $(i,l)$ and $(k,j)$, respectively, to cancel the extra
+      terms. Repeat this operation on unused positions, then accumulate the output
+      vectors by sharing partial sums. The two gates before the products form the
+      linear forms of the decomposition, and the 21 gates after them combine the
+      24 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001267.lean
+      declaration: Circuits.C001267.correct

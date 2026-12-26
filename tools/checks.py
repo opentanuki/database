@@ -178,8 +178,9 @@ def dimensions(mapping, records, fixed=None):
     return sizes
 
 
-def invertible_primes(primes, facts, base, domain, records):
-    """Require every prime dividing a coefficient's denominator to be invertible in the base ring."""
+def invertible_primes(primes, facts, base, domain, records, subject="A coefficient divides by"):
+    """Require every prime dividing a coefficient's denominator, or a divisor's constant factor, to be invertible in
+    the base ring."""
     record = records[domain] if isinstance(domain, str) else {}
     characteristic = record.get("characteristic")
     field = record.get("type") in ("field", "finite-field")
@@ -202,7 +203,7 @@ def invertible_primes(primes, facts, base, domain, records):
             continue
         if field and (prime in excluded or isinstance(characteristic, int) and characteristic != prime):
             continue
-        raise ValueError(f"A coefficient divides by {prime}, which needs the assumption "
+        raise ValueError(f"{subject} {prime}, which needs the assumption "
                          f"{{parameter: {base}, predicate: invertible, value: {prime}}} or a field of another characteristic")
 
 

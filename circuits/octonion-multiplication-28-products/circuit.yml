@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000534
+name: Octonion multiplication with twenty-eight dyadic products
+slug: octonion-multiplication-28-products
+summary: >-
+  Integer factorizations of matrices remove the odd denominators of a rational decomposition
+  at a cost of four additional products.
+algorithm: A000468
+file: octonion-multiplication-28-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 233
+    derivation: >-
+      The 107 combinations of k terms cost k - 1 gates each, and 28 further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 261
+    derivation: The 28 products and the 233 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 361
+    derivation: >-
+      The 28 products and the 205 additions and subtractions, together with 128
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Start with a rational decomposition of the octonion product into twenty-four
+      terms and choose primitive integral input forms. Four pairs of terms have
+      proportional output vectors. For each pair, factor its coefficient matrix
+      over the integers after clearing powers of two, which removes the factors
+      of five in the denominators. In the other sixteen terms, the primitive output
+      vectors agree up to sign modulo three with $v \coloneqq e_3+e_5$. Subtract
+      a suitable signed multiple of $v$ from each such vector so that every difference
+      is divisible by three. The compensating bilinear form has only four nonzero
+      entries, which supply the four extra products. The 133 gates before the products
+      form the linear forms of the decomposition, and the 100 gates after them combine
+      the 28 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000534.lean
+      declaration: Circuits.C000534.correct

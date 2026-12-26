@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001727
+name: Hyperbolic quaternion multiplication with seven products
+slug: hyperbolic-quaternion-multiplication-with-seven-products
+summary: >-
+  Four signed sums on each side supply a symmetric product, and three corrections
+  recover the oriented cross product.
+map: M001065
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x$ and $y$ in the basis $1,i,j,k$ with index zero for the scalar. For
+    each sign vector $s$ with $s_0\coloneqq 1$ and $s_1s_2s_3=1$, put $p_s\coloneqq
+    (s\cdot x)(s\cdot y)$. When two is invertible, the average of the vectors $p_s
+    s$ has the desired scalar coordinate. For each cyclic triple $(i,j,k)$ of indices
+    in $(1,2,3)$, subtract $2x_k y_j$ from coordinate $i$ of the average. This reverses
+    the sign of one term in each symmetric pair.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_2 &\coloneqq (x_0 + x_1 - x_2 - x_3)(y_0 + y_1 - y_2 - y_3),\\
+    m_3 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_0 + y_3 - y_1 - y_2),\\
+    m_4 &\coloneqq x_3\,y_2,\\
+    m_5 &\coloneqq x_1\,y_3,\\
+    m_6 &\coloneqq x_2\,y_1,\\
+    z_0 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_3,\\
+    z_1 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_2 - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_3 - 2m_4,\\
+    z_2 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_3 - 2m_5,\\
+    z_3 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_3 - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - 2m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$ and $y$ in the basis $1,i,j,k$ with index zero for the scalar. For
+      each sign vector $s$ with $s_0\coloneqq 1$ and $s_1s_2s_3=1$, put $p_s\coloneqq
+      (s\cdot x)(s\cdot y)$. When two is invertible, the average of the vectors
+      $p_s s$ has the desired scalar coordinate. For each cyclic triple $(i,j,k)$
+      of indices in $(1,2,3)$, subtract $2x_k y_j$ from coordinate $i$ of the average.
+      This reverses the sign of one term in each symmetric pair.

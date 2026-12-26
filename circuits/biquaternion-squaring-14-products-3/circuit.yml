@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002039
+name: Biquaternion squaring with 14 products and 28 gates
+slug: biquaternion-squaring-14-products-3
+summary: >-
+  Three products over the central algebra share the sum and difference of the components
+  of the scalar coefficient.
+algorithm: A001794
+file: biquaternion-squaring-14-products-3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: Fourteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      21 lines combine two terms, one gate each, one line combines four terms, three
+      gates, and one line combines five terms, four gates. Every weight is among
+      $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 42
+    derivation: The fourteen products and the 28 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 55
+    derivation: >-
+      The fourteen products and the 28 additions and subtractions, together with
+      thirteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i,j,k$ be the quaternion units, and let $h$ denote the central square
+      root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,-i,-hj,hk,-h,hi,-j,k)$.
+      Then $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis a biquaternion is a
+      split quaternion over $R[H]$. Write the input as $W+XI+YJ+ZK$ over the central
+      algebra. Compute the coefficients $2WX$, $2WY$, and $2WZ$ with three products
+      each. For $W=a+Hb$ and a vector coefficient $c+Hd$, set $t\coloneqq b(c-d)$.
+      The two parts of the product with $W$ are $(a-b)c+t$ and $(a+b)d+t$. Reuse
+      $2WY$ in the identity $W^2+Y^2=(W-Y)^2+2WY$. Complete the scalar coefficient
+      with $(Z-X)(Z+X)$, using a three-product complex multiplication that reuses
+      the component differences of $X$ and $Z$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002039.lean
+      declaration: Circuits.C002039.correct

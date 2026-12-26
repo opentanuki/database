@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001119
+name: Direct multiplication of two three-by-three matrices
+slug: matrix-multiplication-direct-m3-n3-p3
+summary: >-
+  Nine row and column inner products give the entries of the matrix product.
+algorithm: A000913
+file: matrix-multiplication-direct-m3-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: Nine lines combine three terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: The 27 products and the eighteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: >-
+      The 27 products and the eighteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ be three-by-three matrices in row-major order. For each row
+      of $A$ and column of $B$, multiply corresponding entries and add the three
+      products. Return the nine sums in row-major order. Each product multiplies
+      a coordinate of each input, and the eighteen gates after the products combine
+      them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001119.lean
+      declaration: Circuits.C001119.correct

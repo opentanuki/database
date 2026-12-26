@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000371
+name: Dual quaternion multiplication with 47 products and 43 gates
+slug: dual-quaternion-multiplication-partial-gauss-47
+summary: The product uses 47 scalar multiplications and 43 gates.
+algorithm: A000328
+file: dual-quaternion-multiplication-partial-gauss-47.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 47
+    derivation: >-
+      Each of the 47 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      Two lines combine two terms, one gate each, four lines combine four terms,
+      three gates each, three lines combine eight terms, seven gates each, and one
+      line combines nine terms, eight gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: The 47 products and the 43 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      The 47 products and the 43 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $p+\varepsilon q$ and $r+\varepsilon s$ for the two inputs. The circuit
+      groups products for $qr$, $ps$, and $pr$ in that order. It recovers the ordinary
+      part from $pr$ and the dual part from $qr+ps$. The two gates before the products
+      form the linear forms of the decomposition, and the 41 gates after them combine
+      the 47 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000371.lean
+      declaration: Circuits.C000371.correct

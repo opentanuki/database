@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000584
+name: Octonion multiplication with twenty-six dyadic products
+slug: octonion-multiplication-26-products
+summary: >-
+  An integral rank-four factorization absorbs the corrections to sixteen terms in
+  a rational decomposition of the octonion product.
+algorithm: A000514
+file: octonion-multiplication-26-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 235
+    derivation: >-
+      The 160 combinations of k terms cost k - 1 gates each, and 38 further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 261
+    derivation: The 26 products and the 235 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 390
+    derivation: >-
+      The 26 products and the 197 additions and subtractions, together with 167
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Choose primitive integral input forms in a rational decomposition of the octonion
+      product into twenty-four terms. Four pairs of terms have proportional output
+      vectors. Factoring the corresponding matrices over the integers after clearing
+      powers of two removes the factors of five in their denominators. Let $v\coloneqq
+      e_3-8e_5$ be the output direction of one pair. In each of the sixteen remaining
+      terms, subtract a suitable dyadic multiple of $v$ from the integral output
+      vector so that the difference is divisible by three. These multiples can be
+      chosen so that the compensating matrix in direction $v$ combines with the
+      original pair to give a matrix of rank four. An integral factorization of
+      that matrix after multiplication by sixteen replaces two products with four,
+      leaving only powers of two in the denominators. The 150 gates before the products
+      form the linear forms of the decomposition, and the 85 gates after them combine
+      the 26 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000584.lean
+      declaration: Circuits.C000584.correct

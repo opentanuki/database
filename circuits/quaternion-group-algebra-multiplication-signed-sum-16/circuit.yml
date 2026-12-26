@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001011
+name: Quaternion group convolution with 16 products and shared character sums
+slug: quaternion-group-algebra-multiplication-signed-sum-16
+summary: >-
+  Using seven gates per Walsh transform gives 16 products and 61 dyadic gates when
+  two is invertible.
+algorithm: A000761
+file: quaternion-group-algebra-multiplication-signed-sum-16.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 61
+    derivation: >-
+      61 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 77
+    derivation: The sixteen products and the 61 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 103
+    derivation: >-
+      The sixteen products and the 61 additions and subtractions, together with
+      26 multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The input sums over central pairs multiply by Klein group convolution, while
+      the differences multiply as quaternions. For four coordinates $x_0,x_1,x_2,x_3$
+      of a Walsh transform, form $s \coloneqq x_0-x_1+x_2+x_3$. The four outputs
+      are $s+2x_1$, $s-2x_3$, $2x_0-s$, and $s-2x_2$. In the inverse transform,
+      take half-sums and half-differences at the first two levels to obtain $s/4$,
+      and halve the individual coordinates in the last four gates. The 34 gates
+      before the products form the linear forms of the decomposition, and the 27
+      gates after them combine the sixteen products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001011.lean
+      declaration: Circuits.C001011.correct

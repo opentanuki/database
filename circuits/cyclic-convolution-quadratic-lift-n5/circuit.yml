@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001136
+name: Five-point cyclic convolution through two quadratic extensions
+slug: cyclic-convolution-quadratic-lift-n5
+summary: >-
+  Nine products in the cyclotomic quotient and two correction products give all
+  five outputs over a commutative ring.
+algorithm: A000975
+file: cyclic-convolution-quadratic-lift-n5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Eleven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      35 lines combine two terms, one gate each, and four lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 54
+    derivation: The eleven products and the 43 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      The eleven products and the 43 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $z$ for a primitive fifth root of unity over the integers and put $q
+      \coloneqq z+z^{-1}$. The identities $q^2=1-q$ and $z^2=qz-1$ reduce an input
+      polynomial $A$ to $X+zY$, where $X$ and $Y$ are linear in $q$. Evaluate the
+      two inputs at $z=0$ and at $z=1$, and take their leading coefficients in $z$.
+      Multiply each resulting pair as linear polynomials in $q$ by three evaluations.
+      Use $-1$, zero, and infinity for the values at zero and infinity in $z$, and
+      use one, two, and infinity for the value at one in $z$. Let $S_A \coloneqq
+      A(1)$ and let $a_3$ denote the cubic coefficient of $A$. The evaluation at
+      $(z,q)=(1,2)$ gives $U_A \coloneqq S_A-5a_3$. Define $S_B$, $b_3$, and $U_B$
+      likewise. The two extra products give $a_3(U_B+2b_3)+(U_A+3a_3)b_3$, whose
+      quintuple is $S_A S_B-U_A U_B$. Add this correction to every coefficient of
+      the lift whose coefficient sum is $U_A U_B$. This integral identity therefore
+      applies over every commutative ring. The 23 gates before the products form
+      the linear forms of the decomposition, and the twenty gates after them combine
+      the eleven products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001136.lean
+      declaration: Circuits.C001136.correct

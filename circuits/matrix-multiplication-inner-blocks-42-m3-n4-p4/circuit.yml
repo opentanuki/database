@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001869
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 42 separated products
+  and paired inner indices
+slug: matrix-multiplication-inner-blocks-42-m3-n4-p4
+summary: In all 42 products and 89 gates.
+algorithm: A001636
+file: matrix-multiplication-inner-blocks-42-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      Each of the 42 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 89
+    derivation: >-
+      51 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, six lines combine four terms, three gates each, and three
+      lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 131
+    derivation: The 42 products and the 89 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 131
+    derivation: >-
+      The 42 products and the 89 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000504
+      locator: pp. 30-36
+  - role: construction
+    derivation: >-
+      The 44 gates before the products form the linear forms of the decomposition,
+      and the 45 gates after them combine the 42 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001869.lean
+      declaration: Circuits.C001869.correct

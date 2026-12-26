@@ -150,7 +150,11 @@ identifiers serve both as values, such as the base ring of a specialization to
 the real numbers, and as the `coefficient_ring` of a definition, the ring in
 which its coefficients are written. The quaternion construction, for example,
 gives `D000002` as its coefficient ring, because its multiplication table has
-integer entries, even when the quaternions are taken over the real numbers.
+integer entries, even when the quaternions are taken over the real numbers. A
+domain record of a finite field with p^n elements, for n at least 2, also
+states its `modulus`, the irreducible polynomial over the integers modulo p
+that presents it, such as `x^3 + x + 1` for the field with 8 elements
+(`D000008`), so that circuits over the field can name its elements.
 
 ### Bindings
 
@@ -432,6 +436,65 @@ meanings, and a map that fits one of them uses it:
 | `killing-form` | $(x, y) \mapsto \operatorname{tr}(\operatorname{ad}_x \operatorname{ad}_y)$ on a Lie algebra | multilinear |
 | `quadratic-representation`, `jordan-triple-product` | $(x, y) \mapsto 2x(xy) - x^2y$ and $(x, y, z) \mapsto (xy)z + x(yz) - (xz)y$ on a Jordan algebra | polynomial, multilinear |
 
+### Equivalent maps
+
+Two map records can describe the same map, as when the bracket of the Lie
+algebra su(2) and the cross product of pure quaternions have the same
+coordinates, or when two maps agree only over some base rings, such as split
+octonion multiplication and octonion multiplication in characteristic 2. The
+relationship `isomorphic-to` states that two maps agree after invertible linear
+changes of the coordinates of their inputs and output. It is symmetric, so only
+one of the two records declares it and the website shows it on both pages. Its
+`bindings` give the target's parameters in terms of the declaring map, so that
+a map can also be equivalent to one member of a family. Its `assumptions`
+restrict the base rings on which the two maps agree.
+
+An `identification` makes the relationship exact. For this map $f$ and the
+target $g$ with inputs $x_1, \ldots, x_k$, it names invertible linear maps
+$P_1, \ldots, P_k$ of the input spaces and $P_0$ of the output space with
+$g(P_1 x_1, \ldots, P_k x_k) = P_0 f(x_1, \ldots, x_k)$. Its `type` is
+`identical` when every $P_i$ is the identity, so that the two maps agree
+coordinate by coordinate. It is `signed-permutation` when each $P_i$ sends
+every basis vector to a basis vector or its negative, and these permutations
+are listed under `inputs` and `output` as signed positions counted from 1.
+Any other change is a
+`basis-change`, given by integer matrices whose columns are the images of the
+basis vectors, or in words when it needs a constant such as a square root of
+$-1$. Octonion multiplication in characteristic 2 declares its equivalence with
+split octonion multiplication, whose base ring it binds to its own field:
+
+```yaml
+relationships:
+  - type: isomorphic-to
+    map: M001014
+    bindings: {R: {parameter: F}}
+    identification: {type: identical}
+    description: >-
+      Over a field of characteristic 2, where $-1 = 1$, the form of Zorn's
+      product used here is the split octonion product, so octonion
+      multiplication in characteristic 2 and split octonion multiplication
+      have the same coordinates.
+```
+
+A result proved for one of two exactly equivalent maps is recorded for the
+other map as a result of its own, so that every page and tool finds it without
+following relationships. The copy states the claim for its own map over the
+base rings where both the result and the equivalence hold, keeps the evidence
+of the original, and lists the original in `dependencies`. A derivation in its
+evidence names the equivalence and the original result. The copy cites a
+formalization only when Lean also proves that the two Lean definitions agree
+under the identification. A result is not copied when a result of the other
+map already implies it.
+
+Which results carry over depends on the identification. An identical
+identification preserves every measure, since the two maps have the same
+coordinates. A signed permutation preserves tensor rank, border rank, and the
+costs under the bilinear, quadratic, and dyadic models and under straight-line
+programs, which absorb sign changes in their coefficients, but not the costs
+under straight-line programs with counted sign changes. A general change of
+basis preserves tensor rank, border rank, and the number of products of a
+quadratic algorithm.
+
 ## Models and measures
 
 The cost of computing a map depends both on what counts as a computation and on
@@ -472,8 +535,9 @@ multiplies two earlier values, combines earlier values linearly with rational
 coefficients, divides, or computes a fused multiply-add. The format gives no
 product, quotient, or factor of a fused multiply-add a constant argument, so
 each of them involves two input-dependent values. The one exception is a
-scaling `y = c * x` by an algebraic constant `c`, which is a scalar
-multiplication, and every other scalar multiplication occurs as a coefficient.
+scaling `y = c * x` by an algebraic constant or an element `c` of a finite
+field, which is a scalar multiplication, and every other scalar multiplication
+occurs as a coefficient.
 The linter reads the following counts from a circuit file:
 
 - **Products.** The number of product lines and fused multiply-add lines,
@@ -554,8 +618,9 @@ allow quotients and reciprocals. The unit-sphere models (`MOD000006` and
 `MOD000007`) supply the constant 1 alone and require correctness only on the
 inputs whose squared norm is 1, so a circuit under them may declare one
 constant of value 1 and the unit sphere as its input domain. Straight-line
-programs (`MOD000009`) and nonscalar programs allow any constants, rational or
-algebraic, each of which is a wire available from the start. Every other model, including
+programs (`MOD000009`) and nonscalar programs allow any constants, rational,
+algebraic, or elements of a finite field, each of which is a wire available
+from the start. Every other model, including
 straight-line programs with counted sign changes (`MOD000011`), supplies none
 and requires correctness on every input.
 
@@ -825,10 +890,12 @@ left to right. In the following grammar, braces mean repetition, brackets mean
 an optional part, and quoted text is literal:
 
 ```text
-file        = input { input } { constant } output { assignment }
+file        = input { input } [ field ] { constant } output { assignment }
+field       = "field" "GF(" integer ")[x]/(" polynomial ")"
 input       = "input" name { name }
-constant    = "constant" name "=" ( integer | fraction | root )
+constant    = "constant" name "=" ( integer | fraction | root | element )
 root        = "root" "(" polynomial "," decimal ")"
+element     = "gf" "(" polynomial ")"
 output      = "output" name { name }
 assignment  = name "=" ( product | combination | quotient | reciprocal | fused )
 product     = [ "-" ] [ ( integer | fraction ) "*" ] name "*" name
@@ -841,8 +908,8 @@ fraction    = integer "/" integer
 ```
 
 Here a polynomial is written as in the input domain of a circuit record,
-described below, and a decimal is a positive number such as `0.7071` with
-digits after the decimal point.
+described below, and a decimal is a positive number in decimal notation, such
+as `0.7071`.
 
 Each input line, constant line, the output line, and each assignment occupy
 one line of the file, and comment lines and blank lines may appear anywhere
@@ -894,6 +961,24 @@ in a product with a sign alone, as in `y = r * x` or `y = -r * x`. Such a line
 is a scaling, which multiplies a value by the constant, and a scaled constant
 such as 2r is declared on a constant line of its own. An algebraic constant is
 never a divisor, a dividend, or a factor of a fused multiply-add.
+
+A circuit over a fixed finite field with p^n elements, for n at least 2,
+declares the field on a field line after its input lines, as in
+`field GF(2)[x]/(x^3 + x + 1)`. The line names a prime p and a monic
+polynomial g of degree n in x, whose coefficients lie between 0 and p − 1, and
+g must be irreducible modulo p. The field is then the polynomials over the
+integers modulo p, taken modulo g. A constant line such as
+`constant a = gf(x^2 + 1)` names an element of this field by a polynomial in x,
+written reduced: its degree is below n, and its coefficients lie between 1 and
+p − 1. An element of the prime field is an integer coefficient instead, so a
+field constant has degree at least 1. Such a constant scales a value as an
+algebraic constant does, as in `y = a * u`, and a circuit over a finite field
+has no divisions. The linter requires the field to be the one that the
+circuit's instance fixes for the base ring: a domain record of a finite field
+with the same characteristic and order, whose `modulus` is g. The circuit
+names it as the value of the base ring or in an `equals-domain` assumption, by
+its domain identifier, or as `GF8` for the individual finite field with 8
+elements and likewise for other orders.
 
 A quotient `z = x / y` divides one earlier name by another, and a reciprocal
 `z = 1 / x` inverts one, where neither `x` nor `y` is a constant. A fused
@@ -956,9 +1041,12 @@ against the records:
 - **Divisions.** Every divisor is a nonzero rational function whose numerator
   is a nonzero constant times a product of powers of the nonvanishing
   polynomials, each of which divides some divisor, and with an input domain no
-  divisor vanishes on all of it. Every denominator that the evaluation meets is
-  then a product of earlier divisors, so that the divisions are defined
-  wherever the listed polynomials are invertible.
+  divisor vanishes on all of it. Each prime that divides the numerator of that
+  constant must be invertible in the base ring, as for the coefficients, so
+  that a divisor such as 3(a0² + a1²) needs 3 to be invertible. Every
+  denominator that the evaluation meets is then a product of earlier divisors,
+  so that the divisions are defined wherever the listed polynomials are
+  invertible.
 - **Correctness.** The program is evaluated exactly over the rational numbers,
   each output becoming a rational function n/d, a quotient of polynomials in
   the input coordinates, and two outputs n/d and n'/d' agree when the
@@ -980,6 +1068,10 @@ against the records:
   primitive constants and define every other constant from them. A divisor
   that involves algebraic constants must also be nonzero at their values, as
   bounds on the constants show.
+- **Finite fields.** Over a field GF(p)[x]/(g), the evaluation treats x as a
+  variable, reduces its powers modulo g and every coefficient modulo p, and so
+  computes in the field itself, where two outputs agree exactly when their
+  reduced forms are equal.
 
 A map defined in any other way, such as an operation of an object, has no
 definition that the linter can evaluate, so its circuits are checked only
@@ -1000,7 +1092,10 @@ with algebraic constants computes a map over the real numbers, and its program
 gives each constant its real value, such as `Real.cos (Real.pi / 8)` or
 `(Real.sqrt 2)⁻¹`, in the form that the map's Lean definition uses. Its proof
 derives the polynomial relations among these values from trigonometric
-identities and closes each output with `linear_combination`. The theorem
+identities and closes each output with `linear_combination`. A circuit over a
+finite field computes its map over Mathlib's `AdjoinRoot g` for the modulus g
+over `ZMod p`, and its program writes each constant as a polynomial in the
+class of `X`. Its proof uses the relation g = 0 of that class and p = 0. The theorem
 `Circuits.<ID>.correct` states that the outputs are the coordinates of the map's
 Lean definition, in the basis of its object's Lean definition, at every input
 that satisfies the equations of the input domain. For a map given by rational
@@ -1030,6 +1125,15 @@ evidence:
       path: circuits/Circuits/C000001.lean
       declaration: Circuits.C000001.correct
 ```
+
+With a checkout of lean-proofs beside this repository, or named by the
+variable `OT_LEAN_PROOFS`, the test `tests/test_formalizations.py` reads the
+statement of each cited theorem and compares it with the records. The
+statement must name the first Lean declaration that the map's record lists.
+Over a generic ring, it must assume exactly the primes that the records of
+the circuit and its algorithm assume invertible. It must also assume the
+unit sphere exactly when the circuit has an input domain. A statement over
+the integers modulo 1 fails, since every equation holds in the zero ring.
 
 ## Software, implementations and kernels
 

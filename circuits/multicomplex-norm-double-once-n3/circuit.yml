@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002016
+name: >-
+  Multicomplex norm with three imaginary units and one scalar multiplication
+slug: multicomplex-norm-double-once-n3
+summary: >-
+  Double a single sum of four products and reuse that value in the first norm coordinate.
+algorithm: A001765
+file: multicomplex-norm-double-once-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: Ten lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      Sixteen lines combine two terms, one gate each, one line combines three terms,
+      two gates, one line combines four terms, three gates, and one line scales
+      a single term, one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: The ten products and the 22 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      The ten products and the 21 additions and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. For a third commuting imaginary
+      unit $i_3$, write the input as $X+i_3Y$ and its norm as $X^2+Y^2$. Write the
+      coordinates of $X$ and $Y$ as $(a,b,c,d)$ and $(e,f,g,h)$ and denote the norm
+      coordinates by $c_0,c_1,c_2,c_3$. Set $t\coloneqq ad+bc+eh+fg$ and compute
+      $c_3=2t$. Put $p\coloneqq a-d$, $q\coloneqq b+c$, $r\coloneqq e-h$, and $s\coloneqq
+      f+g$. The first coordinate is $c_0=(p+q)(p-q)+(r+s)(r-s)+c_3$. Obtain the
+      two middle coordinates by adding and subtracting $pq+rs$ and $(a+d)(b-c)+(e+h)(f-g)$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002016.lean
+      declaration: Circuits.C002016.correct

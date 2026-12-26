@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001130
+name: Octonion multiplication with 43 products in four quaternion blocks
+slug: octonion-multiplication-with-43-products-in-four-quaternion-blocks
+summary: >-
+  The four quaternion products in the Cayley-Dickson formula share linear forms
+  across the input and output coordinates.
+map: M000017
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as pairs $(a,b)$ and $(c,d)$ of quaternions, and denote quaternion
+    conjugation by a bar. The scalar blocks of their product are $ac-\bar d b$ and
+    $da+b\bar c$. The four terms $ac$, $da$, $b\bar c$, and $-\bar d b$ use 10,
+    11, 11, and 11 scalar products, respectively. Signed coordinate permutations
+    and permutations of the three tensor factors align the linear forms of adjacent
+    blocks. Sharing these forms and transposing the output transformation gives
+    65 linear gates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_2 + y_3),\\
+    m_1 &\coloneqq (x_3 - x_2)(y_2 + y_3),\\
+    m_2 &\coloneqq x_2\,y_1,\\
+    m_3 &\coloneqq (x_0 + x_2)(y_2 - y_1),\\
+    m_4 &\coloneqq (x_3 - x_2)(y_1 - y_0),\\
+    m_5 &\coloneqq (x_0 + x_1)(y_1 - y_0),\\
+    m_6 &\coloneqq (x_3 - x_1)(y_0 + y_3),\\
+    m_7 &\coloneqq x_1\,y_0,\\
+    m_8 &\coloneqq x_3\,y_3,\\
+    m_9 &\coloneqq x_0\,y_2,\\
+    m_{10} &\coloneqq (x_2 + x_3)y_5,\\
+    m_{11} &\coloneqq (x_0 + x_1)y_5,\\
+    m_{12} &\coloneqq (x_3 - x_2)y_4,\\
+    m_{13} &\coloneqq (x_1 - x_0)y_4,\\
+    m_{14} &\coloneqq x_1(y_5 - y_4),\\
+    m_{15} &\coloneqq (x_2 + x_3)y_6,\\
+    m_{16} &\coloneqq (x_0 + x_1)y_6,\\
+    m_{17} &\coloneqq (x_3 - x_2)y_7,\\
+    m_{18} &\coloneqq (x_1 - x_0)y_7,\\
+    m_{19} &\coloneqq x_3(y_7 - y_6),\\
+    m_{20} &\coloneqq (x_3 - x_1)(y_5 + y_7 - y_4 - y_6),\\
+    m_{21} &\coloneqq (x_6 + x_7)y_3,\\
+    m_{22} &\coloneqq (x_4 + x_5)y_3,\\
+    m_{23} &\coloneqq (x_7 - x_6)y_2,\\
+    m_{24} &\coloneqq (x_5 - x_4)y_2,\\
+    m_{25} &\coloneqq x_4(y_2 + y_3),\\
+    m_{26} &\coloneqq (x_6 + x_7)y_1,\\
+    m_{27} &\coloneqq (x_4 + x_5)y_1,\\
+    m_{28} &\coloneqq (x_7 - x_6)y_0,\\
+    m_{29} &\coloneqq (x_5 - x_4)y_0,\\
+    m_{30} &\coloneqq x_7(y_1 - y_0),\\
+    m_{31} &\coloneqq (x_7 - x_4)(y_1 + y_2 + y_3 - y_0),\\
+    m_{32} &\coloneqq (x_7 - x_6)y_7,\\
+    m_{33} &\coloneqq (x_4 + x_5)y_7,\\
+    m_{34} &\coloneqq (x_6 + x_7)y_6,\\
+    m_{35} &\coloneqq (x_5 - x_4)y_6,\\
+    m_{36} &\coloneqq x_4(y_7 - y_6),\\
+    m_{37} &\coloneqq (x_7 - x_6)y_5,\\
+    m_{38} &\coloneqq (x_4 + x_5)y_5,\\
+    m_{39} &\coloneqq (x_6 + x_7)y_4,\\
+    m_{40} &\coloneqq (x_5 - x_4)y_4,\\
+    m_{41} &\coloneqq x_7(y_5 - y_4),\\
+    m_{42} &\coloneqq (x_7 - x_4)(y_5 + y_7 - y_4 - y_6),\\
+    z_0 &= m_9 + m_{41} - m_2 - m_3 - m_5 - m_7 - m_8 - m_{34} - m_{36} - m_{38} - m_{42},\\
+    z_1 &= m_7 + m_8 + m_9 + m_{32} + m_{41} - m_1 - m_2 - m_3 - m_{36} - m_{40} - m_{42},\\
+    z_2 &= m_2 + m_4 + m_6 + m_7 + m_9 + m_{33} - m_8 - m_{36} - m_{39} - m_{41},\\
+    z_3 &= m_0 + m_6 + m_7 + m_{36} + m_{41} - m_2 - m_8 - m_9 - m_{35} - m_{37},\\
+    z_4 &= m_{25} + m_{27} + m_{31} - m_{13} - m_{14} - m_{15} - m_{19} - m_{23} - m_{30},\\
+    z_5 &= m_{11} + m_{17} + m_{25} + m_{29} + m_{31} - m_{14} - m_{19} - m_{21} - m_{30},\\
+    z_6 &= m_{16} + m_{19} + m_{22} - m_{12} - m_{14} - m_{20} - m_{25} - m_{28} - m_{30},\\
+    z_7 &= m_{10} + m_{19} + m_{26} - m_{14} - m_{18} - m_{20} - m_{24} - m_{25} - m_{30}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      Each of the 43 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as pairs $(a,b)$ and $(c,d)$ of quaternions, and denote quaternion
+      conjugation by a bar. The scalar blocks of their product are $ac-\bar d b$
+      and $da+b\bar c$. The four terms $ac$, $da$, $b\bar c$, and $-\bar d b$ use
+      10, 11, 11, and 11 scalar products, respectively. Signed coordinate permutations
+      and permutations of the three tensor factors align the linear forms of adjacent
+      blocks. Sharing these forms and transposing the output transformation gives
+      65 linear gates.

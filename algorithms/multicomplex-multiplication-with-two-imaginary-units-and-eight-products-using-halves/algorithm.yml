@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001712
+name: >-
+  Multicomplex multiplication with two imaginary units and eight products using
+  halves
+slug: >-
+  multicomplex-multiplication-with-two-imaginary-units-and-eight-products-using-halves
+summary: >-
+  Use four products for each complex component and recover the output using half-sums
+  and half-differences.
+map: M001037
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring. Use
+    the ordered basis $1,i_1,i_2,i_1i_2$. Assume that $2$ is invertible. For a coordinate
+    vector $x$, form the pairs $(x_0+x_3,x_1-x_2)$ and $(x_0-x_3,x_1+x_2)$. Apply
+    the same transformation to the other input. Multiply each pair as complex numbers
+    using the four individual products. Recover the four output coordinates by taking
+    half-sums and half-differences of the two complex products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_1 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_3)(y_1 - y_2),\\
+    m_3 &\coloneqq (x_1 - x_2)(y_0 + y_3),\\
+    m_4 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_5 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_6 &\coloneqq (x_0 - x_3)(y_1 + y_2),\\
+    m_7 &\coloneqq (x_1 + x_2)(y_0 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_5,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7,\\
+    z_2 &= \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3,\\
+    z_3 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. Assume that $2$ is invertible. For
+      a coordinate vector $x$, form the pairs $(x_0+x_3,x_1-x_2)$ and $(x_0-x_3,x_1+x_2)$.
+      Apply the same transformation to the other input. Multiply each pair as complex
+      numbers using the four individual products. Recover the four output coordinates
+      by taking half-sums and half-differences of the two complex products.

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002298
+name: Integral cyclic convolution of length four with 8 products
+slug: integral-cyclic-convolution-of-length-four-with-8-products
+summary: >-
+  Signed pair combinations allow products to contribute to several coefficients
+  of the cyclic convolution.
+map: M002406
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+  n: 4
+  r: 0
+  t: 0
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Form the differences of the opposite entries in the first argument and the sums
+    of opposite entries in the second. The total of the second argument is a common
+    factor in three products. Combine the remaining five products with these three
+    to recover the four cyclic sums.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 - x_2)(y_0 + y_2),\\
+    m_1 &\coloneqq (x_1 - x_3)(y_1 + y_2),\\
+    m_2 &\coloneqq (x_0 + x_1 - x_2 - x_3)y_3,\\
+    m_3 &\coloneqq (x_0 - x_3)(y_1 + y_3),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_2 + y_3),\\
+    m_5 &\coloneqq (x_0 + x_1)(y_0 + y_1 + y_2 + y_3),\\
+    m_6 &\coloneqq (x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_7 &\coloneqq x_1(y_0 + y_1 + y_2 + y_3),\\
+    z_0 &= m_2 + m_5 - m_3 - m_4 - m_7,\\
+    z_1 &= m_3 + m_7 - m_1 - m_2,\\
+    z_2 &= m_4 + m_7 - m_0 - m_2,\\
+    z_3 &= m_0 + m_1 + m_2 + m_6 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Form the differences of the opposite entries in the first argument and the
+      sums of opposite entries in the second. The total of the second argument is
+      a common factor in three products. Combine the remaining five products with
+      these three to recover the four cyclic sums.

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001012
+name: >-
+  Cayley-Dickson multiplication after three doublings with paired output coordinates
+slug: cayley-dickson-multiplication-paired-outputs-n3
+summary: >-
+  An output transformation with paired coordinates lowers the gate count for the
+  twenty-six products.
+algorithm: A000830
+file: cayley-dickson-multiplication-paired-outputs-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 164
+    derivation: The 133 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 190
+    derivation: The 26 products and the 164 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 242
+    derivation: >-
+      The 26 products and the 164 additions and subtractions, together with 52 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the coordinates from zero to seven. For each of the first sixteen products,
+      separate the contributions to coordinates zero, one, six, and seven from the
+      contributions to the remaining coordinates. The first part uses eight signed
+      differences or sums of pairs of products. For the second part, transpose a
+      network for the corresponding linear forms in four variables and reuse its
+      intermediate sums for the last ten products. The 102 gates before the products
+      form the linear forms of the decomposition, and the 62 gates after them combine
+      the 26 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001012.lean
+      declaration: Circuits.C001012.correct

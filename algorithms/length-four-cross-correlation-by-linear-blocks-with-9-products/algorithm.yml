@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000463
+name: Length-four cross-correlation by linear blocks with 9 products
+slug: length-four-cross-correlation-by-linear-blocks-with-9-products
+summary: >-
+  A product of differences between linear blocks supplies the mixed terms of the
+  correlation.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Form cubics from the reversed first sequence and the second sequence in its
+    original order. Split each cubic into low and high linear blocks and multiply
+    the two low blocks and the two high blocks. Subtract the product of the block
+    differences from the sum of these two products to recover the mixed terms. Compute
+    every linear block product from its two diagonal products and the product of
+    differences. Reuse the low and high diagonal sums to recover the even coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_0,\\
+    m_1 &\coloneqq x_2\,y_1,\\
+    m_2 &\coloneqq (x_3 - x_2)(y_0 - y_1),\\
+    m_3 &\coloneqq x_1\,y_2,\\
+    m_4 &\coloneqq x_0\,y_3,\\
+    m_5 &\coloneqq (x_1 - x_0)(y_2 - y_3),\\
+    m_6 &\coloneqq (x_3 - x_1)(y_0 - y_2),\\
+    m_7 &\coloneqq (x_2 - x_0)(y_1 - y_3),\\
+    m_8 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_0 + y_3 - y_1 - y_2),\\
+    z_0 &= m_0,\\
+    z_1 &= m_0 + m_1 - m_2,\\
+    z_2 &= m_0 + m_1 + m_3 - m_6,\\
+    z_3 &= m_0 + m_1 + m_3 + m_4 + m_8 - m_2 - m_5 - m_6 - m_7,\\
+    z_4 &= m_1 + m_3 + m_4 - m_7,\\
+    z_5 &= m_3 + m_4 - m_5,\\
+    z_6 &= m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Form cubics from the reversed first sequence and the second sequence in its
+      original order. Split each cubic into low and high linear blocks and multiply
+      the two low blocks and the two high blocks. Subtract the product of the block
+      differences from the sum of these two products to recover the mixed terms.
+      Compute every linear block product from its two diagonal products and the
+      product of differences. Reuse the low and high diagonal sums to recover the
+      even coefficients.

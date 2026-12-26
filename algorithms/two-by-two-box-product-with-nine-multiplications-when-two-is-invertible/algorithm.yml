@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002332
+name: Two-by-two box product with nine multiplications when two is invertible
+slug: two-by-two-box-product-with-nine-multiplications-when-two-is-invertible
+summary: >-
+  Two signed evaluations and two products of a difference with a sum determine the
+  coefficients after grouping terms by the difference of their exponents.
+map: M002263
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Number the four coordinates of either input $x$ from zero in the order $1,p,q,qp$.
+    Set $h(x)\coloneqq x_0+x_1+x_2+x_3$, $j(x)\coloneqq x_0-x_1-x_2+x_3$, and $d(x)\coloneqq
+    x_1-x_2$. The substitutions $p=q=1$ and $p=q=-1$ give the products of the two
+    $h$ values and of the two $j$ values. Half their difference is the sum of the
+    coefficients with odd exponent difference. Split that sum by using $d(a)h(b)$,
+    $h(a)d(b)$, and the four direct products for $p^2$, $q^2$, $qp^2$, and $q^2p$.
+    The additional product $(a_0+a_2)(b_0+b_1)$ separates the coefficients of $1$
+    and $qp$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_1,\\
+    m_1 &\coloneqq x_2\,y_3,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq x_1\,y_1,\\
+    m_4 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_0 + y_3 - y_1 - y_2),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_6 &\coloneqq (x_1 - x_2)(y_0 + y_1 + y_2 + y_3),\\
+    m_7 &\coloneqq (x_0 + x_2)(y_0 + y_1),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_1 - y_2),\\
+    z_0 &= m_0 + m_1 + \tfrac{1}{4}m_4 + \tfrac{1}{2}m_6 + m_7 - \tfrac{1}{4}m_5 - \tfrac{1}{2}m_8,\\
+    z_1 &= m_2 + \tfrac{1}{4}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_8 - m_0 - m_3 - \tfrac{1}{4}m_4,\\
+    z_2 &= m_3,\\
+    z_3 &= m_3 + \tfrac{1}{4}m_5 - m_1 - m_2 - \tfrac{1}{4}m_4 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_8,\\
+    z_4 &= \tfrac{1}{4}m_4 + \tfrac{3}{4}m_5 + \tfrac{1}{2}m_8 - m_0 - m_1 - m_2 - m_3 - \tfrac{1}{2}m_6 - m_7,\\
+    z_5 &= m_0,\\
+    z_6 &= m_2,\\
+    z_7 &= m_1,\\
+    z_8 &= 0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the four coordinates of either input $x$ from zero in the order $1,p,q,qp$.
+      Set $h(x)\coloneqq x_0+x_1+x_2+x_3$, $j(x)\coloneqq x_0-x_1-x_2+x_3$, and
+      $d(x)\coloneqq x_1-x_2$. The substitutions $p=q=1$ and $p=q=-1$ give the products
+      of the two $h$ values and of the two $j$ values. Half their difference is
+      the sum of the coefficients with odd exponent difference. Split that sum by
+      using $d(a)h(b)$, $h(a)d(b)$, and the four direct products for $p^2$, $q^2$,
+      $qp^2$, and $q^2p$. The additional product $(a_0+a_2)(b_0+b_1)$ separates
+      the coefficients of $1$ and $qp$.

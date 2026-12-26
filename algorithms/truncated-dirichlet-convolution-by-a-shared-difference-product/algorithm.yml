@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002427
+name: Truncated Dirichlet convolution by a shared difference product
+slug: truncated-dirichlet-convolution-by-a-shared-difference-product
+summary: >-
+  One product of the second coefficient and a difference contributes to the second
+  and fourth outputs.
+map: M000315
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $a_i$ and $b_i$ denote the input coefficients on indices $1$ through $4$.
+    Form the shared product $t \coloneqq a_2(b_1-b_2)$. The second and fourth outputs
+    are $z_2 \coloneqq t+(a_1+a_2)b_2$ and $z_4 \coloneqq (a_2+a_4)b_1-t+a_1b_4$,
+    respectively. Evaluate the first and third coordinates by their divisor sums.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1(y_0 - y_1),\\
+    m_2 &\coloneqq (x_0 + x_1)y_1,\\
+    m_3 &\coloneqq (x_1 + x_3)y_0,\\
+    m_4 &\coloneqq x_0\,y_2,\\
+    m_5 &\coloneqq x_2\,y_0,\\
+    m_6 &\coloneqq x_0\,y_3,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + m_2,\\
+    z_2 &= m_4 + m_5,\\
+    z_3 &= m_3 + m_6 - m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a_i$ and $b_i$ denote the input coefficients on indices $1$ through $4$.
+      Form the shared product $t \coloneqq a_2(b_1-b_2)$. The second and fourth
+      outputs are $z_2 \coloneqq t+(a_1+a_2)b_2$ and $z_4 \coloneqq (a_2+a_4)b_1-t+a_1b_4$,
+      respectively. Evaluate the first and third coordinates by their divisor sums.

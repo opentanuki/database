@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000325
+name: Biquaternion multiplication with four halvings and signed matrix entries
+slug: biquaternion-multiplication-oriented-matrix-24
+summary: >-
+  The lower left entry of each complex matrix is stored with reversed sign, so the
+  circuit needs no separate negation.
+algorithm: A000050
+file: biquaternion-multiplication-oriented-matrix-24.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 60
+    derivation: >-
+      48 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and four lines scale a single term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: The 24 products and the 60 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      The 24 products and the 56 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A,B,-C,D$ denote the four matrix entries in row order. The diagonal entries
+      of the product are differences of complex products, while the upper right
+      entry and the negative of the lower left entry are sums. Halve one sum in
+      each coordinate pair, and recover its complementary coordinate by subtraction.
+      The 24 gates before the products form the linear forms of the decomposition,
+      and the 36 gates after them combine the 24 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000325.lean
+      declaration: Circuits.C000325.correct

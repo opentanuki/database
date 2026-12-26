@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000601
+name: Four-tap filtering by cyclic convolution and boundary corrections
+slug: four-tap-filtering-by-cyclic-convolution-and-boundary-corrections
+summary: >-
+  A cyclic convolution of length four and four corrections give nine products for
+  four consecutive filter outputs.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the samples from zero through six. Start with the periodic sequence whose
+    first four entries are samples four, five, two, and three. Split the taps into
+    the sums and differences of entries two apart. The sums give a two-product computation,
+    and the differences give a three-product computation. Combine the two parts
+    by taking half their sum and half their difference. Four more products correct
+    the entries where samples zero, one, and six differ from the periodic extension.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_4 + \tfrac{1}{2}y_5),\\
+    m_1 &\coloneqq (x_0 + x_2 - x_1 - x_3)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_4 - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_5),\\
+    m_2 &\coloneqq (x_0 - x_2)(y_4 + y_5 - y_2 - y_3),\\
+    m_3 &\coloneqq (x_1 - x_3)(y_2 + y_5 - y_3 - y_4),\\
+    m_4 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_5 - y_3),\\
+    m_5 &\coloneqq x_0(y_0 - y_4),\\
+    m_6 &\coloneqq x_1(y_1 - y_5),\\
+    m_7 &\coloneqq x_0(y_1 - y_5),\\
+    m_8 &\coloneqq x_3(y_6 - y_2),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_2 + m_5 + m_6 - \tfrac{1}{2}m_4,\\
+    z_1 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + m_7 - \tfrac{1}{2}m_1,\\
+    z_2 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_2,\\
+    z_3 &= \tfrac{1}{2}m_0 + m_8 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the samples from zero through six. Start with the periodic sequence
+      whose first four entries are samples four, five, two, and three. Split the
+      taps into the sums and differences of entries two apart. The sums give a two-product
+      computation, and the differences give a three-product computation. Combine
+      the two parts by taking half their sum and half their difference. Four more
+      products correct the entries where samples zero, one, and six differ from
+      the periodic extension.

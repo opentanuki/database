@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001958
+name: >-
+  Two-by-three times three-by-six matrix multiplication with one shifted pair per
+  extra column
+slug: matrix-multiplication-three-pairs-30-m2-n3-p6
+summary: >-
+  The circuit computes all 12 entries with 30 products and 78 additions or subtractions.
+algorithm: A001717
+file: matrix-multiplication-three-pairs-30-m2-n3-p6.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 6
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 78
+    derivation: 78 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 108
+    derivation: The 30 products and the 78 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 108
+    derivation: >-
+      The 30 products and the 78 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the columns from one. Columns four, five, and six reuse the pairs $(1,2)$,
+      $(1,3)$, and $(2,3)$, respectively. The diagonal product for column $i$ multiplies
+      $x_i$ by $B_{ii}+\sum_{j\ne i}(x_j-B_{ij})$. The six products of shifts are
+      shared across the two rows.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001958.lean
+      declaration: Circuits.C001958.correct

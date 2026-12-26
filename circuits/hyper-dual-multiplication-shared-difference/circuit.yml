@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000510
+name: Hyper-dual multiplication with a shared difference
+slug: hyper-dual-multiplication-shared-difference
+summary: >-
+  Two successive input additions on each side give an eight-product formula with
+  ten additions over every commutative ring.
+algorithm: A000446
+file: hyper-dual-multiplication-shared-difference.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Seven lines combine two terms, one gate each, and one line combines four terms,
+      three gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The eight products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      The eight products and the ten additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the coordinate vectors in the basis $1,\varepsilon_1,\varepsilon_2,\varepsilon_1\varepsilon_2$,
+      and put $u \coloneqq a_0-a_1$ and $v \coloneqq b_0-b_2$. Form $w \coloneqq
+      a_1b_2-uv$ and add it to $a_0(v+b_1)$ and $(u+a_2)b_0$ to recover the two
+      linear coefficients. Reuse $a_1b_2$ in the mixed coordinate, where it is added
+      to $a_2b_1$, $a_0b_3$, and $a_3b_0$. The four gates before the products form
+      the linear forms of the decomposition, and the six gates after them combine
+      the eight products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000510.lean
+      declaration: Circuits.C000510.correct

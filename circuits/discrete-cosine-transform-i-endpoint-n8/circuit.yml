@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000706
+name: Eight-point type-I cosine transform with a shared endpoint average
+slug: discrete-cosine-transform-i-endpoint-n8
+summary: >-
+  Compute the endpoint half-sum once and subtract it from the first input to obtain
+  the half-difference.
+algorithm: A000603
+file: discrete-cosine-transform-i-endpoint-n8.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  n: 8
+assumptions:
+  - {parameter: K, predicate: invertible, value: 6}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      The 34 additions and subtractions, together with nine multiplications by constants
+      other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let the endpoint average be $u := (a_0+a_7)/2$. The signed endpoint contribution
+      to the odd frequencies is $a_0-u$. The interior frequencies use centered cosine
+      coefficients and three scaled differences per block.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000706.lean
+      declaration: Circuits.C000706.correct

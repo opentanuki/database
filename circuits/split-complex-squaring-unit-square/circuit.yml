@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000820
+name: Split-complex squaring on the unit circle
+slug: split-complex-squaring-unit-square
+summary: >-
+  On the unit circle the scalar coefficient is one, so only the mixed product and
+  its double are needed.
+algorithm: A000702
+file: split-complex-squaring-unit-square.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+input_domain:
+  equations:
+    - a0^2 + a1^2 = 1
+  description: The input coordinates have squared sum one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 1
+    derivation: One line multiplies two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 1
+    derivation: One line scales a single term, one gate.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 2
+    derivation: The one product and the one gate.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 1
+    derivation: One line multiplies two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 1
+    derivation: One line scales a single term, one gate.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 2
+    derivation: The one product and the one gate.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $j$ satisfy $j^2=1$, and write the input as $a+bj$. The square is $(a^2+b^2)+2abj$.
+      Under the condition $a^2+b^2=1$, return one as the first coordinate and twice
+      the product of the inputs as the second.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000820.lean
+      declaration: Circuits.C000820.correct

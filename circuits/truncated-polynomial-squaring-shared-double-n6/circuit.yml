@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001394
+name: Truncated squaring through degree five with 12 products
+slug: truncated-polynomial-squaring-shared-double-n6
+summary: >-
+  An integral formula uses 12 products and 8 dyadic gates to compute the first six
+  coefficients of a square.
+algorithm: A000208
+file: truncated-polynomial-squaring-shared-double-n6.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 6
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: Twelve lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Two lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and two lines scale a single term, one gate each. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 20
+    derivation: The twelve products and the eight gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      The twelve products and the six additions and subtractions, together with
+      three multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,c,d,e,f$ for the coefficients in ascending order. Double $a$ and
+      $b$ before forming any mixed products. Use these doubled coefficients in all
+      mixed terms except $cd$, which needs a single doubling after multiplication.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001394.lean
+      declaration: Circuits.C001394.correct

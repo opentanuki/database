@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000993
+name: Cayley-Dickson multiplication after three doublings with 32 products
+slug: cayley-dickson-multiplication-quaternion-pairs-32-n3
+summary: >-
+  Four quaternion multiplications with shared linear forms use 32 products of integer
+  linear combinations.
+algorithm: A000856
+file: cayley-dickson-multiplication-quaternion-pairs-32-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 77
+    derivation: The 58 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 109
+    derivation: The 32 products and the 77 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 123
+    derivation: >-
+      The 32 products and the 77 additions and subtractions, together with fourteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The third doubling expresses the product in terms of four quaternion multiplications.
+      The circuit shares sums and differences across these multiplications, then
+      collects the two quaternion outputs in recursive basis order. The 36 gates
+      before the products form the linear forms of the decomposition, and the 41
+      gates after them combine the 32 products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000993.lean
+      declaration: Circuits.C000993.correct

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001549
+name: Cyclic convolution of length four by two direct coordinates
+slug: cyclic-convolution-of-length-four-by-two-direct-coordinates
+summary: >-
+  The product in the Cayley-Dickson loop algebra after one doubling uses 12 products
+  and 14 gates.
+map: M000014
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    After one doubling, the four loop elements in basis order are the successive
+    powers of $e_1$. For inputs $x$ and $y$, the product has coordinates $z_k \coloneqq
+    \sum_{i+j\equiv k\pmod 4}x_i y_j$. Compute $z_0$ and $z_1$ by direct summation.
+    Multiply the two pairs of opposite differences as complex numbers to get $z_0-z_2$
+    and $z_1-z_3$. Subtract these differences to obtain the last two entries.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_3,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq x_3\,y_1,\\
+    m_4 &\coloneqq x_0\,y_1,\\
+    m_5 &\coloneqq x_1\,y_0,\\
+    m_6 &\coloneqq x_2\,y_3,\\
+    m_7 &\coloneqq x_3\,y_2,\\
+    m_8 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_9 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_{10} &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_{11} &\coloneqq (x_1 - x_3)(y_0 - y_2),\\
+    z_0 &= m_0 + m_1 + m_2 + m_3,\\
+    z_1 &= m_4 + m_5 + m_6 + m_7,\\
+    z_2 &= m_0 + m_1 + m_2 + m_3 + m_9 - m_8,\\
+    z_3 &= m_4 + m_5 + m_6 + m_7 - m_{10} - m_{11}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      After one doubling, the four loop elements in basis order are the successive
+      powers of $e_1$. For inputs $x$ and $y$, the product has coordinates $z_k
+      \coloneqq \sum_{i+j\equiv k\pmod 4}x_i y_j$. Compute $z_0$ and $z_1$ by direct
+      summation. Multiply the two pairs of opposite differences as complex numbers
+      to get $z_0-z_2$ and $z_1-z_3$. Subtract these differences to obtain the last
+      two entries.

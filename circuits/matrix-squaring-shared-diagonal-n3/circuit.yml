@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001692
+name: Three-by-three matrix squaring with a shared diagonal correction
+slug: matrix-squaring-shared-diagonal-n3
+summary: >-
+  The same half-difference corrects two off-diagonal entries and supplies a term
+  shared between two diagonal entries.
+algorithm: A001456
+file: matrix-squaring-shared-diagonal-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: Fourteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      37 lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line combines four terms, three gates. Every weight is
+      among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 56
+    derivation: The fourteen products and the 42 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      The fourteen products and the 42 additions and subtractions, together with
+      two multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The thirteen products in the shifted adjugate are combined with the trace
+      square. A single half-difference suffices because the complementary half-sum
+      can be recovered by adding back one argument.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001692.lean
+      declaration: Circuits.C001692.correct

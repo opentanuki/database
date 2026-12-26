@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000351
+name: Biquaternion squaring with a bicomplex block and 16 products
+slug: biquaternion-squaring-bicomplex-block-16
+summary: >-
+  A bicomplex square supplies two vector coordinates and the initial scalar terms,
+  so the full square uses 16 products.
+algorithm: A000308
+file: biquaternion-squaring-bicomplex-block-16.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: Sixteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, three lines combine three
+      terms, two gates each, and one line combines four terms, three gates. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: The sixteen products and the 23 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      The sixteen products and the 23 additions and subtractions, together with
+      seventeen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $h$ for the central imaginary unit and $z_j \coloneqq a_j+h a_{j+4}$
+      for the four complex coordinates. First square the bicomplex number $z_0+i
+      z_1$, where $i$ is the first quaternion unit. Its scalar term is $z_0^2-z_1^2$,
+      and its other term is $2z_0 z_1$. Subtract $z_2^2$ and $z_3^2$ from the scalar
+      term and compute the remaining vector coordinates as $2z_0 z_j$ for $j=2,3$.
+      The product $(a_0-a_5)(a_4+a_1)$ supplies one vector component after subtraction
+      of the imaginary part of the initial scalar term from twice this product.
+      The corresponding difference of squares uses two linear factors. The last
+      two complex products share the sum of the real and imaginary parts of $z_0$
+      in the three-product identity.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000351.lean
+      declaration: Circuits.C000351.correct

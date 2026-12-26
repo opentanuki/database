@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000322
+name: Dual quaternion multiplication with 30 products and 52 gates
+slug: dual-quaternion-multiplication-shared-sums-30
+summary: The product uses 30 scalar multiplications and 52 gates.
+algorithm: A000280
+file: dual-quaternion-multiplication-shared-sums-30.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      22 lines combine two terms, one gate each, nine lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: The 30 products and the 52 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      The 30 products and the 52 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $p+\varepsilon q$ and $r+\varepsilon s$ for the two inputs. The circuit
+      groups products for $qr$, $ps$, and $pr$ in that order. It recovers the ordinary
+      part from $pr$ and the dual part from $qr+ps$. The sixteen gates before the
+      products form the linear forms of the decomposition, and the 36 gates after
+      them combine the 30 products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000322.lean
+      declaration: Circuits.C000322.correct

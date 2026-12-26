@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000580
+name: >-
+  Length-three cross-correlation by sharing a product between adjacent lags
+slug: linear-cross-correlation-m3-n3-adjacent-transfer
+summary: >-
+  Eight products use three input combinations and four output additions or subtractions.
+algorithm: A000510
+file: linear-cross-correlation-m3-n3-adjacent-transfer.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Five lines combine two terms, one gate each, and one line combines three terms,
+      two gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 15
+    derivation: The eight products and the seven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      The eight products and the seven additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      A single product enters two consecutive lags with opposite signs. The two
+      outer lags and the positive unit lag retain their direct formulas. The three
+      gates before the products form the linear forms of the decomposition, and
+      the four gates after them combine the eight products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000580.lean
+      declaration: Circuits.C000580.correct

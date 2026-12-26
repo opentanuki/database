@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001141
+name: >-
+  Five-point cyclic convolution with a uniform quadratic interpolation rule
+slug: cyclic-convolution-uniform-lift-n5
+summary: >-
+  The same three evaluations in each quadratic product give an integral circuit
+  with eleven products and thirty-nine gates.
+algorithm: A000978
+file: cyclic-convolution-uniform-lift-n5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Eleven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 39
+    derivation: >-
+      31 lines combine two terms, one gate each, and four lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 50
+    derivation: The eleven products and the 39 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 53
+    derivation: >-
+      The eleven products and the 39 additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Work modulo the fifth cyclotomic polynomial in $z$ and write $q \coloneqq
+      z+z^{-1}$. Since $q^2=1-q$ and $z^2=qz-1$, each input has the form $X+zY$
+      with $X$ and $Y$ linear in $q$. Evaluate these expressions at $z=0$ and $z=1$,
+      and take the coefficients of $z$. Multiply the resulting pairs in $q$ by evaluating
+      at $-1$, zero, and infinity. Interpolate at both stages to obtain a lift of
+      the product to five coordinates. For an input $A$, let $a_3$ denote its cubic
+      coefficient and put $U_A \coloneqq A(1)-5a_3$. Define $b_3$ and $U_B$ in the
+      same way for the second input $B$. Choose the lift with coordinate sum $U_A
+      U_B$. The extra products $a_3(U_B+b_3)$ and $(U_A+4a_3)b_3$ together give
+      one fifth of $A(1)B(1)-U_A U_B$ without division. Add their sum to every coordinate
+      to recover the cyclic product. The 22 gates before the products form the linear
+      forms of the decomposition, and the seventeen gates after them combine the
+      eleven products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001141.lean
+      declaration: Circuits.C001141.correct

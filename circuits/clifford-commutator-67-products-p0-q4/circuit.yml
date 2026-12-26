@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001805
+name: >-
+  Clifford commutator in signature (0,4) with 67 products and paired blade forms
+slug: clifford-commutator-67-products-p0-q4
+summary: >-
+  Three diagonal corrections share a sum of the imaginary quaternion coordinates
+  in both inputs and in the transposed output computation.
+algorithm: A001574
+file: clifford-commutator-67-products-p0-q4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 67
+    derivation: >-
+      Each of the 67 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 165
+    derivation: >-
+      106 lines combine two terms, one gate each, sixteen lines combine three terms,
+      two gates each, and nine lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 232
+    derivation: The 67 products and the 165 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 261
+    derivation: >-
+      The 67 products and the 165 additions and subtractions, together with 29 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a+ub+vc+uvd$ denote the representation in the two commuting subalgebras,
+      and let $c_j$ denote the quaternion coordinates of $c$. Write $h_0,h_1,h_2,h_3$
+      for the corrected diagonal forms in the determinant expansion. Set $w\coloneqq
+      c_1+c_2+c_3$ and $r\coloneqq w-c_0$. The form $h_0$ is $w+c_0$. For each positive
+      index $i$, the form $h_i+r$ is a sum or difference of two signed components
+      of $a+c$ and $a-c$. Compute these three combinations and subtract $r$ from
+      each. Use the same construction in both arguments and its transpose for the
+      result. The 74 gates before the products form the linear forms of the decomposition,
+      and the 91 gates after them combine the 67 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001805.lean
+      declaration: Circuits.C001805.correct

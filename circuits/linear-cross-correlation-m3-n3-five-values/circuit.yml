@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000526
+name: Length-three cross-correlation by five evaluations
+slug: linear-cross-correlation-m3-n3-five-values
+summary: Five products yield all five lags when two and three are invertible.
+algorithm: A000461
+file: linear-cross-correlation-m3-n3-five-values.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  m: 3
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      The five products and the eighteen additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Reverse the first triple to obtain the coefficient order of the first quadratic.
+      Reuse each value at minus one to form the corresponding value at minus two.
+      Interpolation returns the lags in increasing order. The ten gates before the
+      products form the linear forms of the decomposition, and the nine gates after
+      them combine the five products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000526.lean
+      declaration: Circuits.C000526.correct

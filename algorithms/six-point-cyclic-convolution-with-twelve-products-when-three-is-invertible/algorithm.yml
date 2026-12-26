@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001040
+name: >-
+  Six-point cyclic convolution with twelve products when three is invertible
+slug: >-
+  six-point-cyclic-convolution-with-twelve-products-when-three-is-invertible
+summary: >-
+  Compute three cyclic convolutions of length three with four products each.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 3}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Group the entries by parity and then by residue modulo three. Convolve the even
+    triples, the odd triples, and their sums. Each dot product equals one third
+    of the sum of the product of the coordinate sums and the three products of matching
+    coordinate differences. Subtracting a product of differences from the dot product
+    gives one cyclic coefficient. Add the first two convolutions to obtain the even
+    output, and subtract this total from the third for the odd output.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_4)(y_0 - y_4),\\
+    m_1 &\coloneqq (x_4 - x_2)(y_4 - y_2),\\
+    m_2 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_3 &\coloneqq (x_0 + x_2 + x_4)(y_0 + y_2 + y_4),\\
+    m_4 &\coloneqq (x_3 - x_1)(y_3 - y_1),\\
+    m_5 &\coloneqq (x_1 - x_5)(y_1 - y_5),\\
+    m_6 &\coloneqq (x_3 - x_5)(y_3 - y_5),\\
+    m_7 &\coloneqq (x_1 + x_3 + x_5)(y_1 + y_3 + y_5),\\
+    m_8 &\coloneqq (x_0 + x_3 - x_1 - x_4)(y_0 + y_3 - y_1 - y_4),\\
+    m_9 &\coloneqq (x_1 + x_4 - x_2 - x_5)(y_1 + y_4 - y_2 - y_5),\\
+    m_{10} &\coloneqq (x_0 + x_3 - x_2 - x_5)(y_0 + y_3 - y_2 - y_5),\\
+    m_{11} &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5),\\
+    z_0 &= \tfrac{1}{3}m_0 + \tfrac{1}{3}m_2 + \tfrac{1}{3}m_3 + \tfrac{1}{3}m_4 + \tfrac{1}{3}m_6 + \tfrac{1}{3}m_7 - \tfrac{2}{3}m_1 - \tfrac{2}{3}m_5,\\
+    z_1 &= \tfrac{2}{3}m_0 + \tfrac{2}{3}m_4 + \tfrac{1}{3}m_9 + \tfrac{1}{3}m_{10} + \tfrac{1}{3}m_{11} - \tfrac{1}{3}m_1 - \tfrac{1}{3}m_2 - \tfrac{1}{3}m_3 - \tfrac{1}{3}m_5 - \tfrac{1}{3}m_6 - \tfrac{1}{3}m_7 - \tfrac{2}{3}m_8,\\
+    z_2 &= \tfrac{1}{3}m_0 + \tfrac{1}{3}m_1 + \tfrac{1}{3}m_3 + \tfrac{1}{3}m_4 + \tfrac{1}{3}m_5 + \tfrac{1}{3}m_7 - \tfrac{2}{3}m_2 - \tfrac{2}{3}m_6,\\
+    z_3 &= \tfrac{2}{3}m_1 + \tfrac{2}{3}m_5 + \tfrac{1}{3}m_8 + \tfrac{1}{3}m_{10} + \tfrac{1}{3}m_{11} - \tfrac{1}{3}m_0 - \tfrac{1}{3}m_2 - \tfrac{1}{3}m_3 - \tfrac{1}{3}m_4 - \tfrac{1}{3}m_6 - \tfrac{1}{3}m_7 - \tfrac{2}{3}m_9,\\
+    z_4 &= \tfrac{1}{3}m_1 + \tfrac{1}{3}m_2 + \tfrac{1}{3}m_3 + \tfrac{1}{3}m_5 + \tfrac{1}{3}m_6 + \tfrac{1}{3}m_7 - \tfrac{2}{3}m_0 - \tfrac{2}{3}m_4,\\
+    z_5 &= \tfrac{2}{3}m_2 + \tfrac{2}{3}m_6 + \tfrac{1}{3}m_8 + \tfrac{1}{3}m_9 + \tfrac{1}{3}m_{11} - \tfrac{1}{3}m_0 - \tfrac{1}{3}m_1 - \tfrac{1}{3}m_3 - \tfrac{1}{3}m_4 - \tfrac{1}{3}m_5 - \tfrac{1}{3}m_7 - \tfrac{2}{3}m_{10}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Group the entries by parity and then by residue modulo three. Convolve the
+      even triples, the odd triples, and their sums. Each dot product equals one
+      third of the sum of the product of the coordinate sums and the three products
+      of matching coordinate differences. Subtracting a product of differences from
+      the dot product gives one cyclic coefficient. Add the first two convolutions
+      to obtain the even output, and subtract this total from the third for the
+      odd output.

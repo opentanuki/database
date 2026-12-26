@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001408
+name: >-
+  Truncated multiplication through degree five with 16 products from crossed pairs
+slug: truncated-polynomial-multiplication-crossed-pairs-16-n6
+summary: >-
+  Crossing the low and high pair sums gives 16 products and 24 additions or subtractions
+  over every commutative ring.
+algorithm: A001215
+file: truncated-polynomial-multiplication-crossed-pairs-16-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Twelve lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and two lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: The sixteen products and the 24 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      The sixteen products and the 24 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The low pair sum at indices zero and one and the difference at indices zero
+      and two determine degrees one and two with three diagonal products. Multiply
+      each low pair sum by the sum at indices three and four of the other input.
+      Multiply the difference at indices two and four of the first input by the
+      degree-one coefficient of the second input. Combine this product with the
+      degree-one coefficient of the first input times the degree-four coefficient
+      of the second input. The difference contributes with opposite signs to degrees
+      four and five. The eight gates before the products form the linear forms of
+      the decomposition, and the sixteen gates after them combine the sixteen products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001408.lean
+      declaration: Circuits.C001408.correct

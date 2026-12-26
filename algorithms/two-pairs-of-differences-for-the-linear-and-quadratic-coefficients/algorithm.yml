@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000450
+name: Two pairs of differences for the linear and quadratic coefficients
+slug: two-pairs-of-differences-for-the-linear-and-quadratic-coefficients
+summary: >-
+  Two products of differences save one multiplication each, and their corrections
+  share an addition.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Multiply the matching coefficients and add the first two diagonal products.
+    Subtract the product of the differences between the constant and linear terms
+    to obtain the linear coefficient. For the quadratic coefficient, include the
+    last diagonal product in the sum and subtract the product of the differences
+    between the constant and quadratic terms. Compute the cubic coefficient directly.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_5 &\coloneqq x_1\,y_2,\\
+    m_6 &\coloneqq x_2\,y_1,\\
+    z_0 &= m_0,\\
+    z_1 &= m_0 + m_1 - m_3,\\
+    z_2 &= m_0 + m_1 + m_2 - m_4,\\
+    z_3 &= m_5 + m_6,\\
+    z_4 &= m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Multiply the matching coefficients and add the first two diagonal products.
+      Subtract the product of the differences between the constant and linear terms
+      to obtain the linear coefficient. For the quadratic coefficient, include the
+      last diagonal product in the sum and subtract the product of the differences
+      between the constant and quadratic terms. Compute the cubic coefficient directly.

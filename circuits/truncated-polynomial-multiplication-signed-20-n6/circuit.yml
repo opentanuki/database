@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001452
+name: Truncated multiplication through degree five with 20 integral products
+slug: truncated-polynomial-multiplication-signed-20-n6
+summary: >-
+  An integral decomposition uses 20 products and 18 additions or subtractions without
+  scalar division.
+algorithm: A001255
+file: truncated-polynomial-multiplication-signed-20-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Two lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, one line combines four terms, three gates, one line combines
+      five terms, four gates, and one line combines six terms, five gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 38
+    derivation: The twenty products and the eighteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 38
+    derivation: >-
+      The twenty products and the eighteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Subtract the coefficient of degree one from the constant coefficient in each
+      input. Subtract the product of these differences from the sum of the first
+      two diagonal products to recover the coefficient of degree one. All other
+      coefficients use their direct formulas. The two gates before the products
+      form the linear forms of the decomposition, and the sixteen gates after them
+      combine the twenty products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001452.lean
+      declaration: Circuits.C001452.correct

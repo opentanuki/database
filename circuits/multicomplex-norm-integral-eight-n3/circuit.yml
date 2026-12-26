@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001990
+name: Multicomplex norm with three imaginary units and eight integral products
+slug: multicomplex-norm-integral-eight-n3
+summary: >-
+  Factor the sum of two squares, then apply an eight-product multiplication using
+  integer coefficients.
+algorithm: A001748
+file: multicomplex-norm-integral-eight-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      23 lines combine two terms, one gate each, and four lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: The eight products and the 31 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: >-
+      The eight products and the 31 additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. For a third commuting imaginary
+      unit $i_3$, write the input as $X+i_3Y$ and its norm as $X^2+Y^2$. Use $X^2+Y^2=(X+i_1Y)(X-i_1Y)$.
+      Write the coordinates of the factors as $a_j$ and $b_j$, respectively. Form
+      the sums and differences of $a_3+a_0$ and $a_2-a_1$, and do the same with
+      $b_3-b_0$ and $b_2+b_1$. Combine the eight products using the shared sum $(a_3+a_0)b_0+(a_2-a_1)b_2$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001990.lean
+      declaration: Circuits.C001990.correct

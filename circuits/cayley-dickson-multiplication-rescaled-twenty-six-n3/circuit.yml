@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000965
+name: Cayley-Dickson multiplication after three doublings with 26 products
+slug: cayley-dickson-multiplication-rescaled-twenty-six-n3
+summary: >-
+  Twenty-six products of linear forms give the eight coordinates when two is invertible.
+algorithm: A000830
+file: cayley-dickson-multiplication-rescaled-twenty-six-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 174
+    derivation: >-
+      167 lines combine two terms, one gate each, one line combines three terms,
+      two gates, and five lines scale a single term, one gate each. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 200
+    derivation: The 26 products and the 174 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 265
+    derivation: >-
+      The 26 products and the 169 additions and subtractions, together with 70 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit reuses sums from the first sixteen product terms in computing
+      the ten remaining terms. Rescaling intermediate values by powers of two folds
+      several separate scaling operations into adjacent additions. The 104 gates
+      before the products form the linear forms of the decomposition, and the 70
+      gates after them combine the 26 products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000965.lean
+      declaration: Circuits.C000965.correct

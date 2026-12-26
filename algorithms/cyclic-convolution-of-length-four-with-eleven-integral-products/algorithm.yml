@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001605
+name: Cyclic convolution of length four with eleven integral products
+slug: cyclic-convolution-of-length-four-with-eleven-integral-products
+summary: >-
+  Two direct coordinates and three products of sums give cyclic convolution of length
+  four with eleven products and sixteen gates.
+map: M000014
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    In basis order, the four loop elements after one doubling are successive powers
+    of $e_1$. For inputs $x$ and $y$, set $z_k \coloneqq \sum_{i+j\equiv k \pmod
+    4} x_i y_j$. Compute $z_0$ and $z_1$ directly. For each input, sum the even
+    entries and the odd entries separately. Adding the products of opposite parities
+    gives $z_1+z_3$, while the product of the two input totals gives the sum of
+    all four coordinates. Subtracting the known entries recovers $z_2$ and $z_3$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_3,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq x_3\,y_1,\\
+    m_4 &\coloneqq x_0\,y_1,\\
+    m_5 &\coloneqq x_1\,y_0,\\
+    m_6 &\coloneqq x_2\,y_3,\\
+    m_7 &\coloneqq x_3\,y_2,\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_9 &\coloneqq (x_0 + x_2)(y_1 + y_3),\\
+    m_{10} &\coloneqq (x_1 + x_3)(y_0 + y_2),\\
+    z_0 &= m_0 + m_1 + m_2 + m_3,\\
+    z_1 &= m_4 + m_5 + m_6 + m_7,\\
+    z_2 &= m_8 - m_0 - m_1 - m_2 - m_3 - m_9 - m_{10},\\
+    z_3 &= m_9 + m_{10} - m_4 - m_5 - m_6 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      In basis order, the four loop elements after one doubling are successive powers
+      of $e_1$. For inputs $x$ and $y$, set $z_k \coloneqq \sum_{i+j\equiv k \pmod
+      4} x_i y_j$. Compute $z_0$ and $z_1$ directly. For each input, sum the even
+      entries and the odd entries separately. Adding the products of opposite parities
+      gives $z_1+z_3$, while the product of the two input totals gives the sum of
+      all four coordinates. Subtracting the known entries recovers $z_2$ and $z_3$.

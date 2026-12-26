@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001602
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 38 separated products
+  and shared forms
+slug: >-
+  three-by-four-by-four-by-four-matrix-multiplication-with-38-separated-products-and-shared-forms
+summary: >-
+  Apply signed changes of basis to terms of the Smirnov decomposition and reuse
+  linear forms on both inputs and the output.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 4
+  p: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Start from the 38-term decomposition of Smirnov for the product of a three-by-four
+    matrix and a four-by-four matrix. When two terms have a common factor, add one
+    of their second factors to the other and apply the inverse transpose change
+    to their third factors. Evaluate the two families of input forms with shared
+    sums and differences. Transpose a third such computation to sum the products
+    into the twelve output entries.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_{11} - x_1)(y_{10} + y_{13} + y_{14} - y_6),\\
+    m_1 &\coloneqq (x_1 + x_9 - x_8)(y_1 + y_3 + y_7 - y_0),\\
+    m_2 &\coloneqq (x_9 + x_{10} - x_5)(y_{10} - y_4),\\
+    m_3 &\coloneqq (x_8 - x_4 - x_6)(y_{11} - y_0),\\
+    m_4 &\coloneqq (x_4 + x_6 - x_0)(y_9 - y_0),\\
+    m_5 &\coloneqq (x_3 + x_{11} - x_2)(y_{11} + y_{12}),\\
+    m_6 &\coloneqq (x_2 + x_7 - x_3)(y_{10} + y_{12}),\\
+    m_7 &\coloneqq (x_1 + x_9 + x_{10})(y_9 - y_4),\\
+    m_8 &\coloneqq (x_9 + x_{10})y_4,\\
+    m_9 &\coloneqq (x_2 + x_7 + x_9 + x_{10} - x_3 - x_5 - x_6)y_{10},\\
+    m_{10} &\coloneqq (x_4 + x_6)y_0,\\
+    m_{11} &\coloneqq (x_3 - x_2)y_{12},\\
+    m_{12} &\coloneqq (x_0 + x_1 + x_2 + x_9 + x_{10} - x_4 - x_6)y_9,\\
+    m_{13} &\coloneqq (x_3 + x_4 + x_6 + x_{11} - x_2 - x_8 - x_{10})y_{11},\\
+    m_{14} &\coloneqq x_{11}(y_{10} + y_{14} - y_6),\\
+    m_{15} &\coloneqq (x_0 + x_3 + x_8 + x_{11} - x_1 - x_9)(y_1 + y_3 - y_0),\\
+    m_{16} &\coloneqq (x_1 + x_9)(y_0 + y_9 - y_1 - y_3 - y_5 - y_7),\\
+    m_{17} &\coloneqq x_1(y_4 + y_{10} + y_{13} + y_{14} - y_5 - y_6),\\
+    m_{18} &\coloneqq (x_4 + x_7 - x_5)y_2,\\
+    m_{19} &\coloneqq (x_4 - x_0)(y_9 - y_1 - y_2),\\
+    m_{20} &\coloneqq x_0(y_0 + y_{13} - y_1),\\
+    m_{21} &\coloneqq x_8(y_3 + y_7 - y_0),\\
+    m_{22} &\coloneqq (x_8 - x_5)(y_2 + y_7),\\
+    m_{23} &\coloneqq (x_0 + x_3 + x_{11})y_{13},\\
+    m_{24} &\coloneqq x_5(y_5 + y_6 - y_4),\\
+    m_{25} &\coloneqq (x_0 + x_7)(y_2 + y_{13}),\\
+    m_{26} &\coloneqq x_5(y_5 - y_2),\\
+    m_{27} &\coloneqq x_{11}(y_{15} - y_7 - y_{12}),\\
+    m_{28} &\coloneqq x_7(y_{14} - y_2 - y_{12}),\\
+    m_{29} &\coloneqq (x_3 + x_{11})(y_0 + y_{11} + y_{13} + y_{15} - y_1 - y_3),\\
+    m_{30} &\coloneqq (x_9 + x_{11} - x_8)y_7,\\
+    m_{31} &\coloneqq (x_8 - x_4)(y_{11} + y_{15} - y_3),\\
+    m_{32} &\coloneqq (x_9 + x_{11} - x_5)(y_7 + y_{10} - y_6),\\
+    m_{33} &\coloneqq x_2(y_8 + y_{12} - y_9),\\
+    m_{34} &\coloneqq x_6(y_0 + y_{10} - y_8),\\
+    m_{35} &\coloneqq x_{10}(y_4 + y_{11} - y_8),\\
+    m_{36} &\coloneqq (x_7 - x_1 - x_3)(y_{10} + y_{13} + y_{14}),\\
+    m_{37} &\coloneqq (x_8 - x_4 - x_7)(y_{15} - y_2),\\
+    z_0 &= m_4 + m_{10} + m_{11} + m_{12} + m_{33} - m_7 - m_8,\\
+    z_1 &= m_4 + m_{10} + m_{12} + m_{14} + m_{23} - m_0 - m_7 - m_8 - m_{17} - m_{20},\\
+    z_2 &= m_0 + m_6 + m_{11} + m_{25} + m_{28} - m_{14} - m_{23} - m_{36},\\
+    z_3 &= m_1 + m_{11} + m_{15} + m_{20} + m_{29} - m_5 - m_{23} - m_{27} - m_{30},\\
+    z_4 &= m_2 + m_6 + m_8 + m_{10} + m_{11} - m_9 - m_{34},\\
+    z_5 &= m_4 + m_{10} + m_{25} + m_{26} - m_{18} - m_{19} - m_{20},\\
+    z_6 &= m_2 + m_6 + m_8 + m_{11} + m_{18} + m_{24} + m_{28} - m_9 - m_{26},\\
+    z_7 &= m_{10} + m_{18} + m_{21} + m_{31} - m_3 - m_{22} - m_{37},\\
+    z_8 &= m_5 + m_8 + m_{10} - m_3 - m_{11} - m_{13} - m_{35},\\
+    z_9 &= m_0 + m_7 + m_8 + m_{17} - m_1 - m_{14} - m_{16} - m_{21},\\
+    z_{10} &= m_2 + m_8 + m_{14} + m_{22} + m_{24} + m_{30} - m_{26} - m_{32},\\
+    z_{11} &= m_5 + m_{10} + m_{21} + m_{27} + m_{30} - m_3 - m_{11} - m_{13}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 38
+    derivation: >-
+      Each of the 38 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Start from the 38-term decomposition of Smirnov for the product of a three-by-four
+      matrix and a four-by-four matrix. When two terms have a common factor, add
+      one of their second factors to the other and apply the inverse transpose change
+      to their third factors. Evaluate the two families of input forms with shared
+      sums and differences. Transpose a third such computation to sum the products
+      into the twelve output entries.

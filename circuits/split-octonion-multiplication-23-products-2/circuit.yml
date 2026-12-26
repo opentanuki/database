@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002627
+name: >-
+  Split octonion multiplication by pairing trilinear terms in 23 products and 57
+  gates
+slug: split-octonion-multiplication-23-products-2
+summary: >-
+  Two transforms of the Zorn coordinates use 15 and 14 gates. The output transform
+  combines the 23 products in 28 gates.
+algorithm: A002357
+file: split-octonion-multiplication-23-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 57
+    derivation: >-
+      39 lines combine two terms, one gate each, three lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: The 23 products and the 57 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: >-
+      The 23 products and the 57 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(\alpha,x,y,\beta)$ and $(\gamma,u,v,\delta)$ in Zorn
+      coordinates. The outputs are $(\alpha\gamma+x\cdot v,\alpha u+\delta x-y\times
+      v,\gamma y+\beta v+x\times u,\beta\delta+y\cdot u)$. Pair the outputs with
+      dual variables to view the product as a trilinear form. For two terms $abc$
+      and $pqr$ with corresponding factors in the same variable groups, take signs
+      $s$ and $t$. The identity $abc+pqr=(a-sp)bc+p(q+tb)r+pb(sc-tr)$ permits changes
+      of the factors when one difference vanishes. Reuse common sums in the three
+      lists of linear forms, and transpose the third list to assemble the output.
+      The 29 gates before the products form the linear forms of the decomposition,
+      and the 28 gates after them combine the 23 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002627.lean
+      declaration: Circuits.C002627.correct

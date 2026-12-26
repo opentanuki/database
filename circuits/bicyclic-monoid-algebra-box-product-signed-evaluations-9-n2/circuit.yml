@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002601
+name: Two-by-two box product with nine multiplications when two is invertible
+slug: bicyclic-monoid-algebra-box-product-signed-evaluations-9-n2
+summary: >-
+  Two signed evaluations and two products of a difference with a sum determine the
+  coefficients after grouping terms by the difference of their exponents.
+algorithm: A002332
+file: bicyclic-monoid-algebra-box-product-signed-evaluations-9-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Nine lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 29
+    derivation: The twenty combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 38
+    derivation: The nine products and the 29 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      The nine products and the 29 additions and subtractions, together with five
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the four coordinates of either input $x$ from zero in the order $1,p,q,qp$.
+      Set $h(x)\coloneqq x_0+x_1+x_2+x_3$, $j(x)\coloneqq x_0-x_1-x_2+x_3$, and
+      $d(x)\coloneqq x_1-x_2$. The substitutions $p=q=1$ and $p=q=-1$ give the products
+      of the two $h$ values and of the two $j$ values. Half their difference is
+      the sum of the coefficients with odd exponent difference. Split that sum by
+      using $d(a)h(b)$, $h(a)d(b)$, and the four direct products for $p^2$, $q^2$,
+      $qp^2$, and $q^2p$. The additional product $(a_0+a_2)(b_0+b_1)$ separates
+      the coefficients of $1$ and $qp$. The twelve gates before the products form
+      the linear forms of the decomposition, and the seventeen gates after them
+      combine the nine products into the output coordinates. Some partial sums of
+      products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002601.lean
+      declaration: Circuits.C002601.correct

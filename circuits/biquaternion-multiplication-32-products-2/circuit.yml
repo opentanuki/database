@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001892
+name: Biquaternion multiplication with 32 products and 58 gates
+slug: biquaternion-multiplication-32-products-2
+summary: >-
+  Eight products in the central subalgebra share input sums and differences across
+  both components.
+algorithm: A001659
+file: biquaternion-multiplication-32-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      32 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and six lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: The 32 products and the 58 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      The 32 products and the 58 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i,j,k$ be the quaternion units, and let $h$ denote the central square
+      root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,i,-hj,-hk,h,hi,j,k)$. Then
+      $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis a biquaternion is a split
+      quaternion over $R[H]$. Apply an eight-product formula to the split quaternions.
+      The two components of each input require six additions or subtractions apiece.
+      For $a+Hb$ and $c+Hd$, use the four products in $(ac-bd)+H(ad+bc)$. Combining
+      the two sets of components with shared partial sums takes 34 further gates.
+      The 24 gates before the products form the linear forms of the decomposition,
+      and the 34 gates after them combine the 32 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001892.lean
+      declaration: Circuits.C001892.correct

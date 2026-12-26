@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001069
+name: >-
+  Quaternion group convolution with 12 quotient products and 16 quaternion products
+slug: quaternion-group-algebra-multiplication-split-12-16
+summary: >-
+  When two is invertible, 28 products and 50 dyadic gates suffice for quaternion
+  group convolution.
+algorithm: A000917
+file: quaternion-group-algebra-multiplication-split-12-16.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 50
+    derivation: >-
+      50 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: The 28 products and the 50 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 86
+    derivation: >-
+      The 28 products and the 50 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $z$ denote the central element of order two. Pair each representative
+      $g$ in $1,i,j,k$ with $zg$, and take the sum and difference of the coefficients
+      in each pair. The four differences multiply as quaternions, and the four sums
+      multiply in the Klein four-group algebra. Write each vector of sums as two
+      blocks of length two. Evaluate the cyclic convolutions of corresponding blocks,
+      and a third cyclic convolution of the two block sums. A half-sum and a subtraction
+      recover each output pair. The twenty gates before the products form the linear
+      forms of the decomposition, and the 30 gates after them combine the 28 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001069.lean
+      declaration: Circuits.C001069.correct

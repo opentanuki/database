@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001600
+name: Seven products in the Kantor double on one generator
+slug: seven-products-in-the-kantor-double-on-one-generator
+summary: >-
+  Split the first and last input coefficients into sums and differences, and use
+  five products for the alternating terms.
+map: M000490
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Over a field of characteristic zero, use the basis $1,u,\bar{1},\bar{u}$ for
+    the Grassmann generator $u$. Write the two inputs as $(a,b,c,d)$ and $(e,f,g,h)$.
+    For the two middle coordinates, form $t\coloneqq(a+c)(e-f)+cf$. They are $(a+b+c)e-t$
+    and $t-a(e-f-g)$. Reuse $cf$ in the last coordinate. Let $P\coloneqq(a+d)(e+h)$
+    and $Q\coloneqq(a-d)(e-h)$. The first coordinate is $(P+Q)/2$, and the last
+    is $(P-Q)/2+bg-cf$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 - y_1),\\
+    m_1 &\coloneqq x_2\,y_1,\\
+    m_2 &\coloneqq x_1\,y_2,\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2)y_0,\\
+    m_4 &\coloneqq x_0(y_0 - y_1 - y_2),\\
+    m_5 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_6 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6,\\
+    z_1 &= m_3 - m_0 - m_1,\\
+    z_2 &= m_0 + m_1 - m_4,\\
+    z_3 &= m_2 + \tfrac{1}{2}m_5 - m_1 - \tfrac{1}{2}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Over a field of characteristic zero, use the basis $1,u,\bar{1},\bar{u}$ for
+      the Grassmann generator $u$. Write the two inputs as $(a,b,c,d)$ and $(e,f,g,h)$.
+      For the two middle coordinates, form $t\coloneqq(a+c)(e-f)+cf$. They are $(a+b+c)e-t$
+      and $t-a(e-f-g)$. Reuse $cf$ in the last coordinate. Let $P\coloneqq(a+d)(e+h)$
+      and $Q\coloneqq(a-d)(e-h)$. The first coordinate is $(P+Q)/2$, and the last
+      is $(P-Q)/2+bg-cf$.

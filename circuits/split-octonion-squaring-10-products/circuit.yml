@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000607
+name: Split octonion squaring on the unit sphere with ten products
+slug: split-octonion-squaring-10-products
+summary: >-
+  On the Euclidean unit sphere three squared differences give the sum of the diagonal
+  entries of the square.
+algorithm: A000535
+file: split-octonion-squaring-10-products.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 + a4^2 + a5^2 + a6^2 + a7^2 = 1
+  description: The sum of squares of the eight input coordinates is one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: Ten lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Seven lines combine two terms, one gate each, and one line combines four terms,
+      three gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 20
+    derivation: The ten products and the ten gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: Ten lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Seven lines combine two terms, one gate each, and one line combines four terms,
+      three gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 20
+    derivation: The ten products and the ten gates.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the scalar entries of a Zorn vector matrix, and let
+      $u$ and $v$ denote its off-diagonal vectors. With $s \coloneqq a+b$, the two
+      vector entries of the square are $su$ and $sv$. Let $h \coloneqq 1-(u-v)\cdot(u-v)$
+      and $t \coloneqq s(a-b)$. By the sphere equation, $h$ is the sum of the two
+      diagonal entries and $t$ is their difference. The circuit recovers them by
+      halving $h+t$ and $h-t$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000607.lean
+      declaration: Circuits.C000607.correct

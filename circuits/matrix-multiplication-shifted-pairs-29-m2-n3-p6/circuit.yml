@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001933
+name: >-
+  Two-by-three times three-by-six matrix multiplication with 29 quadratic products
+slug: matrix-multiplication-shifted-pairs-29-m2-n3-p6
+summary: >-
+  The circuit computes all 12 entries with 29 products and 90 additions or subtractions.
+algorithm: A001695
+file: matrix-multiplication-shifted-pairs-29-m2-n3-p6.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 6
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      Each of the 29 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 90
+    derivation: 90 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 119
+    derivation: The 29 products and the 90 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 119
+    derivation: >-
+      The 29 products and the 90 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: Theorem 3, Case 2, pp. 5-6 of the preprint arXiv:1904.07683
+  - role: construction
+    derivation: >-
+      The circuit computes seven products of shifts once for both rows. Each row
+      requires seven shifted products, three diagonal products, and one product
+      for the final column. The diagonal factors reuse the shifted row entries from
+      the first three pairs. The fourth column in Rosowski's ordering becomes the
+      sixth column here, and the fifth and sixth columns become the fourth and fifth.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001933.lean
+      declaration: Circuits.C001933.correct

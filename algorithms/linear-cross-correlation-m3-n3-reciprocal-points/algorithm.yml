@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000517
+name: Length-three cross-correlation using reciprocal evaluation points
+slug: linear-cross-correlation-m3-n3-reciprocal-points
+summary: >-
+  Two negative reciprocal points share a linear form in each input and give a five-product
+  construction when six is invertible.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Assume that six is invertible. Reverse the first input, and let each triple
+    $(a,b,c)$ represent the quadratic $F(t) \coloneqq a+bt+ct^2$. Put $s \coloneqq
+    F(1)$ and $h \coloneqq s/3-b$. The linear forms $h+c$ and $h+a$ equal $F(-2)/3$
+    and $4F(-1/2)/3$, respectively. Multiply corresponding forms for the two triples,
+    then interpolate from these two values, the value at one, and the two endpoint
+    coefficients. The resulting coefficients give the correlations in order of increasing
+    lag.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2\,y_0,\\
+    m_1 &\coloneqq x_0\,y_2,\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    m_3 &\coloneqq (\tfrac{4}{3}x_0 + \tfrac{1}{3}x_2 - \tfrac{2}{3}x_1)(\tfrac{1}{3}y_0 + \tfrac{4}{3}y_2 - \tfrac{2}{3}y_1),\\
+    m_4 &\coloneqq (\tfrac{1}{3}x_0 + \tfrac{4}{3}x_2 - \tfrac{2}{3}x_1)(\tfrac{4}{3}y_0 + \tfrac{1}{3}y_2 - \tfrac{2}{3}y_1),\\
+    z_0 &= m_0,\\
+    z_1 &= \tfrac{3}{2}m_0 + \tfrac{2}{9}m_2 + \tfrac{1}{2}m_3 - m_1 - m_4,\\
+    z_2 &= \tfrac{5}{9}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 - \tfrac{3}{2}m_0 - \tfrac{3}{2}m_1,\\
+    z_3 &= \tfrac{3}{2}m_1 + \tfrac{2}{9}m_2 + \tfrac{1}{2}m_4 - m_0 - m_3,\\
+    z_4 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that six is invertible. Reverse the first input, and let each triple
+      $(a,b,c)$ represent the quadratic $F(t) \coloneqq a+bt+ct^2$. Put $s \coloneqq
+      F(1)$ and $h \coloneqq s/3-b$. The linear forms $h+c$ and $h+a$ equal $F(-2)/3$
+      and $4F(-1/2)/3$, respectively. Multiply corresponding forms for the two triples,
+      then interpolate from these two values, the value at one, and the two endpoint
+      coefficients. The resulting coefficients give the correlations in order of
+      increasing lag.

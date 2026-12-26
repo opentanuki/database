@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001422
+name: Clifford product in signature (0,2) with 10 products
+slug: clifford-product-in-signature-0-2-with-10-products
+summary: >-
+  The four output coordinates require 10 products of linear forms and 21 dyadic
+  gates.
+map: M000327
+tags: [bilinear-complexity]
+parameters:
+  p: 0
+  q: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $x$, $y$, and $z$ have coordinates in the basis $1,e_1,e_2,e_1e_2$. Define
+    $F(x,y,z)\coloneqq \langle (xy)z\rangle_0$, where the brackets denote the scalar
+    part. The coefficient of the scalar coordinate of $z$ gives the scalar part
+    of $xy$, and the three remaining coefficients give the negatives of its nonscalar
+    coordinates. Collecting these coefficients after decomposing $F$ into products
+    of linear forms gives the program.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_1 &\coloneqq (x_0 + x_3)(y_1 + y_2),\\
+    m_2 &\coloneqq x_3\,y_3,\\
+    m_3 &\coloneqq (x_1 + x_3)(y_2 + y_3),\\
+    m_4 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_5 &\coloneqq (x_1 + x_2)(y_0 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 + y_1),\\
+    m_7 &\coloneqq x_2\,y_0,\\
+    m_8 &\coloneqq x_0\,y_1,\\
+    m_9 &\coloneqq x_1\,y_2,\\
+    z_0 &= m_6 + m_9 - m_0 - m_2 - m_7 - m_8,\\
+    z_1 &= m_2 + m_5 + m_8 + m_9 - m_3 - m_7,\\
+    z_2 &= m_1 + m_2 + m_7 + m_9 - m_3 - m_8,\\
+    z_3 &= m_4 + m_7 + m_8 + m_9 - m_2 - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $x$, $y$, and $z$ have coordinates in the basis $1,e_1,e_2,e_1e_2$. Define
+      $F(x,y,z)\coloneqq \langle (xy)z\rangle_0$, where the brackets denote the
+      scalar part. The coefficient of the scalar coordinate of $z$ gives the scalar
+      part of $xy$, and the three remaining coefficients give the negatives of its
+      nonscalar coordinates. Collecting these coefficients after decomposing $F$
+      into products of linear forms gives the program.

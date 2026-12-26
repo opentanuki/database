@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000894
+name: Clifford product in signature (0,3) with 16 products
+slug: clifford-product-volume-pair-16-p0-q3
+summary: >-
+  Two quaternion multiplications give the eight blade coordinates using 16 products
+  when two is invertible.
+algorithm: A000763
+file: clifford-product-volume-pair-16-p0-q3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 74
+    derivation: >-
+      62 lines combine two terms, one gate each, and four lines combine four terms,
+      three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: The sixteen products and the 74 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 118
+    derivation: >-
+      The sixteen products and the 74 additions and subtractions, together with
+      28 multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit evaluates each input at the two signs of the central volume element.
+      Each of the two resulting quaternion multiplications uses 8 products of linear
+      forms. Half-sums and half-differences then recover the blade coordinates.
+      The 44 gates before the products form the linear forms of the decomposition,
+      and the 30 gates after them combine the sixteen products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000894.lean
+      declaration: Circuits.C000894.correct

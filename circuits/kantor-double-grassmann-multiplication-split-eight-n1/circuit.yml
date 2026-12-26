@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001854
+name: Eight products with paired sums in the Kantor double on one generator
+slug: kantor-double-grassmann-multiplication-split-eight-n1
+summary: Eight products and ten gates.
+algorithm: A001621
+file: kantor-double-grassmann-multiplication-split-eight-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Seven lines combine two terms, one gate each, and one line combines four terms,
+      three gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The eight products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      The eight products and the ten additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Over a field of characteristic zero, use the basis $1,u,\bar{1},\bar{u}$ for
+      the Grassmann generator $u$. Write the two inputs as $(a,b,c,d)$ and $(e,f,g,h)$.
+      The two middle coordinates are $af+be$ and $ag+ce$. Let $P\coloneqq(a+d)(e+h)$
+      and $Q\coloneqq(a-d)(e-h)$. The first coordinate is $(P+Q)/2$, and the last
+      is $(P-Q)/2+bg-cf$. The four gates before the products form the linear forms
+      of the decomposition, and the six gates after them combine the eight products
+      into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001854.lean
+      declaration: Circuits.C001854.correct

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000480
+name: Five products per cross product with shared input sums
+slug: five-products-per-cross-product-with-shared-input-sums
+summary: >-
+  Both cross products use the same pair of partial sums of their common vector.
+map: M000219
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $a$ be the common vector, and let $b$ be either of the two other vectors.
+    Define $p \coloneqq a_0 b_1$ and $u \coloneqq (a_0+a_2)(b_1+b_2)-p$. Subtract
+    $u$ from $(a_0+a_1+a_2)b_2$ and from $a_2(b_0+b_1+b_2)$ to obtain the first
+    and second coordinates, respectively. The third coordinate is $p-a_1 b_0$, so
+    each cross product takes five multiplications.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_1,\\
+    m_1 &\coloneqq x_1\,y_0,\\
+    m_2 &\coloneqq (x_0 + x_2)(y_1 + y_2),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2)y_2,\\
+    m_4 &\coloneqq x_2(y_0 + y_1 + y_2),\\
+    m_5 &\coloneqq x_0\,y_4,\\
+    m_6 &\coloneqq x_1\,y_3,\\
+    m_7 &\coloneqq (x_0 + x_2)(y_4 + y_5),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2)y_5,\\
+    m_9 &\coloneqq x_2(y_3 + y_4 + y_5),\\
+    z_0 &= m_0 + m_3 - m_2,\\
+    z_1 &= m_0 + m_4 - m_2,\\
+    z_2 &= m_0 - m_1,\\
+    z_3 &= m_5 + m_8 - m_7,\\
+    z_4 &= m_5 + m_9 - m_7,\\
+    z_5 &= m_5 - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a$ be the common vector, and let $b$ be either of the two other vectors.
+      Define $p \coloneqq a_0 b_1$ and $u \coloneqq (a_0+a_2)(b_1+b_2)-p$. Subtract
+      $u$ from $(a_0+a_1+a_2)b_2$ and from $a_2(b_0+b_1+b_2)$ to obtain the first
+      and second coordinates, respectively. The third coordinate is $p-a_1 b_0$,
+      so each cross product takes five multiplications.

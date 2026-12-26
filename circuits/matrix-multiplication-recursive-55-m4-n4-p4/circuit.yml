@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001876
+name: Four-by-four matrix multiplication with 55 separated products
+slug: matrix-multiplication-recursive-55-m4-n4-p4
+summary: In all 55 products and 99 gates.
+algorithm: A001643
+file: matrix-multiplication-recursive-55-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 55
+    derivation: >-
+      Each of the 55 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 99
+    derivation: >-
+      53 lines combine two terms, one gate each, seventeen lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 154
+    derivation: The 55 products and the 99 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 154
+    derivation: >-
+      The 55 products and the 99 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000612
+      locator: pp. 381-388
+  - role: construction
+    derivation: >-
+      The 40 gates before the products form the linear forms of the decomposition,
+      and the 59 gates after them combine the 55 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001876.lean
+      declaration: Circuits.C001876.correct

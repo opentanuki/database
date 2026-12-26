@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000271
+name: Bicomplex multiplication with eight products and a shared correction
+slug: bicomplex-multiplication-with-eight-products-and-a-shared-correction
+summary: >-
+  Eight products and a shared sum give all four coordinates without division by
+  two.
+map: M001030
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the input coordinates as $a_0,a_1,a_2,a_3$ and $b_0,b_1,b_2,b_3$. In the
+    first input form $p \coloneqq a_3+a_0$ and $q \coloneqq a_2-a_1$, and in the
+    second form $u \coloneqq b_3-b_0$ and $x \coloneqq b_2+b_1$. The program uses
+    these four forms together with $p+q$, $p-q$, $u+x$, and $u-x$ as factors. The
+    sum $t \coloneqq pb_0+qb_2$ gives two intermediate values, $t-(a_2-a_0)x$ and
+    $t+(a_3-a_1)u$. Two pairs of outputs share these intermediate values, and the
+    remaining corrections use only integer weights.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2 + x_3 - x_1)(y_2 + y_3),\\
+    m_1 &\coloneqq x_1(y_3 - y_0 - y_1 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_3 - x_2)(y_0 + y_1),\\
+    m_3 &\coloneqq (x_2 - x_0)(y_1 + y_2),\\
+    m_4 &\coloneqq (x_0 + x_3)y_0,\\
+    m_5 &\coloneqq (x_2 - x_1)y_2,\\
+    m_6 &\coloneqq (x_3 - x_1)(y_3 - y_0),\\
+    m_7 &\coloneqq x_0(y_1 + y_2 + y_3 - y_0),\\
+    z_0 &= m_1 + m_4 + m_6 - m_5,\\
+    z_1 &= m_4 + m_5 + m_6 + m_7 - m_0,\\
+    z_2 &= m_4 + m_5 - m_1 - m_2 - m_3,\\
+    z_3 &= m_3 + m_4 + m_7 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the input coordinates as $a_0,a_1,a_2,a_3$ and $b_0,b_1,b_2,b_3$. In
+      the first input form $p \coloneqq a_3+a_0$ and $q \coloneqq a_2-a_1$, and
+      in the second form $u \coloneqq b_3-b_0$ and $x \coloneqq b_2+b_1$. The program
+      uses these four forms together with $p+q$, $p-q$, $u+x$, and $u-x$ as factors.
+      The sum $t \coloneqq pb_0+qb_2$ gives two intermediate values, $t-(a_2-a_0)x$
+      and $t+(a_3-a_1)u$. Two pairs of outputs share these intermediate values,
+      and the remaining corrections use only integer weights.

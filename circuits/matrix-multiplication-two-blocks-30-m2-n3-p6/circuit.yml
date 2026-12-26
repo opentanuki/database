@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001917
+name: >-
+  Two-by-three times three-by-six matrix multiplication with two blocks of 15 products
+slug: matrix-multiplication-two-blocks-30-m2-n3-p6
+summary: >-
+  The circuit computes all 12 entries with 30 products and 79 additions or subtractions.
+algorithm: A001681
+file: matrix-multiplication-two-blocks-30-m2-n3-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 79
+    derivation: >-
+      79 lines combine two terms, one gate each. Changing the sign of an output
+      is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 109
+    derivation: The 30 products and the 79 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 109
+    derivation: >-
+      The 30 products and the 79 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Eleven additions or subtractions form the shared left factors. For each block,
+      15 more form the right factors, and 19 combine the products into the six entries
+      of the result. The output sums are obtained by transposing the circuit for
+      the 15 linear forms on the dual of a block. The 41 gates before the products
+      form the linear forms of the decomposition, and the 38 gates after them combine
+      the 30 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001917.lean
+      declaration: Circuits.C001917.correct

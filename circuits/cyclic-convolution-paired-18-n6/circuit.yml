@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001142
+name: Six-point cyclic convolution with 18 products from opposite pairs
+slug: cyclic-convolution-paired-18-n6
+summary: Eighteen products and 30 gates.
+algorithm: A000979
+file: cyclic-convolution-paired-18-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Eighteen lines combine two terms, one gate each, and six lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 48
+    derivation: The eighteen products and the 30 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      The eighteen products and the 30 additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The twelve gates before the products form the linear forms of the decomposition,
+      and the eighteen gates after them combine the eighteen products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001142.lean
+      declaration: Circuits.C001142.correct

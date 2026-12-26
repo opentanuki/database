@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001764
+name: >-
+  Eleven products and sixteen gates for hyperbolic quaternion multiplication
+slug: >-
+  eleven-products-and-sixteen-gates-for-hyperbolic-quaternion-multiplication
+summary: >-
+  Separating the first pair of coordinates into a sum and a difference saves one
+  product in a four-block decomposition.
+map: M001065
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the inputs as $x$ and $y$ in the basis $1,i,j,k$, with the scalar at index
+    zero. Split each input into the pairs at indices $(0,1)$ and $(2,3)$. On the
+    first pair, use the half-sum and half-difference of $(x_0+x_1)(y_0+y_1)$ and
+    $(x_0-x_1)(y_0-y_1)$, which requires two invertible. In each of the other three
+    blocks, three products of linear forms recover both coordinates. Accumulate
+    terms with equal or opposite coefficients together before forming the outputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_2 &\coloneqq x_0(y_2 + y_3),\\
+    m_3 &\coloneqq (x_0 + x_1)y_3,\\
+    m_4 &\coloneqq (x_0 - x_1)y_2,\\
+    m_5 &\coloneqq x_2(y_0 + y_1),\\
+    m_6 &\coloneqq x_3(y_0 - y_1),\\
+    m_7 &\coloneqq (x_2 + x_3)y_0,\\
+    m_8 &\coloneqq x_2\,y_3,\\
+    m_9 &\coloneqq x_3\,y_2,\\
+    m_{10} &\coloneqq (x_2 + x_3)(y_2 + y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + m_{10} - m_8 - m_9,\\
+    z_1 &= \tfrac{1}{2}m_0 + m_8 - \tfrac{1}{2}m_1 - m_9,\\
+    z_2 &= m_2 + m_7 - m_3 - m_6,\\
+    z_3 &= m_2 + m_7 - m_4 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $x$ and $y$ in the basis $1,i,j,k$, with the scalar at
+      index zero. Split each input into the pairs at indices $(0,1)$ and $(2,3)$.
+      On the first pair, use the half-sum and half-difference of $(x_0+x_1)(y_0+y_1)$
+      and $(x_0-x_1)(y_0-y_1)$, which requires two invertible. In each of the other
+      three blocks, three products of linear forms recover both coordinates. Accumulate
+      terms with equal or opposite coefficients together before forming the outputs.

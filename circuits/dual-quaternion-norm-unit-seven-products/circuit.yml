@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000628
+name: Dual quaternion norm on the unit sphere with seven products
+slug: dual-quaternion-norm-unit-seven-products
+summary: >-
+  Group the first two coordinate pairs to compute the difference of squared lengths
+  and twice the inner product.
+algorithm: A000554
+file: dual-quaternion-norm-unit-seven-products.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 + a4^2 + a5^2 + a6^2 + a7^2 = 1
+  description: The eight coordinates of the input have squared sum one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: Seven lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Ten lines combine two terms, one gate each, and two lines combine five terms,
+      four gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The seven products and the eighteen gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: Seven lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Ten lines combine two terms, one gate each, and two lines combine five terms,
+      four gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The seven products and the eighteen gates.
+evidence:
+  - role: construction
+    derivation: >-
+      The program combines the contributions from the first two indices in three
+      products. It uses a difference of squares and a product of input coordinates
+      at each remaining index. The squared lengths sum to one, so the program recovers
+      the first squared length from their difference.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000628.lean
+      declaration: Circuits.C000628.correct

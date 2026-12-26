@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000806
+name: Pauli algebra multiplication with 32 products and 58 gates
+slug: pauli-algebra-multiplication-with-32-products-and-58-gates
+summary: >-
+  A split-quaternion formula uses eight products over the central subalgebra, sharing
+  the same input forms for both components.
+map: M001216
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $e_1,e_2,e_3$ be the Pauli generators, with subscripts in increasing order
+    denoting products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{1},-e_{2},-e_{123},e_{3},-e_{23},-e_{13})$.
+    Then $i^2=-1$, $j^2=1$, and $ij=k=-ji$. The central element $h$ satisfies $h^2=-1$.
+    The inputs can thus be written as split quaternions with coefficients in $R[h]$.Use
+    an eight-product split-quaternion decomposition, with six sums or differences
+    on each side. Apply the same forms to both components of each coefficient, so
+    that the eight products in $R[h]$ need 24 input gates. For each pair $a+hb$
+    and $c+hd$, use the four products in $(ac-bd)+h(ad+bc)$. Reusing partial sums
+    of the products in each component gives the eight output coordinates with 34
+    more gates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3(y_0 - y_3),\\
+    m_1 &\coloneqq x_3(y_4 + y_7),\\
+    m_2 &\coloneqq x_4(y_0 - y_3),\\
+    m_3 &\coloneqq x_4(y_4 + y_7),\\
+    m_4 &\coloneqq x_1(y_1 + y_2),\\
+    m_5 &\coloneqq x_1(y_5 - y_6),\\
+    m_6 &\coloneqq x_6(y_1 + y_2),\\
+    m_7 &\coloneqq x_6(y_5 - y_6),\\
+    m_8 &\coloneqq (x_0 + x_3 - x_1 - x_2)y_1,\\
+    m_9 &\coloneqq (x_0 + x_3 - x_1 - x_2)y_6,\\
+    m_{10} &\coloneqq (x_4 + x_6 - x_5 - x_7)y_1,\\
+    m_{11} &\coloneqq (x_4 + x_6 - x_5 - x_7)y_6,\\
+    m_{12} &\coloneqq (x_0 + x_3)(y_3 - y_1),\\
+    m_{13} &\coloneqq (x_0 + x_3)(y_4 + y_6),\\
+    m_{14} &\coloneqq (x_4 - x_7)(y_3 - y_1),\\
+    m_{15} &\coloneqq (x_4 - x_7)(y_4 + y_6),\\
+    m_{16} &\coloneqq (x_0 + x_2 - x_1 - x_3)y_0,\\
+    m_{17} &\coloneqq (x_0 + x_2 - x_1 - x_3)y_7,\\
+    m_{18} &\coloneqq (x_5 + x_6 - x_4 - x_7)y_0,\\
+    m_{19} &\coloneqq (x_5 + x_6 - x_4 - x_7)y_7,\\
+    m_{20} &\coloneqq (x_1 - x_2)(y_0 - y_2),\\
+    m_{21} &\coloneqq (x_1 - x_2)(y_5 + y_7),\\
+    m_{22} &\coloneqq (x_5 + x_6)(y_0 - y_2),\\
+    m_{23} &\coloneqq (x_5 + x_6)(y_5 + y_7),\\
+    m_{24} &\coloneqq (x_0 - x_1)(y_0 + y_3 - y_1 - y_2),\\
+    m_{25} &\coloneqq (x_0 - x_1)(y_4 + y_6 - y_5 - y_7),\\
+    m_{26} &\coloneqq (x_6 - x_7)(y_0 + y_3 - y_1 - y_2),\\
+    m_{27} &\coloneqq (x_6 - x_7)(y_4 + y_6 - y_5 - y_7),\\
+    m_{28} &\coloneqq (x_3 - x_2)(y_0 + y_1 - y_2 - y_3),\\
+    m_{29} &\coloneqq (x_3 - x_2)(y_4 + y_5 + y_6 + y_7),\\
+    m_{30} &\coloneqq (x_4 - x_5)(y_0 + y_1 - y_2 - y_3),\\
+    m_{31} &\coloneqq (x_4 - x_5)(y_4 + y_5 + y_6 + y_7),\\
+    z_0 &= m_0 + m_3 + m_4 + m_7 + m_{16} + m_{19} + m_{20} - m_{23},\\
+    z_1 &= m_0 + m_3 + m_4 + m_7 + m_8 + m_{11} + m_{20} - m_{23} - m_{28} - m_{31},\\
+    z_2 &= m_0 + m_3 + m_4 + m_7 + m_{12} + m_{16} + m_{19} + m_{27} - m_{15} - m_{24},\\
+    z_3 &= m_0 + m_3 + m_4 + m_7 + m_8 + m_{11} + m_{12} - m_{15},\\
+    z_4 &= m_2 + m_5 + m_{10} + m_{13} + m_{14} - m_1 - m_6 - m_9,\\
+    z_5 &= m_2 + m_5 + m_{13} + m_{14} + m_{18} - m_1 - m_6 - m_{17} - m_{25} - m_{26},\\
+    z_6 &= m_1 + m_6 + m_9 + m_{21} + m_{22} + m_{30} - m_2 - m_5 - m_{10} - m_{29},\\
+    z_7 &= m_1 + m_6 + m_{17} + m_{21} + m_{22} - m_2 - m_5 - m_{18}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with subscripts in increasing order
+      denoting products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{1},-e_{2},-e_{123},e_{3},-e_{23},-e_{13})$.
+      Then $i^2=-1$, $j^2=1$, and $ij=k=-ji$. The central element $h$ satisfies
+      $h^2=-1$. The inputs can thus be written as split quaternions with coefficients
+      in $R[h]$.Use an eight-product split-quaternion decomposition, with six sums
+      or differences on each side. Apply the same forms to both components of each
+      coefficient, so that the eight products in $R[h]$ need 24 input gates. For
+      each pair $a+hb$ and $c+hd$, use the four products in $(ac-bd)+h(ad+bc)$.
+      Reusing partial sums of the products in each component gives the eight output
+      coordinates with 34 more gates.

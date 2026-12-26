@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002560
+name: Dual quaternion squaring with three direct vector products
+slug: dual-quaternion-squaring-12-products
+summary: >-
+  Three direct vector products and nine mixed products give the square with twelve
+  multiplications and thirty-five additions.
+algorithm: A002292
+file: dual-quaternion-squaring-12-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: Twelve lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 35
+    derivation: >-
+      The 25 combinations of k terms cost k - 1 gates each, and one further gate
+      scale terms or change signs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 47
+    derivation: The twelve products and the 35 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      The twelve products and the 34 additions and subtractions, together with six
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the input as $p+\varepsilon q$, where $p\coloneqq(x,y,z,w)$ and $q\coloneqq(s,u,v,t)$.
+      The three vector coordinates of $p^2$ use the products $2xy$, $2xz$, and $2xw$.
+      Replace $u$ by $g\coloneqq u-2y$ in the first signed pair and form the additional
+      product $y(2g+y)$. For the dual vector coordinates, subtract products with
+      opposite signs in each pair of factors and correct the first coordinate by
+      $4xy$. In the last pair, use the factors $x+z+w$ and $x+z-w$ with the respective
+      right factors $s+v+t+x-w$ and $s+v-t-z$. The sum of the two products differs
+      from $2(x+z)(s+v)+2wt$ by $x^2-z^2-w^2$, so both scalar coordinates follow
+      by integer linear combinations.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002560.lean
+      declaration: Circuits.C002560.correct

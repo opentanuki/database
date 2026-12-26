@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000534
+name: >-
+  Five evaluations and a quadratic residue for length-four cross-correlation
+slug: >-
+  five-evaluations-and-a-quadratic-residue-for-length-four-cross-correlation
+summary: >-
+  Five scalar evaluations and three products modulo a quadratic determine the seven
+  correlation values.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Use the reversed first input and the second input as coefficient lists of two
+    cubics in the variable x. Multiply their leading coefficients and their values
+    at zero, one, minus one, and two. Reduce both cubics modulo x squared minus
+    two, then compute the constant and linear coefficients of the residue product
+    with three scalar products. Interpolate the even coefficients first and use
+    them to recover the odd coefficients. Only two and three need to be invertible.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_0,\\
+    m_1 &\coloneqq x_0\,y_3,\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_3 - x_0 - x_2)(y_0 + y_2 - y_1 - y_3),\\
+    m_4 &\coloneqq (8x_0 + 4x_1 + 2x_2 + x_3)(y_0 + 2y_1 + 4y_2 + 8y_3),\\
+    m_5 &\coloneqq (2x_1 + x_3)(y_0 + 2y_2),\\
+    m_6 &\coloneqq (2x_0 + x_2)(y_1 + 2y_3),\\
+    m_7 &\coloneqq (2x_0 + 2x_1 + x_2 + x_3)(y_0 + y_1 + 2y_2 + 2y_3),\\
+    z_0 &= m_0,\\
+    z_1 &= 2m_2 + \tfrac{1}{6}m_4 + m_5 - \tfrac{1}{2}m_0 - 4m_1 - \tfrac{2}{3}m_3 - 2m_7,\\
+    z_2 &= 2m_1 + m_2 + m_3 - \tfrac{3}{2}m_0 - \tfrac{1}{2}m_5 - m_6,\\
+    z_3 &= \tfrac{3}{4}m_0 + 6m_1 + \tfrac{1}{2}m_6 + \tfrac{5}{2}m_7 - 2m_2 - \tfrac{1}{4}m_4 - m_5,\\
+    z_4 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_5 + m_6 - 3m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3,\\
+    z_5 &= \tfrac{1}{2}m_2 + \tfrac{1}{6}m_3 + \tfrac{1}{12}m_4 - \tfrac{1}{4}m_0 - 2m_1 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7,\\
+    z_6 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the reversed first input and the second input as coefficient lists of
+      two cubics in the variable x. Multiply their leading coefficients and their
+      values at zero, one, minus one, and two. Reduce both cubics modulo x squared
+      minus two, then compute the constant and linear coefficients of the residue
+      product with three scalar products. Interpolate the even coefficients first
+      and use them to recover the odd coefficients. Only two and three need to be
+      invertible.

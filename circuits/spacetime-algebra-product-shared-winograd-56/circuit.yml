@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001386
+name: Spacetime multiplication with 56 products and shared Winograd sums
+slug: spacetime-algebra-product-shared-winograd-56
+summary: >-
+  Moving selected matrix sums before the quaternion transforms lets several scalar
+  matrix products share them.
+algorithm: A001058
+file: spacetime-algebra-product-shared-winograd-56.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      Each of the 56 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 256
+    derivation: >-
+      The 228 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 312
+    derivation: The 56 products and the 256 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 352
+    derivation: >-
+      The 56 products and the 256 additions and subtractions, together with 40 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      For each blade, write its subscript as the increasing list of its generator indices. Set $i\coloneqq\gamma_{012}$, $j\coloneqq\gamma_{013}$, and $k\coloneqq ij$. These three elements generate a quaternion subalgebra. Set $u\coloneqq\gamma_1$ and $v\coloneqq\gamma_0$. They commute with this subalgebra and satisfy $u^2=-1$, $v^2=1$, and $vu=-uv$.
+
+      Write the input as $a+ub+vc+uvd$ with quaternion coefficients $a,b,c,d$. Its matrix has first row $(a+c,d-b)$ and second row $(d+b,a-c)$. The two products agree under this identification, and the four coefficients are recovered by half-sums and half-differences of the diagonal and off-diagonal entries.
+
+      Apply the eight-product quaternion identity to the matrix entries and group corresponding terms into eight products of two-by-two scalar matrices. Use the Winograd formula for each of these products.
+
+      Write a left matrix in row order as $(a,b,c,d)$ and a right matrix as $(e,f,g,h)$. For the Winograd products set $A\coloneqq c+d$ and $E\coloneqq f-e$. The other left sums are $B\coloneqq A-a$, $d-B$, and $b-B$. The right sums are $F\coloneqq h-E$, $F-e$, and $F-g$. Because the quaternion forms are linear, the sums $A$ and $E$ may be taken either before or after these forms. The output uses the corresponding transposed calculation, with the upper-right entry initially represented by its difference from the lower-right entry. The 144 gates before the products form the linear forms of the decomposition, and the 112 gates after them combine the 56 products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001386.lean
+      declaration: Circuits.C001386.correct

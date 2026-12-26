@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001060
+name: Five-point cyclic convolution with 19 products from rectangles
+slug: cyclic-convolution-rectangles-19-n5
+summary: >-
+  Combining opposite corners of 6 rectangles gives 19 products and 27 additions
+  or subtractions.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Start from the coordinate products $a_i b_j$ with output vectors $e_{i+j}$,
+    where the indices are taken modulo five. For two positions $(i,j)$ and $(k,l)$,
+    let $w$ and $st w$ be their current output vectors for signs $s,t \in \{1,-1\}$.
+    Use $(a_i+s a_k)(b_j+t b_l)$ with output vector $w$. Subtract $tw$ and $sw$
+    from the vectors at $(i,l)$ and $(k,j)$, respectively, to cancel the extra terms.
+    Repeat this operation on unused positions, then accumulate the output vectors
+    by sharing partial sums.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_1)(y_0 - y_4),\\
+    m_1 &\coloneqq (x_3 - x_4)(y_0 - y_4),\\
+    m_2 &\coloneqq (x_0 - x_1)(y_2 - y_3),\\
+    m_3 &\coloneqq (x_2 - x_3)(y_1 - y_2),\\
+    m_4 &\coloneqq (x_2 - x_3)(y_3 - y_4),\\
+    m_5 &\coloneqq (x_0 - x_4)(y_1 - y_2),\\
+    m_6 &\coloneqq x_0\,y_2,\\
+    m_7 &\coloneqq x_0\,y_4,\\
+    m_8 &\coloneqq x_1\,y_0,\\
+    m_9 &\coloneqq x_1\,y_1,\\
+    m_{10} &\coloneqq x_1\,y_3,\\
+    m_{11} &\coloneqq x_2\,y_0,\\
+    m_{12} &\coloneqq x_2\,y_1,\\
+    m_{13} &\coloneqq x_2\,y_3,\\
+    m_{14} &\coloneqq x_3\,y_2,\\
+    m_{15} &\coloneqq x_3\,y_4,\\
+    m_{16} &\coloneqq x_4\,y_0,\\
+    m_{17} &\coloneqq x_4\,y_1,\\
+    m_{18} &\coloneqq x_4\,y_3,\\
+    z_0 &= m_0 + m_7 + m_8 + m_{13} + m_{14} + m_{17},\\
+    z_1 &= m_5 + m_6 + m_8 + m_{13} + m_{15} + m_{17} - m_4,\\
+    z_2 &= m_6 + m_9 + m_{11} + m_{15} + m_{18},\\
+    z_3 &= m_1 + m_6 + m_{10} + m_{12} + m_{15} + m_{16} - m_2,\\
+    z_4 &= m_7 + m_{10} + m_{12} + m_{14} + m_{16} - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Each of the nineteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Start from the coordinate products $a_i b_j$ with output vectors $e_{i+j}$,
+      where the indices are taken modulo five. For two positions $(i,j)$ and $(k,l)$,
+      let $w$ and $st w$ be their current output vectors for signs $s,t \in \{1,-1\}$.
+      Use $(a_i+s a_k)(b_j+t b_l)$ with output vector $w$. Subtract $tw$ and $sw$
+      from the vectors at $(i,l)$ and $(k,j)$, respectively, to cancel the extra
+      terms. Repeat this operation on unused positions, then accumulate the output
+      vectors by sharing partial sums.

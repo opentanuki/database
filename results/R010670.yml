@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R010670
+map: M001366
+domain: D000014
+assumptions:
+  - {parameter: beta, predicate: equal, value: -1}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: upper-bound
+value: 6
+statement: >-
+  For every prime $p > 3$ with $p \equiv 3 \pmod 4$ and for $\beta = -1$, a straight-line
+  program computes multiplication in $\mathbb{F}_p[u]/(u^2 - \beta)$ with $6$ operations
+  in all.
+status: established
+review: accepted
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit C000230 computes the map, and counting its lines under the rules
+      of straight-line programs gives $6$ for total operations, which the linter
+      recomputes from the circuit file.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000230.lean
+      declaration: Circuits.C000230.correct
+      notes: The theorem proves that the circuit computes the map.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: results/PairingQuadraticExtensionFields/R010670/Main.lean
+      declaration: PairingQuadraticExtensionFields.R010670.main
+  - role: proof
+    derivation: >-
+      For $\beta = -1$, multiplication in $\mathbb{F}_p[u]/(u^2 - \beta)$ in the
+      basis $1, u$ and complex multiplication over $\mathbb{F}_p$ in the basis $1,
+      i$ have the same coordinates, since both are multiplication in $\mathbb{F}_p[x]/(x^2
+      + 1)$, as the equivalence recorded on map M001366 with map M001015 states.
+      Lean proves that the two Lean definitions agree, so result R010376 holds for
+      this map as well.
+dependencies: [R010376]
+tags: [lean]

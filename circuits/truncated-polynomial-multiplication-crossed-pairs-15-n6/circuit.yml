@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001402
+name: >-
+  Truncated multiplication through degree five with 15 products from crossed pairs
+slug: truncated-polynomial-multiplication-crossed-pairs-15-n6
+summary: >-
+  Crossing the low and high pair sums gives 15 products and 25 additions or subtractions
+  over every commutative ring.
+algorithm: A001210
+file: truncated-polynomial-multiplication-crossed-pairs-15-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Fifteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, one line combines four terms, three gates, and one line combines
+      five terms, four gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: The fifteen products and the 25 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      The fifteen products and the 25 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The low pair sum at indices zero and one and the difference at indices zero
+      and two determine degrees one and two with three diagonal products. Multiply
+      each low pair sum by the sum at indices three and four of the other input.
+      Combine the difference at indices two and four of each input with the degree-one
+      coefficient of the other input. The sum of these two products contributes
+      to both degrees four and five, and degree four also reuses the full coefficient
+      of degree three. The ten gates before the products form the linear forms of
+      the decomposition, and the fifteen gates after them combine the fifteen products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001402.lean
+      declaration: Circuits.C001402.correct

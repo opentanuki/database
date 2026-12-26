@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001768
+name: Three-by-four by four-by-four matrix multiplication with 36 products
+slug: matrix-multiplication-waksman-boundary-m3-n4-p4
+summary: In all 36 products and 116 gates.
+algorithm: A001540
+file: matrix-multiplication-waksman-boundary-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 116
+    derivation: >-
+      104 lines combine two terms, one gate each, and six lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 152
+    derivation: The 36 products and the 116 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 164
+    derivation: >-
+      The 36 products and the 116 additions and subtractions, together with twelve
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000565
+      locator: pp. 360-361
+  - role: construction
+    derivation: >-
+      The program computes the map with 36 products, 116 additions and subtractions,
+      and twelve multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001768.lean
+      declaration: Circuits.C001768.correct

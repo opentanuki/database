@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001221
+name: Direct two-by-two matrix addition with truncation length one
+slug: matrix-addition-over-truncated-polynomial-rings-0-products-d1-n2
+summary: Add corresponding constant coefficients of the two matrices.
+algorithm: A001046
+file: matrix-addition-over-truncated-polynomial-rings-0-products-d1-n2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  d: 1
+  n: 2
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 0
+    derivation: No line multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: The four gates alone.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      The four additions and subtractions, with no multiplication by a constant
+      other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      In $R[t]/(t)$ each entry has only its constant coefficient. The basis of matrix
+      units lists these four coefficients in row order. Each output entry adds the
+      two coefficients in the same position, so four additions suffice.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001221.lean
+      declaration: Circuits.C001221.correct

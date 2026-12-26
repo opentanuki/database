@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001727
+name: Trionion multiplication with seven products and seven additions
+slug: trionion-multiplication-grouped-seven
+summary: >-
+  Grouping the terms of the middle coordinate saves two products while preserving
+  the number of gates.
+algorithm: A001500
+file: trionion-multiplication-grouped-seven.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Four lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line scales a single term, one gate. Every weight is among
+      $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The seven products and the seven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      The seven products and the six additions and subtractions, together with five
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a,b,c$ and $d,e,f$ be the coordinates in the basis $1,U,V$. The $U$ coordinate
+      factors as $(a+2c)e+b(d-2f)$, and the $V$ coordinate is $af+cd$. Form $ad-6be-2cf$
+      by tripling $be$ before doubling it in the subtraction. The two gates before
+      the products form the linear forms of the decomposition, and the five gates
+      after them combine the seven products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001727.lean
+      declaration: Circuits.C001727.correct

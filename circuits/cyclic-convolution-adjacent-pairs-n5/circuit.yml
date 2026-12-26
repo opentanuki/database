@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001230
+name: Five-point cyclic convolution with five adjacent output pairs
+slug: cyclic-convolution-adjacent-pairs-n5
+summary: >-
+  Three preliminary additions or subtractions per input and five shared triples
+  of products yield the five cyclic coefficients.
+algorithm: A001055
+file: cyclic-convolution-adjacent-pairs-n5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Eight lines combine two terms, one gate each, six lines combine three terms,
+      two gates each, and two lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 46
+    derivation: The twenty products and the 26 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      The twenty products and the 26 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For input coordinates $a_i$ and $b_i$, form the differences $a_0-a_1$, $a_3-a_4$,
+      $b_1-b_2$, and $b_0-b_4$. Reuse two differences to form $a_2-a_3+a_4$ and
+      $b_1-b_2+b_3$. Group fifteen products into five signed sums of three terms,
+      one for each pair of adjacent output coordinates in cyclic order. Add each
+      sum to both coordinates of its pair. The other five products supply corrections
+      at indices zero, two, and four. The six gates before the products form the
+      linear forms of the decomposition, and the twenty gates after them combine
+      the twenty products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001230.lean
+      declaration: Circuits.C001230.correct

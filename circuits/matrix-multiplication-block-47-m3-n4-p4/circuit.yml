@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001806
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 47 separated products
+slug: matrix-multiplication-block-47-m3-n4-p4
+summary: In all 47 products and 47 gates.
+algorithm: A001575
+file: matrix-multiplication-block-47-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 47
+    derivation: >-
+      Each of the 47 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 47
+    derivation: >-
+      Ten lines combine two terms, one gate each, eleven lines combine four terms,
+      three gates each, and one line combines five terms, four gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: The 47 products and the 47 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: >-
+      The 47 products and the 47 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000612
+      locator: pp. 381-388
+  - role: construction
+    derivation: >-
+      The eight gates before the products form the linear forms of the decomposition,
+      and the 39 gates after them combine the 47 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001806.lean
+      declaration: Circuits.C001806.correct

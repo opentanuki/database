@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000506
+name: Endpoint correction for the outer windows of a three-tap filter
+slug: endpoint-correction-for-the-outer-windows-of-a-three-tap-filter
+summary: >-
+  A single product involving the middle sample supplies corrections to both outer
+  windows.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  r: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    In the first and last windows, sum the endpoint samples and multiply each sum
+    by its outermost tap. Correct both products with the middle sample times the
+    difference between the first and last taps. Add the remaining middle-tap terms,
+    and compute the central window directly.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + y_2),\\
+    m_1 &\coloneqq x_2(y_2 + y_4),\\
+    m_2 &\coloneqq (x_0 - x_2)y_2,\\
+    m_3 &\coloneqq x_1\,y_1,\\
+    m_4 &\coloneqq x_0\,y_1,\\
+    m_5 &\coloneqq x_1\,y_2,\\
+    m_6 &\coloneqq x_2\,y_3,\\
+    m_7 &\coloneqq x_1\,y_3,\\
+    z_0 &= m_0 + m_3 - m_2,\\
+    z_1 &= m_4 + m_5 + m_6,\\
+    z_2 &= m_1 + m_2 + m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      In the first and last windows, sum the endpoint samples and multiply each
+      sum by its outermost tap. Correct both products with the middle sample times
+      the difference between the first and last taps. Add the remaining middle-tap
+      terms, and compute the central window directly.

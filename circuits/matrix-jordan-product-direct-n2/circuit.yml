@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002603
+name: Jordan product of square matrices of order two
+slug: matrix-jordan-product-direct-n2
+summary: Twelve products and ten gates.
+algorithm: A002334
+file: matrix-jordan-product-direct-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Two lines combine three terms, two gates each, and two lines combine four
+      terms, three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: The twelve products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      The twelve products and the ten additions and subtractions, together with
+      twelve multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Evaluate the two orders of ordinary matrix multiplication and average their
+      corresponding entries. Count coincident scalar products only once. Each product
+      multiplies a coordinate of each input, and the ten gates after the products
+      combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002603.lean
+      declaration: Circuits.C002603.correct

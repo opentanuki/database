@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001874
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 43 separated products
+  and paired inner indices
+slug: matrix-multiplication-inner-blocks-43-m3-n4-p4
+summary: In all 43 products and 85 gates.
+algorithm: A001641
+file: matrix-multiplication-inner-blocks-43-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      Each of the 43 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 85
+    derivation: >-
+      41 lines combine two terms, one gate each, five lines combine three terms,
+      two gates each, three lines combine four terms, three gates each, five lines
+      combine five terms, four gates each, and one line combines six terms, five
+      gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 128
+    derivation: The 43 products and the 85 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 128
+    derivation: >-
+      The 43 products and the 85 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000504
+      locator: pp. 30-36
+  - role: construction
+    derivation: >-
+      The 34 gates before the products form the linear forms of the decomposition,
+      and the 51 gates after them combine the 43 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001874.lean
+      declaration: Circuits.C001874.correct

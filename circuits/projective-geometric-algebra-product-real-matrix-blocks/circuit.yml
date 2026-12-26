@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000895
+name: Projective geometric algebra product by real matrix blocks
+slug: projective-geometric-algebra-product-real-matrix-blocks
+summary: In all 96 products and 128 gates.
+algorithm: A000764
+file: projective-geometric-algebra-product-real-matrix-blocks.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      Each of the 96 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 128
+    derivation: >-
+      80 lines combine two terms, one gate each, and sixteen lines combine four
+      terms, three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 224
+    derivation: The 96 products and the 128 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 256
+    derivation: >-
+      The 96 products and the 128 additions and subtractions, together with 32 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The 32 gates before the products form the linear forms of the decomposition,
+      and the 96 gates after them combine the 96 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000895.lean
+      declaration: Circuits.C000895.correct

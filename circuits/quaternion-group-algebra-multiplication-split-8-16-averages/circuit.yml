@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000963
+name: Quaternion group convolution by halving shared sums
+slug: quaternion-group-algebra-multiplication-split-8-16-averages
+summary: >-
+  When two is invertible, 24 products and 58 dyadic gates suffice for quaternion
+  group convolution.
+algorithm: A000828
+file: quaternion-group-algebra-multiplication-split-8-16-averages.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      52 lines combine two terms, one gate each, and six lines scale a single term,
+      one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: The 24 products and the 58 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: >-
+      The 24 products and the 52 additions and subtractions, together with six multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $z$ denote the central element of order two. Pair each representative
+      $g$ in $1,i,j,k$ with $zg$, and take the sum and difference of the coefficients
+      in each pair. The four differences multiply as quaternions, and the four sums
+      multiply in the Klein four-group algebra. Write each vector of sums as two
+      blocks of length two. Taking sums and differences of these blocks reduces
+      the Klein group product to two cyclic convolutions of length two. Use four
+      scalar products for each of these convolutions. At each inverse step, add
+      the two values before dividing by two. A subtraction then recovers the second
+      coefficient, so each pair needs only one halving. The 24 gates before the
+      products form the linear forms of the decomposition, and the 34 gates after
+      them combine the 24 products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000963.lean
+      declaration: Circuits.C000963.correct

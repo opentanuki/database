@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002020
+name: >-
+  Hyperbolic quaternion multiplication with seven products and twenty-four gates
+slug: hyperbolic-quaternion-multiplication-odd-seven
+summary: >-
+  Four signed forms with an odd number of negative coordinates give a symmetric
+  part, and three products correct its orientation.
+algorithm: A001777
+file: hyperbolic-quaternion-multiplication-odd-seven.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Sixteen lines combine two terms, one gate each, and four lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 31
+    derivation: The seven products and the 24 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 51
+    derivation: >-
+      The seven products and the 24 additions and subtractions, together with twenty
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$ and $y$ in the basis $1,i,j,k$, starting at index zero, and suppose
+      that two is invertible. Use the four sign vectors $s$ with $s_0=1$ and $s_1s_2s_3=-1$.
+      For each vector, put $p_s\coloneqq(s\cdot x)(s\cdot y)$. The average of the
+      four vectors $p_s s$ gives the correct scalar coordinate. For each cyclic
+      triple $(i,j,k)$ in $(1,2,3)$, add $2x_j y_k$ to coordinate $i$ of this average.
+      Halving two of the signed forms of $y$ lets the scalar coordinate share an
+      intermediate sum with two other outputs. The fourteen gates before the products
+      form the linear forms of the decomposition, and the ten gates after them combine
+      the seven products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002020.lean
+      declaration: Circuits.C002020.correct

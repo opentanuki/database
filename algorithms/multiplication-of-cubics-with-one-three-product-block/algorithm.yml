@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000504
+name: Multiplication of cubics with one three-product block
+slug: multiplication-of-cubics-with-one-three-product-block
+summary: >-
+  A split into two linear blocks gives the seven coefficients of a product of cubics
+  with 11 scalar products.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Split each cubic into low and high blocks of two coefficients. Multiply the
+    two low blocks, the two high blocks, and the two differences between the blocks.
+    Subtract the last product from the sum of the first two to recover the cross
+    terms. Multiply the two low blocks by subtracting the product of their coefficient
+    differences from the sum of their diagonal products to obtain the middle coefficient.
+    Reuse this diagonal sum in the coefficient of degree two and evaluate the other
+    two block products directly.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq x_3\,y_3,\\
+    m_5 &\coloneqq x_2\,y_3,\\
+    m_6 &\coloneqq x_3\,y_2,\\
+    m_7 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_8 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_9 &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_{10} &\coloneqq (x_1 - x_3)(y_0 - y_2),\\
+    z_0 &= m_0,\\
+    z_1 &= m_0 + m_1 - m_2,\\
+    z_2 &= m_0 + m_1 + m_3 - m_7,\\
+    z_3 &= m_0 + m_1 + m_5 + m_6 - m_2 - m_9 - m_{10},\\
+    z_4 &= m_1 + m_3 + m_4 - m_8,\\
+    z_5 &= m_5 + m_6,\\
+    z_6 &= m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Split each cubic into low and high blocks of two coefficients. Multiply the
+      two low blocks, the two high blocks, and the two differences between the blocks.
+      Subtract the last product from the sum of the first two to recover the cross
+      terms. Multiply the two low blocks by subtracting the product of their coefficient
+      differences from the sum of their diagonal products to obtain the middle coefficient.
+      Reuse this diagonal sum in the coefficient of degree two and evaluate the
+      other two block products directly.

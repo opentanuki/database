@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000785
+name: >-
+  Length-four cyclic convolution from parity sums and eight coordinate products
+slug: >-
+  length-four-cyclic-convolution-from-parity-sums-and-eight-coordinate-products
+summary: >-
+  Four products of parity sums complement eight coordinate products to give the
+  convolution in twenty-six operations.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Add the even coordinates together and the odd coordinates together in each input.
+    The difference between the even and odd diagonal sums contributes with opposite
+    signs to the two even outputs. Compute the first odd output directly, then subtract
+    it from the sum of the two mixed products of parity sums.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_2\,y_2,\\
+    m_2 &\coloneqq x_1\,y_1,\\
+    m_3 &\coloneqq x_3\,y_3,\\
+    m_4 &\coloneqq x_0\,y_1,\\
+    m_5 &\coloneqq x_1\,y_0,\\
+    m_6 &\coloneqq x_2\,y_3,\\
+    m_7 &\coloneqq x_3\,y_2,\\
+    m_8 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_9 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_{10} &\coloneqq (x_0 + x_2)(y_1 + y_3),\\
+    m_{11} &\coloneqq (x_1 + x_3)(y_0 + y_2),\\
+    z_0 &= m_0 + m_1 + m_8 - m_2 - m_3,\\
+    z_1 &= m_4 + m_5 + m_6 + m_7,\\
+    z_2 &= m_2 + m_3 + m_9 - m_0 - m_1,\\
+    z_3 &= m_{10} + m_{11} - m_4 - m_5 - m_6 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Add the even coordinates together and the odd coordinates together in each
+      input. The difference between the even and odd diagonal sums contributes with
+      opposite signs to the two even outputs. Compute the first odd output directly,
+      then subtract it from the sum of the two mixed products of parity sums.

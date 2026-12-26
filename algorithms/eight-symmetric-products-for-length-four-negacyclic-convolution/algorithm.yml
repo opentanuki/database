@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002419
+name: Eight symmetric products for length-four negacyclic convolution
+slug: eight-symmetric-products-for-length-four-negacyclic-convolution
+summary: >-
+  Matching linear forms on the two inputs give eight products, and three shared
+  sums recover all coefficients when two is invertible.
+map: M000311
+tags: [bilinear-complexity]
+parameters:
+  c: -1
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write each input in increasing powers of $x$ as $a,b,c,d$. Use the forms $d$,
+    $b-c$, $b$, $a-b-c-d$, $a-b+c+d$, $a-c$, $a-d$, and $a+c$. Number the products
+    of matching forms from zero as $p_i$. Set $h\coloneqq p_0+p_5/2$ and $k\coloneqq
+    p_7+2h$. The combinations $p_4/2-k/2$ and $p_2-p_3/2$ contribute to the first
+    two output coefficients. The last two use the shared term $p_2+k/2$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_3,\\
+    m_1 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_2 &\coloneqq x_1\,y_1,\\
+    m_3 &\coloneqq (x_0 - x_1 - x_2 - x_3)(y_0 - y_1 - y_2 - y_3),\\
+    m_4 &\coloneqq (x_0 + x_2 + x_3 - x_1)(y_0 + y_2 + y_3 - y_1),\\
+    m_5 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_6 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_7 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    z_0 &= m_2 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + m_6 - m_0 - m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_7,\\
+    z_1 &= m_0 + m_2 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4,\\
+    z_2 &= m_2 + \tfrac{1}{2}m_7 - m_0 - \tfrac{1}{2}m_5,\\
+    z_3 &= m_0 + m_2 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 - m_1 - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write each input in increasing powers of $x$ as $a,b,c,d$. Use the forms $d$,
+      $b-c$, $b$, $a-b-c-d$, $a-b+c+d$, $a-c$, $a-d$, and $a+c$. Number the products
+      of matching forms from zero as $p_i$. Set $h\coloneqq p_0+p_5/2$ and $k\coloneqq
+      p_7+2h$. The combinations $p_4/2-k/2$ and $p_2-p_3/2$ contribute to the first
+      two output coefficients. The last two use the shared term $p_2+k/2$.

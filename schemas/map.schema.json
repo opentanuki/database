@@ -140,7 +140,7 @@
         "properties": {
           "type": {
             "$ref": "common.schema.json#/$defs/slug",
-            "description": "Relation read from this map to the target, such as restriction-of."
+            "description": "Relation read from this map to the target, such as restriction-of, or isomorphic-to when the two maps agree after invertible linear changes of the coordinates of their inputs and output, a symmetric relation that only one of the two maps declares."
           },
           "map": {"$ref": "common.schema.json#/$defs/mapId", "description": "Identifier of the target map."},
           "bindings": { "$ref": "common.schema.json#/$defs/bindings", "description": "Substitution for the parameters of the related record, expressed in terms of this record." },
@@ -149,10 +149,15 @@
             "description": "How the maps are related, including any parameter substitutions or coordinate changes."
           },
           "assumptions": {"$ref": "common.schema.json#/$defs/assumptions"},
+          "identification": { "$ref": "#/$defs/identification" },
+          "evidence": { "$ref": "common.schema.json#/$defs/evidence", "description": "Proofs of the relationship, such as a Lean theorem that the two maps agree under the identification." },
           "references": {
             "$ref": "common.schema.json#/$defs/references",
             "description": "Sources establishing the relationship."
           }
+        },
+        "dependentSchemas": {
+          "identification": { "properties": { "type": { "const": "isomorphic-to" } } }
         }
       }
     },
@@ -234,6 +239,71 @@
     }
   ],
   "$defs": {
+    "identification": {
+      "description": "Exact identification of an isomorphic-to relationship, under which this map and the target, with the target's parameters given by the bindings, are the same map over every base ring that the assumptions allow. For this map f and the target g with inputs x_1, ..., x_k, it gives invertible linear maps P_1, ..., P_k of the input spaces and P_0 of the output space, each from a space of this map to the matching space of the target, such that g(P_1 x_1, ..., P_k x_k) = P_0 f(x_1, ..., x_k). Results proved for either map are recorded for the other as described in docs/catalogue.md.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": ["identical", "signed-permutation", "basis-change"],
+          "description": "Form of the linear maps: identical when every P_i is the identity, so that the two maps agree coordinate by coordinate, signed-permutation when each P_i sends every basis vector to a basis vector or its negative, and basis-change for any other invertible linear maps."
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/coordinateChange" },
+          "description": "The linear maps P_1, ..., P_k of the inputs, in input order."
+        },
+        "output": { "$ref": "#/$defs/coordinateChange", "description": "The linear map P_0 of the output." },
+        "description": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "The identification in words, including any constants, such as a square root of -1, that integer matrices cannot give."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "identical" } } },
+          "then": { "not": { "anyOf": [{ "required": ["inputs"] }, { "required": ["output"] }] } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "signed-permutation" } } },
+          "then": {
+            "required": ["inputs", "output"],
+            "properties": {
+              "inputs": { "items": { "$ref": "#/$defs/signedPermutation" } },
+              "output": { "$ref": "#/$defs/signedPermutation" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "basis-change" } } },
+          "then": {
+            "anyOf": [{ "required": ["inputs", "output"] }, { "required": ["description"] }],
+            "properties": {
+              "inputs": { "items": { "$ref": "#/$defs/integerMatrix" } },
+              "output": { "$ref": "#/$defs/integerMatrix" }
+            }
+          }
+        }
+      ]
+    },
+    "coordinateChange": {
+      "description": "A linear map from a space of this map to the matching space of the target, given as a signed permutation or as an integer matrix.",
+      "oneOf": [{ "$ref": "#/$defs/signedPermutation" }, { "$ref": "#/$defs/integerMatrix" }]
+    },
+    "signedPermutation": {
+      "description": "A signed permutation of the basis, whose entry a is b or -b when basis vector a of the space of this map goes to basis vector b of the target's space or to its negative, both counted from 1.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "integer", "not": { "const": 0 } }
+    },
+    "integerMatrix": {
+      "description": "A square matrix with integer entries, given by its rows, whose column a holds the coordinates in the target's basis of the image of basis vector a, with a determinant that is a unit of every admissible base ring.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "array", "minItems": 1, "items": { "type": "integer" } }
+    },
     "degree": {
       "description": "A nonnegative integer or a formula for one in the map parameters.",
       "oneOf": [{ "type": "integer", "minimum": 0 }, { "$ref": "common.schema.json#/$defs/expression" }]

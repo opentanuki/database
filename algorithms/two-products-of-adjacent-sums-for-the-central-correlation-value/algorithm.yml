@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000515
+name: Two products of adjacent sums for the central correlation value
+slug: two-products-of-adjacent-sums-for-the-central-correlation-value
+summary: >-
+  Two products of sums give the central correlation value after subtracting shared
+  terms from its neighbors.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Pair the reversed first sequence with the second sequence in its given order.
+    Split both sequences into adjacent pairs and multiply each pair sum from one
+    sequence by the opposite pair sum from the other. Their sum contains the four
+    desired central terms and two extra pairs of products. Subtract these extra
+    pairs and reuse both pair sums for the neighboring values.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_0,\\
+    m_1 &\coloneqq x_3\,y_1,\\
+    m_2 &\coloneqq x_2\,y_0,\\
+    m_3 &\coloneqq x_3\,y_2,\\
+    m_4 &\coloneqq x_1\,y_0,\\
+    m_5 &\coloneqq x_2\,y_3,\\
+    m_6 &\coloneqq x_0\,y_1,\\
+    m_7 &\coloneqq x_2\,y_1,\\
+    m_8 &\coloneqq x_1\,y_2,\\
+    m_9 &\coloneqq (x_2 + x_3)(y_2 + y_3),\\
+    m_{10} &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_{11} &\coloneqq x_1\,y_3,\\
+    m_{12} &\coloneqq x_0\,y_2,\\
+    m_{13} &\coloneqq x_0\,y_3,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + m_2,\\
+    z_2 &= m_3 + m_4 + m_7,\\
+    z_3 &= m_9 + m_{10} - m_3 - m_4 - m_5 - m_6,\\
+    z_4 &= m_5 + m_6 + m_8,\\
+    z_5 &= m_{11} + m_{12},\\
+    z_6 &= m_{13}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Pair the reversed first sequence with the second sequence in its given order.
+      Split both sequences into adjacent pairs and multiply each pair sum from one
+      sequence by the opposite pair sum from the other. Their sum contains the four
+      desired central terms and two extra pairs of products. Subtract these extra
+      pairs and reuse both pair sums for the neighboring values.

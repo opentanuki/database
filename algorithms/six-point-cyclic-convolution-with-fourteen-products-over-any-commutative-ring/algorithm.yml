@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001066
+name: >-
+  Six-point cyclic convolution with fourteen products over any commutative ring
+slug: >-
+  six-point-cyclic-convolution-with-fourteen-products-over-any-commutative-ring
+summary: >-
+  Rewriting a dot product of pairs exposes a doubled two-point convolution that
+  takes two scalar products without any division.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Group each input into three opposite pairs, ordered by residue modulo three
+    with the even entry first. Write $x_i$ and $y_i$ for these pairs, with multiplication
+    given by two-point cyclic convolution. Define $D \coloneqq \sum_{i=0}^2 x_i
+    y_i$ and $W_{ij} \coloneqq (x_i-x_j)(y_i-y_j)$. The identity $D-W_{01}+W_{12}+W_{02}=(x_0+x_1-x_2)(y_0+y_1-y_2)+2x_2y_2$
+    expresses the dot product using four pair products and one doubled pair product.
+    Each ordinary pair product takes three scalar products. The doubled product
+    takes only two, since multiplying the sums and the differences of the entries
+    gives both doubled coordinates by addition and subtraction. Subtract the appropriate
+    product of differences from the dot product to recover each output pair.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_3 - x_1)(y_3 + y_4 - y_0 - y_1),\\
+    m_1 &\coloneqq (x_1 + x_4 - x_0 - x_3)(y_3 - y_1),\\
+    m_2 &\coloneqq (x_1 + x_4 - x_0 - x_3)(y_3 + y_4 - y_0 - y_1),\\
+    m_3 &\coloneqq (x_1 - x_5)(y_4 + y_5 - y_1 - y_2),\\
+    m_4 &\coloneqq (x_1 + x_4 - x_2 - x_5)(y_4 - y_2),\\
+    m_5 &\coloneqq (x_1 + x_4 - x_2 - x_5)(y_1 - y_5),\\
+    m_6 &\coloneqq (x_0 - x_2)(y_0 + y_5 - y_2 - y_3),\\
+    m_7 &\coloneqq (x_3 - x_5)(y_0 + y_5 - y_2 - y_3),\\
+    m_8 &\coloneqq (x_0 + x_3 - x_2 - x_5)(y_0 - y_2),\\
+    m_9 &\coloneqq (x_1 + x_3 - x_5)(y_0 + y_4 + y_5 - y_1 - y_2 - y_3),\\
+    m_{10} &\coloneqq (x_0 + x_1 + x_3 + x_4 - x_2 - x_5)(y_1 + y_3 - y_5),\\
+    m_{11} &\coloneqq (x_0 + x_1 + x_3 + x_4 - x_2 - x_5)(y_0 + y_4 + y_5 - y_1 - y_2 - y_3),\\
+    m_{12} &\coloneqq (x_2 + x_5)(y_2 + y_5),\\
+    m_{13} &\coloneqq (x_2 - x_5)(y_2 - y_5),\\
+    z_0 &= m_0 + m_2 + 2m_3 + m_7 + m_{10} + m_{11} + m_{12} + m_{13} - m_1 - 2m_4 - m_8 - m_9,\\
+    z_1 &= m_6 + m_9 + m_{10} + m_{12} - m_3 - m_5 - m_8 - m_{13},\\
+    z_2 &= m_0 + m_2 + m_3 + 2m_7 + m_{10} + m_{11} + m_{12} + m_{13} - m_1 - m_4 - 2m_8 - m_9,\\
+    z_3 &= m_6 + m_9 + m_{10} + m_{12} - m_0 - m_1 - 2m_3 - 2m_5 - m_8 - m_{13},\\
+    z_4 &= m_3 + m_7 + m_{10} + m_{11} + m_{12} + m_{13} - m_4 - m_8 - m_9,\\
+    z_5 &= 2m_6 + m_9 + m_{10} + m_{12} - m_0 - m_1 - m_3 - m_5 - 2m_8 - m_{13}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Group each input into three opposite pairs, ordered by residue modulo three
+      with the even entry first. Write $x_i$ and $y_i$ for these pairs, with multiplication
+      given by two-point cyclic convolution. Define $D \coloneqq \sum_{i=0}^2 x_i
+      y_i$ and $W_{ij} \coloneqq (x_i-x_j)(y_i-y_j)$. The identity $D-W_{01}+W_{12}+W_{02}=(x_0+x_1-x_2)(y_0+y_1-y_2)+2x_2y_2$
+      expresses the dot product using four pair products and one doubled pair product.
+      Each ordinary pair product takes three scalar products. The doubled product
+      takes only two, since multiplying the sums and the differences of the entries
+      gives both doubled coordinates by addition and subtraction. Subtract the appropriate
+      product of differences from the dot product to recover each output pair.

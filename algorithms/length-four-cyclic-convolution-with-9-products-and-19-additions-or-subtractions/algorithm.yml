@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000834
+name: >-
+  Length-four cyclic convolution with 9 products and 19 additions or subtractions
+slug: >-
+  length-four-cyclic-convolution-with-9-products-and-19-additions-or-subtractions
+summary: >-
+  Sharing signed sums across products gives a formula with 9 products and 19 additions
+  or subtractions over any commutative ring.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    The difference between the even and odd sums of the first input serves as a
+    factor in three products. Two other products use the difference between the
+    first and last coordinates of that input. One partial sum of three products
+    contributes to all four outputs, while two more partial sums each contribute
+    to a pair of outputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2(y_0 + y_3),\\
+    m_1 &\coloneqq (x_2 - x_3)(y_0 - y_2),\\
+    m_2 &\coloneqq (x_0 - x_1)(y_1 - y_3),\\
+    m_3 &\coloneqq (x_0 + x_2 - x_1 - x_3)y_3,\\
+    m_4 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_1 - y_2),\\
+    m_5 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 - y_3),\\
+    m_6 &\coloneqq x_0(y_1 + y_2),\\
+    m_7 &\coloneqq (x_0 - x_3)(y_1 - y_3),\\
+    m_8 &\coloneqq (x_0 - x_3)(y_0 - y_2),\\
+    z_0 &= m_0 + m_6 + m_8 - m_1 - m_3 - m_7,\\
+    z_1 &= m_0 + m_6 + m_8 - m_3 - m_5,\\
+    z_2 &= m_0 + m_6 - m_2 - m_3,\\
+    z_3 &= m_0 + m_4 + m_6 - m_1 - m_2 - m_3 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The difference between the even and odd sums of the first input serves as
+      a factor in three products. Two other products use the difference between
+      the first and last coordinates of that input. One partial sum of three products
+      contributes to all four outputs, while two more partial sums each contribute
+      to a pair of outputs.

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001592
+name: Cyclic convolution of length four with 9 integral products
+slug: cyclic-convolution-of-length-four-with-9-integral-products
+summary: >-
+  The product in the Cayley-Dickson loop algebra after one doubling uses 9 products
+  and 19 gates.
+map: M000014
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    After one doubling, the four loop elements in basis order are the successive
+    powers of $e_1$. For inputs $x$ and $y$, the product has coordinates $z_k \coloneqq
+    \sum_{i+j\equiv k\pmod 4}x_i y_j$. Add the four products of matching coordinates
+    first. Products of differences adjust the even coordinates, while two further
+    differences of adjacent pairs separate the odd coordinates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_2\,y_2,\\
+    m_2 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_3 &\coloneqq x_1\,y_1,\\
+    m_4 &\coloneqq x_3\,y_3,\\
+    m_5 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_6 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 - y_1),\\
+    m_7 &\coloneqq (x_2 - x_3)(y_0 + y_3 - y_1 - y_2),\\
+    m_8 &\coloneqq (x_0 - x_1)(y_0 + y_3 - y_1 - y_2),\\
+    z_0 &= m_0 + m_1 + m_3 + m_4 - m_5,\\
+    z_1 &= m_0 + m_1 + m_3 + m_4 + m_7 - m_6,\\
+    z_2 &= m_0 + m_1 + m_3 + m_4 - m_2,\\
+    z_3 &= m_0 + m_1 + m_3 + m_4 + m_8 - m_2 - m_5 - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      After one doubling, the four loop elements in basis order are the successive
+      powers of $e_1$. For inputs $x$ and $y$, the product has coordinates $z_k
+      \coloneqq \sum_{i+j\equiv k\pmod 4}x_i y_j$. Add the four products of matching
+      coordinates first. Products of differences adjust the even coordinates, while
+      two further differences of adjacent pairs separate the odd coordinates.

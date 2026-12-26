@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000560
+name: Four-tap filtering by three direct two-tap blocks
+slug: four-tap-filtering-by-three-direct-two-tap-blocks
+summary: >-
+  Three blocks of four products use the two halves of the filter and their difference.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Split the taps into consecutive pairs and subtract the second pair from the
+    first. Apply each of the two pairs and their difference to a block of sample
+    sums. The middle block is used twice in the Hankel matrix, so its product with
+    the pair of differences corrects both halves of the output. Each two-tap block
+    uses four direct products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 - x_3)y_3,\\
+    m_1 &\coloneqq (x_0 - x_2)y_3,\\
+    m_2 &\coloneqq (x_1 - x_3)y_4,\\
+    m_3 &\coloneqq (x_0 - x_2)y_2,\\
+    m_4 &\coloneqq x_3(y_3 + y_5),\\
+    m_5 &\coloneqq x_2(y_3 + y_5),\\
+    m_6 &\coloneqq x_3(y_4 + y_6),\\
+    m_7 &\coloneqq x_2(y_2 + y_4),\\
+    m_8 &\coloneqq x_1(y_1 + y_3),\\
+    m_9 &\coloneqq x_0(y_1 + y_3),\\
+    m_{10} &\coloneqq x_1(y_2 + y_4),\\
+    m_{11} &\coloneqq x_0(y_0 + y_2),\\
+    z_0 &= m_8 + m_{11} - m_0 - m_3,\\
+    z_1 &= m_9 + m_{10} - m_1 - m_2,\\
+    z_2 &= m_0 + m_3 + m_4 + m_7,\\
+    z_3 &= m_1 + m_2 + m_5 + m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Split the taps into consecutive pairs and subtract the second pair from the
+      first. Apply each of the two pairs and their difference to a block of sample
+      sums. The middle block is used twice in the Hankel matrix, so its product
+      with the pair of differences corrects both halves of the output. Each two-tap
+      block uses four direct products.

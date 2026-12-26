@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001042
+name: >-
+  Exterior multiplication on three generators with 21 products and 49 additions
+slug: exterior-product-balanced-pairing-21-n3
+summary: >-
+  Multiplication in the exterior algebra on three generators uses 21 products of
+  integer linear forms and 49 additions or subtractions.
+algorithm: A000896
+file: exterior-product-balanced-pairing-21-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 49
+    derivation: >-
+      31 lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, two lines combine four terms, three gates each, and one line
+      combines nine terms, eight gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 70
+    derivation: The 21 products and the 49 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 70
+    derivation: >-
+      The 21 products and the 49 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use twelve additions or subtractions per argument to evaluate the three families
+      of linear forms for the top-degree pairing. Multiply corresponding forms for
+      the first two arguments. Transpose the linear circuit for the third argument
+      to accumulate the output coordinates in binary subset order. The 24 gates
+      before the products form the linear forms of the decomposition, and the 25
+      gates after them combine the 21 products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001042.lean
+      declaration: Circuits.C001042.correct

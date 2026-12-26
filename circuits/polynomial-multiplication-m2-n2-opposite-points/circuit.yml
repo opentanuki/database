@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000644
+name: Multiplication of linear polynomials at zero and opposite points
+slug: polynomial-multiplication-m2-n2-opposite-points
+summary: >-
+  Three products recover the coefficients from values at zero, two, and minus two
+  when two is invertible.
+algorithm: A000567
+file: polynomial-multiplication-m2-n2-opposite-points.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Three lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 10
+    derivation: The three products and the seven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      The three products and the seven additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Add half the constant coefficient of each input to its linear coefficient.
+      Subtract this sum from the original constant coefficient to obtain the other
+      scaled evaluation. The difference of the two evaluation products gives the
+      linear coefficient directly. The four gates before the products form the linear
+      forms of the decomposition, and the three gates after them combine the three
+      products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000644.lean
+      declaration: Circuits.C000644.correct

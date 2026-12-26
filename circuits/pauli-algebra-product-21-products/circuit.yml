@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000893
+name: Pauli algebra multiplication with seven complex matrix terms
+slug: pauli-algebra-product-21-products
+summary: >-
+  Strassen multiplication over the central subalgebra uses 21 base-ring products
+  and reuses complementary half-sums.
+algorithm: A000762
+file: pauli-algebra-product-21-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 83
+    derivation: >-
+      65 lines combine two terms, one gate each, and nine lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 104
+    derivation: The 21 products and the 83 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 127
+    derivation: >-
+      The 21 products and the 83 additions and subtractions, together with 23 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators and use subscripts in increasing
+      order for their products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{13},-e_{23},e_{123},-e_{3},e_{2},e_{1})$.
+      Then $i,j,k$ are quaternion units, and the central element $h$ satisfies $h^2=-1$.
+      For $x=W+Xi+Yj+Zk$ with coefficients in $R[h]$, set $M(x)\coloneqq\begin{pmatrix}W+hX
+      & Y+hZ\\-Y+hZ & W-hX\end{pmatrix}$. This map preserves multiplication, and
+      half-sums and half-differences recover the coordinates when $2$ is invertible.
+      Write $A,B,C,D$ for the four entries of a matrix in row order, and put $t\coloneqq(B+C)/2$.
+      The components of $t$ are signed input coordinates. Subtracting $(C+D)/2$
+      and $(C-A)/2$ from $t$ gives $(B-D)/2$ and $(B+A)/2$, respectively. These
+      complementary forms give the factors of a scaled Strassen formula, with each
+      complex multiplication reduced to three base-ring products. The 42 gates before
+      the products form the linear forms of the decomposition, and the 41 gates
+      after them combine the 21 products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000893.lean
+      declaration: Circuits.C000893.correct

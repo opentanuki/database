@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001020
+name: >-
+  Five-point cyclic convolution from paired evaluations and a linear coefficient
+slug: cyclic-convolution-paired-lift-n5
+summary: >-
+  Ten products suffice for five-point cyclic convolution when six is invertible.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    For an input polynomial $A$ with cubic and lower terms and quartic coefficient
+    $a_4$, put $F(z) \coloneqq 1+z+z^2+z^3+z^4$ and $A_0 \coloneqq A-a_4F$. Define
+    $B_0$ in the same way for the second input $B$. Compute the constant, linear,
+    and leading coefficients of $A_0B_0$, then evaluate the product at $1$, $-1$,
+    $2$, and $-2$. Sums and differences at opposite arguments determine the remaining
+    even and odd coefficients. Reduce the interpolated polynomial modulo $z^5-1$.
+    Since $zF=F$ and $F^2=5F$ in this quotient, add $a_4(B_0(1)+3b_4)+(A_0(1)+2a_4)b_4$
+    to every coordinate to recover the full product.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_4)(y_0 - y_4),\\
+    m_1 &\coloneqq (x_3 - x_4)(y_3 - y_4),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3 - 4x_4)(y_0 + y_1 + y_2 + y_3 - 4y_4),\\
+    m_3 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_4 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3 - 15x_4)(y_0 + 2y_1 + 4y_2 + 8y_3 - 15y_4),\\
+    m_5 &\coloneqq (x_0 + 4x_2 + 5x_4 - 2x_1 - 8x_3)(y_0 + 4y_2 + 5y_4 - 2y_1 - 8y_3),\\
+    m_6 &\coloneqq (x_0 - x_4)(y_1 - y_4),\\
+    m_7 &\coloneqq (x_1 - x_4)(y_0 - y_4),\\
+    m_8 &\coloneqq x_4(y_0 + y_1 + y_2 + y_3 - y_4),\\
+    m_9 &\coloneqq (x_0 + x_1 + x_2 + x_3 - 2x_4)y_4,\\
+    z_0 &= m_0 + \tfrac{1}{6}m_3 + \tfrac{1}{48}m_4 + \tfrac{1}{4}m_6 + \tfrac{1}{4}m_7 + m_8 + m_9 - \tfrac{1}{6}m_2 - \tfrac{1}{48}m_5,\\
+    z_1 &= m_1 + m_6 + m_7 + m_8 + m_9,\\
+    z_2 &= 4m_1 + \tfrac{2}{3}m_2 + \tfrac{2}{3}m_3 + m_8 + m_9 - \tfrac{5}{4}m_0 - \tfrac{1}{24}m_4 - \tfrac{1}{24}m_5,\\
+    z_3 &= \tfrac{2}{3}m_2 + \tfrac{1}{48}m_5 + m_8 + m_9 - \tfrac{2}{3}m_3 - \tfrac{1}{48}m_4 - \tfrac{5}{4}m_6 - \tfrac{5}{4}m_7,\\
+    z_4 &= \tfrac{1}{4}m_0 + \tfrac{1}{24}m_4 + \tfrac{1}{24}m_5 + m_8 + m_9 - 5m_1 - \tfrac{1}{6}m_2 - \tfrac{1}{6}m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For an input polynomial $A$ with cubic and lower terms and quartic coefficient
+      $a_4$, put $F(z) \coloneqq 1+z+z^2+z^3+z^4$ and $A_0 \coloneqq A-a_4F$. Define
+      $B_0$ in the same way for the second input $B$. Compute the constant, linear,
+      and leading coefficients of $A_0B_0$, then evaluate the product at $1$, $-1$,
+      $2$, and $-2$. Sums and differences at opposite arguments determine the remaining
+      even and odd coefficients. Reduce the interpolated polynomial modulo $z^5-1$.
+      Since $zF=F$ and $F^2=5F$ in this quotient, add $a_4(B_0(1)+3b_4)+(A_0(1)+2a_4)b_4$
+      to every coordinate to recover the full product.

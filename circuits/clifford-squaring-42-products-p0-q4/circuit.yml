@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001565
+name: >-
+  Clifford squaring in signature (0,4) with 42 products by paired skew actions
+slug: clifford-squaring-42-products-p0-q4
+summary: In all 42 products and 110 gates.
+algorithm: A001350
+file: clifford-squaring-42-products-p0-q4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  p: 0
+  q: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      Each of the 42 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 110
+    derivation: >-
+      The 63 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 152
+    derivation: The 42 products and the 110 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 154
+    derivation: >-
+      The 42 products and the 110 additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program computes the map with 42 products, 110 additions and subtractions,
+      and two multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001565.lean
+      declaration: Circuits.C001565.correct

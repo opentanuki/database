@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000684
+name: Four-tap filtering by cyclic convolution and boundary corrections
+slug: finite-impulse-response-filtering-9-products-m4-r4-2
+summary: Nine products and 30 gates.
+algorithm: A000601
+file: finite-impulse-response-filtering-9-products-m4-r4-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Nine lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      23 lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and one line combines four terms, three gates. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: The nine products and the 30 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 51
+    derivation: >-
+      The nine products and the 30 additions and subtractions, together with twelve
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The eighteen gates before the products form the linear forms of the decomposition,
+      and the twelve gates after them combine the nine products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000684.lean
+      declaration: Circuits.C000684.correct

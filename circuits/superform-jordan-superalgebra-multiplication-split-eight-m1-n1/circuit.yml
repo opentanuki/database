@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001904
+name: Jordan superform multiplication by splitting the even part
+slug: superform-jordan-superalgebra-multiplication-split-eight-m1-n1
+summary: >-
+  Splitting the even product into a sum and a difference leaves six products for
+  the odd coordinates and their alternating pairing.
+algorithm: A001669
+file: superform-jordan-superalgebra-multiplication-split-eight-m1-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+  n: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Eight lines combine two terms, one gate each, and one line combines three
+      terms, two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The eight products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      The eight products and the ten additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(a,x,u,v)$ and $(b,y,r,s)$ in the order of the unit,
+      the even vector, and the two odd vectors. Take the half-sum and half-difference
+      of $(a+x)(b+y)$ and $(a-x)(b-y)$ to recover the two even coordinates before
+      the odd correction. Add $us-vr$ to the scalar coordinate and compute $ar+ub$
+      and $as+vb$ directly. The four gates before the products form the linear forms
+      of the decomposition, and the six gates after them combine the eight products
+      into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001904.lean
+      declaration: Circuits.C001904.correct

@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000890
+name: Direct truncated polynomial multiplication for n = 6
+slug: truncated-polynomial-multiplication-direct-n6
+summary: In all 21 products and fifteen gates.
+algorithm: A000206
+file: truncated-polynomial-multiplication-direct-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      One line combines two terms, one gate, one line combines three terms, two
+      gates, one line combines four terms, three gates, one line combines five terms,
+      four gates, and one line combines six terms, five gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: The 21 products and the fifteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      The 21 products and the fifteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program computes each product of input coordinates that the coordinate
+      formula of the map needs once, as the product of a shorter product and one
+      coordinate, and each output adds these products with the coefficients of the
+      formula. Each product multiplies a coordinate of each input, and the fifteen
+      gates after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000890.lean
+      declaration: Circuits.C000890.correct

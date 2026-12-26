@@ -125,6 +125,11 @@ and with the files they refer to:
   domain or name a common one. A theorem's domains match the scalars of its
   question, and a formalization cites a declaration and a revision together,
   or neither and notes on what remains.
+- **Equivalent maps.** An `isomorphic-to` relationship between two maps is
+  declared on one of them only. An identification keeps the number of inputs,
+  identifies spaces of the same dimension, and gives a signed permutation of
+  the basis or a square integer matrix with a nonzero determinant for each
+  space.
 - **External Lean proofs.** A citation marked `external` names a declaration
   of a formalization other than lean-proofs, and no passed run by the
   catalogue of a verification from that formalization covers the citing

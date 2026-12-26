@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001050
+name: Five-point cyclic convolution through two disjoint coordinate pairs
+slug: cyclic-convolution-disjoint-pairs-n5
+summary: >-
+  Sharing a difference with the three common products gives thirteen products and
+  thirty-three additions or subtractions.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For input coordinates $a_i$ and $b_j$, set $u \coloneqq a_0-a_1+a_3-a_4$. Define
+    $s \coloneqq a_0(b_0+b_4)+a_3(b_2+b_3)+(a_2-u)b_1$. The two sums in the second
+    input use disjoint pairs. The coefficient matrix of $s$ has every row sum and
+    column sum equal to one. Subtracting $s$ from the cyclic coefficients leaves
+    five forms that vanish on constant inputs. Evaluate them jointly by ten products
+    of differences and sums of differences, reusing $u$, then add $s$ to recover
+    the five coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_4)(y_3 - y_4),\\
+    m_1 &\coloneqq (x_0 - x_4)(y_0 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 - y_4),\\
+    m_3 &\coloneqq (x_3 - x_4)(y_0 - y_3),\\
+    m_4 &\coloneqq (x_0 + x_3 - x_1 - x_4)(y_1 - y_2),\\
+    m_5 &\coloneqq (x_0 - x_1)(y_0 - y_2),\\
+    m_6 &\coloneqq (x_0 - x_1)(y_1 - y_4),\\
+    m_7 &\coloneqq (x_1 - x_2)(y_2 - y_3),\\
+    m_8 &\coloneqq (x_2 - x_3)(y_1 - y_3),\\
+    m_9 &\coloneqq (x_1 - x_2)(y_1 - y_4),\\
+    m_{10} &\coloneqq x_0(y_0 + y_4),\\
+    m_{11} &\coloneqq (x_0 + x_3 - x_1 - x_2 - x_4)y_1,\\
+    m_{12} &\coloneqq x_3(y_2 + y_3),\\
+    z_0 &= m_6 + m_{10} + m_{12} - m_8 - m_{11},\\
+    z_1 &= m_4 + m_6 + m_9 + m_{10} + m_{12} - m_5 - m_{11},\\
+    z_2 &= m_2 + m_3 + m_4 + m_9 + m_{10} + m_{12} - m_1 - m_5 - m_{11},\\
+    z_3 &= m_0 + m_3 + m_4 + m_{10} + m_{12} - m_1 - m_{11},\\
+    z_4 &= m_4 + m_{10} + m_{12} - m_1 - m_7 - m_8 - m_{11}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For input coordinates $a_i$ and $b_j$, set $u \coloneqq a_0-a_1+a_3-a_4$.
+      Define $s \coloneqq a_0(b_0+b_4)+a_3(b_2+b_3)+(a_2-u)b_1$. The two sums in
+      the second input use disjoint pairs. The coefficient matrix of $s$ has every
+      row sum and column sum equal to one. Subtracting $s$ from the cyclic coefficients
+      leaves five forms that vanish on constant inputs. Evaluate them jointly by
+      ten products of differences and sums of differences, reusing $u$, then add
+      $s$ to recover the five coefficients.

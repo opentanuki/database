@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000954
+name: Pauli algebra multiplication with 24 integral products and 74 gates
+slug: pauli-algebra-product-24-products-3
+summary: >-
+  A split-quaternion formula and a choice of argument order in each trilinear term
+  reduce the number of additions.
+algorithm: A000819
+file: pauli-algebra-product-24-products-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 74
+    derivation: >-
+      54 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 98
+    derivation: The 24 products and the 74 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 104
+    derivation: >-
+      The 24 products and the 74 additions and subtractions, together with six multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with subscripts in increasing order
+      denoting products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,-e_{12},e_{1},e_{2},e_{123},e_{3},e_{23},-e_{13})$.
+      Then $i^2=-1$, $j^2=1$, and $ij=k=-ji$. The central element $h$ satisfies
+      $h^2=-1$. The inputs can thus be written as split quaternions with coefficients
+      in $R[h]$. Use an eight-product split-quaternion formula over $R[h]$. Pair
+      each product with its output form to obtain a trilinear term. For $x=a+hb$,
+      $y=c+hd$, and $z=e+hf$, the real part of $xyz$ equals $b(c-d)(e-f)+(a-b)ce-(a+b)df$.
+      The order of the three arguments can be chosen separately for each term. Reuse
+      common linear forms in each argument, and transpose the computation for the
+      output forms to recover the eight coordinates. The 41 gates before the products
+      form the linear forms of the decomposition, and the 33 gates after them combine
+      the 24 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000954.lean
+      declaration: Circuits.C000954.correct

@@ -20,6 +20,7 @@ from .assessments import COLORS, accepted, assessments, associated, check_assess
 from .catalogue import ROOT, SCHEMAS, _target_ids, validate
 from .checks import combine, pin, require
 from .conditions import property_conflicts
+from .equivalences import check as check_equivalences
 from .relationships import realization_links
 from .programs import OPERATION_CLASSES, check_program
 from .questions import check_question, check_theorem
@@ -229,6 +230,15 @@ def check_page(kind, record, records, path):
             n = checks.number(record.get(field), params)
             if n is not None:
                 require(n.denominator == 1 and n >= int(field == "cardinality"), f"Invalid {field}")
+        if "modulus" in record:
+            # the modulus presents the field: monic, irreducible modulo the characteristic, of the right degree
+            try:
+                found = circuits.finite_field(record.get("characteristic"), record["modulus"])
+            except circuits.CircuitError as error:
+                raise ValueError(f"modulus: {error}") from None
+            require(record.get("kind") == "individual" and record.get("type") == "finite-field"
+                    and record.get("cardinality") == found.characteristic ** found.degree,
+                    "A modulus presents an individual finite field with p^n elements by a polynomial of degree n")
         return
     for spec in [*record.get("featured_specializations", []), *assessments(record)]:
         checks.choices(spec.get("parameters", {}), params, records)
@@ -341,6 +351,17 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path, co
     analysis = circuits.analyze(code)
     circuit_rule(record, circuits.check_shape, code, sizes)
     circuit_rule(record, circuits.check_fused_tag, code, record["fused_multiply_add"])
+    # a field line must name the finite field that the circuit's instance fixes for the base ring, by its domain
+    # identifier, by an equals-domain assumption, or as GFq, the individual finite field with q elements
+    scalars = fixed.get(mapping["base_ring"]) or next(
+        (fact.get("domain") for fact in [*record.get("assumptions", []), *algorithm.get("assumptions", [])]
+         if fact.get("parameter") == mapping["base_ring"] and fact.get("predicate") == "equals-domain"), None)
+    if isinstance(scalars, str) and re.fullmatch(r"GF[0-9]+", scalars):
+        scalars = next((key for key, item in records.items()
+                        if isinstance(key, str) and key.startswith("D") and isinstance(item, dict)
+                        and item.get("type") == "finite-field" and item.get("kind") == "individual"
+                        and item.get("cardinality") == int(scalars[2:])), None)
+    circuit_rule(record, circuits.check_field, code, records.get(scalars) if isinstance(scalars, str) else None)
     domain = record_polynomials(record, code, "input_domain", "equations", "equation")
     hypotheses = record_polynomials(record, code, "nonvanishing", "polynomials", "polynomial")
     if circuits.divides(code):
@@ -371,19 +392,20 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path, co
         return
     try:
         wires = circuit_rule(record, circuits.rational_values, code)
-        circuit_rule(record, circuits.check_divisors, code, wires, hypotheses, [*domain, *circuits.relations(code)])
+        constants = circuit_rule(record, circuits.check_divisors, code, wires, hypotheses, domain)
     except circuits.TooLarge:
         return
+    # dividing by c times the hypothesis polynomials also divides by the primes of c
+    checks.invertible_primes(constants, facts, base, fixed.get(base), records,
+                             f"{record['file']}: a divisor has the constant factor")
     outputs = [wires[name] for name in code.outputs]
-    # the values are compared modulo the polynomials of the algebraic constants as well as the input domain
-    relations = [*domain, *circuits.relations(code)]
     modulus = checks.characteristic(facts, base, fixed.get(base), records)
     reference = map_reference(mapping, context)
     if reference is not None:
         if len(reference) != len(outputs):
             raise ValueError(f"{record['file']}: the map's program has {len(reference)} outputs")
         try:
-            wrong = circuits.disagreements(outputs, [(poly, circuits.ONE) for poly in reference], modulus, relations,
+            wrong = circuits.disagreements(outputs, [(poly, circuits.ONE) for poly in reference], modulus, domain,
                                            code.outputs)
         except circuits.TooLarge:
             wrong = []
@@ -391,8 +413,7 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path, co
     # circuits over different scalar domains are compared through their characteristics
     values = {k: v for k, v in fixed.items() if k != base}
     context["circuits"][record["id"]] = dict(map=mapping["id"], outputs=outputs, modulus=modulus, names=code.outputs,
-                                             domain=relations, parameters=json.dumps(values, sort_keys=True,
-                                                                                     default=str))
+                                             domain=domain, parameters=json.dumps(values, sort_keys=True, default=str))
 
 
 def record_polynomials(record, code, field, key, kind):
@@ -695,6 +716,8 @@ def lint(root=ROOT):
         except ERRORS as error:
             errors.append(f"{relative} — {error_text(error)}")
     for key, message in circuit_agreement(context["circuits"]).items():
+        errors.append(f"{sources[key][1].relative_to(root)} — {message}")
+    for key, message in check_equivalences(records):
         errors.append(f"{sources[key][1].relative_to(root)} — {message}")
     for name, graph in graphs.items():
         try:

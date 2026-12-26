@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000579
+name: Four-tap filtering by two shared products at the central sample
+slug: four-tap-filtering-by-two-shared-products-at-the-central-sample
+summary: >-
+  Each sum of two neighboring taps times the central sample contributes to two outputs.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Pair the first two taps and the last two taps. Multiply each pair sum by the
+    central sample and distribute each product to two windows. Subtracting the central
+    sample from its two neighbors before taking products cancels the unwanted terms
+    in these windows. The remaining entries use single taps and single samples.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_5,\\
+    m_1 &\coloneqq x_2\,y_5,\\
+    m_2 &\coloneqq (x_2 + x_3)y_3,\\
+    m_3 &\coloneqq (x_0 + x_1)y_3,\\
+    m_4 &\coloneqq x_2\,y_4,\\
+    m_5 &\coloneqq x_1\,y_2,\\
+    m_6 &\coloneqq x_3(y_4 - y_3),\\
+    m_7 &\coloneqq x_1(y_4 - y_3),\\
+    m_8 &\coloneqq x_2(y_2 - y_3),\\
+    m_9 &\coloneqq x_0(y_2 - y_3),\\
+    m_{10} &\coloneqq x_1\,y_1,\\
+    m_{11} &\coloneqq x_0\,y_1,\\
+    m_{12} &\coloneqq x_3\,y_6,\\
+    m_{13} &\coloneqq x_0\,y_0,\\
+    z_0 &= m_2 + m_8 + m_{10} + m_{13},\\
+    z_1 &= m_2 + m_5 + m_6 + m_{11},\\
+    z_2 &= m_0 + m_3 + m_4 + m_9,\\
+    z_3 &= m_1 + m_3 + m_7 + m_{12}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Pair the first two taps and the last two taps. Multiply each pair sum by the
+      central sample and distribute each product to two windows. Subtracting the
+      central sample from its two neighbors before taking products cancels the unwanted
+      terms in these windows. The remaining entries use single taps and single samples.

@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000623
+name: Dual quaternion norm on the unit sphere with six products
+slug: dual-quaternion-norm-unit-six-products
+summary: >-
+  Pairing the eight coordinates in two groups gives the two coordinates of the norm
+  in six products.
+algorithm: A000549
+file: dual-quaternion-norm-unit-six-products.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 + a4^2 + a5^2 + a6^2 + a7^2 = 1
+  description: The eight coordinates of the input have squared sum one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: Six lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Fifteen lines combine two terms, one gate each, and two lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The six products and the nineteen gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: Six lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Fifteen lines combine two terms, one gate each, and two lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The six products and the nineteen gates.
+evidence:
+  - role: construction
+    derivation: >-
+      In each group of four coordinates, the program computes two differences of
+      squares and a third product of sums. It adds the corresponding products across
+      the two groups before reconstructing the norm. The unit sphere equation converts
+      the difference of the two squared lengths into the squared length of the first
+      quaternion.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000623.lean
+      declaration: Circuits.C000623.correct

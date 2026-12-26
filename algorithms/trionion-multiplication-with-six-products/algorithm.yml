@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001568
+name: Trionion multiplication with six products
+slug: trionion-multiplication-with-six-products
+summary: >-
+  Polarization recovers the last output from the diagonal products and one additional
+  product.
+map: M000028
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For inputs $(a,b,c)$ and $(d,e,f)$, form $ad$, $be$, and $cf$ for the scalar
+    output $ad-6be-2cf$. Use $(a+2c)e+b(d-2f)$ for the middle coordinate, and recover
+    the last coordinate as $(a+c)(d+f)-ad-cf$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq (x_0 + 2x_2)y_1,\\
+    m_4 &\coloneqq x_1(y_0 - 2y_2),\\
+    m_5 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    z_0 &= m_0 - 6m_1 - 2m_2,\\
+    z_1 &= m_3 + m_4,\\
+    z_2 &= m_5 - m_0 - m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $(a,b,c)$ and $(d,e,f)$, form $ad$, $be$, and $cf$ for the scalar
+      output $ad-6be-2cf$. Use $(a+2c)e+b(d-2f)$ for the middle coordinate, and
+      recover the last coordinate as $(a+c)(d+f)-ad-cf$.

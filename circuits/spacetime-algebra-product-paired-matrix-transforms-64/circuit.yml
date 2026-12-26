@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001826
+name: Spacetime multiplication with paired transforms of quaternion matrices
+slug: spacetime-algebra-product-paired-matrix-transforms-64
+summary: In all 64 products and 174 gates.
+algorithm: A001593
+file: spacetime-algebra-product-paired-matrix-transforms-64.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      Each of the 64 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 174
+    derivation: >-
+      The 138 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 238
+    derivation: The 64 products and the 174 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 338
+    derivation: >-
+      The 64 products and the 174 additions and subtractions, together with 100
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The 84 gates before the products form the linear forms of the decomposition,
+      and the 90 gates after them combine the 64 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001826.lean
+      declaration: Circuits.C001826.correct

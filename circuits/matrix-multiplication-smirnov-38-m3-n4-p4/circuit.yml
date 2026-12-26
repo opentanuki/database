@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001835
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 38 separated products
+  and shared forms
+slug: matrix-multiplication-smirnov-38-m3-n4-p4
+summary: In all 38 products and 127 gates.
+algorithm: A001602
+file: matrix-multiplication-smirnov-38-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 38
+    derivation: >-
+      Each of the 38 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 127
+    derivation: >-
+      87 lines combine two terms, one gate each, six lines combine three terms,
+      two gates each, five lines combine four terms, three gates each, two lines
+      combine five terms, four gates each, and one line combines six terms, five
+      gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 165
+    derivation: The 38 products and the 127 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 165
+    derivation: >-
+      The 38 products and the 127 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000545
+      locator: Table 1
+  - role: construction
+    derivation: >-
+      The 70 gates before the products form the linear forms of the decomposition,
+      and the 57 gates after them combine the 38 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001835.lean
+      declaration: Circuits.C001835.correct

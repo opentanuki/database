@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001084
+name: >-
+  Even Clifford product on four null generators with signed shifts in sixteen products
+slug: even-clifford-product-signed-prefix-16
+summary: >-
+  Change the bivector basis by running sums so that one additional product completes
+  the diagonal volume pairing.
+algorithm: A000931
+file: even-clifford-product-signed-prefix-16.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 0
+  r: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      40 lines combine two terms, one gate each, and one line combines nine terms,
+      eight gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 64
+    derivation: The sixteen products and the 48 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      The sixteen products and the 48 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Order the three complementary bivector pairs as (1,6), (2,5), and (3,4). For
+      each pair let x be its first entry, and let y be its second entry with the
+      orientation sign applied. Starting with s := 0, set t := y - s and p := x
+      - t, and replace s by s + x. The volume pairing is the product of the final
+      sums plus the sum of the t products minus the sum of the p products. Add the
+      scalar to p and subtract t from the scalar in each input. From both resulting
+      products remove the corresponding diagonal products. Take their difference
+      to cancel the common scalar product, and use that scalar product to initialize
+      the running sum for the inverse basis change. The 26 gates before the products
+      form the linear forms of the decomposition, and the 22 gates after them combine
+      the sixteen products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001084.lean
+      declaration: Circuits.C001084.correct

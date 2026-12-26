@@ -319,7 +319,8 @@ class Evaluation(unittest.TestCase):
     def test_pentarnion_circuits(self):
         """Every recorded pentarnion circuit computes the coordinate formula of the pentarnion product."""
         files = sorted(Path(ROOT / "circuits").glob("pentarnion-multiplication-*/*.txt"))
-        self.assertEqual(len(files), 6)
+        # new circuits are added over time, so the six original ones give only a lower bound
+        self.assertGreaterEqual(len(files), 6)
         for file in files:
             with self.subTest(file=file.name):
                 program = circuits.parse(file.read_text(encoding="utf-8"))
@@ -522,6 +523,10 @@ class RationalEvaluation(unittest.TestCase):
         with self.assertRaisesRegex(circuits.CircuitError, "line 7: the nonvanishing hypothesis does not make the "
                                                            "divisor q"):
             circuits.check_divisors(program, values, circuits.record_polynomials(program, ["x", "y"], "polynomial"))
+        # the constant factor of a divisor must also be invertible, so its primes are returned
+        program = circuits.parse(QUATERNION_INVERSE.replace("n = u + v\n", "w = u + v\nn = 6*w\n"))
+        self.assertEqual(circuits.check_divisors(program, circuits.rational_values(program), norm), {2, 3})
+        self.assertEqual(circuits.check_divisors(reciprocal, circuits.rational_values(reciprocal), norm), set())
         # a divisor in the ideal of the domain vanishes wherever the circuit must be correct
         program = circuits.parse("input x y\noutput z\nd = x - y\nz = 1 / d\n")
         values = circuits.rational_values(program)
@@ -718,7 +723,11 @@ class AlgebraicConstants(unittest.TestCase):
         program = circuits.parse(COSINES)
         c1, c3, r = (constant.index for constant in program.algebraic.values())
         outputs = circuits.evaluate(program)
-        self.assertEqual(outputs[1], {(0, c1): 1, (1, c3): 1, (2, c3): -1, (3, c1): -1})
+        # the normal form writes cos(3 pi/8) as 4 c1^3 - 3 c1 and reduces powers of c1 below 4
+        self.assertEqual(outputs[1], {(0, c1): 1, (1, c1, c1, c1): 4, (1, c1): -3, (2, c1, c1, c1): -4, (2, c1): 3,
+                                      (3, c1): -1})
+        self.assertEqual(circuits.constant_normal_form({(c1,) * 4: Fraction(8), (c3,): Fraction(1)}),
+                         {(c1, c1): 8, (): -1, (c1, c1, c1): 4, (c1,): -3})
         # cos(pi/4) = 2 cos(pi/8)^2 - 1 and cos(3 pi/8) = 4 cos(pi/8)^3 - 3 cos(pi/8) reduce to the same outputs
         squares = COSINES.replace("X2 = r * e", "u = c1 * e\nw = c1 * u\nX2 = 2*w - e")
         cubes = COSINES.replace("f = c3 * x0", "f1 = c1 * x0\nf2 = c1 * f1\nf3 = c1 * f2\nf = 4*f3 - 3*f1")
@@ -758,7 +767,7 @@ class AlgebraicConstants(unittest.TestCase):
             (("s^4 - 5*s^2 + 6", "2", "x"), "2 real roots"),
             (("s^2 - 2*t", "1.4142", "x"), "t is not an earlier algebraic constant"),
             (("2", "1.4142", "x"), "does not depend on s"),
-            (("s^2 - 2", "1.4142", "x * s"), "write the algebraic constant first, as s \\* x"),
+            (("s^2 - 2", "1.4142", "x * s"), "write the constant first, as s \\* x"),
             (("s^2 - 2", "1.4142", "2*s * x"), "takes a sign alone"),
             (("s^2 - 2", "1.4142", "x / s"), "declare its reciprocal"),
             (("s^2 - 2", "1.4142", "s / x"), "the dividend s is a constant"),
@@ -788,3 +797,105 @@ class AlgebraicConstants(unittest.TestCase):
             with self.subTest(text=text):
                 with self.assertRaisesRegex(circuits.CircuitError, f"line {line}: .*{message}"):
                     circuits.parse(text)
+
+
+# the Reed-Solomon syndromes S_0 and S_1 of a word of length 3 over the field with 8 elements, at the roots x and x^2
+SYNDROMES = """\
+input r0 r1 r2
+field GF(2)[x]/(x^3 + x + 1)
+constant a = gf(x)
+constant b = gf(x^2)
+constant c = gf(x^2 + x)
+output s0 s1
+u = a * r1
+v = b * r2
+s0 = r0 + u + v
+w = b * r1
+z = c * r2
+s1 = r0 + w + z
+"""
+
+
+class FieldConstants(unittest.TestCase):
+    """Circuits over a fixed finite field GF(p)[x]/(g) and their constants."""
+
+    def test_parse(self):
+        program = circuits.parse(SYNDROMES)
+        self.assertEqual(str(program.field), "GF(2)[x]/(x^3 + x + 1)")
+        self.assertEqual((program.field.characteristic, program.field.modulus, program.field.degree), (2, (1, 1, 0, 1), 3))
+        self.assertEqual(list(program.elements), ["a", "b", "c"])
+        self.assertEqual(program.elements["b"].coefficients, (0, 0, 1))
+        self.assertEqual(str(program.constants["c"]), "gf(x^2 + x)")
+        self.assertEqual(program.rational_constants(), {})
+        self.assertEqual(program.lines[0].kind, "scaling")
+
+    def test_evaluation(self):
+        x = circuits.FIELD_VARIABLE
+        outputs = circuits.evaluate(circuits.parse(SYNDROMES))
+        # (x^2)^2 = x^4 = x^2 + x, so S_1 = r0 + x^2 r1 + (x^2 + x) r2
+        self.assertEqual(outputs[1], {(0,): 1, (1, x, x): 1, (2, x, x): 1, (2, x): 1})
+        # computing x^2 r1 as x (x r1) and x^4 r2 as x^2 (x^2 r2) gives the same reduced outputs
+        other = SYNDROMES.replace("w = b * r1", "w = a * u").replace("z = c * r2", "z = b * v")
+        self.assertEqual(circuits.evaluate(circuits.parse(other)), outputs)
+        wrong = circuits.parse(SYNDROMES.replace("z = c * r2", "z = b * r2"))
+        self.assertEqual(circuits.disagreements(circuits.evaluate_rational(wrong),
+                                                circuits.evaluate_rational(circuits.parse(SYNDROMES)), 2, (),
+                                                wrong.outputs), ["s1"])
+        # an integer coefficient is reduced modulo the characteristic
+        doubled = circuits.parse("input r\nfield GF(2)[x]/(x^2 + x + 1)\nconstant a = gf(x)\noutput y\nu = a * r\n"
+                                 "y = 3*u\n")
+        self.assertEqual(circuits.evaluate(doubled), [{(0, x): 1}])
+
+    def test_costs(self):
+        program = circuits.parse(SYNDROMES)
+        analysis = circuits.analyze(program)
+        self.assertEqual((analysis.products, analysis.scalar_multiplications, analysis.additions), (0, 4, 4))
+        self.assertEqual(circuits.cost(program, analysis, OPERATIONS, TOTAL), 8)
+        self.assertEqual(circuits.cost(program, analysis, NONSCALAR, NONSCALAR_OPERATIONS), 0)
+        with self.assertRaisesRegex(circuits.CircuitError, "line 3: MOD000004 supplies no constants"):
+            circuits.cost(program, analysis, DYADIC, TOTAL)
+
+    def test_field_check(self):
+        program = circuits.parse(SYNDROMES)
+        eight = {"id": "D000008", "type": "finite-field", "characteristic": 2, "cardinality": 8,
+                 "modulus": "x^3 + x + 1"}
+        circuits.check_field(program, eight)
+        for domain, message in [
+            (None, "fixes no finite field"),
+            ({"id": "D000001", "type": "field", "characteristic": 0}, "fixes no finite field"),
+            (dict(eight, id="D000005", cardinality=4), "fixes D000005, which has 4"),
+            (dict(eight, modulus="x^3 + x^2 + 1"), "presented by the modulus x\\^3 \\+ x\\^2 \\+ 1"),
+        ]:
+            with self.subTest(domain=domain):
+                with self.assertRaisesRegex(circuits.CircuitError, message):
+                    circuits.check_field(program, domain)
+        # a circuit without a field line needs none
+        circuits.check_field(circuits.parse(KARATSUBA), None)
+        self.assertEqual(circuits.finite_field(3, "x^2 + 1").modulus, (1, 0, 1))
+
+    def test_errors_name_the_line(self):
+        head = "input r\nfield GF(2)[x]/(x^2 + x + 1)\n"
+        for text, line, message in [
+            ("input r\nconstant a = gf(x)\noutput r\n", 2, "declare the field on a field line"),
+            ("input r\nfield GF(4)[x]/(x^2 + x + 1)\noutput r\n", 2, "4 is not a prime"),
+            ("input r\nfield GF(2)[x]/(x^2 + 1)\noutput r\n", 2, "reducible modulo 2"),
+            ("input r\nfield GF(2)[x]/(x + 1)\noutput r\n", 2, "degree at least 2"),
+            ("input r\nfield GF(3)[x]/(2*x^2 + 1)\noutput r\n", 2, "monic"),
+            ("input r\nfield GF(2)[x]/(x^2 + y)\noutput r\n", 2, "y is not the variable x"),
+            ("input r\nfield GF(2) x^2\noutput r\n", 2, "a field line reads"),
+            ("field GF(2)[x]/(x^2 + x + 1)\ninput r\noutput r\n", 1, "follows the input lines"),
+            (head + "field GF(2)[x]/(x^2 + x + 1)\noutput r\n", 3, "a second field line"),
+            (head + "constant a = gf(x^2)\noutput r\n", 3, "reduced, of degree below 2"),
+            (head + "constant a = gf(2*x)\noutput r\n", 3, "coefficients from 1 to 1"),
+            (head + "constant a = gf(1)\noutput r\n", 3, "lies in the prime field"),
+            (head + "constant a = gf(x/2)\noutput r\n", 3, "not an integer"),
+            (head + "constant a = gf(x)\nconstant b = gf(x)\noutput r\n", 4, "already has the value"),
+            (head + "constant a = gf(x)\noutput y\ny = r * a\n", 5, "write the constant first"),
+            (head + "constant a = gf(x)\noutput y\ny = 2*a * r\n", 5, "takes a sign alone"),
+            (head + "constant a = gf(x)\noutput y\ny = 1 / r\n", 5, "has no divisions"),
+            (head + "constant a = gf(x)\nconstant b = gf(x + 1)\noutput y\ny = a * b\n", 6, "constants alone"),
+        ]:
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(circuits.CircuitError, f"line {line}: .*{message}"):
+                    circuits.parse(text)
+

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001654
+name: Jordan superform multiplication with seven products
+slug: jordan-superform-multiplication-with-seven-products
+summary: >-
+  Three pairs of products recover the vector coordinates, and a seventh product
+  supplies the alternating term in the scalar coordinate.
+map: M000488
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+  n: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the inputs as $(a,x,u,v)$ and $(b,y,r,s)$ in the order of the unit, the
+    even vector, and the two odd vectors. Form the products $(a \pm x)(b \pm y)$,
+    $(a \pm u)(b \pm r)$, and $(a \pm v)(b \pm s)$, matching signs in each pair.
+    Half of each difference gives the corresponding vector coordinate. Add the first
+    two half-sums and subtract the third, then add $(u+v)(s-r)$ to obtain the scalar
+    coordinate.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_2 &\coloneqq (x_2 + x_3)(y_3 - y_2),\\
+    m_3 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_5 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_6 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6,\\
+    z_1 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1,\\
+    z_2 &= \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4,\\
+    z_3 &= \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(a,x,u,v)$ and $(b,y,r,s)$ in the order of the unit,
+      the even vector, and the two odd vectors. Form the products $(a \pm x)(b \pm
+      y)$, $(a \pm u)(b \pm r)$, and $(a \pm v)(b \pm s)$, matching signs in each
+      pair. Half of each difference gives the corresponding vector coordinate. Add
+      the first two half-sums and subtract the third, then add $(u+v)(s-r)$ to obtain
+      the scalar coordinate.

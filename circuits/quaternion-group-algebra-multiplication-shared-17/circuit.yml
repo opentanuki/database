@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001044
+name: >-
+  Quaternion group convolution with 17 products and a shared quotient correction
+slug: quaternion-group-algebra-multiplication-shared-17
+summary: >-
+  The central quotient uses five products and nineteen gates, which gives 17 products
+  and 59 gates in all when two is invertible.
+algorithm: A000898
+file: quaternion-group-algebra-multiplication-shared-17.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Seventeen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 59
+    derivation: >-
+      59 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 76
+    derivation: The seventeen products and the 59 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 98
+    derivation: >-
+      The seventeen products and the 59 additions and subtractions, together with
+      22 multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The coefficient sums on central pairs multiply by Klein group convolution,
+      and their differences multiply as quaternions. Split the Klein group convolution
+      into two cyclic convolutions of length two. Evaluate the first by a pair of
+      character products. For the second, let $(a,b)$ and $(c,d)$ be the two input
+      pairs, and write $p \coloneqq (a-b)d$, $q \coloneqq b(c+d)$, and $r \coloneqq
+      (a-b)c$. Its output is $(q+r,q+p)$. Sharing the correction $q$ in the inverse
+      transform gives the four quotient coordinates in seven gates after the products.
+      The 32 gates before the products form the linear forms of the decomposition,
+      and the 27 gates after them combine the seventeen products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001044.lean
+      declaration: Circuits.C001044.correct

@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000428
+name: Cross-correlation by subtracting the two outer lags
+slug: cross-correlation-by-subtracting-the-two-outer-lags
+summary: >-
+  A product of the input sums contains all three lags of the two-point correlation.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Compute the two outer lags by multiplying opposite endpoints of the inputs.
+    The product of the two input sums contains each pair of samples once, so subtracting
+    the two outer lags gives the central lag.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1\,y_0,\\
+    m_1 &\coloneqq x_0\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    z_0 &= m_0,\\
+    z_1 &= m_2 - m_0 - m_1,\\
+    z_2 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Compute the two outer lags by multiplying opposite endpoints of the inputs.
+      The product of the two input sums contains each pair of samples once, so subtracting
+      the two outer lags gives the central lag.

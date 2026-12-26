@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002003
+name: Biquaternion inversion with 48 operations
+slug: biquaternion-inverse-22-products
+summary: >-
+  The final four complex products reuse both sums and differences from the norm,
+  so the two quotients need only one shared addition.
+algorithm: A001761
+file: biquaternion-inverse-22-products.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - >-
+      (a0^2 + a1^2 + a2^2 + a3^2 - a4^2 - a5^2 - a6^2 - a7^2)^2 + 4*(a0*a4 + a1*a5
+      + a2*a6 + a3*a7)^2
+  description: >-
+    The squared modulus $u^2 + v^2$ of the complex norm $u + vh$ is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 48
+    derivation: The 22 products, the 24 gates, and the two divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $h$ be the central square root of $-1$, and write $a_t+h b_t$ for the
+      four complex coefficients in the basis $1,i,j,k$. Set $s_t\coloneqq a_t+b_t$
+      and $d_t\coloneqq a_t-b_t$. The complex norm is $u+hv$, where $u\coloneqq\sum_t
+      s_t d_t$ and $v\coloneqq 2\sum_t a_t b_t$. Set $D\coloneqq u^2+v^2$, $U\coloneqq
+      u/D$, and $V\coloneqq v/D$. With $p_t\coloneqq(U+V)b_t$, the product of $U-hV$
+      and $a_t+hb_t$ has coordinates $p_t+Ud_t$ and $p_t-Vs_t$. Use the same sum
+      $U+V$ for all four coefficients, and negate the two output coordinates for
+      each of $i$, $j$, and $k$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002003.lean
+      declaration: Circuits.C002003.correct

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001073
+name: >-
+  Six-point cyclic convolution with fourteen products and forty-four dyadic gates
+slug: >-
+  six-point-cyclic-convolution-with-fourteen-products-and-forty-four-dyadic-gates
+summary: >-
+  A rearrangement of the products of signed coordinate sums gives a division-free
+  six-point convolution.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Start from the five products of opposite pairs in which one product occurs with
+    coefficient two. Use three scalar products for each ordinary pair product, and
+    multiply sums and differences for the doubled product. To share more additions,
+    combine terms with a common factor and redistribute their output coefficients
+    by bilinearity. In the resulting reconstruction, two intermediate sums enter
+    with weight two.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_2 - x_4)(y_0 + y_1 - y_3 - y_4),\\
+    m_1 &\coloneqq (x_1 + x_4 - x_0 - x_3)(y_0 + y_1 - y_3 - y_4),\\
+    m_2 &\coloneqq (x_1 + x_4 - x_2 - x_5)(y_1 + y_2 - y_4 - y_5),\\
+    m_3 &\coloneqq (x_0 + x_3 - x_2 - x_5)(y_0 + y_5 - y_2 - y_3),\\
+    m_4 &\coloneqq (x_1 + x_4 - x_0 - x_3)(y_1 - y_5),\\
+    m_5 &\coloneqq (x_0 - x_2)(y_1 + y_2 - y_4 - y_5),\\
+    m_6 &\coloneqq (x_4 - x_5)(y_2 - y_5),\\
+    m_7 &\coloneqq (x_1 + x_4 - x_2 - x_5)(y_3 - y_5),\\
+    m_8 &\coloneqq (x_0 + x_3 - x_2 - x_5)(y_1 - y_3),\\
+    m_9 &\coloneqq x_0(y_1 + y_2 + y_3 - y_0 - y_4 - y_5),\\
+    m_{10} &\coloneqq (x_0 + x_1 + x_3 + x_4 - x_2 - x_5)y_3,\\
+    m_{11} &\coloneqq (x_0 + x_1 + x_3 + x_4 - x_2 - x_5)(y_1 + y_2 + y_3 - y_0 - y_4 - y_5),\\
+    m_{12} &\coloneqq (x_2 + x_5)(y_1 + y_2),\\
+    m_{13} &\coloneqq (x_0 - x_4)(y_0 + y_5 - y_2 - y_3),\\
+    z_0 &= m_5 + m_6 + m_{10} + m_{12} - m_7 - m_9,\\
+    z_1 &= m_2 + m_8 + m_9 + m_{10} + m_{12} + m_{13} - m_3 - m_6 - m_{11},\\
+    z_2 &= m_0 + m_4 + m_5 + m_6 + m_8 + m_{10} + m_{12} - m_7 - m_9 - m_{13},\\
+    z_3 &= 2m_2 + m_9 + m_{10} + m_{12} - m_1 - m_3 - m_5 - m_6 - m_7 - m_{11},\\
+    z_4 &= m_6 + m_8 + m_{10} + m_{12} - m_9 - m_{13},\\
+    z_5 &= m_2 + m_4 + m_8 + m_9 + m_{10} + m_{12} + m_{13} - m_0 - m_1 - 2m_3 - m_5 - m_6 - m_7 - m_{11}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Start from the five products of opposite pairs in which one product occurs
+      with coefficient two. Use three scalar products for each ordinary pair product,
+      and multiply sums and differences for the doubled product. To share more additions,
+      combine terms with a common factor and redistribute their output coefficients
+      by bilinearity. In the resulting reconstruction, two intermediate sums enter
+      with weight two.

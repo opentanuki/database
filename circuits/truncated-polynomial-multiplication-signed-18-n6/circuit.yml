@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001436
+name: Truncated multiplication through degree five with 18 integral products
+slug: truncated-polynomial-multiplication-signed-18-n6
+summary: >-
+  An integral decomposition uses 18 products and 21 additions or subtractions without
+  scalar division.
+algorithm: A001239
+file: truncated-polynomial-multiplication-signed-18-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Seven lines combine two terms, one gate each, one line combines three terms,
+      two gates, one line combines four terms, three gates, one line combines five
+      terms, four gates, and one line combines six terms, five gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: The eighteen products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: >-
+      The eighteen products and the 21 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Subtract adjacent coordinates at indices zero and one, one and two, and three
+      and four in the first input. Form adjacent sums beginning at indices zero,
+      one, and two in the second input. Multiplying each of these six forms by a
+      single coordinate of the opposite input allows the contributions at adjacent
+      degrees to share products. The six gates before the products form the linear
+      forms of the decomposition, and the fifteen gates after them combine the eighteen
+      products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001436.lean
+      declaration: Circuits.C001436.correct

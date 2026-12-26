@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000813
+name: AES field multiplication with 27 products
+slug: aes-field-multiplication-27-products
+summary: In all 27 products and 92 gates.
+algorithm: A000695
+file: aes-field-multiplication-27-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 92
+    derivation: >-
+      54 lines combine two terms, one gate each, eight lines combine three terms,
+      two gates each, six lines combine four terms, three gates each, and one line
+      combines five terms, four gates. Changing the sign of an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 119
+    derivation: The 27 products and the 92 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 119
+    derivation: >-
+      The 27 products and the 92 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The 38 gates before the products form the linear forms of the decomposition,
+      and the 54 gates after them combine the 27 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000813.lean
+      declaration: Circuits.C000813.correct

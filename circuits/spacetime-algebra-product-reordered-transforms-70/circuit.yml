@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001801
+name: >-
+  Integral spacetime multiplication with 70 products using reordered transforms
+slug: spacetime-algebra-product-reordered-transforms-70
+summary: >-
+  Sharing intermediate sums in two commuting subalgebras reduces the number of gates
+  in the combined transforms.
+algorithm: A001444
+file: spacetime-algebra-product-reordered-transforms-70.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 70
+    derivation: >-
+      Each of the 70 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 228
+    derivation: >-
+      The 172 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 298
+    derivation: The 70 products and the 228 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 342
+    derivation: >-
+      The 70 products and the 228 additions and subtractions, together with 44 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      For each blade, write its subscript as the increasing list of its generator indices. Set $i\coloneqq\gamma_{012}$, $j\coloneqq\gamma_{013}$, and $k\coloneqq ij$. These three elements generate a quaternion subalgebra. Set $u\coloneqq\gamma_1$ and $v\coloneqq\gamma_0$. They commute with this subalgebra and satisfy $u^2=-1$, $v^2=1$, and $vu=-uv$.
+
+      The products of the basis elements of $(1,i,j,k)$ and $(1,u,v,uv)$ give a signed permutation of the blade basis. Let $a,b,c$ denote three quaternions with coordinates indexed from zero. Define the following lists of eight forms.
+
+      $$L_Q\coloneqq(a_3,a_2,-a_1+a_3,a_1+a_2,a_0+a_3,-a_0+a_2,a_0-a_1+a_2+a_3,-a_0+a_1+a_2+a_3).$$
+      $$M_Q\coloneqq(b_1+b_3,b_0+b_2,-b_0+b_1,b_0-b_1+b_2+b_3,b_0+b_1-b_2+b_3,-b_2+b_3,b_0,b_3).$$
+      $$N_Q\coloneqq(-c_0+c_1-c_2-c_3,-c_0-c_1-c_2+c_3,c_0+c_3,-c_3,-c_1,-c_1-c_2,c_0+c_1,c_2+c_3).$$
+
+      Index the lists from one. The scalar part of the quaternion product $abc$ is the sum of the products of corresponding entries. Use this identity with split-quaternion coefficients. In order, the eight blocks use 9, 9, 9, 9, 9, 8, 9, and 8 scalar products.
+
+      For the blocks, let $a,b,c$ now denote split quaternions in the basis $(1,u,v,uv)$. For each block size $r$, define the lists
+
+      $$L^{(8)}\coloneqq(a_1+a_2,a_2,a_0-a_3,a_0-a_2,a_1+a_3,a_3,a_0-a_1-a_2-a_3,a_0-a_1-a_2-a_3).$$
+      $$M^{(8)}\coloneqq(b_0,b_0-b_1-b_2+b_3,b_2,b_1+b_2,b_0+b_3,b_0+b_1+b_2+b_3,b_0+b_1,b_2-b_3).$$
+      $$N^{(8)}\coloneqq(c_0-c_1+c_2-c_3,c_1+c_3,c_0+c_1+c_2+c_3,-c_0-c_1,-c_2+c_3,c_0+c_2,c_0,-c_3).$$
+
+      $$L^{(9)}\coloneqq(a_0,-a_1-a_3,-a_1-a_3,-a_0+a_1+a_2+a_3,-a_0+a_1+a_2+a_3,-a_0+a_1+a_2+a_3,a_0+a_1+a_2+a_3,a_1+a_2,a_1+a_2).$$
+      $$M^{(9)}\coloneqq(b_0+b_1+b_2+b_3,b_0+b_3,b_0+b_1+b_2+b_3,b_2,b_1+b_3,b_0+b_1-b_2+b_3,b_0+b_3,b_1+b_3,b_0+b_1-b_2+b_3).$$
+      $$N^{(9)}\coloneqq(c_0-c_1+c_2-c_3,-c_0+c_1+c_2+c_3,c_0-c_3,c_0-c_1+c_2-c_3,c_0-c_3,c_2,c_1+c_3,-c_0+c_1-c_2+c_3,-c_1-c_3).$$
+
+      The scalar part of $abc$ is $\sum_{t=1}^r L_t^{(r)}M_t^{(r)}N_t^{(r)}$. The transforms for each argument may combine the quaternion coordinates or the split-quaternion coordinates first. Interleave these steps to share sums across blocks, transpose the third transform, and apply the signs of the blade squares. The 115 gates before the products form the linear forms of the decomposition, and the 113 gates after them combine the 70 products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001801.lean
+      declaration: Circuits.C001801.correct

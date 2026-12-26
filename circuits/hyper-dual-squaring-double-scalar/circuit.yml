@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000586
+name: Hyper-dual squaring with a shared scalar doubling
+slug: hyper-dual-squaring-double-scalar
+summary: Both linear coordinates use the same doubled scalar coordinate.
+algorithm: A000184
+file: hyper-dual-squaring-double-scalar.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: Five lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      One line combines two terms, one gate, and one line scales a single term,
+      one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: The five products and the two gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      The five products and the one addition and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a_0,a_1,a_2,a_3$ for the input coordinates in the basis $1,\varepsilon_1,\varepsilon_2,\varepsilon_1\varepsilon_2$.
+      Put $t \coloneqq 2a_0$, and compute $a_0^2$, $ta_1$, and $ta_2$. In the last
+      coordinate, add the products $a_0a_3$ and $a_1a_2$ with weight two on each.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000586.lean
+      declaration: Circuits.C000586.correct

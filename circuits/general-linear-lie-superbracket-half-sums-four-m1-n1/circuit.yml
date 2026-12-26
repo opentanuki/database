@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001946
+name: >-
+  Four products with shared half-sums for the general linear Lie superbracket in
+  dimension one plus one
+slug: general-linear-lie-superbracket-half-sums-four-m1-n1
+summary: >-
+  Flipping signs in two scaled linear forms produces four products, and a shared
+  difference recovers two entries of the superbracket.
+algorithm: A001708
+file: general-linear-lie-superbracket-half-sums-four-m1-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+  n: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: The four products and the eighteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      The four products and the eighteen additions and subtractions, together with
+      seven multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $x$ and $y$ in row order starting at index zero, put $(a,b,c) \coloneqq
+      (x_0-x_3,x_1,x_2)$ and $(d,e,f) \coloneqq (y_3-y_0,y_1,y_2)$. For signs $i$
+      and $j$, form the products $P_{ij}\coloneqq ((a+ib+jc)/2)((d+ie+jf)/2)$. Subtracting
+      an unscaled coordinate from a half-sum flips its sign inside the sum. Write
+      $(p,q,r,s)\coloneqq (P_{++},P_{+-},P_{-+},P_{--})$ and put $u\coloneqq p-q$,
+      $v\coloneqq r-s$, and $w\coloneqq q-s$. Both diagonal entries equal $u-v$,
+      so adding $2w$ gives the upper entry. The lower entry is $-u-v$. The twelve
+      gates before the products form the linear forms of the decomposition, and
+      the six gates after them combine the four products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001946.lean
+      declaration: Circuits.C001946.correct

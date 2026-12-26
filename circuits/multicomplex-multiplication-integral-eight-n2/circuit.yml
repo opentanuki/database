@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001930
+name: >-
+  Multicomplex multiplication with two imaginary units and eight integral products
+slug: multicomplex-multiplication-integral-eight-n2
+summary: >-
+  Group the inputs into signed sums and reuse a common sum of two products in all
+  four outputs.
+algorithm: A001692
+file: multicomplex-multiplication-integral-eight-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Fifteen lines combine two terms, one gate each, and four lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 31
+    derivation: The eight products and the 23 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      The eight products and the 23 additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. Write the input coordinates as $a_j$
+      and $b_j$. For the first argument, use both the sum and the difference of
+      $a_3+a_0$ and $a_2-a_1$. For the second argument, do the same with $b_3-b_0$
+      and $b_2+b_1$. After evaluating eight products, share the sum $(a_3+a_0)b_0+(a_2-a_1)b_2$
+      between two intermediate values that recover all four outputs without division.
+      The twelve gates before the products form the linear forms of the decomposition,
+      and the eleven gates after them combine the eight products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001930.lean
+      declaration: Circuits.C001930.correct

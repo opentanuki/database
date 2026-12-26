@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000757
+name: Quaternion group convolution with four characters and 12 products
+slug: quaternion-group-algebra-multiplication-characters-12
+summary: >-
+  Four character products and a quaternion product with 8 scalar multiplications
+  give the eight coefficients when two is invertible.
+map: M001281
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $z$ denote the central element of order two. Pair each basis element $g$
+    in $1,i,j,k$ with $zg$, and form the sum and difference of each input pair.
+    The sums multiply in the Klein four-group algebra, so a Walsh transform gives
+    four independent scalar products. The differences multiply as quaternions. Two
+    stages of half-sums and subtractions invert the Walsh transform. For each pair,
+    average the resulting sum and the quaternion coordinate, then subtract the quaternion
+    coordinate to recover the second coefficient.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_4 + x_6 - x_1 - x_3 - x_5 - x_7)(y_0 + y_2 + y_4 + y_6 - y_1 - y_3 - y_5 - y_7),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_4 + x_5 - x_2 - x_3 - x_6 - x_7)(y_0 + y_1 + y_4 + y_5 - y_2 - y_3 - y_6 - y_7),\\
+    m_3 &\coloneqq (x_0 + x_3 + x_4 + x_7 - x_1 - x_2 - x_5 - x_6)(y_0 + y_3 + y_4 + y_7 - y_1 - y_2 - y_5 - y_6),\\
+    m_4 &\coloneqq (x_3 - x_7)(y_1 + y_3 - y_5 - y_7),\\
+    m_5 &\coloneqq (x_2 - x_6)(y_0 + y_2 - y_4 - y_6),\\
+    m_6 &\coloneqq (x_3 + x_5 - x_1 - x_7)(y_1 + y_4 - y_0 - y_5),\\
+    m_7 &\coloneqq (x_1 + x_2 - x_5 - x_6)(y_0 + y_2 + y_3 + y_5 - y_1 - y_4 - y_6 - y_7),\\
+    m_8 &\coloneqq (x_0 + x_3 - x_4 - x_7)(y_0 + y_1 + y_3 + y_6 - y_2 - y_4 - y_5 - y_7),\\
+    m_9 &\coloneqq (x_2 + x_4 - x_0 - x_6)(y_3 + y_6 - y_2 - y_7),\\
+    m_{10} &\coloneqq (x_0 + x_2 + x_3 + x_5 - x_1 - x_4 - x_6 - x_7)(y_0 - y_4),\\
+    m_{11} &\coloneqq (x_1 + x_2 + x_3 + x_4 - x_0 - x_5 - x_6 - x_7)(y_3 - y_7),\\
+    z_0 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_3 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_{10} - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5,\\
+    z_1 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_2 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_9 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_3 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_{10},\\
+    z_2 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_9 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{2}m_{11},\\
+    z_3 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_7 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_2 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_{11},\\
+    z_4 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_{10},\\
+    z_5 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_2 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_{10} - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_3 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_9,\\
+    z_6 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{2}m_{11} - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_9,\\
+    z_7 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_3 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_{11} - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_2 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $z$ denote the central element of order two. Pair each basis element $g$
+      in $1,i,j,k$ with $zg$, and form the sum and difference of each input pair.
+      The sums multiply in the Klein four-group algebra, so a Walsh transform gives
+      four independent scalar products. The differences multiply as quaternions.
+      Two stages of half-sums and subtractions invert the Walsh transform. For each
+      pair, average the resulting sum and the quaternion coordinate, then subtract
+      the quaternion coordinate to recover the second coefficient.

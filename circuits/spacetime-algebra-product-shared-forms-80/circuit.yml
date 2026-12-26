@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001400
+name: >-
+  Integral spacetime multiplication with 80 products and shared intermediate forms
+slug: spacetime-algebra-product-shared-forms-80
+summary: >-
+  Linear combinations along the quaternion and split-quaternion indices are interleaved
+  to reduce the number of additions.
+algorithm: A001181
+file: spacetime-algebra-product-shared-forms-80.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 80
+    derivation: >-
+      Each of the 80 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 223
+    derivation: >-
+      The 167 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 303
+    derivation: The 80 products and the 223 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 329
+    derivation: >-
+      The 80 products and the 223 additions and subtractions, together with 26 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Each term of the trilinear form for the scalar part of a triple product uses
+      a tensor product of two coordinate forms. Build a table of intermediate forms
+      indexed by a pair of steps in the two four-dimensional identities. A required
+      sum in this table can use the predecessors in either index. Reuse intermediate
+      sums across the chosen input forms and transpose the corresponding construction
+      in the third argument to recover the output. The 115 gates before the products
+      form the linear forms of the decomposition, and the 108 gates after them combine
+      the 80 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001400.lean
+      declaration: Circuits.C001400.correct

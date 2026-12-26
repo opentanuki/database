@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000761
+name: Split-quaternion squaring on the unit sphere with four products
+slug: split-quaternion-squaring-sphere-four
+summary: >-
+  One coordinate square gives the scalar part, and the doubled scalar coordinate
+  serves in all three remaining products.
+algorithm: A000664
+file: split-quaternion-squaring-sphere-four.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 = 1
+  description: The four coordinates have squared sum one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      One line combines two terms, one gate, and one line scales a single term,
+      one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: The four products and the two gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      One line combines two terms, one gate, and one line scales a single term,
+      one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: The four products and the two gates.
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit subtracts twice the square of the second coordinate from one.
+      It doubles the first coordinate once and multiplies the result by each remaining
+      coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000761.lean
+      declaration: Circuits.C000761.correct

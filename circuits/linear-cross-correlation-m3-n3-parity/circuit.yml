@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000596
+name: Length-three cross-correlation by separating even and odd lags
+slug: linear-cross-correlation-m3-n3-parity
+summary: >-
+  Six products and twelve gates recover the lags by parity when two is invertible.
+algorithm: A000524
+file: linear-cross-correlation-m3-n3-parity.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Ten lines combine two terms, one gate each, and one line combines three terms,
+      two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The six products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      The six products and the twelve additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Form the sum of the endpoints of each input and combine it with the middle
+      entry using both signs. Two products of these combinations recover the sums
+      of the even and odd lags. The six gates before the products form the linear
+      forms of the decomposition, and the six gates after them combine the six products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000596.lean
+      declaration: Circuits.C000596.correct

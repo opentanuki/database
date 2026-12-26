@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001623
+name: >-
+  Four-by-four matrix multiplication with 56 separated products by recursion
+slug: >-
+  four-by-four-matrix-multiplication-with-56-separated-products-by-recursion
+summary: >-
+  The outer multiplication uses seven products of two-by-two blocks, and each block
+  product uses seven or eight scalar products.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+  p: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Partition each input matrix into four consecutive two-by-two blocks. Apply the
+    Winograd variant of the seven-product formula at the block level, with the order
+    of the two factors preserved. Evaluate all seven block products by direct multiplication.
+    Assemble the four output blocks by the outer addition formulas.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_4,\\
+    m_2 &\coloneqq x_0\,y_1,\\
+    m_3 &\coloneqq x_1\,y_5,\\
+    m_4 &\coloneqq x_4\,y_0,\\
+    m_5 &\coloneqq x_5\,y_4,\\
+    m_6 &\coloneqq x_4\,y_1,\\
+    m_7 &\coloneqq x_5\,y_5,\\
+    m_8 &\coloneqq x_2\,y_8,\\
+    m_9 &\coloneqq x_3\,y_{12},\\
+    m_{10} &\coloneqq x_2\,y_9,\\
+    m_{11} &\coloneqq x_3\,y_{13},\\
+    m_{12} &\coloneqq x_6\,y_8,\\
+    m_{13} &\coloneqq x_7\,y_{12},\\
+    m_{14} &\coloneqq x_6\,y_9,\\
+    m_{15} &\coloneqq x_7\,y_{13},\\
+    m_{16} &\coloneqq (x_8 + x_{10} - x_0)(y_0 + y_{10} - y_2),\\
+    m_{17} &\coloneqq (x_9 + x_{11} - x_1)(y_4 + y_{14} - y_6),\\
+    m_{18} &\coloneqq (x_8 + x_{10} - x_0)(y_1 + y_{11} - y_3),\\
+    m_{19} &\coloneqq (x_9 + x_{11} - x_1)(y_5 + y_{15} - y_7),\\
+    m_{20} &\coloneqq (x_{12} + x_{14} - x_4)(y_0 + y_{10} - y_2),\\
+    m_{21} &\coloneqq (x_{13} + x_{15} - x_5)(y_4 + y_{14} - y_6),\\
+    m_{22} &\coloneqq (x_{12} + x_{14} - x_4)(y_1 + y_{11} - y_3),\\
+    m_{23} &\coloneqq (x_{13} + x_{15} - x_5)(y_5 + y_{15} - y_7),\\
+    m_{24} &\coloneqq (x_8 + x_{10})(y_2 - y_0),\\
+    m_{25} &\coloneqq (x_9 + x_{11})(y_6 - y_4),\\
+    m_{26} &\coloneqq (x_8 + x_{10})(y_3 - y_1),\\
+    m_{27} &\coloneqq (x_9 + x_{11})(y_7 - y_5),\\
+    m_{28} &\coloneqq (x_{12} + x_{14})(y_2 - y_0),\\
+    m_{29} &\coloneqq (x_{13} + x_{15})(y_6 - y_4),\\
+    m_{30} &\coloneqq (x_{12} + x_{14})(y_3 - y_1),\\
+    m_{31} &\coloneqq (x_{13} + x_{15})(y_7 - y_5),\\
+    m_{32} &\coloneqq (x_0 + x_2 - x_8 - x_{10})y_{10},\\
+    m_{33} &\coloneqq (x_1 + x_3 - x_9 - x_{11})y_{14},\\
+    m_{34} &\coloneqq (x_0 + x_2 - x_8 - x_{10})y_{11},\\
+    m_{35} &\coloneqq (x_1 + x_3 - x_9 - x_{11})y_{15},\\
+    m_{36} &\coloneqq (x_4 + x_6 - x_{12} - x_{14})y_{10},\\
+    m_{37} &\coloneqq (x_5 + x_7 - x_{13} - x_{15})y_{14},\\
+    m_{38} &\coloneqq (x_4 + x_6 - x_{12} - x_{14})y_{11},\\
+    m_{39} &\coloneqq (x_5 + x_7 - x_{13} - x_{15})y_{15},\\
+    m_{40} &\coloneqq (x_0 - x_8)(y_{10} - y_2),\\
+    m_{41} &\coloneqq (x_1 - x_9)(y_{14} - y_6),\\
+    m_{42} &\coloneqq (x_0 - x_8)(y_{11} - y_3),\\
+    m_{43} &\coloneqq (x_1 - x_9)(y_{15} - y_7),\\
+    m_{44} &\coloneqq (x_4 - x_{12})(y_{10} - y_2),\\
+    m_{45} &\coloneqq (x_5 - x_{13})(y_{14} - y_6),\\
+    m_{46} &\coloneqq (x_4 - x_{12})(y_{11} - y_3),\\
+    m_{47} &\coloneqq (x_5 - x_{13})(y_{15} - y_7),\\
+    m_{48} &\coloneqq x_{10}(y_0 + y_{10} - y_2 - y_8),\\
+    m_{49} &\coloneqq x_{11}(y_4 + y_{14} - y_6 - y_{12}),\\
+    m_{50} &\coloneqq x_{10}(y_1 + y_{11} - y_3 - y_9),\\
+    m_{51} &\coloneqq x_{11}(y_5 + y_{15} - y_7 - y_{13}),\\
+    m_{52} &\coloneqq x_{14}(y_0 + y_{10} - y_2 - y_8),\\
+    m_{53} &\coloneqq x_{15}(y_4 + y_{14} - y_6 - y_{12}),\\
+    m_{54} &\coloneqq x_{14}(y_1 + y_{11} - y_3 - y_9),\\
+    m_{55} &\coloneqq x_{15}(y_5 + y_{15} - y_7 - y_{13}),\\
+    z_0 &= m_0 + m_1 + m_8 + m_9,\\
+    z_1 &= m_2 + m_3 + m_{10} + m_{11},\\
+    z_2 &= m_0 + m_1 + m_{16} + m_{17} + m_{24} + m_{25} + m_{32} + m_{33},\\
+    z_3 &= m_2 + m_3 + m_{18} + m_{19} + m_{26} + m_{27} + m_{34} + m_{35},\\
+    z_4 &= m_4 + m_5 + m_{12} + m_{13},\\
+    z_5 &= m_6 + m_7 + m_{14} + m_{15},\\
+    z_6 &= m_4 + m_5 + m_{20} + m_{21} + m_{28} + m_{29} + m_{36} + m_{37},\\
+    z_7 &= m_6 + m_7 + m_{22} + m_{23} + m_{30} + m_{31} + m_{38} + m_{39},\\
+    z_8 &= m_0 + m_1 + m_{16} + m_{17} + m_{40} + m_{41} - m_{48} - m_{49},\\
+    z_9 &= m_2 + m_3 + m_{18} + m_{19} + m_{42} + m_{43} - m_{50} - m_{51},\\
+    z_{10} &= m_0 + m_1 + m_{16} + m_{17} + m_{24} + m_{25} + m_{40} + m_{41},\\
+    z_{11} &= m_2 + m_3 + m_{18} + m_{19} + m_{26} + m_{27} + m_{42} + m_{43},\\
+    z_{12} &= m_4 + m_5 + m_{20} + m_{21} + m_{44} + m_{45} - m_{52} - m_{53},\\
+    z_{13} &= m_6 + m_7 + m_{22} + m_{23} + m_{46} + m_{47} - m_{54} - m_{55},\\
+    z_{14} &= m_4 + m_5 + m_{20} + m_{21} + m_{28} + m_{29} + m_{44} + m_{45},\\
+    z_{15} &= m_6 + m_7 + m_{22} + m_{23} + m_{30} + m_{31} + m_{46} + m_{47}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      Each of the 56 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Partition each input matrix into four consecutive two-by-two blocks. Apply
+      the Winograd variant of the seven-product formula at the block level, with
+      the order of the two factors preserved. Evaluate all seven block products
+      by direct multiplication. Assemble the four output blocks by the outer addition
+      formulas.

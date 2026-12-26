@@ -101,7 +101,9 @@ class Line:
 @dataclass
 class Program:
     """A parsed circuit file. Line numbers count every line of the file from 1. The constants map each name to a
-    Fraction or, for an algebraic constant, to its Algebraic record, which algebraic also lists in order."""
+    Fraction or, for an algebraic constant, to its Algebraic record, which algebraic also lists in order. A circuit
+    over a finite field has the FiniteField of its field line in field, and elements lists its FieldElement
+    constants."""
     inputs: list
     outputs: list
     lines: list
@@ -111,6 +113,8 @@ class Program:
     constants: dict = field(default_factory=dict)
     constant_lines: dict = field(default_factory=dict)
     algebraic: dict = field(default_factory=dict)
+    elements: dict = field(default_factory=dict)
+    field: object = None
 
     def by_name(self):
         return {line.name: line for line in self.lines}
@@ -119,7 +123,7 @@ class Program:
         return [name for group in self.inputs for name in group]
 
     def rational_constants(self):
-        return {name: c for name, c in self.constants.items() if not isinstance(c, Algebraic)}
+        return {name: c for name, c in self.constants.items() if not isinstance(c, (Algebraic, FieldElement))}
 
 
 def _coefficient_value(tokens, i, number):
@@ -384,13 +388,7 @@ def bounds(index, width):
     an open interval around a root, refined by bisection, or the bounds of the defining polynomial."""
     constant = _DEFINITIONS[index]
     if constant.value is not None:
-        step = width
-        for _ in range(64):
-            lower, upper = _interval_value(constant.value, step)
-            if upper - lower <= width:
-                return lower, upper
-            step /= 1024
-        raise ValueError(f"the bounds on {constant.name} do not shrink to {width}")
+        return _bounds_within(constant.value, width)
     lower, upper, sequence = _INTERVALS[index]
     while upper - lower > width:
         middle = (lower + upper) / 2
@@ -416,6 +414,17 @@ def _interval_value(poly, width):
             lo, hi = min(products), max(products)
         lower, upper = lower + lo, upper + hi
     return lower, upper
+
+
+def _bounds_within(poly, width):
+    """Bounds at most width apart on a polynomial in algebraic constants, refining the bounds on the constants."""
+    step = width
+    for _ in range(64):
+        lower, upper = _interval_value(poly, step)
+        if upper - lower <= width:
+            return lower, upper
+        step /= 1024
+    raise ValueError(f"the bounds on a polynomial in algebraic constants do not shrink to {width}")
 
 
 def _nonzero(poly, width=Fraction(1, 10 ** 40)):
@@ -466,8 +475,7 @@ def _algebraic(line, number, earlier):
                                        f"nonzero and q does not depend on {name}")
         lead = local[(me,)]
         value = {tuple(sorted(variables[i] for i in m)): -c / lead for m, c in local.items() if m != (me,)}
-        reduced = _reduce_by(value, groebner([dict(c.relation) for c in earlier.values()]), _Budget(EVALUATION_TERMS))
-        if all(not m for m in reduced):
+        if all(not m for m in constant_normal_form(value)):
             raise CircuitError(number, f"the polynomial of {name} gives it a rational value; declare {name} by its "
                                        f"value")
         identity = ("value", tuple(sorted(value.items())))
@@ -508,7 +516,7 @@ def _algebraic(line, number, earlier):
         if coefficients is not None:
             _INTERVALS[index] = (lower, upper, sequence)
     if value is not None:
-        low, high = _interval_value(value, unit / DEFINING_PRECISION)
+        low, high = _bounds_within(value, unit / DEFINING_PRECISION)
         if not approximate - unit < low <= high < approximate + unit:
             raise CircuitError(number, f"the value of {name} lies farther than one unit of the last digit from "
                                        f"{approximation}")
@@ -524,33 +532,284 @@ def _algebraic(line, number, earlier):
 
 
 def relations(program):
-    """The polynomials that the algebraic constants of a program satisfy, in the variables of the exact evaluation,
-    to be added to an input domain when two evaluations are compared."""
+    """The polynomials that the algebraic constants of a program satisfy, in the variables of the exact evaluation."""
     return [dict(constant.relation) for constant in program.algebraic.values()]
 
 
-def _relation_basis(program, limit=EVALUATION_TERMS):
-    return groebner(relations(program), 0, limit) if program.algebraic else None
+# The normal form of a polynomial modulo the relations of the constants replaces every constant defined by earlier
+# constants with its value and reduces the power of every root below the degree of its polynomial. Since the defined
+# constants enter their relations linearly and the roots have one polynomial each, in distinct variables, these
+# relations form a Groebner basis for a lexicographic order with the defined constants first, so that the normal form
+# is unique and is zero exactly when the polynomial lies in the ideal of the relations.
+_FORMS = {}
+
+
+def _variable_form(index):
+    """The normal form of the variable of a constant: itself for a root, and the normal form of its value for a
+    constant defined by earlier ones."""
+    if index not in _FORMS:
+        constant = _DEFINITIONS[index]
+        _FORMS[index] = {(index,): Fraction(1)} if constant.value is None else constant_normal_form(constant.value)
+    return _FORMS[index]
+
+
+def _reduce_powers(poly):
+    """Reduce the power of every root variable below the degree of its polynomial."""
+    poly, out = dict(poly), {}
+    while poly:
+        m, c = poly.popitem()
+        for i in set(m):
+            constant = _DEFINITIONS.get(i) if i >= SYMBOL_BASE else None
+            if constant is None or constant.value is not None:
+                continue
+            degree = len(constant.coefficients) - 1
+            if m.count(i) >= degree:
+                rest = list(m)
+                for _ in range(degree):
+                    rest.remove(i)
+                lead = constant.coefficients[-1]
+                for k, a in enumerate(constant.coefficients[:-1]):
+                    if a:
+                        key = tuple(sorted(rest + [i] * k))
+                        value = poly.get(key, 0) - c * a / lead
+                        if value:
+                            poly[key] = value
+                        else:
+                            poly.pop(key, None)
+                break
+        else:
+            value = out.get(m, 0) + c
+            if value:
+                out[m] = value
+            else:
+                out.pop(m, None)
+    return out
+
+
+def constant_normal_form(poly):
+    """The normal form of a polynomial in the inputs and the algebraic constants modulo the relations of the
+    constants, in which every variable of a constant is a root with a power below its degree."""
+    if not any(i >= SYMBOL_BASE for m in poly for i in m):
+        return poly
+    out = {}
+    budget = _Budget(EVALUATION_TERMS)
+    for m, c in poly.items():
+        term = {(): c}
+        for i in m:
+            if i >= SYMBOL_BASE:
+                term = _reduce_powers(_multiply(term, _variable_form(i), budget))
+        inputs = tuple(i for i in m if i < SYMBOL_BASE)
+        for m2, c2 in term.items():
+            key = tuple(sorted(inputs + m2))
+            out[key] = out.get(key, 0) + c2
+    return {m: c for m, c in out.items() if c}
+
+
+# Finite fields. A circuit over a fixed finite field GF(p)[x]/(g) declares the field on the line field GF(p)[x]/(g)
+# after its input lines, and the constant line constant a = gf(f) names the element f of that field, a polynomial in
+# x of degree below that of g whose coefficients lie between 1 and p - 1. The exact evaluation treats x as the
+# variable FIELD_VARIABLE, reduces its powers modulo g and every coefficient modulo p, and so computes in the field
+# itself. The linter checks that the field is the one that the circuit's instance fixes for the base ring.
+
+FIELD_VARIABLE = SYMBOL_BASE - 1
+FIELD_LINE = re.compile(r"field[ \t]+GF\((?P<p>[0-9]+)\)\[x\][ \t]*/[ \t]*\((?P<modulus>[^()]*)\)")
+FIELD_CONSTANT = re.compile(r"constant[ \t]+(?P<name>[A-Za-z][A-Za-z0-9_]*)[ \t]*=[ \t]*gf[ \t]*\((?P<element>[^()]*)\)")
+FIELD_START = re.compile(r"field[ \t]+GF[ \t]*\(")
+FIELD_HEAD = re.compile(r"constant[ \t]+[A-Za-z][A-Za-z0-9_]*[ \t]*=[ \t]*gf\b")
+# the largest number of monic trial divisors that the irreducibility test of a modulus tries
+FIELD_DIVISORS = 10 ** 5
+
+
+@dataclass(frozen=True)
+class FiniteField:
+    """The field GF(p)[x]/(g) for a prime p and a monic polynomial g irreducible modulo p, with the coefficients of g
+    from degree 0 up."""
+    characteristic: int
+    modulus: tuple
+    text: str
+
+    @property
+    def degree(self):
+        return len(self.modulus) - 1
+
+    def __str__(self):
+        return f"GF({self.characteristic})[x]/({self.text})"
+
+
+@dataclass(frozen=True, eq=False)
+class FieldElement:
+    """A constant of a circuit over a finite field: the class of a polynomial in x, with its coefficients from degree
+    0 up, each between 0 and p - 1."""
+    name: str
+    text: str
+    coefficients: tuple
+
+    def __str__(self):
+        return f"gf({self.text})"
+
+
+def _is_prime(n):
+    return n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+
+
+def _mod_remainder(a, b, p):
+    """The remainder of a by the monic b, both lists of integers from degree 0 up, modulo p."""
+    a = [c % p for c in a]
+    while len(a) >= len(b):
+        c = a[-1]
+        if c:
+            shift = len(a) - len(b)
+            for i, v in enumerate(b):
+                a[shift + i] = (a[shift + i] - c * v) % p
+        a.pop()
+    return a
+
+
+def _irreducible(coefficients, p):
+    """Whether a monic polynomial modulo p has no monic factor of degree from 1 to half its degree, tried one by one,
+    or None when there are too many to try."""
+    degree = len(coefficients) - 1
+    if sum(p ** k for k in range(1, degree // 2 + 1)) > FIELD_DIVISORS:
+        return None
+    for k in range(1, degree // 2 + 1):
+        for code in range(p ** k):
+            divisor = [(code // p ** i) % p for i in range(k)] + [1]
+            if not any(_mod_remainder(list(coefficients), divisor, p)):
+                return False
+    return True
+
+
+def _integer_coefficients(poly, what, number):
+    """The coefficients of a polynomial in the single variable 0, from degree 0 up, which must be integers."""
+    if not poly:
+        return []
+    out = [0] * (max(len(m) for m in poly) + 1)
+    for m, c in poly.items():
+        if c.denominator != 1:
+            raise CircuitError(number, f"{what} has the coefficient {c}, which is not an integer")
+        out[len(m)] = int(c)
+    return out
+
+
+def _field_line(line, number):
+    """The field of a line field GF(p)[x]/(g)."""
+    match = FIELD_LINE.fullmatch(line)
+    if not match:
+        raise CircuitError(number, "a field line reads field GF(p)[x]/(g) for a prime p and a monic polynomial g in x")
+    p = int(match["p"])
+    if not _is_prime(p):
+        raise CircuitError(number, f"{p} is not a prime")
+    text = match["modulus"].strip(" \t")
+    try:
+        poly = polynomial(text, ["x"], what="the variable x")
+    except (ValueError, TooLarge) as error:
+        raise CircuitError(number, f"the modulus: {error}") from None
+    coefficients = _integer_coefficients(poly, "the modulus", number)
+    if len(coefficients) < 3:
+        raise CircuitError(number, "the modulus has degree at least 2; over a prime field, write constants as integers")
+    if coefficients[-1] != 1 or any(not 0 <= c < p for c in coefficients):
+        raise CircuitError(number, f"the modulus is monic, with coefficients from 0 to {p - 1}")
+    found = _irreducible(coefficients, p)
+    if found is False:
+        raise CircuitError(number, f"the modulus {text} is reducible modulo {p}")
+    if found is None:
+        raise CircuitError(number, f"the modulus {text} has too many possible factors to test")
+    return FiniteField(p, tuple(coefficients), text)
+
+
+def finite_field(characteristic, modulus):
+    """The finite field GF(p)[x]/(g) of a prime p and a modulus written in x, checked as a field line is."""
+    return _field_line(f"field GF({characteristic})[x]/({modulus})", None)
+
+
+def _field_element(line, number, field):
+    """The name and element of a line constant name = gf(f) over the declared field."""
+    match = FIELD_CONSTANT.fullmatch(line)
+    if not match:
+        raise CircuitError(number, "a field constant reads constant name = gf(f) for a polynomial f in x")
+    if field is None:
+        raise CircuitError(number, "declare the field on a field line before its elements")
+    name, text = match["name"], match["element"].strip(" \t")
+    try:
+        poly = polynomial(text, ["x"], what="the variable x")
+    except (ValueError, TooLarge) as error:
+        raise CircuitError(number, f"the element {name}: {error}") from None
+    coefficients = _integer_coefficients(poly, f"the element {name}", number)
+    p = field.characteristic
+    if len(coefficients) > field.degree or any(not 0 <= c < p for c in coefficients):
+        raise CircuitError(number, f"write the element {name} reduced, of degree below {field.degree} with "
+                                   f"coefficients from 1 to {p - 1}")
+    if len(coefficients) < 2:
+        raise CircuitError(number, f"the element {name} lies in the prime field; write it as an integer")
+    return name, FieldElement(name, text, tuple(coefficients))
+
+
+def field_normal_form(poly, field):
+    """A polynomial in the inputs and the variable of the field, with the powers of the variable reduced modulo the
+    modulus and every coefficient reduced modulo p to an integer from 1 to p - 1."""
+    p, modulus, degree = field.characteristic, field.modulus, field.degree
+    poly, out = dict(poly), {}
+    while poly:
+        m, c = poly.popitem()
+        if c.denominator % p == 0:
+            raise ValueError(f"the coefficient {c} divides by the characteristic {p}")
+        if m.count(FIELD_VARIABLE) >= degree:
+            rest = list(m)
+            for _ in range(degree):
+                rest.remove(FIELD_VARIABLE)
+            for k, a in enumerate(modulus[:-1]):
+                if a:
+                    key = tuple(sorted(rest + [FIELD_VARIABLE] * k))
+                    poly[key] = poly.get(key, 0) - c * a
+            continue
+        value = (out.get(m, 0) + c.numerator * pow(c.denominator, -1, p)) % p
+        if value:
+            out[m] = Fraction(value)
+        else:
+            out.pop(m, None)
+    return out
+
+
+def check_field(program, domain):
+    """Check the field line of a program against the domain record that the circuit's instance fixes for the base
+    ring, or None: the domain must be the finite field of the same characteristic and modulus."""
+    if program.field is None:
+        return
+    field = program.field
+    if not isinstance(domain, dict) or domain.get("type") != "finite-field":
+        raise CircuitError(None, f"the circuit computes over {field}, and its instance fixes no finite field for the "
+                                 f"base ring")
+    q = field.characteristic ** field.degree
+    if domain.get("characteristic") != field.characteristic or domain.get("cardinality") != q:
+        raise CircuitError(None, f"the circuit computes over {field}, which has {q} elements, and its instance fixes "
+                                 f"{domain['id']}, which has {domain.get('cardinality')}")
+    try:
+        modulus = finite_field(field.characteristic, domain.get("modulus", "")).modulus
+    except CircuitError:
+        modulus = None
+    if modulus != field.modulus:
+        raise CircuitError(None, f"the circuit computes over {field}, and {domain['id']} is presented by the modulus "
+                                 f"{domain.get('modulus')}")
 
 
 def _check_constants(entry, constants):
     """Reject constants where the format has another spelling: as factors, divisors, and dividends, and as the only
     terms of a line, which would compute a constant from constants alone. An algebraic constant may also stand first
-    in a product with a sign alone, which scales the other factor by it. Return the line, marked as a scaling when it
-    is one."""
+    in a product with a sign alone, which scales the other factor by it, and so may an element of a finite field.
+    Return the line, marked as a scaling when it is one."""
     number = entry.number
     if (entry.is_product or entry.is_quotient) and all(name in constants for name in entry.operands()):
         raise CircuitError(number, "the line computes a constant from constants alone; declare its value on a "
                                    "constant line")
-    algebraic = {name for name, c in constants.items() if isinstance(c, Algebraic)}
+    algebraic = {name for name, c in constants.items() if isinstance(c, (Algebraic, FieldElement))}
     if entry.is_product:
         x, y = entry.factors
         if y in algebraic:
-            raise CircuitError(number, f"write the algebraic constant first, as {y} * {x}")
+            raise CircuitError(number, f"write the constant first, as {y} * {x}")
         if x in algebraic:
             if abs(entry.coefficient) != 1:
-                raise CircuitError(number, f"a product with the algebraic constant {x} takes a sign alone; declare the "
-                                           f"scaled constant on a constant line")
+                raise CircuitError(number, f"a product with the constant {x} takes a sign alone; declare the scaled "
+                                           f"constant on a constant line")
             return replace(entry, scaling=True)
         if x in constants or y in constants:
             name, other = (x, y) if x in constants else (y, x)
@@ -592,7 +851,8 @@ def parse(text):
     if source and source[-1] == "":
         source.pop()
     inputs, input_lines, outputs, output_line, lines = [], [], None, None, []
-    constants, constant_lines, values, algebraic = {}, {}, {}, {}
+    constants, constant_lines, values, algebraic, elements = {}, {}, {}, {}, {}
+    field, field_line = None, None
     defined = {}
     for number, raw in enumerate(source, 1):
         if "\r" in raw:
@@ -603,7 +863,14 @@ def parse(text):
             continue
         if line != stripped:
             raise CircuitError(number, "a line must start in the first column")
-        if ALGEBRAIC_HEAD.match(line):
+        if FIELD_START.match(line):
+            if field is not None:
+                raise CircuitError(number, f"a second field line; the first is line {field_line}")
+            if not inputs or constants or outputs is not None or lines:
+                raise CircuitError(number, "the field line follows the input lines and comes before the constant lines")
+            field, field_line = _field_line(line, number), number
+            continue
+        if ALGEBRAIC_HEAD.match(line) or FIELD_HEAD.match(line):
             # the polynomial and the decimal approximation of an algebraic constant have tokens of their own
             tokens = _tokens(line.split("(", 1)[0], number)
         else:
@@ -614,7 +881,15 @@ def parse(text):
                 raise CircuitError(number, "constant lines follow the input lines")
             if outputs is not None or lines:
                 raise CircuitError(number, "constant lines come before the output line and the assignments")
-            if len(tokens) > 3 and tokens[3] == ("name", "root"):
+            if len(tokens) > 3 and tokens[3] == ("name", "gf"):
+                name, value = _field_element(line, number, field)
+                if name in RESERVED:
+                    raise CircuitError(number, f"{name} is a reserved word")
+                if name in defined:
+                    raise CircuitError(number, f"{name} is already defined on line {defined[name]}")
+                key = ("gf", value.coefficients)
+                elements[name] = value
+            elif len(tokens) > 3 and tokens[3] == ("name", "root"):
                 match = ALGEBRAIC_LINE.fullmatch(line)
                 name = match["name"] if match else tokens[1][1]
                 if name in RESERVED:
@@ -684,6 +959,9 @@ def parse(text):
             if operand not in defined:
                 raise CircuitError(number, f"{operand} is used before it is defined")
         entry = _check_constants(entry, constants)
+        if field is not None and entry.divides:
+            raise CircuitError(number, "a circuit over a finite field has no divisions, which its exact evaluation "
+                                       "does not cover")
         defined[name] = number
         lines.append(entry)
     if not inputs:
@@ -693,7 +971,8 @@ def parse(text):
     for name in outputs:
         if name not in defined:
             raise CircuitError(output_line, f"the output {name} is never defined")
-    return Program(inputs, outputs, lines, input_lines, output_line, source, constants, constant_lines, algebraic)
+    return Program(inputs, outputs, lines, input_lines, output_line, source, constants, constant_lines, algebraic,
+                   elements, field)
 
 
 def divides(program):
@@ -1065,17 +1344,23 @@ def _times(left, right, budget):
 def rational_values(program, limit=EVALUATION_TERMS):
     """The value of every name of a program as a rational function over the rationals in the input coordinates,
     numbered in input order: a pair (numerator, denominator) of polynomials, whose denominator is ONE for a polynomial.
-    An algebraic constant is the variable of its index, and every value is reduced modulo a Groebner basis of the
-    relations of the constants. A division by a value that is zero as a rational function, or that bounds on the
-    constants do not show to be nonzero, raises CircuitError at its line."""
+    An algebraic constant is the variable of its index, and every value is reduced to its normal form modulo the
+    relations of the constants. Over a finite field, the variable of the field is FIELD_VARIABLE, and every value is
+    reduced modulo the modulus and the characteristic. A division by a value that is zero as a rational function, or
+    that bounds on the constants do not show to be nonzero, raises CircuitError at its line."""
     if len(program.lines) > EVALUATION_LINES:
         raise TooLarge(f"the program has more than {EVALUATION_LINES} lines")
     values, budget = {}, _Budget(limit)
     for index, name in enumerate(program.input_names()):
         values[name] = ({(index,): Fraction(1)}, ONE)
     for name, c in program.constants.items():
-        values[name] = ({(c.index,): Fraction(1)}, ONE) if isinstance(c, Algebraic) else ({(): c}, ONE)
-    basis = _relation_basis(program, limit)
+        if isinstance(c, Algebraic):
+            values[name] = ({(c.index,): Fraction(1)}, ONE)
+        elif isinstance(c, FieldElement):
+            values[name] = ({(FIELD_VARIABLE,) * k: Fraction(a) for k, a in enumerate(c.coefficients) if a}, ONE)
+        else:
+            values[name] = ({(): c}, ONE)
+    algebraic = bool(program.algebraic)
     for line in program.lines:
         if line.is_product:
             num, den = _times(values[line.factors[0]], values[line.factors[1]], budget)
@@ -1090,16 +1375,20 @@ def rational_values(program, limit=EVALUATION_TERMS):
             divisor = values[line.args[-1]]
             if not divisor[0]:
                 raise CircuitError(line.number, f"the divisor {line.args[-1]} is zero as a rational function")
-            if basis is not None and not _nonzero(divisor[0]):
+            if algebraic and not _nonzero(divisor[0]):
                 raise CircuitError(line.number, f"the bounds on the algebraic constants do not show that the divisor "
                                                 f"{line.args[-1]} is nonzero")
             values[line.name] = _times((num, den), (divisor[1], divisor[0]), budget)
         else:
             values[line.name] = _sum([(c, values[n]) for c, n in line.terms], budget)
-        if basis is not None:
+        if algebraic:
             num, den = values[line.name]
-            num = _reduce_by(num, basis, budget)
-            values[line.name] = (num, den if den is ONE else _reduce_by(den, basis, budget))
+            values[line.name] = (constant_normal_form(num), den if den is ONE else constant_normal_form(den))
+        if program.field is not None:
+            try:
+                values[line.name] = (field_normal_form(values[line.name][0], program.field), ONE)
+            except ValueError as error:
+                raise CircuitError(line.number, str(error)) from None
     return values
 
 
@@ -1369,7 +1658,7 @@ def disagreements(left, right, modulus=0, domain=(), labels=None, limit=EVALUATI
             diff = _combine([(1, n1), (-1, n2)], budget)
         else:
             diff = _combine([(1, _multiply(n1, d2, budget)), (-1, _multiply(n2, d1, budget))], budget)
-        diff = reduce([diff], modulus)[0]
+        diff = reduce([constant_normal_form(diff)], modulus)[0]
         if basis is not None:
             diff = _reduce_by(diff, basis, budget, modulus)
         if diff:
@@ -1399,8 +1688,10 @@ def check_divisors(program, values, hypotheses, domain=(), limit=EVALUATION_TERM
     """Check that a nonvanishing hypothesis makes every division of a program defined. The numerator of each divisor
     must be a nonzero constant times a product of powers of the hypothesis polynomials, each of which must divide some
     divisor, and no divisor may vanish identically on the input domain. Since every denominator of the evaluation is a
-    product of earlier divisors, the divisions are then defined at every input where the polynomials are invertible."""
-    budget, used = _Budget(limit), set()
+    product of earlier divisors, the divisions are then defined at every input where the polynomials and the constants
+    are invertible. Return the primes that divide the numerators of the constants, which the caller must find
+    invertible in the base ring."""
+    budget, used, primes = _Budget(limit), set(), set()
     basis = groebner(domain, 0, limit) if domain else None
     for line in program.lines:
         if not line.divides:
@@ -1418,9 +1709,14 @@ def check_divisors(program, values, hypotheses, domain=(), limit=EVALUATION_TERM
                                             f"{line.args[-1]} invertible")
         if basis is not None and not _reduce_by(values[line.args[-1]][0], basis, budget):
             raise CircuitError(line.number, f"the divisor {line.args[-1]} vanishes on the whole input domain")
+        content = 0
+        for c in rest.values():
+            content = gcd(content, c.numerator)
+        primes |= prime_factors(abs(content))
     for k in range(len(hypotheses)):
         if k not in used:
             raise CircuitError(None, f"nonvanishing polynomial {k + 1} divides no divisor of the program")
+    return primes
 
 
 def wire_degrees(program, analysis, limit=EVALUATION_TERMS):
@@ -1431,7 +1727,7 @@ def wire_degrees(program, analysis, limit=EVALUATION_TERMS):
             values = rational_values(program, limit)
         except TooLarge as error:
             raise CircuitError(None, f"the degrees of the wires need the exact evaluation, and {error}") from None
-        analysis.cache["degrees"] = {name: max((sum(i < SYMBOL_BASE for i in m) for m in num), default=-1)
+        analysis.cache["degrees"] = {name: max((sum(i < FIELD_VARIABLE for i in m) for m in num), default=-1)
                                      for name, (num, _) in values.items()}
     return analysis.cache["degrees"]
 

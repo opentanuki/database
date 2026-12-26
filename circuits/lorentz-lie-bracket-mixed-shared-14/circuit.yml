@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000654
+name: Lorentz bracket with fourteen products and shared half sums
+slug: lorentz-lie-bracket-mixed-shared-14
+summary: >-
+  Sharing half sums and signed differences reduces the number of linear gates at
+  fourteen products.
+algorithm: A000552
+file: lorentz-lie-bracket-mixed-shared-14.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Fourteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      31 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and three lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 62
+    derivation: The fourteen products and the 48 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 74
+    derivation: >-
+      The fourteen products and the 48 additions and subtractions, together with
+      twelve multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Express each input factor using the axes and the other required forms. One
+      additional linear form on each side suffices to generate all the factors.
+      Apply the same construction to the output coefficient vectors, then transpose
+      its additions to recover the six coordinates from the fourteen products. The
+      27 gates before the products form the linear forms of the decomposition, and
+      the 21 gates after them combine the fourteen products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000654.lean
+      declaration: Circuits.C000654.correct

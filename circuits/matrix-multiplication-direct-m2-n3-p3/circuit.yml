@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001132
+name: Direct multiplication of a 2-by-3 matrix and a 3-by-3 matrix
+slug: matrix-multiplication-direct-m2-n3-p3
+summary: The matrix product uses 6 inner products of rows and columns.
+algorithm: A000913
+file: matrix-multiplication-direct-m2-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: Six lines combine three terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: The eighteen products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      The eighteen products and the twelve additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ be matrices of sizes $2\times 3$ and $3\times 3$ in row-major
+      order. For each row of $A$ and column of $B$, multiply corresponding entries
+      and add the $3$ products. Return the $6$ sums in row-major order. Each product
+      multiplies a coordinate of each input, and the twelve gates after the products
+      combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001132.lean
+      declaration: Circuits.C001132.correct

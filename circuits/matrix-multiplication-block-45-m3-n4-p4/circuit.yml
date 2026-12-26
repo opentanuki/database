@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001812
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 45 separated products
+slug: matrix-multiplication-block-45-m3-n4-p4
+summary: In all 45 products and 61 gates.
+algorithm: A001579
+file: matrix-multiplication-block-45-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 45
+    derivation: >-
+      Each of the 45 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 61
+    derivation: >-
+      25 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, eight lines combine four terms, three gates each, and one
+      line combines five terms, four gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 106
+    derivation: The 45 products and the 61 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 106
+    derivation: >-
+      The 45 products and the 61 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000612
+      locator: pp. 381-388
+  - role: construction
+    derivation: >-
+      The twenty gates before the products form the linear forms of the decomposition,
+      and the 41 gates after them combine the 45 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001812.lean
+      declaration: Circuits.C001812.correct

@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000536
+name: Bicomplex inverse by division in two stages
+slug: bicomplex-inverse-successive-norm-divisions
+summary: Six products and nineteen operations in all.
+algorithm: A000469
+file: bicomplex-inverse-successive-norm-divisions.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+nonvanishing:
+  polynomials:
+    - (a0 + a3)^2 + (a1 - a2)^2
+    - (a0 - a3)^2 + (a1 + a2)^2
+  description: >-
+    Both squared moduli are invertible, which is equivalent to invertibility of
+    their product.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 19
+    derivation: The six products, the nine gates, and the four divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      The two squared moduli differ by twice the correction $z \coloneqq 2(a_0a_3-a_1a_2)$
+      in the input coordinates. The program first divides a sum and a difference
+      by the first modulus squared. It multiplies the resulting quotients by $z$,
+      subtracts the corrections from the first two coordinates, and divides both
+      differences by the other modulus squared.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000536.lean
+      declaration: Circuits.C000536.correct

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000543
+name: Three correction products for length-four cross-correlation
+slug: three-correction-products-for-length-four-cross-correlation
+summary: >-
+  Three products of differences recover the third and fourth correlation values
+  from partial sums.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Form two cubics from the reversed first sequence and the second sequence in
+    its given order. Split each cubic into low and high linear blocks and subtract
+    the high block from the low block. Compute only the constant and linear coefficients
+    of the product of these differences. Their subtraction from the corresponding
+    sums of low and high block products yields the two mixed coefficients needed
+    for the third and fourth outputs. Evaluate the fifth output directly.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_3 - x_1)(y_0 - y_2),\\
+    m_1 &\coloneqq (x_3 - x_1)(y_1 - y_3),\\
+    m_2 &\coloneqq (x_2 - x_0)(y_0 - y_2),\\
+    m_3 &\coloneqq x_3\,y_0,\\
+    m_4 &\coloneqq x_2\,y_1,\\
+    m_5 &\coloneqq x_1\,y_2,\\
+    m_6 &\coloneqq x_0\,y_3,\\
+    m_7 &\coloneqq x_3\,y_1,\\
+    m_8 &\coloneqq x_2\,y_0,\\
+    m_9 &\coloneqq x_1\,y_3,\\
+    m_{10} &\coloneqq x_0\,y_2,\\
+    m_{11} &\coloneqq x_2\,y_3,\\
+    m_{12} &\coloneqq x_0\,y_1,\\
+    z_0 &= m_3,\\
+    z_1 &= m_7 + m_8,\\
+    z_2 &= m_3 + m_4 + m_5 - m_0,\\
+    z_3 &= m_7 + m_8 + m_9 + m_{10} - m_1 - m_2,\\
+    z_4 &= m_5 + m_{11} + m_{12},\\
+    z_5 &= m_9 + m_{10},\\
+    z_6 &= m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Form two cubics from the reversed first sequence and the second sequence in
+      its given order. Split each cubic into low and high linear blocks and subtract
+      the high block from the low block. Compute only the constant and linear coefficients
+      of the product of these differences. Their subtraction from the corresponding
+      sums of low and high block products yields the two mixed coefficients needed
+      for the third and fourth outputs. Evaluate the fifth output directly.

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001691
+name: Clifford product in signature (0,4) with eight halvings
+slug: clifford-product-64-products-p0-q4-3
+summary: >-
+  After an eight-product quaternion computation, each pair of matrix entries needs
+  just one halving.
+algorithm: A001333
+file: clifford-product-64-products-p0-q4-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      Each of the 64 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 200
+    derivation: >-
+      152 lines combine two terms, one gate each, eight lines combine three terms,
+      two gates each, eight lines combine four terms, three gates each, and eight
+      lines scale a single term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 264
+    derivation: The 64 products and the 200 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 264
+    derivation: >-
+      The 64 products and the 192 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use only sums and differences to form both quaternion inputs and reconstruct
+      each quaternion output. Compute the half-sum of the diagonal entries and subtract
+      it from the first entry to obtain their half-difference. Apply the same construction
+      to the two off-diagonal entries with one sign reversed. Orient intermediate
+      sums so that all sign changes are part of subtractions or halvings. The 96
+      gates before the products form the linear forms of the decomposition, and
+      the 104 gates after them combine the 64 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001691.lean
+      declaration: Circuits.C001691.correct

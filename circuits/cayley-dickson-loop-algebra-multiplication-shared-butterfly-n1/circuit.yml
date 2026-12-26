@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001810
+name: Cyclic convolution of length four with five products and twenty gates
+slug: cayley-dickson-loop-algebra-multiplication-shared-butterfly-n1
+summary: >-
+  Each input uses six gates for the five linear forms, and the four output coordinates
+  share eight further gates.
+algorithm: A001495
+file: cayley-dickson-loop-algebra-multiplication-shared-butterfly-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Eighteen lines combine two terms, one gate each, and one line combines three
+      terms, two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The five products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      The five products and the twenty additions and subtractions, together with
+      fifteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write either input as $(a,b,c,d)$. Set $u \coloneqq (a-c)+(b-d)$ and $v \coloneqq
+      u+2c$. The total and alternating sums are $v+2d$ and $v-2b$. Using $u$ again
+      in the three-product complex multiplication saves one gate per input. The
+      output stage combines the two real products first and then distributes the
+      three remaining products across both coordinate pairs. The twelve gates before
+      the products form the linear forms of the decomposition, and the eight gates
+      after them combine the five products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001810.lean
+      declaration: Circuits.C001810.correct

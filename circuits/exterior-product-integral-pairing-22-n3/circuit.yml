@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001000
+name: Exterior multiplication on three generators with 22 integral products
+slug: exterior-product-integral-pairing-22-n3
+summary: >-
+  Multiplication in the exterior algebra on three generators uses 22 products of
+  integer linear forms and 43 additions or subtractions.
+algorithm: A000863
+file: exterior-product-integral-pairing-22-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      Each of the 22 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      27 lines combine two terms, one gate each, three lines combine four terms,
+      three gates each, and one line combines eight terms, seven gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 65
+    derivation: The 22 products and the 43 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 65
+    derivation: >-
+      The 22 products and the 43 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Compute the linear forms for the first two arguments of the top-degree pairing,
+      then multiply corresponding forms. Transpose the linear circuit for the third
+      argument to accumulate the output coordinates in binary subset order. The
+      twenty gates before the products form the linear forms of the decomposition,
+      and the 23 gates after them combine the 22 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001000.lean
+      declaration: Circuits.C001000.correct

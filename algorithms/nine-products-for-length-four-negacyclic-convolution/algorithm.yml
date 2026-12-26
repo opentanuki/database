@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002429
+name: Nine products for length-four negacyclic convolution
+slug: nine-products-for-length-four-negacyclic-convolution
+summary: >-
+  Separate even and odd coefficients to express the product in terms of three multiplications
+  in a quadratic algebra.
+map: M000311
+tags: [bilinear-complexity]
+parameters:
+  c: -1
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Set $i\coloneqq x^2$, so $i^2=-1$. Write the inputs as $A+xB$ and $C+xD$, with
+    $A,B,C,D$ linear in $i$. For $P\coloneqq AC$, $Q\coloneqq BD$, and $R\coloneqq
+    (A+B)(C+D)$, the even and odd parts are $P+iQ$ and $R-P-Q$. Use three scalar
+    products for $P$, $Q$, and $R$ by multiplying matching coefficients and their
+    sums. Add corresponding diagonal products of the first two pairs before combining
+    them with the products of sums.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_2\,y_2,\\
+    m_2 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_3 &\coloneqq x_1\,y_1,\\
+    m_4 &\coloneqq x_3\,y_3,\\
+    m_5 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_7 &\coloneqq (x_2 + x_3)(y_2 + y_3),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    z_0 &= m_0 + m_3 + m_4 - m_1 - m_5,\\
+    z_1 &= m_1 + m_4 + m_6 - m_0 - m_3 - m_7,\\
+    z_2 &= m_2 + m_3 - m_0 - m_1 - m_4,\\
+    z_3 &= m_0 + m_1 + m_3 + m_4 + m_8 - m_2 - m_5 - m_6 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Set $i\coloneqq x^2$, so $i^2=-1$. Write the inputs as $A+xB$ and $C+xD$,
+      with $A,B,C,D$ linear in $i$. For $P\coloneqq AC$, $Q\coloneqq BD$, and $R\coloneqq
+      (A+B)(C+D)$, the even and odd parts are $P+iQ$ and $R-P-Q$. Use three scalar
+      products for $P$, $Q$, and $R$ by multiplying matching coefficients and their
+      sums. Add corresponding diagonal products of the first two pairs before combining
+      them with the products of sums.

@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000843
+name: AES field multiplication with 39 products
+slug: aes-field-multiplication-39-products
+summary: In all 39 products and 72 gates.
+algorithm: A000725
+file: aes-field-multiplication-39-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 39
+    derivation: >-
+      Each of the 39 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 72
+    derivation: >-
+      40 lines combine two terms, one gate each, eleven lines combine three terms,
+      two gates each, two lines combine four terms, three gates each, and one line
+      combines five terms, four gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 111
+    derivation: The 39 products and the 72 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 111
+    derivation: >-
+      The 39 products and the 72 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The eighteen gates before the products form the linear forms of the decomposition,
+      and the 54 gates after them combine the 39 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000843.lean
+      declaration: Circuits.C000843.correct

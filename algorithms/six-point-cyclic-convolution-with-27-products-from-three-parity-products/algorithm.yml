@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000985
+name: Six-point cyclic convolution with 27 products from three parity products
+slug: six-point-cyclic-convolution-with-27-products-from-three-parity-products
+summary: >-
+  Recover the even and odd coefficients from three cyclic convolutions of length
+  three over any commutative ring.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Group the entries by parity and then by their residues modulo three. Compute
+    the cyclic convolutions of the two even triples, the two odd triples, and the
+    two coordinate sums. Add the first two results for the even output, and subtract
+    their sum from the third for the odd output. The three convolutions use 9, 9,
+    and 9 products, respectively. Use the coordinate formula for each three-point
+    convolution.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_4\,y_2,\\
+    m_2 &\coloneqq x_2\,y_4,\\
+    m_3 &\coloneqq x_0\,y_4,\\
+    m_4 &\coloneqq x_4\,y_0,\\
+    m_5 &\coloneqq x_2\,y_2,\\
+    m_6 &\coloneqq x_0\,y_2,\\
+    m_7 &\coloneqq x_4\,y_4,\\
+    m_8 &\coloneqq x_2\,y_0,\\
+    m_9 &\coloneqq x_3\,y_3,\\
+    m_{10} &\coloneqq x_1\,y_5,\\
+    m_{11} &\coloneqq x_5\,y_1,\\
+    m_{12} &\coloneqq x_3\,y_1,\\
+    m_{13} &\coloneqq x_1\,y_3,\\
+    m_{14} &\coloneqq x_5\,y_5,\\
+    m_{15} &\coloneqq x_3\,y_5,\\
+    m_{16} &\coloneqq x_1\,y_1,\\
+    m_{17} &\coloneqq x_5\,y_3,\\
+    m_{18} &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_{19} &\coloneqq (x_1 + x_4)(y_2 + y_5),\\
+    m_{20} &\coloneqq (x_2 + x_5)(y_1 + y_4),\\
+    m_{21} &\coloneqq (x_0 + x_3)(y_1 + y_4),\\
+    m_{22} &\coloneqq (x_1 + x_4)(y_0 + y_3),\\
+    m_{23} &\coloneqq (x_2 + x_5)(y_2 + y_5),\\
+    m_{24} &\coloneqq (x_0 + x_3)(y_2 + y_5),\\
+    m_{25} &\coloneqq (x_1 + x_4)(y_1 + y_4),\\
+    m_{26} &\coloneqq (x_2 + x_5)(y_0 + y_3),\\
+    z_0 &= m_0 + m_1 + m_2 + m_9 + m_{10} + m_{11},\\
+    z_1 &= m_{21} + m_{22} + m_{23} - m_3 - m_4 - m_5 - m_{12} - m_{13} - m_{14},\\
+    z_2 &= m_6 + m_7 + m_8 + m_{15} + m_{16} + m_{17},\\
+    z_3 &= m_{18} + m_{19} + m_{20} - m_0 - m_1 - m_2 - m_9 - m_{10} - m_{11},\\
+    z_4 &= m_3 + m_4 + m_5 + m_{12} + m_{13} + m_{14},\\
+    z_5 &= m_{24} + m_{25} + m_{26} - m_6 - m_7 - m_8 - m_{15} - m_{16} - m_{17}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Group the entries by parity and then by their residues modulo three. Compute
+      the cyclic convolutions of the two even triples, the two odd triples, and
+      the two coordinate sums. Add the first two results for the even output, and
+      subtract their sum from the third for the odd output. The three convolutions
+      use 9, 9, and 9 products, respectively. Use the coordinate formula for each
+      three-point convolution.

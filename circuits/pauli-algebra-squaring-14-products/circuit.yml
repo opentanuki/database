@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000962
+name: Pauli algebra squaring with 14 integral products
+slug: pauli-algebra-squaring-14-products
+summary: >-
+  One square in a commutative block and three products over the central subalgebra
+  determine all eight coordinates without division.
+algorithm: A000827
+file: pauli-algebra-squaring-14-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: Fourteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 30
+    derivation: The 23 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 44
+    derivation: The fourteen products and the 30 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      The fourteen products and the 30 additions and subtractions, together with
+      twelve multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with subscripts in increasing order
+      denoting products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{1},-e_{2},e_{123},-e_{3},e_{23},e_{13})$.
+      Then $i^2=-1$, $j^2=1$, and $ij=k=-ji$. The central element $h$ satisfies
+      $h^2=-1$. The input is a split quaternion with coefficients in $R[h]$. Write
+      the input as $W+Xi+Yj+Zk$ with $W,X,Y,Z\in R[h]$. First compute $W^2+Y^2$
+      and $2WY$ in five base-ring products, using the components of $W+Y$ and $W-Y$.
+      Complete the scalar term by adding $(Z-X)(Z+X)$, and compute the two remaining
+      coefficients $2WX$ and $2WZ$. Each of these three complex products needs three
+      base-ring products.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000962.lean
+      declaration: Circuits.C000962.correct

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000939
+name: Pauli algebra multiplication with 32 products and 58 gates
+slug: pauli-algebra-product-32-products-2
+summary: >-
+  A split-quaternion formula uses eight products over the central subalgebra, sharing
+  the same input forms for both components.
+algorithm: A000806
+file: pauli-algebra-product-32-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      32 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and six lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: The 32 products and the 58 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      The 32 products and the 58 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with subscripts in increasing order
+      denoting products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{1},-e_{2},-e_{123},e_{3},-e_{23},-e_{13})$.
+      Then $i^2=-1$, $j^2=1$, and $ij=k=-ji$. The central element $h$ satisfies
+      $h^2=-1$. The inputs can thus be written as split quaternions with coefficients
+      in $R[h]$.Use an eight-product split-quaternion decomposition, with six sums
+      or differences on each side. Apply the same forms to both components of each
+      coefficient, so that the eight products in $R[h]$ need 24 input gates. For
+      each pair $a+hb$ and $c+hd$, use the four products in $(ac-bd)+h(ad+bc)$.
+      Reusing partial sums of the products in each component gives the eight output
+      coordinates with 34 more gates. The 24 gates before the products form the
+      linear forms of the decomposition, and the 34 gates after them combine the
+      32 products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000939.lean
+      declaration: Circuits.C000939.correct

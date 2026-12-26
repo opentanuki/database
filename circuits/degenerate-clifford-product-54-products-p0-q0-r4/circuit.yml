@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002260
+name: Degenerate Clifford product with 54 products for p = 0, q = 0, r = 4
+slug: degenerate-clifford-product-54-products-p0-q0-r4
+summary: In all 54 products and 205 gates.
+algorithm: A002003
+file: degenerate-clifford-product-54-products-p0-q0-r4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 0
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      Each of the 54 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 205
+    derivation: The 157 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 259
+    derivation: The 54 products and the 205 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 336
+    derivation: >-
+      The 54 products and the 205 additions and subtractions, together with 77 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The 105 gates before the products form the linear forms of the decomposition,
+      and the 100 gates after them combine the 54 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002260.lean
+      declaration: Circuits.C002260.correct

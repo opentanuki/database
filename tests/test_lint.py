@@ -567,6 +567,14 @@ class CatalogueGraph(unittest.TestCase):
         self.check("square.txt: the program divides, so the record needs a nonvanishing hypothesis")
         self.circuit["nonvanishing"] = {"polynomials": ["a + b"]}
         self.check("square.txt: line 12: MOD000001 allows no division")
+        # dividing by 3(a + b) also divides by 3, which must be invertible
+        self.model.update(division_free=False, operations=["add", "multiply", "subtract", "divide"])
+        self.data[path] = SQUARE.replace("k = twice_a * d", "n = a + b\nm = 3*n\nw = twice_a * d\nv = w * m\nk = v / m")
+        self.check("square.txt: a divisor has the constant factor 3, which needs the assumption")
+        self.circuit["assumptions"] = [{"parameter": "R", "predicate": "invertible", "value": 3}]
+        self.check()
+        del self.circuit["assumptions"]
+        self.model.update(division_free=True, operations=["add", "multiply", "subtract"])
         del self.circuit["nonvanishing"]
         self.data[path] = SQUARE
         self.circuit["input_domain"] = {"equations": ["a^2 + b^2 + c^2 + d^2 = 1"]}
@@ -613,6 +621,34 @@ class CatalogueGraph(unittest.TestCase):
         del self.circuit["assumptions"]
         self.circuit["domain"] = "D000001"
         self.check()
+
+    def test_isomorphic_maps(self):
+        product = self.data["maps/quaternion-multiplication/map.yml"]
+        other = dict(deepcopy(product), id="M000003", slug="other", name="Other product")
+        self.data["maps/other/map.yml"] = other
+        link = dict(type="isomorphic-to", map="M000001", bindings={"R": {"parameter": "R"}},
+                    identification={"type": "identical"})
+        other["relationships"] = [link]
+        self.check()
+        link["identification"] = {"type": "signed-permutation", "inputs": [[1, 2, 3, 4], [2, 1, -4, 3]],
+                                  "output": [1, -2, 4, 3]}
+        self.check()
+        link["identification"]["output"] = [1, -2, 3]
+        self.check("lists 3 basis vectors for a space of dimension 4")
+        link["identification"]["output"] = [1, -2, 2, 3]
+        self.check("is not a signed permutation")
+        identity = [[int(i == j) for j in range(4)] for i in range(4)]
+        link["identification"] = {"type": "basis-change", "inputs": [identity, identity],
+                                  "output": [[1, 1, 0, 0], [1, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]}
+        self.check("is not invertible")
+        link["identification"] = {"type": "identical"}
+        product["relationships"] = [dict(type="isomorphic-to", map="M000003", bindings={"R": {"parameter": "R"}})]
+        self.check("declare it on one map only")
+        del product["relationships"]
+        self.square["relationships"] = [dict(link, map="M000001")]
+        self.check("identifies maps with 1 and 2 inputs")
+        self.square["relationships"] = [dict(link, type="diagonal-of")]
+        self.check("'isomorphic-to' was expected")
 
     def test_bindings_and_duplicates(self):
         self.square["inputs"][0]["bindings"] = {}

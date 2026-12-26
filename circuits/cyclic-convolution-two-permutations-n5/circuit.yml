@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001206
+name: Five-point cyclic convolution with two shared permutations
+slug: cyclic-convolution-two-permutations-n5
+summary: >-
+  Seven coordinate products and ten products of differences give the five outputs
+  with twenty-nine additions or subtractions.
+algorithm: A001032
+file: cyclic-convolution-two-permutations-n5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Seventeen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, six lines combine three terms,
+      two gates each, and one line combines four terms, three gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 46
+    derivation: The seventeen products and the 29 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      The seventeen products and the 29 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For input coordinates $a_i$ and $b_j$, set $s \coloneqq a_0b_4+a_2b_1+a_3b_2$.
+      Use $s+a_1b_0+a_4b_3$ as a common term in the first three outputs and $s+a_1b_3+a_4b_0$
+      in the last two. Both terms pair the coordinates according to permutations.
+      Subtracting the appropriate term from each output leaves a matrix with zero
+      row and column sums. Factor these residual forms jointly into ten products
+      using six differences of each input. The twelve gates before the products
+      form the linear forms of the decomposition, and the seventeen gates after
+      them combine the seventeen products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001206.lean
+      declaration: Circuits.C001206.correct

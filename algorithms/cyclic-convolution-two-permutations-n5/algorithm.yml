@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001032
+name: Five-point cyclic convolution with two shared permutations
+slug: cyclic-convolution-two-permutations-n5
+summary: >-
+  Seven coordinate products and ten products of differences give the five outputs
+  with twenty-nine additions or subtractions.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For input coordinates $a_i$ and $b_j$, set $s \coloneqq a_0b_4+a_2b_1+a_3b_2$.
+    Use $s+a_1b_0+a_4b_3$ as a common term in the first three outputs and $s+a_1b_3+a_4b_0$
+    in the last two. Both terms pair the coordinates according to permutations.
+    Subtracting the appropriate term from each output leaves a matrix with zero
+    row and column sums. Factor these residual forms jointly into ten products using
+    six differences of each input.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_1)(y_0 - y_4),\\
+    m_1 &\coloneqq (x_3 - x_4)(y_0 - y_4),\\
+    m_2 &\coloneqq (x_0 - x_1)(y_2 - y_3),\\
+    m_3 &\coloneqq (x_3 - x_4)(y_2 - y_3),\\
+    m_4 &\coloneqq (x_2 - x_4)(y_1 - y_3),\\
+    m_5 &\coloneqq (x_1 - x_2)(y_1 - y_4),\\
+    m_6 &\coloneqq (x_2 - x_3)(y_1 - y_2),\\
+    m_7 &\coloneqq (x_0 - x_1)(y_1 - y_4),\\
+    m_8 &\coloneqq (x_0 - x_3)(y_2 - y_4),\\
+    m_9 &\coloneqq x_0\,y_4,\\
+    m_{10} &\coloneqq x_1\,y_0,\\
+    m_{11} &\coloneqq x_1\,y_3,\\
+    m_{12} &\coloneqq x_2\,y_1,\\
+    m_{13} &\coloneqq x_3\,y_2,\\
+    m_{14} &\coloneqq x_4\,y_0,\\
+    m_{15} &\coloneqq x_4\,y_3,\\
+    m_{16} &\coloneqq (x_1 - x_2)(y_0 - y_4),\\
+    z_0 &= m_0 + m_9 + m_{10} + m_{12} + m_{13} + m_{15} - m_4,\\
+    z_1 &= m_5 + m_7 + m_9 + m_{10} + m_{12} + m_{13} + m_{15} - m_3,\\
+    z_2 &= m_5 + m_8 + m_9 + m_{10} + m_{12} + m_{13} + m_{15} - m_{16},\\
+    z_3 &= m_1 + m_8 + m_9 + m_{11} + m_{12} + m_{13} + m_{14} - m_2,\\
+    z_4 &= m_9 + m_{11} + m_{12} + m_{13} + m_{14} - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Each of the seventeen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For input coordinates $a_i$ and $b_j$, set $s \coloneqq a_0b_4+a_2b_1+a_3b_2$.
+      Use $s+a_1b_0+a_4b_3$ as a common term in the first three outputs and $s+a_1b_3+a_4b_0$
+      in the last two. Both terms pair the coordinates according to permutations.
+      Subtracting the appropriate term from each output leaves a matrix with zero
+      row and column sums. Factor these residual forms jointly into ten products
+      using six differences of each input.

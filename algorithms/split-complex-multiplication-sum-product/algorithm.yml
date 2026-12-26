@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000673
+name: Split-complex multiplication with a product of sums
+slug: split-complex-multiplication-sum-product
+summary: >-
+  Reuse the scalar coefficient to compute both coordinates with three products and
+  four additions or subtractions.
+map: M001025
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $j$ satisfy $j^2=1$, and write the two inputs as $a+bj$ and $c+dj$. Compute
+    the scalar coefficient $x \coloneqq ac+bd$ from two products. The remaining
+    product is $p \coloneqq (a+b)(c+d)$. Subtracting $x$ from $p$ gives the coefficient
+    $ad+bc$ of $j$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_2 - m_0 - m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $j$ satisfy $j^2=1$, and write the two inputs as $a+bj$ and $c+dj$. Compute
+      the scalar coefficient $x \coloneqq ac+bd$ from two products. The remaining
+      product is $p \coloneqq (a+b)(c+d)$. Subtracting $x$ from $p$ gives the coefficient
+      $ad+bc$ of $j$.

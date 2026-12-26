@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000357
+name: >-
+  Biquaternion multiplication with 23 products by three real matrix multiplications
+slug: biquaternion-multiplication-mixed-matrices-23
+summary: >-
+  The seven-product identity computes the real matrix product in the complex matrix
+  representation.
+algorithm: A000314
+file: biquaternion-multiplication-mixed-matrices-23.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 67
+    derivation: >-
+      59 lines combine two terms, one gate each, and four lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: The 23 products and the 67 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 106
+    derivation: >-
+      The 23 products and the 67 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $h$ be the central imaginary unit, and write $z_j \coloneqq a_j+h a_{j+4}$.
+      Use the complex matrix with entries $z_0+h z_1,z_2+h z_3,-z_2+h z_3,z_0-h
+      z_1$ in row order. Write the two matrices as $A+hB$ and $C+hD$. Compute $AC$,
+      $BD$, and $(A+B)(C+D)$, and recover the imaginary part by subtracting the
+      first two products from the third. Use the seven-product identity with fifteen
+      additions for $AC$ and the eight-product formulas for both other matrix products.
+      The 32 gates before the products form the linear forms of the decomposition,
+      and the 35 gates after them combine the 23 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000357.lean
+      declaration: Circuits.C000357.correct

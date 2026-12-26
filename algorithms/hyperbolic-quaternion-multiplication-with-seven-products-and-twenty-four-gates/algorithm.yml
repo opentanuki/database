@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001777
+name: >-
+  Hyperbolic quaternion multiplication with seven products and twenty-four gates
+slug: >-
+  hyperbolic-quaternion-multiplication-with-seven-products-and-twenty-four-gates
+summary: >-
+  Four signed forms with an odd number of negative coordinates give a symmetric
+  part, and three products correct its orientation.
+map: M001065
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x$ and $y$ in the basis $1,i,j,k$, starting at index zero, and suppose
+    that two is invertible. Use the four sign vectors $s$ with $s_0=1$ and $s_1s_2s_3=-1$.
+    For each vector, put $p_s\coloneqq(s\cdot x)(s\cdot y)$. The average of the
+    four vectors $p_s s$ gives the correct scalar coordinate. For each cyclic triple
+    $(i,j,k)$ in $(1,2,3)$, add $2x_j y_k$ to coordinate $i$ of this average. Halving
+    two of the signed forms of $y$ lets the scalar coordinate share an intermediate
+    sum with two other outputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_1 - x_2 - x_3)(y_0 - y_1 - y_2 - y_3),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_3 - x_1)(y_0 + y_2 + y_3 - y_1),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_3 - x_2)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_1 + \tfrac{1}{2}y_3 - \tfrac{1}{2}y_2),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2 - x_3)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_1 + \tfrac{1}{2}y_2 - \tfrac{1}{2}y_3),\\
+    m_4 &\coloneqq x_2\,y_3,\\
+    m_5 &\coloneqq x_3\,y_1,\\
+    m_6 &\coloneqq x_1\,y_2,\\
+    z_0 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + 2m_4 - \tfrac{1}{4}m_0 - \tfrac{1}{4}m_1,\\
+    z_2 &= \tfrac{1}{4}m_1 + \tfrac{1}{2}m_3 + 2m_5 - \tfrac{1}{4}m_0 - \tfrac{1}{2}m_2,\\
+    z_3 &= \tfrac{1}{4}m_1 + \tfrac{1}{2}m_2 + 2m_6 - \tfrac{1}{4}m_0 - \tfrac{1}{2}m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$ and $y$ in the basis $1,i,j,k$, starting at index zero, and suppose
+      that two is invertible. Use the four sign vectors $s$ with $s_0=1$ and $s_1s_2s_3=-1$.
+      For each vector, put $p_s\coloneqq(s\cdot x)(s\cdot y)$. The average of the
+      four vectors $p_s s$ gives the correct scalar coordinate. For each cyclic
+      triple $(i,j,k)$ in $(1,2,3)$, add $2x_j y_k$ to coordinate $i$ of this average.
+      Halving two of the signed forms of $y$ lets the scalar coordinate share an
+      intermediate sum with two other outputs.

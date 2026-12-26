@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002262
+name: >-
+  Dihedral quandle multiplication of order four by differences of parity sums
+slug: >-
+  dihedral-quandle-multiplication-of-order-four-by-differences-of-parity-sums
+summary: >-
+  A single difference of parity sums gives two corrections to the common product
+  in each output pair.
+map: M002260
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Number the coordinates of the inputs $a,b$ and the output $c$ from zero. The
+    product of the basis elements at $i,j$ has index $2j-i$ modulo four, so the
+    right index matters only through its parity. Set $E\coloneqq b_0+b_2$ and $O\coloneqq
+    b_1+b_3$. For $(x,y)$ equal to $(a_0,a_2)$ and $(a_3,a_1)$, the pair $(xE+yO,xO+yE)$
+    gives $(c_0,c_2)$ and $(c_1,c_3)$, respectively. Put $H\coloneqq O-E$. For each
+    left pair, form $T\coloneqq (x+y)E$ and return $(T+yH,T+xH)$. Both corrections
+    vanish when the right parity sums agree, and the same difference $H$ serves
+    both pairs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_1 &\coloneqq x_2(y_1 + y_3 - y_0 - y_2),\\
+    m_2 &\coloneqq x_0(y_1 + y_3 - y_0 - y_2),\\
+    m_3 &\coloneqq (x_1 + x_3)(y_0 + y_2),\\
+    m_4 &\coloneqq x_1(y_1 + y_3 - y_0 - y_2),\\
+    m_5 &\coloneqq x_3(y_1 + y_3 - y_0 - y_2),\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_3 + m_4,\\
+    z_2 &= m_0 + m_2,\\
+    z_3 &= m_3 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the coordinates of the inputs $a,b$ and the output $c$ from zero. The
+      product of the basis elements at $i,j$ has index $2j-i$ modulo four, so the
+      right index matters only through its parity. Set $E\coloneqq b_0+b_2$ and
+      $O\coloneqq b_1+b_3$. For $(x,y)$ equal to $(a_0,a_2)$ and $(a_3,a_1)$, the
+      pair $(xE+yO,xO+yE)$ gives $(c_0,c_2)$ and $(c_1,c_3)$, respectively. Put
+      $H\coloneqq O-E$. For each left pair, form $T\coloneqq (x+y)E$ and return
+      $(T+yH,T+xH)$. Both corrections vanish when the right parity sums agree, and
+      the same difference $H$ serves both pairs.

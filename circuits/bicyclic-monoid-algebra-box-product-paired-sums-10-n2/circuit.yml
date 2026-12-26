@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002581
+name: Two-by-two box product with ten multiplications
+slug: bicyclic-monoid-algebra-box-product-paired-sums-10-n2
+summary: >-
+  Two products of sums share the product of the diagonal sums and four output coefficients.
+algorithm: A002312
+file: bicyclic-monoid-algebra-box-product-paired-sums-10-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Ten lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Eight lines combine two terms, one gate each, one line combines three terms,
+      two gates, and two lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: The ten products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      The ten products and the sixteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index both inputs from zero in the order $1,p,q,qp$, and put $u\coloneqq a_0+a_3$
+      and $v\coloneqq b_0+b_3$. Use $uv-a_0b_0+a_2b_1$ for the coefficient of $qp$.
+      To recover the coefficient of $p$, subtract $uv$, $a_1b_1$, and $a_3b_1$ from
+      $(u+a_1)(v+b_1)$. To recover the coefficient of $q$, subtract $uv$, $a_2b_2$,
+      and $a_2b_3$ from $(u+a_2)(v+b_2)$. Compute all remaining nonzero coordinates
+      directly and share one difference for the last zero. The six gates before
+      the products form the linear forms of the decomposition, and the ten gates
+      after them combine the ten products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002581.lean
+      declaration: Circuits.C002581.correct

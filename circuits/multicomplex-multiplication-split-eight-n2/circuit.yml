@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001952
+name: >-
+  Multicomplex multiplication with two imaginary units and eight products using
+  halves
+slug: multicomplex-multiplication-split-eight-n2
+summary: >-
+  Use four products for each complex component and recover the output using half-sums
+  and half-differences.
+algorithm: A001712
+file: multicomplex-multiplication-split-eight-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 24
+    derivation: The eight products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      The eight products and the sixteen additions and subtractions, together with
+      eight multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001973
+      locator: Equations (9) and (10)
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. Assume that $2$ is invertible. For
+      a coordinate vector $x$, form the pairs $(x_0+x_3,x_1-x_2)$ and $(x_0-x_3,x_1+x_2)$.
+      Apply the same transformation to the other input. Multiply each pair as complex
+      numbers using the four individual products. Recover the four output coordinates
+      by taking half-sums and half-differences of the two complex products. The
+      eight gates before the products form the linear forms of the decomposition,
+      and the eight gates after them combine the eight products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001952.lean
+      declaration: Circuits.C001952.correct

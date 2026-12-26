@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000588
+name: Four-tap filtering by one correction on the last tap pair
+slug: four-tap-filtering-by-one-correction-on-the-last-tap-pair
+summary: One product of the final tap difference corrects the final two outputs.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Keep the first two windows and their products in direct form. In the last two
+    windows, group the portions involving the last two taps into a symmetric matrix
+    of order two. Multiply each tap by the appropriate row sum, and apply one product
+    of the tap difference with opposite signs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_2 - x_3)y_5,\\
+    m_1 &\coloneqq x_3\,y_3,\\
+    m_2 &\coloneqq x_2\,y_3,\\
+    m_3 &\coloneqq x_1\,y_3,\\
+    m_4 &\coloneqq x_0\,y_3,\\
+    m_5 &\coloneqq x_2(y_4 + y_5),\\
+    m_6 &\coloneqq x_1\,y_2,\\
+    m_7 &\coloneqq x_3\,y_4,\\
+    m_8 &\coloneqq x_1\,y_4,\\
+    m_9 &\coloneqq x_2\,y_2,\\
+    m_{10} &\coloneqq x_0\,y_2,\\
+    m_{11} &\coloneqq x_1\,y_1,\\
+    m_{12} &\coloneqq x_0\,y_1,\\
+    m_{13} &\coloneqq x_3(y_5 + y_6),\\
+    m_{14} &\coloneqq x_0\,y_0,\\
+    z_0 &= m_1 + m_9 + m_{11} + m_{14},\\
+    z_1 &= m_2 + m_6 + m_7 + m_{12},\\
+    z_2 &= m_3 + m_5 + m_{10} - m_0,\\
+    z_3 &= m_0 + m_4 + m_8 + m_{13}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Each of the fifteen products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Keep the first two windows and their products in direct form. In the last
+      two windows, group the portions involving the last two taps into a symmetric
+      matrix of order two. Multiply each tap by the appropriate row sum, and apply
+      one product of the tap difference with opposite signs.

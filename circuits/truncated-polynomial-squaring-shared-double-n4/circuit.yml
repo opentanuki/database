@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001058
+name: Squaring a truncated polynomial with a shared doubling
+slug: truncated-polynomial-squaring-shared-double-n4
+summary: >-
+  Doubling the constant coefficient once supplies three products in the square modulo
+  the fourth power.
+algorithm: A000208
+file: truncated-polynomial-squaring-shared-double-n4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: Six lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Two lines combine two terms, one gate each, and one line scales a single term,
+      one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 9
+    derivation: The six products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      The six products and the two additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Multiply twice the constant coefficient by each of the three other coefficients.
+      Add the square of the linear coefficient to the quadratic output, and add
+      twice the product of the linear and quadratic coefficients to the cubic output.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001058.lean
+      declaration: Circuits.C001058.correct

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000792
+name: Length-four cyclic convolution with 8 products by quadratic splitting
+slug: length-four-cyclic-convolution-with-8-products-by-quadratic-splitting
+summary: >-
+  The quadratic factorization of the fourth power minus one gives a formula with
+  8 products when two is invertible.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Add the two even coefficients and the two odd coefficients separately in each
+    input. Four products of these sums give the two coefficients of the product
+    modulo the square of the variable minus one. Use the corresponding differences
+    for the residues modulo the square of the variable plus one, and multiply the
+    two residues with four products. The half sums and half differences of the two
+    residues recover the four output coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_1 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_2)(y_1 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_3)(y_0 + y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_5 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_6 &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_7 &\coloneqq (x_1 - x_3)(y_0 - y_2),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7,\\
+    z_2 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_4,\\
+    z_3 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Add the two even coefficients and the two odd coefficients separately in each
+      input. Four products of these sums give the two coefficients of the product
+      modulo the square of the variable minus one. Use the corresponding differences
+      for the residues modulo the square of the variable plus one, and multiply
+      the two residues with four products. The half sums and half differences of
+      the two residues recover the four output coefficients.

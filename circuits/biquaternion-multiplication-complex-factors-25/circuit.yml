@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000449
+name: >-
+  Biquaternion multiplication with 25 integral products from eight complex pairs
+slug: biquaternion-multiplication-complex-factors-25
+summary: >-
+  The eight complex products in a quaternion decomposition use 25 real products
+  and share real linear forms.
+algorithm: A000397
+file: biquaternion-multiplication-complex-factors-25.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      84 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 109
+    derivation: The 25 products and the 84 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 128
+    derivation: >-
+      The 25 products and the 84 additions and subtractions, together with nineteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $h$ for the central imaginary unit. Group the real and imaginary coordinates
+      into four complex coordinates and apply an eight-product quaternion decomposition
+      to these coordinates. For a pair of complex factors $x+hy$ and $u+hv$, put
+      $w \coloneqq x(u+v)$. The real and imaginary parts of their product are $w-(x+y)v$
+      and $w-(x-y)u$, respectively. Use this formula for 7 of the eight pairs and
+      the direct formula for the rest. Apply the left quaternion forms to the real
+      coordinates and to the sums of the real and imaginary coordinates. Subtract
+      the resulting sum form from twice the real form to obtain each required difference.
+      Apply the output combinations of the quaternion decomposition separately to
+      the real and imaginary parts. The 46 gates before the products form the linear
+      forms of the decomposition, and the 38 gates after them combine the 25 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000449.lean
+      declaration: Circuits.C000449.correct

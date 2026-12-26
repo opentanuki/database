@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001431
+name: >-
+  Truncated multiplication through degree five using a four-term cyclic product
+slug: truncated-polynomial-multiplication-cyclic-core-13-n6
+summary: >-
+  A five-product cyclic convolution and eight correction products give thirteen
+  products and forty-one gates when two is invertible.
+algorithm: A001234
+file: truncated-polynomial-multiplication-cyclic-core-13-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Thirteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 41
+    derivation: The 33 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 54
+    derivation: The thirteen products and the 41 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 72
+    derivation: >-
+      The thirteen products and the 41 additions and subtractions, together with
+      eighteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,c,d,e,f$ for the six coefficient forms in each of three slots.
+      Let $[X]$ be the tensor cube of a form $X$, and put $D(X,Y)\coloneqq([X+Y]-[X-Y])/2$.
+      Start with the three ordered products of $a,a,f$ and add $D(e,b)-D(e-a,b)$.
+      In the first four coordinates take the coefficient of degree one of the triple
+      product modulo $x^4-1$, then subtract $[d]$. This cancels the unwanted degree-one
+      part and retains exactly the triples of degree five. The cyclic term uses
+      the two evaluations at $1$ and $-1$ and three products modulo $x^2+1$. Read
+      the third slot in reverse order. The 22 gates before the products form the
+      linear forms of the decomposition, and the nineteen gates after them combine
+      the thirteen products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001431.lean
+      declaration: Circuits.C001431.correct

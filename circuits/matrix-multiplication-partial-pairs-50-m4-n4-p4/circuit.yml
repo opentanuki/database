@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002005
+name: Four-by-four matrix multiplication with 50 products by partial pairing
+slug: matrix-multiplication-partial-pairs-50-m4-n4-p4
+summary: In all 50 products and 116 gates.
+algorithm: A001763
+file: matrix-multiplication-partial-pairs-50-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 50
+    derivation: >-
+      Each of the 50 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 116
+    derivation: >-
+      68 lines combine two terms, one gate each, and sixteen lines combine four
+      terms, three gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 166
+    derivation: The 50 products and the 116 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 166
+    derivation: >-
+      The 50 products and the 116 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000568
+      locator: pp. 693-694
+  - role: construction
+    derivation: >-
+      The program computes the map with 50 products and 116 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002005.lean
+      declaration: Circuits.C002005.correct

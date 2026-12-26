@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001912
+name: Biquaternion multiplication with 24 integral products and 74 gates
+slug: biquaternion-multiplication-24-products
+summary: >-
+  Choosing the order of three factors separately in each trilinear term reduces
+  the number of additions in a split-quaternion product.
+algorithm: A001676
+file: biquaternion-multiplication-24-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 74
+    derivation: >-
+      54 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 98
+    derivation: The 24 products and the 74 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 104
+    derivation: >-
+      The 24 products and the 74 additions and subtractions, together with six multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i,j,k$ be the quaternion units, and let $h$ denote the central square
+      root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,-i,hj,-hk,-h,hi,j,-k)$.
+      Then $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis a biquaternion is a
+      split quaternion over $R[H]$. Use an eight-product split-quaternion formula.
+      Pair each product with its output form to obtain a trilinear term. For $x=a+Hb$,
+      $y=c+Hd$, and $z=e+Hf$, the real part of $xyz$ equals $b(c-d)(e-f)+(a-b)ce-(a+b)df$.
+      Choose the order of the three arguments separately for each term. Share sums
+      and differences in each argument, and transpose the computation of the output
+      forms to recover the eight coordinates. The 41 gates before the products form
+      the linear forms of the decomposition, and the 33 gates after them combine
+      the 24 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001912.lean
+      declaration: Circuits.C001912.correct

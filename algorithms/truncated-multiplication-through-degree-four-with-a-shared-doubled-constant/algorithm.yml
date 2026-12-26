@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001179
+name: >-
+  Truncated multiplication through degree four with a shared doubled constant
+slug: >-
+  truncated-multiplication-through-degree-four-with-a-shared-doubled-constant
+summary: >-
+  A shift by the constant term lets a pair of linear forms serve both directly and
+  as summands in two further products.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Reverse the third slot of the multiplication tensor, and write $a,b,c,d,e$ for
+    the coefficient forms of a polynomial in increasing degree. Let $[L]$ be the
+    product of the indicated form in the three slots. In the first two slots define
+    $u \coloneqq e$, $v \coloneqq c+a$, and $w \coloneqq d+a$. In the last slot
+    set $u \coloneqq e-c-2b$, $v \coloneqq c$, and $w \coloneqq d-a-b$. Take the
+    sum of $([u+a]+[u-a])/2-[u]$ and $([v+b]+[v-b])/2-[v-a]$. Add the four terms
+    $st[a+sb+tw]/4$ for signs $s,t$. The shifts in $u$ and $w$ cancel in the sum,
+    which extracts degree four in the triple product. Up to sign the final four
+    input forms are $d+b$, $d-b$, $d+b+2a$, and $d-b+2a$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_4\,y_4,\\
+    m_1 &\coloneqq (x_0 + x_4)(y_0 + y_4),\\
+    m_2 &\coloneqq (x_4 - x_0)(y_4 - y_0),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    m_5 &\coloneqq (x_0 + x_2 - x_1)(y_0 + y_2 - y_1),\\
+    m_6 &\coloneqq (2x_0 + x_1 + x_3)(2y_0 + y_1 + y_3),\\
+    m_7 &\coloneqq (x_3 - x_1)(y_3 - y_1),\\
+    m_8 &\coloneqq (2x_0 + x_3 - x_1)(2y_0 + y_3 - y_1),\\
+    m_9 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    z_0 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_2 - m_0,\\
+    z_1 &= \tfrac{1}{4}m_6 + \tfrac{1}{4}m_7 - \tfrac{1}{4}m_8 - \tfrac{1}{4}m_9,\\
+    z_2 &= m_0 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_2 - m_3,\\
+    z_3 &= 2m_0 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_8 - m_1 - m_2 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_7,\\
+    z_4 &= \tfrac{1}{2}m_1 + m_3 + \tfrac{1}{2}m_9 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Reverse the third slot of the multiplication tensor, and write $a,b,c,d,e$
+      for the coefficient forms of a polynomial in increasing degree. Let $[L]$
+      be the product of the indicated form in the three slots. In the first two
+      slots define $u \coloneqq e$, $v \coloneqq c+a$, and $w \coloneqq d+a$. In
+      the last slot set $u \coloneqq e-c-2b$, $v \coloneqq c$, and $w \coloneqq
+      d-a-b$. Take the sum of $([u+a]+[u-a])/2-[u]$ and $([v+b]+[v-b])/2-[v-a]$.
+      Add the four terms $st[a+sb+tw]/4$ for signs $s,t$. The shifts in $u$ and
+      $w$ cancel in the sum, which extracts degree four in the triple product. Up
+      to sign the final four input forms are $d+b$, $d-b$, $d+b+2a$, and $d-b+2a$.

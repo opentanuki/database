@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001850
+name: Four-by-four matrix multiplication with 46 products
+slug: matrix-multiplication-boundary-halves-m4-n4-p4
+summary: In all 46 products and 150 gates.
+algorithm: A001617
+file: matrix-multiplication-boundary-halves-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      Each of the 46 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 150
+    derivation: >-
+      132 lines combine two terms, one gate each, and nine lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 196
+    derivation: The 46 products and the 150 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 210
+    derivation: >-
+      The 46 products and the 150 additions and subtractions, together with fourteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000565
+      locator: pp. 360-361
+  - role: construction
+    derivation: >-
+      The program computes the map with 46 products, 150 additions and subtractions,
+      and fourteen multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001850.lean
+      declaration: Circuits.C001850.correct

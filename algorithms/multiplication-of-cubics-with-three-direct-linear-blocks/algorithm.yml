@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000467
+name: Multiplication of cubics with three direct linear blocks
+slug: multiplication-of-cubics-with-three-direct-linear-blocks
+summary: >-
+  A split into two linear blocks gives the seven coefficients of a product of cubics
+  with 12 scalar products.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Split each cubic into low and high blocks of two coefficients. Multiply the
+    two low blocks, the two high blocks, and the two differences between the blocks.
+    Subtract the last product from the sum of the first two to recover the cross
+    terms. Multiply each pair of linear polynomials directly. Add the quadratic
+    coefficient of the low product to the constant coefficient of the high product,
+    and reuse this sum for the coefficients of degrees two and four.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_0\,y_1,\\
+    m_3 &\coloneqq x_1\,y_0,\\
+    m_4 &\coloneqq x_2\,y_2,\\
+    m_5 &\coloneqq x_3\,y_3,\\
+    m_6 &\coloneqq x_2\,y_3,\\
+    m_7 &\coloneqq x_3\,y_2,\\
+    m_8 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_9 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_{10} &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_{11} &\coloneqq (x_1 - x_3)(y_0 - y_2),\\
+    z_0 &= m_0,\\
+    z_1 &= m_2 + m_3,\\
+    z_2 &= m_0 + m_1 + m_4 - m_8,\\
+    z_3 &= m_2 + m_3 + m_6 + m_7 - m_{10} - m_{11},\\
+    z_4 &= m_1 + m_4 + m_5 - m_9,\\
+    z_5 &= m_6 + m_7,\\
+    z_6 &= m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Split each cubic into low and high blocks of two coefficients. Multiply the
+      two low blocks, the two high blocks, and the two differences between the blocks.
+      Subtract the last product from the sum of the first two to recover the cross
+      terms. Multiply each pair of linear polynomials directly. Add the quadratic
+      coefficient of the low product to the constant coefficient of the high product,
+      and reuse this sum for the coefficients of degrees two and four.

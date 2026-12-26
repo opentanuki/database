@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001660
+name: Clifford inner product in signature (0,4) with 81 products
+slug: clifford-inner-product-81-products-p0-q4
+summary: >-
+  Four intermediate sums in the corrections for nonscalar outputs add up to the
+  scalar inner product.
+algorithm: A001438
+file: clifford-inner-product-81-products-p0-q4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 81
+    derivation: >-
+      Each of the 81 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 226
+    derivation: The 172 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 307
+    derivation: The 81 products and the 226 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 308
+    derivation: >-
+      The 81 products and the 226 additions and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      Write $B_i$ for the sum of the two signed diagonal products at mask $i$ and its complement.
+      The mixed coefficients already require the four values $B_0+B_1$, $B_{12}+B_2$, $B_{10}+B_4$, and $B_6+B_8$.
+      Their sum gives the scalar output. Subtracting twice the sum of $B_1$, $B_2$, $B_4$, and $B_8$ gives the common diagonal correction for all four singleton outputs. The 130 gates before the products form the linear forms of the decomposition, and the 96 gates after them combine the 81 products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001660.lean
+      declaration: Circuits.C001660.correct

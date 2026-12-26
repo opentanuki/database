@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001144
+name: Truncated multiplication through degree five with 14 integral products
+slug: truncated-polynomial-multiplication-signed-14-n6
+summary: >-
+  An integral decomposition uses 14 products and 32 additions or subtractions without
+  scalar division.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a_i,b_i$ for the inputs of degree $i$. Use the five diagonal products
+    through index four and both corner products involving index five. In each input,
+    form sums on the pairs $(0,1)$, $(2,3)$, and $(1,4)$, as well as differences
+    on $(0,2)$, $(1,3)$, and $(0,4)$. Multiply matching forms and also multiply
+    the sums of the first four coefficients. Subtracting the two partial block products
+    from the latter isolates their cross terms, which help recover the coefficient
+    of degree three.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq x_1\,y_1,\\
+    m_4 &\coloneqq x_3\,y_3,\\
+    m_5 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_6 &\coloneqq x_4\,y_4,\\
+    m_7 &\coloneqq x_5\,y_0,\\
+    m_8 &\coloneqq (x_2 + x_3)(y_2 + y_3),\\
+    m_9 &\coloneqq x_0\,y_5,\\
+    m_{10} &\coloneqq (x_0 - x_4)(y_0 - y_4),\\
+    m_{11} &\coloneqq (x_1 + x_4)(y_1 + y_4),\\
+    m_{12} &\coloneqq x_0\,y_0,\\
+    m_{13} &\coloneqq x_2\,y_2,\\
+    z_0 &= m_{12},\\
+    z_1 &= m_0 - m_3 - m_{12},\\
+    z_2 &= m_3 + m_{12} + m_{13} - m_1,\\
+    z_3 &= m_1 + m_2 + m_5 - m_0 - m_3 - m_4 - m_8 - m_{12} - m_{13},\\
+    z_4 &= m_3 + m_4 + m_6 + m_{12} + m_{13} - m_5 - m_{10},\\
+    z_5 &= m_7 + m_8 + m_9 + m_{11} - m_3 - m_4 - m_6 - m_{13}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a_i,b_i$ for the inputs of degree $i$. Use the five diagonal products
+      through index four and both corner products involving index five. In each
+      input, form sums on the pairs $(0,1)$, $(2,3)$, and $(1,4)$, as well as differences
+      on $(0,2)$, $(1,3)$, and $(0,4)$. Multiply matching forms and also multiply
+      the sums of the first four coefficients. Subtracting the two partial block
+      products from the latter isolates their cross terms, which help recover the
+      coefficient of degree three.

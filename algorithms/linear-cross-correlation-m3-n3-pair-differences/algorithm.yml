@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000453
+name: Length-three cross-correlation with all three pairs of differences
+slug: linear-cross-correlation-m3-n3-pair-differences
+summary: >-
+  Three products of differences recover the cross terms at the three interior lags.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: |-
+    For two triples $x$ and $y$, put $u_i \coloneqq x_{2-i}$ for $0 \le i \le 2$.
+    The correlation at lag $l$ is the coefficient of degree $2+l$ in the product of the polynomials
+    with coefficient vectors $u$ and $y$. Compute the three products of matching coordinates in $u$ and $y$. For each pair of indices, subtract the product of the two coordinate differences from the sum of the matching products. This gives the two cross terms together. The lag zero value also includes the middle product, so its correction shares one sum with the correction at lag $-1$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_0\,y_2,\\
+    m_3 &\coloneqq (x_2 - x_1)(y_0 - y_1),\\
+    m_4 &\coloneqq (x_2 - x_0)(y_0 - y_2),\\
+    m_5 &\coloneqq (x_1 - x_0)(y_1 - y_2),\\
+    z_0 &= m_0,\\
+    z_1 &= m_0 + m_1 - m_3,\\
+    z_2 &= m_0 + m_1 + m_2 - m_4,\\
+    z_3 &= m_1 + m_2 - m_5,\\
+    z_4 &= m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: |-
+      For two triples $x$ and $y$, put $u_i \coloneqq x_{2-i}$ for $0 \le i \le 2$.
+      The correlation at lag $l$ is the coefficient of degree $2+l$ in the product of the polynomials
+      with coefficient vectors $u$ and $y$. Compute the three products of matching coordinates in $u$ and $y$. For each pair of indices, subtract the product of the two coordinate differences from the sum of the matching products. This gives the two cross terms together. The lag zero value also includes the middle product, so its correction shares one sum with the correction at lag $-1$.

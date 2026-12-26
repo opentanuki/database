@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000396
+name: Biquaternion multiplication with 30 products and 52 additions
+slug: biquaternion-multiplication-mixed-complex-30
+summary: >-
+  A complex matrix representation allows the three-product identity to be used for
+  both terms of the bottom right entry.
+algorithm: A000352
+file: biquaternion-multiplication-mixed-complex-30.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      50 lines combine two terms, one gate each, and one line combines three terms,
+      two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: The 30 products and the 52 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 98
+    derivation: >-
+      The 30 products and the 52 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $h$ denote the central imaginary unit, and put $z_j \coloneqq a_j+h a_{j+4}$
+      for $0 \leq j < 4$. Use the complex matrix with entries $z_0+h z_1,z_2+h z_3,-z_2+h
+      z_3,z_0-h z_1$ in row order. Use three real products for both terms of the
+      bottom right entry and four for every other complex product. Recover the eight
+      coordinates by taking half-sums and half-differences of the product entries.
+      The twenty gates before the products form the linear forms of the decomposition,
+      and the 32 gates after them combine the 30 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000396.lean
+      declaration: Circuits.C000396.correct

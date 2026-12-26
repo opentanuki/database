@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000669
+name: Squaring a unit quaternion with four products
+slug: quaternion-squaring-4-products
+summary: >-
+  Multiplication by the trace and a scalar subtraction suffice for the square of
+  a unit quaternion.
+algorithm: A000589
+file: quaternion-squaring-4-products.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 = 1
+  description: The sum of the squares of the four coordinates is one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      One line combines two terms, one gate, and one line scales a single term,
+      one gate.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: The four products and the two gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      One line combines two terms, one gate, and one line scales a single term,
+      one gate.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: The four products and the two gates.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $q$ be a quaternion, with scalar part $a$ and squared norm $N(q)$. For
+      the trace $s\coloneqq 2a$, the identity $q^2=sq-N(q)$ gives $q^2=sq-1$ on
+      the unit sphere. The four coordinate products therefore share the linear form
+      $s$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000669.lean
+      declaration: Circuits.C000669.correct

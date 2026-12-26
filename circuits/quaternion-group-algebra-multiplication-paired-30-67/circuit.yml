@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000980
+name: >-
+  Paired coefficient products for quaternion group multiplication in 97 operations
+slug: quaternion-group-algebra-multiplication-paired-30-67
+summary: >-
+  The circuit multiplies two elements of the quaternion group algebra using 30 products
+  and 67 dyadic gates over a commutative ring.
+algorithm: A000845
+file: quaternion-group-algebra-multiplication-paired-30-67.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 67
+    derivation: >-
+      40 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, four lines combine four terms, three gates each, and one line
+      combines eight terms, seven gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 97
+    derivation: The 30 products and the 67 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 97
+    derivation: >-
+      The 30 products and the 67 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $z$ be the central involution, and group the coefficients into pairs indexed
+      by $1,i,j,k$ and their translates by $z$. Over the integers, evaluations at
+      $z=1$ and $z=-1$ together determine each pair. Match the signs of two decompositions
+      for Klein group convolution and quaternion multiplication on the same supports.
+      For an entry whose signs differ, use the sign at $z=1$ times $z$ to lift the
+      entry to a coefficient over the center. Compute all 10 products over the center
+      with three scalar products each. Vary the linear forms of these small products
+      to reuse the same sums and differences in adjacent terms. The 28 gates before
+      the products form the linear forms of the decomposition, and the 39 gates
+      after them combine the 30 products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000980.lean
+      declaration: Circuits.C000980.correct

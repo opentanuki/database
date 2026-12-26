@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001570
+name: Clifford product in signature (0,2) with 12 products
+slug: clifford-product-linear-forms-12-p0-q2
+summary: >-
+  The four output coordinates require 12 products of linear forms and 16 dyadic
+  gates.
+algorithm: A001355
+file: clifford-product-linear-forms-12-p0-q2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Eight lines combine two terms, one gate each, and four lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The twelve products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The twelve products and the sixteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit first forms signed sums of input coordinates and multiplies one
+      linear form from each argument. It groups the products by their contributions
+      to the scalar and nonscalar coordinates. The four gates before the products
+      form the linear forms of the decomposition, and the twelve gates after them
+      combine the twelve products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001570.lean
+      declaration: Circuits.C001570.correct

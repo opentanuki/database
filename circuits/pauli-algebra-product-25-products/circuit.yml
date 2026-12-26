@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001855
+name: Pauli algebra multiplication with 25 integral products and 81 gates
+slug: pauli-algebra-product-25-products
+summary: >-
+  Combining direct complex products with three-product formulas allows further reuse
+  of sums and differences.
+algorithm: A001622
+file: pauli-algebra-product-25-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 81
+    derivation: >-
+      61 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 106
+    derivation: The 25 products and the 81 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 125
+    derivation: >-
+      The 25 products and the 81 additions and subtractions, together with nineteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators and use subscripts in increasing
+      order for their products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{13},-e_{23},e_{123},-e_{3},e_{2},e_{1})$.
+      Then $i,j,k$ are quaternion units, and the central element $h$ satisfies $h^2=-1$.
+      Use an eight-product quaternion formula over $R[h]$. Expand the complex products
+      in one term directly and express the other products together with their output
+      forms as trilinear terms. For $x=a+hb$, $y=c+hd$, and $z=e+hf$, the real part
+      of $xyz$ equals $b(c-d)(e-f)+(a-b)ce-(a+b)df$. Permute the three arguments
+      in each trilinear term to reuse linear forms across the input and output computations.
+      Transpose the family of output forms to combine the 25 base-ring products.
+      The 43 gates before the products form the linear forms of the decomposition,
+      and the 38 gates after them combine the 25 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001855.lean
+      declaration: Circuits.C001855.correct

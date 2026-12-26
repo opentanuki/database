@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000428
+name: Direct NTRU ring multiplication for n = 5, q = 1
+slug: ntru-ring-multiplication-direct-n5-q1
+summary: In all 25 products and twenty gates.
+algorithm: A000380
+file: ntru-ring-multiplication-direct-n5-q1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 5
+  q: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: Five lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: The 25 products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: >-
+      The 25 products and the twenty additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program computes each product of input coordinates that the coordinate
+      formula of the map needs once, as the product of a shorter product and one
+      coordinate, and each output adds these products with the coefficients of the
+      formula. Each product multiplies a coordinate of each input, and the twenty
+      gates after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000428.lean
+      declaration: Circuits.C000428.correct

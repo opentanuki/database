@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001787
+name: Spacetime multiplication with 64 products and shared intermediate sums
+slug: spacetime-algebra-product-shared-transforms-64
+summary: >-
+  Two eight-product formulas give an integral multiplication circuit with 254 gates
+  by sharing sums in all three linear transforms.
+algorithm: A001061
+file: spacetime-algebra-product-shared-transforms-64.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      Each of the 64 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 254
+    derivation: >-
+      The 201 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 318
+    derivation: The 64 products and the 254 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 368
+    derivation: >-
+      The 64 products and the 254 additions and subtractions, together with 50 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      For each blade, write its subscript as the increasing list of its generator indices. Set $i\coloneqq\gamma_{012}$, $j\coloneqq\gamma_{013}$, and $k\coloneqq ij$. These three elements generate a quaternion subalgebra. Set $u\coloneqq\gamma_1$ and $v\coloneqq\gamma_0$. They commute with this subalgebra and satisfy $u^2=-1$, $v^2=1$, and $vu=-uv$.
+
+      The products of the basis elements of $(1,i,j,k)$ and $(1,u,v,uv)$ form a signed permutation of the blade basis. Write $Q$ for the quaternion algebra in the first basis and $S$ for the split-quaternion algebra in the second basis.
+
+      For either algebra $D$, let $a,b,c$ have coordinates indexed from zero. Define lists $L_D,M_D,N_D$ of eight forms, with entries indexed from one. For $Q$ take the lists
+
+      $$L_Q\coloneqq(a_3,a_2,-a_1+a_3,a_1+a_2,a_0+a_3,-a_0+a_2,a_0-a_1+a_2+a_3,-a_0+a_1+a_2+a_3).$$
+      $$M_Q\coloneqq(b_1+b_3,b_0+b_2,-b_0+b_1,b_0-b_1+b_2+b_3,b_0+b_1-b_2+b_3,-b_2+b_3,b_0,b_3).$$
+      $$N_Q\coloneqq(-c_0+c_1-c_2-c_3,-c_0-c_1-c_2+c_3,c_0+c_3,-c_3,-c_1,-c_1-c_2,c_0+c_1,c_2+c_3).$$
+
+      For $S$ take the lists
+
+      $$L_S\coloneqq(a_1,a_2,a_0+a_1-a_2+a_3,a_0+a_1,a_0-a_1-a_2-a_3,a_2+a_3,a_0-a_2,a_1+a_3).$$
+      $$M_S\coloneqq(b_0-b_1,b_2-b_3,b_2,b_1-b_2,b_0,b_0+b_3,b_0+b_1-b_2+b_3,b_0-b_1+b_2+b_3).$$
+      $$N_S\coloneqq(c_0-c_1+c_2-c_3,c_0-c_1+c_2-c_3,-c_1+c_2,-c_1-c_3,c_0-c_3,c_0+c_2,c_3,-c_2).$$
+
+      The scalar part of $abc$ in each algebra is the sum of the eight products of corresponding entries. Take the tensor product of the two identities. For each combined form, the quaternion sum and the split-quaternion sum may be performed in either order. Reuse intermediate sums across the combined forms, transpose the third transform, and apply the signs of the blade squares. The 144 gates before the products form the linear forms of the decomposition, and the 110 gates after them combine the 64 products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001787.lean
+      declaration: Circuits.C001787.correct

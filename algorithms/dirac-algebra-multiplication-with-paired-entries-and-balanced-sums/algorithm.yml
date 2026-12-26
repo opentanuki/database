@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002085
+name: Dirac algebra multiplication with paired entries and balanced sums
+slug: dirac-algebra-multiplication-with-paired-entries-and-balanced-sums
+summary: >-
+  Diagonal changes of quaternion basis let each pair of matrix entries share part
+  of its linear transform.
+map: M001228
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $\gamma_0,\gamma_1,\gamma_2,\gamma_3$ be the ordered Dirac generators. Set
+    $i\coloneqq\gamma_0\gamma_1\gamma_2$, $j\coloneqq\gamma_0\gamma_1\gamma_3$,
+    and $k\coloneqq ij$. The quaternion basis $(1,i,j,k)$ commutes with $u\coloneqq\gamma_1$
+    and $v\coloneqq\gamma_0$. Since $u^2=-1$, $v^2=1$, and $vu=-uv$, the latter
+    generate a split quaternion algebra. Write each input as $a+ub+vc+uvd$ with
+    quaternion coefficients. Its matrix has rows $(a+c,d-b)$ and $(d+b,a-c)$. When
+    two is invertible, the inverse transformation takes half-sums and half-differences
+    of paired entries. Let $A,B$ denote the matrices to multiply, and introduce
+    a third matrix $C$ to pair with the result by taking half the scalar part of
+    the trace of $ABC$. Set $D\coloneqq\operatorname{diag}(1,j)$ and $E\coloneqq\operatorname{diag}(1,k)$.
+    Use $AD$, $D^{-1}BE$, and $E^{-1}C$ in the trace. The diagonal factors cancel,
+    and the transformed diagonal entries share intermediate sums, as do the off-diagonal
+    entries. The trace has eight quaternion triples, each evaluated with eight products
+    of linear forms. Transpose the last family of forms and account for the signs
+    of the blade squares to recover the output. For a sum of several terms, choose
+    the binary grouping that minimizes the sum of the coefficient norms of the intermediate
+    polynomials. The norm here is the sum of the absolute values of all coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_{12} + x_{13})(y_6 + y_7 + y_{12} + y_{13}),\\
+    m_1 &\coloneqq (x_{10} + x_{11})(y_0 + y_1 + y_{10} + y_{11}),\\
+    m_2 &\coloneqq (x_6 + x_7 - x_{12} - x_{13})(y_6 + y_7 - y_0 - y_1),\\
+    m_3 &\coloneqq (x_6 + x_7 + x_{10} + x_{11})(y_6 + y_7 - y_0 - y_1 - y_{10} - y_{11} - y_{12} - y_{13}),\\
+    m_4 &\coloneqq (x_0 + x_1 + x_{12} + x_{13})(y_0 + y_1 + y_6 + y_7 + y_{12} + y_{13} - y_{10} - y_{11}),\\
+    m_5 &\coloneqq (x_0 + x_1 - x_{10} - x_{11})(y_{10} + y_{11} - y_{12} - y_{13}),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_{10} + x_{11} + x_{12} + x_{13} - x_6 - x_7)(y_0 + y_1),\\
+    m_7 &\coloneqq (x_0 + x_1 - x_6 - x_7 - x_{10} - x_{11} - x_{12} - x_{13})(y_{12} + y_{13}),\\
+    m_8 &\coloneqq (x_{12} + x_{13})(y_2 + y_3 + y_8 + y_9),\\
+    m_9 &\coloneqq (x_{10} + x_{11})(y_4 + y_5 + y_{14} + y_{15}),\\
+    m_{10} &\coloneqq (x_6 + x_7 - x_{12} - x_{13})(y_8 + y_9 + y_{14} + y_{15}),\\
+    m_{11} &\coloneqq (x_6 + x_7 + x_{10} + x_{11})(y_2 + y_3 - y_4 - y_5 - y_8 - y_9 - y_{14} - y_{15}),\\
+    m_{12} &\coloneqq (x_0 + x_1 + x_{12} + x_{13})(y_2 + y_3 + y_4 + y_5 + y_8 + y_9 - y_{14} - y_{15}),\\
+    m_{13} &\coloneqq (x_0 + x_1 - x_{10} - x_{11})(y_2 + y_3 + y_4 + y_5),\\
+    m_{14} &\coloneqq (x_0 + x_1 + x_{10} + x_{11} + x_{12} + x_{13} - x_6 - x_7)(y_{14} + y_{15}),\\
+    m_{15} &\coloneqq (x_0 + x_1 - x_6 - x_7 - x_{10} - x_{11} - x_{12} - x_{13})(y_2 + y_3),\\
+    m_{16} &\coloneqq (x_4 + x_5)(y_5 + y_{15} - y_4 - y_{14}),\\
+    m_{17} &\coloneqq (x_2 + x_3)(y_3 + y_9 - y_2 - y_8),\\
+    m_{18} &\coloneqq (x_4 + x_5 + x_{14} + x_{15})(y_8 + y_{15} - y_9 - y_{14}),\\
+    m_{19} &\coloneqq (x_{14} + x_{15} - x_2 - x_3)(y_3 + y_5 + y_9 + y_{14} - y_2 - y_4 - y_8 - y_{15}),\\
+    m_{20} &\coloneqq (x_4 + x_5 - x_8 - x_9)(y_3 + y_4 + y_8 + y_{14} - y_2 - y_5 - y_9 - y_{15}),\\
+    m_{21} &\coloneqq (-x_2 - x_3 - x_8 - x_9)(y_3 + y_4 - y_2 - y_5),\\
+    m_{22} &\coloneqq (x_2 + x_3 + x_4 + x_5 + x_{14} + x_{15} - x_8 - x_9)(y_9 - y_8),\\
+    m_{23} &\coloneqq (x_{14} + x_{15} - x_2 - x_3 - x_4 - x_5 - x_8 - x_9)(y_5 - y_4),\\
+    m_{24} &\coloneqq (x_4 + x_5)(y_1 + y_{11} - y_0 - y_{10}),\\
+    m_{25} &\coloneqq (x_2 + x_3)(y_7 + y_{13} - y_6 - y_{12}),\\
+    m_{26} &\coloneqq (x_4 + x_5 + x_{14} + x_{15})(y_1 + y_7 - y_0 - y_6),\\
+    m_{27} &\coloneqq (x_{14} + x_{15} - x_2 - x_3)(y_1 + y_7 + y_{10} + y_{13} - y_0 - y_6 - y_{11} - y_{12}),\\
+    m_{28} &\coloneqq (x_4 + x_5 - x_8 - x_9)(y_0 + y_7 + y_{10} + y_{12} - y_1 - y_6 - y_{11} - y_{13}),\\
+    m_{29} &\coloneqq (-x_2 - x_3 - x_8 - x_9)(y_{11} + y_{13} - y_{10} - y_{12}),\\
+    m_{30} &\coloneqq (x_2 + x_3 + x_4 + x_5 + x_{14} + x_{15} - x_8 - x_9)(y_7 - y_6),\\
+    m_{31} &\coloneqq (x_{14} + x_{15} - x_2 - x_3 - x_4 - x_5 - x_8 - x_9)(y_{11} - y_{10}),\\
+    m_{32} &\coloneqq (x_{14} - x_{15})(y_6 + y_7 + y_{12} + y_{13}),\\
+    m_{33} &\coloneqq (x_9 - x_8)(y_0 + y_1 + y_{10} + y_{11}),\\
+    m_{34} &\coloneqq (x_5 + x_{15} - x_4 - x_{14})(y_6 + y_7 - y_0 - y_1),\\
+    m_{35} &\coloneqq (x_5 + x_9 - x_4 - x_8)(y_6 + y_7 - y_0 - y_1 - y_{10} - y_{11} - y_{12} - y_{13}),\\
+    m_{36} &\coloneqq (x_2 + x_{14} - x_3 - x_{15})(y_0 + y_1 + y_6 + y_7 + y_{12} + y_{13} - y_{10} - y_{11}),\\
+    m_{37} &\coloneqq (x_2 + x_8 - x_3 - x_9)(y_{10} + y_{11} - y_{12} - y_{13}),\\
+    m_{38} &\coloneqq (x_2 + x_4 + x_9 + x_{14} - x_3 - x_5 - x_8 - x_{15})(y_0 + y_1),\\
+    m_{39} &\coloneqq (x_2 + x_4 + x_8 + x_{15} - x_3 - x_5 - x_9 - x_{14})(y_{12} + y_{13}),\\
+    m_{40} &\coloneqq (x_{14} - x_{15})(y_2 + y_3 + y_8 + y_9),\\
+    m_{41} &\coloneqq (x_9 - x_8)(y_4 + y_5 + y_{14} + y_{15}),\\
+    m_{42} &\coloneqq (x_5 + x_{15} - x_4 - x_{14})(y_8 + y_9 + y_{14} + y_{15}),\\
+    m_{43} &\coloneqq (x_5 + x_9 - x_4 - x_8)(y_2 + y_3 - y_4 - y_5 - y_8 - y_9 - y_{14} - y_{15}),\\
+    m_{44} &\coloneqq (x_2 + x_{14} - x_3 - x_{15})(y_2 + y_3 + y_4 + y_5 + y_8 + y_9 - y_{14} - y_{15}),\\
+    m_{45} &\coloneqq (x_2 + x_8 - x_3 - x_9)(y_2 + y_3 + y_4 + y_5),\\
+    m_{46} &\coloneqq (x_2 + x_4 + x_9 + x_{14} - x_3 - x_5 - x_8 - x_{15})(y_{14} + y_{15}),\\
+    m_{47} &\coloneqq (x_2 + x_4 + x_8 + x_{15} - x_3 - x_5 - x_9 - x_{14})(y_2 + y_3),\\
+    m_{48} &\coloneqq (x_6 - x_7)(y_5 + y_{15} - y_4 - y_{14}),\\
+    m_{49} &\coloneqq (x_0 - x_1)(y_3 + y_9 - y_2 - y_8),\\
+    m_{50} &\coloneqq (x_6 + x_{13} - x_7 - x_{12})(y_8 + y_{15} - y_9 - y_{14}),\\
+    m_{51} &\coloneqq (x_0 + x_{13} - x_1 - x_{12})(y_3 + y_5 + y_9 + y_{14} - y_2 - y_4 - y_8 - y_{15}),\\
+    m_{52} &\coloneqq (x_6 + x_{11} - x_7 - x_{10})(y_3 + y_4 + y_8 + y_{14} - y_2 - y_5 - y_9 - y_{15}),\\
+    m_{53} &\coloneqq (x_0 + x_{11} - x_1 - x_{10})(y_3 + y_4 - y_2 - y_5),\\
+    m_{54} &\coloneqq (x_0 + x_7 + x_{10} + x_{12} - x_1 - x_6 - x_{11} - x_{13})(y_9 - y_8),\\
+    m_{55} &\coloneqq (x_0 + x_7 + x_{11} + x_{13} - x_1 - x_6 - x_{10} - x_{12})(y_5 - y_4),\\
+    m_{56} &\coloneqq (x_6 - x_7)(y_1 + y_{11} - y_0 - y_{10}),\\
+    m_{57} &\coloneqq (x_0 - x_1)(y_7 + y_{13} - y_6 - y_{12}),\\
+    m_{58} &\coloneqq (x_6 + x_{13} - x_7 - x_{12})(y_1 + y_7 - y_0 - y_6),\\
+    m_{59} &\coloneqq (x_0 + x_{13} - x_1 - x_{12})(y_1 + y_7 + y_{10} + y_{13} - y_0 - y_6 - y_{11} - y_{12}),\\
+    m_{60} &\coloneqq (x_6 + x_{11} - x_7 - x_{10})(y_0 + y_7 + y_{10} + y_{12} - y_1 - y_6 - y_{11} - y_{13}),\\
+    m_{61} &\coloneqq (x_0 + x_{11} - x_1 - x_{10})(y_{11} + y_{13} - y_{10} - y_{12}),\\
+    m_{62} &\coloneqq (x_0 + x_7 + x_{10} + x_{12} - x_1 - x_6 - x_{11} - x_{13})(y_7 - y_6),\\
+    m_{63} &\coloneqq (x_0 + x_7 + x_{11} + x_{13} - x_1 - x_6 - x_{10} - x_{12})(y_{11} - y_{10}),\\
+    z_0 &= \tfrac{1}{2}m_6 + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{17} + \tfrac{1}{2}m_{57} + \tfrac{1}{2}m_{58} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_{18} - \tfrac{1}{2}m_{22} - \tfrac{1}{2}m_{40} - \tfrac{1}{2}m_{41} - \tfrac{1}{2}m_{42} - \tfrac{1}{2}m_{43} - \tfrac{1}{2}m_{47} - \tfrac{1}{2}m_{56} - \tfrac{1}{2}m_{59} - \tfrac{1}{2}m_{63},\\
+    z_1 &= \tfrac{1}{2}m_6 + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{17} + \tfrac{1}{2}m_{40} + \tfrac{1}{2}m_{41} + \tfrac{1}{2}m_{42} + \tfrac{1}{2}m_{43} + \tfrac{1}{2}m_{47} + \tfrac{1}{2}m_{56} + \tfrac{1}{2}m_{59} + \tfrac{1}{2}m_{63} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_{18} - \tfrac{1}{2}m_{22} - \tfrac{1}{2}m_{57} - \tfrac{1}{2}m_{58},\\
+    z_2 &= \tfrac{1}{2}m_8 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{24} + \tfrac{1}{2}m_{25} + \tfrac{1}{2}m_{27} + \tfrac{1}{2}m_{31} + \tfrac{1}{2}m_{38} + \tfrac{1}{2}m_{48} + \tfrac{1}{2}m_{54} - \tfrac{1}{2}m_{26} - \tfrac{1}{2}m_{32} - \tfrac{1}{2}m_{33} - \tfrac{1}{2}m_{34} - \tfrac{1}{2}m_{49} - \tfrac{1}{2}m_{50},\\
+    z_3 &= \tfrac{1}{2}m_8 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{24} + \tfrac{1}{2}m_{25} + \tfrac{1}{2}m_{27} + \tfrac{1}{2}m_{31} + \tfrac{1}{2}m_{32} + \tfrac{1}{2}m_{33} + \tfrac{1}{2}m_{34} + \tfrac{1}{2}m_{49} + \tfrac{1}{2}m_{50} - \tfrac{1}{2}m_{26} - \tfrac{1}{2}m_{38} - \tfrac{1}{2}m_{48} - \tfrac{1}{2}m_{54},\\
+    z_4 &= \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{25} + \tfrac{1}{2}m_{29} + \tfrac{1}{2}m_{32} + \tfrac{1}{2}m_{38} + \tfrac{1}{2}m_{53} + \tfrac{1}{2}m_{54} - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_{15} - \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_{31} - \tfrac{1}{2}m_{33} - \tfrac{1}{2}m_{36} - \tfrac{1}{2}m_{37} - \tfrac{1}{2}m_{48} - \tfrac{1}{2}m_{49} - \tfrac{1}{2}m_{52},\\
+    z_5 &= \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{25} + \tfrac{1}{2}m_{29} + \tfrac{1}{2}m_{33} + \tfrac{1}{2}m_{36} + \tfrac{1}{2}m_{37} + \tfrac{1}{2}m_{48} + \tfrac{1}{2}m_{49} + \tfrac{1}{2}m_{52} - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_{15} - \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_{31} - \tfrac{1}{2}m_{32} - \tfrac{1}{2}m_{38} - \tfrac{1}{2}m_{53} - \tfrac{1}{2}m_{54},\\
+    z_6 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{22} + \tfrac{1}{2}m_{41} + \tfrac{1}{2}m_{45} + \tfrac{1}{2}m_{61} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_{17} - \tfrac{1}{2}m_{21} - \tfrac{1}{2}m_{40} - \tfrac{1}{2}m_{47} - \tfrac{1}{2}m_{56} - \tfrac{1}{2}m_{57} - \tfrac{1}{2}m_{63},\\
+    z_7 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{22} + \tfrac{1}{2}m_{40} + \tfrac{1}{2}m_{47} + \tfrac{1}{2}m_{56} + \tfrac{1}{2}m_{57} + \tfrac{1}{2}m_{63} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_{17} - \tfrac{1}{2}m_{21} - \tfrac{1}{2}m_{41} - \tfrac{1}{2}m_{45} - \tfrac{1}{2}m_{61},\\
+    z_8 &= \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{30} + \tfrac{1}{2}m_{48} + \tfrac{1}{2}m_{53} + \tfrac{1}{2}m_{55} - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{13} - \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_{28} - \tfrac{1}{2}m_{29} - \tfrac{1}{2}m_{32} - \tfrac{1}{2}m_{33} - \tfrac{1}{2}m_{37} - \tfrac{1}{2}m_{39} - \tfrac{1}{2}m_{49},\\
+    z_9 &= \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{30} + \tfrac{1}{2}m_{32} + \tfrac{1}{2}m_{33} + \tfrac{1}{2}m_{37} + \tfrac{1}{2}m_{39} + \tfrac{1}{2}m_{49} - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{13} - \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_{28} - \tfrac{1}{2}m_{29} - \tfrac{1}{2}m_{48} - \tfrac{1}{2}m_{53} - \tfrac{1}{2}m_{55},\\
+    z_{10} &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_{44} + \tfrac{1}{2}m_{46} + \tfrac{1}{2}m_{57} - \tfrac{1}{2}m_{16} - \tfrac{1}{2}m_{17} - \tfrac{1}{2}m_{21} - \tfrac{1}{2}m_{23} - \tfrac{1}{2}m_{40} - \tfrac{1}{2}m_{41} - \tfrac{1}{2}m_{45} - \tfrac{1}{2}m_{56} - \tfrac{1}{2}m_{60} - \tfrac{1}{2}m_{61} - \tfrac{1}{2}m_{62},\\
+    z_{11} &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_{40} + \tfrac{1}{2}m_{41} + \tfrac{1}{2}m_{45} + \tfrac{1}{2}m_{56} + \tfrac{1}{2}m_{60} + \tfrac{1}{2}m_{61} + \tfrac{1}{2}m_{62} - \tfrac{1}{2}m_{16} - \tfrac{1}{2}m_{17} - \tfrac{1}{2}m_{21} - \tfrac{1}{2}m_{23} - \tfrac{1}{2}m_{44} - \tfrac{1}{2}m_{46} - \tfrac{1}{2}m_{57},\\
+    z_{12} &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_{17} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{19} + \tfrac{1}{2}m_{41} + \tfrac{1}{2}m_{58} + \tfrac{1}{2}m_{62} - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_{16} - \tfrac{1}{2}m_{23} - \tfrac{1}{2}m_{40} - \tfrac{1}{2}m_{42} - \tfrac{1}{2}m_{46} - \tfrac{1}{2}m_{56} - \tfrac{1}{2}m_{57},\\
+    z_{13} &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_{17} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{19} + \tfrac{1}{2}m_{40} + \tfrac{1}{2}m_{42} + \tfrac{1}{2}m_{46} + \tfrac{1}{2}m_{56} + \tfrac{1}{2}m_{57} - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_{16} - \tfrac{1}{2}m_{23} - \tfrac{1}{2}m_{41} - \tfrac{1}{2}m_{58} - \tfrac{1}{2}m_{62},\\
+    z_{14} &= \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{24} + \tfrac{1}{2}m_{30} + \tfrac{1}{2}m_{32} + \tfrac{1}{2}m_{34} + \tfrac{1}{2}m_{39} + \tfrac{1}{2}m_{50} + \tfrac{1}{2}m_{51} - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_{26} - \tfrac{1}{2}m_{33} - \tfrac{1}{2}m_{35} - \tfrac{1}{2}m_{48} - \tfrac{1}{2}m_{49} - \tfrac{1}{2}m_{55},\\
+    z_{15} &= \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{24} + \tfrac{1}{2}m_{30} + \tfrac{1}{2}m_{33} + \tfrac{1}{2}m_{35} + \tfrac{1}{2}m_{48} + \tfrac{1}{2}m_{49} + \tfrac{1}{2}m_{55} - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_{26} - \tfrac{1}{2}m_{32} - \tfrac{1}{2}m_{34} - \tfrac{1}{2}m_{39} - \tfrac{1}{2}m_{50} - \tfrac{1}{2}m_{51}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      Each of the 64 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $\gamma_0,\gamma_1,\gamma_2,\gamma_3$ be the ordered Dirac generators.
+      Set $i\coloneqq\gamma_0\gamma_1\gamma_2$, $j\coloneqq\gamma_0\gamma_1\gamma_3$,
+      and $k\coloneqq ij$. The quaternion basis $(1,i,j,k)$ commutes with $u\coloneqq\gamma_1$
+      and $v\coloneqq\gamma_0$. Since $u^2=-1$, $v^2=1$, and $vu=-uv$, the latter
+      generate a split quaternion algebra. Write each input as $a+ub+vc+uvd$ with
+      quaternion coefficients. Its matrix has rows $(a+c,d-b)$ and $(d+b,a-c)$.
+      When two is invertible, the inverse transformation takes half-sums and half-differences
+      of paired entries. Let $A,B$ denote the matrices to multiply, and introduce
+      a third matrix $C$ to pair with the result by taking half the scalar part
+      of the trace of $ABC$. Set $D\coloneqq\operatorname{diag}(1,j)$ and $E\coloneqq\operatorname{diag}(1,k)$.
+      Use $AD$, $D^{-1}BE$, and $E^{-1}C$ in the trace. The diagonal factors cancel,
+      and the transformed diagonal entries share intermediate sums, as do the off-diagonal
+      entries. The trace has eight quaternion triples, each evaluated with eight
+      products of linear forms. Transpose the last family of forms and account for
+      the signs of the blade squares to recover the output. For a sum of several
+      terms, choose the binary grouping that minimizes the sum of the coefficient
+      norms of the intermediate polynomials. The norm here is the sum of the absolute
+      values of all coefficients.

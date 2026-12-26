@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002418
+name: Truncated Dirichlet convolution on four indices with seven products
+slug: truncated-dirichlet-convolution-on-four-indices-with-seven-products
+summary: >-
+  The diagonal terms at indices one and two contribute to three output coordinates.
+map: M000315
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    First multiply the two sums of the coefficients at indices one and two. Subtract
+    the two diagonal products to obtain the second coordinate. The first diagonal
+    product gives the first coordinate, and the other contributes to the fourth.
+    The remaining products pair the coefficient at index one of each input with
+    the coefficients at indices three and four of the other.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq x_0\,y_2,\\
+    m_4 &\coloneqq x_2\,y_0,\\
+    m_5 &\coloneqq x_0\,y_3,\\
+    m_6 &\coloneqq x_3\,y_0,\\
+    z_0 &= m_0,\\
+    z_1 &= m_2 - m_0 - m_1,\\
+    z_2 &= m_3 + m_4,\\
+    z_3 &= m_1 + m_5 + m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      First multiply the two sums of the coefficients at indices one and two. Subtract
+      the two diagonal products to obtain the second coordinate. The first diagonal
+      product gives the first coordinate, and the other contributes to the fourth.
+      The remaining products pair the coefficient at index one of each input with
+      the coefficients at indices three and four of the other.

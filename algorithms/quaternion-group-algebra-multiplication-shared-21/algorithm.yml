@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000901
+name: >-
+  Quaternion group convolution with 21 products and a shared quotient correction
+slug: quaternion-group-algebra-multiplication-shared-21
+summary: >-
+  The central quotient uses five products and nineteen gates, which gives 21 products
+  and 55 gates in all when two is invertible.
+map: M001281
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The coefficient sums on central pairs multiply by Klein group convolution, and
+    their differences multiply as quaternions. Split the Klein group convolution
+    into two cyclic convolutions of length two. Evaluate the first by a pair of
+    character products. For the second, let $(a,b)$ and $(c,d)$ be the two input
+    pairs, and write $p \coloneqq (a-b)d$, $q \coloneqq b(c+d)$, and $r \coloneqq
+    (a-b)c$. Its output is $(q+r,q+p)$. Sharing the correction $q$ in the inverse
+    transform gives the four quotient coordinates in seven gates after the products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_4 + x_6 - x_1 - x_3 - x_5 - x_7)(y_0 + y_2 + y_4 + y_6 - y_1 - y_3 - y_5 - y_7),\\
+    m_2 &\coloneqq (x_0 + x_3 + x_4 + x_7 - x_1 - x_2 - x_5 - x_6)(y_1 + y_5 - y_3 - y_7),\\
+    m_3 &\coloneqq (x_1 + x_5 - x_3 - x_7)(y_0 + y_1 + y_4 + y_5 - y_2 - y_3 - y_6 - y_7),\\
+    m_4 &\coloneqq (x_0 + x_3 + x_4 + x_7 - x_1 - x_2 - x_5 - x_6)(y_0 + y_4 - y_2 - y_6),\\
+    m_5 &\coloneqq (x_3 - x_7)(y_3 - y_7),\\
+    m_6 &\coloneqq (x_3 - x_7)(y_2 - y_6),\\
+    m_7 &\coloneqq (x_3 - x_7)(y_1 - y_5),\\
+    m_8 &\coloneqq (x_3 - x_7)(y_0 - y_4),\\
+    m_9 &\coloneqq (x_2 - x_6)(y_3 - y_7),\\
+    m_{10} &\coloneqq (x_2 - x_6)(y_2 - y_6),\\
+    m_{11} &\coloneqq (x_2 - x_6)(y_1 - y_5),\\
+    m_{12} &\coloneqq (x_2 - x_6)(y_0 - y_4),\\
+    m_{13} &\coloneqq (x_1 - x_5)(y_3 - y_7),\\
+    m_{14} &\coloneqq (x_1 - x_5)(y_2 - y_6),\\
+    m_{15} &\coloneqq (x_1 - x_5)(y_1 - y_5),\\
+    m_{16} &\coloneqq (x_1 - x_5)(y_0 - y_4),\\
+    m_{17} &\coloneqq (x_0 - x_4)(y_3 - y_7),\\
+    m_{18} &\coloneqq (x_0 - x_4)(y_2 - y_6),\\
+    m_{19} &\coloneqq (x_0 - x_4)(y_1 - y_5),\\
+    m_{20} &\coloneqq (x_0 - x_4)(y_0 - y_4),\\
+    z_0 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{4}m_3 + \tfrac{1}{4}m_4 + \tfrac{1}{2}m_{20} - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_{10} - \tfrac{1}{2}m_{15},\\
+    z_1 &= \tfrac{1}{8}m_0 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_3 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{19} - \tfrac{1}{8}m_1 - \tfrac{1}{2}m_6,\\
+    z_2 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{18} - \tfrac{1}{4}m_3 - \tfrac{1}{4}m_4 - \tfrac{1}{2}m_{13},\\
+    z_3 &= \tfrac{1}{8}m_0 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{17} - \tfrac{1}{8}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_3 - \tfrac{1}{2}m_{11},\\
+    z_4 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{4}m_3 + \tfrac{1}{4}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{15} - \tfrac{1}{2}m_{20},\\
+    z_5 &= \tfrac{1}{8}m_0 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_3 + \tfrac{1}{2}m_6 - \tfrac{1}{8}m_1 - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{16} - \tfrac{1}{2}m_{19},\\
+    z_6 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{2}m_{13} - \tfrac{1}{4}m_3 - \tfrac{1}{4}m_4 - \tfrac{1}{2}m_7 - \tfrac{1}{2}m_{12} - \tfrac{1}{2}m_{18},\\
+    z_7 &= \tfrac{1}{8}m_0 + \tfrac{1}{2}m_{11} - \tfrac{1}{8}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_3 - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_{14} - \tfrac{1}{2}m_{17}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      The coefficient sums on central pairs multiply by Klein group convolution,
+      and their differences multiply as quaternions. Split the Klein group convolution
+      into two cyclic convolutions of length two. Evaluate the first by a pair of
+      character products. For the second, let $(a,b)$ and $(c,d)$ be the two input
+      pairs, and write $p \coloneqq (a-b)d$, $q \coloneqq b(c+d)$, and $r \coloneqq
+      (a-b)c$. Its output is $(q+r,q+p)$. Sharing the correction $q$ in the inverse
+      transform gives the four quotient coordinates in seven gates after the products.

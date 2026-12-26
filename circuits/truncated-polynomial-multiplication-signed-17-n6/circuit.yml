@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001426
+name: Truncated multiplication through degree five with 17 integral products
+slug: truncated-polynomial-multiplication-signed-17-n6
+summary: >-
+  An integral decomposition uses 17 products and 22 additions or subtractions without
+  scalar division.
+algorithm: A001229
+file: truncated-polynomial-multiplication-signed-17-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Seventeen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      Ten lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and two lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: The seventeen products and the 22 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: >-
+      The seventeen products and the 22 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use sums at indices zero and one and differences at indices zero and two in
+      each input. The two low-degree outputs share the sum of diagonal products.
+      For degree four, multiply the low pair sum of each input by the high pair
+      sum at indices three and four of the other input. Their sum reuses corrections
+      from degrees three and five. The six gates before the products form the linear
+      forms of the decomposition, and the sixteen gates after them combine the seventeen
+      products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001426.lean
+      declaration: Circuits.C001426.correct

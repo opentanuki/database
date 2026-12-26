@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001252
+name: Octonion multiplication with 33 products in four quaternion blocks
+slug: octonion-multiplication-33-products
+summary: >-
+  The four quaternion products in the Cayley-Dickson formula share linear forms
+  across the input and output coordinates.
+algorithm: A001076
+file: octonion-multiplication-33-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      Each of the 33 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 75
+    derivation: The 56 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 108
+    derivation: The 33 products and the 75 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 119
+    derivation: >-
+      The 33 products and the 75 additions and subtractions, together with eleven
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as pairs $(a,b)$ and $(c,d)$ of quaternions, and denote quaternion
+      conjugation by a bar. The scalar blocks of their product are $ac-\bar d b$
+      and $da+b\bar c$. The four terms $ac$, $da$, $b\bar c$, and $-\bar d b$ use
+      8, 8, 8, and 9 scalar products, respectively. Signed coordinate permutations
+      and permutations of the three tensor factors align the linear forms of adjacent
+      blocks. Sharing these forms and transposing the output transformation gives
+      75 linear gates. The 34 gates before the products form the linear forms of
+      the decomposition, and the 41 gates after them combine the 33 products into
+      the output coordinates. Some partial sums of products enter more than one
+      coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001252.lean
+      declaration: Circuits.C001252.correct

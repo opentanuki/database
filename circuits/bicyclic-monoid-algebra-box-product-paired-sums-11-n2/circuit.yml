@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002606
+name: Two-by-two box product with eleven multiplications
+slug: bicyclic-monoid-algebra-box-product-paired-sums-11-n2
+summary: >-
+  A product of sums recovers the coefficient of the first generator using three
+  previously computed products.
+algorithm: A002337
+file: bicyclic-monoid-algebra-box-product-paired-sums-11-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Eleven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Seven lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line combines four terms, three gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: The eleven products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      The eleven products and the twelve additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index both inputs from zero in the order $1,p,q,qp$, and put $u\coloneqq a_0+a_3$
+      and $v\coloneqq b_0+b_3$. Use $uv-a_0b_0+a_2b_1$ for the coefficient of $qp$.
+      To recover the coefficient of $p$, subtract $uv$, $a_1b_1$, and $a_3b_1$ from
+      $(u+a_1)(v+b_1)$. For the coefficient of $q$, use the two products in $ub_2+a_2b_0$.
+      Compute all remaining nonzero coordinates directly and share one difference
+      for the last zero. The four gates before the products form the linear forms
+      of the decomposition, and the eight gates after them combine the eleven products
+      into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002606.lean
+      declaration: Circuits.C002606.correct

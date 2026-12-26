@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000971
+name: Five-point cyclic convolution with eight products
+slug: cyclic-convolution-sextic-n5
+summary: >-
+  A scalar product and seven evaluations of a cubic pair suffice when two, three,
+  and five are invertible.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 30}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    For an input polynomial $A$ of degree at most four, write $a_4$ for its leading
+    coordinate and set $F(z) \coloneqq 1+z+z^2+z^3+z^4$. Reduce $A$ to the cubic
+    $A-a_4F$, and reduce the second input $B$ in the same way. Evaluate their product
+    at $0$, $1$, $-1$, $2$, $-2$, $1/2$, and infinity, using the leading coefficient
+    at infinity. Scale each cubic value at $1/2$ by eight and account for this scaling
+    in interpolation. Let $P$ be the interpolated sextic. Reduce $P$ modulo $z^5-1$,
+    then add $(A(1)B(1)-P(1))F/5$ to restore the value at one.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4)(y_0 + y_1 + y_2 + y_3 + y_4),\\
+    m_1 &\coloneqq (x_0 - x_4)(y_0 - y_4),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3 - 4x_4)(y_0 + y_1 + y_2 + y_3 - 4y_4),\\
+    m_3 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_4 &\coloneqq (x_3 - x_4)(y_3 - y_4),\\
+    m_5 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3 - 15x_4)(y_0 + 2y_1 + 4y_2 + 8y_3 - 15y_4),\\
+    m_6 &\coloneqq (x_0 + 4x_2 + 5x_4 - 2x_1 - 8x_3)(y_0 + 4y_2 + 5y_4 - 2y_1 - 8y_3),\\
+    m_7 &\coloneqq (8x_0 + 4x_1 + 2x_2 + x_3 - 15x_4)(8y_0 + 4y_1 + 2y_2 + y_3 - 15y_4),\\
+    z_0 &= \tfrac{1}{5}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{9}m_3 + \tfrac{1}{36}m_5 + \tfrac{1}{90}m_7 - \tfrac{8}{15}m_2 - \tfrac{1}{2}m_4 - \tfrac{1}{60}m_6,\\
+    z_1 &= \tfrac{1}{5}m_0 + \tfrac{1}{36}m_5 + \tfrac{1}{60}m_6 + \tfrac{2}{45}m_7 - 2m_1 - \tfrac{13}{15}m_2 - \tfrac{2}{9}m_3 - m_4,\\
+    z_2 &= \tfrac{1}{5}m_0 + \tfrac{7}{15}m_2 + \tfrac{2}{3}m_3 + 4m_4 - \tfrac{5}{4}m_1 - \tfrac{1}{24}m_5 - \tfrac{1}{24}m_6,\\
+    z_3 &= \tfrac{1}{5}m_0 + \tfrac{5}{2}m_1 + \tfrac{13}{10}m_2 + \tfrac{5}{2}m_4 - \tfrac{7}{18}m_3 - \tfrac{1}{18}m_5 - \tfrac{1}{18}m_7,\\
+    z_4 &= \tfrac{1}{5}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{24}m_5 + \tfrac{1}{24}m_6 - \tfrac{11}{30}m_2 - \tfrac{1}{6}m_3 - 5m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For an input polynomial $A$ of degree at most four, write $a_4$ for its leading
+      coordinate and set $F(z) \coloneqq 1+z+z^2+z^3+z^4$. Reduce $A$ to the cubic
+      $A-a_4F$, and reduce the second input $B$ in the same way. Evaluate their
+      product at $0$, $1$, $-1$, $2$, $-2$, $1/2$, and infinity, using the leading
+      coefficient at infinity. Scale each cubic value at $1/2$ by eight and account
+      for this scaling in interpolation. Let $P$ be the interpolated sextic. Reduce
+      $P$ modulo $z^5-1$, then add $(A(1)B(1)-P(1))F/5$ to restore the value at
+      one.

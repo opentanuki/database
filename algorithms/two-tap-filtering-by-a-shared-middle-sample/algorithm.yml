@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000435
+name: Two-tap filtering by a shared middle sample
+slug: two-tap-filtering-by-a-shared-middle-sample
+summary: >-
+  Both outputs use the product of the middle sample with the sum of the two filter
+  coefficients.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  r: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Take the middle sample as a reference and multiply it by the sum of the filter
+    coefficients. For each outer sample, subtract the reference sample and multiply
+    the difference by the corresponding coefficient. Add each correction to the
+    shared product to recover the two outputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)y_1,\\
+    m_1 &\coloneqq x_0(y_0 - y_1),\\
+    m_2 &\coloneqq x_1(y_2 - y_1),\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_0 + m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Take the middle sample as a reference and multiply it by the sum of the filter
+      coefficients. For each outer sample, subtract the reference sample and multiply
+      the difference by the corresponding coefficient. Add each correction to the
+      shared product to recover the two outputs.

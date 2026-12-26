@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002100
+name: Exterior square on four generators with a doubled scalar
+slug: exterior-algebra-squaring-31-products-n4
+summary: >-
+  Double the scalar coordinate once, then use that value in all fifteen positive-degree
+  components of the square.
+algorithm: A000211
+file: exterior-algebra-squaring-31-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      Each of the 31 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Five lines combine two terms, one gate each, five lines combine three terms,
+      two gates each, and one line scales a single term, one gate. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 47
+    derivation: The 31 products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      The 31 products and the fifteen additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the input as $s+v+q+w+t$ in increasing exterior degree. Then the square
+      is $s^2 + 2s(v+q+w+t) + 2v \wedge q + q \wedge q$. Form $u \coloneqq 2s$ and
+      multiply each positive-degree coordinate by $u$. For each component of degree
+      three or four, sum its three additional signed products before doubling their
+      sum.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002100.lean
+      declaration: Circuits.C002100.correct

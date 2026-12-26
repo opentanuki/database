@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000512
+name: Nested constant blocks of a three-by-three Hankel matrix
+slug: nested-constant-blocks-of-a-three-by-three-hankel-matrix
+summary: >-
+  A common center value, two square corner blocks, and three diagonal corrections
+  describe all nine entries.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  r: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Start with the central sample in every entry of the Hankel matrix. Add a constant
+    block of order two at each end so that all off-diagonal entries agree with their
+    samples. Each block acts through a sum of taps. Three individual products correct
+    the diagonal, including the overlap of the two blocks in the middle row.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 - y_1),\\
+    m_1 &\coloneqq x_1(y_1 + y_3 - 2y_2),\\
+    m_2 &\coloneqq x_2(y_4 - y_3),\\
+    m_3 &\coloneqq (x_0 + x_1)(y_1 - y_2),\\
+    m_4 &\coloneqq (x_1 + x_2)(y_3 - y_2),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_2)y_2,\\
+    z_0 &= m_0 + m_3 + m_5,\\
+    z_1 &= m_3 + m_4 + m_5 - m_1,\\
+    z_2 &= m_2 + m_4 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Start with the central sample in every entry of the Hankel matrix. Add a constant
+      block of order two at each end so that all off-diagonal entries agree with
+      their samples. Each block acts through a sum of taps. Three individual products
+      correct the diagonal, including the overlap of the two blocks in the middle
+      row.

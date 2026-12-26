@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000645
+name: Octonion multiplication with thirty products by Walsh transformation
+slug: octonion-multiplication-with-thirty-products-by-walsh-transformation
+summary: >-
+  Eight transformed products give a convolution, and twenty-two further products
+  correct its signs.
+map: M000017
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the basis by three-bit vectors and write $i\oplus j$ for their sum modulo
+    two in each bit. A Walsh transform on each input followed by componentwise multiplication
+    and an inverse transform gives the convolution with index $i\oplus j$. Negate
+    the scalar coordinate of the convolution. The signs then agree with the octonion
+    table except for the scalar pair and twenty-one ordered pairs of imaginary units.
+    Add twice the scalar product to the scalar coordinate, and subtract twice each
+    of the other twenty-one products from its corresponding imaginary coordinate.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_4 + x_6 - x_1 - x_3 - x_5 - x_7)(y_0 + y_2 + y_4 + y_6 - y_1 - y_3 - y_5 - y_7),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_4 + x_5 - x_2 - x_3 - x_6 - x_7)(y_0 + y_1 + y_4 + y_5 - y_2 - y_3 - y_6 - y_7),\\
+    m_3 &\coloneqq (x_0 + x_3 + x_4 + x_7 - x_1 - x_2 - x_5 - x_6)(y_0 + y_3 + y_4 + y_7 - y_1 - y_2 - y_5 - y_6),\\
+    m_4 &\coloneqq (x_0 + x_1 + x_2 + x_3 - x_4 - x_5 - x_6 - x_7)(y_0 + y_1 + y_2 + y_3 - y_4 - y_5 - y_6 - y_7),\\
+    m_5 &\coloneqq (x_0 + x_2 + x_5 + x_7 - x_1 - x_3 - x_4 - x_6)(y_0 + y_2 + y_5 + y_7 - y_1 - y_3 - y_4 - y_6),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_6 + x_7 - x_2 - x_3 - x_4 - x_5)(y_0 + y_1 + y_6 + y_7 - y_2 - y_3 - y_4 - y_5),\\
+    m_7 &\coloneqq (x_0 + x_3 + x_5 + x_6 - x_1 - x_2 - x_4 - x_7)(y_0 + y_3 + y_5 + y_6 - y_1 - y_2 - y_4 - y_7),\\
+    m_8 &\coloneqq x_0\,y_0,\\
+    m_9 &\coloneqq x_3\,y_2,\\
+    m_{10} &\coloneqq x_5\,y_4,\\
+    m_{11} &\coloneqq x_6\,y_7,\\
+    m_{12} &\coloneqq x_1\,y_3,\\
+    m_{13} &\coloneqq x_6\,y_4,\\
+    m_{14} &\coloneqq x_7\,y_5,\\
+    m_{15} &\coloneqq x_2\,y_1,\\
+    m_{16} &\coloneqq x_5\,y_6,\\
+    m_{17} &\coloneqq x_7\,y_4,\\
+    m_{18} &\coloneqq x_1\,y_5,\\
+    m_{19} &\coloneqq x_2\,y_6,\\
+    m_{20} &\coloneqq x_3\,y_7,\\
+    m_{21} &\coloneqq x_2\,y_7,\\
+    m_{22} &\coloneqq x_4\,y_1,\\
+    m_{23} &\coloneqq x_6\,y_3,\\
+    m_{24} &\coloneqq x_3\,y_5,\\
+    m_{25} &\coloneqq x_4\,y_2,\\
+    m_{26} &\coloneqq x_7\,y_1,\\
+    m_{27} &\coloneqq x_1\,y_6,\\
+    m_{28} &\coloneqq x_4\,y_3,\\
+    m_{29} &\coloneqq x_5\,y_2,\\
+    z_0 &= 2m_8 - \tfrac{1}{8}m_0 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_6 - \tfrac{1}{8}m_7,\\
+    z_1 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_6 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_7 - 2m_9 - 2m_{10} - 2m_{11},\\
+    z_2 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_5 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_6 - \tfrac{1}{8}m_7 - 2m_{12} - 2m_{13} - 2m_{14},\\
+    z_3 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_3 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_7 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_6 - 2m_{15} - 2m_{16} - 2m_{17},\\
+    z_4 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_6 - \tfrac{1}{8}m_7 - 2m_{18} - 2m_{19} - 2m_{20},\\
+    z_5 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_5 + \tfrac{1}{8}m_7 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_6 - 2m_{21} - 2m_{22} - 2m_{23},\\
+    z_6 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_6 + \tfrac{1}{8}m_7 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_5 - 2m_{24} - 2m_{25} - 2m_{26},\\
+    z_7 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_3 + \tfrac{1}{8}m_5 + \tfrac{1}{8}m_6 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_7 - 2m_{27} - 2m_{28} - 2m_{29}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the basis by three-bit vectors and write $i\oplus j$ for their sum modulo
+      two in each bit. A Walsh transform on each input followed by componentwise
+      multiplication and an inverse transform gives the convolution with index $i\oplus
+      j$. Negate the scalar coordinate of the convolution. The signs then agree
+      with the octonion table except for the scalar pair and twenty-one ordered
+      pairs of imaginary units. Add twice the scalar product to the scalar coordinate,
+      and subtract twice each of the other twenty-one products from its corresponding
+      imaginary coordinate.

@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001831
+name: Clifford multiplication in signature (0,4) with 71 products
+slug: clifford-product-71-products-p0-q4
+summary: In all 71 products and 215 gates.
+algorithm: A001598
+file: clifford-product-71-products-p0-q4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 71
+    derivation: >-
+      Each of the 71 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 215
+    derivation: >-
+      The 156 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 286
+    derivation: The 71 products and the 215 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 331
+    derivation: >-
+      The 71 products and the 215 additions and subtractions, together with 45 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The 106 gates before the products form the linear forms of the decomposition,
+      and the 109 gates after them combine the 71 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001831.lean
+      declaration: Circuits.C001831.correct

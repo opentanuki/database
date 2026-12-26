@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000354
+name: Dual quaternion multiplication with 34 products and 48 gates
+slug: dual-quaternion-multiplication-shared-sums-34
+summary: The product uses 34 scalar multiplications and 48 gates.
+algorithm: A000311
+file: dual-quaternion-multiplication-shared-sums-34.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      Each of the 34 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Twenty lines combine two terms, one gate each, six lines combine three terms,
+      two gates each, and four lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: The 34 products and the 48 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: >-
+      The 34 products and the 48 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $p+\varepsilon q$ and $r+\varepsilon s$ for the two inputs. The circuit
+      groups products for $qr$, $ps$, and $pr$ in that order. It recovers the ordinary
+      part from $pr$ and the dual part from $qr+ps$. The sixteen gates before the
+      products form the linear forms of the decomposition, and the 32 gates after
+      them combine the 34 products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000354.lean
+      declaration: Circuits.C000354.correct

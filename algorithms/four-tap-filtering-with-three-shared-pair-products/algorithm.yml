@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000608
+name: Four-tap filtering with three shared pair products
+slug: four-tap-filtering-with-three-shared-pair-products
+summary: >-
+  A common sum for the first two windows and a common product for the last two windows
+  reduce the count to thirteen products.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Split the taps into two consecutive pairs. Multiply their sums by the second
+    and fourth samples, respectively, and add the two products. For each of the
+    first two windows, correct this sum with two products involving adjacent sample
+    differences. For the last two windows, multiply the first pair sum by the fourth
+    sample and make one correction per window. The second tap pair enters these
+    last windows directly.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)y_1,\\
+    m_1 &\coloneqq (x_2 + x_3)y_3,\\
+    m_2 &\coloneqq (x_0 + x_1)y_3,\\
+    m_3 &\coloneqq x_0(y_0 - y_1),\\
+    m_4 &\coloneqq x_2(y_2 - y_3),\\
+    m_5 &\coloneqq x_1(y_1 - y_2),\\
+    m_6 &\coloneqq x_3(y_3 - y_4),\\
+    m_7 &\coloneqq x_0(y_2 - y_3),\\
+    m_8 &\coloneqq x_2\,y_4,\\
+    m_9 &\coloneqq x_3\,y_5,\\
+    m_{10} &\coloneqq x_1(y_3 - y_4),\\
+    m_{11} &\coloneqq x_2\,y_5,\\
+    m_{12} &\coloneqq x_3\,y_6,\\
+    z_0 &= m_0 + m_1 + m_3 + m_4,\\
+    z_1 &= m_0 + m_1 - m_5 - m_6,\\
+    z_2 &= m_2 + m_7 + m_8 + m_9,\\
+    z_3 &= m_2 + m_{11} + m_{12} - m_{10}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Split the taps into two consecutive pairs. Multiply their sums by the second
+      and fourth samples, respectively, and add the two products. For each of the
+      first two windows, correct this sum with two products involving adjacent sample
+      differences. For the last two windows, multiply the first pair sum by the
+      fourth sample and make one correction per window. The second tap pair enters
+      these last windows directly.

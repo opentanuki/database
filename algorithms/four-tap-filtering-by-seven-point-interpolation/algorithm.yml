@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000548
+name: Four-tap filtering by seven-point interpolation
+slug: four-tap-filtering-by-seven-point-interpolation
+summary: >-
+  Seven products give four successive outputs from a four-tap filter and seven samples
+  when thirty is invertible.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 30}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Interpret the taps as a cubic polynomial in increasing degree. Evaluate it at
+    zero, one, minus one, two, minus two, and one half, and take its leading coefficient
+    as the value at infinity. Scale the evaluation at one half by eight. The second
+    factors come from applying the transpose of degree-six interpolation to the
+    samples, with the corresponding scale adjustment. Applying the transpose of
+    the cubic evaluation to the seven products gives the four windows.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (8x_0 + 4x_1 + 2x_2 + x_3)(\tfrac{4}{5}y_1 + \tfrac{1}{5}y_5 - y_3),\\
+    m_1 &\coloneqq (x_0 + 4x_2 - 2x_1 - 8x_3)(\tfrac{1}{60}y_1 + \tfrac{1}{24}y_4 - \tfrac{1}{24}y_2 - \tfrac{1}{60}y_5),\\
+    m_2 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3)(\tfrac{1}{36}y_1 + \tfrac{1}{24}y_4 + \tfrac{1}{36}y_5 - \tfrac{1}{24}y_2 - \tfrac{1}{18}y_3),\\
+    m_3 &\coloneqq (x_0 + x_2 - x_1 - x_3)(\tfrac{2}{3}y_2 + \tfrac{1}{9}y_5 - \tfrac{2}{9}y_1 - \tfrac{7}{18}y_3 - \tfrac{1}{6}y_4),\\
+    m_4 &\coloneqq (x_0 + x_1 + x_2 + x_3)(\tfrac{2}{3}y_2 + \tfrac{3}{2}y_3 - \tfrac{2}{3}y_1 - \tfrac{1}{6}y_4 - \tfrac{1}{3}y_5),\\
+    m_5 &\coloneqq x_3(4y_2 + \tfrac{5}{2}y_3 + y_6 - 2y_1 - 5y_4 - \tfrac{1}{2}y_5),\\
+    m_6 &\coloneqq x_0(y_0 + \tfrac{5}{2}y_3 + \tfrac{1}{4}y_4 - 2y_1 - \tfrac{5}{4}y_2 - \tfrac{1}{2}y_5),\\
+    z_0 &= \tfrac{4}{9}m_0 + m_1 + m_2 + m_3 + m_4 + m_6,\\
+    z_1 &= \tfrac{2}{9}m_0 + 2m_2 + m_4 - 2m_1 - m_3,\\
+    z_2 &= \tfrac{1}{9}m_0 + 4m_1 + 4m_2 + m_3 + m_4,\\
+    z_3 &= \tfrac{1}{18}m_0 + 8m_2 + m_4 + m_5 - 8m_1 - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Interpret the taps as a cubic polynomial in increasing degree. Evaluate it
+      at zero, one, minus one, two, minus two, and one half, and take its leading
+      coefficient as the value at infinity. Scale the evaluation at one half by
+      eight. The second factors come from applying the transpose of degree-six interpolation
+      to the samples, with the corresponding scale adjustment. Applying the transpose
+      of the cubic evaluation to the seven products gives the four windows.

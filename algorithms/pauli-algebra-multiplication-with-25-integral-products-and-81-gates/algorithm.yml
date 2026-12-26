@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001622
+name: Pauli algebra multiplication with 25 integral products and 81 gates
+slug: pauli-algebra-multiplication-with-25-integral-products-and-81-gates
+summary: >-
+  Combining direct complex products with three-product formulas allows further reuse
+  of sums and differences.
+map: M001216
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $e_1,e_2,e_3$ be the Pauli generators and use subscripts in increasing order
+    for their products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{13},-e_{23},e_{123},-e_{3},e_{2},e_{1})$.
+    Then $i,j,k$ are quaternion units, and the central element $h$ satisfies $h^2=-1$.
+    Use an eight-product quaternion formula over $R[h]$. Expand the complex products
+    in one term directly and express the other products together with their output
+    forms as trilinear terms. For $x=a+hb$, $y=c+hd$, and $z=e+hf$, the real part
+    of $xyz$ equals $b(c-d)(e-f)+(a-b)ce-(a+b)df$. Permute the three arguments in
+    each trilinear term to reuse linear forms across the input and output computations.
+    Transpose the family of output forms to combine the 25 base-ring products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_6(y_3 + y_4 - y_1 - y_6),\\
+    m_1 &\coloneqq x_1(y_1 + y_3 - y_4 - y_6),\\
+    m_2 &\coloneqq (x_1 + x_6)(y_1 - y_4),\\
+    m_3 &\coloneqq x_5(y_0 + y_5),\\
+    m_4 &\coloneqq x_2(y_2 + y_7),\\
+    m_5 &\coloneqq (x_5 - x_2)(y_0 + y_5 - y_2 - y_7),\\
+    m_6 &\coloneqq (x_3 + x_6)(y_0 - y_3 - y_4 - y_7),\\
+    m_7 &\coloneqq (x_1 + x_4)(y_0 + y_4 + y_7 - y_3),\\
+    m_8 &\coloneqq (x_1 + x_3 + x_4 + x_6)(y_4 + y_7),\\
+    m_9 &\coloneqq (x_3 + x_5)(y_0 + y_5 - y_1 - y_2 - y_3 - y_4 - y_6 - y_7),\\
+    m_{10} &\coloneqq (x_2 - x_4)(y_0 + y_1 + y_2 + y_4 + y_5 + y_7 - y_3 - y_6),\\
+    m_{11} &\coloneqq (x_3 + x_4 + x_5 - x_2)(y_1 + y_2 + y_4 + y_7),\\
+    m_{12} &\coloneqq (x_0 - x_6)(y_0 + y_2 + y_3 + y_4 - y_1 - y_5 - y_6 - y_7),\\
+    m_{13} &\coloneqq (x_1 + x_7)(y_0 + y_1 + y_3 + y_7 - y_2 - y_4 - y_5 - y_6),\\
+    m_{14} &\coloneqq (x_0 - x_1 - x_6 - x_7)(y_1 + y_7 - y_2 - y_4),\\
+    m_{15} &\coloneqq (x_0 - x_5)(y_5 + y_6),\\
+    m_{16} &\coloneqq (x_0 - x_5)(y_2 - y_1),\\
+    m_{17} &\coloneqq (x_7 - x_2)(y_5 + y_6),\\
+    m_{18} &\coloneqq (x_7 - x_2)(y_2 - y_1),\\
+    m_{19} &\coloneqq (x_1 + x_2 + x_4 + x_7)(y_0 - y_7),\\
+    m_{20} &\coloneqq (x_0 + x_1 + x_2 + x_4 + x_5 + x_7 - x_3 - x_6)y_7,\\
+    m_{21} &\coloneqq (x_0 + x_5 - x_1 - x_2 - x_3 - x_4 - x_6 - x_7)y_0,\\
+    m_{22} &\coloneqq (x_4 + x_7 - x_1 - x_2)(y_1 + y_6),\\
+    m_{23} &\coloneqq (x_0 + x_4 + x_6 + x_7 - x_1 - x_2 - x_3 - x_5)y_1,\\
+    m_{24} &\coloneqq (x_0 + x_1 + x_2 + x_6 - x_3 - x_4 - x_5 - x_7)y_6,\\
+    z_0 &= m_0 + m_2 + m_4 + m_6 + m_8 + m_{19} + m_{21} - m_3,\\
+    z_1 &= m_1 + m_5 + m_7 + m_{10} + m_{11} + m_{23} - m_2 - m_3 - m_4 - m_8 - m_{22},\\
+    z_2 &= m_1 + m_3 + m_4 + m_{16} + m_{17} + m_{23} - m_2 - m_5 - m_{22},\\
+    z_3 &= m_0 + m_2 + m_3 + m_{12} + m_{14} + m_{15} - m_4 - m_{18} - m_{19} - m_{21},\\
+    z_4 &= m_1 + m_5 + m_{19} + m_{20} - m_2 - m_3 - m_4 - m_{13} - m_{14} - m_{16} - m_{17},\\
+    z_5 &= m_3 + m_{15} - m_0 - m_2 - m_4 - m_{18} - m_{22} - m_{24},\\
+    z_6 &= m_0 + m_2 + m_3 + m_6 + m_8 + m_{22} + m_{24} - m_4 - m_9 - m_{11},\\
+    z_7 &= m_2 + m_5 + m_8 + m_{19} + m_{20} - m_1 - m_3 - m_4 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators and use subscripts in increasing
+      order for their products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{13},-e_{23},e_{123},-e_{3},e_{2},e_{1})$.
+      Then $i,j,k$ are quaternion units, and the central element $h$ satisfies $h^2=-1$.
+      Use an eight-product quaternion formula over $R[h]$. Expand the complex products
+      in one term directly and express the other products together with their output
+      forms as trilinear terms. For $x=a+hb$, $y=c+hd$, and $z=e+hf$, the real part
+      of $xyz$ equals $b(c-d)(e-f)+(a-b)ce-(a+b)df$. Permute the three arguments
+      in each trilinear term to reuse linear forms across the input and output computations.
+      Transpose the family of output forms to combine the 25 base-ring products.

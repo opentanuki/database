@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001503
+name: >-
+  Spacetime multiplication with 56 products and direct Winograd differences
+slug: spacetime-algebra-product-direct-differences-56
+summary: >-
+  Two Winograd differences are twice a difference of input coefficients. Using them
+  as coordinates removes intermediate matrix sums.
+algorithm: A001058
+file: spacetime-algebra-product-direct-differences-56.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      Each of the 56 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 244
+    derivation: >-
+      216 lines combine two terms, one gate each, and fourteen lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+      Changing the sign of an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 300
+    derivation: The 56 products and the 244 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 352
+    derivation: >-
+      The 56 products and the 244 additions and subtractions, together with 52 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      For each blade, write its subscript as the increasing list of its generator indices. Set $i\coloneqq\gamma_{012}$, $j\coloneqq\gamma_{013}$, and $k\coloneqq ij$. These three elements generate a quaternion subalgebra. Set $u\coloneqq\gamma_1$ and $v\coloneqq\gamma_0$. They commute with this subalgebra and satisfy $u^2=-1$, $v^2=1$, and $vu=-uv$.
+
+      Write the input as $a+ub+vc+uvd$ with quaternion coefficients $a,b,c,d$. Its matrix has first row $(a+c,d-b)$ and second row $(d+b,a-c)$. The two products agree under this identification, and the four coefficients are recovered by half-sums and half-differences of the diagonal and off-diagonal entries.
+
+      Write the left and right inputs with coefficient lists $(a,b,c,d)$ and $(e,f,g,h)$, respectively. Replace the lower-left entry of the first matrix by $2(c-b)$ and the upper-right entry of the second by $2(e-h)$. Apply the eight-product quaternion identity to these coordinates. Each resulting pair of scalar matrices now contains three ordinary entries and one Winograd difference, so three more additions per side give the seven factors.
+
+      For the output, keep the lower-right entry and the differences of the other three entries from it. Combine the eight quaternion contributions for each coordinate, and halve the diagonal difference during this combination. Reconstruct the four output coefficients by adding the lower-right entry to the half-difference of the diagonals and applying the analogous formulas to the two off-diagonal differences. The 136 gates before the products form the linear forms of the decomposition, and the 108 gates after them combine the 56 products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001503.lean
+      declaration: Circuits.C001503.correct

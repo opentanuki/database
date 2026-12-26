@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001641
+name: Split octonion multiplication with twenty-six products by factor sharing
+slug: split-octonion-multiplication-26-products-2
+summary: >-
+  Splitting terms of an integral decomposition allows repeated linear forms to be
+  shared across twenty-six products.
+algorithm: A001420
+file: split-octonion-multiplication-26-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 51
+    derivation: >-
+      29 lines combine two terms, one gate each, five lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 77
+    derivation: The 26 products and the 51 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 77
+    derivation: >-
+      The 26 products and the 51 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Pair the output with a third vector so that each term is the product of three
+      linear forms. Write two such terms as $abc$ and $xyz$, with $a$ and $x$ in
+      the first argument, $b$ and $y$ in the second, and $c$ and $z$ in the third.
+      The identity $abc+xyz=(a-x)bc+xb(c-z)+x(y+b)z$ creates a common first factor
+      in two terms. If $a=x$, the first term vanishes and the number of products
+      stays the same. Applying this identity in different argument orders to a formula
+      with twenty-two integral terms and sharing partial sums gives a circuit with
+      twenty-six products and 51 linear gates. The 23 gates before the products
+      form the linear forms of the decomposition, and the 28 gates after them combine
+      the 26 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001641.lean
+      declaration: Circuits.C001641.correct

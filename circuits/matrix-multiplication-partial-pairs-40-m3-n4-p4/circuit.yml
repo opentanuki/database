@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001883
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 40 products and partial
+  pairing
+slug: matrix-multiplication-partial-pairs-40-m3-n4-p4
+summary: In all 40 products and 87 gates.
+algorithm: A001650
+file: matrix-multiplication-partial-pairs-40-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      Each of the 40 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 87
+    derivation: >-
+      51 lines combine two terms, one gate each, and twelve lines combine four terms,
+      three gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 127
+    derivation: The 40 products and the 87 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 127
+    derivation: >-
+      The 40 products and the 87 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000568
+      locator: pp. 693-694
+  - role: construction
+    derivation: >-
+      The program computes the map with 40 products and 87 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001883.lean
+      declaration: Circuits.C001883.correct

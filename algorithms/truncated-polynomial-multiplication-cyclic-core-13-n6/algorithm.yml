@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001234
+name: >-
+  Truncated multiplication through degree five using a four-term cyclic product
+slug: truncated-polynomial-multiplication-cyclic-core-13-n6
+summary: >-
+  A five-product cyclic convolution and eight correction products give thirteen
+  products and forty-one gates when two is invertible.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $a,b,c,d,e,f$ for the six coefficient forms in each of three slots. Let
+    $[X]$ be the tensor cube of a form $X$, and put $D(X,Y)\coloneqq([X+Y]-[X-Y])/2$.
+    Start with the three ordered products of $a,a,f$ and add $D(e,b)-D(e-a,b)$.
+    In the first four coordinates take the coefficient of degree one of the triple
+    product modulo $x^4-1$, then subtract $[d]$. This cancels the unwanted degree-one
+    part and retains exactly the triples of degree five. The cyclic term uses the
+    two evaluations at $1$ and $-1$ and three products modulo $x^2+1$. Read the
+    third slot in reverse order.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_5\,y_0,\\
+    m_2 &\coloneqq x_0\,y_5,\\
+    m_3 &\coloneqq (x_1 + x_4)(y_1 + y_4),\\
+    m_4 &\coloneqq (x_4 - x_1)(y_4 - y_1),\\
+    m_5 &\coloneqq (x_1 + x_4 - x_0)(y_1 + y_4 - y_0),\\
+    m_6 &\coloneqq (x_4 - x_0 - x_1)(y_4 - y_0 - y_1),\\
+    m_7 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_8 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_9 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_{10} &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_{11} &\coloneqq (x_0 + x_1 - x_2 - x_3)(y_0 + y_1 - y_2 - y_3),\\
+    m_{12} &\coloneqq x_3\,y_3,\\
+    z_0 &= m_0,\\
+    z_1 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_6 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5,\\
+    z_2 &= \tfrac{1}{4}m_7 + \tfrac{1}{4}m_8 + \tfrac{1}{2}m_{10} - \tfrac{1}{2}m_9 - m_{12},\\
+    z_3 &= \tfrac{1}{4}m_7 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{10} - \tfrac{1}{4}m_8 - \tfrac{1}{2}m_{11},\\
+    z_4 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{4}m_7 + \tfrac{1}{4}m_8 + \tfrac{1}{2}m_9 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_{10},\\
+    z_5 &= m_1 + m_2 + \tfrac{1}{2}m_5 + \tfrac{1}{4}m_7 + \tfrac{1}{2}m_{11} - \tfrac{1}{2}m_6 - \tfrac{1}{4}m_8 - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{10}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,c,d,e,f$ for the six coefficient forms in each of three slots.
+      Let $[X]$ be the tensor cube of a form $X$, and put $D(X,Y)\coloneqq([X+Y]-[X-Y])/2$.
+      Start with the three ordered products of $a,a,f$ and add $D(e,b)-D(e-a,b)$.
+      In the first four coordinates take the coefficient of degree one of the triple
+      product modulo $x^4-1$, then subtract $[d]$. This cancels the unwanted degree-one
+      part and retains exactly the triples of degree five. The cyclic term uses
+      the two evaluations at $1$ and $-1$ and three products modulo $x^2+1$. Read
+      the third slot in reverse order.

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000567
+name: Octonion commutator with 21 products
+slug: octonion-commutator-21-products
+summary: >-
+  A signed Walsh convolution followed by thirteen scalar corrections gives the imaginary
+  part of the commutator.
+algorithm: A000498
+file: octonion-commutator-21-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 81
+    derivation: >-
+      79 lines combine two terms, one gate each, and one line combines three terms,
+      two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 102
+    derivation: The 21 products and the 81 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 155
+    derivation: >-
+      The 21 products and the 81 additions and subtractions, together with 53 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the imaginary coordinates by the seven nonzero three-bit strings in
+      binary order, and write $\oplus$ for bitwise addition modulo two. Let the
+      sign vectors be $A \coloneqq (1,1,1,1,1,1,1)$, $B \coloneqq (1,1,1,-1,1,-1,-1)$,
+      and $C \coloneqq (1,-1,1,1,-1,-1,1)$. For imaginary vectors $x$ and $y$, extend
+      $Ax$ and $By$ by zero at the origin, where signs act coordinatewise. The Walsh
+      transform computes their convolution with eight products. At $k=i\oplus j$,
+      the sign $A_i B_j C_k$ differs from the cross product sign for exactly thirteen
+      ordered pairs of distinct nonzero indices. Adding twice the desired signed
+      product for each such pair recovers the cross product. The scalar coordinate
+      of the commutator vanishes, and the imaginary part is twice this cross product.
+      The 44 gates before the products form the linear forms of the decomposition,
+      and the 37 gates after them combine the 21 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000567.lean
+      declaration: Circuits.C000567.correct

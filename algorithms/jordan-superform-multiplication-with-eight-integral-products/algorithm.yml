@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001660
+name: Jordan superform multiplication with eight integral products
+slug: jordan-superform-multiplication-with-eight-integral-products
+summary: >-
+  Four diagonal products allow three vector coordinates and the alternating correction
+  to be recovered by subtraction.
+map: M000488
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+  n: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as $(a,x,u,v)$ and $(b,y,r,s)$ in the order of the unit, the
+    even vector, and the two odd vectors. Compute $ab$, $xy$, $ur$, and $vs$ once.
+    Subtract the corresponding two diagonal products from each of $(a+x)(b+y)$,
+    $(a+u)(b+r)$, and $(a+v)(b+s)$. The scalar coordinate is the sum of $ab+xy$
+    and $(u+v)(s-r)+ur-vs$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq (x_2 + x_3)(y_3 - y_2),\\
+    m_4 &\coloneqq x_2\,y_2,\\
+    m_5 &\coloneqq x_3\,y_3,\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_7 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    z_0 &= m_0 + m_1 + m_3 + m_4 - m_5,\\
+    z_1 &= m_2 - m_0 - m_1,\\
+    z_2 &= m_6 - m_0 - m_4,\\
+    z_3 &= m_7 - m_0 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(a,x,u,v)$ and $(b,y,r,s)$ in the order of the unit,
+      the even vector, and the two odd vectors. Compute $ab$, $xy$, $ur$, and $vs$
+      once. Subtract the corresponding two diagonal products from each of $(a+x)(b+y)$,
+      $(a+u)(b+r)$, and $(a+v)(b+s)$. The scalar coordinate is the sum of $ab+xy$
+      and $(u+v)(s-r)+ur-vs$.

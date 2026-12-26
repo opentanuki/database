@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002329
+name: Cyclic product by two quadratic reductions and eight products
+slug: cyclic-product-by-two-quadratic-reductions-and-eight-products
+summary: >-
+  Reduction modulo the two quadratic factors of the fourth power minus one separates
+  cyclic and complex multiplication.
+map: M002406
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+  n: 4
+  r: 0
+  t: 0
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Combine the even and odd coordinates separately by addition and subtraction.
+    Multiply the pairs of sums by cyclic convolution of length two. Multiply the
+    pairs of differences by the four-product formula for complex multiplication.
+    Recover the outputs by halving sums and differences of the two pairs of results.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_1 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_2)(y_1 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_3)(y_0 + y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_5 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_6 &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_7 &\coloneqq (x_1 - x_3)(y_0 - y_2),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7,\\
+    z_2 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_4,\\
+    z_3 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Combine the even and odd coordinates separately by addition and subtraction.
+      Multiply the pairs of sums by cyclic convolution of length two. Multiply the
+      pairs of differences by the four-product formula for complex multiplication.
+      Recover the outputs by halving sums and differences of the two pairs of results.

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001047
+name: Projective geometric algebra product with eight final averages
+slug: projective-geometric-algebra-product-opposite-column-averages
+summary: >-
+  Delaying the halving of the shared sums until their final uses gives eight scalar
+  multiplications and no separate negations.
+algorithm: A000886
+file: projective-geometric-algebra-product-opposite-column-averages.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 72
+    derivation: >-
+      Each of the 72 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 140
+    derivation: >-
+      84 lines combine two terms, one gate each, sixteen lines combine four terms,
+      three gates each, and eight lines scale a single term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 212
+    derivation: The 72 products and the 140 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 212
+    derivation: >-
+      The 72 products and the 132 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $x,y,z$ and $u,v,w$ be the three sums of products for the paired entries
+      from opposite columns. Set $t\coloneqq -x-y+u-v$, $r\coloneqq(t+w)/2$, and
+      $s\coloneqq(t+z)/2$. Use $x+r$, $-y-r$, $v+s$, and $s-u$ as the four half-sums
+      and half-differences. Where a coordinate needs the opposite sign, absorb that
+      sign into the scaling by one half. The 48 gates before the products form the
+      linear forms of the decomposition, and the 92 gates after them combine the
+      72 products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001047.lean
+      declaration: Circuits.C001047.correct

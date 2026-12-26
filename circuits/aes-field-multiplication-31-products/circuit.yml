@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000913
+name: AES field multiplication with 31 products
+slug: aes-field-multiplication-31-products
+summary: In all 31 products and 83 gates.
+algorithm: A000781
+file: aes-field-multiplication-31-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      Each of the 31 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 83
+    derivation: >-
+      52 lines combine two terms, one gate each, six lines combine three terms,
+      two gates each, five lines combine four terms, three gates each, and one line
+      combines five terms, four gates. Changing the sign of an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 114
+    derivation: The 31 products and the 83 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 114
+    derivation: >-
+      The 31 products and the 83 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The 30 gates before the products form the linear forms of the decomposition,
+      and the 53 gates after them combine the 31 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000913.lean
+      declaration: Circuits.C000913.correct

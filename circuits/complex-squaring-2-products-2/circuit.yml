@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000440
+name: Complex squaring on the unit circle with two products
+slug: complex-squaring-2-products-2
+summary: >-
+  The square of the imaginary coordinate and the product of the two coordinates
+  suffice on the unit circle.
+algorithm: A000390
+file: complex-squaring-2-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+input_domain:
+  equations:
+    - a0^2 + a1^2 = 1
+  description: The input coordinates have squared sum one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: Two lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      One line combines two terms, one gate, and one line scales a single term,
+      one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: The two products and the two gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: Two lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      One line combines two terms, one gate, and one line scales a single term,
+      one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: The two products and the two gates.
+evidence:
+  - role: construction
+    derivation: >-
+      The circuit subtracts twice the square of the imaginary coordinate from one.
+      It doubles the product of the two input coordinates for the imaginary part
+      of the result.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000440.lean
+      declaration: Circuits.C000440.correct

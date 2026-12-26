@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001061
+name: Even Clifford product on four null generators with fifteen products
+slug: even-clifford-product-paired-blades-15
+summary: >-
+  Diagonalize each complementary bivector pair using its sum and difference, and
+  reuse the diagonal terms in the volume coordinate.
+algorithm: A000910
+file: even-clifford-product-paired-blades-15.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 0
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Fifteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      33 lines combine two terms, one gate each, three lines combine three terms,
+      two gates each, and one line combines eight terms, seven gates. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 61
+    derivation: The fifteen products and the 46 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 79
+    derivation: >-
+      The fifteen products and the 46 additions and subtractions, together with
+      eighteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let a and b be the scalar input coordinates. For one pair of complementary
+      blades, let u and v denote the sums of the two coefficients in the first and
+      second inputs, respectively. Compute uv and (a + u)(b + v), and repeat with
+      differences in place of sums. Removing the diagonal and scalar products recovers
+      the mixed terms. Half-sums and half-differences give the two bivector outputs,
+      and the signed half-difference of the diagonal products contributes to the
+      volume coordinate. The 24 gates before the products form the linear forms
+      of the decomposition, and the 22 gates after them combine the fifteen products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001061.lean
+      declaration: Circuits.C001061.correct

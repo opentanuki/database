@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000524
+name: Length-three cross-correlation by separating even and odd lags
+slug: linear-cross-correlation-m3-n3-parity
+summary: >-
+  Six products and twelve gates recover the lags by parity when two is invertible.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the inputs as $(a,b,c)$ and $(d,e,f)$, and list the five correlation values
+    in order of increasing lag. Assume that two is invertible. Define $p \coloneqq
+    (a+b+c)(d+e+f)$ and $q \coloneqq (a-b+c)(d-e+f)$. Half their sum collects the
+    even lags, and half their difference collects the odd lags. Compute the extreme
+    lags and the value at lag $-1$ directly, then subtract them from the appropriate
+    totals.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2\,y_0,\\
+    m_1 &\coloneqq x_0\,y_2,\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    m_3 &\coloneqq (x_0 + x_2 - x_1)(y_0 + y_2 - y_1),\\
+    m_4 &\coloneqq x_2\,y_1,\\
+    m_5 &\coloneqq x_1\,y_0,\\
+    z_0 &= m_0,\\
+    z_1 &= m_4 + m_5,\\
+    z_2 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 - m_0 - m_1,\\
+    z_3 &= \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3 - m_4 - m_5,\\
+    z_4 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(a,b,c)$ and $(d,e,f)$, and list the five correlation
+      values in order of increasing lag. Assume that two is invertible. Define $p
+      \coloneqq (a+b+c)(d+e+f)$ and $q \coloneqq (a-b+c)(d-e+f)$. Half their sum
+      collects the even lags, and half their difference collects the odd lags. Compute
+      the extreme lags and the value at lag $-1$ directly, then subtract them from
+      the appropriate totals.

@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001500
+name: Trionion multiplication with seven products and seven additions
+slug: trionion-multiplication-with-seven-products-and-seven-additions
+summary: >-
+  Grouping the terms of the middle coordinate saves two products while preserving
+  the number of gates.
+map: M000028
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $a,b,c$ and $d,e,f$ be the coordinates in the basis $1,U,V$. The $U$ coordinate
+    factors as $(a+2c)e+b(d-2f)$, and the $V$ coordinate is $af+cd$. Form $ad-6be-2cf$
+    by tripling $be$ before doubling it in the subtraction.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq (x_0 + 2x_2)y_1,\\
+    m_4 &\coloneqq x_1(y_0 - 2y_2),\\
+    m_5 &\coloneqq x_0\,y_2,\\
+    m_6 &\coloneqq x_2\,y_0,\\
+    z_0 &= m_0 - 6m_1 - 2m_2,\\
+    z_1 &= m_3 + m_4,\\
+    z_2 &= m_5 + m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a,b,c$ and $d,e,f$ be the coordinates in the basis $1,U,V$. The $U$ coordinate
+      factors as $(a+2c)e+b(d-2f)$, and the $V$ coordinate is $af+cd$. Form $ad-6be-2cf$
+      by tripling $be$ before doubling it in the subtraction.

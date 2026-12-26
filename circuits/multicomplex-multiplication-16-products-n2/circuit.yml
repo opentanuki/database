@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001262
+name: Direct multicomplex multiplication with two imaginary units
+slug: multicomplex-multiplication-16-products-n2
+summary: >-
+  Multiply the four basis coordinates of the first input by those of the second
+  and collect terms by subset.
+algorithm: A001086
+file: multicomplex-multiplication-16-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: Four lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The sixteen products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The sixteen products and the twelve additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $1,i_1,i_2,i_1i_2$ with commuting imaginary units whose squares
+      are $-1$. The index of a basis product is the exclusive or of the two indices.
+      Each imaginary unit common to both factors contributes a minus sign. Each
+      product multiplies a coordinate of each input, and the twelve gates after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001262.lean
+      declaration: Circuits.C001262.correct

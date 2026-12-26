@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001800
+name: Three-by-four by four-by-four matrix multiplication with 37 products
+slug: matrix-multiplication-mixed-pairs-m3-n4-p4
+summary: In all 37 products and 110 gates.
+algorithm: A001570
+file: matrix-multiplication-mixed-pairs-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 37
+    derivation: >-
+      Each of the 37 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 110
+    derivation: >-
+      70 lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and twelve lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 147
+    derivation: The 37 products and the 110 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 159
+    derivation: >-
+      The 37 products and the 110 additions and subtractions, together with twelve
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000565
+      locator: pp. 360-361
+  - role: construction
+    derivation: >-
+      The program computes the map with 37 products, 110 additions and subtractions,
+      and twelve multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001800.lean
+      declaration: Circuits.C001800.correct

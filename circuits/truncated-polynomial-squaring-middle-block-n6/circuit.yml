@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001349
+name: Truncated squaring through degree five with 9 products
+slug: truncated-polynomial-squaring-middle-block-n6
+summary: >-
+  An integral formula uses 9 products and 20 dyadic gates to compute the first six
+  coefficients of a square.
+algorithm: A001166
+file: truncated-polynomial-squaring-middle-block-n6.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 6
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: Nine lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      The twelve combinations of k terms cost k - 1 gates each, and one further
+      gate scale terms or change signs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: The nine products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      The nine products and the nineteen additions and subtractions, together with
+      fourteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,c,d,e,f$ for the input coefficients in order. Define $M\coloneqq(a+c)(b+d)$,
+      $X\coloneqq a+b+c$, $P\coloneqq X(X+2d)$, and $Q\coloneqq(2a-c-d)(2X-c)$.
+      The cubic coefficient is $2(M-ab-cd)$, and subtracting this coefficient, $cd$,
+      and $Q$ from $4a^2+4ab$ gives $2bd+c^2$. Subtract that quantity from $P-a^2-2M$
+      to obtain the quadratic coefficient. Adding $2ae$ to the same quantity gives
+      the quartic coefficient.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001349.lean
+      declaration: Circuits.C001349.correct

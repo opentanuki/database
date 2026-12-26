@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001627
+name: Pauli algebra multiplication with eight complex products
+slug: pauli-algebra-product-24-products-5
+summary: >-
+  An eight-product quaternion formula over the central subalgebra gives 24 base-ring
+  products without division.
+algorithm: A001407
+file: pauli-algebra-product-24-products-5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 86
+    derivation: >-
+      86 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$. Changing the sign of an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 110
+    derivation: The 24 products and the 86 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 130
+    derivation: >-
+      The 24 products and the 86 additions and subtractions, together with twenty
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators and use subscripts in increasing
+      order for their products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{13},-e_{12},-e_{23},e_{123},e_{2},e_{3},e_{1})$.
+      Then $i,j,k$ are quaternion units, and the central element $h$ satisfies $h^2=-1$.
+      Group the coordinates into four coefficients in $R[h]$ and use eight products
+      in this ring to multiply the resulting quaternions. For a pair $u+hv$ and
+      $s+ht$, set $p\coloneqq u(s+t)$. The two components of the product are $p-(u+v)t$
+      and $p-(u-v)s$. Compute the linear forms for $u$ and $u+v$ in parallel, and
+      subtract the latter from $2u$ to obtain $u-v$. The 48 gates before the products
+      form the linear forms of the decomposition, and the 38 gates after them combine
+      the 24 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001627.lean
+      declaration: Circuits.C001627.correct

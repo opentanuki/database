@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A000536
+name: Length-three cross-correlation by a product of adjacent sums
+slug: linear-cross-correlation-m3-n3-adjacent-block
+summary: >-
+  A product of two adjacent sums supplies two of the three terms at lag zero.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as $(a,b,c)$ and $(d,e,f)$, and list the five correlation values
+    in order of increasing lag. Put $s \coloneqq (b+c)(e+f)$. The value at lag zero
+    is $ad+s-ce-bf$. The subtracted terms occur in the values at lags $-1$ and $1$,
+    respectively, so both are already available. All four nonzero lags use their
+    direct formulas.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2\,y_0,\\
+    m_1 &\coloneqq x_0\,y_2,\\
+    m_2 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_3 &\coloneqq x_2\,y_1,\\
+    m_4 &\coloneqq x_1\,y_0,\\
+    m_5 &\coloneqq x_1\,y_2,\\
+    m_6 &\coloneqq x_0\,y_1,\\
+    m_7 &\coloneqq x_0\,y_0,\\
+    z_0 &= m_0,\\
+    z_1 &= m_3 + m_4,\\
+    z_2 &= m_2 + m_7 - m_3 - m_5,\\
+    z_3 &= m_5 + m_6,\\
+    z_4 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(a,b,c)$ and $(d,e,f)$, and list the five correlation
+      values in order of increasing lag. Put $s \coloneqq (b+c)(e+f)$. The value
+      at lag zero is $ad+s-ce-bf$. The subtracted terms occur in the values at lags
+      $-1$ and $1$, respectively, so both are already available. All four nonzero
+      lags use their direct formulas.

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A001782
+name: >-
+  Eight products and twenty-two gates for hyperbolic quaternion multiplication
+slug: >-
+  eight-products-and-twenty-two-gates-for-hyperbolic-quaternion-multiplication
+summary: >-
+  Two products of coordinate pairs and three products of signed sums form a symmetric
+  part shared by all four coordinates.
+map: M001065
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x$ and $y$ in the basis $1,i,j,k$, starting at index zero, and suppose
+    that two is invertible. For an input $z$, put $u(z)\coloneqq z_1+z_2$, $v(z)\coloneqq
+    z_0-z_3$, and $w(z)\coloneqq z_0-z_1-z_2+z_3$. Multiply the values of each of
+    $u$, $v$, and $v-u$ across the two inputs. Take the average of the products
+    for the two forms $w(z)+2z_1$ and $w(z)+2z_2$. Adding this average to the sum
+    of the products for $u$ and $v$ and dividing by two gives the scalar coordinate.
+    Three products of individual coordinates then correct the signs in the other
+    outputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_1,\\
+    m_1 &\coloneqq (x_0 + x_2 + x_3 - x_1)(y_0 + y_2 + y_3 - y_1),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_3 - x_2)(y_0 + y_1 + y_3 - y_2),\\
+    m_3 &\coloneqq x_1\,y_2,\\
+    m_4 &\coloneqq x_2\,y_3,\\
+    m_5 &\coloneqq (x_0 - x_1 - x_2 - x_3)(y_0 - y_1 - y_2 - y_3),\\
+    m_6 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_7 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    z_0 &= \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7,\\
+    z_1 &= \tfrac{1}{4}m_2 + 2m_4 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{4}m_1 - \tfrac{1}{2}m_5,\\
+    z_2 &= 2m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{4}m_2 - \tfrac{1}{2}m_5,\\
+    z_3 &= \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + 2m_3 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$ and $y$ in the basis $1,i,j,k$, starting at index zero, and suppose
+      that two is invertible. For an input $z$, put $u(z)\coloneqq z_1+z_2$, $v(z)\coloneqq
+      z_0-z_3$, and $w(z)\coloneqq z_0-z_1-z_2+z_3$. Multiply the values of each
+      of $u$, $v$, and $v-u$ across the two inputs. Take the average of the products
+      for the two forms $w(z)+2z_1$ and $w(z)+2z_2$. Adding this average to the
+      sum of the products for $u$ and $v$ and dividing by two gives the scalar coordinate.
+      Three products of individual coordinates then correct the signs in the other
+      outputs.

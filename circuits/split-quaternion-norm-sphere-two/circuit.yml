@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000769
+name: Split-quaternion norm on the unit sphere with two products
+slug: split-quaternion-norm-sphere-two
+summary: Subtract twice the sum of the last two coordinate squares from one.
+algorithm: A000671
+file: split-quaternion-norm-sphere-two.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 = 1
+  description: The four coordinates have squared sum one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: Two lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Two lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: The two products and the two gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: Two lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Two lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: The two products and the two gates.
+evidence:
+  - role: construction
+    derivation: >-
+      Two coordinate squares, one addition, and one weighted subtraction give the
+      norm when the input lies on the unit sphere.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000769.lean
+      declaration: Circuits.C000769.correct

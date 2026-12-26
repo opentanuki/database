@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001581
+name: Four-by-four matrix commutator without separate negations
+slug: matrix-commutator-oriented-84-n4
+summary: >-
+  The four diagonal entries share six signed minors, each oriented so every output
+  starts with a positive term.
+algorithm: A001337
+file: matrix-commutator-oriented-84-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      Each of the 84 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 86
+    derivation: >-
+      54 lines combine two terms, one gate each, and sixteen lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 170
+    derivation: The 84 products and the 86 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 170
+    derivation: >-
+      The 84 products and the 86 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use indices starting at zero. Evaluate the minor for indices zero and three
+      in the order $A_{30}B_{03}-A_{03}B_{30}$, and subtract it in the first diagonal
+      entry. This allows each diagonal sum to begin with a positive term. The twelve
+      gates before the products form the linear forms of the decomposition, and
+      the 74 gates after them combine the 84 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001581.lean
+      declaration: Circuits.C001581.correct

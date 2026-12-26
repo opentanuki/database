@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001387
+name: >-
+  Truncated multiplication through degree five with thirteen products and direct
+  corner terms
+slug: truncated-polynomial-multiplication-edge-13-n6
+summary: >-
+  Direct corner products and a four-term signed transform give thirteen products
+  and forty-three gates when two is invertible.
+algorithm: A001198
+file: truncated-polynomial-multiplication-edge-13-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Thirteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 43
+    derivation: The 28 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 56
+    derivation: The thirteen products and the 43 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: >-
+      The thirteen products and the 43 additions and subtractions, together with
+      26 multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,c,d,e,f$ for the six coefficient forms in ascending order. For
+      a linear form $X$, let $[X]$ denote its tensor cube and set $D(X,Y)\coloneqq([X+Y]-[X-Y])/2$.
+      Use the three ordered products of $a,a,f$ directly in the trilinear form for
+      the coefficient of degree five. Add $D(e,b)-D(e-a,b)$ and the average of $D(c+a,b+d)$
+      and $D(c-a,b-d)$. Subtract $[b-d]+[d]$ to cancel the extra terms and reverse
+      the order of the third slot. The four forms in the average share a signed
+      sum in each slot. The 24 gates before the products form the linear forms of
+      the decomposition, and the nineteen gates after them combine the thirteen
+      products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001387.lean
+      declaration: Circuits.C001387.correct

@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001147
+name: Five-point cyclic convolution with ten products when five is invertible
+slug: cyclic-convolution-split-five-n5
+summary: >-
+  The projection onto the fifth cyclotomic component uses nine products, and the
+  projection at one uses a single product.
+algorithm: A000984
+file: cyclic-convolution-split-five-n5.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 5}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      The ten products and the 44 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Work modulo the fifth cyclotomic polynomial in $z$ and write $q \coloneqq
+      z+z^{-1}$. Since $q^2=1-q$ and $z^2=qz-1$, each input has the form $X+zY$
+      with $X$ and $Y$ linear in $q$. Evaluate these expressions at $z=0$ and $z=1$,
+      and take the coefficients of $z$. Multiply the resulting pairs in $q$ by evaluating
+      at $-1$, zero, and infinity. Interpolate at both stages to obtain a lift of
+      the product to five coordinates. Multiply the sums of the two inputs and subtract
+      the coordinate sum of the lift. Add one fifth of this difference to every
+      coordinate to restore the value at one. The 26 gates before the products form
+      the linear forms of the decomposition, and the eighteen gates after them combine
+      the ten products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001147.lean
+      declaration: Circuits.C001147.correct

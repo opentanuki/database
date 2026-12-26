@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001969
+name: Hyperbolic quaternion multiplication with seven products
+slug: hyperbolic-quaternion-multiplication-signs-seven
+summary: >-
+  Four signed sums on each side supply a symmetric product, and three corrections
+  recover the oriented cross product.
+algorithm: A001727
+file: hyperbolic-quaternion-multiplication-signs-seven.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      27 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 34
+    derivation: The seven products and the 27 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 53
+    derivation: >-
+      The seven products and the 27 additions and subtractions, together with nineteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$ and $y$ in the basis $1,i,j,k$ with index zero for the scalar. For
+      each sign vector $s$ with $s_0\coloneqq 1$ and $s_1s_2s_3=1$, put $p_s\coloneqq
+      (s\cdot x)(s\cdot y)$. When two is invertible, the average of the vectors
+      $p_s s$ has the desired scalar coordinate. For each cyclic triple $(i,j,k)$
+      of indices in $(1,2,3)$, subtract $2x_k y_j$ from coordinate $i$ of the average.
+      This reverses the sign of one term in each symmetric pair. The sixteen gates
+      before the products form the linear forms of the decomposition, and the eleven
+      gates after them combine the seven products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001969.lean
+      declaration: Circuits.C001969.correct

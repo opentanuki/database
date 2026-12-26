@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000900
+name: Pauli algebra squaring in 18 products with one bicomplex block
+slug: pauli-algebra-squaring-18-products
+summary: >-
+  Squaring a bicomplex block first lets the scalar and vector outputs share products.
+algorithm: A000768
+file: pauli-algebra-squaring-18-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 18
+    derivation: Eighteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Fifteen lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line combines four terms, three gates. Every weight is
+      among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 38
+    derivation: The eighteen products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 53
+    derivation: >-
+      The eighteen products and the twenty additions and subtractions, together
+      with fifteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators and use subscripts in increasing
+      order for their products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{13},-e_{23},e_{123},-e_{3},e_{2},e_{1})$.
+      Then $i,j,k$ are quaternion units, and the central element $h$ satisfies $h^2=-1$.
+      For coefficients $W,X,Y,Z$ in $R[h]$, write $x\coloneqq W+Xi+Yj+Zk$. The square
+      of $W+Xi$ supplies the scalar term $W^2-X^2$ and the coefficient $2WX$ of
+      $i$. Subtract $Y^2$ and $Z^2$ from the scalar term, and use $2WY$ and $2WZ$
+      as the coefficients of $j$ and $k$. Write $W\coloneqq u+hv$ and $X\coloneqq
+      s+ht$. The imaginary part of $W^2-X^2$ is $2uv-2st$. Subtracting this from
+      $2(u-t)(v+s)$ gives the real part of $2WX$. A difference of squares gives
+      the real part of $W^2-X^2$ after adding the imaginary part of $2WX$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000900.lean
+      declaration: Circuits.C000900.correct

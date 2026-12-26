@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C001372
+name: Truncated multiplication through degree five with twelve products
+slug: truncated-polynomial-multiplication-paired-12-n6
+summary: >-
+  Four paired evaluations and a shifted endpoint give twelve products when six is
+  invertible.
+algorithm: A001187
+file: truncated-polynomial-multiplication-paired-12-n6.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 98
+    derivation: >-
+      The twelve products and the 57 additions and subtractions, together with 29
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,c,d,e,f$ for the coefficients in ascending order in each of three
+      slots. For a linear form $X$, let $[X]$ be its tensor cube and put $D(X,Y)\coloneqq([X+Y]-[X-Y])/2$.
+      Set $F\coloneqq f-d$ and start with $([F+a]+[F-a])/2-[F]$. Add $D(e,3b)/6-D(e-2a,b)/2$
+      and $D(2c+4a,b+d)/12-D(c-a,d-2b)/3$. The correction $[d-3b]/4$ then gives
+      the coefficient of degree five of the triple product. Read the third slot
+      in reverse order to recover the six outputs. The 36 gates before the products
+      form the linear forms of the decomposition, and the 23 gates after them combine
+      the twelve products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C001372.lean
+      declaration: Circuits.C001372.correct

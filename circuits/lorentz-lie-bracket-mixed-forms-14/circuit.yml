@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000626
+name: Lorentz Lie bracket in fourteen products
+slug: lorentz-lie-bracket-mixed-forms-14
+summary: >-
+  Fourteen products of linear forms in the rotation and boost coordinates give the
+  six components of the bracket when 2 is invertible.
+algorithm: A000552
+file: lorentz-lie-bracket-mixed-forms-14.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Fourteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 51
+    derivation: >-
+      34 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and three lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 65
+    derivation: The fourteen products and the 51 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 74
+    derivation: >-
+      The fourteen products and the 51 additions and subtractions, together with
+      nine multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For each input, place the rotation coordinates in a vector r and the boost
+      coordinates in a vector s. Form the complex vector r + i s with i squared
+      equal to -1. The real and imaginary parts of the cross product give the two
+      parts of the bracket. Pairing its output with a third vector gives the real
+      part of a determinant when the third vector is conjugated. Decompose this
+      trilinear form into fourteen simple tensors with entries in {0, 1, -1, 1/2,
+      -1/2}, and contract the first two factors. The third factors give the signed
+      sums and half sums of the products for the outputs. The 30 gates before the
+      products form the linear forms of the decomposition, and the 21 gates after
+      them combine the fourteen products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000626.lean
+      declaration: Circuits.C000626.correct
