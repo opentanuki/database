@@ -471,25 +471,28 @@ described in [Circuit files](#circuit-files), is a list of lines, each of which
 multiplies two earlier values, combines earlier values linearly with rational
 coefficients, divides, or computes a fused multiply-add. The format gives no
 product, quotient, or factor of a fused multiply-add a constant argument, so
-each of them involves two input-dependent values, and scalar multiplications
-occur only as coefficients. The linter reads the following counts from a
-circuit file:
+each of them involves two input-dependent values. The one exception is a
+scaling `y = c * x` by an algebraic constant `c`, which is a scalar
+multiplication, and every other scalar multiplication occurs as a coefficient.
+The linter reads the following counts from a circuit file:
 
-- **Products.** The number of product lines and fused multiply-add lines.
+- **Products.** The number of product lines and fused multiply-add lines,
+  other than scalings.
 - **Additions and subtractions.** A combination of k terms, such as
   `y = a - 2*b + c` with k = 3, costs k - 1 of them, and a fused multiply-add
   costs one addition.
 - **Scalar multiplications.** One for each coefficient other than 1 and -1, in
-  combinations and in products alike.
+  combinations and in products alike, and one for each scaling, whose sign
+  the scalar absorbs.
 - **Negations.** A sign is free wherever a subtraction or a scalar
   multiplication absorbs it, since `-a + b` is the subtraction `b - a`, so a
   negation is counted only for a line whose coefficients all equal -1, such as
   `y = -a` or `y = -a - b`.
 - **Divisions.** The number of quotient and reciprocal lines.
 - **Depth.** The number of steps on the longest path from an input or a
-  constant to an output, where a product, a quotient, a reciprocal, a fused
-  multiply-add, and a line with a single scaled or negated term take one step
-  each, and a combination adds its terms from left to right, one step per term
+  constant to an output, where a product, a scaling, a quotient, a reciprocal,
+  a fused multiply-add, and a line with a single scaled or negated term take
+  one step each, and a combination adds its terms from left to right, one step per term
   after the first, with each weight and sign applied in the same step as its
   addition. A copy `y = x` costs nothing and takes no step.
 
@@ -551,8 +554,8 @@ allow quotients and reciprocals. The unit-sphere models (`MOD000006` and
 `MOD000007`) supply the constant 1 alone and require correctness only on the
 inputs whose squared norm is 1, so a circuit under them may declare one
 constant of value 1 and the unit sphere as its input domain. Straight-line
-programs (`MOD000009`) and nonscalar programs allow any constants, each of
-which is a wire available from the start. Every other model, including
+programs (`MOD000009`) and nonscalar programs allow any constants, rational or
+algebraic, each of which is a wire available from the start. Every other model, including
 straight-line programs with counted sign changes (`MOD000011`), supplies none
 and requires correctness on every input.
 
@@ -824,7 +827,8 @@ an optional part, and quoted text is literal:
 ```text
 file        = input { input } { constant } output { assignment }
 input       = "input" name { name }
-constant    = "constant" name "=" ( integer | fraction )
+constant    = "constant" name "=" ( integer | fraction | root )
+root        = "root" "(" polynomial "," decimal ")"
 output      = "output" name { name }
 assignment  = name "=" ( product | combination | quotient | reciprocal | fused )
 product     = [ "-" ] [ ( integer | fraction ) "*" ] name "*" name
@@ -835,6 +839,10 @@ reciprocal  = "1" "/" name
 fused       = "fma" "(" name "," name "," name ")"
 fraction    = integer "/" integer
 ```
+
+Here a polynomial is written as in the input domain of a circuit record,
+described below, and a decimal is a positive number such as `0.7071` with
+digits after the decimal point.
 
 Each input line, constant line, the output line, and each assignment occupy
 one line of the file, and comment lines and blank lines may appear anywhere
@@ -863,6 +871,29 @@ a scaled term such as `2*x`, a quotient by a constant is a term such as `x/2`, a
 constant divided by a wire is the reciprocal `1 / x` followed by a scaling, and
 a line whose arguments are all constants computes a value that a constant line
 declares.
+
+An algebraic constant is a real root of a polynomial with rational
+coefficients, such as cos(π/8) or √2/2, which no fraction names. Its line gives
+the polynomial and a decimal approximation, as in
+`constant r = root(2*r^2 - 1, 0.70710678118654752)`, and the constant is the
+real root that lies within one unit of the last digit of the approximation.
+The polynomial uses the constant's own name and the names of algebraic
+constants declared above it. A polynomial in the constant alone has degree at
+least 2, and the linter counts its roots in that interval with a Sturm
+sequence, so the approximation must isolate exactly one root. That root must
+be irrational and positive. A polynomial that involves earlier constants must
+be linear in the new one, as in
+`constant c3 = root(c3 - 4*c1^3 + 3*c1, 0.38268343236508977)`, so that it
+defines the new constant as a polynomial in them. Its value must also lie
+within one unit of the last digit of the approximation, and it must not be
+rational. Two lines with the same polynomial and the same root, or with the
+same defining polynomial, declare the same constant under any names.
+
+An algebraic constant is used like a rational one, and it may also stand first
+in a product with a sign alone, as in `y = r * x` or `y = -r * x`. Such a line
+is a scaling, which multiplies a value by the constant, and a scaled constant
+such as 2r is declared on a constant line of its own. An algebraic constant is
+never a divisor, a dividend, or a factor of a fused multiply-add.
 
 A quotient `z = x / y` divides one earlier name by another, and a reciprocal
 `z = 1 / x` inverts one, where neither `x` nor `y` is a constant. A fused
@@ -939,6 +970,16 @@ against the records:
   program defines the map, and the outputs of any two circuits for the same map
   and parameters must always agree, compared modulo p when either circuit is
   restricted to characteristic p.
+- **Algebraic constants.** The evaluation treats each algebraic constant as a
+  variable and reduces every value modulo a Gröbner basis of the polynomials
+  of the constants, so a remainder of zero proves that two outputs agree at the
+  real values of the constants. When the polynomial of each constant declared
+  by itself is its minimal polynomial, and these constants are independent,
+  the polynomials generate every relation among the constants, and every
+  correct circuit passes. Circuits for the same map therefore declare the same
+  primitive constants and define every other constant from them. A divisor
+  that involves algebraic constants must also be nonzero at their values, as
+  bounds on the constants show.
 
 A map defined in any other way, such as an operation of an object, has no
 definition that the linter can evaluate, so its circuits are checked only
@@ -954,7 +995,12 @@ cited as P000500, reads each circuit file with
 [tools/circuits.py](../tools/circuits.py) and writes the module
 `circuits/Circuits/<ID>.lean`. There the program becomes a Lean definition over
 every commutative ring, or over every field when it divides, and each prime that
-divides a denominator becomes the hypothesis that it is invertible. The theorem
+divides a denominator becomes the hypothesis that it is invertible. A circuit
+with algebraic constants computes a map over the real numbers, and its program
+gives each constant its real value, such as `Real.cos (Real.pi / 8)` or
+`(Real.sqrt 2)⁻¹`, in the form that the map's Lean definition uses. Its proof
+derives the polynomial relations among these values from trigonometric
+identities and closes each output with `linear_combination`. The theorem
 `Circuits.<ID>.correct` states that the outputs are the coordinates of the map's
 Lean definition, in the basis of its object's Lean definition, at every input
 that satisfies the equations of the input domain. For a map given by rational

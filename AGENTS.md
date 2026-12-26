@@ -9,13 +9,18 @@ enforces most of what they describe.
 ## How contributions arrive
 
 New records reach this repository through the maintainers' tooling, which
-screens each contribution, allocates its identifiers, writes the records,
-proves its claims in Lean, and runs the checks below. Hand your work to that
-tooling in the form it asks for rather than writing records here yourself, and
-leave commits, pushes, and every other change to the Git history to the
-maintainers.
+screens each contribution before it allocates identifiers. The tooling then
+writes the records, proves their claims in Lean, and runs the checks below. Hand
+your work to that tooling in the form it asks for rather than writing records
+here yourself, and leave commits, pushes, and every other change to the Git
+history to the maintainers.
 
 ## What may and may not change
+
+The rules below govern contributions made through the maintainers' submission
+tooling. The maintainers themselves change the schemas, the tools, the tests,
+the documentation, and the identifiers and revisions of records, so these rules
+describe what a contribution may touch, not what the repository never changes.
 
 - Records are added or changed only by the maintainers' tooling or by a
   maintainer. Never write a record, an identifier, or a revision by hand, since

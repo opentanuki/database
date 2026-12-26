@@ -371,17 +371,19 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path, co
         return
     try:
         wires = circuit_rule(record, circuits.rational_values, code)
-        circuit_rule(record, circuits.check_divisors, code, wires, hypotheses, domain)
+        circuit_rule(record, circuits.check_divisors, code, wires, hypotheses, [*domain, *circuits.relations(code)])
     except circuits.TooLarge:
         return
     outputs = [wires[name] for name in code.outputs]
+    # the values are compared modulo the polynomials of the algebraic constants as well as the input domain
+    relations = [*domain, *circuits.relations(code)]
     modulus = checks.characteristic(facts, base, fixed.get(base), records)
     reference = map_reference(mapping, context)
     if reference is not None:
         if len(reference) != len(outputs):
             raise ValueError(f"{record['file']}: the map's program has {len(reference)} outputs")
         try:
-            wrong = circuits.disagreements(outputs, [(poly, circuits.ONE) for poly in reference], modulus, domain,
+            wrong = circuits.disagreements(outputs, [(poly, circuits.ONE) for poly in reference], modulus, relations,
                                            code.outputs)
         except circuits.TooLarge:
             wrong = []
@@ -389,7 +391,8 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path, co
     # circuits over different scalar domains are compared through their characteristics
     values = {k: v for k, v in fixed.items() if k != base}
     context["circuits"][record["id"]] = dict(map=mapping["id"], outputs=outputs, modulus=modulus, names=code.outputs,
-                                             domain=domain, parameters=json.dumps(values, sort_keys=True, default=str))
+                                             domain=relations, parameters=json.dumps(values, sort_keys=True,
+                                                                                     default=str))
 
 
 def record_polynomials(record, code, field, key, kind):

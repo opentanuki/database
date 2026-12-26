@@ -1,12 +1,14 @@
 """Parse circuit files, count their operations under the catalogue's models, and evaluate them exactly.
 
 A circuit file is a straight-line program in the circuit-text format of docs/catalogue.md. The module uses only
-the standard library, so that other programs, such as the site generator, can load it from its path.
+the standard library, so that other programs, such as the site generator, can load it from its path. An algebraic
+constant, a real root of a polynomial with rational coefficients, enters the exact evaluation as a variable, and
+every value is reduced modulo the polynomials that the constants satisfy.
 """
 
 import re
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from math import gcd
 
@@ -41,7 +43,8 @@ class TooLarge(ValueError):
 @dataclass(frozen=True)
 class Line:
     """One assignment: a combination of terms (coefficient, name), a product of two names with a coefficient, or an
-    operation with arguments, which is a quotient x / y, a reciprocal 1 / x, or a fused multiply-add fma(x, y, w)."""
+    operation with arguments, which is a quotient x / y, a reciprocal 1 / x, or a fused multiply-add fma(x, y, w).
+    A product whose first factor is an algebraic constant is a scaling, which multiplies a value by that constant."""
     number: int
     name: str
     text: str
@@ -50,13 +53,18 @@ class Line:
     coefficient: Fraction = Fraction(1)
     operation: str = ""
     args: tuple = ()
+    scaling: bool = False
 
     @property
     def kind(self):
-        """One of combination, product, quotient, reciprocal, and fma."""
+        """One of combination, product, scaling, quotient, reciprocal, and fma."""
         if self.factors:
-            return "product"
+            return "scaling" if self.scaling else "product"
         return self.operation or "combination"
+
+    @property
+    def is_scaling(self):
+        return self.scaling
 
     @property
     def is_product(self):
@@ -92,7 +100,8 @@ class Line:
 
 @dataclass
 class Program:
-    """A parsed circuit file. Line numbers count every line of the file from 1."""
+    """A parsed circuit file. Line numbers count every line of the file from 1. The constants map each name to a
+    Fraction or, for an algebraic constant, to its Algebraic record, which algebraic also lists in order."""
     inputs: list
     outputs: list
     lines: list
@@ -101,12 +110,16 @@ class Program:
     source: list
     constants: dict = field(default_factory=dict)
     constant_lines: dict = field(default_factory=dict)
+    algebraic: dict = field(default_factory=dict)
 
     def by_name(self):
         return {line.name: line for line in self.lines}
 
     def input_names(self):
         return [name for group in self.inputs for name in group]
+
+    def rational_constants(self):
+        return {name: c for name, c in self.constants.items() if not isinstance(c, Algebraic)}
 
 
 def _coefficient_value(tokens, i, number):
@@ -270,21 +283,287 @@ def _constant(tokens, number):
     return tokens[1][1], value
 
 
+# Algebraic constants. The line constant c = root(p, a) names the real root of the polynomial p that lies within one
+# unit of the last digit of the decimal a, where p has rational coefficients and is written in c and in earlier
+# algebraic constants. A polynomial of degree at least 2 in c alone has its root isolated by a Sturm sequence, and a
+# polynomial in earlier constants must be linear in c, so that it defines c as a polynomial in them. Each constant
+# becomes the variable SYMBOL_BASE + k of the exact evaluation, where k numbers the distinct constants of a process
+# by their identity: the polynomial up to a factor with the rank of the root, or the defining polynomial. Two files
+# that declare the same constant, under any names, therefore share its variable.
+
+SYMBOL_BASE = 1 << 40
+ALGEBRAIC_LINE = re.compile(r"constant[ \t]+(?P<name>[A-Za-z][A-Za-z0-9_]*)[ \t]*=[ \t]*root[ \t]*\((?P<inner>.*)\)")
+ALGEBRAIC_HEAD = re.compile(r"constant[ \t]+[A-Za-z][A-Za-z0-9_]*[ \t]*=[ \t]*root\b")
+APPROXIMATION = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?P<decimals>[0-9]+))?")
+# the precision to which the value of a constant defined by earlier constants must fall inside its interval
+DEFINING_PRECISION = 1000
+_SYMBOLS = {}
+_DEFINITIONS = {}
+_INTERVALS = {}
+
+
+@dataclass(frozen=True, eq=False)
+class Algebraic:
+    """An algebraic constant of a circuit file: the root of the polynomial text near the decimal approximation. The
+    polynomial relation holds in the variables of the exact evaluation. A root of a polynomial in itself has its
+    coefficients, from degree 0 up, and a constant defined by earlier constants has its value, a polynomial in their
+    variables, instead."""
+    name: str
+    text: str
+    approximation: str
+    index: int
+    relation: dict
+    identity: tuple
+    coefficients: tuple = None
+    value: dict = None
+
+    def __str__(self):
+        return f"root({self.text}, {self.approximation})"
+
+    def bounds(self, width):
+        """Rational bounds lower < value < upper, or a single rational value, at most width apart."""
+        return bounds(self.index, width)
+
+
+def _poly_value(coefficients, x):
+    out = Fraction(0)
+    for c in reversed(coefficients):
+        out = out * x + c
+    return out
+
+
+def _poly_remainder(a, b):
+    a = list(a)
+    while len(a) >= len(b) and any(a):
+        c = a[-1] / b[-1]
+        shift = len(a) - len(b)
+        for i, v in enumerate(b):
+            a[shift + i] -= c * v
+        a.pop()
+    while a and a[-1] == 0:
+        a.pop()
+    return a
+
+
+def _sturm(coefficients):
+    """The Sturm sequence p, p', -rem(p, p'), ... of a polynomial without repeated trailing zeros."""
+    sequence = [list(coefficients), [k * c for k, c in enumerate(coefficients)][1:]]
+    while sequence[-1]:
+        rest = _poly_remainder(sequence[-2], sequence[-1])
+        if not rest:
+            break
+        sequence.append([-c for c in rest])
+    return sequence
+
+
+def _variations(sequence, x):
+    """Sign changes of the Sturm sequence at x, or at minus infinity when x is None."""
+    if x is None:
+        signs = [(1 if p[-1] > 0 else -1) * (-1) ** (len(p) - 1) for p in sequence]
+    else:
+        signs = [v for v in (_poly_value(p, x) for p in sequence) if v]
+    return sum(1 for a, b in zip(signs, signs[1:]) if (a > 0) != (b > 0))
+
+
+def _rational_root(coefficients, lower, upper):
+    """A rational root of a polynomial with integer coefficients strictly between the bounds, or None, found among
+    the candidates p/q of the rational root theorem whose denominator q divides the leading coefficient."""
+    lead = abs(int(coefficients[-1]))
+    if lead > 10 ** 12:
+        return None
+    for q in (d for d in range(1, int(lead ** 0.5) + 1) if lead % d == 0):
+        for r in {q, lead // q}:
+            p = round(r * (lower + upper) / 2)
+            if lower < Fraction(p, r) < upper and _poly_value(coefficients, Fraction(p, r)) == 0:
+                return Fraction(p, r)
+    return None
+
+
+def bounds(index, width):
+    """Rational bounds on the algebraic constant with the given variable, refined until they lie at most width apart:
+    an open interval around a root, refined by bisection, or the bounds of the defining polynomial."""
+    constant = _DEFINITIONS[index]
+    if constant.value is not None:
+        step = width
+        for _ in range(64):
+            lower, upper = _interval_value(constant.value, step)
+            if upper - lower <= width:
+                return lower, upper
+            step /= 1024
+        raise ValueError(f"the bounds on {constant.name} do not shrink to {width}")
+    lower, upper, sequence = _INTERVALS[index]
+    while upper - lower > width:
+        middle = (lower + upper) / 2
+        if _poly_value(constant.coefficients, middle) == 0:
+            lower = upper = middle
+            break
+        if _variations(sequence, lower) - _variations(sequence, middle) == 1:
+            upper = middle
+        else:
+            lower = middle
+    _INTERVALS[index] = (lower, upper, sequence)
+    return lower, upper
+
+
+def _interval_value(poly, width):
+    """Bounds on the value of a polynomial in the variables of algebraic constants, each bounded to width."""
+    lower = upper = Fraction(0)
+    for m, c in poly.items():
+        lo = hi = c
+        for i in m:
+            a, b = bounds(i, width)
+            products = (lo * a, lo * b, hi * a, hi * b)
+            lo, hi = min(products), max(products)
+        lower, upper = lower + lo, upper + hi
+    return lower, upper
+
+
+def _nonzero(poly, width=Fraction(1, 10 ** 40)):
+    """Whether bounds prove that a polynomial in the inputs and the algebraic constants is nonzero at the constants:
+    some coefficient of a monomial in the inputs has bounds that exclude zero."""
+    parts = {}
+    for m, c in poly.items():
+        inputs = tuple(i for i in m if i < SYMBOL_BASE)
+        parts.setdefault(inputs, {})[tuple(i for i in m if i >= SYMBOL_BASE)] = c
+    for part in parts.values():
+        lower, upper = _interval_value(part, width)
+        if lower > 0 or upper < 0:
+            return True
+    return False
+
+
+def _algebraic(line, number, earlier):
+    """The constant of a line constant name = root(p, a), where earlier maps the names of the algebraic constants
+    declared above it to their records."""
+    usage = "an algebraic constant reads constant name = root(polynomial, approximation)"
+    match = ALGEBRAIC_LINE.fullmatch(line)
+    if not match or "," not in match["inner"]:
+        raise CircuitError(number, usage)
+    name = match["name"]
+    text, _, approximation = match["inner"].rpartition(",")
+    text, approximation = text.strip(" \t"), approximation.strip(" \t")
+    found = APPROXIMATION.fullmatch(approximation)
+    if not found:
+        if approximation.startswith("-"):
+            raise CircuitError(number, "a constant is positive; write its sign where it is used")
+        raise CircuitError(number, f"{usage}, where the approximation is a decimal number such as 0.7071")
+    names = [*earlier, name]
+    try:
+        local = polynomial(text, names, what="an earlier algebraic constant or the constant itself")
+    except (ValueError, TooLarge) as error:
+        raise CircuitError(number, f"the polynomial of {name}: {error}") from None
+    me = len(earlier)
+    variables = [constant.index for constant in earlier.values()]
+    degree = max((m.count(me) for m in local), default=0)
+    if degree == 0:
+        raise CircuitError(number, f"the polynomial of {name} does not depend on {name}")
+    approximate = Fraction(approximation)
+    unit = Fraction(1, 10 ** len(found["decimals"] or ""))
+    coefficients, value = None, None
+    if any(i != me for m in local for i in m):
+        if degree != 1 or any(me in m and m != (me,) for m in local):
+            raise CircuitError(number, f"a polynomial in earlier constants reads a*{name} + q, where the number a is "
+                                       f"nonzero and q does not depend on {name}")
+        lead = local[(me,)]
+        value = {tuple(sorted(variables[i] for i in m)): -c / lead for m, c in local.items() if m != (me,)}
+        reduced = _reduce_by(value, groebner([dict(c.relation) for c in earlier.values()]), _Budget(EVALUATION_TERMS))
+        if all(not m for m in reduced):
+            raise CircuitError(number, f"the polynomial of {name} gives it a rational value; declare {name} by its "
+                                       f"value")
+        identity = ("value", tuple(sorted(value.items())))
+    else:
+        if degree == 1:
+            raise CircuitError(number, f"the root of a polynomial of degree 1 is rational; declare {name} by its value")
+        values = [Fraction(0)] * (degree + 1)
+        for m, c in local.items():
+            values[len(m)] = c
+        scale = 1
+        for c in values:
+            scale = scale * c.denominator // gcd(scale, c.denominator)
+        integers = [int(c * scale) for c in values]
+        common = 0
+        for c in integers:
+            common = gcd(common, c)
+        sign = 1 if integers[-1] > 0 else -1
+        coefficients = tuple(Fraction(sign * c // common) for c in integers)
+        lower, upper = approximate - unit, approximate + unit
+        if _poly_value(coefficients, lower) == 0 or _poly_value(coefficients, upper) == 0:
+            raise CircuitError(number, f"a root of the polynomial of {name} lies one unit of the last digit from "
+                                       f"{approximation}; give one more digit")
+        sequence = _sturm(coefficients)
+        count = _variations(sequence, lower) - _variations(sequence, upper)
+        if count != 1:
+            raise CircuitError(number, f"{count} real roots of the polynomial of {name} lie within one unit of the "
+                                       f"last digit of {approximation}, and the approximation must isolate one")
+        if _rational_root(coefficients, lower, upper) is not None:
+            raise CircuitError(number, f"the root of the polynomial of {name} near {approximation} is rational; "
+                                       f"declare {name} by its value")
+        identity = ("root", tuple(int(c) for c in coefficients), _variations(sequence, None) -
+                    _variations(sequence, lower))
+    index = _SYMBOLS.setdefault(identity, SYMBOL_BASE + len(_SYMBOLS))
+    relation = {tuple(sorted(index if i == me else variables[i] for i in m)): c for m, c in local.items()}
+    constant = Algebraic(name, text, approximation, index, relation, identity, coefficients, value)
+    if index not in _DEFINITIONS:
+        _DEFINITIONS[index] = constant
+        if coefficients is not None:
+            _INTERVALS[index] = (lower, upper, sequence)
+    if value is not None:
+        low, high = _interval_value(value, unit / DEFINING_PRECISION)
+        if not approximate - unit < low <= high < approximate + unit:
+            raise CircuitError(number, f"the value of {name} lies farther than one unit of the last digit from "
+                                       f"{approximation}")
+    width = unit
+    for _ in range(256):
+        low, high = bounds(index, width)
+        if low > 0:
+            return constant
+        if high < 0:
+            break
+        width /= 2
+    raise CircuitError(number, "a constant is positive; write its sign where it is used")
+
+
+def relations(program):
+    """The polynomials that the algebraic constants of a program satisfy, in the variables of the exact evaluation,
+    to be added to an input domain when two evaluations are compared."""
+    return [dict(constant.relation) for constant in program.algebraic.values()]
+
+
+def _relation_basis(program, limit=EVALUATION_TERMS):
+    return groebner(relations(program), 0, limit) if program.algebraic else None
+
+
 def _check_constants(entry, constants):
     """Reject constants where the format has another spelling: as factors, divisors, and dividends, and as the only
-    terms of a line, which would compute a constant from constants alone."""
+    terms of a line, which would compute a constant from constants alone. An algebraic constant may also stand first
+    in a product with a sign alone, which scales the other factor by it. Return the line, marked as a scaling when it
+    is one."""
     number = entry.number
     if (entry.is_product or entry.is_quotient) and all(name in constants for name in entry.operands()):
         raise CircuitError(number, "the line computes a constant from constants alone; declare its value on a "
                                    "constant line")
+    algebraic = {name for name, c in constants.items() if isinstance(c, Algebraic)}
     if entry.is_product:
         x, y = entry.factors
+        if y in algebraic:
+            raise CircuitError(number, f"write the algebraic constant first, as {y} * {x}")
+        if x in algebraic:
+            if abs(entry.coefficient) != 1:
+                raise CircuitError(number, f"a product with the algebraic constant {x} takes a sign alone; declare the "
+                                           f"scaled constant on a constant line")
+            return replace(entry, scaling=True)
         if x in constants or y in constants:
             name, other = (x, y) if x in constants else (y, x)
             raise CircuitError(number, f"the factor {name} is a constant; write the product as the term "
                                        f"{spelling(constants[name] * entry.coefficient, other)}")
     elif entry.is_quotient:
         x, y = entry.args
+        if y in algebraic:
+            raise CircuitError(number, f"the divisor {y} is a constant; declare its reciprocal on a constant line and "
+                                       f"multiply by it")
+        if x in algebraic:
+            raise CircuitError(number, f"the dividend {x} is a constant; write the reciprocal 1 / {y} and multiply it "
+                                       f"by {x}")
         if y in constants:
             raise CircuitError(number, f"the divisor {y} is a constant; write the quotient as the term "
                                        f"{spelling(1 / constants[y], x)}")
@@ -302,6 +581,7 @@ def _check_constants(entry, constants):
     elif all(name in constants for _, name in entry.terms):
         raise CircuitError(number, "the line computes a constant from constants alone; declare its value on a "
                                    "constant line")
+    return entry
 
 
 def parse(text):
@@ -312,7 +592,7 @@ def parse(text):
     if source and source[-1] == "":
         source.pop()
     inputs, input_lines, outputs, output_line, lines = [], [], None, None, []
-    constants, constant_lines, values = {}, {}, {}
+    constants, constant_lines, values, algebraic = {}, {}, {}, {}
     defined = {}
     for number, raw in enumerate(source, 1):
         if "\r" in raw:
@@ -323,23 +603,39 @@ def parse(text):
             continue
         if line != stripped:
             raise CircuitError(number, "a line must start in the first column")
-        tokens = _tokens(line, number)
+        if ALGEBRAIC_HEAD.match(line):
+            # the polynomial and the decimal approximation of an algebraic constant have tokens of their own
+            tokens = _tokens(line.split("(", 1)[0], number)
+        else:
+            tokens = _tokens(line, number)
         head = tokens[0]
         if head == ("name", "constant"):
             if not inputs:
                 raise CircuitError(number, "constant lines follow the input lines")
             if outputs is not None or lines:
                 raise CircuitError(number, "constant lines come before the output line and the assignments")
-            name, value = _constant(tokens, number)
-            if name in RESERVED:
-                raise CircuitError(number, f"{name} is a reserved word")
-            if name in defined:
-                raise CircuitError(number, f"{name} is already defined on line {defined[name]}")
-            if value in values:
-                raise CircuitError(number, f"the constant {values[value]} on line {constant_lines[values[value]]} "
+            if len(tokens) > 3 and tokens[3] == ("name", "root"):
+                match = ALGEBRAIC_LINE.fullmatch(line)
+                name = match["name"] if match else tokens[1][1]
+                if name in RESERVED:
+                    raise CircuitError(number, f"{name} is a reserved word")
+                if name in defined:
+                    raise CircuitError(number, f"{name} is already defined on line {defined[name]}")
+                value = _algebraic(line, number, algebraic)
+                key = ("algebraic", value.identity)
+                algebraic[name] = value
+            else:
+                name, value = _constant(tokens, number)
+                if name in RESERVED:
+                    raise CircuitError(number, f"{name} is a reserved word")
+                if name in defined:
+                    raise CircuitError(number, f"{name} is already defined on line {defined[name]}")
+                key = value
+            if key in values:
+                raise CircuitError(number, f"the constant {values[key]} on line {constant_lines[values[key]]} "
                                            f"already has the value {value}")
             defined[name] = constant_lines[name] = number
-            constants[name], values[value] = value, name
+            constants[name], values[key] = value, name
             continue
         if head in (("name", "input"), ("name", "output")):
             names = [value for kind, value in tokens[1:]]
@@ -387,7 +683,7 @@ def parse(text):
                 raise CircuitError(number, f"{operand} is a reserved word")
             if operand not in defined:
                 raise CircuitError(number, f"{operand} is used before it is defined")
-        _check_constants(entry, constants)
+        entry = _check_constants(entry, constants)
         defined[name] = number
         lines.append(entry)
     if not inputs:
@@ -397,7 +693,7 @@ def parse(text):
     for name in outputs:
         if name not in defined:
             raise CircuitError(output_line, f"the output {name} is never defined")
-    return Program(inputs, outputs, lines, input_lines, output_line, source, constants, constant_lines)
+    return Program(inputs, outputs, lines, input_lines, output_line, source, constants, constant_lines, algebraic)
 
 
 def divides(program):
@@ -479,9 +775,10 @@ def analyze(program):
     A combination of k terms costs k - 1 additions and subtractions and one scalar multiplication for each coefficient
     other than 1 and -1, and a product costs one product and, for a coefficient other than 1 and -1, one scalar
     multiplication. A sign is free where a subtraction or a scaling absorbs it, so a negation is counted only for a
-    line whose coefficients all equal -1. A copy y = x costs nothing. A fused multiply-add costs one product and one
-    addition, which it performs in one step, and quotients and reciprocals are counted apart. Constants have depth 0
-    and degree 0, and a value that divides has no degree.
+    line whose coefficients all equal -1. A copy y = x costs nothing. A scaling c * x by an algebraic constant, with
+    either sign, costs one scalar multiplication. A fused multiply-add costs one product and one addition, which it
+    performs in one step, and quotients and reciprocals are counted apart. Constants have depth 0 and degree 0, and a
+    value that divides has no degree.
     """
     depths, arguments, degrees = {}, {}, {}
     for index, group in enumerate(program.inputs):
@@ -510,6 +807,15 @@ def analyze(program):
             else:
                 counts["quotients" if line.is_quotient else "reciprocals"] += 1
                 degrees[line.name] = None
+            continue
+        if line.is_scaling:
+            # a scaling c * x multiplies by the constant c, and its sign is part of the scalar
+            x, y = line.factors
+            counts["scalar_multiplications"] += 1
+            depths[line.name] = depths[y] + 1
+            degrees[line.name] = degrees[y]
+            separated = False
+            stages[line.name] = None
             continue
         if line.is_product:
             x, y = line.factors
@@ -588,7 +894,7 @@ def check_shape(program, dimensions):
 
 def denominators(program):
     """Every denominator of a coefficient or a constant in the program."""
-    out = {c.denominator for c in program.constants.values() if c.denominator != 1}
+    out = {c.denominator for c in program.rational_constants().values() if c.denominator != 1}
     for line in program.lines:
         for c in [line.coefficient, *(c for c, _ in line.terms)]:
             if c.denominator != 1:
@@ -759,14 +1065,17 @@ def _times(left, right, budget):
 def rational_values(program, limit=EVALUATION_TERMS):
     """The value of every name of a program as a rational function over the rationals in the input coordinates,
     numbered in input order: a pair (numerator, denominator) of polynomials, whose denominator is ONE for a polynomial.
-    A division by a value that is zero as a rational function raises CircuitError at its line."""
+    An algebraic constant is the variable of its index, and every value is reduced modulo a Groebner basis of the
+    relations of the constants. A division by a value that is zero as a rational function, or that bounds on the
+    constants do not show to be nonzero, raises CircuitError at its line."""
     if len(program.lines) > EVALUATION_LINES:
         raise TooLarge(f"the program has more than {EVALUATION_LINES} lines")
     values, budget = {}, _Budget(limit)
     for index, name in enumerate(program.input_names()):
         values[name] = ({(index,): Fraction(1)}, ONE)
     for name, c in program.constants.items():
-        values[name] = ({(): c}, ONE)
+        values[name] = ({(c.index,): Fraction(1)}, ONE) if isinstance(c, Algebraic) else ({(): c}, ONE)
+    basis = _relation_basis(program, limit)
     for line in program.lines:
         if line.is_product:
             num, den = _times(values[line.factors[0]], values[line.factors[1]], budget)
@@ -781,9 +1090,16 @@ def rational_values(program, limit=EVALUATION_TERMS):
             divisor = values[line.args[-1]]
             if not divisor[0]:
                 raise CircuitError(line.number, f"the divisor {line.args[-1]} is zero as a rational function")
+            if basis is not None and not _nonzero(divisor[0]):
+                raise CircuitError(line.number, f"the bounds on the algebraic constants do not show that the divisor "
+                                                f"{line.args[-1]} is nonzero")
             values[line.name] = _times((num, den), (divisor[1], divisor[0]), budget)
         else:
             values[line.name] = _sum([(c, values[n]) for c, n in line.terms], budget)
+        if basis is not None:
+            num, den = values[line.name]
+            num = _reduce_by(num, basis, budget)
+            values[line.name] = (num, den if den is ONE else _reduce_by(den, basis, budget))
     return values
 
 
@@ -877,9 +1193,10 @@ def differences(left, right, labels=None):
 POLYNOMIAL_TOKEN = re.compile(r"\s*(?:(?P<name>[A-Za-z][A-Za-z0-9_]*)|(?P<number>[0-9]+)|(?P<op>[-+*/^()]))")
 
 
-def polynomial(text, names, limit=EVALUATION_TERMS):
+def polynomial(text, names, limit=EVALUATION_TERMS, what="an input of the circuit file"):
     """A polynomial written with integers, the given names of input coordinates, the signs + and -, the operators
-    +, -, *, ^ with a nonnegative integer exponent, / by a positive integer, and parentheses."""
+    +, -, *, ^ with a nonnegative integer exponent, / by a positive integer, and parentheses. The words what describe
+    the names in an error."""
     tokens, position = [], 0
     while position < len(text):
         match = POLYNOMIAL_TOKEN.match(text, position)
@@ -912,7 +1229,7 @@ def polynomial(text, names, limit=EVALUATION_TERMS):
             return {(): Fraction(integer((kind, value), "a number"))} if int(value) else {}
         if kind == "name":
             if value not in index:
-                raise ValueError(f"{value} is not an input of the circuit file")
+                raise ValueError(f"{value} is not {what}")
             return {(index[value],): Fraction(1)}
         if (kind, value) == ("op", "("):
             inner = expression()
@@ -1090,13 +1407,13 @@ def check_divisors(program, values, hypotheses, domain=(), limit=EVALUATION_TERM
             continue
         rest = values[line.args[-1]][0]
         for k, factor in enumerate(hypotheses):
-            while set(rest) != {()}:
+            while any(i < SYMBOL_BASE for m in rest for i in m):
                 quotient = _exact_quotient(rest, factor, budget)
                 if quotient is None:
                     break
                 rest = quotient
                 used.add(k)
-        if set(rest) != {()}:
+        if any(i < SYMBOL_BASE for m in rest for i in m) or (set(rest) != {()} and not _nonzero(rest)):
             raise CircuitError(line.number, f"the nonvanishing hypothesis does not make the divisor "
                                             f"{line.args[-1]} invertible")
         if basis is not None and not _reduce_by(values[line.args[-1]][0], basis, budget):
@@ -1114,7 +1431,8 @@ def wire_degrees(program, analysis, limit=EVALUATION_TERMS):
             values = rational_values(program, limit)
         except TooLarge as error:
             raise CircuitError(None, f"the degrees of the wires need the exact evaluation, and {error}") from None
-        analysis.cache["degrees"] = {name: max((len(m) for m in num), default=-1) for name, (num, _) in values.items()}
+        analysis.cache["degrees"] = {name: max((sum(i < SYMBOL_BASE for i in m) for m in num), default=-1)
+                                     for name, (num, _) in values.items()}
     return analysis.cache["degrees"]
 
 
@@ -1197,6 +1515,8 @@ def dyadic_gates(program, analysis, form):
                 raise CircuitError(line.number, f"{line.name} has degree {degrees[line.name]}, above two")
     gates = 0
     for line in program.lines:
+        if line.is_scaling:
+            raise CircuitError(line.number, f"one dyadic gate cannot scale by the algebraic constant {line.factors[0]}")
         if line.is_product or line.is_fma:
             if form in ("dyadic-affine", "dyadic-unit-affine"):
                 for name in line.operands()[:2]:
@@ -1245,6 +1565,8 @@ def operations(program, analysis, permitted):
             used["inverse" if "inverse" in permitted else "divide"] += 1
         elif line.is_fma:
             used.update(["fma"] if "fma" in permitted else ["multiply", "add"])
+        elif line.is_scaling:
+            used["scalar-multiply" if scalar else "multiply"] += 1
         elif line.is_product:
             used["multiply"] += 1
             if abs(line.coefficient) != 1:
@@ -1265,7 +1587,8 @@ def operations(program, analysis, permitted):
 
 def nonscalar_operations(program, measure, reciprocals):
     """The multiplications and divisions of two values that both depend on the inputs: products, fused multiply-adds,
-    and quotients, since the format gives no product, quotient, or fused factor a constant argument. A reciprocal
+    and quotients, since the format gives no product, quotient, or fused factor a constant argument other than the
+    algebraic constant of a scaling, which is a scalar multiplication. A reciprocal
     1 / x divides a constant by such a value, and it counts as one division when reciprocals is true; otherwise the
     measure does not say whether it counts, and a reciprocal fails."""
     if not reciprocals:
@@ -1273,7 +1596,7 @@ def nonscalar_operations(program, measure, reciprocals):
             if line.is_reciprocal:
                 raise CircuitError(line.number, f"{measure['id']} v{measure['version']} does not state whether a "
                                                 f"reciprocal 1 / x counts, so no rule evaluates it")
-    return sum(line.is_product or line.is_fma or line.divides for line in program.lines)
+    return sum((line.is_product and not line.is_scaling) or line.is_fma or line.divides for line in program.lines)
 
 
 def cost(program, analysis, model, measure, resolve=None, domain=()):

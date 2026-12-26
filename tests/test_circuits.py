@@ -648,3 +648,143 @@ class ExtendedCosts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# the type-II discrete cosine transform of length 4, whose constants cos(pi/8), cos(3 pi/8), and cos(pi/4) all lie
+# in the field of cos(pi/8)
+COSINES = """\
+input x0 x1 x2 x3
+constant c1 = root(8*c1^4 - 8*c1^2 + 1, 0.92387953251128676)
+constant c3 = root(c3 - 4*c1^3 + 3*c1, 0.38268343236508977)
+constant r = root(r - 2*c1^2 + 1, 0.70710678118654752)
+output X0 X1 X2 X3
+X0 = x0 + x1 + x2 + x3
+a = c1 * x0
+b = c3 * x1
+c = c3 * x2
+d = c1 * x3
+X1 = a + b - c - d
+e = x0 - x1 - x2 + x3
+X2 = r * e
+f = c3 * x0
+g = c1 * x1
+h = c1 * x2
+i = c3 * x3
+X3 = f - g + h - i
+"""
+
+
+class AlgebraicConstants(unittest.TestCase):
+    """Constants that are real roots of polynomials with rational coefficients."""
+
+    def test_parse(self):
+        program = circuits.parse(COSINES)
+        self.assertEqual(list(program.algebraic), ["c1", "c3", "r"])
+        c1, c3, r = program.algebraic.values()
+        self.assertEqual(program.constants["c1"], c1)
+        self.assertEqual(str(c1), "root(8*c1^4 - 8*c1^2 + 1, 0.92387953251128676)")
+        self.assertEqual(c1.coefficients, (1, 0, -8, 0, 8))
+        self.assertEqual(c3.value, {(c1.index,) * 3: 4, (c1.index,): -3})
+        self.assertEqual(program.constant_lines, {"c1": 2, "c3": 3, "r": 4})
+        self.assertEqual(program.rational_constants(), {})
+        self.assertEqual([line.kind for line in program.lines[:2]], ["combination", "scaling"])
+        lower, upper = c1.bounds(Fraction(1, 10 ** 30))
+        self.assertTrue(lower < Fraction("0.923879532511286756128183189397") < upper)
+        lower, upper = r.bounds(Fraction(1, 10 ** 30))
+        self.assertTrue(lower ** 2 * 2 < 1 + Fraction(1, 10 ** 29) and upper ** 2 * 2 > 1 - Fraction(1, 10 ** 29))
+        # the same constant under another name has the same variable, and another root of the same polynomial not
+        other = circuits.parse("input x\nconstant u = root(8*u^4 - 8*u^2 + 1, 0.9238795)\n"
+                               "constant v = root(8*v^4 - 8*v^2 + 1, 0.3826834)\noutput x\n")
+        self.assertEqual(other.algebraic["u"].index, c1.index)
+        self.assertNotEqual(other.algebraic["v"].index, c1.index)
+
+    def test_costs(self):
+        program = circuits.parse(COSINES)
+        analysis = circuits.analyze(program)
+        self.assertEqual((analysis.products, analysis.scalar_multiplications), (0, 9))
+        self.assertEqual((analysis.additions, analysis.subtractions, analysis.negations), (6, 6, 0))
+        self.assertEqual(analysis.depth, 4)
+        self.assertEqual(circuits.cost(program, analysis, OPERATIONS, TOTAL), 21)
+        self.assertEqual(circuits.cost(program, analysis, NONSCALAR, NONSCALAR_OPERATIONS), 0)
+        negated = circuits.parse("input x\nconstant r = root(2*r^2 - 1, 0.7071)\noutput y\ny = -r * x\n")
+        analysis = circuits.analyze(negated)
+        self.assertEqual((analysis.scalar_multiplications, analysis.negations), (1, 0))
+        for rules in (DYADIC, UNIT_AFFINE):
+            with self.subTest(model=rules["id"]):
+                with self.assertRaisesRegex(circuits.CircuitError, "line 2: MOD00000[46] supplies"):
+                    circuits.cost(negated, analysis, rules, TOTAL)
+
+    def test_evaluation(self):
+        program = circuits.parse(COSINES)
+        c1, c3, r = (constant.index for constant in program.algebraic.values())
+        outputs = circuits.evaluate(program)
+        self.assertEqual(outputs[1], {(0, c1): 1, (1, c3): 1, (2, c3): -1, (3, c1): -1})
+        # cos(pi/4) = 2 cos(pi/8)^2 - 1 and cos(3 pi/8) = 4 cos(pi/8)^3 - 3 cos(pi/8) reduce to the same outputs
+        squares = COSINES.replace("X2 = r * e", "u = c1 * e\nw = c1 * u\nX2 = 2*w - e")
+        cubes = COSINES.replace("f = c3 * x0", "f1 = c1 * x0\nf2 = c1 * f1\nf3 = c1 * f2\nf = 4*f3 - 3*f1")
+        for text in (squares, cubes):
+            other = circuits.parse(text)
+            self.assertEqual(circuits.disagreements(circuits.evaluate_rational(other), circuits.evaluate_rational(program)),
+                             [])
+        wrong = circuits.parse(COSINES.replace("X2 = r * e", "u = c1 * e\nw = c1 * u\nX2 = 2*w + e"))
+        self.assertEqual(circuits.disagreements(circuits.evaluate_rational(wrong), circuits.evaluate_rational(program),
+                                                labels=wrong.outputs), ["X2"])
+        # cos(3 pi/8) declared by itself is another constant, so the outputs differ
+        alone = circuits.parse(COSINES.replace("c3 - 4*c1^3 + 3*c1", "8*c3^4 - 8*c3^2 + 1"))
+        self.assertEqual(circuits.disagreements(circuits.evaluate_rational(alone), circuits.evaluate_rational(program)),
+                         [1, 3])
+        self.assertEqual(len(circuits.relations(program)), 3)
+
+    def test_divisions(self):
+        text = "input x\nconstant s = root(s^2 - 2, 1.4142)\noutput y\nu = s * x\nv = u - x\ny = 1 / v\n"
+        values = circuits.rational_values(circuits.parse(text))
+        self.assertTrue(values["y"][1])
+        # (s^2 - 2) x is zero at the constant, though not as a polynomial in s
+        zero = "input x\nconstant s = root(s^2 - 2, 1.4142)\noutput y\nu = s * x\nw = s * u\nv = w - 2*x\ny = 1 / v\n"
+        with self.assertRaisesRegex(circuits.CircuitError, "line 7: the divisor v is zero"):
+            circuits.rational_values(circuits.parse(zero))
+
+    def test_errors_name_the_line(self):
+        root = "input x\nconstant s = root({}, {})\noutput y\ny = {}\n"
+        for (poly, approximation, body), message in [
+            (("s^2 - 2", "1.4", "s * x"), None),
+            (("s^2 - 2", "-1.4142", "x"), "a constant is positive"),
+            (("s^2 - 2", "1.4e0", "x"), "the approximation is a decimal number"),
+            (("s^2 - 2", "01.4", "x"), "the approximation is a decimal number"),
+            (("s^2 - 2", "1.4142, 1", "x"), "the polynomial of s"),
+            (("s - 2", "2.0", "x"), "degree 1 is rational"),
+            (("s^2 - 4", "2.000", "x"), "near 2.000 is rational"),
+            (("s^2 + 2", "1.4142", "x"), "0 real roots"),
+            (("s^4 - 5*s^2 + 6", "2", "x"), "2 real roots"),
+            (("s^2 - 2*t", "1.4142", "x"), "t is not an earlier algebraic constant"),
+            (("2", "1.4142", "x"), "does not depend on s"),
+            (("s^2 - 2", "1.4142", "x * s"), "write the algebraic constant first, as s \\* x"),
+            (("s^2 - 2", "1.4142", "2*s * x"), "takes a sign alone"),
+            (("s^2 - 2", "1.4142", "x / s"), "declare its reciprocal"),
+            (("s^2 - 2", "1.4142", "s / x"), "the dividend s is a constant"),
+            (("s^2 - 2", "1.4142", "fma(s, x, x)"), "multiplies two values that depend"),
+        ]:
+            with self.subTest(poly=poly, approximation=approximation, body=body):
+                text = root.format(poly, approximation, body)
+                if message is None:
+                    circuits.parse(text)
+                    continue
+                with self.assertRaisesRegex(circuits.CircuitError, f"line [24]: .*{message}"):
+                    circuits.parse(text)
+        for text, line, message in [
+            ("input x\nconstant s = root(s^2 - 2, 1.4142)\nconstant t = root(t^2 - 2*s, 1.68)\noutput x\n", 3,
+             "reads a\\*t \\+ q"),
+            ("input x\nconstant s = root(s^2 - 2, 1.4142)\nconstant t = root(t - s^2, 2.0)\noutput x\n", 3,
+             "rational value"),
+            ("input x\nconstant s = root(s^2 - 2, 1.4142)\nconstant t = root(t - s, 1.6)\noutput x\n", 3,
+             "farther than one unit"),
+            ("input x\nconstant s = root(s^2 - 2, 1.4142)\nconstant t = root(t^2 - 2, 1.414)\noutput x\n", 3,
+             "the constant s on line 2 already has the value"),
+            ("input x\nconstant s = root(s^2 - 2, 1.4142)\nconstant t = root(t + s, 1.4142)\noutput x\n", 3,
+             "farther than one unit"),
+            ("input x\nconstant s = root(s^2 - 2, 1.4142)\noutput y\ny = s * s\n", 4, "constants alone"),
+            ("input x\nconstant s = root(s^2-2, 1.4142\noutput x\n", 2, "an algebraic constant reads"),
+        ]:
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(circuits.CircuitError, f"line {line}: .*{message}"):
+                    circuits.parse(text)

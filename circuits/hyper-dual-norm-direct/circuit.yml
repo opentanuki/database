@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C000189
+name: Direct hyper-dual norm
+slug: hyper-dual-norm-direct
+summary: Three products and three gates.
+algorithm: A000152
+file: hyper-dual-norm-direct.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 3
+    derivation: Three lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Two lines combine two terms, one gate each, and one sign change of a value
+      read later costs one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: The three products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      The three products and the two additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program computes each product of input coordinates that the coordinate
+      formula of the map needs once, as the product of a shorter product and one
+      coordinate, and each output adds these products with the coefficients of the
+      formula. The coordinates that are identically zero read one wire that subtracts
+      the first input coordinate from itself in two steps.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C000189.lean
+      declaration: Circuits.C000189.correct
