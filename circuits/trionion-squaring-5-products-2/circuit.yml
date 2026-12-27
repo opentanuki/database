@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003490
+name: Trionion squaring with a common doubling
+slug: trionion-squaring-5-products-2
+summary: >-
+  Double one sum of squares for the scalar coordinate and reuse the doubled scalar
+  input in the two remaining products.
+algorithm: A001519
+file: trionion-squaring-5-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: Five lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Two lines combine two terms, one gate each, and two lines scale a single term,
+      one gate each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 9
+    derivation: The five products and the four gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      The five products and the two additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the input as $(a,b,c)$. Set $h:=3b^2+c^2$ and $u:=2a$. Then the three
+      coordinates of the square are $a^2-2h$, $ub$, and $uc$. Forming $h$ before
+      doubling uses one scalar multiplication by two for both squares.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003490.lean
+      declaration: Circuits.C003490.correct

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003426
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 28 products by pairing
+  columns
+slug: matrix-multiplication-aligned-columns-28-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 28 products and 38 additions or subtractions.
+algorithm: A003055
+file: matrix-multiplication-aligned-columns-28-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 38
+    derivation: 38 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 66
+    derivation: The 28 products and the 38 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 66
+    derivation: >-
+      The 28 products and the 38 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use 4 linear gates on the first input and 8 on the second input. A transposed
+      addition schedule then combines the products with 26 additions or subtractions
+      to recover ten outputs. The twelve gates before the products form the linear
+      forms of the decomposition, and the 26 gates after them combine the 28 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003426.lean
+      declaration: Circuits.C003426.correct

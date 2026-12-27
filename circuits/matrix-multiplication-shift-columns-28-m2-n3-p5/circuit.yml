@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003371
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 28 products by shifting
+  columns
+slug: matrix-multiplication-shift-columns-28-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 28 products and 35 additions or subtractions.
+algorithm: A003006
+file: matrix-multiplication-shift-columns-28-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 35
+    derivation: 35 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 63
+    derivation: The 28 products and the 35 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 63
+    derivation: >-
+      The 28 products and the 35 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Apply the shifts to the first 3 columns and add the contributions of the third
+      coordinate directly. Compute each remaining column by direct multiplication.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003371.lean
+      declaration: Circuits.C003371.correct

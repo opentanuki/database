@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003417
+name: Level-three fusion squaring with final doublings
+slug: verlinde-a1-fusion-squaring-6-products-k3-3
+summary: >-
+  Doubling each odd coefficient after summation saves two scalar multiplications.
+algorithm: A002580
+file: verlinde-a1-fusion-squaring-6-products-k3-3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  k: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: Six lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Six lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and two lines scale a single term, one gate each. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The six products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      The six products and the ten additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the input as $(a,b,c,d)$ in increasing label order. Set $P\coloneqq
+      ad$, $Q\coloneqq bc$, and $H\coloneqq (a+c)(d+b)$. For the odd coefficients,
+      form $H-P$ and $P+Q$ first and double each sum once. The even coefficients
+      follow from the squares of $a+d$ and $b+c$ and their product. This schedule
+      costs nineteen operations when scalar multiplications are counted.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003417.lean
+      declaration: Circuits.C003417.correct

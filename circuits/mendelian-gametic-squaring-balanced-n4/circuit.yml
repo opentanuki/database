@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003420
+name: Four-coordinate Mendelian gametic square using a balanced weight sum
+slug: mendelian-gametic-squaring-balanced-n4
+summary: >-
+  The two addition layers for the input weight precede four independent products.
+algorithm: A003049
+file: mendelian-gametic-squaring-balanced-n4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 4
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: Three lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: The four products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      The four products and the three additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a$ be the input vector, and let $A\coloneqq\sum_i a_i$. Compute $a_0+a_1$
+      and $a_2+a_3$ independently, then add the two results to obtain $A$. The square
+      of $a$ is $Aa$, so multiply the four coordinates by the same weight.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003420.lean
+      declaration: Circuits.C003420.correct

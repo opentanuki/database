@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003074
+name: >-
+  Exterior multiplication on four generators by a weighted cycle and a path
+slug: >-
+  exterior-multiplication-on-four-generators-by-a-weighted-cycle-and-a-path
+summary: >-
+  Use a weighted cycle of five pairs and share its input sums with the vector minors
+  on a three-edge path.
+map: M000326
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: |-
+    Assume that $2$ is invertible. Denote the homogeneous parts of the input by $s,v,b,w,t$ in increasing grade, and use primes for the other input. Adjoin a generator $e_0$ before the original four and set $H\coloneqq e_0\wedge v+b$. The components of $H\wedge H'$ collect the products of grade one with grade two and the product of the two bivectors.
+
+    Index the coordinates $h_I$ of $H$ by pairs from $0$ through $4$. For disjoint pairs $I,J$ let $\epsilon(I,J)$ be the sign of the permutation listing $I$ and $J$ in increasing order within each pair, followed by the remaining index. Put $L_I\coloneqq\sum_{J\cap I=\varnothing}\epsilon(I,J)h_J$ and $z_I\coloneqq h_I L'_I+L_I h'_I$. The coordinate of $H\wedge H'$ omitting $k$ is $(-1)^k\sum_I(1-2\mathbf{1}_{k\in I})z_I/2$. The two contributions from a disjoint pair cancel if it covers $k$, and otherwise they add.
+
+    Choose the cycle of pairs $34,01,24,13,02$ with signs $d\coloneqq(1,1,-1,1,-1)$ in that order. Let $m\coloneqq(1/2,1,1,1,1)$ and $a\coloneqq(-1,2,-1,1,1)$ be the weights and scalar shifts on this cycle. At vertex $I$, use the corresponding entries of these lists and define $f^\pm\coloneqq d(h_I\pm mL_I)$. The products $f^+(f^+)'$ and $f^-(f^-)'$ differ by $2m z_I$. For the five other pairs use the two terms defining $z_I$ directly.
+
+    For each sign, form $V^\pm\coloneqq\pm((as\pm f^\pm)(as'\pm(f^\pm)')-f^\pm(f^\pm)')/a$. Their sum is $2d(sh'_I+s'h_I)$. Removing the known scalar terms from either expression gives $d(sL'_I+s'L_I)$ after division by $m$. Each such neighbor sum contains two cycle coordinates and a distinct off-cycle coordinate, so this recovers the remaining five scalar cross terms.
+
+    For $1\le i<j\le4$, the products $(v_i\mp v_j)(v'_i\pm v'_j)$ give a diagonal difference plus or minus a vector minor. Use both signs on the path $2,1,4,3$. The averages recover the diagonal differences along the path, so one sign suffices elsewhere. Reuse the input sums in the cycle formulas.
+
+    Let $w_i$ be the triple coordinate complementary to $i$. Two products per triple recover $sw'_i+s'w_i$ from $w_iw'_i$, scalar shifts, and $ss'$. Add the four products $(v_i-w_i)(w'_i+v'_i)$ with alternating signs at the top grade, and correct their diagonal terms with the triple products and the path differences. Form $st'$ and $ts'$ directly.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_1 + x_6 + x_{12} - x_{10})(y_1 + y_6 + y_{12} - y_{10}),\\
+    m_2 &\coloneqq (x_6 + x_{12} - x_1 - x_{10})(y_1 + y_{10} - y_6 - y_{12}),\\
+    m_3 &\coloneqq (2x_0 + x_1 + x_6 + x_{12} - x_{10})(2y_0 + y_1 + y_6 + y_{12} - y_{10}),\\
+    m_4 &\coloneqq (2x_0 + x_6 + x_{12} - x_1 - x_{10})(2y_0 + y_6 + y_{12} - y_1 - y_{10}),\\
+    m_5 &\coloneqq (x_5 + x_{12} - x_2 - x_9)(y_5 + y_{12} - y_2 - y_9),\\
+    m_6 &\coloneqq (x_2 + x_5 + x_{12} - x_9)(y_2 + y_5 + y_{12} - y_9),\\
+    m_7 &\coloneqq (x_0 + x_5 + x_{12} - x_2 - x_9)(y_0 + y_5 + y_{12} - y_2 - y_9),\\
+    m_8 &\coloneqq (x_0 + x_2 + x_5 + x_{12} - x_9)(y_0 + y_2 + y_5 + y_{12} - y_9),\\
+    m_9 &\coloneqq x_3(y_4 + y_{12} - y_8),\\
+    m_{10} &\coloneqq (x_4 + x_{12} - x_8)y_3,\\
+    m_{11} &\coloneqq x_4(y_3 + y_{10} - y_9),\\
+    m_{12} &\coloneqq (x_3 + x_{10} - x_9)y_4,\\
+    m_{13} &\coloneqq (x_5 + x_8 - x_2 - x_{10})(y_2 + y_{10} - y_5 - y_8),\\
+    m_{14} &\coloneqq (x_2 + x_5 + x_{10} - x_8)(y_2 + y_5 + y_{10} - y_8),\\
+    m_{15} &\coloneqq (x_0 + x_5 + x_8 - x_2 - x_{10})(y_0 + y_5 + y_8 - y_2 - y_{10}),\\
+    m_{16} &\coloneqq (x_0 + x_8 - x_2 - x_5 - x_{10})(y_0 + y_8 - y_2 - y_5 - y_{10}),\\
+    m_{17} &\coloneqq x_6(y_1 + y_9 - y_8),\\
+    m_{18} &\coloneqq (x_1 + x_9 - x_8)y_6,\\
+    m_{19} &\coloneqq x_8(y_3 + y_6 - y_5),\\
+    m_{20} &\coloneqq (x_3 + x_6 - x_5)y_8,\\
+    m_{21} &\coloneqq x_9(y_2 + y_6 - y_4),\\
+    m_{22} &\coloneqq (x_2 + x_6 - x_4)y_9,\\
+    m_{23} &\coloneqq (x_1 + x_5 - x_4 - x_{10})(y_4 + y_{10} - y_1 - y_5),\\
+    m_{24} &\coloneqq (x_1 + x_5 + x_{10} - x_4)(y_4 - y_1 - y_5 - y_{10}),\\
+    m_{25} &\coloneqq (x_1 + x_5 - x_0 - x_4 - x_{10})(y_0 + y_4 + y_{10} - y_1 - y_5),\\
+    m_{26} &\coloneqq (x_0 + x_4 - x_1 - x_5 - x_{10})(y_0 + y_4 - y_1 - y_5 - y_{10}),\\
+    m_{27} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_3 + x_{12} - \tfrac{1}{2}x_2)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_3 + y_{12} - \tfrac{1}{2}y_2),\\
+    m_{28} &\coloneqq (\tfrac{1}{2}x_2 + x_{12} - \tfrac{1}{2}x_1 - \tfrac{1}{2}x_3)(\tfrac{1}{2}y_2 + y_{12} - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_3),\\
+    m_{29} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_3 + x_{12} - x_0 - \tfrac{1}{2}x_2)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_3 + y_{12} - y_0 - \tfrac{1}{2}y_2),\\
+    m_{30} &\coloneqq (x_0 + \tfrac{1}{2}x_2 + x_{12} - \tfrac{1}{2}x_1 - \tfrac{1}{2}x_3)(y_0 + \tfrac{1}{2}y_2 + y_{12} - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_3),\\
+    m_{31} &\coloneqq x_7\,y_7,\\
+    m_{32} &\coloneqq (x_0 + x_7)(y_0 + y_7),\\
+    m_{33} &\coloneqq x_{11}\,y_{11},\\
+    m_{34} &\coloneqq (x_0 - x_{11})(y_0 - y_{11}),\\
+    m_{35} &\coloneqq x_{13}\,y_{13},\\
+    m_{36} &\coloneqq (x_0 - x_{13})(y_0 - y_{13}),\\
+    m_{37} &\coloneqq x_{14}\,y_{14},\\
+    m_{38} &\coloneqq (x_0 + x_{14})(y_0 + y_{14}),\\
+    m_{39} &\coloneqq x_0\,y_{15},\\
+    m_{40} &\coloneqq x_{15}\,y_0,\\
+    m_{41} &\coloneqq (x_1 - x_2)(y_1 + y_2),\\
+    m_{42} &\coloneqq (x_1 + x_2)(y_1 - y_2),\\
+    m_{43} &\coloneqq (x_1 - x_4)(y_1 + y_4),\\
+    m_{44} &\coloneqq (x_1 - x_8)(y_1 + y_8),\\
+    m_{45} &\coloneqq (x_1 + x_8)(y_1 - y_8),\\
+    m_{46} &\coloneqq (x_2 + x_4)(y_2 - y_4),\\
+    m_{47} &\coloneqq (x_2 + x_8)(y_2 - y_8),\\
+    m_{48} &\coloneqq (x_4 - x_8)(y_4 + y_8),\\
+    m_{49} &\coloneqq (x_4 + x_8)(y_4 - y_8),\\
+    m_{50} &\coloneqq (x_1 - x_{14})(y_1 + y_{14}),\\
+    m_{51} &\coloneqq (x_2 - x_{13})(y_2 + y_{13}),\\
+    m_{52} &\coloneqq (x_4 - x_{11})(y_4 + y_{11}),\\
+    m_{53} &\coloneqq (x_8 - x_7)(y_7 + y_8),\\
+    z_0 &= m_0,\\
+    z_1 &= \tfrac{1}{4}m_3 - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_4,\\
+    z_2 &= \tfrac{1}{2}m_5 + \tfrac{1}{2}m_8 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7,\\
+    z_3 &= 2m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_8 + m_{27} + m_{28} + \tfrac{1}{2}m_{41} - \tfrac{1}{4}m_3 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7 - m_{29} - m_{30} - \tfrac{1}{2}m_{42},\\
+    z_4 &= \tfrac{1}{4}m_3 + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{24} + \tfrac{1}{2}m_{26} - m_0 - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_4 - \tfrac{1}{2}m_{16} - \tfrac{1}{2}m_{25},\\
+    z_5 &= \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{15} + m_{43} + \tfrac{1}{2}m_{48} + \tfrac{1}{2}m_{49} - \tfrac{1}{2}m_{16} - \tfrac{1}{2}m_{44} - \tfrac{1}{2}m_{45},\\
+    z_6 &= \tfrac{1}{4}m_2 + \tfrac{1}{4}m_3 + \tfrac{1}{4}m_4 + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{28} + \tfrac{1}{2}m_{29} + \tfrac{1}{2}m_{44} + \tfrac{1}{2}m_{45} - 2m_0 - \tfrac{1}{4}m_1 - \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_{26} - \tfrac{1}{2}m_{27} - \tfrac{1}{2}m_{30} - \tfrac{1}{2}m_{41} - \tfrac{1}{2}m_{42} - m_{46} - \tfrac{1}{2}m_{48} - \tfrac{1}{2}m_{49},\\
+    z_7 &= \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_5 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{17} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{19} + \tfrac{1}{2}m_{20} + \tfrac{1}{4}m_{23} + \tfrac{1}{2}m_{28} + m_{32} - m_0 - \tfrac{1}{4}m_6 - \tfrac{1}{4}m_{13} - \tfrac{1}{4}m_{14} - \tfrac{1}{2}m_{21} - \tfrac{1}{2}m_{22} - \tfrac{1}{4}m_{24} - \tfrac{1}{2}m_{27} - m_{31},\\
+    z_8 &= \tfrac{1}{2}m_5 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{23} - m_0 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7 - \tfrac{1}{2}m_{14} - \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_{26},\\
+    z_9 &= m_0 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{27} + \tfrac{1}{2}m_{30} + \tfrac{1}{2}m_{44} - \tfrac{1}{2}m_7 - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_{16} - \tfrac{1}{2}m_{28} - \tfrac{1}{2}m_{29} - \tfrac{1}{2}m_{45},\\
+    z_{10} &= \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{44} + \tfrac{1}{2}m_{45} - \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_{26} - \tfrac{1}{2}m_{41} - \tfrac{1}{2}m_{42} - m_{47},\\
+    z_{11} &= m_0 + \tfrac{1}{4}m_6 + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{17} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{19} + \tfrac{1}{2}m_{20} + \tfrac{1}{4}m_{23} + \tfrac{1}{2}m_{27} + m_{33} - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_5 - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{10} - \tfrac{1}{4}m_{13} - \tfrac{1}{4}m_{14} - \tfrac{1}{2}m_{21} - \tfrac{1}{2}m_{22} - \tfrac{1}{4}m_{24} - \tfrac{1}{2}m_{28} - m_{34},\\
+    z_{12} &= \tfrac{1}{2}m_{27} + \tfrac{1}{2}m_{30} + \tfrac{1}{2}m_{48} - \tfrac{1}{2}m_{28} - \tfrac{1}{2}m_{29} - \tfrac{1}{2}m_{49},\\
+    z_{13} &= m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_6 + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{21} + \tfrac{1}{2}m_{22} + \tfrac{1}{4}m_{23} + \tfrac{1}{2}m_{27} + m_{35} - \tfrac{1}{4}m_5 - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{10} - \tfrac{1}{4}m_{13} - \tfrac{1}{4}m_{14} - \tfrac{1}{2}m_{17} - \tfrac{1}{2}m_{18} - \tfrac{1}{2}m_{19} - \tfrac{1}{2}m_{20} - \tfrac{1}{4}m_{24} - \tfrac{1}{2}m_{28} - m_{36},\\
+    z_{14} &= \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_6 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{19} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{21} + \tfrac{1}{2}m_{22} + \tfrac{1}{4}m_{23} + \tfrac{1}{2}m_{28} + m_{38} - m_0 - \tfrac{1}{4}m_5 - \tfrac{1}{2}m_{11} - \tfrac{1}{2}m_{12} - \tfrac{1}{4}m_{13} - \tfrac{1}{4}m_{14} - \tfrac{1}{2}m_{17} - \tfrac{1}{2}m_{18} - \tfrac{1}{4}m_{24} - \tfrac{1}{2}m_{27} - m_{37},\\
+    z_{15} &= \tfrac{1}{4}m_6 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{17} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{19} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{21} + \tfrac{1}{2}m_{22} + \tfrac{1}{4}m_{24} + \tfrac{1}{2}m_{27} + m_{33} + m_{37} + m_{39} + m_{40} + m_{50} + m_{52} - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_5 - \tfrac{1}{2}m_{11} - \tfrac{1}{2}m_{12} - \tfrac{1}{4}m_{13} - \tfrac{1}{4}m_{14} - \tfrac{1}{4}m_{23} - \tfrac{1}{2}m_{28} - m_{31} - m_{35} - \tfrac{1}{2}m_{41} - \tfrac{1}{2}m_{42} - \tfrac{1}{2}m_{48} - \tfrac{1}{2}m_{49} - m_{51} - m_{53}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      Each of the 54 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: |-
+      Assume that $2$ is invertible. Denote the homogeneous parts of the input by $s,v,b,w,t$ in increasing grade, and use primes for the other input. Adjoin a generator $e_0$ before the original four and set $H\coloneqq e_0\wedge v+b$. The components of $H\wedge H'$ collect the products of grade one with grade two and the product of the two bivectors.
+
+      Index the coordinates $h_I$ of $H$ by pairs from $0$ through $4$. For disjoint pairs $I,J$ let $\epsilon(I,J)$ be the sign of the permutation listing $I$ and $J$ in increasing order within each pair, followed by the remaining index. Put $L_I\coloneqq\sum_{J\cap I=\varnothing}\epsilon(I,J)h_J$ and $z_I\coloneqq h_I L'_I+L_I h'_I$. The coordinate of $H\wedge H'$ omitting $k$ is $(-1)^k\sum_I(1-2\mathbf{1}_{k\in I})z_I/2$. The two contributions from a disjoint pair cancel if it covers $k$, and otherwise they add.
+
+      Choose the cycle of pairs $34,01,24,13,02$ with signs $d\coloneqq(1,1,-1,1,-1)$ in that order. Let $m\coloneqq(1/2,1,1,1,1)$ and $a\coloneqq(-1,2,-1,1,1)$ be the weights and scalar shifts on this cycle. At vertex $I$, use the corresponding entries of these lists and define $f^\pm\coloneqq d(h_I\pm mL_I)$. The products $f^+(f^+)'$ and $f^-(f^-)'$ differ by $2m z_I$. For the five other pairs use the two terms defining $z_I$ directly.
+
+      For each sign, form $V^\pm\coloneqq\pm((as\pm f^\pm)(as'\pm(f^\pm)')-f^\pm(f^\pm)')/a$. Their sum is $2d(sh'_I+s'h_I)$. Removing the known scalar terms from either expression gives $d(sL'_I+s'L_I)$ after division by $m$. Each such neighbor sum contains two cycle coordinates and a distinct off-cycle coordinate, so this recovers the remaining five scalar cross terms.
+
+      For $1\le i<j\le4$, the products $(v_i\mp v_j)(v'_i\pm v'_j)$ give a diagonal difference plus or minus a vector minor. Use both signs on the path $2,1,4,3$. The averages recover the diagonal differences along the path, so one sign suffices elsewhere. Reuse the input sums in the cycle formulas.
+
+      Let $w_i$ be the triple coordinate complementary to $i$. Two products per triple recover $sw'_i+s'w_i$ from $w_iw'_i$, scalar shifts, and $ss'$. Add the four products $(v_i-w_i)(w'_i+v'_i)$ with alternating signs at the top grade, and correct their diagonal terms with the triple products and the path differences. Form $st'$ and $ts'$ directly.

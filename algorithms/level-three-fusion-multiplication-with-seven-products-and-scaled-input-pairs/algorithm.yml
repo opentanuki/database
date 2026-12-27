@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003063
+name: >-
+  Level-three fusion multiplication with seven products and scaled input pairs
+slug: >-
+  level-three-fusion-multiplication-with-seven-products-and-scaled-input-pairs
+summary: >-
+  When two is invertible, halving the first input evaluations lets the seven-product
+  formula use unscaled output sums and differences.
+map: M000549
+tags: [bilinear-complexity]
+parameters:
+  k: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Put $s\coloneqq V_3$ and $t\coloneqq V_2$. The relations $s^2=1$, $t^2=1+t$,
+    and $st=V_1$ allow evaluation at both signs of $s$. For the first input, take
+    the coefficient pairs of $1,s$ and $t,st$ in that order. For each pair $(a,b)$,
+    form $h\coloneqq (a+b)/2$ and $a-h$ to obtain the two evaluations scaled by
+    one half. Use ordinary sums and differences for the second input. In each product
+    $(x+yt)(u+vt)$, the constant coefficient is $xu+yv$. At $s=1$, compute the other
+    coefficient as $(x+y)(u+v)-xu$. At $s=-1$, use $xv+yu+yv$. Add and subtract
+    the matching coefficients to recover the product in the original basis.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3)(y_0 + y_3),\\
+    m_1 &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_2)(y_1 + y_2),\\
+    m_2 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{2}x_2 + \tfrac{1}{2}x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq (\tfrac{1}{2}x_0 - \tfrac{1}{2}x_3)(y_0 - y_3),\\
+    m_4 &\coloneqq (\tfrac{1}{2}x_2 - \tfrac{1}{2}x_1)(y_2 - y_1),\\
+    m_5 &\coloneqq (\tfrac{1}{2}x_0 - \tfrac{1}{2}x_3)(y_2 - y_1),\\
+    m_6 &\coloneqq (\tfrac{1}{2}x_2 - \tfrac{1}{2}x_1)(y_0 - y_3),\\
+    z_0 &= m_0 + m_1 + m_3 + m_4,\\
+    z_1 &= m_2 - m_0 - m_4 - m_5 - m_6,\\
+    z_2 &= m_2 + m_4 + m_5 + m_6 - m_0,\\
+    z_3 &= m_0 + m_1 - m_3 - m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Put $s\coloneqq V_3$ and $t\coloneqq V_2$. The relations $s^2=1$, $t^2=1+t$,
+      and $st=V_1$ allow evaluation at both signs of $s$. For the first input, take
+      the coefficient pairs of $1,s$ and $t,st$ in that order. For each pair $(a,b)$,
+      form $h\coloneqq (a+b)/2$ and $a-h$ to obtain the two evaluations scaled by
+      one half. Use ordinary sums and differences for the second input. In each
+      product $(x+yt)(u+vt)$, the constant coefficient is $xu+yv$. At $s=1$, compute
+      the other coefficient as $(x+y)(u+v)-xu$. At $s=-1$, use $xv+yu+yv$. Add and
+      subtract the matching coefficients to recover the product in the original
+      basis.

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003466
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 30 products and
+  72 additions or subtractions
+slug: matrix-multiplication-transposed-edges-30-m3-n3-p4
+summary: >-
+  Two rectangular contractions share 13 nontrivial forms in the first matrix and
+  one auxiliary difference.
+algorithm: A003092
+file: matrix-multiplication-transposed-edges-30-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 72
+    derivation: 72 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 102
+    derivation: The 30 products and the 72 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 102
+    derivation: >-
+      The 30 products and the 72 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Divide the columns of the second matrix into two consecutive pairs. Compute
+      13 required sums or differences in the first matrix using one further intermediate,
+      for 14 gates in all. Each pair of columns requires ten gates to prepare the
+      second factors, 15 products, and 19 gates to recover its six outputs. The
+      two products of rectangular blocks use the same integral decomposition. The
+      34 gates before the products form the linear forms of the decomposition, and
+      the 38 gates after them combine the 30 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003466.lean
+      declaration: Circuits.C003466.correct

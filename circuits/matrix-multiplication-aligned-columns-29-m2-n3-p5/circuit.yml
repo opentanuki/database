@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003409
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 29 products by pairing
+  columns
+slug: matrix-multiplication-aligned-columns-29-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 29 products and 31 additions or subtractions.
+algorithm: A003040
+file: matrix-multiplication-aligned-columns-29-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      Each of the 29 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 31
+    derivation: 31 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 60
+    derivation: The 29 products and the 31 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 60
+    derivation: >-
+      The 29 products and the 31 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use 4 linear gates on the first input and 4 on the second input. A transposed
+      addition schedule then combines the products with 23 additions or subtractions
+      to recover ten outputs. The eight gates before the products form the linear
+      forms of the decomposition, and the 23 gates after them combine the 29 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003409.lean
+      declaration: Circuits.C003409.correct

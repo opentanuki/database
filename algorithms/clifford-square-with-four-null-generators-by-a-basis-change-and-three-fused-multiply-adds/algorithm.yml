@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003008
+name: >-
+  Clifford square with four null generators by a basis change and three fused multiply-adds
+slug: >-
+  clifford-square-with-four-null-generators-by-a-basis-change-and-three-fused-multiply-adds
+summary: >-
+  Use ten products for the Pfaffian corrections, and accumulate three of them against
+  the same product to cancel a common square term.
+map: M001201
+tags: [bilinear-complexity]
+parameters:
+  p: 0
+  q: 0
+  r: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: |-
+    Write the input as $s+v+B+w+t$ with components in increasing degree. Adjoin a generator $e_0$ before the other four and set $X\coloneqq e_0\wedge v+B$ and $U\coloneqq e_0\wedge w+t$. Since all four original generators have square zero, the first three components of the square are $s^2$, $2sv$, and $2sB$. Encoding the remaining components as a four-form gives $2sU+X^2$.
+
+    In the ordered five-dimensional basis, define $T$ by its action on a column $z$ indexed from zero. Put
+    $$Tz\coloneqq(-z_0,-z_0+z_3,z_1,z_1+z_4,z_2)^\mathsf{T}.$$
+    This matrix has determinant $1$. Write $h\coloneqq(\bigwedge^2T)X$, with coordinates indexed by pairs in lexicographic order. For two disjoint pairs $I,J$, let $\epsilon(I,J)$ be the sign of the permutation listing the members of each pair in increasing order and then the missing index. Define
+    $$p_I\coloneqq h_I\sum_{J\cap I=\varnothing}\epsilon(I,J)h_J.$$
+    Changing the signs of individual factors can be compensated in the output sums.
+
+    For each index $k$, the component of $h^2$ omitting $k$ is
+    $$(-1)^k\sum_I(1-2\mathbf{1}_{k\in I})p_I.$$
+    Indeed, the two occurrences of a disjoint pair of pairs have the same sign when their union omits $k$. They cancel otherwise. Apply the inverse fourth exterior power of $T$ to recover $X^2$.
+
+    Nineteen additions and subtractions form the factors of the ten products. Sixteen weighted additions suffice for their output combinations. The scalar square and the fifteen products of $2s$ with positive-degree coordinates bring the product count to $26$. Doubling the scalar and adding five corrections bring the gate count to $41$.
+
+    Four of the ten products contain a square of the first vector coordinate. Choose signs so that the product with this coordinate as one factor contains the negative of its square. Add that product to each of the other three by a fused multiply-add. In floating-point arithmetic this order cancels the common square before rounding each of the three sums. Reuse one of the sums in two different output combinations.
+evidence:
+  - role: construction
+    derivation: |-
+      Write the input as $s+v+B+w+t$ with components in increasing degree. Adjoin a generator $e_0$ before the other four and set $X\coloneqq e_0\wedge v+B$ and $U\coloneqq e_0\wedge w+t$. Since all four original generators have square zero, the first three components of the square are $s^2$, $2sv$, and $2sB$. Encoding the remaining components as a four-form gives $2sU+X^2$.
+
+      In the ordered five-dimensional basis, define $T$ by its action on a column $z$ indexed from zero. Put
+      $$Tz\coloneqq(-z_0,-z_0+z_3,z_1,z_1+z_4,z_2)^\mathsf{T}.$$
+      This matrix has determinant $1$. Write $h\coloneqq(\bigwedge^2T)X$, with coordinates indexed by pairs in lexicographic order. For two disjoint pairs $I,J$, let $\epsilon(I,J)$ be the sign of the permutation listing the members of each pair in increasing order and then the missing index. Define
+      $$p_I\coloneqq h_I\sum_{J\cap I=\varnothing}\epsilon(I,J)h_J.$$
+      Changing the signs of individual factors can be compensated in the output sums.
+
+      For each index $k$, the component of $h^2$ omitting $k$ is
+      $$(-1)^k\sum_I(1-2\mathbf{1}_{k\in I})p_I.$$
+      Indeed, the two occurrences of a disjoint pair of pairs have the same sign when their union omits $k$. They cancel otherwise. Apply the inverse fourth exterior power of $T$ to recover $X^2$.
+
+      Nineteen additions and subtractions form the factors of the ten products. Sixteen weighted additions suffice for their output combinations. The scalar square and the fifteen products of $2s$ with positive-degree coordinates bring the product count to $26$. Doubling the scalar and adding five corrections bring the gate count to $41$.
+
+      Four of the ten products contain a square of the first vector coordinate. Choose signs so that the product with this coordinate as one factor contains the negative of its square. Add that product to each of the other three by a fused multiply-add. In floating-point arithmetic this order cancels the common square before rounding each of the three sums. Reuse one of the sums in two different output combinations.

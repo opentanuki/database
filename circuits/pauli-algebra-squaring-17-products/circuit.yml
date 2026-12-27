@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003395
+name: Pauli algebra squaring with 17 products and 20 gates
+slug: pauli-algebra-squaring-17-products
+summary: >-
+  The scalar coefficient uses four complex squares whose input sums and differences
+  also serve the vector coefficients.
+algorithm: A003028
+file: pauli-algebra-squaring-17-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 17
+    derivation: Seventeen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, and two lines combine four
+      terms, three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 37
+    derivation: The seventeen products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 53
+    derivation: >-
+      The seventeen products and the twenty additions and subtractions, together
+      with sixteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with increasing subscripts denoting
+      ordered products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,-e_{23},e_{12},e_{13},e_{123},e_{1},-e_{3},e_{2})$.
+      The first three nonscalar units satisfy the quaternion relations, and $h$
+      is a central square root of $-1$. Write the input as $W+Xi+Yj+Zk$ over $R[h]$.
+      Compute the scalar coefficient $W^2-X^2-Y^2-Z^2$ using the identity $(a+hb)^2=(a+b)(a-b)+2hab$.
+      For each of the three remaining coefficients, let $a+hb$ be $W$, and let $c+hd$
+      be the corresponding vector component. Set $t\coloneqq b(c-d)$. The real and
+      imaginary parts of twice the product are $2(a-b)c+2t$ and $2(a+b)d+2t$. These
+      three products reuse the linear forms from the squares.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003395.lean
+      declaration: Circuits.C003395.correct

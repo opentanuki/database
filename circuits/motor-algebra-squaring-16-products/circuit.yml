@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003433
+name: Motor algebra squaring with 16 products and 11 gates
+slug: motor-algebra-squaring-16-products
+summary: >-
+  One doubled coordinate serves both vector outputs and the dual scalar, and a difference
+  of squares saves a product in the ordinary scalar.
+algorithm: A000942
+file: motor-algebra-squaring-16-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: Sixteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Six lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and one line scales a single term, one gate. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: The sixteen products and the eleven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      The sixteen products and the ten additions and subtractions, together with
+      five multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For a motor element with coordinates $x_0,\ldots,x_7$, set $p\coloneqq(x_0,-x_6,x_5,-x_3)$
+      and $q\coloneqq(x_7,x_1,x_2,x_4)$. This identifies the element with $p+\varepsilon
+      q$, where $\varepsilon$ is central and $\varepsilon^2=0$. Write $p=(x,y_1,y_2,y_3)$
+      and $q=(s,u_1,u_2,u_3)$. Put $d\coloneqq 2x$ and $r\coloneqq ds$, so that
+      the ordinary vector has entries $dy_i$. The ordinary scalar is $(x+y_1)(x-y_1)-y_2^2-y_3^2$,
+      and the dual scalar is $r-2\sum_i y_i u_i$. The dual vector has entries $du_i+2sy_i$,
+      so it reuses the doubled coordinate without doubling $s$ as well.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003433.lean
+      declaration: Circuits.C003433.correct

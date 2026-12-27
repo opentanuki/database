@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003435
+name: >-
+  Level-three fusion multiplication with seven products and scaled input pairs
+slug: verlinde-a1-fusion-multiplication-7-products-k3
+summary: >-
+  When two is invertible, halving the first input evaluations lets the seven-product
+  formula use unscaled output sums and differences.
+algorithm: A003063
+file: verlinde-a1-fusion-multiplication-7-products-k3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  k: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Seventeen lines combine two terms, one gate each, and one line combines three
+      terms, two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: The seven products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      The seven products and the nineteen additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Put $s\coloneqq V_3$ and $t\coloneqq V_2$. The relations $s^2=1$, $t^2=1+t$,
+      and $st=V_1$ allow evaluation at both signs of $s$. For the first input, take
+      the coefficient pairs of $1,s$ and $t,st$ in that order. For each pair $(a,b)$,
+      form $h\coloneqq (a+b)/2$ and $a-h$ to obtain the two evaluations scaled by
+      one half. Use ordinary sums and differences for the second input. In each
+      product $(x+yt)(u+vt)$, the constant coefficient is $xu+yv$. At $s=1$, compute
+      the other coefficient as $(x+y)(u+v)-xu$. At $s=-1$, use $xv+yu+yv$. Add and
+      subtract the matching coefficients to recover the product in the original
+      basis. The ten gates before the products form the linear forms of the decomposition,
+      and the nine gates after them combine the seven products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003435.lean
+      declaration: Circuits.C003435.correct

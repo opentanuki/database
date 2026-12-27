@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003087
+name: Sixteen ordinary operations for trionion multiplication
+slug: sixteen-ordinary-operations-for-trionion-multiplication
+summary: >-
+  Multiply the middle diagonal product by six in one step and share a product between
+  two coordinates.
+map: M000028
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For inputs $(a,b,c)$ and $(d,e,f)$, put $x:=a+2c$ and $y:=d-2f$. Compute $xe+by$
+    and $xf+cy$ for the two nonscalar outputs. The scalar output is $a(d+f)-xf-6be$,
+    which uses the same $xf$ as the last coordinate. The six products, seven additions
+    or subtractions, and three scalar multiplications give sixteen operations.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + y_2),\\
+    m_1 &\coloneqq (x_0 + 2x_2)y_2,\\
+    m_2 &\coloneqq x_1\,y_1,\\
+    m_3 &\coloneqq (x_0 + 2x_2)y_1,\\
+    m_4 &\coloneqq x_1(y_0 - 2y_2),\\
+    m_5 &\coloneqq x_2(y_0 - 2y_2),\\
+    z_0 &= m_0 - m_1 - 6m_2,\\
+    z_1 &= m_3 + m_4,\\
+    z_2 &= m_1 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $(a,b,c)$ and $(d,e,f)$, put $x:=a+2c$ and $y:=d-2f$. Compute $xe+by$
+      and $xf+cy$ for the two nonscalar outputs. The scalar output is $a(d+f)-xf-6be$,
+      which uses the same $xf$ as the last coordinate. The six products, seven additions
+      or subtractions, and three scalar multiplications give sixteen operations.

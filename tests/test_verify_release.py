@@ -10,7 +10,8 @@ import yaml
 
 from tools.catalogue import validate
 from tools.verify_release import (
-    Commit, audit_source, blocked, edit_revisions, journal_names, lean_worktree, parse_audit, scope, verification, write_atomic,
+    Commit, audit_source, blocked, edit_revisions, journal_names, lean_worktree, parse_audit,
+    preserve_verified_pins, scope, verification, write_atomic,
 )
 
 
@@ -148,3 +149,36 @@ source: {path: kernels/example.c, revision: prior}
         self.assertEqual(scope(result, citation, statement, records, {})["coverage"], "full")
         result["constraints"] = [{"measure": {"id": "MEAS000004", "version": 1}, "value": 0}]
         self.assertEqual(scope(result, citation, statement, records, {})["coverage"], "partial")
+
+    def test_previously_verified_pin_survives_incomplete_evidence(self):
+        path = "results/Example.lean"
+        declaration = "Example.main"
+        older, newer = "a" * 40, "b" * 40
+        route = ("evidence", 0, "citation")
+        result = {
+            "id": "R000001",
+            "evidence": [{"role": "formalization", "citation": {
+                "reference": "P000500", "revision": older, "path": path, "declaration": declaration,
+            }}],
+        }
+        updates = [(route, newer)]
+        checked = {("R000001", ("P000500", older, path, declaration))}
+        self.assertEqual(preserve_verified_pins(result, updates, checked, {}, {}, {}), ([], 1))
+        observed = {declaration: {"statement": "theorem Example.main : True"}}
+        with patch("tools.verify_release.scope", return_value={"coverage": "partial"}):
+            self.assertEqual(preserve_verified_pins(result, updates, checked, observed, {}, {}), ([], 1))
+        with patch("tools.verify_release.scope", return_value={"coverage": "full"}):
+            self.assertEqual(preserve_verified_pins(result, updates, checked, observed, {}, {}), (updates, 0))
+        self.assertEqual(preserve_verified_pins(result, updates, set(), {}, {}, {}), (updates, 0))
+
+    def test_allowed_axioms_reported_with_universe_levels(self):
+        declaration = "MatrixAlgebras.R000320.main"
+        signature = f"theorem {declaration} : True"
+        axioms = f"'{declaration}' depends on axioms: [propext, Classical.choice.{{u}}, Quot.sound.{{u}}]"
+        output = "\n".join(json.dumps({"severity": "information", "pos": {"line": i}, "data": message})
+                           for i, message in enumerate((signature, axioms), 1))
+        positions = {1: (declaration, "statement"), 2: (declaration, "axioms")}
+        self.assertEqual(parse_audit(output, positions), {
+            declaration: {"statement": signature, "axioms": ["Classical.choice", "Quot.sound", "propext"]},
+        })
+        self.assertFalse(parse_audit(output.replace("Quot.sound.{u}", "sorryAx.{u}"), positions))

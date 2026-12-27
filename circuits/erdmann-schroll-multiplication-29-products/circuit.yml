@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003491
+name: Erdmann-Schroll multiplication with 29 signed path products
+slug: erdmann-schroll-multiplication-29-products
+summary: >-
+  Products of signed path sums supply several coordinates of the product at once.
+algorithm: A003114
+file: erdmann-schroll-multiplication-29-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      Each of the 29 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 40
+    derivation: The 25 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 69
+    derivation: The 29 products and the 40 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 69
+    derivation: >-
+      The 29 products and the 40 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the paths from zero in basis order and write the two input vectors as
+      a and b. Form the shared term h := (a5 - a2)(b1 + b2 + b3) + a2(b1 + b2).
+      Subtract h in coordinate 5 and add it in coordinate 7. For coordinate 4, subtract
+      (a4 - a0)(b4 - b0) from a4 b4 + a0 b0. Reuse the signed products involving
+      coordinates 5 and 6 when computing the two paths of length four. The fifteen
+      gates before the products form the linear forms of the decomposition, and
+      the 25 gates after them combine the 29 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003491.lean
+      declaration: Circuits.C003491.correct
