@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002932
+name: >-
+  Jordan multiplication of real symmetric matrices of order three with ten products
+slug: hermitian-rank-three-jordan-product-10-products-m1
+summary: >-
+  A decomposition of the trace of the cube into ten weighted cubes gives a bilinear
+  algorithm by polarization.
+algorithm: A002649
+file: hermitian-rank-three-jordan-product-10-products-m1.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  m: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+  - {parameter: F, predicate: invertible, value: 105}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 160
+    derivation: >-
+      The ten products and the 73 additions and subtractions, together with 77 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For cyclic $(i,j,k)$ write $d_i$ and $x_i$ for the diagonal entry at $i$ and
+      the entry at $(j,k)$ of a real symmetric matrix $X$ of order three. Define
+      $s\coloneqq\sum_i x_i$, $v\coloneqq\sum_i d_i-s$, and the linear forms $P_i\coloneqq14d_i-63x_i-18v$,
+      $Q_i\coloneqq42d_i+7x_i-6v$, and $R_i\coloneqq21d_i+28x_i-12v$. Direct expansion
+      gives $\operatorname{tr}(X^3)=s^3+\sum_i(-3P_i^3+5Q_i^3-8R_i^3)/288120$. Polarizing
+      this identity expresses $\operatorname{tr}(XYZ)$ as a sum of ten products
+      of three linear forms for real symmetric $X,Y,Z$. Multiply the corresponding
+      forms of $X$ and $Y$, and collect the coefficients of the entries of $Z$.
+      Under the trace pairing the diagonal coefficients give the diagonal entries
+      of $(XY+YX)/2$, and the other coefficients give twice its off-diagonal entries.
+      The 52 gates before the products form the linear forms of the decomposition,
+      and the 33 gates after them combine the ten products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002932.lean
+      declaration: Circuits.C002932.correct

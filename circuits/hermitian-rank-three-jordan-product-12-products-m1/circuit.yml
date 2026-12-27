@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002972
+name: >-
+  Jordan multiplication of real symmetric matrices of order three with twelve products
+  and shared row differences
+slug: hermitian-rank-three-jordan-product-12-products-m1
+summary: >-
+  Four products per row give two shifted differences, which contribute to the diagonal
+  and both incident off-diagonal entries.
+algorithm: A002680
+file: hermitian-rank-three-jordan-product-12-products-m1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      42 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 54
+    derivation: The twelve products and the 42 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 60
+    derivation: >-
+      The twelve products and the 42 additions and subtractions, together with six
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For cyclic $(i,j,k)$ write $d_i$ and $x_i$ for the diagonal entry at $i$ and
+      the entry at $(j,k)$ of the first matrix. Put $s_i\coloneqq x_j+x_k$ and denote
+      the corresponding entries and forms of the second matrix by primes. Compute
+      $P_i\coloneqq(d_i+x_j)(d_i^\prime+x_j^\prime)$, $Q_i\coloneqq(d_i+x_k)(d_i^\prime+x_k^\prime)$,
+      $R_i\coloneqq(d_i+s_i)(d_i^\prime+s_i^\prime)$, and $S_i\coloneqq s_i s_i^\prime$.
+      Set $L_i\coloneqq S_i-R_i$, $K_i\coloneqq P_i+L_i$, and $M_i\coloneqq Q_i+L_i$.
+      The diagonal coefficient at $i$ is $K_i+Q_i$, and the entry at $(j,k)$ is
+      $(S_i-M_k-K_j)/2$. The 24 gates before the products form the linear forms
+      of the decomposition, and the eighteen gates after them combine the twelve
+      products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002972.lean
+      declaration: Circuits.C002972.correct

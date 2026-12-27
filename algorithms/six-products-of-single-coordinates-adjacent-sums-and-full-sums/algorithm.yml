@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002879
+name: Six products of single coordinates, adjacent sums, and full sums
+slug: six-products-of-single-coordinates-adjacent-sums-and-full-sums
+summary: >-
+  Two corrected products of adjacent sums supply both odd coefficients and a correction
+  to the product of the full sums.
+map: M001365
+tags: [bilinear-complexity]
+parameters:
+  w: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a_i$ and $b_i$ for the inputs in increasing order, and set $p_i \coloneqq
+    a_i b_i$ for $0 \le i \le 2$. For $i=0,1$, form $d_i \coloneqq (a_i+a_{i+1})(b_i+b_{i+1})-p_1$.
+    Let $s$ be the product of the sums of all three coordinates of each input. In
+    increasing order, the outputs are $p_0$, $d_0-p_0$, $s-d_0-d_1$, $d_1-p_2$,
+    and $p_2$. Each full sum uses the sum of the first two coordinates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_4 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    z_0 &= m_0,\\
+    z_1 &= m_3 - m_0 - m_1,\\
+    z_2 &= 2m_1 + m_5 - m_3 - m_4,\\
+    z_3 &= m_4 - m_1 - m_2,\\
+    z_4 &= m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a_i$ and $b_i$ for the inputs in increasing order, and set $p_i \coloneqq
+      a_i b_i$ for $0 \le i \le 2$. For $i=0,1$, form $d_i \coloneqq (a_i+a_{i+1})(b_i+b_{i+1})-p_1$.
+      Let $s$ be the product of the sums of all three coordinates of each input.
+      In increasing order, the outputs are $p_0$, $d_0-p_0$, $s-d_0-d_1$, $d_1-p_2$,
+      and $p_2$. Each full sum uses the sum of the first two coordinates.

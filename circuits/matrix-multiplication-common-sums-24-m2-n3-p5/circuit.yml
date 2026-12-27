@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003185
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 24 products by shifted
+  pairs
+slug: matrix-multiplication-common-sums-24-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 24 products and 76 additions or subtractions.
+algorithm: A002836
+file: matrix-multiplication-common-sums-24-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 76
+    derivation: 76 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 100
+    derivation: The 24 products and the 76 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 100
+    derivation: >-
+      The 24 products and the 76 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: Theorem 3, Case 1, pp. 5-6 of the preprint arXiv:1904.07683
+  - role: construction
+    derivation: >-
+      Number the columns from one. After subtracting the correction products, the
+      sums for columns one and three also enter columns four and five, respectively.
+      Reuse these sums before subtracting the corresponding evaluations with the
+      second set of shifts. Each row uses three diagonal products and six shifted
+      products, while the six products of shifts serve both rows.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003185.lean
+      declaration: Circuits.C003185.correct

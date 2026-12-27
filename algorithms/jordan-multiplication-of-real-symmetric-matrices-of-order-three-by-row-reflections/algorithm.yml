@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002664
+name: >-
+  Jordan multiplication of real symmetric matrices of order three by row reflections
+slug: >-
+  jordan-multiplication-of-real-symmetric-matrices-of-order-three-by-row-reflections
+summary: >-
+  A reflection of each row and the sum of the three off-diagonal entries give a
+  decomposition with ten products.
+map: M000481
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+  - {parameter: F, predicate: invertible, value: 3}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    For cyclic $(i,j,k)$ let $d_i$ be the diagonal entry at $i$ and let $x_i$ be
+    the entry at $(j,k)$ of a real symmetric matrix $X$ of order three. Put $s\coloneqq\sum_i
+    x_i$, $u_i\coloneqq2(d_i+x_j+x_k)/3$, $p_i\coloneqq u_i-x_k$, $q_i\coloneqq
+    u_i-x_j$, and $g_i\coloneqq u_i-d_i$. The reflection in the line spanned by
+    $(1,1,1)$ sends $(x_k,x_j,d_i)$ to $(p_i,q_i,g_i)$. Expansion gives $\operatorname{tr}(X^3)=s^3+3\sum_i(p_i^3+q_i^3-2g_i^3)/2$.
+    Polarize this identity and multiply each form of $X$ by the corresponding form
+    of the second matrix. Collect the coefficients of the third matrix under the
+    trace pairing, halving the off-diagonal coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (\tfrac{2}{3}x_0 + \tfrac{2}{3}x_4 - \tfrac{1}{3}x_3)(\tfrac{2}{3}y_0 + \tfrac{2}{3}y_4 - \tfrac{1}{3}y_3),\\
+    m_1 &\coloneqq (\tfrac{2}{3}x_1 + \tfrac{2}{3}x_3 - \tfrac{1}{3}x_5)(\tfrac{2}{3}y_1 + \tfrac{2}{3}y_3 - \tfrac{1}{3}y_5),\\
+    m_2 &\coloneqq (\tfrac{2}{3}x_2 + \tfrac{2}{3}x_5 - \tfrac{1}{3}x_4)(\tfrac{2}{3}y_2 + \tfrac{2}{3}y_5 - \tfrac{1}{3}y_4),\\
+    m_3 &\coloneqq (\tfrac{2}{3}x_0 + \tfrac{2}{3}x_3 - \tfrac{1}{3}x_4)(\tfrac{2}{3}y_0 + \tfrac{2}{3}y_3 - \tfrac{1}{3}y_4),\\
+    m_4 &\coloneqq (\tfrac{2}{3}x_1 + \tfrac{2}{3}x_5 - \tfrac{1}{3}x_3)(\tfrac{2}{3}y_1 + \tfrac{2}{3}y_5 - \tfrac{1}{3}y_3),\\
+    m_5 &\coloneqq (\tfrac{2}{3}x_2 + \tfrac{2}{3}x_4 - \tfrac{1}{3}x_5)(\tfrac{2}{3}y_2 + \tfrac{2}{3}y_4 - \tfrac{1}{3}y_5),\\
+    m_6 &\coloneqq (\tfrac{2}{3}x_3 + \tfrac{2}{3}x_4 - \tfrac{1}{3}x_0)(\tfrac{2}{3}y_3 + \tfrac{2}{3}y_4 - \tfrac{1}{3}y_0),\\
+    m_7 &\coloneqq (\tfrac{2}{3}x_3 + \tfrac{2}{3}x_5 - \tfrac{1}{3}x_1)(\tfrac{2}{3}y_3 + \tfrac{2}{3}y_5 - \tfrac{1}{3}y_1),\\
+    m_8 &\coloneqq (\tfrac{2}{3}x_4 + \tfrac{2}{3}x_5 - \tfrac{1}{3}x_2)(\tfrac{2}{3}y_4 + \tfrac{2}{3}y_5 - \tfrac{1}{3}y_2),\\
+    m_9 &\coloneqq (x_3 + x_4 + x_5)(y_3 + y_4 + y_5),\\
+    z_0 &= m_0 + m_3 + m_6,\\
+    z_1 &= m_1 + m_4 + m_7,\\
+    z_2 &= m_2 + m_5 + m_8,\\
+    z_3 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_9 - \tfrac{1}{4}m_0 - \tfrac{1}{4}m_4 - m_6 - m_7,\\
+    z_4 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_9 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_3 - m_6 - m_8,\\
+    z_5 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_9 - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_5 - m_7 - m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For cyclic $(i,j,k)$ let $d_i$ be the diagonal entry at $i$ and let $x_i$
+      be the entry at $(j,k)$ of a real symmetric matrix $X$ of order three. Put
+      $s\coloneqq\sum_i x_i$, $u_i\coloneqq2(d_i+x_j+x_k)/3$, $p_i\coloneqq u_i-x_k$,
+      $q_i\coloneqq u_i-x_j$, and $g_i\coloneqq u_i-d_i$. The reflection in the
+      line spanned by $(1,1,1)$ sends $(x_k,x_j,d_i)$ to $(p_i,q_i,g_i)$. Expansion
+      gives $\operatorname{tr}(X^3)=s^3+3\sum_i(p_i^3+q_i^3-2g_i^3)/2$. Polarize
+      this identity and multiply each form of $X$ by the corresponding form of the
+      second matrix. Collect the coefficients of the third matrix under the trace
+      pairing, halving the off-diagonal coefficients.

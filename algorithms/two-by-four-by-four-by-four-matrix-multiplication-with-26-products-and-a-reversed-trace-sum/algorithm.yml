@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002941
+name: >-
+  Two-by-four by four-by-four matrix multiplication with 26 products and a reversed
+  trace sum
+slug: >-
+  two-by-four-by-four-by-four-matrix-multiplication-with-26-products-and-a-reversed-trace-sum
+summary: >-
+  Reverse a trace decomposition after changing bases and reuse signed partial sums
+  for the 26 products.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 4
+  p: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For the trilinear form $\operatorname{tr}(XYZ)$, let $(A,B,C)$ be the coefficient
+    matrices of one term in cyclic order. Let $P$ take $(x,y)$ to $(y,x+y)$. On
+    four coordinates $(u,v,w,z)$ let $Q$ return $(v,z,w,u-v)$ and let $W$ return
+    $(u-v,w-z,u,z)$. Replace each triple by $(PAQ^{\mathsf T},Q^{-\mathsf T}BW^{-1},WCP^{-1})$,
+    then transpose all three factors and reverse their order. The two input networks
+    take 18 and 27 additions, and the output sums take 36.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_{15},\\
+    m_1 &\coloneqq (x_5 - x_6 - x_7)(y_9 - y_{10}),\\
+    m_2 &\coloneqq x_0\,y_2,\\
+    m_3 &\coloneqq (x_0 + x_2 - x_4 - x_6)(y_2 + y_4 + y_8 + y_{11} - y_3),\\
+    m_4 &\coloneqq (x_0 + x_2 - x_1 - x_4 - x_6)(y_4 + y_8 + y_{11}),\\
+    m_5 &\coloneqq (x_2 - x_4 - x_6)(y_2 + y_{11} - y_3),\\
+    m_6 &\coloneqq x_4(y_0 + y_{12} - y_8),\\
+    m_7 &\coloneqq x_0(y_0 + y_1 + y_3 + y_5 + y_{12} + y_{13} - y_2 - y_8 - y_{11}),\\
+    m_8 &\coloneqq (x_2 - x_6)(y_2 + y_{11} - y_3 - y_{10}),\\
+    m_9 &\coloneqq (x_3 + x_5 - x_7)(y_6 + y_{14} - y_{15}),\\
+    m_{10} &\coloneqq (x_0 + x_2 - x_1)(y_5 + y_{12} + y_{13} - y_8 - y_{11}),\\
+    m_{11} &\coloneqq (x_4 + x_6)y_{11},\\
+    m_{12} &\coloneqq (x_0 + x_7 - x_3 - x_4)(y_0 + y_3 - y_8 - y_{11}),\\
+    m_{13} &\coloneqq (x_4 - x_7)(y_5 + y_{13}),\\
+    m_{14} &\coloneqq x_1(y_4 + y_7 + y_8 + y_{11}),\\
+    m_{15} &\coloneqq (x_0 + x_2 + x_5 - x_1 - x_4 - x_6)y_4,\\
+    m_{16} &\coloneqq (x_1 - x_2 - x_3)(y_{12} + y_{13}),\\
+    m_{17} &\coloneqq (x_3 - x_7)(y_0 + y_3 + y_6 + y_{12} + y_{14} - y_8 - y_{11}),\\
+    m_{18} &\coloneqq x_2(y_5 + y_9),\\
+    m_{19} &\coloneqq x_5(y_6 + y_{14} - y_7 - y_{15}),\\
+    m_{20} &\coloneqq (x_0 + x_2 + x_7 - x_1 - x_4)(y_5 + y_{12} + y_{13}),\\
+    m_{21} &\coloneqq (x_5 - x_7)(y_5 + y_9 + y_{14} - y_{10} - y_{15}),\\
+    m_{22} &\coloneqq x_4(y_0 + y_1 + y_3 + y_5 + y_{12} + y_{13} - y_2 - y_8 - y_{11}),\\
+    m_{23} &\coloneqq (x_3 + x_4 - x_7)(y_0 + y_3 + y_{12} - y_8 - y_{11}),\\
+    m_{24} &\coloneqq (x_2 + x_7 - x_5)(y_5 + y_9 - y_{10}),\\
+    m_{25} &\coloneqq (x_1 + x_7 - x_3 - x_5)y_6,\\
+    z_0 &= m_3 + m_{12} + m_{13} + m_{20} + m_{23} - m_2 - m_4 - m_5 - m_{10} - m_{11},\\
+    z_1 &= m_2 + m_7 + m_{18} - m_{12} - m_{13} - m_{16} - m_{20} - m_{23},\\
+    z_2 &= m_0 + m_2 + m_9 + m_{18} + m_{25} - m_{21} - m_{24},\\
+    z_3 &= m_0 + m_2 + m_4 + m_5 + m_{11} + m_{14} - m_3,\\
+    z_4 &= m_6 + m_{13} + m_{15} + m_{20} - m_4 - m_{10} - m_{11},\\
+    z_5 &= m_8 + m_{18} + m_{22} - m_1 - m_5 - m_6 - m_{13} - m_{24},\\
+    z_6 &= m_0 + m_8 + m_9 + m_{18} + m_{23} - m_5 - m_6 - m_{17} - m_{21} - m_{24},\\
+    z_7 &= m_0 + m_9 + m_{11} + m_{23} - m_6 - m_{17} - m_{19}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      For the trilinear form $\operatorname{tr}(XYZ)$, let $(A,B,C)$ be the coefficient
+      matrices of one term in cyclic order. Let $P$ take $(x,y)$ to $(y,x+y)$. On
+      four coordinates $(u,v,w,z)$ let $Q$ return $(v,z,w,u-v)$ and let $W$ return
+      $(u-v,w-z,u,z)$. Replace each triple by $(PAQ^{\mathsf T},Q^{-\mathsf T}BW^{-1},WCP^{-1})$,
+      then transpose all three factors and reverse their order. The two input networks
+      take 18 and 27 additions, and the output sums take 36.

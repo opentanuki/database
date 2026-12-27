@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003155
+name: Direct strictly upper triangular matrix squaring for n = 4
+slug: strictly-upper-triangular-matrix-squaring-direct-n4
+summary: Four products and three gates.
+algorithm: A002808
+file: strictly-upper-triangular-matrix-squaring-direct-n4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Two lines combine two terms, one gate each, and one sign change of a value
+      read later costs one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: The four products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      The four products and the two additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program computes each product of input coordinates that the coordinate
+      formula of the map needs once, as the product of a shorter product and one
+      coordinate, and each output adds these products with the coefficients of the
+      formula. The coordinates that are identically zero read one wire that subtracts
+      the first input coordinate from itself in two steps.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003155.lean
+      declaration: Circuits.C003155.correct

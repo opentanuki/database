@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003312
+name: Even Clifford product with 41 products for p = 0, q = 0, r = 5
+slug: even-clifford-product-41-products-p0-q0-r5
+summary: In all 41 products and 138 gates.
+algorithm: A002953
+file: even-clifford-product-41-products-p0-q0-r5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 0
+  r: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 41
+    derivation: >-
+      Each of the 41 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 138
+    derivation: The 123 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 179
+    derivation: The 41 products and the 138 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 210
+    derivation: >-
+      The 41 products and the 138 additions and subtractions, together with 31 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The 70 gates before the products form the linear forms of the decomposition,
+      and the 68 gates after them combine the 41 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003312.lean
+      declaration: Circuits.C003312.correct

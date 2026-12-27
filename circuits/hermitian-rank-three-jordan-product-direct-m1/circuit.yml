@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003137
+name: >-
+  Direct Jordan product of Hermitian 3 by 3 matrices over a real composition algebra
+  for m = 1
+slug: hermitian-rank-three-jordan-product-direct-m1
+summary: In all 24 products and 21 gates.
+algorithm: A002793
+file: hermitian-rank-three-jordan-product-direct-m1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Three lines combine three terms, two gates each, and three lines combine six
+      terms, five gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: The 24 products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 63
+    derivation: >-
+      The 24 products and the 21 additions and subtractions, together with eighteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program computes each product of input coordinates that the coordinate
+      formula of the map needs once, as the product of a shorter product and one
+      coordinate, and each output adds these products with the coefficients of the
+      formula. Each product multiplies a coordinate of each input, and the 21 gates
+      after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003137.lean
+      declaration: Circuits.C003137.correct

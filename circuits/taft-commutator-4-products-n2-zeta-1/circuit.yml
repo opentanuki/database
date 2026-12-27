@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003106
+name: Direct commutator in the four-dimensional Taft algebra
+slug: taft-commutator-4-products-n2-zeta-1
+summary: >-
+  Subtract the two ordered products and collect the coefficients of the two surviving
+  monomials.
+algorithm: A002766
+file: taft-commutator-4-products-n2-zeta-1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  zeta: -1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Three lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: The four products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      The four products and the three additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Over a field the primitive second root of unity is $-1$, so the characteristic
+      differs from two. Use the ordered basis $1,x,g,gx$. For inputs $(a,b,c,d)$
+      and $(e,f,h,k)$, the coefficients of $1$ and $g$ cancel. Those of $x$ and
+      $gx$ are $2(ck-dh)$ and $2(cf-bh)$, respectively. Each product multiplies
+      a coordinate of each input, and the three gates after the products combine
+      them into the output coordinates. Some partial sums of products enter more
+      than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003106.lean
+      declaration: Circuits.C003106.correct

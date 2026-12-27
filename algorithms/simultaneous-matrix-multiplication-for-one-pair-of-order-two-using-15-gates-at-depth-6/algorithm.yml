@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002856
+name: >-
+  Simultaneous matrix multiplication for one pair of order two using 15 gates at
+  depth 6
+slug: >-
+  simultaneous-matrix-multiplication-for-one-pair-of-order-two-using-15-gates-at-depth-6
+summary: >-
+  A change of basis in the seven-product identity gives 15 gates at depth 6.
+map: M000101
+tags: [bilinear-complexity]
+parameters:
+  p: 1
+  q: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ denote the two input matrices. Choose unimodular matrices $P$,
+    $Q$, and $R$ of order two. Apply the seven-product identity to $PAQ^{-1}$ and
+    $QBR^{-1}$, then multiply the result on the left by $P^{-1}$ and on the right
+    by $R$. Absorb these basis changes into the linear forms of the identity and
+    share partial sums. The depth counts the additions, subtractions, and products
+    on a longest dependency path.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_3,\\
+    m_1 &\coloneqq x_2\,y_1,\\
+    m_2 &\coloneqq (x_1 - x_3)(y_0 + y_2),\\
+    m_3 &\coloneqq (x_0 + x_3 - x_1 - x_2)y_0,\\
+    m_4 &\coloneqq (x_0 - x_1)(y_2 + y_3),\\
+    m_5 &\coloneqq (x_0 + x_3 - x_1)(y_0 + y_2 + y_3),\\
+    m_6 &\coloneqq x_0(y_0 + y_1 + y_2 + y_3),\\
+    z_0 &= m_2 + m_5 - m_0 - m_4,\\
+    z_1 &= m_0 + m_6 - m_2 - m_5,\\
+    z_2 &= m_5 - m_0 - m_3 - m_4,\\
+    z_3 &= m_0 + m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ denote the two input matrices. Choose unimodular matrices
+      $P$, $Q$, and $R$ of order two. Apply the seven-product identity to $PAQ^{-1}$
+      and $QBR^{-1}$, then multiply the result on the left by $P^{-1}$ and on the
+      right by $R$. Absorb these basis changes into the linear forms of the identity
+      and share partial sums. The depth counts the additions, subtractions, and
+      products on a longest dependency path.

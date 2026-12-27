@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002660
+name: Four-tap filtering with a quadratic residue
+slug: four-tap-filtering-with-a-quadratic-residue
+summary: >-
+  A quadratic residue and five scalar evaluations give eight products for four successive
+  windows when six is invertible.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Interpret the four taps as the coefficients of a cubic in increasing degree.
+    Evaluate the cubic at both signs of one and one half, and take the leading coefficient
+    as its value at infinity. Reduction modulo the square of the variable plus two
+    gives a linear remainder. The two coefficients of this remainder and their difference
+    supply three more factors. Apply the transpose of interpolation to the seven
+    samples, and use the transpose of the tap transform to assemble the outputs
+    from the eight products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - 2x_2)(\tfrac{1}{27}y_0 + \tfrac{1}{27}y_1 + \tfrac{4}{27}y_4 + \tfrac{4}{27}y_5 - \tfrac{5}{27}y_2 - \tfrac{5}{27}y_3),\\
+    m_1 &\coloneqq (x_1 - 2x_3)(\tfrac{1}{27}y_1 + \tfrac{10}{27}y_2 + \tfrac{4}{27}y_5 - \tfrac{2}{27}y_0 - \tfrac{5}{27}y_3 - \tfrac{8}{27}y_4),\\
+    m_2 &\coloneqq (x_0 + 2x_3 - x_1 - 2x_2)(\tfrac{1}{27}y_1 + \tfrac{4}{27}y_5 - \tfrac{5}{27}y_3),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2 + x_3)(\tfrac{7}{18}y_2 + \tfrac{7}{18}y_3 + \tfrac{2}{9}y_4 + \tfrac{2}{9}y_5 - \tfrac{1}{9}y_0 - \tfrac{1}{9}y_1),\\
+    m_4 &\coloneqq (x_0 + x_2 - x_1 - x_3)(\tfrac{1}{9}y_1 + \tfrac{7}{18}y_2 + \tfrac{2}{9}y_4 - \tfrac{1}{9}y_0 - \tfrac{7}{18}y_3 - \tfrac{2}{9}y_5),\\
+    m_5 &\coloneqq (8x_0 + 4x_1 + 2x_2 + x_3)(\tfrac{2}{27}y_0 + \tfrac{4}{27}y_1 - \tfrac{1}{27}y_2 - \tfrac{2}{27}y_3 - \tfrac{1}{27}y_4 - \tfrac{2}{27}y_5),\\
+    m_6 &\coloneqq (8x_0 + 2x_2 - 4x_1 - x_3)(\tfrac{2}{27}y_0 + \tfrac{2}{27}y_3 + \tfrac{2}{27}y_5 - \tfrac{4}{27}y_1 - \tfrac{1}{27}y_2 - \tfrac{1}{27}y_4),\\
+    m_7 &\coloneqq x_3(\tfrac{1}{2}y_0 + \tfrac{3}{4}y_4 + y_6 - \tfrac{9}{4}y_2),\\
+    z_0 &= m_0 + m_3 + m_4 + m_5 + m_6 - m_2,\\
+    z_1 &= m_1 + m_2 + m_3 + \tfrac{1}{2}m_5 - m_4 - \tfrac{1}{2}m_6,\\
+    z_2 &= 2m_2 + m_3 + m_4 + \tfrac{1}{4}m_5 + \tfrac{1}{4}m_6 - 2m_0,\\
+    z_3 &= m_3 + \tfrac{1}{8}m_5 + m_7 - 2m_1 - 2m_2 - m_4 - \tfrac{1}{8}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Interpret the four taps as the coefficients of a cubic in increasing degree.
+      Evaluate the cubic at both signs of one and one half, and take the leading
+      coefficient as its value at infinity. Reduction modulo the square of the variable
+      plus two gives a linear remainder. The two coefficients of this remainder
+      and their difference supply three more factors. Apply the transpose of interpolation
+      to the seven samples, and use the transpose of the tap transform to assemble
+      the outputs from the eight products.

@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003145
+name: >-
+  Triangular Jordan determinant of order three from the first and last diagonal
+  entries
+slug: triangular-jordan-determinant-2-products-n3-2
+summary: >-
+  Multiplying the first and last diagonal entries first can prevent an intermediate
+  overflow.
+algorithm: A002799
+file: triangular-jordan-determinant-2-products-n3-2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: Two lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 0
+    derivation: No line combines or scales values.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 2
+    derivation: The two products and the zero gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      The two products, with no multiplication by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,c$ for the diagonal entries in order. Form $p\coloneqq ac$ and
+      return $pb$. For the diagonal $(2^{80},2^{80},2^{-80})$ in binary32, the intermediate
+      product is one and the result is exactly $2^{80}$. The product $ab$ would
+      overflow.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003145.lean
+      declaration: Circuits.C003145.correct

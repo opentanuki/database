@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003326
+name: Thirteen-product truncated multiplication with two paired differences
+slug: truncated-polynomial-multiplication-two-differences-13-n6
+summary: >-
+  Two differences of products recover the linear coefficient and contribute to the
+  higher coefficients in a thirteen-product formula with forty gates.
+algorithm: A002965
+file: truncated-polynomial-multiplication-two-differences-13-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Thirteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 40
+    derivation: The 29 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 53
+    derivation: The thirteen products and the 40 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 59
+    derivation: >-
+      The thirteen products and the 40 additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      Assume that two is invertible. Write $a,b,c,d,e,f$ for the coefficient forms in ascending order. For a form $L$, let $P(L)$ denote the product of its evaluations on the two inputs. Set $S\coloneqq P(b+e)-P(e)$ and $Q\coloneqq S-P(a-b-e)+P(a-e)$. The difference $Q$ gives the coefficient of degree one.
+
+      Put $W\coloneqq P(c+d)-P(c)$, $H\coloneqq (P(b-d)+P(b+d))/2$, and $Z\coloneqq P(a)+P(c)+H$. Define $U\coloneqq P(a+b+c+d)$ and $V\coloneqq P(a-b-c+d)$. Then the coefficients of degrees two and three are $P(b-d)-Q-W+(U-V)/2$ and $(U+V)/2-Z$, respectively.
+
+      The quartic coefficient is $Z-P(b-d)-P(a-e)+P(e)$. Adding the two ordered products of $a$ and $f$ to $W+S-H$ gives the quintic coefficient, and $P(a)$ is the constant coefficient. The twenty gates before the products form the linear forms of the decomposition, and the twenty gates after them combine the thirteen products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003326.lean
+      declaration: Circuits.C003326.correct

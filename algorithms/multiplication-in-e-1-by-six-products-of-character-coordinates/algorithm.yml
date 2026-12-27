@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002859
+name: Multiplication in E(1) by six products of character coordinates
+slug: multiplication-in-e-1-by-six-products-of-character-coordinates
+summary: >-
+  The two characters multiply independently, and each radical coordinate uses the
+  characters in opposite orders.
+map: M000527
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    For an input $a$ in the basis $(1,x,g,gx)$, set $p\coloneqq a_0+a_2$, $m\coloneqq
+    a_0-a_2$, $u\coloneqq a_1+a_3$, and $v\coloneqq a_1-a_3$. Let $q,n,z,w$ be the
+    corresponding coordinates of $b$. In the transformed basis, the product has
+    coordinates $(pq,mn,pz+un,mw+vq)$. Recover the original coefficients by taking
+    half-sums and half-differences in each pair.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_1 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_2)(y_1 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_3)(y_0 - y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_5 &\coloneqq (x_1 - x_3)(y_0 + y_2),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5,\\
+    z_2 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1,\\
+    z_3 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For an input $a$ in the basis $(1,x,g,gx)$, set $p\coloneqq a_0+a_2$, $m\coloneqq
+      a_0-a_2$, $u\coloneqq a_1+a_3$, and $v\coloneqq a_1-a_3$. Let $q,n,z,w$ be
+      the corresponding coordinates of $b$. In the transformed basis, the product
+      has coordinates $(pq,mn,pz+un,mw+vq)$. Recover the original coefficients by
+      taking half-sums and half-differences in each pair.

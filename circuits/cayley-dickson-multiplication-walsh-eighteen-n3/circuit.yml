@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003317
+name: Cayley-Dickson multiplication after three doublings with 27 products
+slug: cayley-dickson-multiplication-walsh-eighteen-n3
+summary: >-
+  Eight Walsh products, one scalar correction, and eighteen products for the imaginary
+  corrections give the multiplication.
+algorithm: A002957
+file: cayley-dickson-multiplication-walsh-eighteen-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 103
+    derivation: >-
+      103 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 130
+    derivation: The 27 products and the 103 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 189
+    derivation: >-
+      The 27 products and the 103 additions and subtractions, together with 59 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates of the inputs $a$ and $b$ by the three-bit vectors,
+      and let $\oplus$ denote bitwise addition modulo two. Compute the convolution
+      $d_k\coloneqq\sum_{i\oplus j=k}a_i b_j$ using two Walsh transforms, eight
+      products, and the inverse transform. Negate $d_0$ and add $2a_0 b_0$ to it.
+      The remaining corrections subtract $2a_i b_j$ from coordinate $i\oplus j$
+      for the twenty-one ordered pairs of distinct imaginary units whose product
+      is negative in the chosen basis. A decomposition of this correction tensor
+      into eighteen terms reuses sums and differences from the transforms. The powers
+      of two in the inverse transform are distributed across the three linear maps.
+      The 56 gates before the products form the linear forms of the decomposition,
+      and the 47 gates after them combine the 27 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003317.lean
+      declaration: Circuits.C003317.correct

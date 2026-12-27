@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003206
+name: >-
+  Simultaneous matrix multiplication for one pair of order two using 15 gates at
+  depth 6
+slug: simultaneous-matrix-multiplication-seven-15-6-0-p1-q2
+summary: >-
+  A change of basis in the seven-product identity gives 15 gates at depth 6.
+algorithm: A002856
+file: simultaneous-matrix-multiplication-seven-15-6-0-p1-q2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 1
+  q: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Thirteen lines combine two terms, one gate each, and one line combines three
+      terms, two gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: The seven products and the fifteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      The seven products and the fifteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001908
+      locator: Fact 2 on page 355
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ denote the two input matrices. Choose unimodular matrices
+      $P$, $Q$, and $R$ of order two. Apply the seven-product identity to $PAQ^{-1}$
+      and $QBR^{-1}$, then multiply the result on the left by $P^{-1}$ and on the
+      right by $R$. Absorb these basis changes into the linear forms of the identity
+      and share partial sums. The depth counts the additions, subtractions, and
+      products on a longest dependency path. The eight gates before the products
+      form the linear forms of the decomposition, and the seven gates after them
+      combine the seven products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003206.lean
+      declaration: Circuits.C003206.correct

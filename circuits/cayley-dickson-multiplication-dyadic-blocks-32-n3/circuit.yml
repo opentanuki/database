@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003005
+name: >-
+  Cayley-Dickson multiplication after three doublings with thirty-two products and
+  sixty-eight dyadic gates
+slug: cayley-dickson-multiplication-dyadic-blocks-32-n3
+summary: >-
+  Four weighted quaternion formulas share linear forms across the two halves of
+  each argument and of the output.
+algorithm: A002701
+file: cayley-dickson-multiplication-dyadic-blocks-32-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 68
+    derivation: >-
+      68 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 100
+    derivation: The 32 products and the 68 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 116
+    derivation: >-
+      The 32 products and the 68 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as quaternion pairs $(a,b)$ and $(c,d)$, and let the bar
+      denote conjugation. The two output quaternions are $ac-\bar d b$ and $da+b\bar
+      c$. Use eight products for each of the four quaternion terms. In the order
+      $ac$, $da$, $b\bar c$, and $-\bar d b$, the first and second formulas carry
+      half weights on some of their products. The common sums in each quaternion
+      argument are evaluated once, and the output sums are obtained by transposing
+      a shared circuit for the two sets of output directions. Rescaling intermediate
+      quantities by powers of two absorbs the half weights into adjacent additions.
+      The 30 gates before the products form the linear forms of the decomposition,
+      and the 38 gates after them combine the 32 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003005.lean
+      declaration: Circuits.C003005.correct

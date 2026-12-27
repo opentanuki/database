@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002999
+name: Boolean semilattice multiplication by subset sums
+slug: boolean-semilattice-multiplication-by-subset-sums
+summary: Two subset transforms reduce the union product to four scalar products.
+map: M000536
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Use binary subset order for the two-element set. At each subset, the transformed
+    coordinate is the sum of the coefficients on its subsets. A union lies in a
+    given subset exactly when both factors do. Multiply the transformed inputs coordinate
+    by coordinate. Recover the output coefficients by differencing along the two
+    subset indices in turn.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_2 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 - m_0,\\
+    z_2 &= m_2 - m_0,\\
+    z_3 &= m_0 + m_3 - m_1 - m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use binary subset order for the two-element set. At each subset, the transformed
+      coordinate is the sum of the coefficients on its subsets. A union lies in
+      a given subset exactly when both factors do. Multiply the transformed inputs
+      coordinate by coordinate. Recover the output coefficients by differencing
+      along the two subset indices in turn.

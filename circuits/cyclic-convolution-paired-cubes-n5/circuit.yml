@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003267
+name: Five-point cyclic convolution by three pairs of cubes
+slug: cyclic-convolution-paired-cubes-n5
+summary: >-
+  Three pairs of symmetric products and two further products give cyclic convolution
+  in 96 operations when thirty is invertible.
+algorithm: A002911
+file: cyclic-convolution-paired-cubes-n5.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 30}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      The eight products and the 63 additions and subtractions, together with 25
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      Assume that thirty is invertible. For a vector $x$ indexed modulo five, set $s \coloneqq x_1+x_4$, $t \coloneqq x_2+x_3$, and $Z(x) \coloneqq x_0+s+t$. Define $u \coloneqq 2x_0-s$, $v \coloneqq 2x_0-t$, $m \coloneqq x_1-x_4$, and $n \coloneqq 3(x_2-x_3)$. Write $U(x) \coloneqq u$. The triples of linear forms are $L(x) \coloneqq (u+v,5v-u,9v-u)$ and $H(x) \coloneqq (m-n,5(m+n),3m+7n)$.
+
+      For inputs $a$ and $b$ and a test vector $c$, write $[F] \coloneqq F(a)F(b)F(c)$ for a linear form $F$. Index the triples from one through three and define $w \coloneqq (-11/480,-1/960,1/2880)$. Then $\sum_{i+j+k\equiv 0\pmod{5}}a_i b_j c_k = [Z]/5 + 11[U]/45 + \sum_{r=1}^3 w_r([L_r+H_r]+[L_r-H_r])$. The coefficient of $c_{-k}$ is the convolution coordinate at $k$.
+
+      Use $L_3=L_2+4v$ and $H_3=H_2-2H_1$ to form the last pair. Sums and differences of the paired products supply the even and odd parts of the output. The 46 gates before the products form the linear forms of the decomposition, and the 31 gates after them combine the eight products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003267.lean
+      declaration: Circuits.C003267.correct

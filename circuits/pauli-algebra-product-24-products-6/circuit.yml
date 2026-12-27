@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003316
+name: Pauli algebra multiplication with 24 products and 54 gates
+slug: pauli-algebra-product-24-products-6
+summary: >-
+  Two choices of the three-product complex multiplication formula allow four forms
+  to share one sum for each pair of opposite matrix entries.
+algorithm: A002956
+file: pauli-algebra-product-24-products-6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      38 lines combine two terms, one gate each, and eight lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: The 24 products and the 54 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 110
+    derivation: >-
+      The 24 products and the 54 additions and subtractions, together with 32 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with increasing subscripts denoting
+      ordered products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{13},e_{12},e_{23},e_{123},e_{2},-e_{3},-e_{1})$.
+      The first three nonscalar units satisfy the quaternion relations, and $h$
+      is a central square root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,i,-hj,-hk,-h,-hi,-j,-k)$.
+      Then $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis the Pauli algebra is
+      a split quaternion algebra over $R[H]$. For coordinates $(x,y,z,w)$ on $(1,I,J,K)$,
+      set $M(x,y,z,w)\coloneqq\begin{pmatrix}x+z&w-y\\w+y&x-z\end{pmatrix}$. Use
+      the eight entry products in the multiplication of these two matrices. For
+      factors $u+Hv$ and $s+Ht$ in the first row, set $p\coloneqq v(s-t)$, $q\coloneqq(u+v)t$,
+      and $r\coloneqq(u-v)s$. Their product is $(p+r)+H(p+q)$. In the second row,
+      set $p\coloneqq u(s-t)$, $q\coloneqq(u+v)s$, and $r\coloneqq(u-v)t$. Their
+      product is $(p+r)+H(q-p)$. The first input uses one common sum for its two
+      diagonal entries and another for its two off-diagonal entries. Each common
+      sum gives four forms by adding or subtracting twice a coordinate, up to sign.
+      Recover the coordinates of the product by halving sums and differences of
+      the resulting matrix entries. The 26 gates before the products form the linear
+      forms of the decomposition, and the 28 gates after them combine the 24 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003316.lean
+      declaration: Circuits.C003316.correct

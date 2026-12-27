@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../schemas/kernel.schema.json
+
+id: K010328
+name: kantor-double-grassmann-multiplication-n1-split-eight-avx2
+summary: >-
+  AVX2 routine that evaluates eight rows per vector in single precision and four in
+  double precision, with fused multiply-add for the weighted gates.
+implementation: I002066
+circuit: C001854
+architecture: x86_64
+instruction_sets: [avx2, fma]
+data_types: [float32, float64]
+abi_version: 3
+layout: >-
+  Each row holds the coefficients of one element in basis order, one row per
+  evaluation. The planar routine reads and writes coefficient j of row i at position
+  j * stride + i, with one stride for every input and the output.
+batched: true
+source:
+  path: kernels/kantor-double-grassmann-multiplication-n1/split-eight/avx2.c
+  manifest: kernels/kantor-double-grassmann-multiplication-n1/split-eight/implementation.yml
+notes: >-
+  Each weighted gate is one fused multiply-add instruction. Its weight is a power of
+  two, so the result matches the scalar routine unless a scaled value overflows or
+  leaves the normal range.

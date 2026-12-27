@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002838
+name: >-
+  Jordan spin factor product in dimension four with six products and a shared output
+  scale
+slug: >-
+  jordan-spin-factor-product-in-dimension-four-with-six-products-and-a-shared-output-scale
+summary: >-
+  Combining the six products before halving their sum reduces the scalar multiplications.
+map: M000482
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $(a,x)$ and $(b,y)$ for the inputs, with $x$ and $y$ vectors of length
+    three. Assume that two and three are invertible and put $t \coloneqq (1/3,2/3,2/3)$.
+    For each index $i$, use both products $(t_i a \pm x_i)(t_i b \pm y_i)$ with
+    matching signs. The difference in each pair divided by $2t_i$ yields the corresponding
+    vector entry. Since the squared entries of $t$ sum to one, a single halving
+    of the combined sum gives the scalar coordinate.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (\tfrac{1}{3}x_0 + x_1)(\tfrac{1}{3}y_0 + y_1),\\
+    m_1 &\coloneqq (\tfrac{1}{3}x_0 - x_1)(\tfrac{1}{3}y_0 - y_1),\\
+    m_2 &\coloneqq (\tfrac{2}{3}x_0 + x_2)(\tfrac{2}{3}y_0 + y_2),\\
+    m_3 &\coloneqq (\tfrac{2}{3}x_0 - x_2)(\tfrac{2}{3}y_0 - y_2),\\
+    m_4 &\coloneqq (\tfrac{2}{3}x_0 + x_3)(\tfrac{2}{3}y_0 + y_3),\\
+    m_5 &\coloneqq (\tfrac{2}{3}x_0 - x_3)(\tfrac{2}{3}y_0 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5,\\
+    z_1 &= \tfrac{3}{2}m_0 - \tfrac{3}{2}m_1,\\
+    z_2 &= \tfrac{3}{4}m_2 - \tfrac{3}{4}m_3,\\
+    z_3 &= \tfrac{3}{4}m_4 - \tfrac{3}{4}m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $(a,x)$ and $(b,y)$ for the inputs, with $x$ and $y$ vectors of length
+      three. Assume that two and three are invertible and put $t \coloneqq (1/3,2/3,2/3)$.
+      For each index $i$, use both products $(t_i a \pm x_i)(t_i b \pm y_i)$ with
+      matching signs. The difference in each pair divided by $2t_i$ yields the corresponding
+      vector entry. Since the squared entries of $t$ sum to one, a single halving
+      of the combined sum gives the scalar coordinate.

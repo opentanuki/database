@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003004
+name: Special linear bracket of order three by twenty products
+slug: special-linear-lie-bracket-20-products-n3
+summary: >-
+  A change of columns expresses the alternating trace pairing by four determinants
+  and exposes a zero sum among the forms for three of them.
+algorithm: A002700
+file: special-linear-lie-bracket-20-products-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      42 lines combine two terms, one gate each, and eight lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: The twenty products and the 58 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: >-
+      The twenty products and the 58 additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For a trace-zero matrix $a$ of order three, denote the off-diagonal entries
+      in lexicographic order by $a_0,\ldots,a_5$, and let $a_6,a_7$ be the first
+      two partial sums of the diagonal. Put $u\coloneqq(a_0,a_3,a_4)$, $v\coloneqq(a_2,a_5,a_1)$,
+      and $h\coloneqq(2a_6-a_7,2a_7-a_6,-a_6-a_7)$. For three forms let $D(x,y,z)$
+      denote the determinant whose columns are the forms and whose rows are their
+      evaluations on three matrices. With subscripts modulo three put $L_i\coloneqq
+      u_i-v_{i-1}$ and $Q_i\coloneqq h_i+L_{i-1}$. The trace pairing of the bracket
+      with the third matrix expands as $D(L_0,L_1,L_2)-\sum_i D(Q_i,u_i,-v_i)$.
+      Contract each determinant with five products, sharing a difference of products
+      between two cofactors. The forms $Q_i-u_i+v_i$ sum to zero, so two of them
+      determine the third. Collect the matrix coefficients before passing to the
+      diagonal differences, which avoids division by three. The 32 gates before
+      the products form the linear forms of the decomposition, and the 26 gates
+      after them combine the twenty products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003004.lean
+      declaration: Circuits.C003004.correct

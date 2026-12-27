@@ -899,3 +899,62 @@ class FieldConstants(unittest.TestCase):
                 with self.assertRaisesRegex(circuits.CircuitError, f"line {line}: .*{message}"):
                     circuits.parse(text)
 
+
+
+# the discrete Fourier transform of length 3 for the root ω := exp(-2πi/3) = ζ_3^2 = -1 - ζ_3
+FOURIER = """\
+input a0 a1 a2
+field Q(zeta_3)
+constant w = element(z)
+constant v = element(-1 - z)
+output o0 o1 o2
+o0 = a0 + a1 + a2
+m1 = v * a1
+m2 = w * a2
+o1 = a0 + m1 + m2
+n1 = w * a1
+n2 = v * a2
+o2 = a0 + n1 + n2
+"""
+
+
+class CyclotomicConstants(unittest.TestCase):
+    """Circuits with constants in a cyclotomic field Q(ζ_N), complex numbers such as roots of unity."""
+
+    def test_evaluation_and_costs(self):
+        program = circuits.parse(FOURIER)
+        self.assertEqual((str(program.field), program.field.modulus), ("Q(zeta_3)", (1, 1, 1)))
+        self.assertEqual(circuits.cyclotomic_polynomial(12), (1, 0, -1, 0, 1))
+        z = circuits.ZETA_BASE + 3
+        outputs = circuits.evaluate(program)
+        self.assertEqual(outputs[1], {(0,): 1, (1,): -1, (1, z): -1, (2, z): 1})
+        squares = circuits.parse(FOURIER.replace("m1 = v * a1", "t = w * a1\nm1 = w * t"))
+        self.assertEqual(circuits.evaluate(squares), outputs)
+        # the same map over Q(ζ_6), where ζ_3 = ζ_6 - 1, agrees in the common field
+        six = FOURIER.replace("Q(zeta_3)", "Q(zeta_6)").replace("element(z)", "element(z - 1)").replace(
+            "element(-1 - z)", "element(-z)")
+        self.assertEqual(circuits.disagreements(circuits.evaluate_rational(circuits.parse(six)),
+                                                circuits.evaluate_rational(program)), [])
+        conjugate = circuits.parse(FOURIER.replace("m1 = v * a1", "m1 = w * a1").replace("m2 = w * a2", "m2 = v * a2"))
+        self.assertEqual(circuits.disagreements(circuits.evaluate_rational(conjugate),
+                                                circuits.evaluate_rational(program)), [1])
+        analysis = circuits.analyze(program)
+        self.assertEqual(circuits.cost(program, analysis, OPERATIONS, TOTAL), 10)
+        circuits.check_field(program, None)
+        with self.assertRaisesRegex(circuits.CircuitError, "fixes D000001"):
+            circuits.check_field(program, {"id": "D000001", "slug": "real-numbers"})
+
+    def test_errors_name_the_line(self):
+        head = "input a\nfield Q(zeta_3)\n"
+        for text, line, message in [
+            ("input a\nfield Q(zeta_2)\noutput a\n", 2, "between 3 and 1000"),
+            ("input a\nconstant w = element(z)\noutput a\n", 2, "declare a cyclotomic field"),
+            (head + "constant w = element(z^2)\noutput a\n", 3, "of degree below 2"),
+            (head + "constant w = element(3/2)\noutput a\n", 3, "rational"),
+            (head + "constant w = gf(z)\noutput a\n", 3, "reads constant name = element"),
+            (head + "constant r = root(r^2 - 2, 1.41)\noutput a\n", 3, "no algebraic constants"),
+            (head + "constant w = element(z)\noutput y\ny = 1 / a\n", 5, "has no divisions"),
+        ]:
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(circuits.CircuitError, f"line {line}: .*{message}"):
+                    circuits.parse(text)

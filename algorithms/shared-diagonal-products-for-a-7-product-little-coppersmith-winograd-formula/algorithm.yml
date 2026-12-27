@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002718
+name: >-
+  Shared diagonal products for a 7-product little Coppersmith-Winograd formula
+slug: >-
+  shared-diagonal-products-for-a-7-product-little-coppersmith-winograd-formula
+summary: >-
+  Reuse the common scalar product and three diagonal products in the coordinate
+  sums.
+map: M000340
+tags: [bilinear-complexity]
+parameters:
+  N: 1
+  q: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For the little Coppersmith-Winograd product with $N=1$ and $q=3$ over a commutative
+    ring, write $s,t$ for the first entries and $x_i,y_i$ for the remaining coordinates,
+    where $1\le i\le 3$. Set $d\coloneqq st$ and $d_i\coloneqq x_i y_i$. The scalar
+    output is $d_1+d_2+d_3$. The product $(s+x_i)(t+y_i)$ minus $d$ and $d_i$ gives
+    $sy_i+tx_i$. Apply this identity to each of the three pairs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_5 &\coloneqq x_3\,y_3,\\
+    m_6 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    z_0 &= m_1 + m_3 + m_5,\\
+    z_1 &= m_2 - m_0 - m_1,\\
+    z_2 &= m_4 - m_0 - m_3,\\
+    z_3 &= m_6 - m_0 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For the little Coppersmith-Winograd product with $N=1$ and $q=3$ over a commutative
+      ring, write $s,t$ for the first entries and $x_i,y_i$ for the remaining coordinates,
+      where $1\le i\le 3$. Set $d\coloneqq st$ and $d_i\coloneqq x_i y_i$. The scalar
+      output is $d_1+d_2+d_3$. The product $(s+x_i)(t+y_i)$ minus $d$ and $d_i$
+      gives $sy_i+tx_i$. Apply this identity to each of the three pairs.

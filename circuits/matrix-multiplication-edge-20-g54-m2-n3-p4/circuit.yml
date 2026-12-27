@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003227
+name: >-
+  Two-by-three by three-by-four matrix multiplication on a four-cycle with 54 gates
+slug: matrix-multiplication-edge-20-g54-m2-n3-p4
+summary: >-
+  Alternate two bases of the row space around a four-cycle to compute eight entries
+  with 20 separated products and 54 gates.
+algorithm: A002875
+file: matrix-multiplication-edge-20-g54-m2-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      34 lines combine two terms, one gate each, six lines combine three terms,
+      two gates each, and two lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 74
+    derivation: The twenty products and the 54 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 74
+    derivation: >-
+      The twenty products and the 54 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assign the three coordinate directions and their alternating sum to four consecutive
+      vertices of a cycle. Each vertex and its neighbors give an integral basis
+      in which to expand the corresponding column of the right input. Pair the output
+      with a matrix of variables. Use two diagonal terms per vertex with alternating
+      bases of the two-dimensional space, and three terms per edge for the two cross
+      pairings and the diagonal corrections. Apply integral basis changes and combine
+      terms with a common factor before transposing the output calculation. The
+      28 gates before the products form the linear forms of the decomposition, and
+      the 26 gates after them combine the twenty products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003227.lean
+      declaration: Circuits.C003227.correct

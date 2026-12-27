@@ -5,7 +5,7 @@
   "description": "One claim about the complexity of a map under a specified model and measure, with independent lower and upper bounds recorded as separate results so that each keeps its own hypotheses and evidence.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "map", "model", "measure", "relation", "statement", "status", "review", "evidence"],
+  "required": ["id", "map", "model", "measure", "relation", "statement", "status", "review"],
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/resultId" },
     "map": {
@@ -118,6 +118,10 @@
   },
   "allOf": [
     { "$ref": "common.schema.json#/$defs/asymptoticRule" },
+    {
+      "if": { "properties": { "status": { "const": "established" } }, "required": ["status"] },
+      "then": { "required": ["evidence"] }
+    },
     {
       "if": { "properties": {"relation": {"enum": ["feasible", "infeasible"]}}, "required": ["relation"] },
       "then": { "properties": {"value": false} },

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C002924
+name: >-
+  Jordan multiplication of real symmetric matrices of order three with thirteen
+  products
+slug: hermitian-rank-three-jordan-product-13-products-m1
+summary: >-
+  One product of sums supplies all cross terms in the off-diagonal variables, and
+  six shifted products cancel the unwanted terms.
+algorithm: A002642
+file: hermitian-rank-three-jordan-product-13-products-m1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Thirteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      26 lines combine two terms, one gate each, and two lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 43
+    derivation: The thirteen products and the 30 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 49
+    derivation: >-
+      The thirteen products and the 30 additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For cyclic $(i,j,k)$ let $d_i$ and $x_i$ be the diagonal entry at $i$ and
+      the entry at $(j,k)$ of the first matrix, respectively. Put $b_i\coloneqq(d_j-x_j)+(d_k-x_k)$
+      and use primes for the corresponding forms of the second matrix. Compute $A_i\coloneqq
+      d_i d_i^\prime$, $X_i\coloneqq x_i x_i^\prime$, and $H\coloneqq(\sum_i x_i)(\sum_i
+      x_i^\prime)-\sum_i X_i$. The diagonal entry at $i$ is $A_i+X_j+X_k$. The entry
+      at $(j,k)$ is $(H+x_i b_i^\prime+b_i x_i^\prime)/2$, since the two shifts
+      remove the terms of $H$ containing $x_i$ or $x_i^\prime$. The sixteen gates
+      before the products form the linear forms of the decomposition, and the fourteen
+      gates after them combine the thirteen products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C002924.lean
+      declaration: Circuits.C002924.correct

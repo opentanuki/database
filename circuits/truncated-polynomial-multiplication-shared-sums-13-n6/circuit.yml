@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003343
+name: Thirteen-product truncated multiplication through two shared input sums
+slug: truncated-polynomial-multiplication-shared-sums-13-n6
+summary: >-
+  Reusing two input sums and three differences of products gives a thirteen-product
+  circuit with thirty-seven gates.
+algorithm: A002981
+file: truncated-polynomial-multiplication-shared-sums-13-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Thirteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 37
+    derivation: >-
+      28 lines combine two terms, one gate each, and three lines combine four terms,
+      three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 50
+    derivation: The thirteen products and the 37 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 63
+    derivation: >-
+      The thirteen products and the 37 additions and subtractions, together with
+      thirteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      Assume that two is invertible. Write $a,b,c,d,e,f$ for the six input coefficient forms in ascending order. For each linear form $Z$, let $P(Z)$ be the product of its two evaluations. Put $L\coloneqq b+c$, $M\coloneqq b+d$, $N\coloneqq a-d$, $X\coloneqq L+N$, and $Y\coloneqq X+2d$. Set $W\coloneqq 2L-M$, $H\coloneqq X+e-a$, and $J\coloneqq 2b-H$.
+
+      Define $R\coloneqq (P(M)-P(W))/2$, $S\coloneqq 2P(c)+R$, and $T\coloneqq P(X)+R$. Also put $U\coloneqq (P(H)-P(J))/2$ and $V\coloneqq (P(a-J)-P(X+e))/2$. The constant coefficient is $P(a)$, and the linear coefficient is $D\coloneqq -U-V$. The next three coefficients are $P(c)-P(N)+T-D$, $(P(Y)-P(X))/2-S$, and $P(M)-T-P(H)+P(X+e)$. Finally, adding the two ordered products of $a$ and $f$ to $U+S$ gives the quintic coefficient. The twenty gates before the products form the linear forms of the decomposition, and the seventeen gates after them combine the thirteen products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003343.lean
+      declaration: Circuits.C003343.correct

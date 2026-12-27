@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003229
+name: >-
+  Jordan multiplication of real symmetric matrices of order three by 18 products
+slug: hermitian-rank-three-jordan-product-18-products-m1
+summary: >-
+  Summing each complementary pair of diagonal entries before multiplication saves
+  products in the three off-diagonal coordinates.
+algorithm: A002877
+file: hermitian-rank-three-jordan-product-18-products-m1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      21 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: The eighteen products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: >-
+      The eighteen products and the 21 additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For symmetric matrices $X,Y$ of order three, let $d_i,e_i$ be their diagonal
+      entries and let $x_i\coloneqq X_{jk}$ and $y_i\coloneqq Y_{jk}$ for cyclic
+      $(i,j,k)$. Set $s_i\coloneqq x_jy_j+x_ky_k$. The diagonal entry at $i$ is
+      $d_i e_i+s_i$. The entry at $(j,k)$ is the half-sum of $(d_j+d_k)y_i+x_i(e_j+e_k)$
+      and $x_jy_k+x_ky_j$. The six gates before the products form the linear forms
+      of the decomposition, and the fifteen gates after them combine the eighteen
+      products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003229.lean
+      declaration: Circuits.C003229.correct

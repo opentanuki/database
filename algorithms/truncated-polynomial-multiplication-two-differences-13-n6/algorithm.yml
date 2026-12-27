@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002965
+name: Thirteen-product truncated multiplication with two paired differences
+slug: truncated-polynomial-multiplication-two-differences-13-n6
+summary: >-
+  Two differences of products recover the linear coefficient and contribute to the
+  higher coefficients in a thirteen-product formula with forty gates.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: |-
+    Assume that two is invertible. Write $a,b,c,d,e,f$ for the coefficient forms in ascending order. For a form $L$, let $P(L)$ denote the product of its evaluations on the two inputs. Set $S\coloneqq P(b+e)-P(e)$ and $Q\coloneqq S-P(a-b-e)+P(a-e)$. The difference $Q$ gives the coefficient of degree one.
+
+    Put $W\coloneqq P(c+d)-P(c)$, $H\coloneqq (P(b-d)+P(b+d))/2$, and $Z\coloneqq P(a)+P(c)+H$. Define $U\coloneqq P(a+b+c+d)$ and $V\coloneqq P(a-b-c+d)$. Then the coefficients of degrees two and three are $P(b-d)-Q-W+(U-V)/2$ and $(U+V)/2-Z$, respectively.
+
+    The quartic coefficient is $Z-P(b-d)-P(a-e)+P(e)$. Adding the two ordered products of $a$ and $f$ to $W+S-H$ gives the quintic coefficient, and $P(a)$ is the constant coefficient.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_2\,y_2,\\
+    m_2 &\coloneqq (x_2 + x_3)(y_2 + y_3),\\
+    m_3 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_4 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_0 + y_3 - y_1 - y_2),\\
+    m_5 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_7 &\coloneqq x_4\,y_4,\\
+    m_8 &\coloneqq (x_1 + x_4)(y_1 + y_4),\\
+    m_9 &\coloneqq (x_0 - x_1 - x_4)(y_0 - y_1 - y_4),\\
+    m_{10} &\coloneqq (x_0 - x_4)(y_0 - y_4),\\
+    m_{11} &\coloneqq x_0\,y_5,\\
+    m_{12} &\coloneqq x_5\,y_0,\\
+    z_0 &= m_0,\\
+    z_1 &= m_8 + m_{10} - m_7 - m_9,\\
+    z_2 &= m_1 + m_3 + \tfrac{1}{2}m_6 + m_7 + m_9 - m_2 - \tfrac{1}{2}m_4 - m_8 - m_{10},\\
+    z_3 &= \tfrac{1}{2}m_4 + \tfrac{1}{2}m_6 - m_0 - m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_5,\\
+    z_4 &= m_0 + m_1 + \tfrac{1}{2}m_5 + m_7 - \tfrac{1}{2}m_3 - m_{10},\\
+    z_5 &= m_2 + m_8 + m_{11} + m_{12} - m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_5 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: |-
+      Assume that two is invertible. Write $a,b,c,d,e,f$ for the coefficient forms in ascending order. For a form $L$, let $P(L)$ denote the product of its evaluations on the two inputs. Set $S\coloneqq P(b+e)-P(e)$ and $Q\coloneqq S-P(a-b-e)+P(a-e)$. The difference $Q$ gives the coefficient of degree one.
+
+      Put $W\coloneqq P(c+d)-P(c)$, $H\coloneqq (P(b-d)+P(b+d))/2$, and $Z\coloneqq P(a)+P(c)+H$. Define $U\coloneqq P(a+b+c+d)$ and $V\coloneqq P(a-b-c+d)$. Then the coefficients of degrees two and three are $P(b-d)-Q-W+(U-V)/2$ and $(U+V)/2-Z$, respectively.
+
+      The quartic coefficient is $Z-P(b-d)-P(a-e)+P(e)$. Adding the two ordered products of $a$ and $f$ to $W+S-H$ gives the quintic coefficient, and $P(a)$ is the constant coefficient.

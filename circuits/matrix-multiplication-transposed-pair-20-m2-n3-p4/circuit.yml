@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003126
+name: >-
+  Two-by-three by three-by-four matrix multiplication with 20 separated products
+slug: matrix-multiplication-transposed-pair-20-m2-n3-p4
+summary: >-
+  Transpose a three-by-two by two-by-four formula to compute all eight entries with
+  20 products over any commutative ring.
+algorithm: A002784
+file: matrix-multiplication-transposed-pair-20-m2-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      38 lines combine two terms, one gate each, six lines combine three terms,
+      two gates each, and two lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: The twenty products and the 58 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: >-
+      The twenty products and the 58 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Start with the 20-term Hopcroft-Kerr formula for a three-by-two by two-by-four
+      product. Write the factors as X and Y, and pair the result with a three-by-four
+      matrix Z by summing entrywise products. Reading the coefficients of the entries
+      of Y now gives the product of the transpose of X and Z. Apply integral elementary
+      changes of basis, and combine terms with a common factor by applying a shear
+      to one remaining factor and its inverse transpose to the other. The 32 gates
+      before the products form the linear forms of the decomposition, and the 26
+      gates after them combine the twenty products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003126.lean
+      declaration: Circuits.C003126.correct

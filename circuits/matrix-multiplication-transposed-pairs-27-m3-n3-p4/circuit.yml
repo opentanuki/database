@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003161
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 27 quadratic products
+slug: matrix-multiplication-transposed-pairs-27-m3-n3-p4
+summary: >-
+  Three products of off-diagonal entries of the first matrix supply common corrections
+  for all four columns.
+algorithm: A002814
+file: matrix-multiplication-transposed-pairs-27-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      36 lines combine two terms, one gate each, and 24 lines combine three terms,
+      two gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 111
+    derivation: The 27 products and the 84 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 111
+    derivation: >-
+      The 27 products and the 84 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: >-
+        Algorithm 1 and Theorem 1 in Section 2.1 of arXiv:1904.07683v2, applied
+        to the transposed product with n = 4
+  - role: construction
+    derivation: >-
+      Let $A$ be the square matrix and $x$ a column of the second matrix. For distinct
+      indices $i,j$, set $h_{ij}\coloneqq x_i+A_{ij}$ and $z_{ij}\coloneqq h_{ij}h_{ji}-A_{ij}A_{ji}$.
+      For each row $i$, with remaining indices $j,k$, the output is $x_i(A_{ii}-h_{ji}-h_{ki})+z_{ij}+z_{ik}$.
+      This applies the three-column construction to the transposed product. The
+      three correction products are common to the four columns, and each column
+      needs six additional products.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003161.lean
+      declaration: Circuits.C003161.correct

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003300
+name: >-
+  Two-by-four by four-by-four matrix multiplication with 26 products and a reversed
+  trace sum
+slug: matrix-multiplication-reversed-sums-26-m2-n4-p4
+summary: >-
+  Reverse a trace decomposition after changing bases and reuse signed partial sums
+  for the 26 products.
+algorithm: A002941
+file: matrix-multiplication-reversed-sums-26-m2-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 81
+    derivation: 81 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 107
+    derivation: The 26 products and the 81 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 107
+    derivation: >-
+      The 26 products and the 81 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001975
+      locator: >-
+        Results repository linked on page 7, schemes/results/ZT/2x4x4_m26_ZT.json
+  - role: construction
+    derivation: >-
+      For the trilinear form $\operatorname{tr}(XYZ)$, let $(A,B,C)$ be the coefficient
+      matrices of one term in cyclic order. Let $P$ take $(x,y)$ to $(y,x+y)$. On
+      four coordinates $(u,v,w,z)$ let $Q$ return $(v,z,w,u-v)$ and let $W$ return
+      $(u-v,w-z,u,z)$. Replace each triple by $(PAQ^{\mathsf T},Q^{-\mathsf T}BW^{-1},WCP^{-1})$,
+      then transpose all three factors and reverse their order. The two input networks
+      take 18 and 27 additions, and the output sums take 36. The 45 gates before
+      the products form the linear forms of the decomposition, and the 36 gates
+      after them combine the 26 products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003300.lean
+      declaration: Circuits.C003300.correct

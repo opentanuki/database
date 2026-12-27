@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003175
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 29 separated products
+slug: matrix-multiplication-integral-bases-29-m3-n3-p4
+summary: >-
+  A signed decomposition uses 21 additions or subtractions in the first input, 25
+  in the second, and 42 to recover the outputs.
+algorithm: A002827
+file: matrix-multiplication-integral-bases-29-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      Each of the 29 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 88
+    derivation: 88 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 117
+    derivation: The 29 products and the 88 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 117
+    derivation: >-
+      The 29 products and the 88 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000545
+      locator: >-
+        Table 1, row 13, page 1975 of the Russian edition, for the 29-product construction
+  - role: construction
+    derivation: >-
+      Start from the 29-product decomposition for the format $(3,3,4)$ and change
+      integral bases in the three index spaces. When two terms share a linear form,
+      adding one second factor to the other and subtracting the corresponding output
+      vector preserves their sum. Compute the distinct input forms using common
+      subsums, then transpose a linear circuit for the output factors. The resulting
+      circuit uses only coefficients in $\{1,-1\}$ and works over every commutative
+      ring. The 46 gates before the products form the linear forms of the decomposition,
+      and the 42 gates after them combine the 29 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003175.lean
+      declaration: Circuits.C003175.correct

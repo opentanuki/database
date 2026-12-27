@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002854
+name: Five-point cyclic convolution from signed linear forms
+slug: five-point-cyclic-convolution-from-signed-linear-forms
+summary: >-
+  Six products of coordinate differences and five other symmetric products give
+  the convolution with eleven products and thirty-eight additions or subtractions.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: |-
+    Write the two inputs as a and b, with indices from zero through four. Define P_ij := (a_i-a_j)(b_i-b_j). For each input x, put L(x) := x_1-x_2+x_3-x_4, M(x) := x_0-x_2+x_3-x_4, and T(x) := x_0+x_1-x_2-x_4. Also set C(x) := T(x)+x_3 and D(x) := x_2+x_4.
+
+    Let H := C(a)C(b)+D(a)D(b). Compute U := H-M(a)M(b)-L(a)L(b), V := H-T(a)T(b), and W := U+P_34. In cyclic order the coordinates are W+P_01-P_14, W+P_23-P_24, U+P_23+P_01-P_02, V+P_14-L(a)L(b), and V+P_02-M(a)M(b).
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_2 - x_3)(y_2 - y_3),\\
+    m_1 &\coloneqq (x_1 - x_4)(y_1 - y_4),\\
+    m_2 &\coloneqq (x_1 + x_3 - x_2 - x_4)(y_1 + y_3 - y_2 - y_4),\\
+    m_3 &\coloneqq (x_3 - x_4)(y_3 - y_4),\\
+    m_4 &\coloneqq (x_0 + x_3 - x_2 - x_4)(y_0 + y_3 - y_2 - y_4),\\
+    m_5 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_6 &\coloneqq (x_2 - x_4)(y_2 - y_4),\\
+    m_7 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_8 &\coloneqq (x_0 + x_1 - x_2 - x_4)(y_0 + y_1 - y_2 - y_4),\\
+    m_9 &\coloneqq (x_0 + x_1 + x_3 - x_2 - x_4)(y_0 + y_1 + y_3 - y_2 - y_4),\\
+    m_{10} &\coloneqq (x_2 + x_4)(y_2 + y_4),\\
+    z_0 &= m_3 + m_7 + m_9 + m_{10} - m_1 - m_2 - m_4,\\
+    z_1 &= m_0 + m_3 + m_9 + m_{10} - m_2 - m_4 - m_6,\\
+    z_2 &= m_0 + m_7 + m_9 + m_{10} - m_2 - m_4 - m_5,\\
+    z_3 &= m_1 + m_9 + m_{10} - m_2 - m_8,\\
+    z_4 &= m_5 + m_9 + m_{10} - m_4 - m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: |-
+      Write the two inputs as a and b, with indices from zero through four. Define P_ij := (a_i-a_j)(b_i-b_j). For each input x, put L(x) := x_1-x_2+x_3-x_4, M(x) := x_0-x_2+x_3-x_4, and T(x) := x_0+x_1-x_2-x_4. Also set C(x) := T(x)+x_3 and D(x) := x_2+x_4.
+
+      Let H := C(a)C(b)+D(a)D(b). Compute U := H-M(a)M(b)-L(a)L(b), V := H-T(a)T(b), and W := U+P_34. In cyclic order the coordinates are W+P_01-P_14, W+P_23-P_24, U+P_23+P_01-P_02, V+P_14-L(a)L(b), and V+P_02-M(a)M(b).

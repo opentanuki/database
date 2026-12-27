@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003362
+name: Eight-product truncated squaring with a shared half-sum
+slug: truncated-polynomial-squaring-shared-half-sum-8-n6
+summary: >-
+  A half-sum of two products contributes to both the quadratic and quartic coefficients
+  in a formula with forty-two operations when six is invertible.
+algorithm: A002997
+file: truncated-polynomial-squaring-shared-half-sum-8-n6.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      The eight products and the 25 additions and subtractions, together with nine
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      Assume that six is invertible. Denote the input coefficients by $a,b,c,d,e,f$ in ascending order, and let $y_i$ be the coefficient of degree $i$ in the square. Set $y_0\coloneqq a^2$, $y_1\coloneqq 2ab$, and $Q\coloneqq c(e/2-c)$. For $s\in\{1,-1\}$, put
+      $H_s\coloneqq (2a+c/2+sb)(e+2sd)$, $L_s\coloneqq a+c+sb$, and $K_s\coloneqq L_s(e+sd-3L_s/2)$.
+
+      Define $U\coloneqq(H_1+H_{-1})/2$ and $V\coloneqq H_1-H_{-1}$. The two highest coefficients are $y_4=U-Q$ and $y_5=V+2a(f-4d)$. The middle coefficients are $y_2=(U-K_1-K_{-1})/3+Q-y_0$ and $y_3=(V-K_1+K_{-1})/3-y_1$. The same values of $e+sd$ also enter $H_s$ after a further addition of $sd$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003362.lean
+      declaration: Circuits.C003362.correct

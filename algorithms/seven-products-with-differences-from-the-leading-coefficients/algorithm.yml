@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002908
+name: Seven products with differences from the leading coefficients
+slug: seven-products-with-differences-from-the-leading-coefficients
+summary: >-
+  Computing the two lowest cross terms separately leaves two products of differences
+  that share the sum of the upper diagonal products.
+map: M001365
+tags: [bilinear-complexity]
+parameters:
+  w: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Number the coefficients of both inputs from zero in increasing order of degree.
+    Put $p_i \coloneqq a_i b_i$ and $s \coloneqq p_1+p_2$. For $i=0,1$, compute
+    $q_i \coloneqq (a_i-a_2)(b_i-b_2)$. The middle three outputs are $a_0b_1+a_1b_0$,
+    $s+(p_0-q_0)$, and $s-q_1$. The outer two outputs are $p_0$ and $p_2$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq x_0\,y_1,\\
+    m_4 &\coloneqq x_1\,y_0,\\
+    m_5 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_6 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    z_0 &= m_0,\\
+    z_1 &= m_3 + m_4,\\
+    z_2 &= m_0 + m_1 + m_2 - m_6,\\
+    z_3 &= m_1 + m_2 - m_5,\\
+    z_4 &= m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the coefficients of both inputs from zero in increasing order of degree.
+      Put $p_i \coloneqq a_i b_i$ and $s \coloneqq p_1+p_2$. For $i=0,1$, compute
+      $q_i \coloneqq (a_i-a_2)(b_i-b_2)$. The middle three outputs are $a_0b_1+a_1b_0$,
+      $s+(p_0-q_0)$, and $s-q_1$. The outer two outputs are $p_0$ and $p_2$.

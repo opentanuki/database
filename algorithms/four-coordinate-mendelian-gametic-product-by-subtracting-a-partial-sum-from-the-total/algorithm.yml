@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002717
+name: >-
+  Four-coordinate Mendelian gametic product by subtracting a partial sum from the
+  total
+slug: >-
+  four-coordinate-mendelian-gametic-product-by-subtracting-a-partial-sum-from-the-total
+summary: >-
+  Compute the product of the two weights and subtract the outputs in the same pairs
+  used to form the weights.
+map: M000503
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $a$ and $b$ be the input vectors, and let $A\coloneqq\sum_i a_i$ and $B\coloneqq\sum_i
+    b_i$. Each coordinate $x_i$ of the product is $(a_iB+Ab_i)/2$. Group indices
+    zero and two together in both input sums, and use the same grouping for the
+    remaining pair. After computing the first three coordinates, subtract $x_0+x_2$
+    from $AB$ to get $x_1+x_3$. A final subtraction gives $x_3$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq x_0(y_0 + y_1 + y_2 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3)y_0,\\
+    m_3 &\coloneqq x_1(y_0 + y_1 + y_2 + y_3),\\
+    m_4 &\coloneqq (x_0 + x_1 + x_2 + x_3)y_1,\\
+    m_5 &\coloneqq x_2(y_0 + y_1 + y_2 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_2 + x_3)y_2,\\
+    z_0 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_2,\\
+    z_1 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4,\\
+    z_2 &= \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6,\\
+    z_3 &= m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a$ and $b$ be the input vectors, and let $A\coloneqq\sum_i a_i$ and $B\coloneqq\sum_i
+      b_i$. Each coordinate $x_i$ of the product is $(a_iB+Ab_i)/2$. Group indices
+      zero and two together in both input sums, and use the same grouping for the
+      remaining pair. After computing the first three coordinates, subtract $x_0+x_2$
+      from $AB$ to get $x_1+x_3$. A final subtraction gives $x_3$.

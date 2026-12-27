@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003178
+name: Cyclic convolution inverse with 42 products for n = 6
+slug: cyclic-convolution-inverse-42-products-n6
+summary: In all 42 products and 72 operations in all.
+algorithm: A002659
+file: cyclic-convolution-inverse-42-products-n6.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+parameters:
+  n: 6
+nonvanishing:
+  polynomials:
+    - >-
+      ((a0 + a3)^3 + (a4 + a1)^3 + (a2 + a5)^3 - 3*(a0 + a3)*(a4 + a1)*(a2 + a5))
+      * ((a0 - a3)^3 + (a4 - a1)^3 + (a2 - a5)^3 - 3*(a0 - a3)*(a4 - a1)*(a2 - a5))
+  description: The determinant of the circulant matrix of the input is invertible.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 72
+    derivation: The 42 products, the 29 gates, and the reciprocal.
+evidence:
+  - role: construction
+    derivation: >-
+      Order the indices by parity and by their residues modulo three. The circulant
+      matrix then has identical diagonal blocks and identical off-diagonal blocks.
+      The difference of the squared blocks is a three-by-three circulant matrix.
+      Its determinant gives the denominator, and its cofactors give the first column
+      of the original adjugate after multiplication by the diagonal and negated
+      off-diagonal blocks.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003178.lean
+      declaration: Circuits.C003178.correct

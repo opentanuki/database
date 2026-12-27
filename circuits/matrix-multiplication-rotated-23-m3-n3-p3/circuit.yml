@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003341
+name: >-
+  Three-by-three matrix multiplication by cyclic rotation of a 23-product decomposition
+slug: matrix-multiplication-rotated-23-m3-n3-p3
+summary: >-
+  Rotate the three factors of the trace form and share intermediate sums in all
+  three factors.
+algorithm: A002979
+file: matrix-multiplication-rotated-23-m3-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 55
+    derivation: 55 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: The 23 products and the 55 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: >-
+      The 23 products and the 55 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001980
+      locator: Appendix A, pages 8-10 of arXiv:2610.27451v1
+  - role: construction
+    derivation: >-
+      Write the matrix product as a trilinear form by pairing the output with a
+      third matrix under the trace. Rotate the signed cn122 decomposition in Appendix
+      A of Sidebottom so that the former output factor supplies the first input
+      forms. The two inputs use 14 and 13 additions, respectively. Transposing the
+      third linear circuit then combines the products in 28 additions. The 27 gates
+      before the products form the linear forms of the decomposition, and the 28
+      gates after them combine the 23 products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003341.lean
+      declaration: Circuits.C003341.correct

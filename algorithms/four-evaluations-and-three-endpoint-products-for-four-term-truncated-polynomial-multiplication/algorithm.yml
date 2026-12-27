@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A002720
+name: >-
+  Four evaluations and three endpoint products for four-term truncated polynomial
+  multiplication
+slug: >-
+  four-evaluations-and-three-endpoint-products-for-four-term-truncated-polynomial-multiplication
+summary: >-
+  When six is invertible, evaluate two quadratic polynomials at four small integers
+  and recover the coefficients with three endpoint products.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $t$ be an indeterminate. For the first three coefficients $(a,b,c)$ of an
+    input, define $L(t)\coloneqq (t^2-1)a+tb+c$. Write $H(t)$ for the product of
+    these polynomials for the two inputs. Set $P\coloneqq H(1)$, $Q\coloneqq H(-1)/3$,
+    $R\coloneqq H(0)/2$, and $S\coloneqq H(2)/6$. The factors of $S$ reuse the scaled
+    input differences in $Q$ and $R$. Write $p$ for the product of the constant
+    coefficients. Set $T\coloneqq R-Q$, $Y\coloneqq (P-Q)/2$, and $W\coloneqq p+Y-T$.
+    The first three coefficients in increasing degree are $p$, $S-W-p$, and $W-T$.
+    For the degree-three coefficient, add $Y-Q$ to the two products of a constant
+    coefficient with the degree-three coefficient of the opposite input.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_1 &\coloneqq (x_2 - x_1)(\tfrac{1}{3}y_2 - \tfrac{1}{3}y_1),\\
+    m_2 &\coloneqq (\tfrac{1}{2}x_2 - \tfrac{1}{2}x_0)(y_2 - y_0),\\
+    m_3 &\coloneqq (\tfrac{3}{2}x_0 + x_1 + \tfrac{1}{2}x_2)(y_0 + \tfrac{2}{3}y_1 + \tfrac{1}{3}y_2),\\
+    m_4 &\coloneqq x_0\,y_0,\\
+    m_5 &\coloneqq x_0\,y_3,\\
+    m_6 &\coloneqq x_3\,y_0,\\
+    z_0 &= m_4,\\
+    z_1 &= m_2 + m_3 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - 2m_4,\\
+    z_2 &= \tfrac{1}{2}m_0 + \tfrac{3}{2}m_1 + m_4 - 2m_2,\\
+    z_3 &= \tfrac{1}{2}m_0 + m_5 + m_6 - \tfrac{3}{2}m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $t$ be an indeterminate. For the first three coefficients $(a,b,c)$ of
+      an input, define $L(t)\coloneqq (t^2-1)a+tb+c$. Write $H(t)$ for the product
+      of these polynomials for the two inputs. Set $P\coloneqq H(1)$, $Q\coloneqq
+      H(-1)/3$, $R\coloneqq H(0)/2$, and $S\coloneqq H(2)/6$. The factors of $S$
+      reuse the scaled input differences in $Q$ and $R$. Write $p$ for the product
+      of the constant coefficients. Set $T\coloneqq R-Q$, $Y\coloneqq (P-Q)/2$,
+      and $W\coloneqq p+Y-T$. The first three coefficients in increasing degree
+      are $p$, $S-W-p$, and $W-T$. For the degree-three coefficient, add $Y-Q$ to
+      the two products of a constant coefficient with the degree-three coefficient
+      of the opposite input.

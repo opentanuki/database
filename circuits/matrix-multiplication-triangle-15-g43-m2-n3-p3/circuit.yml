@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003172
+name: >-
+  Two-by-three by three-by-three matrix multiplication with 15 products and 43 linear
+  gates
+slug: matrix-multiplication-triangle-15-g43-m2-n3-p3
+summary: >-
+  A choice of intermediate sums lowers the cost of a triangle of coupled pairings
+  to 43 additions and subtractions.
+algorithm: A002825
+file: matrix-multiplication-triangle-15-g43-m2-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Fifteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 43
+    derivation: The 33 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 58
+    derivation: The fifteen products and the 43 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      The fifteen products and the 43 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Pair the output matrix with a two-by-three matrix of variables. For each inner
+      index, choose two of the forms x, y, and x + y on the two input rows, omitting
+      a different form at each index. Use the dual forms at the corresponding output
+      column. Six products handle the three diagonal pairings, and each of the three
+      edges contributes three products for its two cross pairings and the diagonal
+      corrections. Apply integer changes of basis and reuse partial sums that produce
+      several of the required linear forms. The 23 gates before the products form
+      the linear forms of the decomposition, and the twenty gates after them combine
+      the fifteen products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003172.lean
+      declaration: Circuits.C003172.correct

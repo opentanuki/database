@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003337
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 26 products by shifting
+  columns
+slug: matrix-multiplication-shift-columns-26-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 26 products and 45 additions or subtractions.
+algorithm: A002975
+file: matrix-multiplication-shift-columns-26-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 45
+    derivation: 45 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 71
+    derivation: The 26 products and the 45 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 71
+    derivation: >-
+      The 26 products and the 45 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Apply the shifts to the first 5 columns and add the contributions of the third
+      coordinate directly.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003337.lean
+      declaration: Circuits.C003337.correct

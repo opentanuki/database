@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003164
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 25 products by integral
+  changes of basis
+slug: matrix-multiplication-compressed-cycle-69-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 25 products and 69 additions or subtractions.
+algorithm: A002817
+file: matrix-multiplication-compressed-cycle-69-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 69
+    derivation: 69 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: The 25 products and the 69 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: >-
+      The 25 products and the 69 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The signed factors require 16 additions or subtractions on the first matrix
+      and 21 on the second. Transposing a circuit with 17 linear gates for the factors
+      on the ten dual variables combines the products in 32 additions or subtractions.
+      The 37 gates before the products form the linear forms of the decomposition,
+      and the 32 gates after them combine the 25 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003164.lean
+      declaration: Circuits.C003164.correct
