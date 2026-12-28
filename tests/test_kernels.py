@@ -64,6 +64,14 @@ class KernelAgreementTest(unittest.TestCase):
     def test_agreement(self):
         self.assertEqual(self.compare(), [])
 
+    def test_incremental_manifest_agreement(self):
+        entries = [("kernels/square/direct", self.manifest)]
+        added = {"I000001", "K000001", "K000002"}
+        self.assertEqual(kernels.compare(self.records, self.root, entries=entries, added=added), [])
+        self.assertEqual(kernels.compare(self.records, self.root, entries=[], added=set()), [])
+        self.assertTrue(kernels.compare(self.records, self.root, entries=[], added=added))
+        self.assertTrue(kernels.compare(self.records, self.root, entries=entries, added=set()))
+
     def test_manifest_without_records(self):
         self.manifest["placeholder_references"] = True
         self.assertDisagreement("placeholder references")

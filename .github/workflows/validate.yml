@@ -3,6 +3,7 @@ name: Catalogue validation
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,7 +12,7 @@ jobs:
   validate:
     name: Lint and test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -27,10 +28,30 @@ jobs:
         id: install
         run: python -m pip install -r requirements.txt
 
-      - name: Lint catalogue
-        run: python -m tools.lint --strict --status
+      - name: Restore a previous validation checkpoint
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/catalogue.sqlite3
+          key: catalogue-v1-${{ github.sha }}
+          restore-keys: |
+            catalogue-v1-
 
-      - name: Run all tests
-        # Keep test failures visible even when the linter also reports errors.
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - name: Validate catalogue
+        id: catalogue
+        env:
+          TANUKI_VALIDATION_CACHE: ${{ runner.temp }}/catalogue.sqlite3
+        run: python -m tools.lint --strict
+
+      - name: Run tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.catalogue.outputs.data_only != 'true' }}
+        env:
+          TANUKI_VALIDATION_CACHE: ${{ runner.temp }}/catalogue.sqlite3
         run: python -m unittest discover -s tests -v
+
+      - name: Save the successful main checkpoint
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/catalogue.sqlite3
+          key: catalogue-v1-${{ github.sha }}

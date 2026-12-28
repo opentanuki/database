@@ -44,9 +44,10 @@ def passed_targets(verification):
                 break
 
 
-def release_results(results, verifications):
+def release_results(results, verifications, *, passed=None, known=()):
     """Return established results with an exact match between the citation and the audit."""
-    passed = defaultdict(lambda: defaultdict(set))
+    if passed is None:
+        passed = defaultdict(lambda: defaultdict(set))
     for verification in verifications:
         for target, proof in passed_targets(verification):
             passed[target][proof].add(verification["id"])
@@ -69,7 +70,7 @@ def release_results(results, verifications):
             visible[key] = dict(result, evidence=evidence)
     while True:
         removed = [key for key, result in visible.items()
-                   if any(dependency not in visible for dependency in result.get("dependencies", []))]
+                   if any(dependency not in visible and dependency not in known for dependency in result.get("dependencies", []))]
         if not removed:
             return visible
         for key in removed:

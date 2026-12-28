@@ -42,9 +42,46 @@ A missing or invalid record causes further errors wherever it is referenced, so
 the quickest way through a long report is to fix the first error in each record
 and rerun the linter.
 
-GitHub Actions runs the strict linter and the tests on every push and pull
-request, and a run succeeds only when both pass, with the tests running even
-after the linter fails, so that both sets of failures are reported together.
+## Rolling validation
+
+The first run creates a private SQLite checkpoint of checked records. The usual
+command uses it automatically. Both the database and the API can share the same
+checkpoint for the same sources. Keep it outside the checkout, in a directory
+writable only by the publisher. Never restore a checkpoint supplied by a contributor.
+
+```sh
+export TANUKI_VALIDATION_CACHE="$HOME/.cache/opentanuki/catalogue.sqlite3"
+python -m tools.lint --strict --full
+# After adding a batch of files
+python -m tools.lint --strict --append-only
+```
+
+The default location is under the user cache directory, keyed by checkout path.
+An explicit `--cache` overrides the environment. `--append-only` fails if a compatible
+checkpoint is unavailable. Omitting both switches allows an automatic full audit
+when the baseline is absent or invalidated. `--full` deliberately checks everything.
+Existing warnings remain visible and fail strict mode. Failed batches never
+advance the checkpoint.
+
+Add new records in new files, including fresh verification IDs for new proof
+batches. Finish authoring and pinning a batch before validating it. Run
+`tools.verify_release` with a repeated `--target` for the new IDs when creating
+verification evidence. Its Lean replay cache is separate from catalogue validation.
+Editing an earlier claim, extending an old verification in place, removing a
+file, changing rules or adding scalar domains requires a fresh audit.
+
+The checker looks up prior IDs, slugs, problem scopes and cached circuit values.
+It applies schemas and record checks only to the added rows. Earlier references
+cannot point into an unseen batch, so cycles through new IDs must be inside the
+batch. Versioned replacement links are grouped by ID across versions. New
+verifications must also respect existing external citations. New circuit
+evaluations are compared with cached peers for the same map. File inventory,
+loading the index, and optional overview generation still depend on catalogue size.
+
+CI restores a checkpoint and runs strict validation. A data-only append with
+a compatible checkpoint skips the repository-wide tests. Other changes run
+the suite. A manual workflow dispatch audits the checkout from scratch.
+Only successful runs on the main branch save checkpoints.
 
 The kernel and implementation records can also be compared with the manifests
 of the kernels repository. With a checkout of that repository beside this one,

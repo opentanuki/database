@@ -106,12 +106,13 @@ def identification_errors(mapping, item, records):
     return errors
 
 
-def check(records):
+def check(records, selected=None):
     """Pairs of map identifiers and messages for every inconsistent isomorphic-to relationship."""
     declared = {}
     problems = []
     for key, mapping in sorted((k, v) for k, v in records.items()
-                               if isinstance(k, str) and k.startswith("M") and k[1:].isdigit()):
+                               if isinstance(k, str) and k.startswith("M") and k[1:].isdigit()
+                               and (selected is None or k in selected)):
         for item in mapping.get("relationships", []):
             if item["type"] != "isomorphic-to" or item["map"] == key or item["map"] not in records:
                 continue

@@ -48,14 +48,16 @@ def repository_references(records):
             and item.get("repository", {}).get("url", "").rstrip("/") == REPOSITORY}
 
 
-def compare(records, kernels):
+def compare(records, kernels, *, entries=None, added=None):
     """Return every disagreement between the manifests and the records."""
     errors = []
     sources = repository_references(records)
     listed_implementations, listed_kernels = set(), set()
-    for directory, manifest in manifests(kernels):
+    for directory, manifest in (manifests(kernels) if entries is None else entries):
         where = f"{directory}/implementation.yml"
         iid = manifest["id"]
+        if added is not None and iid not in added:
+            errors.append(f"{where}: expected a new implementation, found {iid}")
         listed_implementations.add(iid)
         if manifest.get("placeholder_references"):
             errors.append(f"{where}: placeholder references")
@@ -77,6 +79,8 @@ def compare(records, kernels):
             errors.append(f"{iid}: data types differ from {where}")
         for backend, variant in manifest["variants"].items():
             kid = variant["kernel"]
+            if added is not None and kid not in added:
+                errors.append(f"{where}: expected a new kernel, found {kid}")
             listed_kernels.add(kid)
             kernel = records.get(kid)
             if kernel is None:
@@ -106,6 +110,8 @@ def compare(records, kernels):
                 if actual[field] != value:
                     errors.append(f"{kid}: {field} {actual[field]} differs from {value} in {where}")
     for key, item in sorted(records.items()):
+        if added is not None and key not in added:
+            continue
         if key.startswith("K") and key not in listed_kernels:
             errors.append(f"{key}: no manifest lists this kernel")
         if (key.startswith("I") and item.get("source", {}).get("reference") in sources

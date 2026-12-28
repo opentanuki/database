@@ -29,7 +29,7 @@ KINDS = sorted(SCHEMAS.keys() - {"common", "straight-line-program"})
 VERSIONED = {"model", "measure"}
 
 
-class Loader(yaml.SafeLoader):
+class Loader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
     """Reject duplicate keys before later values can overwrite earlier assertions."""
 
     def construct_mapping(self, node, deep=False):
@@ -65,18 +65,21 @@ def data_files(root):
         for name in sorted(names):
             path = base / name
             relative = path.relative_to(root)
-            # circuit programs are text files, which a circuit record must claim
-            program = path.suffix == ".txt" and relative.parts[0] == "circuits"
-            if path.suffix.lower() not in {".yaml", ".yml", ".json"} and not program:
-                continue
-            if relative == Path("vocabulary/terms.yml"):
-                continue
-            if (relative.parent == Path("schemas") and name.endswith(".schema.json")
-                    and name.removesuffix(".schema.json") in SCHEMAS):
-                continue
-            if relative.parent == Path(".github/workflows") and path.suffix in {".yaml", ".yml"}:
-                continue
-            yield path
+            if is_data_path(relative):
+                yield path
+
+
+def is_data_path(relative):
+    if relative.suffix == ".txt" and relative.parts[0] == "circuits":
+        return True
+    if relative.suffix.lower() not in {".yaml", ".yml", ".json"}:
+        return False
+    if relative == Path("vocabulary/terms.yml"):
+        return False
+    if (relative.parent == Path("schemas") and relative.name.endswith(".schema.json")
+            and relative.name.removesuffix(".schema.json") in SCHEMAS):
+        return False
+    return not (relative.parent == Path(".github/workflows") and relative.suffix in {".yaml", ".yml"})
 
 
 DIRECTORIES = {kind: kind + "s" for kind in KINDS}
@@ -212,6 +215,8 @@ def map_reference(mapping, context):
         return None
     path = context["sources"][mapping["id"]][1]
     try:
+        if mapping["id"] in context.get("trusted", ()):
+            return circuits.evaluate_slp(load(local_file(path, definition["file"])))
         return circuits.evaluate_slp(program(definition, path))
     except circuits.TooLarge:
         return None
@@ -431,14 +436,17 @@ def formalized(record):
     return any(item["role"] == "formalization" for item in record.get("evidence", []))
 
 
-def circuit_agreement(found):
+def circuit_agreement(found, peers=()):
     """Every two circuits for the same map and parameters compute the same rational functions over a common
     characteristic, wherever the equations of both input domains hold."""
     errors = {}
-    keys = sorted(found)
-    for i, a in enumerate(keys):
-        for b in keys[:i]:
-            x, y = found[a], found[b]
+    groups = {}
+    for b, y in peers:
+        groups.setdefault((y["map"], y["parameters"]), []).append((b, y))
+    for a in sorted(found):
+        x = found[a]
+        group = groups.setdefault((x["map"], x["parameters"]), [])
+        for b, y in group:
             if x["map"] != y["map"] or x["parameters"] != y["parameters"] or len(x["outputs"]) != len(y["outputs"]):
                 continue
             moduli = {x["modulus"], y["modulus"]} - {0}
@@ -453,6 +461,7 @@ def circuit_agreement(found):
                 continue
             if wrong and a not in errors:
                 errors[a] = f"The outputs {', '.join(wrong)} differ from those of {b}, which computes the same map"
+        group.append((a, x))
     return errors
 
 
@@ -623,14 +632,29 @@ def error_text(error):
 ERRORS = (ValidationError, ValueError, KeyError, TypeError, OSError, yaml.YAMLError, RecursionError)
 
 
-def lint(root=ROOT):
-    """Return the record index, errors and vocabulary warnings for a checkout."""
+def lint(root=ROOT, *, cache=None, full=False):
+    """Use the shared checkpoint for this checkout. Isolated fixtures default to an audit."""
+    from .incremental import default_cache, validate as validate_batch
+    if cache is None and Path(root).resolve() != ROOT:
+        return check_batch(root)
+    batch = validate_batch(root, cache or default_cache(ROOT), full=full)
+    return batch.records, batch.errors, batch.warnings
+
+
+def check_batch(root, *, batch=None):
+    """Validate new rows in the combined index. Without a baseline every row is new."""
     root = Path(root).resolve()
-    records, sources, slugs = {}, {}, {}
-    errors, warnings = [], []
+    from .incremental import Batch
+    if batch is None:
+        batch = Batch()
+    records, sources = batch.records, batch.sources
+    slugs = {(sources[k][0], row["slug"]): row["id"] for k, row in records.items() if "slug" in row}
+    errors, warnings = [], batch.warnings
     auxiliary = set()
     claimed = set()
-    for path in sorted(data_files(root)):
+    inputs = data_files(root) if batch.paths is None else (
+        p for p in batch.paths if is_data_path(p.relative_to(root)))
+    for path in sorted(inputs):
         relative = path.relative_to(root)
         kind = record_type(relative) if path.suffix != ".txt" else None
         if not kind:
@@ -650,6 +674,7 @@ def lint(root=ROOT):
                 slug = (kind, record["slug"])
                 require(slugs.setdefault(slug, record["id"]) == record["id"], f"Duplicate slug {slug[1]}")
             records[key], sources[key] = record, (kind, path)
+            batch.added.add(key)
             check_path(kind, relative, record)
             claimed.update(attachments(record, path))
         except ERRORS as error:
@@ -666,23 +691,39 @@ def lint(root=ROOT):
             questions.setdefault(problem_scope(item), set()).add(key)
     try:
         terms = load((root if (root / "vocabulary/terms.yml").is_file() else ROOT) / "vocabulary/terms.yml")
-        reviews = terms.get("disjoint_conditions", {})
-        require(isinstance(reviews, dict), "Expected disjoint conditions grouped by object slug")
-        if (root / "vocabulary/terms.yml").is_file():
-            for slug in reviews:
-                require(("object", slug) in slugs, f"Disjointness review for unknown object {slug}")
-        for name, definition in (("parameter_types", "parameterType"), ("scalar_types", "scalarType")):
-            require(terms[name] == SCHEMAS["common"]["$defs"][definition]["enum"], f"Outdated {name}")
-        gates = SCHEMAS["straight-line-program"]["$defs"]["gate"]["properties"]["op"]["enum"]
-        require(sorted(terms["gate_operations"]) == sorted(gates), "Outdated gate_operations")
-        require(sorted(terms["operation_classes"]) == sorted(OPERATION_CLASSES), "Outdated operation_classes")
-        predicates = SCHEMAS["common"]["$defs"]["assumption"]["properties"]["predicate"]["enum"]
-        require(terms["predicates"] == predicates, "Outdated predicates")
+        if not batch.previous:
+            reviews = terms.get("disjoint_conditions", {})
+            require(isinstance(reviews, dict), "Expected disjoint conditions grouped by object slug")
+            if (root / "vocabulary/terms.yml").is_file():
+                for slug in reviews:
+                    require(("object", slug) in slugs, f"Disjointness review for unknown object {slug}")
+            for name, definition in (("parameter_types", "parameterType"), ("scalar_types", "scalarType")):
+                require(terms[name] == SCHEMAS["common"]["$defs"][definition]["enum"], f"Outdated {name}")
+            gates = SCHEMAS["straight-line-program"]["$defs"]["gate"]["properties"]["op"]["enum"]
+            require(sorted(terms["gate_operations"]) == sorted(gates), "Outdated gate_operations")
+            require(sorted(terms["operation_classes"]) == sorted(OPERATION_CLASSES), "Outdated operation_classes")
+            predicates = SCHEMAS["common"]["$defs"]["assumption"]["properties"]["predicate"]["enum"]
+            require(terms["predicates"] == predicates, "Outdated predicates")
     except ERRORS as error:
         errors.append(f"vocabulary/terms.yml — {error_text(error)}")
         terms = None
-    context = {"sources": sources, "circuits": {}}
-    for key, record in records.items():
+    # Old records cannot have edges to an ID that did not exist. Only new
+    # vertices can form a cycle, except versioned replacements grouped by ID.
+    context = {"sources": sources, "circuits": batch.evaluations, "trusted": records.keys() - batch.added}
+    fresh = sorted(batch.added, key=lambda k: sources[k][1])
+    kinds = {sources[k][0] for k in fresh}
+    if batch.previous and kinds & VERSIONED:
+        for k, row in records.items():
+            if isinstance(k, tuple) and "replaced_by" in row.get("lifecycle", {}):
+                graphs["replacements"].setdefault(row["id"], set()).add(row["lifecycle"]["replaced_by"])
+    if batch.previous and "problem" in kinds:
+        for k, row in records.items():
+            if k not in batch.added and sources[k][0] == "result":
+                links = {link["problem"] for link in row.get("problems", [])}
+                for q in sorted((questions.get(problem_scope(row), set()) & batch.added) - links):
+                    warnings.append(f"{sources[k][1].relative_to(root)} — Review possible link to {q} with identical scope")
+    for key in fresh:
+        record = records[key]
         kind, path = sources[key]
         relative = path.relative_to(root)
         try:
@@ -703,6 +744,13 @@ def lint(root=ROOT):
             if terms:
                 warnings.extend(f"{relative} — {msg}" for msg in vocabulary(kind, record, terms))
             check_record(kind, record, records, path, context)
+            if batch.previous and kind == "verification":
+                # A new passed run cannot silently turn a previously external proof into an internal one.
+                for target in _target_ids(record):
+                    if target not in batch.added and checks.has_passed_run(record, target, "opentanuki"):
+                        for citation in checks.marked_external(records[target]):
+                            require(citation["reference"] != record["source"]["reference"],
+                                    f"{key} rebuilt an external proof for {target}")
             if kind == "circuit" and not formalized(record):
                 warnings.append(f"{relative} — No formalization in evidence; cite the generated Lean proof "
                                 "that the circuit computes its map")
@@ -715,18 +763,19 @@ def lint(root=ROOT):
                                 property_conflicts(record, records, reviews.get(record["slug"], [])))
         except ERRORS as error:
             errors.append(f"{relative} — {error_text(error)}")
-    for key, message in circuit_agreement(context["circuits"]).items():
+    for key, message in circuit_agreement(batch.evaluations, batch.peers(batch.evaluations)).items():
         errors.append(f"{sources[key][1].relative_to(root)} — {message}")
-    for key, message in check_equivalences(records):
+    for key, message in (check_equivalences(records, batch.added) if "map" in kinds else []):
         errors.append(f"{sources[key][1].relative_to(root)} — {message}")
     for name, graph in graphs.items():
         try:
             TopologicalSorter(graph).prepare()
         except CycleError as error:
             errors.append(f"Cycle in {name} — {error.args[1]}")
-    if not errors:
+    if not errors and kinds & {"object", "map"}:
         links = realization_links(records)
-        for key, (kind, path) in sources.items():
+        for key in fresh:
+            kind, path = sources[key]
             if kind in ("object", "map"):
                 for field in ("software", "kernels"):
                     for target in records[key].get("featured_" + field, []):
@@ -742,8 +791,24 @@ def main():
     display = parser.add_mutually_exclusive_group()
     display.add_argument("--links", metavar="ID", help="Print the computational links for a record as JSON.")
     display.add_argument("--status", action="store_true", help="Show object and map overview colors after validation.")
+    from .incremental import default_cache, validate as check_batch
+    parser.add_argument("--cache", type=Path, help="Private validation checkpoint outside the checkout")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full", action="store_true", help="Audit the entire catalogue and refresh the checkpoint")
+    mode.add_argument("--append-only", action="store_true", help="Fail instead of falling back to a full audit")
     args = parser.parse_args()
-    records, errors, warnings = lint(args.root)
+    try:
+        batch = check_batch(args.root, args.cache or default_cache(args.root), full=args.full,
+                            strict=args.strict, append_only=args.append_only)
+    except ValueError as exc:
+        parser.error(str(exc))
+    records, errors, warnings = batch.records, batch.errors, batch.warnings
+    if os.environ.get("GITHUB_OUTPUT"):
+        data_only = batch.previous and all(
+            path.relative_to(batch.root).parts[0] in DIRECTORIES.values() for path in batch.paths)
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print(f"data_only={str(bool(data_only)).lower()}", file=output)
+    print(f"Validated {len(batch.added)} records, reused {len(records) - len(batch.added)}", file=sys.stderr)
     for label, messages in [("error", errors), ("warning", warnings)]:
         for msg in messages:
             print(f"{label}: {msg}", file=sys.stderr)
@@ -756,7 +821,7 @@ def main():
     if args.status and not errors:
         for key, item in records.items():
             if isinstance(key, str) and key[0] in ("M", "O"):
-                status = status_for(item, records)
+                status = status_for(item, records, validated=True)
                 scope = item.get("complexity_assessment", {})
                 limits = {k: scope[k] for k in ("domain", "parameters") if k in scope}
                 suffix = f" {json.dumps(limits)}" if limits else ""

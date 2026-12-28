@@ -112,7 +112,7 @@ def check_assessment(subject, assessment, records):
             raise ValueError(f"{key} does not address a core problem")
 
 
-def status_for(subject, records, *, domain=None, parameters=None):
+def status_for(subject, records, *, domain=None, parameters=None, validated=False):
     """Return the overview or one exact specialization from a validated catalogue.
 
     Without a recorded judgment, applicable accepted results give unassessed. Without those either,
@@ -124,7 +124,8 @@ def status_for(subject, records, *, domain=None, parameters=None):
     else:
         review = subject.get("complexity_assessment")
     if review:
-        check_assessment(subject, review, records)
+        if not validated:
+            check_assessment(subject, review, records)
         return review["status"]
     for entry in records.values():
         if accepted(entry):
