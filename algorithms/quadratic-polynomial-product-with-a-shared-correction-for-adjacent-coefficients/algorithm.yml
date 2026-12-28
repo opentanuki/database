@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003785
+name: >-
+  Quadratic polynomial product with a shared correction for adjacent coefficients
+slug: >-
+  quadratic-polynomial-product-with-a-shared-correction-for-adjacent-coefficients
+summary: >-
+  One product of a coordinate and a difference enters the linear and quadratic coefficients
+  with opposite signs.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let the factors be $A(X)\coloneqq a+bX+cX^2$ and $B(X)\coloneqq d+eX+fX^2$.
+    Set $T\coloneqq b(e-d)$. The coefficients of $X$ and $X^2$ are $(a+b)e-T$ and
+    $T+(b+c)d+af$, respectively. Compute the remaining coefficients as $ad$, $bf+ce$,
+    and $cf$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_2\,y_2,\\
+    m_2 &\coloneqq x_1\,y_2,\\
+    m_3 &\coloneqq x_2\,y_1,\\
+    m_4 &\coloneqq x_0\,y_2,\\
+    m_5 &\coloneqq (x_0 + x_1)y_1,\\
+    m_6 &\coloneqq x_1(y_1 - y_0),\\
+    m_7 &\coloneqq (x_1 + x_2)y_0,\\
+    z_0 &= m_0,\\
+    z_1 &= m_5 - m_6,\\
+    z_2 &= m_4 + m_6 + m_7,\\
+    z_3 &= m_2 + m_3,\\
+    z_4 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let the factors be $A(X)\coloneqq a+bX+cX^2$ and $B(X)\coloneqq d+eX+fX^2$.
+      Set $T\coloneqq b(e-d)$. The coefficients of $X$ and $X^2$ are $(a+b)e-T$
+      and $T+(b+c)d+af$, respectively. Compute the remaining coefficients as $ad$,
+      $bf+ce$, and $cf$.

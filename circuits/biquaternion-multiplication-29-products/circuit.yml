@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004157
+name: Biquaternion multiplication with 29 integral products and 65 gates
+slug: biquaternion-multiplication-29-products
+summary: >-
+  Choosing the order of three factors separately in each trilinear term reduces
+  the number of additions in a split-quaternion product.
+algorithm: A003744
+file: biquaternion-multiplication-29-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      Each of the 29 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 65
+    derivation: The 50 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: The 29 products and the 65 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: >-
+      The 29 products and the 65 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i,j,k$ be the quaternion units, and let $h$ denote the central square
+      root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,i,-hj,-hk,h,hi,j,k)$. Then
+      $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis a biquaternion is a split
+      quaternion over $R[H]$. Use an eight-product split-quaternion formula. Expand
+      5 products directly with four scalar multiplications each. Pair each remaining
+      product with its output form to obtain a trilinear term. For $x=a+Hb$, $y=c+Hd$,
+      and $z=e+Hf$, the real part of $xyz$ equals $b(c-d)(e-f)+(a-b)ce-(a+b)df$.
+      Choose the order of the three arguments separately for each term. Share sums
+      and differences in each argument, and transpose the computation of the output
+      forms to recover the eight coordinates. The 30 gates before the products form
+      the linear forms of the decomposition, and the 35 gates after them combine
+      the 29 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004157.lean
+      declaration: Circuits.C004157.correct

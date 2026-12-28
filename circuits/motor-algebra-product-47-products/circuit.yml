@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004364
+name: Motor algebra multiplication with 47 products and 43 gates
+slug: motor-algebra-product-47-products
+summary: >-
+  A signed quaternion basis groups the products into three blocks of 16, 16, and
+  15 terms.
+algorithm: A003940
+file: motor-algebra-product-47-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 47
+    derivation: >-
+      Each of the 47 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 43
+    derivation: The ten combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: The 47 products and the 43 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      The 47 products and the 43 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For coordinates $x_0,\ldots,x_7$ put $p\coloneqq(x_0,-x_6,x_5,-x_3)$ and $q\coloneqq(-x_7,-x_1,-x_2,-x_4)$.
+      Write the corresponding motor element as $p+\varepsilon q$, where $\varepsilon$
+      is central and $\varepsilon^2=0$. Write $r+\varepsilon s$ for the second argument
+      in the same basis. The ordinary component is $pr$, and the dual component
+      is $ps+qr$. The three quaternion products $pr$, $ps$, and $qr$ use 16, 16,
+      and 15 products of linear forms, respectively. Write $a_i$ and $b_i$ for the
+      two sets of motor coordinates. In $qr$, the product $(a_4+a_7)(b_0+b_3)$ supplies
+      $a_4b_3+a_7b_0$ after subtracting the two products $a_4b_0$ and $a_7b_3$ already
+      needed elsewhere. Preparing the left and right inputs takes 1 and 1 additions
+      or subtractions. The output transformation takes 41 more. The two gates before
+      the products form the linear forms of the decomposition, and the 41 gates
+      after them combine the 47 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004364.lean
+      declaration: Circuits.C004364.correct

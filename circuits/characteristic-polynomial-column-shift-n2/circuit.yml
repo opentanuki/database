@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006228
+name: Characteristic polynomial of order two by column subtraction
+slug: characteristic-polynomial-column-shift-n2
+summary: >-
+  Subtract the first column from the second before evaluating the constant coefficient.
+algorithm: A005656
+file: characteristic-polynomial-column-shift-n2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: Two lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: The two products and the four gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      The two products and the four additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Subtract the first column from the second before evaluating the constant coefficient.
+      Write the matrix entries in row order as $(a,b,c,d)$. Set $u\coloneqq d-c$
+      and $v\coloneqq a-b$. The constant coefficient is $au+vc$, and the coefficient
+      of the linear term is $-a-d$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006228.lean
+      declaration: Circuits.C006228.correct

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003963
+name: Coppersmith-Winograd tensor with one shifted endpoint product
+slug: coppersmith-winograd-tensors-8-products-n1-q2
+summary: >-
+  With tensor power one and parameter two, this circuit uses 8 products and 8 additions
+  or subtractions.
+algorithm: A003560
+file: coppersmith-winograd-tensors-8-products-n1-q2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 1
+  q: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: The eight products and the eight gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      The eight products and the eight additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the two inputs, numbering the coordinates from zero.
+      Set $p\coloneqq a_1(b_0+b_1)$. Then $p+(a_0-a_1)b_1$ gives coordinate one,
+      while $p+(a_3-a_1)b_0$ supplies the two terms $a_1b_1+a_3b_0$ of coordinate
+      zero. Use individual products for the remaining terms. The three gates before
+      the products form the linear forms of the decomposition, and the five gates
+      after them combine the eight products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003963.lean
+      declaration: Circuits.C003963.correct

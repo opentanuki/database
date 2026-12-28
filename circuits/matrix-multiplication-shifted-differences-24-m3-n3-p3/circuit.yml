@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003724
+name: >-
+  Three-by-three matrix multiplication with 24 products by shifted differences
+slug: matrix-multiplication-shifted-differences-24-m3-n3-p3
+summary: >-
+  Apply the shifted difference identity to 5 row and column-pair choices, and share
+  the correction products.
+algorithm: A003332
+file: matrix-multiplication-shifted-differences-24-m3-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      21 lines combine two terms, one gate each, and eleven lines combine three
+      terms, two gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 67
+    derivation: The 24 products and the 43 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 67
+    derivation: >-
+      The 24 products and the 43 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: Corollary 1, page 4 of arXiv:1904.07683v2
+  - role: construction
+    derivation: >-
+      Let $x$ be a row of the left matrix, and let $B$ be the right matrix over
+      a commutative ring. Order the unordered column pairs lexicographically. Use
+      the first two pairs for each of the first two rows and the first pair for
+      the third. For a chosen pair $i,j$, define $s_{ij}\coloneqq x_i-B_{ji}$ and
+      $q_{ij}\coloneqq s_{ij}s_{ji}-B_{ij}B_{ji}$. In column $i$ use $x_i s_{ji}-q_{ij}$
+      for $x_jB_{ji}$, and interchange the indices for column $j$. Combine all terms
+      multiplying $x_i$ with $x_i B_{ii}$ before forming that product.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003724.lean
+      declaration: Circuits.C003724.correct

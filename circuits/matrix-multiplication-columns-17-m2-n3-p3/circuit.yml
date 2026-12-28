@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003723
+name: Two-by-three by three-by-three matrix product with one fast square
+slug: matrix-multiplication-columns-17-m2-n3-p3
+summary: >-
+  One square block is computed by seven products, and the ten remaining terms use
+  individual products.
+algorithm: A003331
+file: matrix-multiplication-columns-17-m2-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Seventeen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Ten lines combine two terms, one gate each, five lines combine three terms,
+      two gates each, and one line combines four terms, three gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: The seventeen products and the 23 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      The seventeen products and the 23 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Restrict the six-column formula of C002028 to its first, second, and fifth
+      columns by setting the other columns to zero and selecting only the corresponding
+      outputs. Discard each term that vanishes after restriction, and share the
+      partial sums of the remaining linear forms. The eight gates before the products
+      form the linear forms of the decomposition, and the fifteen gates after them
+      combine the seventeen products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003723.lean
+      declaration: Circuits.C003723.correct

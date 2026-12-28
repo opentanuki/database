@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005885
+name: >-
+  Exterior multiplication on three generators with a shared scalar correction
+slug: exterior-product-shared-correction-20-n3
+summary: >-
+  Three complementary pairs share a subtraction in the cross product, giving 20
+  products and 55 linear gates.
+algorithm: A005337
+file: exterior-product-shared-correction-20-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 55
+    derivation: >-
+      45 lines combine two terms, one gate each, three lines combine three terms,
+      two gates each, and one line combines five terms, four gates. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 75
+    derivation: The twenty products and the 55 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 93
+    derivation: >-
+      The twenty products and the 55 additions and subtractions, together with eighteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use binary subset indices and write $s\coloneqq a_0$ and $t\coloneqq b_0$
+      for the scalar inputs. Work over a commutative ring in which two is invertible.
+      For each triple $(i,j,e)$ in $(1,6,1)$, $(2,5,-1)$, and $(4,3,1)$, put $u_\pm\coloneqq
+      a_j\pm a_i$, $v_\pm\coloneqq b_j\pm b_i$, and $R_\pm\coloneqq u_\pm v_\pm$.
+      The shifted products $H_\pm\coloneqq(s+eu_\pm)(t+ev_\pm)-R_\pm$ give coordinate
+      $i$ as $e(H_+-H_-)/2$. Let $C_i$ be the cross product of the input vectors
+      at index $i$ in the order $1,2,4$. Coordinate $j$ is $e((H_++H_-)/2+C_i-st)$.
+      The five-product cross formula uses $a_1b_2$ with coefficient one in each
+      component, so a single subtraction of $st$ supplies all three corrections.
+      The highest coordinate adds the contributions $e(R_+-R_-)/2$ to $a_7t+sb_7$.
+      The 28 gates before the products form the linear forms of the decomposition,
+      and the 27 gates after them combine the twenty products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005885.lean
+      declaration: Circuits.C005885.correct

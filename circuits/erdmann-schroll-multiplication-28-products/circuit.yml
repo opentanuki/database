@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003528
+name: >-
+  Erdmann-Schroll multiplication with 28 products and four shared path sums
+slug: erdmann-schroll-multiplication-28-products
+summary: >-
+  Four sums of signed products supply the middle and longest paths in a 28-product
+  formula.
+algorithm: A003145
+file: erdmann-schroll-multiplication-28-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 47
+    derivation: 47 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 75
+    derivation: The 28 products and the 47 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 75
+    derivation: >-
+      The 28 products and the 47 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the paths from zero in basis order, and write p0 through p27 for the
+      products in evaluation order. Form h := p9 - p21, k := p18 + p16, s := h +
+      p23, and t := p8 - k. Use h in coordinate 6 and t in coordinate 8. Coordinate
+      7 is (s + p22) + (p4 - k), and coordinate 10 is (p19 + s) + (t + p27 + p3).
+      For the other path of length four, sum p24 + p17, p15 - p0, and p10 + p26.
+      The circuit forms the two lists of input factors with eleven and nine additions
+      or subtractions, respectively. The outputs then require twenty-seven more
+      additions or subtractions. The twenty gates before the products form the linear
+      forms of the decomposition, and the 27 gates after them combine the 28 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003528.lean
+      declaration: Circuits.C003528.correct

@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003984
+name: Hurwitz quaternion norm on the coordinate sphere with a fused final step
+slug: hurwitz-quaternion-norm-sphere-fused
+summary: >-
+  The sphere equation supplies the sum of the four squares, so only the three cross
+  terms remain.
+algorithm: A003568
+file: hurwitz-quaternion-norm-sphere-fused.txt
+fused_multiply_add: true
+model: {id: MOD000006, version: 1}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 = 1
+  description: The four coordinates have squared sum one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 1
+    derivation: >-
+      One line multiplies two values that depend on the inputs, one of them inside
+      fused multiply-adds.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      One line combines three terms, two gates, and one fused multiply-add adds
+      its third argument with one gate.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: The one product and the three gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 1
+    derivation: >-
+      One line multiplies two values that depend on the inputs, one of them inside
+      fused multiply-adds.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      One line combines three terms, two gates, and one fused multiply-add adds
+      its third argument with one gate.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: The one product and the three gates.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$, $y$, $z$, and $d$ for the four coordinates in basis order. Under
+      the condition $x^2+y^2+z^2+d^2=1$, the norm reduces to $1+d(x+y+z)$. A fused
+      multiply-add combines the product with the constant term.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003984.lean
+      declaration: Circuits.C003984.correct

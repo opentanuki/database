@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003660
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 38 products and balanced
+  output sums
+slug: >-
+  three-by-four-by-four-by-four-matrix-multiplication-with-38-products-and-balanced-output-sums
+summary: >-
+  A change of basis and a recombination of terms leave 38 separated products, whose
+  output sums are grouped by coefficient size.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 4
+  p: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Start from the binary support of a 38-product variant of the Smirnov decomposition.
+    Apply binary changes of basis on the index spaces of the two matrices, with
+    the inverse transpose on each matching factor. Choose signs by solving the coefficient
+    equations modulo four, and verify the resulting integer tensor. For two terms
+    with a common factor, write the other two factors as $x,y$ and $u,v$. Use $x\otimes
+    y+u\otimes v=(x-u)\otimes y+u\otimes(v+y)$ or the corresponding identity with
+    reversed signs. Build linear networks for both input families and the output
+    coefficient vectors, then transpose the third network to assemble the outputs.
+    Among binary groupings of each output sum, minimize the sum of squared norms
+    of the coefficient arrays of its intermediate values.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 + x_{11})(y_6 + y_{13} + y_{14} - y_{10}),\\
+    m_1 &\coloneqq (x_1 + x_8 + x_9)(y_7 - y_0 - y_2 - y_3),\\
+    m_2 &\coloneqq (x_5 + x_9 + x_{10})(y_{10} - y_4 - y_5 - y_6),\\
+    m_3 &\coloneqq (x_4 + x_8 - x_6)(y_{11} - y_0 - y_1 - y_2),\\
+    m_4 &\coloneqq (x_6 - x_0 - x_4)(y_0 + y_1 + y_2 + y_9),\\
+    m_5 &\coloneqq (x_2 + x_3 + x_{11})(y_{11} + y_{12} + y_{13} + y_{14}),\\
+    m_6 &\coloneqq (x_2 + x_3 + x_7)(y_{12} + y_{13} + y_{14} - y_{10}),\\
+    m_7 &\coloneqq (x_1 + x_9 + x_{10})(y_9 - y_4 - y_5 - y_6),\\
+    m_8 &\coloneqq (x_9 + x_{10})(y_4 + y_5 + y_6),\\
+    m_9 &\coloneqq (x_2 + x_3 + x_5 + x_6 + x_7 + x_9 + x_{10})y_{10},\\
+    m_{10} &\coloneqq (x_6 - x_4)(y_0 + y_1 + y_2),\\
+    m_{11} &\coloneqq (x_2 + x_3)(y_{12} + y_{13} + y_{14}),\\
+    m_{12} &\coloneqq (x_1 + x_2 + x_6 + x_9 + x_{10} - x_0 - x_4)y_9,\\
+    m_{13} &\coloneqq (x_2 + x_3 + x_6 + x_{10} + x_{11} - x_4 - x_8)y_{11},\\
+    m_{14} &\coloneqq x_{11}(y_6 + y_{14} - y_{10}),\\
+    m_{15} &\coloneqq (x_0 + x_1 + x_8 + x_9)(y_0 + y_2 + y_3),\\
+    m_{16} &\coloneqq (x_1 + x_9)(y_7 + y_9 - y_0 - y_2 - y_3 - y_5),\\
+    m_{17} &\coloneqq x_1(y_{13} + y_{14} - y_4 - y_{10}),\\
+    m_{18} &\coloneqq (x_{11} - x_8 - x_9)y_7,\\
+    m_{19} &\coloneqq (x_{11} - x_5 - x_9)(y_{10} - y_6 - y_7),\\
+    m_{20} &\coloneqq x_0(y_0 + y_2 + y_{13}),\\
+    m_{21} &\coloneqq x_8(y_7 - y_0 - y_1 - y_2 - y_3),\\
+    m_{22} &\coloneqq (x_4 + x_5 + x_7)y_2,\\
+    m_{23} &\coloneqq (x_0 + x_3 + x_{11})y_{13},\\
+    m_{24} &\coloneqq (x_3 + x_7 - x_1)(y_{13} + y_{14} - y_{10}),\\
+    m_{25} &\coloneqq (x_7 - x_0)(y_2 + y_{13}),\\
+    m_{26} &\coloneqq (x_8 - x_5)(y_2 + y_7),\\
+    m_{27} &\coloneqq x_{11}(y_7 + y_{12} + y_{13} + y_{14} + y_{15}),\\
+    m_{28} &\coloneqq x_7(y_2 + y_{12} + y_{13}),\\
+    m_{29} &\coloneqq (x_3 + x_{11})(y_{15} - y_{11} - y_{13}),\\
+    m_{30} &\coloneqq x_5\,y_4,\\
+    m_{31} &\coloneqq (x_4 + x_8)(y_2 + y_3 + y_{11}),\\
+    m_{32} &\coloneqq (x_0 + x_4)(y_1 + y_2 + y_9),\\
+    m_{33} &\coloneqq x_2(y_{12} + y_{13} + y_{14} - y_8 - y_{10}),\\
+    m_{34} &\coloneqq x_6(y_0 + y_1 + y_2 + y_8 + y_9),\\
+    m_{35} &\coloneqq x_{10}(y_8 + y_9 + y_{10} + y_{11} - y_4 - y_5 - y_6),\\
+    m_{36} &\coloneqq x_5(y_2 + y_4 + y_5),\\
+    m_{37} &\coloneqq x_7(y_2 + y_{15}),\\
+    z_0 &= m_6 + m_{20} + m_{25} - m_{17} - m_{24} - m_{28} - m_{33},\\
+    z_1 &= m_{10} + m_{12} + m_{14} + m_{17} + m_{23} - m_0 - m_4 - m_7 - m_8 - m_{20},\\
+    z_2 &= m_0 + m_{11} + m_{24} + m_{28} - m_6 - m_{14} - m_{23} - m_{25},\\
+    z_3 &= m_1 + m_5 + m_{15} + m_{18} + m_{23} + m_{29} - m_{11} - m_{20} - m_{27},\\
+    z_4 &= m_{28} + m_{30} + m_{34} - m_4 - m_{20} - m_{25} - m_{32},\\
+    z_5 &= m_4 + m_{20} + m_{25} + m_{32} + m_{36} - m_{10} - m_{22} - m_{30},\\
+    z_6 &= m_6 + m_9 + m_{22} - m_2 - m_8 - m_{11} - m_{28} - m_{36},\\
+    z_7 &= m_{10} + m_{21} + m_{31} + m_{37} - m_3 - m_{22} - m_{26},\\
+    z_8 &= m_5 + m_{10} + m_{16} + m_{17} + m_{21} + m_{35} - m_0 - m_1 - m_2 - m_3 - m_7 - m_8 - m_{11} - m_{13} - m_{18} - m_{19} - m_{26} - m_{36},\\
+    z_9 &= m_0 + m_1 + m_7 + m_8 - m_{14} - m_{16} - m_{17} - m_{21},\\
+    z_{10} &= m_2 + m_8 + m_{14} + m_{18} + m_{19} + m_{26} + m_{36},\\
+    z_{11} &= m_3 + m_{11} + m_{13} + m_{27} - m_5 - m_{10} - m_{18} - m_{21}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 38
+    derivation: >-
+      Each of the 38 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Start from the binary support of a 38-product variant of the Smirnov decomposition.
+      Apply binary changes of basis on the index spaces of the two matrices, with
+      the inverse transpose on each matching factor. Choose signs by solving the
+      coefficient equations modulo four, and verify the resulting integer tensor.
+      For two terms with a common factor, write the other two factors as $x,y$ and
+      $u,v$. Use $x\otimes y+u\otimes v=(x-u)\otimes y+u\otimes(v+y)$ or the corresponding
+      identity with reversed signs. Build linear networks for both input families
+      and the output coefficient vectors, then transpose the third network to assemble
+      the outputs. Among binary groupings of each output sum, minimize the sum of
+      squared norms of the coefficient arrays of its intermediate values.

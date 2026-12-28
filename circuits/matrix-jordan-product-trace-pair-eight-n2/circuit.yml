@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004576
+name: Jordan product of order two with two shared traces
+slug: matrix-jordan-product-trace-pair-eight-n2
+summary: >-
+  Use the two traces for both off-diagonal entries and share a single correction
+  on the diagonal.
+algorithm: A004138
+file: matrix-jordan-product-trace-pair-eight-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Seven lines combine two terms, one gate each, and three lines scale a single
+      term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The eight products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      The eight products and the seven additions and subtractions, together with
+      three multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the arguments in row order as $(a,b,c,d)$ and $(e,f,g,h)$ over a field
+      in which 2 is invertible. Put $t := a+d$ and $s := e+h$. Add $(bg+cf)/2$ to
+      each of $ae$ and $dh$ to obtain the diagonal entries. The off-diagonal entries
+      are $(tf+bs)/2$ and $(tg+cs)/2$. The two gates before the products form the
+      linear forms of the decomposition, and the eight gates after them combine
+      the eight products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004576.lean
+      declaration: Circuits.C004576.correct

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004308
+name: Two-factor iterated matrix multiplication with paired row differences
+slug: iterated-matrix-multiplication-7-products-d2-n2
+summary: >-
+  One correction shared across rows gives a seven-product circuit of depth four.
+algorithm: A003890
+file: iterated-matrix-multiplication-7-products-d2-n2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  d: 2
+  n: 2
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: Seven lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 14
+    derivation: Fourteen lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: The seven products and the fourteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      The seven products and the fourteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: Section 2.1, Algorithm 1 and Theorem 1
+  - role: construction
+    derivation: >-
+      Read the first four input coordinates as one matrix of order two and the next
+      four as the other matrix, both in row-major order. Write $(x,y)$ for a row
+      of the first matrix and $(a,b)$ and $(c,d)$ for the rows of the second matrix.
+      Set $s \coloneqq c-x$, $t \coloneqq b-y$, and $h \coloneqq bc-st$. The corresponding
+      output row is $(h+x(a-t),h+y(d-s))$. Both rows use the same product $bc$,
+      so seven products and fourteen gates suffice.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004308.lean
+      declaration: Circuits.C004308.correct

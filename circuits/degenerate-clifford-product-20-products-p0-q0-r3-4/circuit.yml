@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005794
+name: >-
+  Clifford product on three null generators with 20 integral products and 52 linear
+  gates
+slug: degenerate-clifford-product-20-products-p0-q0-r3-4
+summary: >-
+  The Clifford product in signature $(0,0,3)$ uses 20 products and 52 additions
+  or subtractions with integer coefficients.
+algorithm: A005255
+file: degenerate-clifford-product-20-products-p0-q0-r3-4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 0
+  r: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 52
+    derivation: The 42 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 72
+    derivation: The twenty products and the 52 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 72
+    derivation: >-
+      The twenty products and the 52 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: |-
+      For the algebra on three null generators, any repeated generator makes a blade product vanish. In increasing binary mask order the signed product coincides with exterior multiplication. Use binary subset indices and let $a,b,c$ be three exterior elements. We compute the coefficient of the volume element in $abc$ and transpose the dependence on $c$ to recover $ab$.
+      For any one argument, write $s,t$ for its scalar and top coefficients, $(x,y,z)$ for its coefficients at indices $1,2,4$, and $u$ for its coefficient vector at indices $6,5,3$ with the middle sign reversed. Put $v\coloneqq(x,y,z)$ and $h\coloneqq x+y+z$, using subscripts to specify the argument.
+      Define $P_a\coloneqq u_a+(x_a,0,x_a+z_a)$, $P_b\coloneqq u_b+(0,y_b+z_b,z_b)$, and $P_c\coloneqq u_c+(x_c+y_c,y_c,0)$. In each argument put $Q\coloneqq P-v$. For three such vectors let $G(P)$ be the sum over corresponding entries $p_a,p_b,p_c$ of $p_ap_b(p_c+s_c)-(p_a-s_a)(p_b-s_b)p_c$.
+      Use $G(P)-G(Q)$ for twelve of the terms. For five more terms multiply corresponding entries of $(x,y,x+z,h,z-s)$ at $a$, $(y-s,x,y+z,z,h)$ at $b$, and $(h,z,x+y,x-s,y)$ at $c$, with signs $+,-,-,+,+$ in order.
+      The last three terms are $t_as_bs_c+s_at_bs_c+s_as_b(t_c+h_c)$. Expanding cancels the shifts and leaves the determinant on the three vectors together with the complementary contributions to the volume coefficient. The computation uses only integer coefficients. The 26 gates before the products form the linear forms of the decomposition, and the 26 gates after them combine the twenty products into the output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005794.lean
+      declaration: Circuits.C005794.correct

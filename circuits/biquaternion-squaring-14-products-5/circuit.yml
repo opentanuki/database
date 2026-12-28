@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004300
+name: Biquaternion squaring with 14 products and 26 gates
+slug: biquaternion-squaring-14-products-5
+summary: >-
+  Two products over the central subalgebra share the sum and difference of the scalar
+  coefficient components.
+algorithm: A003882
+file: biquaternion-squaring-14-products-5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: Fourteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Twenty lines combine two terms, one gate each, and two lines combine four
+      terms, three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: The fourteen products and the 26 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      The fourteen products and the 26 additions and subtractions, together with
+      twelve multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i,j,k$ be the quaternion units, and let $h$ denote the central square
+      root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,-i,-hj,hk,-h,hi,-j,k)$.
+      Then $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis a biquaternion is a
+      split quaternion over $R[H]$. Write the input as $W+XI+YJ+ZK$, where $W,X,Y,Z\in
+      R[H]$. Use the two complex squares $(W-Y)^2$ and $(W+Y)^2$ to recover $W^2+Y^2$
+      and $2WY$ by taking half their sum and half their difference. Compute $2WX$
+      and $2WZ$ with three products each, sharing the sum and difference of the
+      components of $W$. Complete the scalar term by adding $Z^2-X^2$, using the
+      component differences already formed for $2WX$ and $2WZ$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004300.lean
+      declaration: Circuits.C004300.correct

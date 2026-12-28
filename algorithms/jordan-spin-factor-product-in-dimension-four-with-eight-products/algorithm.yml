@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003276
+name: Jordan spin factor product in dimension four with eight products
+slug: jordan-spin-factor-product-in-dimension-four-with-eight-products
+summary: >-
+  Diagonal products contribute to the scalar coordinate and to differences that
+  recover the cross terms.
+map: M000482
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $(a,x)$ and $(b,y)$ for the inputs, with $x$ and $y$ vectors of length
+    three. For the first two vector coordinates, use $a y_i+b x_i=ab+x_i y_i-(a-x_i)(b-y_i)$.
+    Reuse the sum $ab+x_1 y_1$ in both the scalar part and the first vector coordinate.
+    Compute the other cross terms by direct multiplication.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq x_3\,y_3,\\
+    m_4 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_5 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_6 &\coloneqq x_0\,y_3,\\
+    m_7 &\coloneqq x_3\,y_0,\\
+    z_0 &= m_0 + m_1 + m_2 + m_3,\\
+    z_1 &= m_0 + m_1 - m_4,\\
+    z_2 &= m_0 + m_2 - m_5,\\
+    z_3 &= m_6 + m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $(a,x)$ and $(b,y)$ for the inputs, with $x$ and $y$ vectors of length
+      three. For the first two vector coordinates, use $a y_i+b x_i=ab+x_i y_i-(a-x_i)(b-y_i)$.
+      Reuse the sum $ab+x_1 y_1$ in both the scalar part and the first vector coordinate.
+      Compute the other cross terms by direct multiplication.

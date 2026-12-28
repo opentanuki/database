@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003432
+name: >-
+  Alternating group multiplication on four letters with 36 products by character
+  sums
+slug: >-
+  alternating-group-multiplication-on-four-letters-with-36-products-by-character-sums
+summary: >-
+  Splitting the three Klein four-group cosets into characters gives 36 products
+  and 87 dyadic gates when two is invertible.
+map: M002000
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Identify the four letters with the Klein four-group, indexed from zero, and
+    let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+    $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+    permutations give the alternating group on four letters. For each $k$ let $a_k$
+    be the four coefficients indexed by $v$. Use the character table $H$ with first
+    row constant and row $i+1$ positive at $0$ and $i+1$, for $i$ modulo three.
+    Apply $H/2$ to each input block. Denote its first coordinate by $s_k$ and its
+    coordinate $i+1$ by $X_{i,i-k}$. Use the same layout for the second factor.
+    The rule $(v,k)(w,l)=(v+R^k w,k+l)$ gives cyclic convolution of the triples
+    and ordinary multiplication of the two matrices. Use nine and twenty-seven products,
+    respectively. Put the results back in the same layout and apply $H$ to each
+    block. For a vector $(a,b,c,d)$ set $t\coloneqq(a+d)+(c-b)$. Then $H$ gives
+    $(t+2b,2a-t,t-2d,t-2c)$. For $H/2$, halve the two summands of $t$ and omit the
+    doublings in the output. Each transform takes seven gates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_8 + \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_8 + \tfrac{1}{2}y_{11}),\\
+    m_1 &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_5 + \tfrac{1}{2}x_6 + \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_4 + \tfrac{1}{2}y_7 + \tfrac{1}{2}y_9),\\
+    m_2 &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_7 + \tfrac{1}{2}x_9)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_5 + \tfrac{1}{2}y_6 + \tfrac{1}{2}y_{10}),\\
+    m_3 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_8 + \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_5 + \tfrac{1}{2}y_6 + \tfrac{1}{2}y_{10}),\\
+    m_4 &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_5 + \tfrac{1}{2}x_6 + \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_8 + \tfrac{1}{2}y_{11}),\\
+    m_5 &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_7 + \tfrac{1}{2}x_9)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_4 + \tfrac{1}{2}y_7 + \tfrac{1}{2}y_9),\\
+    m_6 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_8 + \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_4 + \tfrac{1}{2}y_7 + \tfrac{1}{2}y_9),\\
+    m_7 &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_5 + \tfrac{1}{2}x_6 + \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_5 + \tfrac{1}{2}y_6 + \tfrac{1}{2}y_{10}),\\
+    m_8 &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_7 + \tfrac{1}{2}x_9)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_8 + \tfrac{1}{2}y_{11}),\\
+    m_9 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3 - \tfrac{1}{2}x_8 - \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 - \tfrac{1}{2}y_8 - \tfrac{1}{2}y_{11}),\\
+    m_{10} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_4 - \tfrac{1}{2}x_7 - \tfrac{1}{2}x_9)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_6 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_{10}),\\
+    m_{11} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6 - \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_9 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_7),\\
+    m_{12} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3 - \tfrac{1}{2}x_8 - \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_4 - \tfrac{1}{2}y_7 - \tfrac{1}{2}y_9),\\
+    m_{13} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_4 - \tfrac{1}{2}x_7 - \tfrac{1}{2}x_9)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_8 - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_{11}),\\
+    m_{14} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6 - \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_{10} - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_6),\\
+    m_{15} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3 - \tfrac{1}{2}x_8 - \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_5 - \tfrac{1}{2}y_6 - \tfrac{1}{2}y_{10}),\\
+    m_{16} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_4 - \tfrac{1}{2}x_7 - \tfrac{1}{2}x_9)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_7 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_9),\\
+    m_{17} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6 - \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_{11} - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_8),\\
+    m_{18} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_6 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 - \tfrac{1}{2}y_8 - \tfrac{1}{2}y_{11}),\\
+    m_{19} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_8 - \tfrac{1}{2}x_3 - \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_6 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_{10}),\\
+    m_{20} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_9)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_9 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_7),\\
+    m_{21} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_6 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_4 - \tfrac{1}{2}y_7 - \tfrac{1}{2}y_9),\\
+    m_{22} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_8 - \tfrac{1}{2}x_3 - \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_8 - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_{11}),\\
+    m_{23} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_9)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_{10} - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_6),\\
+    m_{24} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_6 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_5 - \tfrac{1}{2}y_6 - \tfrac{1}{2}y_{10}),\\
+    m_{25} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_8 - \tfrac{1}{2}x_3 - \tfrac{1}{2}x_{11})(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_7 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_9),\\
+    m_{26} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_9)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_{11} - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_8),\\
+    m_{27} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_9 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_7)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_3 - \tfrac{1}{2}y_8 - \tfrac{1}{2}y_{11}),\\
+    m_{28} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_{10} - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_6 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_{10}),\\
+    m_{29} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_{11} - \tfrac{1}{2}x_3 - \tfrac{1}{2}x_8)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_9 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_7),\\
+    m_{30} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_9 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_7)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_4 - \tfrac{1}{2}y_7 - \tfrac{1}{2}y_9),\\
+    m_{31} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_{10} - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_8 - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_{11}),\\
+    m_{32} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_{11} - \tfrac{1}{2}x_3 - \tfrac{1}{2}x_8)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_{10} - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_6),\\
+    m_{33} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_9 - \tfrac{1}{2}x_4 - \tfrac{1}{2}x_7)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_5 - \tfrac{1}{2}y_6 - \tfrac{1}{2}y_{10}),\\
+    m_{34} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_{10} - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_7 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_9),\\
+    m_{35} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_{11} - \tfrac{1}{2}x_3 - \tfrac{1}{2}x_8)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_{11} - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_8),\\
+    z_0 &= m_0 + m_1 + m_2 + m_9 + m_{10} + m_{11} + m_{21} + m_{22} + m_{23} + m_{33} + m_{34} + m_{35},\\
+    z_1 &= m_3 + m_4 + m_5 + m_{15} + m_{16} + m_{17} + m_{18} + m_{19} + m_{20} + m_{30} + m_{31} + m_{32},\\
+    z_2 &= m_6 + m_7 + m_8 + m_{12} + m_{13} + m_{14} + m_{24} + m_{25} + m_{26} + m_{27} + m_{28} + m_{29},\\
+    z_3 &= m_0 + m_1 + m_2 + m_9 + m_{10} + m_{11} - m_{21} - m_{22} - m_{23} - m_{33} - m_{34} - m_{35},\\
+    z_4 &= m_6 + m_7 + m_8 + m_{12} + m_{13} + m_{14} - m_{24} - m_{25} - m_{26} - m_{27} - m_{28} - m_{29},\\
+    z_5 &= m_3 + m_4 + m_5 + m_{15} + m_{16} + m_{17} - m_{18} - m_{19} - m_{20} - m_{30} - m_{31} - m_{32},\\
+    z_6 &= m_3 + m_4 + m_5 + m_{18} + m_{19} + m_{20} - m_{15} - m_{16} - m_{17} - m_{30} - m_{31} - m_{32},\\
+    z_7 &= m_6 + m_7 + m_8 + m_{24} + m_{25} + m_{26} - m_{12} - m_{13} - m_{14} - m_{27} - m_{28} - m_{29},\\
+    z_8 &= m_0 + m_1 + m_2 + m_{21} + m_{22} + m_{23} - m_9 - m_{10} - m_{11} - m_{33} - m_{34} - m_{35},\\
+    z_9 &= m_6 + m_7 + m_8 + m_{27} + m_{28} + m_{29} - m_{12} - m_{13} - m_{14} - m_{24} - m_{25} - m_{26},\\
+    z_{10} &= m_3 + m_4 + m_5 + m_{30} + m_{31} + m_{32} - m_{15} - m_{16} - m_{17} - m_{18} - m_{19} - m_{20},\\
+    z_{11} &= m_0 + m_1 + m_2 + m_{33} + m_{34} + m_{35} - m_9 - m_{10} - m_{11} - m_{21} - m_{22} - m_{23}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. Use the character table $H$
+      with first row constant and row $i+1$ positive at $0$ and $i+1$, for $i$ modulo
+      three. Apply $H/2$ to each input block. Denote its first coordinate by $s_k$
+      and its coordinate $i+1$ by $X_{i,i-k}$. Use the same layout for the second
+      factor. The rule $(v,k)(w,l)=(v+R^k w,k+l)$ gives cyclic convolution of the
+      triples and ordinary multiplication of the two matrices. Use nine and twenty-seven
+      products, respectively. Put the results back in the same layout and apply
+      $H$ to each block. For a vector $(a,b,c,d)$ set $t\coloneqq(a+d)+(c-b)$. Then
+      $H$ gives $(t+2b,2a-t,t-2d,t-2c)$. For $H/2$, halve the two summands of $t$
+      and omit the doublings in the output. Each transform takes seven gates.

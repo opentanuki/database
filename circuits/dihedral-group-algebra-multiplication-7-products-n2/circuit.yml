@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004246
+name: >-
+  Dihedral multiplication at order four by two normalized evaluations with 7 products
+slug: dihedral-group-algebra-multiplication-7-products-n2
+summary: >-
+  Normalize the two evaluations of the first input at the signs of the reflection
+  and recover the output blocks by a sum and a difference.
+algorithm: A003830
+file: dihedral-group-algebra-multiplication-7-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The seven products and the eighteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      The seven products and the eighteen additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $2$ is invertible. The rotation $r$ and reflection $s$ commute
+      at order four. Write the inputs as $X+sY$ and $U+sV$ over the rotation subgroup
+      algebra. Set $P\coloneqq(X-Y)/2$ and $Q\coloneqq X-P$, and form $M\coloneqq
+      P(U-V)$ and $W\coloneqq Q(U+V)$. For $M$, compute the constant term from the
+      two diagonal products and subtract it from the product of the two coefficient
+      sums to get the coefficient of $r$. Compute $W$ by four direct products. The
+      rotation block is $M+W$, and the reflection block is $W-M$. The ten gates
+      before the products form the linear forms of the decomposition, and the eight
+      gates after them combine the seven products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004246.lean
+      declaration: Circuits.C004246.correct

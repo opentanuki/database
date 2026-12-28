@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003993
+name: >-
+  Multicomplex multiplication with two imaginary units and nine integral products
+slug: multicomplex-multiplication-integral-nine-n2
+summary: >-
+  Share sums of coordinates on both sides and reuse one difference of products in
+  all four outputs.
+algorithm: A003588
+file: multicomplex-multiplication-integral-nine-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Nine lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Sixteen lines combine two terms, one gate each, and two lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: The nine products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      The nine products and the twenty additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. Write the input coordinates as $a_j$
+      and $b_j$. Use both the sum and the difference of $a_0+a_3$ and $a_1-a_2$,
+      together with the four-term form $b_0+b_2-b_1+b_3$. Compute the common difference
+      $t\coloneqq a_0(b_1-b_3)-a_3(b_0+b_2)$. Add $(a_1+a_3)(b_0-b_3)$ to $t$ for
+      one pair of output coordinates, and subtract $(a_0+a_2)(b_1+b_2)$ from $t$
+      for the other pair. The eleven gates before the products form the linear forms
+      of the decomposition, and the nine gates after them combine the nine products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003993.lean
+      declaration: Circuits.C003993.correct

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004098
+name: >-
+  Three-by-four by four-by-four matrix multiplication with 41 separated products
+  and 91 additions
+slug: matrix-multiplication-column-basis-41-m3-n4-p4
+summary: In all 41 products and 91 gates.
+algorithm: A003688
+file: matrix-multiplication-column-basis-41-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 41
+    derivation: >-
+      Each of the 41 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 91
+    derivation: 91 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 132
+    derivation: The 41 products and the 91 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 132
+    derivation: >-
+      The 41 products and the 91 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000504
+      locator: pp. 30-36
+  - role: construction
+    derivation: >-
+      The 44 gates before the products form the linear forms of the decomposition,
+      and the 47 gates after them combine the 41 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004098.lean
+      declaration: Circuits.C004098.correct

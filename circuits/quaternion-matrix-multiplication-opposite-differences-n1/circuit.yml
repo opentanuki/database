@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003583
+name: One-by-one quaternion matrix product with opposite differences
+slug: quaternion-matrix-multiplication-opposite-differences-n1
+summary: >-
+  Two differences in opposite orders give a twelve-product formula with sixteen
+  additions or subtractions and no separate negations.
+algorithm: A003196
+file: quaternion-matrix-multiplication-opposite-differences-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: Sixteen lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The twelve products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The twelve products and the sixteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the entries of the two matrices, in the basis $1,i,j,k$.
+      The single output entry is the Hamilton product $ab$. Index the scalar coordinate
+      by 0. Form the four products between the two pairs $(a_3-a_2,a_1+a_0)$ and
+      $(b_2-b_3,b_1+b_0)$. Pair eight single-coordinate products into four sums
+      or differences, and reuse each in two outputs. For the scalar coordinate,
+      subtract the sum of $a_2 b_3-a_0 b_0$ and $a_3 b_2+a_1 b_1$ from $(a_3-a_2)(b_2-b_3)$.
+      The four gates before the products form the linear forms of the decomposition,
+      and the twelve gates after them combine the twelve products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003583.lean
+      declaration: Circuits.C003583.correct

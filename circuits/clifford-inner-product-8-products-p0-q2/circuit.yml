@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005910
+name: Clifford inner product with eight products for p = 0, q = 2
+slug: clifford-inner-product-8-products-p0-q2
+summary: Eight products and 36 gates.
+algorithm: A005360
+file: clifford-inner-product-8-products-p0-q2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      The 28 combinations of k terms cost k - 1 gates each, and three further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 44
+    derivation: The eight products and the 36 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: >-
+      The eight products and the 33 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The twenty gates before the products form the linear forms of the decomposition,
+      and the sixteen gates after them combine the eight products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005910.lean
+      declaration: Circuits.C005910.correct

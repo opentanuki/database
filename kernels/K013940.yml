@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../schemas/kernel.schema.json
+
+id: K013940
+name: clifford-product-p0-q3-mixed-integral-35-neon
+summary: >-
+  NEON routine that evaluates four rows per vector in single precision and two in
+  double precision, with fused multiply-add for the weighted gates.
+implementation: I002788
+circuit: C004113
+architecture: aarch64
+instruction_sets: [neon]
+data_types: [float32, float64]
+abi_version: 3
+layout: >-
+  Each row holds the coefficients of one element in basis order, one row per
+  evaluation. The planar routine reads and writes coefficient j of row i at position
+  j * stride + i, with one stride for every input and the output.
+batched: true
+source:
+  path: kernels/clifford-product-p0-q3/mixed-integral-35/neon.c
+  manifest: kernels/clifford-product-p0-q3/mixed-integral-35/implementation.yml
+notes: >-
+  Each weighted gate is one fused multiply-add instruction. Its weight is a power of
+  two, so the result matches the scalar routine unless a scaled value overflows or
+  leaves the normal range.

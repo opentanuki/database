@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005403
+name: Clifford scalar product with a balanced signed sum
+slug: clifford-scalar-product-4-products-p0-q2
+summary: >-
+  The signed diagonal products are combined in a binary tree in blade order.
+algorithm: A001286
+file: clifford-scalar-product-4-products-p0-q2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: Three lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: The four products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      The four products and the three additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For each basis blade, multiply its two input coordinates and take the sign
+      prescribed by the square of that blade. Combine neighbors in blade order,
+      then combine the resulting pairs until one signed sum remains. Moving a common
+      minus sign outside a subtree keeps every step a single addition or subtraction.
+      Each product multiplies a coordinate of each input, and the three gates after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005403.lean
+      declaration: Circuits.C005403.correct

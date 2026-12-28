@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004336
+name: >-
+  Seven alternating pairs for the two-block commutator of sizes one and two
+slug: >-
+  seven-alternating-pairs-for-the-two-block-commutator-of-sizes-one-and-two
+summary: >-
+  Subtracting the scalar corner times the identity from both matrices gives a commutator
+  with fourteen products and sixteen additions and subtractions.
+map: M000646
+tags: [bilinear-complexity]
+parameters:
+  a: 1
+  b: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For each matrix, subtract its top left entry from the two diagonal entries in
+    the bottom block. The commutator is unchanged because both shifts are central.
+    Each entry in the top row to the right of the corner is a sum of two alternating
+    pairs. The bottom block needs three more pairs, one on its two off-diagonal
+    entries and two using the diagonal difference. Negating its first diagonal output
+    gives its last.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_3 - y_0),\\
+    m_1 &\coloneqq (x_3 - x_0)y_1,\\
+    m_2 &\coloneqq x_2\,y_5,\\
+    m_3 &\coloneqq x_5\,y_2,\\
+    m_4 &\coloneqq x_1\,y_4,\\
+    m_5 &\coloneqq x_4\,y_1,\\
+    m_6 &\coloneqq x_2(y_6 - y_0),\\
+    m_7 &\coloneqq (x_6 - x_0)y_2,\\
+    m_8 &\coloneqq x_4\,y_5,\\
+    m_9 &\coloneqq x_5\,y_4,\\
+    m_{10} &\coloneqq (x_3 - x_6)y_4,\\
+    m_{11} &\coloneqq x_4(y_3 - y_6),\\
+    m_{12} &\coloneqq x_5(y_3 - y_6),\\
+    m_{13} &\coloneqq (x_3 - x_6)y_5,\\
+    z_0 &= 0,\\
+    z_1 &= m_0 + m_2 - m_1 - m_3,\\
+    z_2 &= m_4 + m_6 - m_5 - m_7,\\
+    z_3 &= m_8 - m_9,\\
+    z_4 &= m_{10} - m_{11},\\
+    z_5 &= m_{12} - m_{13},\\
+    z_6 &= m_9 - m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For each matrix, subtract its top left entry from the two diagonal entries
+      in the bottom block. The commutator is unchanged because both shifts are central.
+      Each entry in the top row to the right of the corner is a sum of two alternating
+      pairs. The bottom block needs three more pairs, one on its two off-diagonal
+      entries and two using the diagonal difference. Negating its first diagonal
+      output gives its last.

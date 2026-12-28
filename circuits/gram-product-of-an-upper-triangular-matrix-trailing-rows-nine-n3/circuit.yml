@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005166
+name: Gram product of a triangular matrix of order three with nine products
+slug: gram-product-of-an-upper-triangular-matrix-trailing-rows-nine-n3
+summary: >-
+  Five products suffice for the Gram matrix of the two by two block in the upper
+  right corner.
+algorithm: A004683
+file: gram-product-of-an-upper-triangular-matrix-trailing-rows-nine-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: Nine lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Five lines combine two terms, one gate each, and two lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The nine products and the nine gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      The nine products and the nine additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let the rows be (a, b, c), (0, d, e), and (0, 0, f). Define p := bc and q
+      := de. The first two squared row norms are a^2 + (b - c)^2 + 2p and (d - e)^2
+      + 2q. Their inner product is p + q - (c - d)(b - e), and the final column
+      of the Gram matrix uses three products with f.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005166.lean
+      declaration: Circuits.C005166.correct

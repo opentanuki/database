@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003880
+name: >-
+  Dihedral multiplication at order four with four differences and four sums
+slug: >-
+  dihedral-multiplication-at-order-four-with-four-differences-and-four-sums
+summary: >-
+  Pair four differences of the first input with selected coordinates and sums of
+  the second, then reuse two corrections in the output.
+map: M001007
+tags: [bilinear-complexity]
+parameters:
+  N: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $a$ and $b$ be the input vectors in the basis $(1,r,s,rs)$, where $r$ and
+    $s$ are the rotation and reflection. Set $x\coloneqq a_1-a_2$, $y\coloneqq a_1-a_3$,
+    $z\coloneqq a_0-a_2$, and $w\coloneqq a_0-a_3$. For the second input, set $u\coloneqq
+    b_2+b_3$, $v\coloneqq b_1+b_2$, $c\coloneqq b_0+b_3$, and $t\coloneqq b_0+b_1$.
+    Form $h\coloneqq y+z$, $m\coloneqq u+t$, and $e\coloneqq xb_3-wb_1$. Use $f\coloneqq
+    yv+e$ and $g\coloneqq zc-e$ as corrections to $a_0m$ and $a_1m$. The output
+    in basis order is $(f-hu+a_0m,\ a_1m-f,\ a_0m-g,\ g-ht+a_1m)$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq x_1(y_0 + y_1 + y_2 + y_3),\\
+    m_2 &\coloneqq (x_0 - x_2)(y_0 + y_3),\\
+    m_3 &\coloneqq (x_1 - x_2)y_3,\\
+    m_4 &\coloneqq (x_0 - x_3)y_1,\\
+    m_5 &\coloneqq (x_1 - x_3)(y_1 + y_2),\\
+    m_6 &\coloneqq (x_0 + x_1 - x_2 - x_3)(y_0 + y_1),\\
+    m_7 &\coloneqq (x_0 + x_1 - x_2 - x_3)(y_2 + y_3),\\
+    z_0 &= m_0 + m_3 + m_5 - m_4 - m_7,\\
+    z_1 &= m_1 + m_4 - m_3 - m_5,\\
+    z_2 &= m_0 + m_3 - m_2 - m_4,\\
+    z_3 &= m_1 + m_2 + m_4 - m_3 - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a$ and $b$ be the input vectors in the basis $(1,r,s,rs)$, where $r$
+      and $s$ are the rotation and reflection. Set $x\coloneqq a_1-a_2$, $y\coloneqq
+      a_1-a_3$, $z\coloneqq a_0-a_2$, and $w\coloneqq a_0-a_3$. For the second input,
+      set $u\coloneqq b_2+b_3$, $v\coloneqq b_1+b_2$, $c\coloneqq b_0+b_3$, and
+      $t\coloneqq b_0+b_1$. Form $h\coloneqq y+z$, $m\coloneqq u+t$, and $e\coloneqq
+      xb_3-wb_1$. Use $f\coloneqq yv+e$ and $g\coloneqq zc-e$ as corrections to
+      $a_0m$ and $a_1m$. The output in basis order is $(f-hu+a_0m,\ a_1m-f,\ a_0m-g,\
+      g-ht+a_1m)$.

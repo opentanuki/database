@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006092
+name: >-
+  Cayley-Dickson multiplication after three doublings with 26 products by signed
+  Walsh convolution
+slug: cayley-dickson-multiplication-signed-convolution-26-n3
+summary: >-
+  Eight Walsh products recover a signed convolution, and 18 products correct the
+  signs of 24 terms.
+algorithm: A005529
+file: cayley-dickson-multiplication-signed-convolution-26-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 115
+    derivation: >-
+      115 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 141
+    derivation: The 26 products and the 115 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 202
+    derivation: >-
+      The 26 products and the 115 additions and subtractions, together with 61 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates by the integers from 0 through 7, and let $\oplus$ denote
+      addition of their three-bit vectors modulo two. For input coordinates $a_i$
+      and $b_j$, take the sign vectors $\alpha\coloneqq (1,-1,-1,-1,-1,1,-1,1)$,
+      $\beta\coloneqq (-1,-1,1,1,-1,-1,1,1)$, and $\gamma\coloneqq (-1,1,1,1,1,1,1,1)$.
+      The convolution term in coordinate $k$ is $d_k\coloneqq\gamma_k\sum_{i\oplus
+      j=k}\alpha_i\beta_j a_i b_j$. Compute the two forward Walsh transforms and
+      the inverse transform using powers of two distributed among the three linear
+      maps. For the 24 pairs where $\alpha_i\beta_j\gamma_{i\oplus j}$ differs from
+      the basis product sign, subtract $2\alpha_i\beta_j\gamma_{i\oplus j} a_i b_j$
+      from coordinate $i\oplus j$. A decomposition of the correction tensor into
+      18 terms shares linear forms with the Walsh transforms. The two input transforms
+      take 32 gates each, and the output transform takes 51. The inverse Walsh transform
+      requires two to be invertible. The 64 gates before the products form the linear
+      forms of the decomposition, and the 51 gates after them combine the 26 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006092.lean
+      declaration: Circuits.C006092.correct

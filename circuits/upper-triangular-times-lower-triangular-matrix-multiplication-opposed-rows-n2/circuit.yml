@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006263
+name: Upper by lower triangular product of order two with a shifted corner
+slug: >-
+  upper-triangular-times-lower-triangular-matrix-multiplication-opposed-rows-n2
+summary: The top left entry uses a row sum and a column difference.
+algorithm: A005689
+file: >-
+  upper-triangular-times-lower-triangular-matrix-multiplication-opposed-rows-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: Three lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 8
+    derivation: The five products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      The five products and the three additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The top left entry uses a row sum and a column difference. Let the upper triangular
+      factor have rows $(a,b)$ and $(0,c)$, and let the lower triangular factor
+      have rows $(x,0)$ and $(y,z)$. Compute the first entry as $a(x-y)+(a+b)y$,
+      and form the remaining entries as $bz$, $cy$, and $cz$. The two gates before
+      the products form the linear forms of the decomposition, and the one gate
+      after them combine the five products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006263.lean
+      declaration: Circuits.C006263.correct

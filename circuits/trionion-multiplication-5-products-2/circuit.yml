@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003572
+name: Trionion multiplication with five products and twelve dyadic gates
+slug: trionion-multiplication-5-products-2
+summary: >-
+  A common sum and a half-scaled linear form give the two right factors needed for
+  a five-product decomposition.
+algorithm: A003185
+file: trionion-multiplication-5-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Eleven lines combine two terms, one gate each, and one line scales a single
+      term, one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: The five products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      The five products and the eleven additions and subtractions, together with
+      eight multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume two is invertible, and write $(a,b,c)$ and $(d,e,f)$ for the inputs.
+      Put $x:=a+2c$, $v:=e+f$, and $h:=d/2+2e$. Use the five products $p:=cd$, $q:=af$,
+      $r:=x(2h-v)$, $s:=(x+2b)e$, and $t:=b(d-2v)$. The three coordinates are $r+q-2p-3s$,
+      $s+t$, and $p+q$. The first identity follows from $2h-v=d+3e-f$. The six gates
+      before the products form the linear forms of the decomposition, and the six
+      gates after them combine the five products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003572.lean
+      declaration: Circuits.C003572.correct

@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004128
+name: >-
+  Clifford outer product on three null generators with 26 integral products
+slug: degenerate-clifford-outer-product-26-products-p0-q0-r3
+summary: >-
+  The Clifford outer product in signature $(0,0,3)$ uses 26 products and 24 additions
+  or subtractions with integer coefficients.
+algorithm: A003717
+file: degenerate-clifford-outer-product-26-products-p0-q0-r3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 0
+  r: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Twenty lines combine two terms, one gate each, and one line combines five
+      terms, four gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 50
+    derivation: The 26 products and the 24 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 50
+    derivation: >-
+      The 26 products and the 24 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For the outer product on three null generators, only disjoint blades contribute.
+      In increasing binary mask order the signed product coincides with exterior
+      multiplication. Use binary subset indices and let $a$ and $b$ be the two input
+      coordinate vectors. For each complementary pair $(i,j)$ in $(1,6)$, $(2,5)$,
+      and $(4,3)$, set $(s,x,y) \coloneqq (a_0,a_i,a_j)$ and $(t,X,Y) \coloneqq
+      (b_0,b_i,b_j)$. Form $U \coloneqq sX+xt$, $V \coloneqq sY+yt$, and $W \coloneqq
+      xY+yX$. The three values of $U$ give the degree-one coordinates. To obtain
+      the degree-two coordinates in complementary order, add the cross product of
+      the two degree-one triples to the three values of $V$, reversing the sign
+      of the middle cross product component. Combine the values of $W$ with signs
+      $+,-,+$ in the top coordinate. The three other terms are $a_0b_0$ for the
+      scalar and $a_0b_7+a_7b_0$ for the top coordinate. For triples $(p,q,r)$ and
+      $(P,Q,R)$ set $D \coloneqq rQ-(p-r)(P-Q)$. The cross product is $(qR-rQ,D+p(P-Q-R),D+(p-q-r)P)$,
+      which requires five products. The four gates before the products form the
+      linear forms of the decomposition, and the twenty gates after them combine
+      the 26 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004128.lean
+      declaration: Circuits.C004128.correct

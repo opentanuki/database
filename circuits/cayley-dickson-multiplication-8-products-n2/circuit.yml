@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005635
+name: Quaternion multiplication by signed sums with 8 products
+slug: cayley-dickson-multiplication-8-products-n2
+summary: >-
+  After two Cayley-Dickson doublings, the product requires 8 multiplications and
+  28 additions or subtractions in this circuit.
+algorithm: A005110
+file: cayley-dickson-multiplication-8-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Nineteen lines combine two terms, one gate each, and three lines combine four
+      terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: The eight products and the 28 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      The eight products and the 28 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For each factor, form two signed sums of all four coordinates. The two forms
+      agree on one pair of coordinates and have opposite signs on the remaining
+      pair. Two differences of products supply common parts of the scalar and imaginary
+      outputs. The linear operations use only addition and subtraction over the
+      coefficient ring. The sixteen gates before the products form the linear forms
+      of the decomposition, and the twelve gates after them combine the eight products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005635.lean
+      declaration: Circuits.C005635.correct

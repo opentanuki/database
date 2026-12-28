@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004936
+name: >-
+  Dihedral multiplication at order four by rotation blocks with 11 products
+slug: >-
+  dihedral-multiplication-at-order-four-by-rotation-blocks-with-11-products
+summary: >-
+  Multiply the two rotation blocks, the two reflection blocks, and their sums to
+  recover both output blocks.
+map: M001007
+tags: [bilinear-complexity]
+parameters:
+  N: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as $X+sY$ and $U+sV$, where $s$ is the reflection and the four
+    blocks belong to the group algebra of the rotation subgroup. At order four the
+    reflection commutes with the rotation. Compute $P\coloneqq XU$, $Q\coloneqq
+    YV$, and $S\coloneqq(X+Y)(U+V)$. The result has rotation block $P+Q$ and reflection
+    block $S-(P+Q)$. In the sum product, compute the identity coefficient from its
+    two diagonal products. Subtract this coefficient from the product of the two
+    coefficient sums to obtain the rotation coefficient. Use the four direct products
+    for each of the other two multiplications.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_1 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq x_0\,y_0,\\
+    m_4 &\coloneqq x_1\,y_1,\\
+    m_5 &\coloneqq x_0\,y_1,\\
+    m_6 &\coloneqq x_1\,y_0,\\
+    m_7 &\coloneqq x_2\,y_2,\\
+    m_8 &\coloneqq x_3\,y_3,\\
+    m_9 &\coloneqq x_2\,y_3,\\
+    m_{10} &\coloneqq x_3\,y_2,\\
+    z_0 &= m_3 + m_4 + m_7 + m_8,\\
+    z_1 &= m_5 + m_6 + m_9 + m_{10},\\
+    z_2 &= m_0 + m_1 - m_3 - m_4 - m_7 - m_8,\\
+    z_3 &= m_2 - m_0 - m_1 - m_5 - m_6 - m_9 - m_{10}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $X+sY$ and $U+sV$, where $s$ is the reflection and the
+      four blocks belong to the group algebra of the rotation subgroup. At order
+      four the reflection commutes with the rotation. Compute $P\coloneqq XU$, $Q\coloneqq
+      YV$, and $S\coloneqq(X+Y)(U+V)$. The result has rotation block $P+Q$ and reflection
+      block $S-(P+Q)$. In the sum product, compute the identity coefficient from
+      its two diagonal products. Subtract this coefficient from the product of the
+      two coefficient sums to obtain the rotation coefficient. Use the four direct
+      products for each of the other two multiplications.

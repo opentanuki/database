@@ -1,0 +1,205 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003271
+name: Clifford right contraction in signature (0,4) with 53 products
+slug: clifford-right-contraction-in-signature-0-4-with-53-products
+summary: >-
+  Complement the first argument and the result of exterior multiplication, and absorb
+  the blade signs into the second argument.
+map: M001211
+tags: [bilinear-complexity]
+parameters:
+  p: 0
+  q: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: "Represent a basis blade by its mask $I$, let $I^c$ be its complement,\
+    \ and write $s(I,J)$ for the sign of the Clifford product of blades $I$ and\
+    \ $J$. Let $P$ denote the permutation taking each mask to its complement. Define\
+    \ the diagonal map $D$ by $D_{J,J}\\coloneqq s(J,J)s(J^c,J)$. The right contraction\
+    \ of $x$ and $y$ is $P((Px)\\wedge(Dy))$. Indeed, when $J\\subseteq I$, the\
+    \ identity $s(I,J)=D_{J,J}s(I^c,J)$ gives the required sign at $I\\setminus\
+    \ J$. In the exterior multiplication below, take the two transformed arguments\
+    \ as the inputs.\n\nAssume that $2$ and $3$ are invertible. Write $s,v,b,u,t$\
+    \ for the components of the first input in increasing degree, and distinguish\
+    \ the second input by primes. Introduce a generator $e_0$ before the other four\
+    \ and put $X\\coloneqq e_0\\wedge v+b/4$.\n\nLet $F$ be the matrix with columns\
+    \ $(1,1,1,1,0)/4$, $(1,-1,1,-1,0)/2$, $(1,1,-1,-1,0)$, $(1,-1,-1,1,0)$, and\
+    \ $(3,3,3,3,6)/2$. Its determinant is $6$. Set $h\\coloneqq(\\bigwedge^2 F)X$\
+    \ and $\\omega\\coloneqq(1,1,1,1,-2)$. For a pair $I=\\{i,j\\}$ let $a_I\\coloneqq\\\
+    omega_i\\omega_j$. For disjoint pairs $I,J$ let $\\epsilon(I,J)$ be the sign\
+    \ of the permutation listing each pair in increasing order and then the remaining\
+    \ index. Put $L_I\\coloneqq\\sum_{J\\cap I=\\varnothing}\\epsilon(I,J)h_J$.\n\
+    \nFor each pair define $f_I^\\pm\\coloneqq h_I\\pm L_I/a_I$ and form the twenty\
+    \ products $p_I^\\pm\\coloneqq f_I^\\pm(f'_I)^\\pm$. The component of $h\\wedge\
+    \ h'$ omitting $k$ is $(-1)^k\\sum_I(1-2\\mathbf{1}_{k\\in I})a_I(p_I^+-p_I^-)/4$.\
+    \ Indeed, each disjoint pair contributes twice at its missing index and cancels\
+    \ at the other indices. Apply the inverse fourth exterior power to recover $X\\\
+    wedge X'$. \n\nThe ten positive forms in the original vector and bivector coordinates\
+    \ have determinant $81/32$ in lexicographic order. Order the pairs lexicographically\
+    \ and define $\\eta_I$ to be $-1$ on the first eight pairs and $1$ on the last\
+    \ two. Multiply $s+\\eta_I f_I^+$ by its primed counterpart. Subtract $p_I^+$\
+    \ and $ss'$ from each result, and multiply by $\\eta_I$. The inverse of the\
+    \ matrix of positive forms then recovers the scalar contributions on the original\
+    \ coordinates. The circuit collects the corrections from $ss'$ after applying\
+    \ this inverse. Four-term sums and differences share the additions in these\
+    \ coordinate changes. For the four pairs containing index $4$, the circuit doubles\
+    \ both factors in each product, including the scalar shifts. It absorbs the\
+    \ resulting factor of $4$ into the later combinations. In the recovered exterior\
+    \ square, multiply the vector-bivector terms by $4$ and the bivector-bivector\
+    \ term by $16$.\n\nFor a vector index $i$ put $D_i\\coloneqq v_i v'_i$. Expanding\
+    \ the same twenty products gives $\\sum_I a_I(p_I^++p_I^-)=D_1+4D_2+4D_3-9D_4$.\
+    \ To see the cancellation, extend the coefficients of $h$ by antisymmetry, with\
+    \ zero diagonal, and set $r_i\\coloneqq\\sum_j\\omega_j h_{ji}$. The weighted\
+    \ sum equals $\\sum_i\\omega_i r_i r'_i$, since $\\sum_i\\omega_i=2$ and $\\\
+    prod_i\\omega_i=-2$. As $F^\\mathsf{T}\\omega=e_0$, one has $r=Fv$ with $v$\
+    \ extended by a zero first coordinate. This yields the displayed diagonal combination.\n\
+    \nFor $1\\le i<j\\le4$, the products $(v_i\\mp v_j)(v'_i\\pm v'_j)$ give $D_i-D_j$\
+    \ plus or minus the corresponding vector minor. Take both signs for $(1,2)$\
+    \ and $(1,3)$, so their averages give two diagonal differences. Subtract $4(D_2-D_1)+4(D_3-D_1)$\
+    \ from the weighted sum and divide by $-9$ to obtain $D_4-D_1$. A single sign\
+    \ suffices for each remaining pair. This uses eight products.\n\nFor each $i$,\
+    \ let $u_i$ denote the coordinate on the increasing triple complementary to\
+    \ $i$. Form $u_i u'_i$ and $(s+u_i)(s'+u'_i)$ to recover its scalar terms. Use\
+    \ $(v_i+u_i)(u'_i-v'_i)$ with alternating signs for the top component, correcting\
+    \ by the known triple products and vector diagonal differences. The two direct\
+    \ terms $st'$ and $ts'$ complete the $53$ products."
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_{15}\,y_0,\\
+    m_1 &\coloneqq (\tfrac{3}{2}x_3 - x_9 - \tfrac{1}{2}x_{14})(\tfrac{1}{2}y_1 + \tfrac{3}{2}y_{12} - y_6),\\
+    m_2 &\coloneqq (\tfrac{3}{4}x_6 + \tfrac{1}{2}x_{12} - x_{11})(\tfrac{1}{2}y_3 + y_4 + \tfrac{3}{4}y_9),\\
+    m_3 &\coloneqq (x_9 + \tfrac{1}{2}x_{14} + x_{15} - \tfrac{3}{2}x_3)(y_0 + \tfrac{1}{2}y_1 + \tfrac{3}{2}y_{12} - y_6),\\
+    m_4 &\coloneqq (\tfrac{3}{2}x_5 - x_{11} - \tfrac{1}{2}x_{12})(\tfrac{1}{2}y_3 + \tfrac{3}{2}y_{10} - y_4),\\
+    m_5 &\coloneqq (\tfrac{3}{2}x_3 - \tfrac{1}{2}x_{10} - x_{13})(\tfrac{1}{2}y_5 + \tfrac{3}{2}y_{12} - y_2),\\
+    m_6 &\coloneqq (x_{11} + \tfrac{1}{2}x_{12} + x_{15} - \tfrac{3}{2}x_5)(y_0 + y_4 - \tfrac{1}{2}y_3 - \tfrac{3}{2}y_{10}),\\
+    m_7 &\coloneqq (\tfrac{3}{4}x_6 + \tfrac{1}{2}x_{10} - x_{13})(y_2 + \tfrac{1}{2}y_5 - \tfrac{3}{4}y_9),\\
+    m_8 &\coloneqq (\tfrac{3}{2}x_5 + x_9 - \tfrac{1}{2}x_{14})(\tfrac{1}{2}y_1 + y_6 - \tfrac{3}{2}y_{10}),\\
+    m_9 &\coloneqq (x_{13} + x_{15} - \tfrac{3}{4}x_6 - \tfrac{1}{2}x_{10})(y_0 + \tfrac{3}{4}y_9 - y_2 - \tfrac{1}{2}y_5),\\
+    m_{10} &\coloneqq (\tfrac{3}{2}x_3 + \tfrac{3}{2}x_5 + \tfrac{3}{4}x_6 + \tfrac{3}{2}x_7 + \tfrac{1}{2}x_{10} - x_9 - \tfrac{1}{2}x_{12})(\tfrac{3}{2}y_8 + \tfrac{3}{4}y_9 + \tfrac{3}{2}y_{12} - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_5 - y_6 - \tfrac{3}{2}y_{10}),\\
+    m_{11} &\coloneqq (\tfrac{3}{2}x_3 + \tfrac{3}{2}x_5 + \tfrac{3}{4}x_6 + \tfrac{3}{2}x_7 + x_9 + \tfrac{1}{2}x_{12} - \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_3 + \tfrac{1}{2}y_5 + y_6 + \tfrac{3}{2}y_8 + \tfrac{3}{4}y_9 + \tfrac{3}{2}y_{12} - \tfrac{3}{2}y_{10}),\\
+    m_{12} &\coloneqq (x_9 + \tfrac{1}{2}x_{12} + 2x_{15} - \tfrac{3}{2}x_3 - \tfrac{3}{2}x_5 - \tfrac{3}{4}x_6 - \tfrac{3}{2}x_7 - \tfrac{1}{2}x_{10})(2y_0 + \tfrac{3}{2}y_8 + \tfrac{3}{4}y_9 + \tfrac{3}{2}y_{12} - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_5 - y_6 - \tfrac{3}{2}y_{10}),\\
+    m_{13} &\coloneqq (\tfrac{1}{2}x_{10} - \tfrac{3}{4}x_6 - x_{13})(y_2 + \tfrac{1}{2}y_5 + \tfrac{3}{4}y_9),\\
+    m_{14} &\coloneqq (\tfrac{3}{2}x_5 + \tfrac{1}{2}x_{14} - x_9)(\tfrac{1}{2}y_1 + y_6 + \tfrac{3}{2}y_{10}),\\
+    m_{15} &\coloneqq (\tfrac{3}{4}x_6 + x_{13} + x_{15} - \tfrac{1}{2}x_{10})(y_0 - y_2 - \tfrac{1}{2}y_5 - \tfrac{3}{4}y_9),\\
+    m_{16} &\coloneqq (\tfrac{3}{2}x_5 + x_{11} + \tfrac{1}{2}x_{12})(y_4 + \tfrac{3}{2}y_{10} - \tfrac{1}{2}y_3),\\
+    m_{17} &\coloneqq (\tfrac{3}{2}x_3 + \tfrac{1}{2}x_{10} + x_{13})(y_2 + \tfrac{3}{2}y_{12} - \tfrac{1}{2}y_5),\\
+    m_{18} &\coloneqq (x_{15} - \tfrac{3}{2}x_5 - x_{11} - \tfrac{1}{2}x_{12})(y_0 + \tfrac{1}{2}y_3 - y_4 - \tfrac{3}{2}y_{10}),\\
+    m_{19} &\coloneqq (\tfrac{3}{2}x_5 + \tfrac{3}{2}x_7 + x_9 + \tfrac{1}{2}x_{10} + \tfrac{1}{2}x_{12} - \tfrac{3}{2}x_3 - \tfrac{3}{4}x_6)(\tfrac{1}{2}y_3 + y_6 + \tfrac{3}{2}y_8 - \tfrac{1}{2}y_5 - \tfrac{3}{4}y_9 - \tfrac{3}{2}y_{10} - \tfrac{3}{2}y_{12}),\\
+    m_{20} &\coloneqq (\tfrac{3}{2}x_5 + \tfrac{3}{2}x_7 - \tfrac{3}{2}x_3 - \tfrac{3}{4}x_6 - x_9 - \tfrac{1}{2}x_{10} - \tfrac{1}{2}x_{12})(\tfrac{1}{2}y_5 + \tfrac{3}{2}y_8 - \tfrac{1}{2}y_3 - y_6 - \tfrac{3}{4}y_9 - \tfrac{3}{2}y_{10} - \tfrac{3}{2}y_{12}),\\
+    m_{21} &\coloneqq (\tfrac{3}{2}x_3 + \tfrac{3}{4}x_6 + 2x_{15} - \tfrac{3}{2}x_5 - \tfrac{3}{2}x_7 - x_9 - \tfrac{1}{2}x_{10} - \tfrac{1}{2}x_{12})(2y_0 + \tfrac{1}{2}y_3 + y_6 + \tfrac{3}{2}y_8 - \tfrac{1}{2}y_5 - \tfrac{3}{4}y_9 - \tfrac{3}{2}y_{10} - \tfrac{3}{2}y_{12}),\\
+    m_{22} &\coloneqq (\tfrac{3}{2}x_3 + x_9 + \tfrac{1}{2}x_{14})(\tfrac{1}{2}y_1 - y_6 - \tfrac{3}{2}y_{12}),\\
+    m_{23} &\coloneqq (\tfrac{3}{4}x_6 + x_{11} - \tfrac{1}{2}x_{12})(\tfrac{3}{4}y_9 - \tfrac{1}{2}y_3 - y_4),\\
+    m_{24} &\coloneqq (\tfrac{3}{2}x_3 + x_9 + \tfrac{1}{2}x_{14} + x_{15})(y_0 + \tfrac{1}{2}y_1 - y_6 - \tfrac{3}{2}y_{12}),\\
+    m_{25} &\coloneqq (\tfrac{3}{4}x_6 + \tfrac{3}{2}x_7 + \tfrac{1}{2}x_{12} - \tfrac{3}{2}x_3 - \tfrac{3}{2}x_5 - x_9 - \tfrac{1}{2}x_{10})(\tfrac{1}{2}y_3 + \tfrac{1}{2}y_5 + \tfrac{3}{2}y_8 + \tfrac{3}{4}y_9 + \tfrac{3}{2}y_{10} - y_6 - \tfrac{3}{2}y_{12}),\\
+    m_{26} &\coloneqq (\tfrac{3}{4}x_6 + \tfrac{3}{2}x_7 + x_9 + \tfrac{1}{2}x_{10} - \tfrac{3}{2}x_3 - \tfrac{3}{2}x_5 - \tfrac{1}{2}x_{12})(y_6 + \tfrac{3}{2}y_8 + \tfrac{3}{4}y_9 + \tfrac{3}{2}y_{10} - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_5 - \tfrac{3}{2}y_{12}),\\
+    m_{27} &\coloneqq (\tfrac{3}{4}x_6 + \tfrac{3}{2}x_7 + \tfrac{1}{2}x_{12} + 2x_{15} - \tfrac{3}{2}x_3 - \tfrac{3}{2}x_5 - x_9 - \tfrac{1}{2}x_{10})(2y_0 + y_6 + \tfrac{3}{2}y_{12} - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_5 - \tfrac{3}{2}y_8 - \tfrac{3}{4}y_9 - \tfrac{3}{2}y_{10}),\\
+    m_{28} &\coloneqq (\tfrac{3}{2}x_3 + \tfrac{3}{2}x_7 + x_9 - \tfrac{3}{2}x_5 - \tfrac{3}{4}x_6 - \tfrac{1}{2}x_{10} - \tfrac{1}{2}x_{12})(\tfrac{1}{2}y_5 + y_6 + \tfrac{3}{2}y_8 + \tfrac{3}{2}y_{10} + \tfrac{3}{2}y_{12} - \tfrac{1}{2}y_3 - \tfrac{3}{4}y_9),\\
+    m_{29} &\coloneqq (\tfrac{3}{2}x_3 + \tfrac{3}{2}x_7 + \tfrac{1}{2}x_{10} + \tfrac{1}{2}x_{12} - \tfrac{3}{2}x_5 - \tfrac{3}{4}x_6 - x_9)(\tfrac{1}{2}y_3 + \tfrac{3}{2}y_8 + \tfrac{3}{2}y_{10} + \tfrac{3}{2}y_{12} - \tfrac{1}{2}y_5 - y_6 - \tfrac{3}{4}y_9),\\
+    m_{30} &\coloneqq (\tfrac{3}{2}x_3 + \tfrac{3}{2}x_7 + x_9 + 2x_{15} - \tfrac{3}{2}x_5 - \tfrac{3}{4}x_6 - \tfrac{1}{2}x_{10} - \tfrac{1}{2}x_{12})(2y_0 + \tfrac{1}{2}y_3 + \tfrac{3}{4}y_9 - \tfrac{1}{2}y_5 - y_6 - \tfrac{3}{2}y_8 - \tfrac{3}{2}y_{10} - \tfrac{3}{2}y_{12}),\\
+    m_{31} &\coloneqq (x_{13} - x_{14})(y_2 - y_1),\\
+    m_{32} &\coloneqq (x_{13} + x_{14})(y_1 + y_2),\\
+    m_{33} &\coloneqq (x_{11} - x_{14})(y_1 + y_4),\\
+    m_{34} &\coloneqq (x_{11} + x_{14})(y_4 - y_1),\\
+    m_{35} &\coloneqq (x_{14} - x_7)(y_1 - y_8),\\
+    m_{36} &\coloneqq (x_{13} - x_{11})(y_2 - y_4),\\
+    m_{37} &\coloneqq (x_{13} - x_7)(y_2 + y_8),\\
+    m_{38} &\coloneqq (x_{11} - x_7)(y_4 - y_8),\\
+    m_{39} &\coloneqq x_{15}\,y_{15},\\
+    m_{40} &\coloneqq x_0\,y_0,\\
+    m_{41} &\coloneqq (x_1 + x_{15})(y_0 + y_{14}),\\
+    m_{42} &\coloneqq x_1\,y_{14},\\
+    m_{43} &\coloneqq (x_1 + x_{14})(y_{14} - y_1),\\
+    m_{44} &\coloneqq (x_2 + x_{15})(y_0 - y_{13}),\\
+    m_{45} &\coloneqq x_2\,y_{13},\\
+    m_{46} &\coloneqq (x_2 + x_{13})(y_{13} - y_2),\\
+    m_{47} &\coloneqq (x_4 + x_{15})(y_0 + y_{11}),\\
+    m_{48} &\coloneqq x_4\,y_{11},\\
+    m_{49} &\coloneqq (x_4 + x_{11})(y_{11} - y_4),\\
+    m_{50} &\coloneqq (x_8 + x_{15})(y_0 - y_7),\\
+    m_{51} &\coloneqq x_8\,y_7,\\
+    m_{52} &\coloneqq (x_7 + x_8)(y_7 - y_8),\\
+    z_0 &= \tfrac{1}{9}m_4 + \tfrac{1}{9}m_7 + \tfrac{2}{9}m_{10} + \tfrac{1}{9}m_{13} + \tfrac{1}{9}m_{14} + \tfrac{1}{9}m_{16} + \tfrac{2}{9}m_{19} + \tfrac{1}{9}m_{22} + \tfrac{2}{9}m_{25} + \tfrac{2}{9}m_{28} + \tfrac{13}{18}m_{31} + \tfrac{13}{18}m_{32} + \tfrac{5}{18}m_{33} + \tfrac{5}{18}m_{34} + m_{39} + m_{40} + m_{43} + m_{46} + m_{49} + m_{52} - \tfrac{1}{9}m_1 - \tfrac{1}{9}m_2 - \tfrac{1}{9}m_5 - \tfrac{1}{9}m_8 - \tfrac{1}{9}m_{11} - \tfrac{1}{9}m_{17} - \tfrac{1}{9}m_{20} - \tfrac{1}{9}m_{23} - \tfrac{1}{9}m_{26} - \tfrac{1}{9}m_{29} - m_{42} - m_{45} - m_{48} - m_{51},\\
+    z_1 &= \tfrac{1}{3}m_4 + \tfrac{1}{3}m_5 + \tfrac{1}{12}m_{10} + \tfrac{1}{12}m_{20} + \tfrac{1}{12}m_{25} + \tfrac{1}{12}m_{29} + m_{41} - m_0 - \tfrac{1}{12}m_{11} - \tfrac{1}{3}m_{16} - \tfrac{1}{3}m_{17} - \tfrac{1}{12}m_{19} - \tfrac{1}{12}m_{26} - \tfrac{1}{12}m_{28} - m_{42},\\
+    z_2 &= \tfrac{2}{3}m_1 + \tfrac{1}{6}m_{11} + \tfrac{1}{6}m_{20} + \tfrac{2}{3}m_{22} + \tfrac{2}{3}m_{23} + \tfrac{1}{6}m_{25} + \tfrac{1}{6}m_{28} + m_{44} + m_{45} - m_0 - \tfrac{2}{3}m_2 - \tfrac{1}{6}m_{10} - \tfrac{1}{6}m_{19} - \tfrac{1}{6}m_{26} - \tfrac{1}{6}m_{29},\\
+    z_3 &= \tfrac{1}{9}m_2 + \tfrac{1}{9}m_5 + \tfrac{1}{9}m_8 + \tfrac{1}{9}m_{17} + \tfrac{1}{9}m_{23} + \tfrac{1}{3}m_{24} + m_{38} - \tfrac{2}{9}m_1 - \tfrac{1}{3}m_3 - \tfrac{1}{9}m_4 - \tfrac{1}{9}m_7 - \tfrac{1}{18}m_{10} - \tfrac{1}{18}m_{11} - \tfrac{1}{9}m_{13} - \tfrac{1}{9}m_{14} - \tfrac{1}{9}m_{16} - \tfrac{1}{18}m_{19} - \tfrac{1}{18}m_{20} - \tfrac{4}{9}m_{22} - \tfrac{1}{18}m_{25} - \tfrac{1}{18}m_{26} - \tfrac{1}{18}m_{28} - \tfrac{1}{18}m_{29} - \tfrac{2}{9}m_{31} - \tfrac{2}{9}m_{32} - \tfrac{5}{18}m_{33} - \tfrac{5}{18}m_{34},\\
+    z_4 &= \tfrac{2}{3}m_7 + \tfrac{2}{3}m_8 + \tfrac{1}{6}m_{10} + \tfrac{2}{3}m_{14} + \tfrac{1}{6}m_{20} + \tfrac{1}{6}m_{26} + \tfrac{1}{6}m_{28} + m_{47} - m_0 - \tfrac{1}{6}m_{11} - \tfrac{2}{3}m_{13} - \tfrac{1}{6}m_{19} - \tfrac{1}{6}m_{25} - \tfrac{1}{6}m_{29} - m_{48},\\
+    z_5 &= \tfrac{2}{3}m_0 + \tfrac{1}{9}m_1 + \tfrac{1}{9}m_2 + \tfrac{2}{9}m_4 + \tfrac{1}{9}m_5 + \tfrac{1}{9}m_8 + \tfrac{2}{9}m_{16} + \tfrac{1}{9}m_{17} + \tfrac{1}{9}m_{23} + \tfrac{5}{18}m_{31} + \tfrac{5}{18}m_{32} + \tfrac{2}{9}m_{33} + \tfrac{2}{9}m_{34} - \tfrac{1}{3}m_6 - \tfrac{1}{9}m_7 - \tfrac{1}{18}m_{10} - \tfrac{1}{18}m_{11} - \tfrac{1}{9}m_{13} - \tfrac{1}{9}m_{14} - \tfrac{1}{3}m_{18} - \tfrac{1}{18}m_{19} - \tfrac{1}{18}m_{20} - \tfrac{1}{9}m_{22} - \tfrac{1}{18}m_{25} - \tfrac{1}{18}m_{26} - \tfrac{1}{18}m_{28} - \tfrac{1}{18}m_{29} - m_{37},\\
+    z_6 &= \tfrac{1}{9}m_1 + \tfrac{1}{9}m_2 + \tfrac{1}{9}m_5 + \tfrac{5}{9}m_7 + \tfrac{1}{9}m_8 + \tfrac{2}{3}m_{15} + \tfrac{1}{9}m_{17} + \tfrac{1}{9}m_{23} + \tfrac{2}{9}m_{33} + \tfrac{2}{9}m_{34} + m_{35} - \tfrac{1}{9}m_4 - \tfrac{2}{3}m_9 - \tfrac{1}{18}m_{10} - \tfrac{1}{18}m_{11} - \tfrac{7}{9}m_{13} - \tfrac{1}{9}m_{14} - \tfrac{1}{9}m_{16} - \tfrac{1}{18}m_{19} - \tfrac{1}{18}m_{20} - \tfrac{1}{9}m_{22} - \tfrac{1}{18}m_{25} - \tfrac{1}{18}m_{26} - \tfrac{1}{18}m_{28} - \tfrac{1}{18}m_{29} - \tfrac{2}{9}m_{31} - \tfrac{2}{9}m_{32},\\
+    z_7 &= \tfrac{1}{12}m_{25} + \tfrac{1}{12}m_{27} + \tfrac{1}{12}m_{28} + \tfrac{1}{12}m_{30} - \tfrac{1}{12}m_{10} - \tfrac{1}{12}m_{12} - \tfrac{1}{12}m_{19} - \tfrac{1}{12}m_{21},\\
+    z_8 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{17} + \tfrac{1}{2}m_{22} + \tfrac{1}{2}m_{23} + m_{50} + m_{51} - m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_{14},\\
+    z_9 &= \tfrac{1}{2}m_7 + \tfrac{1}{8}m_{10} + \tfrac{1}{8}m_{12} + \tfrac{1}{2}m_{15} + \tfrac{1}{8}m_{28} + \tfrac{1}{8}m_{30} + \tfrac{1}{2}m_{31} + \tfrac{1}{2}m_{32} + \tfrac{1}{2}m_{33} + \tfrac{1}{2}m_{34} - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{13} - \tfrac{1}{8}m_{19} - \tfrac{1}{8}m_{21} - \tfrac{1}{8}m_{25} - \tfrac{1}{8}m_{27} - m_{36},\\
+    z_{10} &= 2m_0 + m_6 + m_{18} + \tfrac{1}{2}m_{34} - m_4 - \tfrac{1}{4}m_{10} - \tfrac{1}{4}m_{12} - m_{16} - \tfrac{1}{4}m_{19} - \tfrac{1}{4}m_{21} - \tfrac{1}{4}m_{25} - \tfrac{1}{4}m_{27} - \tfrac{1}{4}m_{28} - \tfrac{1}{4}m_{30} - \tfrac{1}{2}m_{33},\\
+    z_{11} &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_{16} + \tfrac{1}{8}m_{19} + \tfrac{1}{8}m_{21} + \tfrac{1}{2}m_{22} + \tfrac{1}{8}m_{28} + \tfrac{1}{8}m_{30} - \tfrac{1}{2}m_4 - \tfrac{1}{8}m_{10} - \tfrac{1}{8}m_{12} - \tfrac{1}{2}m_{18} - \tfrac{1}{2}m_{24} - \tfrac{1}{8}m_{25} - \tfrac{1}{8}m_{27},\\
+    z_{12} &= \tfrac{1}{4}m_{10} + \tfrac{1}{4}m_{12} + m_{24} + \tfrac{1}{4}m_{25} + \tfrac{1}{4}m_{27} + \tfrac{1}{2}m_{31} - m_1 - m_3 - \tfrac{1}{4}m_{19} - \tfrac{1}{4}m_{21} - m_{22} - \tfrac{1}{4}m_{28} - \tfrac{1}{4}m_{30} - \tfrac{1}{2}m_{32},\\
+    z_{13} &= \tfrac{1}{2}m_6 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{18} - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_7 - \tfrac{1}{8}m_{10} - \tfrac{1}{8}m_{12} - \tfrac{1}{2}m_{13} - \tfrac{1}{2}m_{16} - \tfrac{1}{8}m_{19} - \tfrac{1}{8}m_{21} - \tfrac{1}{8}m_{25} - \tfrac{1}{8}m_{27} - \tfrac{1}{8}m_{28} - \tfrac{1}{8}m_{30},\\
+    z_{14} &= m_1 + m_3 + m_9 + m_{13} + \tfrac{1}{4}m_{19} + \tfrac{1}{4}m_{21} + m_{24} + \tfrac{1}{4}m_{25} + \tfrac{1}{4}m_{27} - 2m_0 - m_7 - \tfrac{1}{4}m_{10} - \tfrac{1}{4}m_{12} - m_{15} - m_{22} - \tfrac{1}{4}m_{28} - \tfrac{1}{4}m_{30},\\
+    z_{15} &= m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 53
+    derivation: >-
+      Each of the 53 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: "Represent a basis blade by its mask $I$, let $I^c$ be its complement,\
+      \ and write $s(I,J)$ for the sign of the Clifford product of blades $I$ and\
+      \ $J$. Let $P$ denote the permutation taking each mask to its complement.\
+      \ Define the diagonal map $D$ by $D_{J,J}\\coloneqq s(J,J)s(J^c,J)$. The right\
+      \ contraction of $x$ and $y$ is $P((Px)\\wedge(Dy))$. Indeed, when $J\\subseteq\
+      \ I$, the identity $s(I,J)=D_{J,J}s(I^c,J)$ gives the required sign at $I\\\
+      setminus J$. In the exterior multiplication below, take the two transformed\
+      \ arguments as the inputs.\n\nAssume that $2$ and $3$ are invertible. Write\
+      \ $s,v,b,u,t$ for the components of the first input in increasing degree,\
+      \ and distinguish the second input by primes. Introduce a generator $e_0$\
+      \ before the other four and put $X\\coloneqq e_0\\wedge v+b/4$.\n\nLet $F$\
+      \ be the matrix with columns $(1,1,1,1,0)/4$, $(1,-1,1,-1,0)/2$, $(1,1,-1,-1,0)$,\
+      \ $(1,-1,-1,1,0)$, and $(3,3,3,3,6)/2$. Its determinant is $6$. Set $h\\coloneqq(\\\
+      bigwedge^2 F)X$ and $\\omega\\coloneqq(1,1,1,1,-2)$. For a pair $I=\\{i,j\\\
+      }$ let $a_I\\coloneqq\\omega_i\\omega_j$. For disjoint pairs $I,J$ let $\\\
+      epsilon(I,J)$ be the sign of the permutation listing each pair in increasing\
+      \ order and then the remaining index. Put $L_I\\coloneqq\\sum_{J\\cap I=\\\
+      varnothing}\\epsilon(I,J)h_J$.\n\nFor each pair define $f_I^\\pm\\coloneqq\
+      \ h_I\\pm L_I/a_I$ and form the twenty products $p_I^\\pm\\coloneqq f_I^\\\
+      pm(f'_I)^\\pm$. The component of $h\\wedge h'$ omitting $k$ is $(-1)^k\\sum_I(1-2\\\
+      mathbf{1}_{k\\in I})a_I(p_I^+-p_I^-)/4$. Indeed, each disjoint pair contributes\
+      \ twice at its missing index and cancels at the other indices. Apply the inverse\
+      \ fourth exterior power to recover $X\\wedge X'$. \n\nThe ten positive forms\
+      \ in the original vector and bivector coordinates have determinant $81/32$\
+      \ in lexicographic order. Order the pairs lexicographically and define $\\\
+      eta_I$ to be $-1$ on the first eight pairs and $1$ on the last two. Multiply\
+      \ $s+\\eta_I f_I^+$ by its primed counterpart. Subtract $p_I^+$ and $ss'$\
+      \ from each result, and multiply by $\\eta_I$. The inverse of the matrix of\
+      \ positive forms then recovers the scalar contributions on the original coordinates.\
+      \ The circuit collects the corrections from $ss'$ after applying this inverse.\
+      \ Four-term sums and differences share the additions in these coordinate changes.\
+      \ For the four pairs containing index $4$, the circuit doubles both factors\
+      \ in each product, including the scalar shifts. It absorbs the resulting factor\
+      \ of $4$ into the later combinations. In the recovered exterior square, multiply\
+      \ the vector-bivector terms by $4$ and the bivector-bivector term by $16$.\n\
+      \nFor a vector index $i$ put $D_i\\coloneqq v_i v'_i$. Expanding the same\
+      \ twenty products gives $\\sum_I a_I(p_I^++p_I^-)=D_1+4D_2+4D_3-9D_4$. To\
+      \ see the cancellation, extend the coefficients of $h$ by antisymmetry, with\
+      \ zero diagonal, and set $r_i\\coloneqq\\sum_j\\omega_j h_{ji}$. The weighted\
+      \ sum equals $\\sum_i\\omega_i r_i r'_i$, since $\\sum_i\\omega_i=2$ and $\\\
+      prod_i\\omega_i=-2$. As $F^\\mathsf{T}\\omega=e_0$, one has $r=Fv$ with $v$\
+      \ extended by a zero first coordinate. This yields the displayed diagonal\
+      \ combination.\n\nFor $1\\le i<j\\le4$, the products $(v_i\\mp v_j)(v'_i\\\
+      pm v'_j)$ give $D_i-D_j$ plus or minus the corresponding vector minor. Take\
+      \ both signs for $(1,2)$ and $(1,3)$, so their averages give two diagonal\
+      \ differences. Subtract $4(D_2-D_1)+4(D_3-D_1)$ from the weighted sum and\
+      \ divide by $-9$ to obtain $D_4-D_1$. A single sign suffices for each remaining\
+      \ pair. This uses eight products.\n\nFor each $i$, let $u_i$ denote the coordinate\
+      \ on the increasing triple complementary to $i$. Form $u_i u'_i$ and $(s+u_i)(s'+u'_i)$\
+      \ to recover its scalar terms. Use $(v_i+u_i)(u'_i-v'_i)$ with alternating\
+      \ signs for the top component, correcting by the known triple products and\
+      \ vector diagonal differences. The two direct terms $st'$ and $ts'$ complete\
+      \ the $53$ products."

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003890
+name: Four-coordinate Mendelian gametic product with four fused averages
+slug: mendelian-gametic-multiplication-fused-averages-n4
+summary: >-
+  Use a fused multiply-add for each coordinate after computing half of each weight.
+algorithm: A002703
+file: mendelian-gametic-multiplication-fused-averages-n4.txt
+fused_multiply_add: true
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 4
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply two values that depend on the inputs, four of them inside
+      fused multiply-adds.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Six lines combine two terms, one gate each, and four fused multiply-adds add
+      their third argument with one gate each. Every weight is among $\pm 1$, $\pm
+      2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The eight products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      The eight products and the ten additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a$ and $b$ be the input vectors, and let $A\coloneqq\sum_i a_i$ and $B\coloneqq\sum_i
+      b_i$. Write $u:=A/2$ and $v:=B/2$. For each coordinate $i$, first compute
+      $p_i:=a_i v$. A fused multiply-add then produces $u b_i+p_i$. The four multiply-adds
+      can proceed independently once the preliminary products are available.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003890.lean
+      declaration: Circuits.C003890.correct

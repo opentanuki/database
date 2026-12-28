@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005452
+name: Two-by-two Toeplitz times dense multiplication with 7 products
+slug: toeplitz-times-dense-matrix-multiplication-first-column-n2-p2
+summary: >-
+  One column uses the shared diagonal and the other uses direct dot products.
+algorithm: A004941
+file: toeplitz-times-dense-matrix-multiplication-first-column-n2-p2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  p: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 7
+    derivation: Seven lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The seven products and the seven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      The seven products and the seven additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $d$ for the diagonal of the Toeplitz matrix, $u$ for its upper entry,
+      and $v$ for its lower entry. For a column with entries $x$ and $y$, form $s\coloneqq
+      d(x+y)$. The two entries of the result are $s+(u-d)y$ and $s+(v-d)x$. Apply
+      this rule to the first column and take two direct dot products for the second
+      column. The three gates before the products form the linear forms of the decomposition,
+      and the four gates after them combine the seven products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005452.lean
+      declaration: Circuits.C005452.correct

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003909
+name: >-
+  Cayley-Dickson commutator after three doublings with 28 products and 49 gates
+slug: cayley-dickson-commutator-alternating-28-n3
+summary: >-
+  Permuting the arguments of the alternating trilinear form makes it possible to
+  share sums between products.
+algorithm: A003509
+file: cayley-dickson-commutator-alternating-28-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 49
+    derivation: >-
+      49 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 77
+    derivation: The 28 products and the 49 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 93
+    derivation: >-
+      The 28 products and the 49 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Pair the commutator of the two imaginary input vectors with a third imaginary
+      vector. The resulting trilinear form is alternating, so a permutation of its
+      arguments changes it by the sign of that permutation. Use a decomposition
+      into 28 terms and form the shared input sums before multiplication. Apply
+      the transposed sum circuit to the products to recover the seven imaginary
+      coordinates, with the factor of two included in the linear steps. The eighteen
+      gates before the products form the linear forms of the decomposition, and
+      the 31 gates after them combine the 28 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003909.lean
+      declaration: Circuits.C003909.correct

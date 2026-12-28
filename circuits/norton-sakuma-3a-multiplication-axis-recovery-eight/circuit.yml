@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006361
+name: >-
+  Norton-Sakuma 3A multiplication with eight products and denominators supported
+  on 2 and 3
+slug: norton-sakuma-3a-multiplication-axis-recovery-eight
+summary: >-
+  The sum of three shifted products determines the diagonal sum, so two diagonal
+  products suffice.
+algorithm: A005776
+file: norton-sakuma-3a-multiplication-axis-recovery-eight.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+assumptions:
+  - {parameter: F, predicate: invertible, value: 6}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      The eight products and the 32 additions and subtractions, together with sixteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $a$ and $b$, put $s\coloneqq a_0+a_1+a_2$, $t\coloneqq b_0+b_1+b_2$,
+      $g\coloneqq s/32+a_3/3$, and $k\coloneqq t/32+b_3/3$. Compute the three products
+      $(a_i+g)(b_i+k)$ for the axis indices, the first two diagonal products, and
+      the products $st$, $a_3b_3$, and $gk$. Put $e\coloneqq gk-st/1024-a_3b_3/9$,
+      so $96e=sb_3+a_3t$. Subtracting $st/16+32e+3gk$ from the sum of the shifted
+      products gives the diagonal sum. Recover the last diagonal product by subtraction,
+      then use a common correction for the three axis outputs. The twelve gates
+      before the products form the linear forms of the decomposition, and the twenty
+      gates after them combine the eight products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006361.lean
+      declaration: Circuits.C006361.correct

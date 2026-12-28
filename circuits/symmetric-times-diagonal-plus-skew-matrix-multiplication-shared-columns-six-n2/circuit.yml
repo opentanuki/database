@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004643
+name: >-
+  Symmetric times diagonal-plus-skew product of order two with six products
+slug: >-
+  symmetric-times-diagonal-plus-skew-matrix-multiplication-shared-columns-six-n2
+summary: >-
+  Two column combinations and two row sums reduce each output row to three products.
+algorithm: A004202
+file: >-
+  symmetric-times-diagonal-plus-skew-matrix-multiplication-shared-columns-six-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The six products and the eight gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      The six products and the eight additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the upper triangles of the factors as $(a,b,d)$ and $(e,f,h)$, in row-major
+      order. The first row reuses $(a+b)f$, and the second row reuses $(b+d)f$.
+      Use $e+f$ for the first column and $h-f$ for the second to recover the four
+      remaining terms. The four gates before the products form the linear forms
+      of the decomposition, and the four gates after them combine the six products
+      into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004643.lean
+      declaration: Circuits.C004643.correct

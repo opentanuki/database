@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004590
+name: Symmetric matrix times two columns of length two with six products
+slug: symmetric-matrix-times-two-columns-of-length-two-with-six-products
+summary: >-
+  Two diagonal corrections and one shared product for each column give the matrix
+  product without division.
+map: M000201
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+  p: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the symmetric matrix with rows $(a,b)$ and $(b,c)$. Form $r \coloneqq
+    a-b$ and $s \coloneqq c-b$ once for both columns. For a column with entries
+    $x$ and $y$, set $t \coloneqq b(x+y)$. Its image has entries $rx+t$ and $sy+t$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_0 + y_2),\\
+    m_1 &\coloneqq x_1(y_1 + y_3),\\
+    m_2 &\coloneqq (x_0 - x_1)y_0,\\
+    m_3 &\coloneqq (x_0 - x_1)y_1,\\
+    m_4 &\coloneqq (x_2 - x_1)y_2,\\
+    m_5 &\coloneqq (x_2 - x_1)y_3,\\
+    z_0 &= m_0 + m_2,\\
+    z_1 &= m_1 + m_3,\\
+    z_2 &= m_0 + m_4,\\
+    z_3 &= m_1 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the symmetric matrix with rows $(a,b)$ and $(b,c)$. Form $r \coloneqq
+      a-b$ and $s \coloneqq c-b$ once for both columns. For a column with entries
+      $x$ and $y$, set $t \coloneqq b(x+y)$. Its image has entries $rx+t$ and $sy+t$.

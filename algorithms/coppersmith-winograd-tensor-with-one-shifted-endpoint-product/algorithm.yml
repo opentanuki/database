@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003560
+name: Coppersmith-Winograd tensor with one shifted endpoint product
+slug: coppersmith-winograd-tensor-with-one-shifted-endpoint-product
+summary: >-
+  With tensor power one and parameter two, this circuit uses 8 products and 8 additions
+  or subtractions.
+map: M001469
+tags: [bilinear-complexity]
+parameters:
+  N: 1
+  q: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a$ and $b$ for the two inputs, numbering the coordinates from zero. Set
+    $p\coloneqq a_1(b_0+b_1)$. Then $p+(a_0-a_1)b_1$ gives coordinate one, while
+    $p+(a_3-a_1)b_0$ supplies the two terms $a_1b_1+a_3b_0$ of coordinate zero.
+    Use individual products for the remaining terms.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_2\,y_2,\\
+    m_2 &\coloneqq x_1(y_0 + y_1),\\
+    m_3 &\coloneqq (x_0 - x_1)y_1,\\
+    m_4 &\coloneqq x_2\,y_0,\\
+    m_5 &\coloneqq x_0\,y_2,\\
+    m_6 &\coloneqq x_0\,y_3,\\
+    m_7 &\coloneqq (x_3 - x_1)y_0,\\
+    z_0 &= m_1 + m_2 + m_6 + m_7,\\
+    z_1 &= m_2 + m_3,\\
+    z_2 &= m_4 + m_5,\\
+    z_3 &= m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the two inputs, numbering the coordinates from zero.
+      Set $p\coloneqq a_1(b_0+b_1)$. Then $p+(a_0-a_1)b_1$ gives coordinate one,
+      while $p+(a_3-a_1)b_0$ supplies the two terms $a_1b_1+a_3b_0$ of coordinate
+      zero. Use individual products for the remaining terms.

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004401
+name: Six-point cyclic convolution with 18 products and a shared pair
+slug: six-point-cyclic-convolution-with-18-products-and-a-shared-pair
+summary: >-
+  Compute one common pair and add products of pair differences to recover three
+  opposite output pairs.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: |-
+    Collect the entries into opposite pairs, with the even entry first. Write $x_i$ and $y_i$ for the pairs of each input in residue class $i$ modulo three. Multiply pairs by two-point cyclic convolution.
+    Form $u\coloneqq x_0-x_1$, $v\coloneqq x_0-x_2$, $s\coloneqq y_1-y_0$, and $t\coloneqq y_1-y_2$. The common pair is
+    $$h\coloneqq(x_1+x_2)y_1+x_0(y_0-y_1+y_2).$$
+    The output pairs in residue order are $h+ut$, $h+us+vt$, and $h+vs$. Use three scalar products for each pair product, choosing the sums and differences so that repeated input forms are shared.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_4 - x_0)(y_0 + y_1 - y_3 - y_4),\\
+    m_1 &\coloneqq (x_3 - x_1)(y_0 + y_1 - y_3 - y_4),\\
+    m_2 &\coloneqq (x_0 + x_3 - x_1 - x_4)(y_3 - y_1),\\
+    m_3 &\coloneqq (x_5 - x_3)(y_4 + y_5 - y_1 - y_2),\\
+    m_4 &\coloneqq (x_2 - x_0)(y_4 + y_5 - y_1 - y_2),\\
+    m_5 &\coloneqq (x_2 + x_5 - x_0 - x_3)(y_4 - y_2),\\
+    m_6 &\coloneqq (x_2 - x_0)(y_0 + y_1 - y_3 - y_4),\\
+    m_7 &\coloneqq (x_5 - x_3)(y_0 + y_1 - y_3 - y_4),\\
+    m_8 &\coloneqq (x_2 + x_5 - x_0 - x_3)(y_3 - y_1),\\
+    m_9 &\coloneqq (x_3 - x_1)(y_4 + y_5 - y_1 - y_2),\\
+    m_{10} &\coloneqq (x_4 - x_0)(y_4 + y_5 - y_1 - y_2),\\
+    m_{11} &\coloneqq (x_0 + x_3 - x_1 - x_4)(y_4 - y_2),\\
+    m_{12} &\coloneqq (x_2 + x_4 - x_1 - x_5)(y_4 - y_1),\\
+    m_{13} &\coloneqq (x_2 + x_4)y_1,\\
+    m_{14} &\coloneqq (x_1 + x_5)y_4,\\
+    m_{15} &\coloneqq (x_3 - x_0)(y_3 + y_4 + y_5 - y_0 - y_1 - y_2),\\
+    m_{16} &\coloneqq x_0(y_3 + y_5 - y_1),\\
+    m_{17} &\coloneqq x_3(y_4 - y_0 - y_2),\\
+    z_0 &= m_{11} + m_{12} + m_{13} + m_{14} + m_{15} + m_{16} - m_9 - m_{17},\\
+    z_1 &= m_4 + m_{13} + m_{14} + m_{16} - m_1 - m_2 - m_5 - m_{17},\\
+    z_2 &= m_6 + m_8 + m_{12} + m_{13} + m_{14} + m_{15} + m_{16} - m_{17},\\
+    z_3 &= m_{10} + m_{11} + m_{13} + m_{14} + m_{16} - m_{17},\\
+    z_4 &= m_0 + m_3 + m_{12} + m_{13} + m_{14} + m_{15} + m_{16} - m_2 - m_5 - m_{17},\\
+    z_5 &= m_7 + m_8 + m_{13} + m_{14} + m_{16} - m_{17}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Each of the eighteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: |-
+      Collect the entries into opposite pairs, with the even entry first. Write $x_i$ and $y_i$ for the pairs of each input in residue class $i$ modulo three. Multiply pairs by two-point cyclic convolution.
+      Form $u\coloneqq x_0-x_1$, $v\coloneqq x_0-x_2$, $s\coloneqq y_1-y_0$, and $t\coloneqq y_1-y_2$. The common pair is
+      $$h\coloneqq(x_1+x_2)y_1+x_0(y_0-y_1+y_2).$$
+      The output pairs in residue order are $h+ut$, $h+us+vt$, and $h+vs$. Use three scalar products for each pair product, choosing the sums and differences so that repeated input forms are shared.

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004256
+name: >-
+  Multicomplex norm with three imaginary units and eight products using halves
+slug: multicomplex-norm-split-eight-n3
+summary: >-
+  Factor the sum of squares into two multicomplex factors and use four scalar products
+  in each complex component.
+algorithm: A003839
+file: multicomplex-norm-split-eight-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      24 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: The eight products and the 24 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      The eight products and the 24 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. For a third commuting imaginary
+      unit $i_3$, write the input as $X+i_3Y$ and its norm as $X^2+Y^2$. Assume
+      that $2$ is invertible. Use $X^2+Y^2=(X+i_1Y)(X-i_1Y)$. For a coordinate vector
+      $x$, form the pairs $(x_0+x_3,x_1-x_2)$ and $(x_0-x_3,x_1+x_2)$. Apply the
+      same transformation to the other input. Multiply the complex components using
+      the four individual scalar products for each. Recover the four output coordinates
+      by taking half-sums and half-differences of the two complex products.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004256.lean
+      declaration: Circuits.C004256.correct

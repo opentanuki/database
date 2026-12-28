@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004132
+name: >-
+  Eight products and nineteen gates for the Gram matrix of an upper triangular matrix
+slug: gram-product-of-an-upper-triangular-matrix-shared-nineteen-n3
+summary: >-
+  A difference of two entries in the first row is shared across several factors,
+  and the two squared lengths reuse part of a row inner product.
+algorithm: A003695
+file: gram-product-of-an-upper-triangular-matrix-shared-nineteen-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line combines four terms, three gates. Every weight is
+      among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: The eight products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 37
+    derivation: >-
+      The eight products and the nineteen additions and subtractions, together with
+      ten multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the rows as $(a,b,c)$, $(0,d,e)$, and $(0,0,f)$. Define $x:=b-c$ and
+      $h:=(b+d)/2$. Compute $b+c-e$ as $2b-(e+x)$, then subtract $h$ to obtain a
+      form shared by the square of $3c/2-e$ and the difference of squares $(3b-d)^2/4-e^2$.
+      Define $s:=b^2-(c-e)^2$ and $v:=bd+ce$. Reuse $2v-s$ in both squared lengths,
+      and multiply $c$, $e$, and $f$ by $f$ for the last column.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004132.lean
+      declaration: Circuits.C004132.correct

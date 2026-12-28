@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003233
+name: One-by-one quaternion matrix product with two paired corrections
+slug: one-by-one-quaternion-matrix-product-with-two-paired-corrections
+summary: >-
+  Two corrections share one product and each contributes to two output coordinates,
+  giving nine products and 23 dyadic gates.
+map: M001550
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the entries as $(a,b,c,d)$ and $(e,f,g,h)$ in the basis $1,i,j,k$. Set
+    $U\coloneqq a+c$, $V\coloneqq b-d$, $W\coloneqq b-c$, and $Z\coloneqq b+c$.
+    On the left form $A\coloneqq V+U$ and $B\coloneqq V-U$. On the right form $S\coloneqq
+    (f-h)+(e-g)$ and $T\coloneqq 2(f-g)-S$. Reuse the product $V(f-g)$ in $X\coloneqq
+    W(f-h)-V(f-g)$ and $Y\coloneqq Z(e-g)-V(f-g)$. The scalar and $i$ coordinates
+    are $Y-(dT+(2Z-A)e)$ and $(Af-cS)+Y$. The $j$ and $k$ coordinates are $X-(Bg-cS)$
+    and $(X-dT)+(2W-B)h$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 - x_3)y_1,\\
+    m_1 &\coloneqq (x_0 + x_1 + x_3 - x_2)y_3,\\
+    m_2 &\coloneqq (x_1 - x_2)(y_1 - y_3),\\
+    m_3 &\coloneqq (x_1 - x_0 - x_2 - x_3)y_2,\\
+    m_4 &\coloneqq (x_1 - x_3)(y_1 - y_2),\\
+    m_5 &\coloneqq (x_1 + x_2 + x_3 - x_0)y_0,\\
+    m_6 &\coloneqq (x_1 + x_2)(y_0 - y_2),\\
+    m_7 &\coloneqq x_2(y_0 + y_1 - y_2 - y_3),\\
+    m_8 &\coloneqq x_3(y_1 + y_3 - y_0 - y_2),\\
+    z_0 &= m_6 - m_4 - m_5 - m_8,\\
+    z_1 &= m_0 + m_6 - m_4 - m_7,\\
+    z_2 &= m_2 + m_7 - m_3 - m_4,\\
+    z_3 &= m_1 + m_2 - m_4 - m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the entries as $(a,b,c,d)$ and $(e,f,g,h)$ in the basis $1,i,j,k$. Set
+      $U\coloneqq a+c$, $V\coloneqq b-d$, $W\coloneqq b-c$, and $Z\coloneqq b+c$.
+      On the left form $A\coloneqq V+U$ and $B\coloneqq V-U$. On the right form
+      $S\coloneqq (f-h)+(e-g)$ and $T\coloneqq 2(f-g)-S$. Reuse the product $V(f-g)$
+      in $X\coloneqq W(f-h)-V(f-g)$ and $Y\coloneqq Z(e-g)-V(f-g)$. The scalar and
+      $i$ coordinates are $Y-(dT+(2Z-A)e)$ and $(Af-cS)+Y$. The $j$ and $k$ coordinates
+      are $X-(Bg-cS)$ and $(X-dT)+(2W-B)h$.

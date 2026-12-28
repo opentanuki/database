@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004355
+name: Motor algebra multiplication with 35 products and 47 gates
+slug: motor-algebra-product-35-products
+summary: >-
+  A signed quaternion basis groups the products into three blocks of 12, 12, and
+  11 terms.
+algorithm: A003932
+file: motor-algebra-product-35-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 35
+    derivation: >-
+      Each of the 35 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 47
+    derivation: The 26 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: The 35 products and the 47 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: >-
+      The 35 products and the 47 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For coordinates $x_0,\ldots,x_7$ put $p\coloneqq(x_0,x_6,x_5,x_3)$ and $q\coloneqq(x_7,-x_1,x_2,-x_4)$.
+      Write the corresponding motor element as $p+\varepsilon q$, where $\varepsilon$
+      is central and $\varepsilon^2=0$. Write $r+\varepsilon s$ for the second argument
+      in the same basis. The ordinary component is $pr$, and the dual component
+      is $ps+qr$. The three quaternion products $pr$, $ps$, and $qr$ use 12, 12,
+      and 11 products of linear forms, respectively. The formulas for $pr$ and $ps$
+      share 2 nontrivial linear forms in $p$, while $pr$ and $qr$ share 4 in $r$.
+      Preparing the left and right inputs takes 5 and 9 additions or subtractions.
+      The output transformation takes 33 more. The fourteen gates before the products
+      form the linear forms of the decomposition, and the 33 gates after them combine
+      the 35 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004355.lean
+      declaration: Circuits.C004355.correct

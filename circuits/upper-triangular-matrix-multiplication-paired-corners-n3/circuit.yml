@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005223
+name: >-
+  Upper triangular multiplication of order three with the two corner terms paired
+slug: upper-triangular-matrix-multiplication-paired-corners-n3
+summary: >-
+  Add the contributions from the two upper right corners before including the product
+  of the first superdiagonal entries.
+algorithm: A002866
+file: upper-triangular-matrix-multiplication-paired-corners-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Ten lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The ten products and the four gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      The ten products and the four additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ be upper triangular matrices of order three over a commutative
+      ring. Form $s\coloneqq A_{11}B_{13}+A_{13}B_{33}$ and then compute $(AB)_{13}=s+A_{12}B_{23}$.
+      This order groups the two corner terms so that they can cancel before the
+      remaining product is added. Compute the other entries by the usual row and
+      column products. Each product multiplies a coordinate of each input, and the
+      four gates after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005223.lean
+      declaration: Circuits.C005223.correct

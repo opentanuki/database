@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005417
+name: >-
+  Dihedral multiplication at order four by block differences with 11 products
+slug: dihedral-group-algebra-multiplication-11-products-n2-2
+summary: >-
+  Multiply the two rotation blocks, the two reflection blocks, and their differences
+  to recover both output blocks.
+algorithm: A004909
+file: dihedral-group-algebra-multiplication-11-products-n2-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Eleven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: Sixteen lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: The eleven products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      The eleven products and the sixteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $r$ and $s$ be the rotation and reflection, which commute at order four.
+      Write the inputs as $X+sY$ and $U+sV$ over the rotation subgroup algebra.
+      Set $P\coloneqq XU$, $Q\coloneqq YV$, and $T\coloneqq (X-Y)(U-V)$. The rotation
+      block is $H\coloneqq P+Q$, and the reflection block is $H-T$. For the last
+      multiplication, obtain the constant term from the two diagonal products. Subtract
+      the constant term from the product of the two coefficient sums to get the
+      coefficient of $r$. The first two multiplications use the four direct products
+      each. The six gates before the products form the linear forms of the decomposition,
+      and the ten gates after them combine the eleven products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005417.lean
+      declaration: Circuits.C005417.correct

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004129
+name: Length-four correlation by adjacent sums and block differences
+slug: linear-cross-correlation-9-products-m4-n4
+summary: >-
+  Use three linear polynomial products with adjacent sums to obtain all seven lags
+  over a commutative ring.
+algorithm: A003718
+file: linear-cross-correlation-9-products-m4-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Nine lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      Sixteen lines combine two terms, one gate each, and three lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 31
+    derivation: The nine products and the 22 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      The nine products and the 22 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For the input sequences $a$ and $b$, put $A(t)\coloneqq\sum_{i=0}^3a_i t^i$
+      and $B(t)\coloneqq\sum_{i=0}^3b_{3-i}t^i$. Write $F(t)\coloneqq A(t)B(t)$,
+      with coefficients $c_i$. The correlation in increasing lag order is $(c_6,c_5,\ldots,c_0)$.
+      Split each cubic into a low block and a high block of two coefficients. Let
+      $P$, $Q$, and $T$ be the products of the two low blocks, the two high blocks,
+      and the low blocks minus the corresponding high blocks, respectively. Compute
+      each quadratic from its constant and leading coefficients and its evaluation
+      at one. The block expansion gives $F=P+t^2(P+Q-T)+t^4Q$. Reuse the sums of
+      the extreme coefficients of $P$ and $Q$ when computing $c_2$ and $c_4$. The
+      ten gates before the products form the linear forms of the decomposition,
+      and the twelve gates after them combine the nine products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004129.lean
+      declaration: Circuits.C004129.correct

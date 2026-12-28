@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004958
+name: >-
+  Coppersmith-Winograd tensor with seven products in three arithmetic layers
+slug: >-
+  coppersmith-winograd-tensor-with-seven-products-in-three-arithmetic-layers
+summary: >-
+  With tensor power one and parameter two, this circuit uses 7 products and 11 additions
+  or subtractions.
+map: M001469
+tags: [bilinear-complexity]
+parameters:
+  N: 1
+  q: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a$ and $b$ for the two inputs, numbering the coordinates from zero. Set
+    $d_i\coloneqq a_i b_i$ for $0\leq i\leq 2$. For $i=1,2$, form $(a_0-a_i)(b_i-b_0)$
+    in parallel with $d_0+d_i$. Adding these two quantities gives the corresponding
+    middle coordinate. Pair the four terms of the first coordinate before their
+    final addition, so each output uses at most three successive arithmetic operations
+    along any dependency path.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq (x_0 - x_1)(y_1 - y_0),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_2 - y_0),\\
+    m_5 &\coloneqq x_0\,y_3,\\
+    m_6 &\coloneqq x_3\,y_0,\\
+    z_0 &= m_1 + m_2 + m_5 + m_6,\\
+    z_1 &= m_0 + m_1 + m_3,\\
+    z_2 &= m_0 + m_2 + m_4,\\
+    z_3 &= m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the two inputs, numbering the coordinates from zero.
+      Set $d_i\coloneqq a_i b_i$ for $0\leq i\leq 2$. For $i=1,2$, form $(a_0-a_i)(b_i-b_0)$
+      in parallel with $d_0+d_i$. Adding these two quantities gives the corresponding
+      middle coordinate. Pair the four terms of the first coordinate before their
+      final addition, so each output uses at most three successive arithmetic operations
+      along any dependency path.

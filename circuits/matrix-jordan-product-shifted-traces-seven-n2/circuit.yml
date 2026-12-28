@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005106
+name: Jordan product of order two with shifted traces
+slug: matrix-jordan-product-shifted-traces-seven-n2
+summary: >-
+  Shift the traces by off-diagonal entries so that a single intermediate product
+  serves both off-diagonal outputs.
+algorithm: A004625
+file: matrix-jordan-product-shifted-traces-seven-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Twelve lines combine two terms, one gate each, and three lines scale a single
+      term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: The seven products and the fifteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      The seven products and the twelve additions and subtractions, together with
+      three multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the arguments in row order as $(a,b,c,d)$ and $(e,f,g,h)$ over a field
+      in which 2 is invertible. Put $t := a+d$ and $s := e+h$. The diagonal correction
+      is $(cf+bg)/2$. Form $u := cf+(t-c)(s+f)$. The two off-diagonal entries are
+      $(u-(t-c-b)s)/2$ and $(t(s+f+g)-u)/2$. The six gates before the products form
+      the linear forms of the decomposition, and the nine gates after them combine
+      the seven products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005106.lean
+      declaration: Circuits.C005106.correct

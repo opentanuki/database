@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005634
+name: Two by two matrix square with four products on the coordinate sphere
+slug: matrix-squaring-unit-trace-four-n2
+summary: >-
+  Recover the diagonal entries from their sum and difference, while reusing the
+  trace for the other two entries.
+algorithm: A005109
+file: matrix-squaring-unit-trace-four-n2.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 = 1
+  description: The squares of the four matrix entries sum to one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 10
+    derivation: The four products and the six gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 10
+    derivation: The four products and the six gates.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the entries as $a$, $b$, $c$, and $d$ in row-major order. Assume $a^2+b^2+c^2+d^2=1$
+      and let $t:=a+d$. The sum of the diagonal entries of the square is $1-(b-c)^2$,
+      and their difference is $t(a-d)$. When 2 is invertible these values give both
+      diagonal entries by taking half-sums and half-differences.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005634.lean
+      declaration: Circuits.C005634.correct

@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003988
+name: >-
+  Alternating group conjugation on four letters by 23 products with shared character
+  differences
+slug: alternating-group-algebra-conjugation-action-23-products-n4
+summary: >-
+  Combining the character transforms with the two matrix-vector products gives 23
+  products and 99 dyadic gates when two is invertible.
+algorithm: A003584
+file: alternating-group-algebra-conjugation-action-23-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 99
+    derivation: >-
+      77 lines combine two terms, one gate each, and eleven lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+      Changing the sign of an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 122
+    derivation: The 23 products and the 99 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 140
+    derivation: >-
+      The 23 products and the 99 additions and subtractions, together with eighteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. Let $s_k$ be the sum of $a_k$,
+      and put $S\coloneqq\sum_k s_k$. Conjugation carries $(w,l)$ to $(R^kw+v+R^lv,l)$.
+      For $l=0$, multiply the identity coefficient of the second input by $S$ and
+      convolve its other three coefficients cyclically with the triple of sums.
+      For triples $x,y$ set $p_i\coloneqq(x_{i+1}-x_{i+2})(y_{i+1}-y_{i+2})$ and
+      $t\coloneqq x_2(y_0-y_2+y_1)+(x_0+x_1)y_2$. The cyclic product is $(t+p_1,t+p_1+p_0-p_2,t+p_0)$.
+      Rotate both input triples by reading positions $1,2,0$. Shift the output indices
+      by two to compensate, and reuse $s_1+s_2$ when forming $S$. For $l=1,2$ relabel
+      position $w$ by $R^l w$. The same affine permutations then act on both four-vectors.
+      Take the four-by-four character table $H$ with all entries in the first row
+      equal to one and row $i$ positive at $0,i$ and negative elsewhere for $1\le
+      i\le 3$. Transform each relabeled vector by $H/2$. Multiply its first coefficient
+      by $S$ and halve the result. For the remaining triples use the matrix with
+      entry $(Ha_k)_i/2$ at $(i,j)$, where $i=R^k j$. Apply $H$ to recover both
+      outputs, and undo the relabeling. Place the two triples in the rows of a two-by-three
+      matrix and multiply by the transposed three-by-three matrix. For the row variables
+      $u,v$ use two of $u,v,u+v$ at each inner index, omitting a different form
+      at each index. Pair them with dual forms at the corresponding output column.
+      Six products handle the diagonal terms, and each of the three unordered pairs
+      of indices uses three more products for its two cross terms and corrections.
+      For a four-vector $(a,b,c,d)$ put $x\coloneqq c-d$, $y\coloneqq a-c$, $h\coloneqq(x+a-b)/2$,
+      $t\coloneqq a-h$, and $w\coloneqq h-x$. The halved characters are $c+t,t-d,h,w$.
+      In particular $h-w=x$ and $(t-d)+w=y$. Use $x,y$ directly in the input forms
+      when these pairs occur. Transpose this sharing on the output side to reconstruct
+      four coefficients at once. The 64 gates before the products form the linear
+      forms of the decomposition, and the 35 gates after them combine the 23 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003988.lean
+      declaration: Circuits.C003988.correct

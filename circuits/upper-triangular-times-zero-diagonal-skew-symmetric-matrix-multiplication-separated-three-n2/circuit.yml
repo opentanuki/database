@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005229
+name: Separated triangular by skew-symmetric product of order two
+slug: >-
+  upper-triangular-times-zero-diagonal-skew-symmetric-matrix-multiplication-separated-three-n2
+summary: >-
+  All four output entries are linear combinations of three separated products.
+algorithm: A003969
+file: >-
+  upper-triangular-times-zero-diagonal-skew-symmetric-matrix-multiplication-separated-three-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Three lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 1
+    derivation: >-
+      One line combines two terms, one gate. Changing the sign of an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: The three products and the one gate.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      The three products and the one addition and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the upper triangular rows as $(a,b)$ and $(0,c)$, and let $x$ be the
+      upper right entry of the skew-symmetric matrix. Set $p\coloneqq ax$, $q\coloneqq
+      bx$, and $r\coloneqq cx$. The upper row is $(-q,p)$, and the lower row is
+      $(-r,0)$. Subtracting a copy of $p$ from $p$ forms the final zero after the
+      product layer. Each product multiplies a coordinate of each input, and the
+      one gate after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005229.lean
+      declaration: Circuits.C005229.correct

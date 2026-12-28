@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003591
+name: Multiplication in E(1) by eight products and thirteen gates
+slug: multiplication-in-e-1-by-eight-products-and-thirteen-gates
+summary: >-
+  One sum of radical coefficients suffices on the left, and the diagonal products
+  need no halving.
+map: M000527
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    For inputs $a,b$ on $(1,x,g,gx)$, put $p\coloneqq a_0+a_2$, $m\coloneqq a_0-a_2$,
+    $y\coloneqq a_1+a_3$, and $q\coloneqq b_0+b_2$. Compute the scalar coefficient
+    $mb_0+a_2 q$ and subtract it from $pq$ to obtain the coefficient of $g$. Set
+    $u\coloneqq p(b_1+b_3)/2-yb_2$ and $v\coloneqq a_3q+m(b_3-b_1)/2$. The two radical
+    coordinates are $yq+u-v$ and $u+v$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 + x_3)(y_0 + y_2),\\
+    m_1 &\coloneqq x_3(y_0 + y_2),\\
+    m_2 &\coloneqq (x_0 + x_2)(y_1 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_3)y_2,\\
+    m_4 &\coloneqq (x_0 - x_2)y_0,\\
+    m_5 &\coloneqq (x_0 - x_2)(y_3 - y_1),\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_7 &\coloneqq x_2(y_0 + y_2),\\
+    z_0 &= m_4 + m_7,\\
+    z_1 &= m_0 + \tfrac{1}{2}m_2 - m_1 - m_3 - \tfrac{1}{2}m_5,\\
+    z_2 &= m_6 - m_4 - m_7,\\
+    z_3 &= m_1 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_5 - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $a,b$ on $(1,x,g,gx)$, put $p\coloneqq a_0+a_2$, $m\coloneqq a_0-a_2$,
+      $y\coloneqq a_1+a_3$, and $q\coloneqq b_0+b_2$. Compute the scalar coefficient
+      $mb_0+a_2 q$ and subtract it from $pq$ to obtain the coefficient of $g$. Set
+      $u\coloneqq p(b_1+b_3)/2-yb_2$ and $v\coloneqq a_3q+m(b_3-b_1)/2$. The two
+      radical coordinates are $yq+u-v$ and $u+v$.

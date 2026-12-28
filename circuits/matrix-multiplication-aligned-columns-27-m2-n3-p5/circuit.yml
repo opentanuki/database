@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006481
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 27 products by aligning
+  a triple and a pair of columns
+slug: matrix-multiplication-aligned-columns-27-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 27 products and 51 additions or subtractions.
+algorithm: A005889
+file: matrix-multiplication-aligned-columns-27-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 51
+    derivation: 51 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: The 27 products and the 51 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 78
+    derivation: >-
+      The 27 products and the 51 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use 7 linear gates on the first input and 14 on the second input. A transposed
+      addition schedule then combines the products with 30 additions or subtractions
+      to recover ten outputs. The 21 gates before the products form the linear forms
+      of the decomposition, and the 30 gates after them combine the 27 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006481.lean
+      declaration: Circuits.C006481.correct

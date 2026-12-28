@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003619
+name: Two-by-two matrix commutator with six products
+slug: two-by-two-matrix-commutator-with-six-products
+summary: >-
+  Two diagonal differences reduce the commutator to three determinants of order
+  two.
+map: M000635
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a$ and $b$ for the two matrices in row-major order with indices starting
+    at zero. Set $x\coloneqq a_0-a_3$ and $y\coloneqq b_0-b_3$. The first diagonal
+    entry is $a_1b_2-a_2b_1$ and the last is its negative. The off-diagonal entries
+    are $xb_1-a_1y$ and $a_2y-xb_2$, so both reuse the diagonal differences.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1\,y_2,\\
+    m_1 &\coloneqq x_2\,y_1,\\
+    m_2 &\coloneqq (x_0 - x_3)y_1,\\
+    m_3 &\coloneqq x_1(y_0 - y_3),\\
+    m_4 &\coloneqq x_2(y_0 - y_3),\\
+    m_5 &\coloneqq (x_0 - x_3)y_2,\\
+    z_0 &= m_0 - m_1,\\
+    z_1 &= m_2 - m_3,\\
+    z_2 &= m_4 - m_5,\\
+    z_3 &= m_1 - m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the two matrices in row-major order with indices starting
+      at zero. Set $x\coloneqq a_0-a_3$ and $y\coloneqq b_0-b_3$. The first diagonal
+      entry is $a_1b_2-a_2b_1$ and the last is its negative. The off-diagonal entries
+      are $xb_1-a_1y$ and $a_2y-xb_2$, so both reuse the diagonal differences.

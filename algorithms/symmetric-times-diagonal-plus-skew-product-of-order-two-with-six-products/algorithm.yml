@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004202
+name: >-
+  Symmetric times diagonal-plus-skew product of order two with six products
+slug: >-
+  symmetric-times-diagonal-plus-skew-product-of-order-two-with-six-products
+summary: >-
+  Two column combinations and two row sums reduce each output row to three products.
+map: M000210
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the upper triangles of the factors as $(a,b,d)$ and $(e,f,h)$, in row-major
+    order. The first row reuses $(a+b)f$, and the second row reuses $(b+d)f$. Use
+    $e+f$ for the first column and $h-f$ for the second to recover the four remaining
+    terms.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)y_1,\\
+    m_1 &\coloneqq (x_1 + x_2)y_1,\\
+    m_2 &\coloneqq x_0(y_0 + y_1),\\
+    m_3 &\coloneqq x_1(y_2 - y_1),\\
+    m_4 &\coloneqq x_1(y_0 + y_1),\\
+    m_5 &\coloneqq x_2(y_2 - y_1),\\
+    z_0 &= m_2 - m_0,\\
+    z_1 &= m_0 + m_3,\\
+    z_2 &= m_4 - m_1,\\
+    z_3 &= m_1 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the upper triangles of the factors as $(a,b,d)$ and $(e,f,h)$, in row-major
+      order. The first row reuses $(a+b)f$, and the second row reuses $(b+d)f$.
+      Use $e+f$ for the first column and $h-f$ for the second to recover the four
+      remaining terms.

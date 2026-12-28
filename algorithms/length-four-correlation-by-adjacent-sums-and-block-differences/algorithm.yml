@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003718
+name: Length-four correlation by adjacent sums and block differences
+slug: length-four-correlation-by-adjacent-sums-and-block-differences
+summary: >-
+  Use three linear polynomial products with adjacent sums to obtain all seven lags
+  over a commutative ring.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For the input sequences $a$ and $b$, put $A(t)\coloneqq\sum_{i=0}^3a_i t^i$
+    and $B(t)\coloneqq\sum_{i=0}^3b_{3-i}t^i$. Write $F(t)\coloneqq A(t)B(t)$, with
+    coefficients $c_i$. The correlation in increasing lag order is $(c_6,c_5,\ldots,c_0)$.
+    Split each cubic into a low block and a high block of two coefficients. Let
+    $P$, $Q$, and $T$ be the products of the two low blocks, the two high blocks,
+    and the low blocks minus the corresponding high blocks, respectively. Compute
+    each quadratic from its constant and leading coefficients and its evaluation
+    at one. The block expansion gives $F=P+t^2(P+Q-T)+t^4Q$. Reuse the sums of the
+    extreme coefficients of $P$ and $Q$ when computing $c_2$ and $c_4$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_0,\\
+    m_1 &\coloneqq x_2\,y_1,\\
+    m_2 &\coloneqq x_1\,y_2,\\
+    m_3 &\coloneqq x_0\,y_3,\\
+    m_4 &\coloneqq (x_2 + x_3)(y_0 + y_1),\\
+    m_5 &\coloneqq (x_0 + x_1)(y_2 + y_3),\\
+    m_6 &\coloneqq (x_3 - x_1)(y_0 - y_2),\\
+    m_7 &\coloneqq (x_2 - x_0)(y_1 - y_3),\\
+    m_8 &\coloneqq (x_2 + x_3 - x_0 - x_1)(y_0 + y_1 - y_2 - y_3),\\
+    z_0 &= m_0,\\
+    z_1 &= m_4 - m_0 - m_1,\\
+    z_2 &= m_0 + m_1 + m_2 - m_6,\\
+    z_3 &= m_4 + m_5 + m_6 + m_7 - m_0 - m_1 - m_2 - m_3 - m_8,\\
+    z_4 &= m_1 + m_2 + m_3 - m_7,\\
+    z_5 &= m_5 - m_2 - m_3,\\
+    z_6 &= m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For the input sequences $a$ and $b$, put $A(t)\coloneqq\sum_{i=0}^3a_i t^i$
+      and $B(t)\coloneqq\sum_{i=0}^3b_{3-i}t^i$. Write $F(t)\coloneqq A(t)B(t)$,
+      with coefficients $c_i$. The correlation in increasing lag order is $(c_6,c_5,\ldots,c_0)$.
+      Split each cubic into a low block and a high block of two coefficients. Let
+      $P$, $Q$, and $T$ be the products of the two low blocks, the two high blocks,
+      and the low blocks minus the corresponding high blocks, respectively. Compute
+      each quadratic from its constant and leading coefficients and its evaluation
+      at one. The block expansion gives $F=P+t^2(P+Q-T)+t^4Q$. Reuse the sums of
+      the extreme coefficients of $P$ and $Q$ when computing $c_2$ and $c_4$.

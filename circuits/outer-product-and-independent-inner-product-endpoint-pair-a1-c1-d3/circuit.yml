@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005782
+name: >-
+  Outer product and independent inner product with the endpoint terms paired
+slug: outer-product-and-independent-inner-product-endpoint-pair-a1-c1-d3
+summary: >-
+  In a three-term inner product, the endpoint contributions are added before the
+  middle one.
+algorithm: A005244
+file: outer-product-and-independent-inner-product-endpoint-pair-a1-c1-d3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  a: 1
+  c: 1
+  d: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: Two lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: The four products and the two gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      The four products and the two additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      In a three-term inner product, the endpoint contributions are added before
+      the middle one. Write the inputs as $(a_0,a_1,a_2,a_3)$ and $(b_0,b_1,b_2,b_3)$.
+      Form $u\coloneqq a_1b_1+a_3b_3$, and return $a_0b_0$ and $u+a_2b_2$. When
+      the endpoint products cancel exactly in floating-point arithmetic, their sum
+      vanishes before the middle product is added. Each product multiplies a coordinate
+      of each input, and the two gates after the products combine them into the
+      output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005782.lean
+      declaration: Circuits.C005782.correct

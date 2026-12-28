@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004650
+name: Eight products in a quantum complete intersection with $n=2$ and $q=-1$
+slug: eight-products-in-a-quantum-complete-intersection-with-n-2-and-q-1
+summary: >-
+  Share one intermediate value between the two generator coordinates and reuse its
+  mixed product in the top coordinate.
+map: M000322
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+  q: -1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    In the ordered basis $1,y,x,xy$, the generators satisfy $x^2=y^2=0$ and $yx=-xy$.
+    Denote the two input coordinate tuples by $(s,a,b,c)$ and $(t,u,v,w)$. Set $p\coloneqq
+    bu$ and $d\coloneqq(s+b)(t-u)+p$. Then the coefficients of $y$ and $x$ are $(s+a+b)t-d$
+    and $d-s(t-u-v)$, respectively. Return $st$ for the scalar coordinate and $sw+ct+p-av$
+    for the coefficient of $xy$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_0 + x_2)(y_0 - y_1),\\
+    m_2 &\coloneqq x_2\,y_1,\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2)y_0,\\
+    m_4 &\coloneqq x_0(y_0 - y_1 - y_2),\\
+    m_5 &\coloneqq x_0\,y_3,\\
+    m_6 &\coloneqq x_3\,y_0,\\
+    m_7 &\coloneqq x_1\,y_2,\\
+    z_0 &= m_0,\\
+    z_1 &= m_3 - m_1 - m_2,\\
+    z_2 &= m_1 + m_2 - m_4,\\
+    z_3 &= m_2 + m_5 + m_6 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      In the ordered basis $1,y,x,xy$, the generators satisfy $x^2=y^2=0$ and $yx=-xy$.
+      Denote the two input coordinate tuples by $(s,a,b,c)$ and $(t,u,v,w)$. Set
+      $p\coloneqq bu$ and $d\coloneqq(s+b)(t-u)+p$. Then the coefficients of $y$
+      and $x$ are $(s+a+b)t-d$ and $d-s(t-u-v)$, respectively. Return $st$ for the
+      scalar coordinate and $sw+ct+p-av$ for the coefficient of $xy$.

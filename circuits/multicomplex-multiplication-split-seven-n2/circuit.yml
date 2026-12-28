@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004050
+name: Multicomplex multiplication with two imaginary units and seven products
+slug: multicomplex-multiplication-split-seven-n2
+summary: >-
+  Multiply the first complex component with three products and the second with four.
+algorithm: A003643
+file: multicomplex-multiplication-split-seven-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Seventeen lines combine two terms, one gate each, and one line combines three
+      terms, two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: The seven products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      The seven products and the nineteen additions and subtractions, together with
+      eight multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001973
+      locator: Equations (9) and (10)
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. Assume that $2$ is invertible. For
+      a coordinate vector $x$, form the pairs $(x_0+x_3,x_1-x_2)$ and $(x_0-x_3,x_1+x_2)$.
+      Apply the same transformation to the other input. For the first component,
+      multiply $(p,q)$ and $(r,s)$ using $pr$, $qs$, and $(p+q)(r+s)$. Evaluate
+      the second component by all four individual products. Recover the four output
+      coordinates by taking half-sums and half-differences of the two complex products.
+      The ten gates before the products form the linear forms of the decomposition,
+      and the nine gates after them combine the seven products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004050.lean
+      declaration: Circuits.C004050.correct

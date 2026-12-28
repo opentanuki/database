@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003658
+name: Three-by-three matrix multiplication by splitting the inner dimension
+slug: matrix-multiplication-inner-pair-25-m3-n3-p3
+summary: >-
+  Combine a signed 16-product rectangular multiplication and a nine-product outer
+  product.
+algorithm: A003268
+file: matrix-multiplication-inner-pair-25-m3-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 40
+    derivation: 40 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 65
+    derivation: The 25 products and the 40 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 65
+    derivation: >-
+      The 25 products and the 40 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use only the first two columns of the left matrix and the first two rows of
+      the right matrix in the rectangular product. Form the left and right factors
+      in seven and nine additions, respectively. Add the outer product of the remaining
+      column and row during recombination, giving 24 output additions and 25 products
+      in all. The sixteen gates before the products form the linear forms of the
+      decomposition, and the 24 gates after them combine the 25 products into the
+      output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003658.lean
+      declaration: Circuits.C003658.correct

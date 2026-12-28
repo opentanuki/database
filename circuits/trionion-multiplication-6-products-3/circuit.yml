@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005412
+name: Trionion multiplication with six products and two successive differences
+slug: trionion-multiplication-6-products-3
+summary: >-
+  Reuse a difference of right coordinates to evaluate two products, and share the
+  last two cross terms with the scalar output.
+algorithm: A004904
+file: trionion-multiplication-6-products-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Six lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line scales a single term, one gate. Every weight is among
+      $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 15
+    derivation: The six products and the nine gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      The six products and the eight additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $(a,b,c)$ and $(d,e,f)$, set $x:=a+2c$ and $z:=d-f$. Use $z-f$
+      in the middle coordinate $xe+b(z-f)$. The products $p:=cd$ and $q:=af$ sum
+      to the last coordinate. Since $xz=ad+2p-q-2cf$, the scalar coordinate is $xz+q-2(p+3be)$.
+      The three gates before the products form the linear forms of the decomposition,
+      and the six gates after them combine the six products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005412.lean
+      declaration: Circuits.C005412.correct

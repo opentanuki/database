@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004023
+name: >-
+  Alternating group multiplication on four letters with 49 products by opposite
+  corrections
+slug: alternating-group-algebra-multiplication-49-products-n4
+summary: >-
+  Two matrix products share 3 correction products, giving 49 products and 202 additions
+  or subtractions over every commutative ring.
+algorithm: A003618
+file: alternating-group-algebra-multiplication-49-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 49
+    derivation: >-
+      Each of the 49 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 202
+    derivation: >-
+      90 lines combine two terms, one gate each, 38 lines combine three terms, two
+      gates each, and twelve lines combine four terms, three gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 251
+    derivation: The 49 products and the 202 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 251
+    derivation: >-
+      The 49 products and the 202 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. For the first input, take the
+      block at $k$ in the order $R^k(0,1,2,3)$ and denote its entries by $(a,b,c,d)$.
+      For the second input take the block at $l$ in the original order $(A,B,C,D)$.
+      Form $r\coloneqq a-b$, $s\coloneqq c-d$, $t\coloneqq s-r$, $w\coloneqq B-C$,
+      $m\coloneqq A-D$, and $n\coloneqq w+m$. Set $L\coloneqq(b,s,t)$ and $M\coloneqq(n,m,B)$,
+      then set $U\coloneqq(d,r,t)$ and $W\coloneqq(n,w,D)$. Index each triple from
+      zero. With $i,j,h$ modulo three, form matrices $F_{ih}\coloneqq L_h(i-h)$
+      and $G_{hj}\coloneqq M_h(j+h)$, where the argument selects the input block.
+      Add $(FG)_{ij}$ to positions $0$ and $i+1$ of block $i+j$. Repeat with $U,W$
+      instead of $L,M$, and add the result at the two complementary positions. Lastly
+      convolve the triples of $t$ and $n$ cyclically and subtract each result at
+      position zero of its block. Add the cyclic convolution of $a+d$ and $C+D$
+      at all four positions. Indeed each pair of blocks contributes their Klein
+      convolution rotated by $R^k$ after the indicated reordering. For triples $x,y$
+      set $p_i\coloneqq(x_{i+1}-x_{i+2})(y_{i+1}-y_{i+2})$ and $t\coloneqq x_2(y_0-y_2+y_1)+(x_0+x_1)y_2$.
+      The cyclic product is $(t+p_1,t+p_1+p_0-p_2,t+p_0)$. For both matrix products,
+      let $\pi$ interchange columns zero and two. Write $Y_{ij}\coloneqq G_{i,\pi(j)}$,
+      and let $x$ be a row of $F$. Choose signs $\sigma_{ij}$ for distinct indices,
+      with $\sigma_{ji}=-\sigma_{ij}$. In the order $01,02,12$ take $(-1,1,-1)$
+      for the first product and $(1,1,-1)$ for the second. Set $u_{ij}\coloneqq
+      x_i-\sigma_{ij}Y_{ji}$. In column $\pi(i)$ use $z_i\coloneqq x_i(Y_{ii}+\sum_{j\ne
+      i}\sigma_{ij}u_{ji})-\sum_{j\ne i}\sigma_{ij}u_{ij}u_{ji}$. Each row uses
+      six products because the two orientations share $u_{ij}u_{ji}$. The excess
+      over the desired entry is $\rho_i\coloneqq\sum_{j\ne i}\sigma_{ij}Y_{ij}Y_{ji}$,
+      which sums to zero over the columns. Thus position zero needs no correction.
+      At position $r+1$ of block $r+\pi(i)$ add $\Delta_i\coloneqq\rho_i^{(2)}-\rho_i^{(1)}$,
+      where the superscripts distinguish the two matrix products. Write subscripts
+      on the entries and forms of the second input to select their blocks. Using
+      $n_1=m_1+w_1$ gives $\Delta_0=n_0(A_1-C_1)$, $\Delta_1=m_1(B_0-n_0)-w_1(n_0+D_0)$,
+      and $\Delta_2=-\Delta_0-\Delta_1$. Thus three products suffice for the corrections.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004023.lean
+      declaration: Circuits.C004023.correct

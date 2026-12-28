@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003937
+name: >-
+  Alternating group conjugation on four letters with 32 products by shared affine
+  actions
+slug: alternating-group-algebra-conjugation-action-32-products-n4
+summary: >-
+  Two conjugacy classes use the same affine action, giving 32 products and 71 additions
+  or subtractions over every commutative ring.
+algorithm: A003535
+file: alternating-group-algebra-conjugation-action-32-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 71
+    derivation: >-
+      Twelve lines combine two terms, one gate each, nineteen lines combine three
+      terms, two gates each, and seven lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 103
+    derivation: The 32 products and the 71 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 103
+    derivation: >-
+      The 32 products and the 71 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. Let $s_k$ be the sum of $a_k$,
+      and set $S\coloneqq\sum_k s_k$. Conjugation carries $(w,l)$ to $(R^kw+v+R^lv,l)$.
+      For $l=0$, multiply the identity coordinate by $S$ and convolve the other
+      three coordinates cyclically with the triple of sums. For $l=1,2$ relabel
+      $w$ by $R^lw$, so the same affine permutations act on both four-vectors. Write
+      $y$ and $z$ for the relabeled input and output of either class. For $i,j$
+      nonzero set $Q_{ij}\coloneqq\sum_k a_k(i+R^kj)$. Compute $z_i=Sy_0+\sum_{j\ne
+      0}Q_{ij}(y_j-y_0)$. Finally obtain $z_0$ by subtracting the other three coordinates
+      from $S\sum_j y_j$. The 41 gates before the products form the linear forms
+      of the decomposition, and the 30 gates after them combine the 32 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003937.lean
+      declaration: Circuits.C003937.correct

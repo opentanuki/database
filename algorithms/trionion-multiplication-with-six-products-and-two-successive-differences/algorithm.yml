@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004904
+name: Trionion multiplication with six products and two successive differences
+slug: trionion-multiplication-with-six-products-and-two-successive-differences
+summary: >-
+  Reuse a difference of right coordinates to evaluate two products, and share the
+  last two cross terms with the scalar output.
+map: M000028
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For inputs $(a,b,c)$ and $(d,e,f)$, set $x:=a+2c$ and $z:=d-f$. Use $z-f$ in
+    the middle coordinate $xe+b(z-f)$. The products $p:=cd$ and $q:=af$ sum to the
+    last coordinate. Since $xz=ad+2p-q-2cf$, the scalar coordinate is $xz+q-2(p+3be)$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2\,y_0,\\
+    m_1 &\coloneqq x_0\,y_2,\\
+    m_2 &\coloneqq (x_0 + 2x_2)(y_0 - y_2),\\
+    m_3 &\coloneqq (x_0 + 2x_2)y_1,\\
+    m_4 &\coloneqq x_1(y_0 - 2y_2),\\
+    m_5 &\coloneqq x_1\,y_1,\\
+    z_0 &= m_1 + m_2 - 2m_0 - 6m_5,\\
+    z_1 &= m_3 + m_4,\\
+    z_2 &= m_0 + m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $(a,b,c)$ and $(d,e,f)$, set $x:=a+2c$ and $z:=d-f$. Use $z-f$
+      in the middle coordinate $xe+b(z-f)$. The products $p:=cd$ and $q:=af$ sum
+      to the last coordinate. Since $xz=ad+2p-q-2cf$, the scalar coordinate is $xz+q-2(p+3be)$.

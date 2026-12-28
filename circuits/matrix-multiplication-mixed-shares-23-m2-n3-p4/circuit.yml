@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003770
+name: >-
+  Two-by-three by three-by-four matrix product with mixed factors in 2 columns
+slug: matrix-multiplication-mixed-shares-23-m2-n3-p4
+summary: >-
+  Share one correction across 2 columns to compute the eight outputs with 23 products.
+algorithm: A003377
+file: matrix-multiplication-mixed-shares-23-m2-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 26
+    derivation: 26 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 49
+    derivation: The 23 products and the 26 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 49
+    derivation: >-
+      The 23 products and the 26 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the leading square of the first matrix as rows (a, b) and (c, d). For
+      a column beginning with x and y, set s := x - b, t := y - c, and h := st -
+      bc. Its first two inner indices contribute x(t + a) - h and y(s + d) - h.
+      Reuse the product bc, and evaluate all remaining contributions directly.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003770.lean
+      declaration: Circuits.C003770.correct

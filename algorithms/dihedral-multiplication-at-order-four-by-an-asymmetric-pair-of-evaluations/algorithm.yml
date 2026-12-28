@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A005054
+name: >-
+  Dihedral multiplication at order four by an asymmetric pair of evaluations
+slug: >-
+  dihedral-multiplication-at-order-four-by-an-asymmetric-pair-of-evaluations
+summary: >-
+  Use three products for the positive evaluation of the reflection and four for
+  the negative evaluation.
+map: M001007
+tags: [bilinear-complexity]
+parameters:
+  N: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Assume that $2$ is invertible. The rotation $r$ and reflection $s$ commute at
+    order four. Write the inputs as $X+sY$ and $U+sV$ over the rotation subgroup.
+    Compute $P\coloneqq(X+Y)(U+V)$ and $Q\coloneqq(X-Y)(U-V)$. For $P$, compute
+    the identity coefficient as the sum of the two diagonal products. Subtract it
+    from the product of the two coefficient sums to get the rotation coefficient.
+    For $Q$, use all four direct products. The rotation block is $H\coloneqq(P+Q)/2$,
+    and the reflection block is $P-H$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_1 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_4 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_5 &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_6 &\coloneqq (x_1 - x_3)(y_0 - y_2),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1,\\
+    z_2 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4,\\
+    z_3 &= \tfrac{1}{2}m_2 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $2$ is invertible. The rotation $r$ and reflection $s$ commute
+      at order four. Write the inputs as $X+sY$ and $U+sV$ over the rotation subgroup.
+      Compute $P\coloneqq(X+Y)(U+V)$ and $Q\coloneqq(X-Y)(U-V)$. For $P$, compute
+      the identity coefficient as the sum of the two diagonal products. Subtract
+      it from the product of the two coefficient sums to get the rotation coefficient.
+      For $Q$, use all four direct products. The rotation block is $H\coloneqq(P+Q)/2$,
+      and the reflection block is $P-H$.

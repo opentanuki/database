@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004114
+name: >-
+  Length-four correlation by asymmetric scaling of two opposite evaluations
+slug: linear-cross-correlation-7-products-m4-n4
+summary: >-
+  Share powers of two between evaluations at two, minus two, and one half to compute
+  the seven lags with seven products and 64 ordinary operations.
+algorithm: A003703
+file: linear-cross-correlation-7-products-m4-n4.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  m: 4
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 30}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      The seven products and the 39 additions and subtractions, together with eighteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $30$ is invertible. For the input sequences $a$ and $b$, put $A(t)\coloneqq\sum_{i=0}^3a_i
+      t^i$ and $B(t)\coloneqq\sum_{i=0}^3b_{3-i}t^i$. Write $F(t)\coloneqq A(t)B(t)$,
+      with coefficients $c_i$. The correlation in increasing lag order is $(c_6,c_5,\ldots,c_0)$.
+      For either cubic $U$ with coefficients $u_i$, let $E_U\coloneqq u_0+u_2$.
+      Use the values at $1$ and $-1$, and scale the values at $2$ and $-2$ by $1/8$
+      for $A$ and $1/2$ for $B$. These scales provide the intermediate values $u_2/2$
+      for $A$ and $2u_2$ for $B$. Reuse them in the respective identities $2U(1/2)=u_0-(u_2/2+3u_3/4)+U(1)$
+      and $2U(1/2)=E_U-3(2u_2+u_3)/4+U(1)$. The seven products give $c_0$, $c_6$,
+      $F(1)$, $F(-1)$, $V\coloneqq F(2)/16$, $W\coloneqq F(-2)/16$, and $Z\coloneqq
+      4F(1/2)$. Put $N\coloneqq(F(1)-F(-1))/2$, $M\coloneqq F(1)-N$, $R\coloneqq
+      c_0+c_6$, and $S\coloneqq M-R$. The even coefficients follow from $c_4=2(V+W-c_0/8-8c_6-S/2)/3$
+      and $c_2=S-c_4$. Write $H\coloneqq V-N$ and $K\coloneqq 8(H-5M/4-45R/16+Z)/9$.
+      Then $K=c_1+c_5$, so use $c_5=4(H-W+3K/4)/15$, $c_1=K-c_5$, and $c_3=N-K$.
+      The 24 gates before the products form the linear forms of the decomposition,
+      and the 21 gates after them combine the seven products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004114.lean
+      declaration: Circuits.C004114.correct

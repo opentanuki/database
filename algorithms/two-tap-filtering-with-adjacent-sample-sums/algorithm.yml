@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003795
+name: Two-tap filtering with adjacent sample sums
+slug: two-tap-filtering-with-adjacent-sample-sums
+summary: >-
+  Filter the alternating signal determined by the middle sample, and correct the
+  two ends with the adjacent sample sums.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  r: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write a0 and a1 for the taps and b0, b1, and b2 for the samples. Set d := a0
+    - a1 and p := d b1. The alternating signal with middle sample b1 and both ends
+    equal to -b1 gives the outputs -p and p. The two corrections multiply b0 + b1
+    by a0 and b1 + b2 by a1. This construction uses three products and five additions
+    or subtractions.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_1)y_1,\\
+    m_1 &\coloneqq x_0(y_0 + y_1),\\
+    m_2 &\coloneqq x_1(y_1 + y_2),\\
+    z_0 &= m_1 - m_0,\\
+    z_1 &= m_0 + m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write a0 and a1 for the taps and b0, b1, and b2 for the samples. Set d :=
+      a0 - a1 and p := d b1. The alternating signal with middle sample b1 and both
+      ends equal to -b1 gives the outputs -p and p. The two corrections multiply
+      b0 + b1 by a0 and b1 + b2 by a1. This construction uses three products and
+      five additions or subtractions.

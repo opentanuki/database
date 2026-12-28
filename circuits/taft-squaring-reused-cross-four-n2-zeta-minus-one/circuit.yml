@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004689
+name: Taft squaring with one square and three cross products
+slug: taft-squaring-reused-cross-four-n2-zeta-minus-one
+summary: >-
+  Recover the sum of two squares from one square and the coefficient of the group
+  generator.
+algorithm: A004245
+file: taft-squaring-reused-cross-four-n2-zeta-minus-one.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 2
+  zeta: -1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Two lines combine two terms, one gate each, and one line scales a single term,
+      one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: The four products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      The four products and the two additions and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $1,x,g,gx$ over a field in which 2 is invertible, so the primitive
+      second root is $-1$. Write the input as $(a,b,c,d)$. Multiply $2a$ by each
+      of $b,c,d$ to obtain the last three outputs. Subtract the third output $2ac$
+      from $(a+c)^2$ to obtain the scalar coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004689.lean
+      declaration: Circuits.C004689.correct

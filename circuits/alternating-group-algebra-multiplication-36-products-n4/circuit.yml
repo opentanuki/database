@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003828
+name: >-
+  Alternating group multiplication on four letters with 36 products by character
+  sums
+slug: alternating-group-algebra-multiplication-36-products-n4
+summary: >-
+  Splitting the three Klein four-group cosets into characters gives 36 products
+  and 87 dyadic gates when two is invertible.
+algorithm: A003432
+file: alternating-group-algebra-multiplication-36-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 87
+    derivation: >-
+      63 lines combine two terms, one gate each, and twelve lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 123
+    derivation: The 36 products and the 87 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 147
+    derivation: >-
+      The 36 products and the 87 additions and subtractions, together with 24 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. Use the character table $H$
+      with first row constant and row $i+1$ positive at $0$ and $i+1$, for $i$ modulo
+      three. Apply $H/2$ to each input block. Denote its first coordinate by $s_k$
+      and its coordinate $i+1$ by $X_{i,i-k}$. Use the same layout for the second
+      factor. The rule $(v,k)(w,l)=(v+R^k w,k+l)$ gives cyclic convolution of the
+      triples and ordinary multiplication of the two matrices. Use nine and twenty-seven
+      products, respectively. Put the results back in the same layout and apply
+      $H$ to each block. For a vector $(a,b,c,d)$ set $t\coloneqq(a+d)+(c-b)$. Then
+      $H$ gives $(t+2b,2a-t,t-2d,t-2c)$. For $H/2$, halve the two summands of $t$
+      and omit the doublings in the output. Each transform takes seven gates. The
+      42 gates before the products form the linear forms of the decomposition, and
+      the 45 gates after them combine the 36 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003828.lean
+      declaration: Circuits.C003828.correct

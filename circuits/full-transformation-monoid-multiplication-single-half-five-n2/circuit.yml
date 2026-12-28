@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006379
+name: >-
+  Two-point transformation monoid product with five products and one halving
+slug: full-transformation-monoid-multiplication-single-half-five-n2
+summary: >-
+  The middle two coordinates are shared with the outer outputs, so only one sum
+  needs a factor of one half.
+algorithm: A005793
+file: full-transformation-monoid-multiplication-single-half-five-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Eleven lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and one line scales a single term, one gate.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: The five products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      The five products and the fifteen additions and subtractions, together with
+      one multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the transformations $11,12,21,22$ in that order, where each pair lists
+      the two images. Write the input coefficients as $(a,b,c,d)$ and $(e,f,g,h)$,
+      respectively. Let $T\coloneqq e+f+g+h$, $P\coloneqq(b+c)(f+g)$, and $Q\coloneqq(b-c)(f-g)$.
+      Add $P$ and $Q$ first, then halve their sum to get the second coordinate.
+      Subtract the second coordinate from $P$ to recover the third. To get the outer
+      coordinates, adjust $(a+b)T$ and $(c+d)T$ by opposite contributions of $(b-c)(g+h)$
+      and subtract the corresponding permutation coordinates. The nine gates before
+      the products form the linear forms of the decomposition, and the seven gates
+      after them combine the five products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006379.lean
+      declaration: Circuits.C006379.correct

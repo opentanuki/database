@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004180
+name: Zinbiel multiplication by two successive differences
+slug: zinbiel-multiplication-by-two-successive-differences
+summary: >-
+  Two differences of the left input give both factors needed for the nonzero coordinates.
+map: M000500
+tags: [bilinear-complexity]
+parameters:
+  alpha: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $a$ and $b$ be the coordinate vectors of the factors, with indices starting
+    at zero. For $\alpha=2$, form $t\coloneqq a_0-a_1$ and $u\coloneqq t-a_1$. The
+    last two output coordinates are $u b_0$ and $t b_1$, since $u=a_0-2a_1$. The
+    first two coordinates share a zero formed by subtracting a copy of the first
+    product.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - 2x_1)y_0,\\
+    m_1 &\coloneqq (x_0 - x_1)y_1,\\
+    z_0 &= 0,\\
+    z_1 &= 0,\\
+    z_2 &= m_0,\\
+    z_3 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Each of the two products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a$ and $b$ be the coordinate vectors of the factors, with indices starting
+      at zero. For $\alpha=2$, form $t\coloneqq a_0-a_1$ and $u\coloneqq t-a_1$.
+      The last two output coordinates are $u b_0$ and $t b_1$, since $u=a_0-2a_1$.
+      The first two coordinates share a zero formed by subtracting a copy of the
+      first product.

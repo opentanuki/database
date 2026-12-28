@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005585
+name: >-
+  Symmetric matrix-vector multiplication of order three with seven products
+slug: symmetric-matrix-vector-product-paired-seven-n3
+summary: >-
+  The product of an off-diagonal entry with a sum of two vector coordinates contributes
+  to both corresponding rows.
+algorithm: A005064
+file: symmetric-matrix-vector-product-paired-seven-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Four lines combine two terms, one gate each, and four lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 19
+    derivation: The seven products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      The seven products and the twelve additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $A$ for the symmetric matrix and $x$ for the vector, with indices starting
+      at zero. Select the pairs containing index zero among the unordered pairs
+      of distinct indices. For each selected pair $\{i,j\}$, add $A_{ij}(x_i+x_j)$
+      to both rows and subtract $A_{ij}$ from both diagonal coefficients. Multiply
+      each adjusted diagonal coefficient by its own vector coordinate and evaluate
+      any remaining terms directly. The six gates before the products form the linear
+      forms of the decomposition, and the six gates after them combine the seven
+      products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005585.lean
+      declaration: Circuits.C005585.correct

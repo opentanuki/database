@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003968
+name: Nine products for loop multiplication in five layers
+slug: nine-products-for-loop-multiplication-in-five-layers
+summary: >-
+  Share the alternating sum on the right and a difference of adjacent pairs on the
+  left to obtain four balanced coordinate sums.
+map: M000014
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    After one doubling, the Cayley-Dickson loop elements in basis order are the
+    four successive powers of the second element. Write $a$ and $b$ for the two
+    input vectors, indexed from zero. Set $u:=a_0+a_1-a_2-a_3$ and $v:=b_1+b_3-b_0-b_2$.
+    Multiply the four coordinates of $a$ by $v$, then multiply $u$ by each odd coordinate
+    of $b$. Subtract these last two products separately from $(a_0+a_1)(b_1+b_3)$.
+    The products $(a_0-a_2)(b_1-b_2)$ and $(a_1-a_3)(b_0-b_1)$ complete the even
+    and odd coordinate pairs, respectively.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_1 + y_3 - y_0 - y_2),\\
+    m_1 &\coloneqq x_1(y_1 + y_3 - y_0 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_1)(y_1 + y_3),\\
+    m_3 &\coloneqq x_2(y_1 + y_3 - y_0 - y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_1 - y_2),\\
+    m_5 &\coloneqq x_3(y_1 + y_3 - y_0 - y_2),\\
+    m_6 &\coloneqq (x_1 - x_3)(y_0 - y_1),\\
+    m_7 &\coloneqq (x_0 + x_1 - x_2 - x_3)y_1,\\
+    m_8 &\coloneqq (x_0 + x_1 - x_2 - x_3)y_3,\\
+    z_0 &= m_2 + m_4 - m_0 - m_7,\\
+    z_1 &= m_2 + m_6 - m_5 - m_8,\\
+    z_2 &= m_2 - m_3 - m_4 - m_8,\\
+    z_3 &= m_2 - m_1 - m_6 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      After one doubling, the Cayley-Dickson loop elements in basis order are the
+      four successive powers of the second element. Write $a$ and $b$ for the two
+      input vectors, indexed from zero. Set $u:=a_0+a_1-a_2-a_3$ and $v:=b_1+b_3-b_0-b_2$.
+      Multiply the four coordinates of $a$ by $v$, then multiply $u$ by each odd
+      coordinate of $b$. Subtract these last two products separately from $(a_0+a_1)(b_1+b_3)$.
+      The products $(a_0-a_2)(b_1-b_2)$ and $(a_1-a_3)(b_0-b_1)$ complete the even
+      and odd coordinate pairs, respectively.

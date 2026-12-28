@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004226
+name: >-
+  Pentarnion associator by reversed coordinates and a ten-product action on minors
+slug: pentarnion-associator-25-products-2
+summary: >-
+  Reversing the first three coordinates makes two minors share a subtraction and
+  gives the difference of two minors without forming them separately. The middle
+  input contributes to fourteen of the twenty-five products.
+algorithm: A003810
+file: pentarnion-associator-25-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 61
+    derivation: >-
+      50 lines combine two terms, one gate each, one line combines three terms,
+      two gates, and three lines combine four terms, three gates each. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 86
+    derivation: The 25 products and the 61 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 111
+    derivation: >-
+      The 25 products and the 61 additions and subtractions, together with 25 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a,b,d$ for the three imaginary vectors and $c$ for the output. For
+      $i<j$, put $t_{ij}\coloneqq a_i d_j-a_j d_i$ and $s_{ij}\coloneqq a_i d_j+a_j
+      d_i$. The first three coordinates in reverse order give $t_{12}$, $t_{23}$,
+      $t_{12}-t_{13}$, and $s_{12}+s_{13}+s_{23}$ in five products. The first two
+      minors reuse the difference $(a_2+2a_1)d_3-2a_1(d_3-d_2)$. The six outer products
+      involving coordinate four provide the remaining three minors and symmetric
+      sums. The scalar coordinate is $4((s_{12}+s_{13}+s_{23})b_4-s_{34}b_1-s_{14}b_2-s_{24}b_3)$.
+      Five products give $c_1-c_2$ and $c_1-c_3$, and three more give $c_1+c_2+c_3-c_4$.
+      Two additional products recover $c_1$. The middle forms use the common sum
+      $b_1+b_3$, while the products on the minors use $t_{12}-t_{13}$ directly.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004226.lean
+      declaration: Circuits.C004226.correct

@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004054
+name: >-
+  Four-by-four matrix multiplication with selected row pairs and 52 products
+slug: matrix-multiplication-partial-branches-52-m4-n4-p4
+summary: In all 52 products and 100 gates.
+algorithm: A003647
+file: matrix-multiplication-partial-branches-52-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      Each of the 52 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 100
+    derivation: 100 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 152
+    derivation: The 52 products and the 100 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 152
+    derivation: >-
+      The 52 products and the 100 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: pp. 302-321
+  - role: construction
+    derivation: >-
+      The program computes the map with 52 products and 100 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004054.lean
+      declaration: Circuits.C004054.correct

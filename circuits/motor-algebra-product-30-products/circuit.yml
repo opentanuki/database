@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003600
+name: Motor algebra multiplication with 30 products and 52 gates
+slug: motor-algebra-product-30-products
+summary: >-
+  A signed quaternion basis groups the products into three blocks of 10, 10, and
+  10 terms.
+algorithm: A003213
+file: motor-algebra-product-30-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      22 lines combine two terms, one gate each, nine lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: The 30 products and the 52 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      The 30 products and the 52 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For coordinates $x_0,\ldots,x_7$ put $p\coloneqq(x_0,x_6,-x_5,-x_3)$ and $q\coloneqq(-x_7,x_1,x_2,-x_4)$.
+      Write the corresponding motor element as $p+\varepsilon q$, where $\varepsilon$
+      is central and $\varepsilon^2=0$. Write $r+\varepsilon s$ for the second argument
+      in the same basis. The ordinary component is $pr$, and the dual component
+      is $ps+qr$. The three quaternion products $pr$, $ps$, and $qr$ use 10, 10,
+      and 10 products of linear forms, respectively. The two summands of the dual
+      component use the same output transform. Adding their corresponding products
+      first lets one copy of the transform serve both summands. The formulas for
+      $pr$ and $ps$ share 4 nontrivial linear forms in $p$, while $pr$ and $qr$
+      share 4 in $r$. Preparing the left and right inputs takes 8 and 8 additions
+      or subtractions. The output transformation takes 36 more. The sixteen gates
+      before the products form the linear forms of the decomposition, and the 36
+      gates after them combine the 30 products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003600.lean
+      declaration: Circuits.C003600.correct

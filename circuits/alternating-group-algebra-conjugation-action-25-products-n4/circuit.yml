@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004041
+name: >-
+  Alternating group conjugation on four letters with 25 products by coordinate differences
+slug: alternating-group-algebra-conjugation-action-25-products-n4
+summary: >-
+  Two size-four conjugacy classes share a three-by-three matrix, giving 25 products
+  and 109 dyadic gates over every commutative ring.
+algorithm: A003635
+file: alternating-group-algebra-conjugation-action-25-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 109
+    derivation: The 74 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 134
+    derivation: The 25 products and the 109 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 134
+    derivation: >-
+      The 25 products and the 109 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. Let $s_k$ be the sum of $a_k$,
+      and put $S\coloneqq\sum_k s_k$. Conjugation carries $(w,l)$ to $(R^kw+v+R^lv,l)$.
+      For $l=0$, multiply the identity coefficient of the second input by $S$ and
+      convolve its other three coefficients cyclically with the triple of sums.
+      For triples $x,y$ set $p_i\coloneqq(x_{i+1}-x_{i+2})(y_{i+1}-y_{i+2})$ and
+      $t\coloneqq x_2(y_0-y_2+y_1)+(x_0+x_1)y_2$. The cyclic product is $(t+p_1,t+p_1+p_0-p_2,t+p_0)$.
+      For $l=1,2$ relabel position $w$ by $R^l w$, so both four-vectors transform
+      by the same affine permutations. Write $y$ and $z$ for either relabeled input
+      and output. For nonzero $i,j$ set $X_{ij}\coloneqq\sum_k a_k(i+R^k j)$. Compute
+      $z_i=Sy_0+\sum_{j\ne 0}X_{ij}(y_j-y_0)$ for nonzero $i$, then recover $z_0$
+      by subtraction from $S\sum_j y_j$. Undo the relabeling. For the two matrix-vector
+      products, place the input triples in the rows of a two-by-three matrix and
+      multiply by the transposed three-by-three matrix. Use two of the three row
+      forms $u,v,u+v$ at each inner index, dropping a different form at each index
+      and using dual forms at the output columns. Six products account for the diagonal
+      terms. Each of the three unordered pairs of indices uses three further products
+      for its two cross terms and corrections. The 72 gates before the products
+      form the linear forms of the decomposition, and the 37 gates after them combine
+      the 25 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004041.lean
+      declaration: Circuits.C004041.correct

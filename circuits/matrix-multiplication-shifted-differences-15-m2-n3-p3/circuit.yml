@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003638
+name: >-
+  Two-by-three by three-by-three matrix multiplication with paired differences
+slug: matrix-multiplication-shifted-differences-15-m2-n3-p3
+summary: >-
+  Three shared off-diagonal products and six products per output row give the matrix
+  product with 15 multiplications and 42 additions or subtractions.
+algorithm: A003249
+file: matrix-multiplication-shifted-differences-15-m2-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: Fifteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      Eighteen lines combine two terms, one gate each, and twelve lines combine
+      three terms, two gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 57
+    derivation: The fifteen products and the 42 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 57
+    derivation: >-
+      The fifteen products and the 42 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: Section 2.1, Algorithm 1 and Theorem 1
+  - role: construction
+    derivation: >-
+      Let $x$ be a row of the left input, and let $B$ denote the right input. For
+      distinct indices define $h_{ij} := x_i-B_{ji}$ and $t_{ij} := h_{ij}h_{ji}-B_{ij}B_{ji}$.
+      Share the last product across the two rows, and use $t_{ij}=t_{ji}$ within
+      each row. With $i,j,k$ distinct, compute the entry in column $i$ as $x_i(B_{ii}+h_{ki}+h_{ji})-t_{ij}-t_{ik}$.
+      The two subtractions cancel the terms in $x_i h_{ki}$ and $x_i h_{ji}$, leaving
+      precisely the desired dot product.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003638.lean
+      declaration: Circuits.C003638.correct

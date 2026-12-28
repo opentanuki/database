@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004242
+name: >-
+  Special linear bracket of order three from four determinants with 23 products
+slug: special-linear-lie-bracket-23-products-n3
+summary: >-
+  A five-product contraction on one root pair combines with three direct determinant
+  expansions.
+algorithm: A003826
+file: special-linear-lie-bracket-23-products-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      28 lines combine two terms, one gate each, and nine lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 69
+    derivation: The 23 products and the 46 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 73
+    derivation: >-
+      The 23 products and the 46 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For a trace-zero matrix $a$ of order three, denote the off-diagonal entries
+      in lexicographic order by $a_0,\ldots,a_5$, and let $a_6,a_7$ be the first
+      two partial sums of the diagonal. Put $u\coloneqq(a_0,a_3,a_4)$, $v\coloneqq(a_2,a_5,a_1)$,
+      and $h\coloneqq(2a_6-a_7,2a_7-a_6,-a_6-a_7)$. Let $D(x,y,z)$ denote the determinant
+      whose columns are the indicated forms and whose rows are indexed by three
+      inputs. With indices modulo three, set $L_i\coloneqq u_i-v_{i-1}$ and $Q_i\coloneqq
+      h_i+L_{i-1}$. The trace pairing of the bracket with the last input equals
+      $D(L_0,L_1,L_2)+\sum_i D(Q_i,u_i,v_i)$. For the index $i=0$, contract the
+      determinant of $(Q_i,u_i,v_i)$ with five products. The other three determinants
+      use six products each, with the same differences $L_i$ reused throughout.
+      Collect the coefficients of the last matrix before imposing trace zero. The
+      22 gates before the products form the linear forms of the decomposition, and
+      the 24 gates after them combine the 23 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004242.lean
+      declaration: Circuits.C004242.correct

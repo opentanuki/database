@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005132
+name: Eight products in a quantum complete intersection with $n=2$ and $q=-1$
+slug: quantum-complete-intersection-multiplication-8-products-n2-q-1
+summary: >-
+  Share one intermediate value between the two generator coordinates and reuse its
+  mixed product in the top coordinate.
+algorithm: A004650
+file: quantum-complete-intersection-multiplication-8-products-n2-q-1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  q: -1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Seven lines combine two terms, one gate each, and one line combines four terms,
+      three gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The eight products and the ten gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      The eight products and the ten additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      In the ordered basis $1,y,x,xy$, the generators satisfy $x^2=y^2=0$ and $yx=-xy$.
+      Denote the two input coordinate tuples by $(s,a,b,c)$ and $(t,u,v,w)$. Set
+      $p\coloneqq bu$ and $d\coloneqq(s+b)(t-u)+p$. Then the coefficients of $y$
+      and $x$ are $(s+a+b)t-d$ and $d-s(t-u-v)$, respectively. Return $st$ for the
+      scalar coordinate and $sw+ct+p-av$ for the coefficient of $xy$. The four gates
+      before the products form the linear forms of the decomposition, and the six
+      gates after them combine the eight products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005132.lean
+      declaration: Circuits.C005132.correct

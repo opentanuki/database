@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A005565
+name: One-layer boundary with row sums and column differences
+slug: one-layer-boundary-with-row-sums-and-column-differences
+summary: >-
+  Each two-term contraction combines a sum from one input with a difference from
+  the other.
+map: M000102
+tags: [bilinear-complexity]
+parameters:
+  a: 1
+  b: 1
+  c: 1
+  lambda: 0
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the two input matrices in row order as $(a,b,c,d)$ and $(e,f,g,h)$. The
+    two outer entries are $bg$ and $cf$. For the upper right entry, use $a(f-h)+(a+b)h$.
+    For the lower left entry, use $c(e-g)+(c+d)g$. This places the row sums and
+    column differences before the products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1\,y_2,\\
+    m_1 &\coloneqq x_0(y_1 - y_3),\\
+    m_2 &\coloneqq (x_0 + x_1)y_3,\\
+    m_3 &\coloneqq x_2(y_0 - y_2),\\
+    m_4 &\coloneqq (x_2 + x_3)y_2,\\
+    m_5 &\coloneqq x_2\,y_1,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + m_2,\\
+    z_2 &= m_3 + m_4,\\
+    z_3 &= m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the two input matrices in row order as $(a,b,c,d)$ and $(e,f,g,h)$.
+      The two outer entries are $bg$ and $cf$. For the upper right entry, use $a(f-h)+(a+b)h$.
+      For the lower left entry, use $c(e-g)+(c+d)g$. This places the row sums and
+      column differences before the products.

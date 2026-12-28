@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A005403
+name: Exterior multiplication by two vector sums and a scalar correction
+slug: exterior-multiplication-by-two-vector-sums-and-a-scalar-correction
+summary: >-
+  Two vector sums give the alternating part, and a third product recovers a vector
+  coordinate after subtracting two known contributions.
+map: M000326
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Use the basis $1,e_1,e_2,e_1e_2$ for the exterior algebra on two generators
+    over a commutative ring. For inputs $a$ and $b$, define $u\coloneqq a_1+a_2$
+    and $v\coloneqq b_1+b_2$. The alternating part of the bivector coordinate is
+    $ub_2-a_2v$. In the second vector coordinate, the same product $ub_2$ cancels
+    part of $(a_0+u)(b_0+b_2)$. The remaining correction $(a_0+a_1)b_0$ reuses the
+    two products $a_0b_0$ and $a_1b_0$ from the scalar and first vector coordinates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_0,\\
+    m_2 &\coloneqq x_0\,y_1,\\
+    m_3 &\coloneqq (x_1 + x_2)y_2,\\
+    m_4 &\coloneqq x_2(y_1 + y_2),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_2),\\
+    m_6 &\coloneqq x_0\,y_3,\\
+    m_7 &\coloneqq x_3\,y_0,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + m_2,\\
+    z_2 &= m_5 - m_0 - m_1 - m_3,\\
+    z_3 &= m_3 + m_6 + m_7 - m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $1,e_1,e_2,e_1e_2$ for the exterior algebra on two generators
+      over a commutative ring. For inputs $a$ and $b$, define $u\coloneqq a_1+a_2$
+      and $v\coloneqq b_1+b_2$. The alternating part of the bivector coordinate
+      is $ub_2-a_2v$. In the second vector coordinate, the same product $ub_2$ cancels
+      part of $(a_0+u)(b_0+b_2)$. The remaining correction $(a_0+a_1)b_0$ reuses
+      the two products $a_0b_0$ and $a_1b_0$ from the scalar and first vector coordinates.

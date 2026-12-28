@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004104
+name: Length-four correlation by a derivative and two opposite pairs
+slug: linear-cross-correlation-8-products-m4-n4
+summary: >-
+  Reverse the second sequence and use a derivative at zero and two pairs of opposite
+  evaluations to compute all seven lags with eight products.
+algorithm: A003694
+file: linear-cross-correlation-8-products-m4-n4.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  m: 4
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 51
+    derivation: >-
+      The eight products and the 31 additions and subtractions, together with twelve
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $6$ is invertible. For the input sequences $a$ and $b$, put $A(t)\coloneqq\sum_{i=0}^3a_i
+      t^i$ and $B(t)\coloneqq\sum_{i=0}^3b_{3-i}t^i$. Write $F(t)\coloneqq A(t)B(t)$,
+      with coefficients $c_i$. The correlation in increasing lag order is $(c_6,c_5,\ldots,c_0)$.
+      Four products give $c_0$, $c_6$, and the two summands of $c_1=F'(0)$. Let
+      $D\coloneqq F(1)-F(-1)$ and $S\coloneqq F(1)-D/2-c_0-c_6$. For the other two
+      products evaluate $A/2$ and $B/4$ at $2$ and $-2$. Let $X$ and $Y$ be the
+      sum and the difference of these products, respectively. Then $S=c_2+c_4$ and
+      $D/2=c_1+c_3+c_5$. Recover $c_4=(X-16c_6-c_0/4-S)/3$ and $c_5=(Y-D+3c_1/2)/6$,
+      then obtain $c_2$ and $c_3$ by subtraction. The sixteen gates before the products
+      form the linear forms of the decomposition, and the eighteen gates after them
+      combine the eight products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004104.lean
+      declaration: Circuits.C004104.correct

@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003522
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 33 separated products
+slug: >-
+  three-by-three-times-three-by-four-matrix-multiplication-with-33-separated-products
+summary: >-
+  Two pairs of columns use decompositions of sizes 16 and 17, with common preprocessing
+  of the first matrix.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+  p: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Partition the second input into two consecutive column pairs and use 16 products
+    for the first pair and 17 for the second. Apply integral changes of basis and
+    add one factor to another whenever two terms share a factor, canceling the extra
+    term in the output or the other input. The circuit uses 8 additions or subtractions
+    on the first matrix, 11 on the second, and 34 on the products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_3 + x_4 - x_6 - x_7)y_6,\\
+    m_1 &\coloneqq (x_1 + x_2 + x_3 + x_4 - x_6 - x_7 - x_8)(y_4 - y_5),\\
+    m_2 &\coloneqq x_4(y_1 - y_5),\\
+    m_3 &\coloneqq (x_1 + x_2 - x_8)(y_4 + y_9 - y_5),\\
+    m_4 &\coloneqq x_5\,y_{10},\\
+    m_5 &\coloneqq x_5\,y_9,\\
+    m_6 &\coloneqq x_0\,y_0,\\
+    m_7 &\coloneqq (x_3 + x_4 - x_6)(y_2 - y_3 - y_6),\\
+    m_8 &\coloneqq (x_3 - x_6)(y_2 - y_6),\\
+    m_9 &\coloneqq x_6\,y_0,\\
+    m_{10} &\coloneqq x_4(y_2 + y_7 - y_3 - y_6),\\
+    m_{11} &\coloneqq x_0\,y_2,\\
+    m_{12} &\coloneqq x_5\,y_{11},\\
+    m_{13} &\coloneqq (x_3 + x_4)(y_2 - y_3),\\
+    m_{14} &\coloneqq x_8\,y_{10},\\
+    m_{15} &\coloneqq x_7\,y_4,\\
+    m_{16} &\coloneqq x_1\,y_6,\\
+    m_{17} &\coloneqq x_7\,y_7,\\
+    m_{18} &\coloneqq x_1(y_5 - y_9),\\
+    m_{19} &\coloneqq x_2\,y_{11},\\
+    m_{20} &\coloneqq x_6\,y_3,\\
+    m_{21} &\coloneqq (x_3 + x_4 - x_6)(y_1 + y_4 - y_5),\\
+    m_{22} &\coloneqq x_2\,y_{10},\\
+    m_{23} &\coloneqq x_8\,y_8,\\
+    m_{24} &\coloneqq (x_1 + x_2)y_9,\\
+    m_{25} &\coloneqq x_8\,y_{11},\\
+    m_{26} &\coloneqq x_0\,y_1,\\
+    m_{27} &\coloneqq x_5\,y_8,\\
+    m_{28} &\coloneqq (x_3 - x_6)(y_0 + y_5 - y_1 - y_4),\\
+    m_{29} &\coloneqq x_1\,y_7,\\
+    m_{30} &\coloneqq x_0\,y_3,\\
+    m_{31} &\coloneqq (x_3 + x_4)y_1,\\
+    m_{32} &\coloneqq (x_2 - x_8)(y_4 + y_9 - y_5 - y_8),\\
+    z_0 &= m_3 + m_6 + m_{18} + m_{23} - m_{32},\\
+    z_1 &= m_{18} + m_{24} + m_{26},\\
+    z_2 &= m_{11} + m_{16} + m_{22},\\
+    z_3 &= m_{19} + m_{29} + m_{30},\\
+    z_4 &= m_9 + m_{21} + m_{27} + m_{28} - m_2,\\
+    z_5 &= m_5 + m_{31} - m_2,\\
+    z_6 &= m_4 + m_8 + m_{13} + m_{20} - m_7,\\
+    z_7 &= m_8 + m_{10} + m_{12} + m_{20} - m_7,\\
+    z_8 &= m_9 + m_{15} + m_{23},\\
+    z_9 &= m_1 + m_{15} + m_{24} + m_{31} - m_3 - m_{21},\\
+    z_{10} &= m_{13} + m_{14} + m_{20} - m_0 - m_7,\\
+    z_{11} &= m_{17} + m_{20} + m_{25}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      Each of the 33 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Partition the second input into two consecutive column pairs and use 16 products
+      for the first pair and 17 for the second. Apply integral changes of basis
+      and add one factor to another whenever two terms share a factor, canceling
+      the extra term in the output or the other input. The circuit uses 8 additions
+      or subtractions on the first matrix, 11 on the second, and 34 on the products.

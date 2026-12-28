@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003653
+name: >-
+  Two-by-three by three-by-four matrix multiplication with a triangle and one column
+slug: matrix-multiplication-triangle-column-21-m2-n3-p4
+summary: >-
+  A 15-product triangle computes the first three columns, and six further products
+  compute the fourth column directly.
+algorithm: A003264
+file: matrix-multiplication-triangle-column-21-m2-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 47
+    derivation: The 35 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 68
+    derivation: The 21 products and the 47 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 68
+    derivation: >-
+      The 21 products and the 47 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Pair the first three output columns with a two-by-three array of variables.
+      At each of the three inner indices choose two forms among x, y, and x + y
+      on the input rows, omitting a different form at each index. Use the dual basis
+      on the variables for the corresponding output column. The diagonal terms require
+      six products, and each pair of indices contributes three more. Share sums
+      in this part of the computation, and evaluate the last column by two ordinary
+      dot products of length three. The 23 gates before the products form the linear
+      forms of the decomposition, and the 24 gates after them combine the 21 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003653.lean
+      declaration: Circuits.C003653.correct

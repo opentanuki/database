@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003944
+name: Octonion multiplication with 26 products by signed Walsh convolution
+slug: octonion-multiplication-with-26-products-by-signed-walsh-convolution
+summary: >-
+  Eight Walsh products recover a signed convolution, and 18 products correct the
+  signs of 24 terms.
+map: M000017
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the coordinates by the integers from 0 through 7, and let $\oplus$ denote
+    addition of their three-bit vectors modulo two. For input coordinates $a_i$
+    and $b_j$, take the sign vectors $\alpha\coloneqq (1,-1,-1,-1,-1,1,-1,1)$, $\beta\coloneqq
+    (-1,-1,1,1,-1,-1,1,1)$, and $\gamma\coloneqq (-1,1,1,1,1,1,1,1)$. The convolution
+    term in coordinate $k$ is $d_k\coloneqq\gamma_k\sum_{i\oplus j=k}\alpha_i\beta_j
+    a_i b_j$. Compute the two forward Walsh transforms and the inverse transform
+    using powers of two distributed among the three linear maps. For the 24 pairs
+    where $\alpha_i\beta_j\gamma_{i\oplus j}$ differs from the basis product sign,
+    subtract $2\alpha_i\beta_j\gamma_{i\oplus j} a_i b_j$ from coordinate $i\oplus
+    j$. A decomposition of the correction tensor into 18 terms shares linear forms
+    with the Walsh transforms. The two input transforms take 32 gates each, and
+    the output transform takes 51. The inverse Walsh transform requires two to be
+    invertible.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_5 + x_7 - x_1 - x_2 - x_3 - x_4 - x_6)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_6 + \tfrac{1}{2}y_7 - \tfrac{1}{2}y_0 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_5),\\
+    m_1 &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_5 + \tfrac{1}{2}x_6 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_0 - \tfrac{1}{2}x_1 - \tfrac{1}{2}x_3)(y_0 + y_3 + y_4 + y_7 - y_1 - y_2 - y_5 - y_6),\\
+    m_2 &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_0 - \tfrac{1}{2}x_2 - \tfrac{1}{2}x_3 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2 + x_6 + x_7 - x_3 - x_4 - x_5)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_3 + \tfrac{1}{2}y_5 + \tfrac{1}{2}y_7 - \tfrac{1}{2}y_0 - \tfrac{1}{2}y_2 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_6),\\
+    m_4 &\coloneqq (x_1 + x_2 + x_3 + x_5 + x_7 - x_0 - x_4 - x_6)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_1 + \tfrac{1}{2}y_6 + \tfrac{1}{2}y_7 - \tfrac{1}{2}y_2 - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_5),\\
+    m_5 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_5 + \tfrac{1}{2}x_6 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_2)(y_1 + y_2 + y_4 + y_7 - y_0 - y_3 - y_5 - y_6),\\
+    m_6 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_2 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_1 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6)(y_4 + y_5 + y_6 + y_7 - y_0 - y_1 - y_2 - y_3),\\
+    m_7 &\coloneqq (x_3 + x_6 + x_7 - x_0 - x_1 - x_2 - x_4 - x_5)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_2 + \tfrac{1}{2}y_5 + \tfrac{1}{2}y_7 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_6),\\
+    m_8 &\coloneqq x_0(2y_1 + 2y_2 + 2y_5 + 2y_6),\\
+    m_9 &\coloneqq (x_4 + x_6)y_6,\\
+    m_{10} &\coloneqq (x_1 + x_3)y_5,\\
+    m_{11} &\coloneqq (x_0 + x_6)(y_2 + y_4 + y_6),\\
+    m_{12} &\coloneqq x_2(2y_2 + 2y_3 + 2y_5 + 2y_6),\\
+    m_{13} &\coloneqq (-x_3 - x_4)y_6,\\
+    m_{14} &\coloneqq (x_1 + x_4)(y_7 - y_1 - y_6),\\
+    m_{15} &\coloneqq (x_0 + x_5)y_2,\\
+    m_{16} &\coloneqq (x_2 - x_3)(2y_3 + 2y_5 + 2y_6),\\
+    m_{17} &\coloneqq (x_5 - x_3)y_5,\\
+    m_{18} &\coloneqq x_1(y_5 + y_7),\\
+    m_{19} &\coloneqq (x_5 + x_7)y_0,\\
+    m_{20} &\coloneqq (x_0 + x_2 + x_5 - x_1)(2y_1 + 2y_2 + 2y_5 + 2y_6),\\
+    m_{21} &\coloneqq (x_0 + x_2)(2y_2 + 2y_5 + 2y_6),\\
+    m_{22} &\coloneqq (x_0 + x_4)(y_1 + y_6),\\
+    m_{23} &\coloneqq x_6(y_4 + y_6),\\
+    m_{24} &\coloneqq x_5(y_0 + y_2),\\
+    m_{25} &\coloneqq (x_0 + x_5)(-2y_1 - 2y_5),\\
+    z_0 &= m_{16} - \tfrac{1}{4}m_0 - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_3 - \tfrac{1}{4}m_4 - \tfrac{1}{4}m_5 - \tfrac{1}{4}m_6 - \tfrac{1}{4}m_7 - 2m_9 - m_{12} - 2m_{13} - 2m_{17},\\
+    z_1 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_4 + \tfrac{1}{4}m_6 + m_8 + m_{12} - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_3 - \tfrac{1}{4}m_5 - \tfrac{1}{4}m_7 - m_{21},\\
+    z_2 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{4}m_4 + \tfrac{1}{4}m_5 + 2m_9 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_3 - \tfrac{1}{4}m_6 - \tfrac{1}{4}m_7 - 2m_{23},\\
+    z_3 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_3 + \tfrac{1}{4}m_4 + \tfrac{1}{4}m_7 + 2m_{14} + 2m_{15} + m_{21} + 2m_{22} - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_5 - \tfrac{1}{4}m_6 - m_8 - 2m_{18} - m_{20} - m_{25},\\
+    z_4 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_3 + 2m_{11} - \tfrac{1}{4}m_4 - \tfrac{1}{4}m_5 - \tfrac{1}{4}m_6 - \tfrac{1}{4}m_7 - m_8 - 2m_{10} - 2m_{17} - 2m_{23} - m_{25},\\
+    z_5 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_5 + \tfrac{1}{4}m_7 + m_8 + 2m_{24} - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_3 - \tfrac{1}{4}m_4 - \tfrac{1}{4}m_6 - 2m_{13} - 2m_{15} - 2m_{22},\\
+    z_6 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{4}m_6 + \tfrac{1}{4}m_7 + 2m_{18} - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_3 - \tfrac{1}{4}m_4 - \tfrac{1}{4}m_5 - 2m_{10},\\
+    z_7 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_3 + \tfrac{1}{4}m_5 + \tfrac{1}{4}m_6 + 2m_{19} - \tfrac{1}{4}m_1 - \tfrac{1}{4}m_2 - \tfrac{1}{4}m_4 - \tfrac{1}{4}m_7 - 2m_{24}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates by the integers from 0 through 7, and let $\oplus$ denote
+      addition of their three-bit vectors modulo two. For input coordinates $a_i$
+      and $b_j$, take the sign vectors $\alpha\coloneqq (1,-1,-1,-1,-1,1,-1,1)$,
+      $\beta\coloneqq (-1,-1,1,1,-1,-1,1,1)$, and $\gamma\coloneqq (-1,1,1,1,1,1,1,1)$.
+      The convolution term in coordinate $k$ is $d_k\coloneqq\gamma_k\sum_{i\oplus
+      j=k}\alpha_i\beta_j a_i b_j$. Compute the two forward Walsh transforms and
+      the inverse transform using powers of two distributed among the three linear
+      maps. For the 24 pairs where $\alpha_i\beta_j\gamma_{i\oplus j}$ differs from
+      the basis product sign, subtract $2\alpha_i\beta_j\gamma_{i\oplus j} a_i b_j$
+      from coordinate $i\oplus j$. A decomposition of the correction tensor into
+      18 terms shares linear forms with the Walsh transforms. The two input transforms
+      take 32 gates each, and the output transform takes 51. The inverse Walsh transform
+      requires two to be invertible.

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004182
+name: Dihedral multiplication at order four with three halvings
+slug: dihedral-group-algebra-multiplication-4-products-n2
+summary: >-
+  Leave one different character unscaled on each input so that each transform needs
+  just one halving.
+algorithm: A003768
+file: dihedral-group-algebra-multiplication-4-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      21 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The four products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The four products and the 21 additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $2$ is invertible. Use the basis $(1,r,s,rs)$ for the rotation
+      $r$ and reflection $s$, and number the sign characters from zero in the order
+      $(+,+),(-,+),(+,-),(-,-)$ on $(r,s)$. On the left, compute character three
+      and use half its value to recover the other three characters at half scale.
+      Use character two in the same way on the right. Let $p_i$ denote the products
+      of the corresponding values. The first two products carry scale $1/4$ and
+      the other two carry scale $1/2$. Set $w\coloneqq p_2+p_3$, $t\coloneqq p_1+w/2$,
+      and $d\coloneqq p_0-t$. The coefficients are $p_0+t$, $d+p_2$, $p_0+t-w$,
+      and $d+p_3$. The fourteen gates before the products form the linear forms
+      of the decomposition, and the seven gates after them combine the four products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004182.lean
+      declaration: Circuits.C004182.correct

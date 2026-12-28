@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004187
+name: Matrix mutation of order two with shared differences
+slug: matrix-mutation-of-order-two-with-shared-differences
+summary: >-
+  Compute two pairs of diagonal forms and a pair of diagonal corrections from three
+  differences.
+map: M000484
+tags: [bilinear-complexity]
+parameters:
+  lambda: -1
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the rows of $X$ as $(a,b)$ and $(c,d)$, and the rows of $Y$ as $(e,f)$
+    and $(g,h)$. Form the differences $r := a-d$, $s := e-h$, and $v := bg-cf$.
+    In the product $2YX-XY$, the diagonal entries are $ae+cf-v$ and $dh+bg+v$. The
+    off-diagonal entries are $(d-r)f+(e+s)b$ and $(a+r)g+(h-s)c$. These identities
+    hold over every field.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_3\,y_3,\\
+    m_2 &\coloneqq x_1\,y_2,\\
+    m_3 &\coloneqq x_2\,y_1,\\
+    m_4 &\coloneqq (2x_3 - x_0)y_1,\\
+    m_5 &\coloneqq x_1(2y_0 - y_3),\\
+    m_6 &\coloneqq (2x_0 - x_3)y_2,\\
+    m_7 &\coloneqq x_2(2y_3 - y_0),\\
+    z_0 &= m_0 + 2m_3 - m_2,\\
+    z_1 &= m_4 + m_5,\\
+    z_2 &= m_6 + m_7,\\
+    z_3 &= m_1 + 2m_2 - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the rows of $X$ as $(a,b)$ and $(c,d)$, and the rows of $Y$ as $(e,f)$
+      and $(g,h)$. Form the differences $r := a-d$, $s := e-h$, and $v := bg-cf$.
+      In the product $2YX-XY$, the diagonal entries are $ae+cf-v$ and $dh+bg+v$.
+      The off-diagonal entries are $(d-r)f+(e+s)b$ and $(a+r)g+(h-s)c$. These identities
+      hold over every field.

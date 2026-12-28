@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003477
+name: >-
+  Group commutator on four letters with 18 products by partial cyclic convolution
+slug: >-
+  group-commutator-on-four-letters-with-18-products-by-partial-cyclic-convolution
+summary: >-
+  Splitting the translation coefficients into coset sums and pair sums gives 18
+  products and 80 dyadic gates over every commutative ring.
+map: M002005
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Identify the four letters with the Klein four-group, indexed from zero, and
+    let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+    $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+    permutations give the alternating group on four letters. For each $k$ let $a_k$
+    be the four coefficients indexed by $v$. The word $g^{-1}h^{-1}gh$ for $g=(v,k)$
+    and $h=(w,l)$ translates by $R^{-k-l}((1+R^l)v+(1+R^k)w)$. Index nonzero translations
+    by $i$ modulo three, in cyclic order. Write $x,y,z$ for the triples on these
+    indices in blocks zero, one, and two, respectively. Write $r,t$ for the sums
+    of all four coefficients of blocks one and two. Set $P_i\coloneqq x_{i-1}+y_i+z_{i+1}$,
+    $u_i\coloneqq y_{i-1}+y_{i+1}$, $v_i\coloneqq z_{i-1}+z_{i+1}$, and $w_i\coloneqq
+    u_{i-1}+v_{i+1}$. Primes denote the same data for the second argument. Form
+    $O_i\coloneqq u_i u'_i-v_{i+1}v'_{i+1}$ and $W_i\coloneqq w_i w'_i$. The nonzero
+    translation coefficient at $i$ is $P_i r'+P_{i-1}t'+rP'_i+tP'_{i-1}+2(W_i+O_i-O_{i-1})-\sum_j
+    W_j$. This identity follows by expanding each translation convolution in the
+    basis consisting of the identity and the three differences from the identity.
+    Evaluate $P_i r'+P_{i-1}t'$ with four products. Put $a\coloneqq P_1-P_0$ and
+    $b\coloneqq P_2-P_0$, and use $P_0(r'+t')$, $ar'$, $bt'$, and $(a+b)(r'+t')$.
+    Repeat with the arguments exchanged. Fold the successive differences of $O$
+    into the first two residuals, since the third difference is minus their sum.
+    The identity coefficient is the product of the two input totals minus the other
+    three coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7 + x_8 + x_9 + x_{10} + x_{11})(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7 + y_8 + y_9 + y_{10} + y_{11}),\\
+    m_1 &\coloneqq (x_6 + x_{10})(y_6 + y_{10}),\\
+    m_2 &\coloneqq (x_5 + x_{10})(y_5 + y_{10}),\\
+    m_3 &\coloneqq (x_5 + x_6)(y_5 + y_6),\\
+    m_4 &\coloneqq (x_7 + x_9)(y_7 + y_9),\\
+    m_5 &\coloneqq (x_4 + x_9)(y_4 + y_9),\\
+    m_6 &\coloneqq (x_4 + x_7)(y_4 + y_7),\\
+    m_7 &\coloneqq (x_4 + x_5 + x_6 + x_9)(y_4 + y_5 + y_6 + y_9),\\
+    m_8 &\coloneqq (x_4 + x_6 + x_7 + x_{10})(y_4 + y_6 + y_7 + y_{10}),\\
+    m_9 &\coloneqq (x_5 + x_7 + x_9 + x_{10})(y_5 + y_7 + y_9 + y_{10}),\\
+    m_{10} &\coloneqq (x_3 + x_6 + x_9 - x_5 - x_7 - x_{11})(y_1 + y_5 + y_6 + y_{10}),\\
+    m_{11} &\coloneqq (x_4 + x_8 + x_{10} - x_5 - x_7 - x_{11})(y_2 + y_4 + y_7 + y_9),\\
+    m_{12} &\coloneqq (x_5 + x_7 + x_{11})(y_1 + y_2 + y_4 + y_5 + y_6 + y_7 + y_9 + y_{10}),\\
+    m_{13} &\coloneqq (x_3 + x_4 + x_6 + x_8 + x_9 + x_{10} - 2x_5 - 2x_7 - 2x_{11})(y_1 + y_2 + y_4 + y_5 + y_6 + y_7 + y_9 + y_{10}),\\
+    m_{14} &\coloneqq (x_1 + x_5 + x_6 + x_{10})(y_3 + y_6 + y_9 - y_5 - y_7 - y_{11}),\\
+    m_{15} &\coloneqq (x_2 + x_4 + x_7 + x_9)(y_4 + y_8 + y_{10} - y_5 - y_7 - y_{11}),\\
+    m_{16} &\coloneqq (x_1 + x_2 + x_4 + x_5 + x_6 + x_7 + x_9 + x_{10})(y_5 + y_7 + y_{11}),\\
+    m_{17} &\coloneqq (x_1 + x_2 + x_4 + x_5 + x_6 + x_7 + x_9 + x_{10})(y_3 + y_4 + y_6 + y_8 + y_9 + y_{10} - 2y_5 - 2y_7 - 2y_{11}),\\
+    z_0 &= m_0 + m_7 + m_8 + m_9 - 3m_{12} - m_{13} - 3m_{16} - m_{17},\\
+    z_1 &= 0,\\
+    z_2 &= 0,\\
+    z_3 &= 2m_1 + 2m_4 + m_7 + m_{11} + m_{12} + m_{15} + m_{16} - 2m_3 - 2m_5 - m_8 - m_9,\\
+    z_4 &= 0,\\
+    z_5 &= 0,\\
+    z_6 &= 0,\\
+    z_7 &= 0,\\
+    z_8 &= 2m_2 + 2m_5 + m_8 + m_{10} + m_{12} + m_{14} + m_{16} - 2m_1 - 2m_6 - m_7 - m_9,\\
+    z_9 &= 0,\\
+    z_{10} &= 0,\\
+    z_{11} &= 2m_3 + 2m_6 + m_9 + m_{12} + m_{13} + m_{16} + m_{17} - 2m_2 - 2m_4 - m_7 - m_8 - m_{10} - m_{11} - m_{14} - m_{15}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Each of the eighteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. The word $g^{-1}h^{-1}gh$ for
+      $g=(v,k)$ and $h=(w,l)$ translates by $R^{-k-l}((1+R^l)v+(1+R^k)w)$. Index
+      nonzero translations by $i$ modulo three, in cyclic order. Write $x,y,z$ for
+      the triples on these indices in blocks zero, one, and two, respectively. Write
+      $r,t$ for the sums of all four coefficients of blocks one and two. Set $P_i\coloneqq
+      x_{i-1}+y_i+z_{i+1}$, $u_i\coloneqq y_{i-1}+y_{i+1}$, $v_i\coloneqq z_{i-1}+z_{i+1}$,
+      and $w_i\coloneqq u_{i-1}+v_{i+1}$. Primes denote the same data for the second
+      argument. Form $O_i\coloneqq u_i u'_i-v_{i+1}v'_{i+1}$ and $W_i\coloneqq w_i
+      w'_i$. The nonzero translation coefficient at $i$ is $P_i r'+P_{i-1}t'+rP'_i+tP'_{i-1}+2(W_i+O_i-O_{i-1})-\sum_j
+      W_j$. This identity follows by expanding each translation convolution in the
+      basis consisting of the identity and the three differences from the identity.
+      Evaluate $P_i r'+P_{i-1}t'$ with four products. Put $a\coloneqq P_1-P_0$ and
+      $b\coloneqq P_2-P_0$, and use $P_0(r'+t')$, $ar'$, $bt'$, and $(a+b)(r'+t')$.
+      Repeat with the arguments exchanged. Fold the successive differences of $O$
+      into the first two residuals, since the third difference is minus their sum.
+      The identity coefficient is the product of the two input totals minus the
+      other three coefficients.

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003816
+name: >-
+  Octonion multiplication with 30 products and weighted quaternion formulas
+slug: octonion-multiplication-30-products-3
+summary: >-
+  Matching terms across four quaternion multiplications replaces groups of four
+  scalar products with two three-product formulas in a weighted decomposition.
+algorithm: A003420
+file: octonion-multiplication-30-products-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 78
+    derivation: >-
+      78 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 108
+    derivation: The 30 products and the 78 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 122
+    derivation: >-
+      The 30 products and the 78 additions and subtractions, together with fourteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as quaternion pairs $(a,b)$ and $(c,d)$, and use a bar for
+      conjugation. The two output quaternions are $ac-\bar d b$ and $da+b\bar c$.
+      The four terms in the order $ac$, $da$, $b\bar c$, and $-\bar d b$ use quaternion
+      formulas with 8, 8, 8, and 8 products, respectively. Choose signed coordinate
+      forms and distribute powers of two across the factors. The first and fourth
+      formulas use half weights, while each term selected for matching has unit
+      weight up to sign. To recover each quaternion output, transpose a linear circuit
+      for the union of the two sets of output directions. For each match, let $x,y$
+      be the forms in the first input and let $z,w$ be the forms in the second.
+      Choose signs $h,t,u,v$ so that the contributions to the two matched output
+      directions are $h xz+t yw$ and $u xw+v yz$. For each of two disjoint matches,
+      keep $xz$ and $yw$, and compute the second contribution as $(x+vy)(z+uw)-xz-uvyw$.
+      The 36 gates before the products form the linear forms of the decomposition,
+      and the 42 gates after them combine the 30 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003816.lean
+      declaration: Circuits.C003816.correct

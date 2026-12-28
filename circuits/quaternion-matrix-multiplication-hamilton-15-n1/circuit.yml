@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003836
+name: One-by-one quaternion matrix product with fifteen integral products
+slug: quaternion-matrix-multiplication-hamilton-15-n1
+summary: >-
+  Signed linear forms evaluate the single quaternion entry with 15 products and
+  15 dyadic gates.
+algorithm: A003440
+file: quaternion-matrix-multiplication-hamilton-15-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Fifteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 15
+    derivation: Fifteen lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: The fifteen products and the fifteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      The fifteen products and the fifteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the entries of the two matrices, in the basis $1,i,j,k$.
+      The single output entry is the Hamilton product $ab$. Form $(a_3+a_0)(b_3-b_0)$
+      and retain $a_3b_0$ and $a_0b_3$. Subtract the resulting combination $a_3b_3-a_0b_0$
+      from the negative sum of the other two diagonal products. The three imaginary
+      coordinates are ordinary signed sums of coordinate products. The two gates
+      before the products form the linear forms of the decomposition, and the thirteen
+      gates after them combine the fifteen products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003836.lean
+      declaration: Circuits.C003836.correct

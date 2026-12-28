@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004038
+name: Symmetric matrix-vector multiplication of order three with six products
+slug: symmetric-matrix-vector-product-paired-six-n3
+summary: >-
+  The product of an off-diagonal entry with a sum of two vector coordinates contributes
+  to both corresponding rows.
+algorithm: A003632
+file: symmetric-matrix-vector-product-paired-six-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Three lines combine two terms, one gate each, and six lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: The six products and the fifteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      The six products and the fifteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $A$ for the symmetric matrix and $x$ for the vector, with indices starting
+      at zero. Select all three pairs among the unordered pairs of distinct indices.
+      For each selected pair $\{i,j\}$, add $A_{ij}(x_i+x_j)$ to both rows and subtract
+      $A_{ij}$ from both diagonal coefficients. Multiply each adjusted diagonal
+      coefficient by its own vector coordinate and evaluate any remaining terms
+      directly. The nine gates before the products form the linear forms of the
+      decomposition, and the six gates after them combine the six products into
+      the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004038.lean
+      declaration: Circuits.C004038.correct

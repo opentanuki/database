@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006073
+name: >-
+  Two-by-four by four-by-four matrix multiplication with 26 products by paired differences
+slug: matrix-multiplication-shifted-pairs-26-m2-n4-p4
+summary: >-
+  Transpose the product and share the same correction across the two entries of
+  each selected row.
+algorithm: A005512
+file: matrix-multiplication-shifted-pairs-26-m2-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 57
+    derivation: >-
+      41 lines combine two terms, one gate each, and eight lines combine three terms,
+      two gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 83
+    derivation: The 26 products and the 57 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 83
+    derivation: >-
+      The 26 products and the 57 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the transposed product as a four-by-four matrix times a four-by-two
+      matrix. Divide the inner indices into two consecutive pairs. Use both pairs
+      for every row. For a selected pair, let $(x,y)$ be the row entries, and let
+      $(e,f)$ and $(g,h)$ be the corresponding right rows. Set $p\coloneqq x-g$,
+      $q\coloneqq y-f$, and $d\coloneqq pq-fg$. The two contributions are $x(q+e)-d$
+      and $y(p+h)-d$. Accumulate the products from both pairs before subtracting
+      their common correction.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006073.lean
+      declaration: Circuits.C006073.correct

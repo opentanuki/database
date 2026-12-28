@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004625
+name: Jordan product of order two with shifted traces
+slug: jordan-product-of-order-two-with-shifted-traces
+summary: >-
+  Shift the traces by off-diagonal entries so that a single intermediate product
+  serves both off-diagonal outputs.
+map: M000479
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the arguments in row order as $(a,b,c,d)$ and $(e,f,g,h)$ over a field
+    in which 2 is invertible. Put $t := a+d$ and $s := e+h$. The diagonal correction
+    is $(cf+bg)/2$. Form $u := cf+(t-c)(s+f)$. The two off-diagonal entries are
+    $(u-(t-c-b)s)/2$ and $(t(s+f+g)-u)/2$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_3\,y_3,\\
+    m_2 &\coloneqq x_2\,y_1,\\
+    m_3 &\coloneqq x_1\,y_2,\\
+    m_4 &\coloneqq (x_0 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_5 &\coloneqq (x_0 + x_3 - x_2)(y_0 + y_1 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_0 + y_3),\\
+    z_0 &= m_0 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6,\\
+    z_2 &= \tfrac{1}{2}m_4 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_5,\\
+    z_3 &= m_1 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the arguments in row order as $(a,b,c,d)$ and $(e,f,g,h)$ over a field
+      in which 2 is invertible. Put $t := a+d$ and $s := e+h$. The diagonal correction
+      is $(cf+bg)/2$. Form $u := cf+(t-c)(s+f)$. The two off-diagonal entries are
+      $(u-(t-c-b)s)/2$ and $(t(s+f+g)-u)/2$.

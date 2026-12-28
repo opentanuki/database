@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005839
+name: Fifteen products and seven halvings on four null generators
+slug: even-clifford-product-15-products-p0-q0-r4
+summary: >-
+  Recover one bivector output from two differences, and reuse the unscaled differences
+  in a single volume sum.
+algorithm: A000910
+file: even-clifford-product-15-products-p0-q0-r4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 0
+  q: 0
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Fifteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      40 lines combine two terms, one gate each, and three lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 61
+    derivation: The fifteen products and the 46 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 68
+    derivation: >-
+      The fifteen products and the 46 additions and subtractions, together with
+      seven multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the even Clifford algebra on four null generators over a commutative ring
+      in which $2$ is invertible. Order the complementary bivector pairs as $(1,6),(2,5),(3,4)$,
+      and apply the volume signs $+,-,+$, respectively. Apply the same rule to all
+      three pairs. For a selected pair, let $q$ and $r$ be the products of the coordinate
+      sums and the coordinate differences, respectively. Add each scalar to both
+      forms in its own input, and call the resulting two products $P$ and $Q$. Set
+      $d\coloneqq q-r$ and let $p$ be the product of the scalars. The second bivector
+      output is $c\coloneqq (P-Q-d)/2$, and the first is $Q-r+c-p$. The contribution
+      to the volume coordinate is $d/2$ before its sign.  Add the three signed differences
+      before halving their sum. This uses two halvings for each bivector pair and
+      one for the volume coordinate. The 24 gates before the products form the linear
+      forms of the decomposition, and the 22 gates after them combine the fifteen
+      products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005839.lean
+      declaration: Circuits.C005839.correct

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006187
+name: Hyper-dual multiplication with parallel output sums
+slug: hyper-dual-multiplication-7-products-3
+summary: >-
+  A shared difference shortens the paths from the seven products to the four outputs.
+algorithm: A000434
+file: hyper-dual-multiplication-7-products-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, and one line combines three
+      terms, two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: The seven products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The seven products and the sixteen additions and subtractions, together with
+      five multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $1,\varepsilon_1,\varepsilon_2,\varepsilon_1\varepsilon_2$ over
+      a commutative ring in which 2 is invertible. For a coordinate vector $x$,
+      define $u_\pm(x)\coloneqq x_1\pm x_2$. Set $p\coloneqq a_0b_0$, $q_\pm\coloneqq
+      u_\pm(a)u_\pm(b)$, and $P_\pm\coloneqq(a_0+u_\pm(a))(b_0+u_\pm(b))$. With
+      $d\coloneqq q_+-q_-$, form $P_+-d$ in parallel with $P_-/2-(p+q_-)$. Half
+      the first quantity plus the second gives the first linear output. Subtracting
+      $P_-/2$ from half the first quantity gives the second linear output, and $d/2$
+      supplies the contribution of the linear coordinates to the mixed output. The
+      eight gates before the products form the linear forms of the decomposition,
+      and the eight gates after them combine the seven products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006187.lean
+      declaration: Circuits.C006187.correct

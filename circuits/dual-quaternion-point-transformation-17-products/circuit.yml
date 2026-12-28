@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004318
+name: Dual quaternion point transformation with shared factors in two stages
+slug: dual-quaternion-point-transformation-17-products
+summary: >-
+  An eight-product left multiplication and a nine-product imaginary projection share
+  three sums in the rotation quaternion.
+algorithm: A003898
+file: dual-quaternion-point-transformation-17-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 17
+    derivation: Seventeen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, and six lines combine four
+      terms, three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 49
+    derivation: The seventeen products and the 32 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 53
+    derivation: >-
+      The seventeen products and the 32 additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the dual quaternion as $p+\varepsilon q$, and let $x$ be the pure quaternion
+      for the point. The first stage uses eight products to form $px$, then adds
+      $2q$ to give $u\coloneqq px+2q$. The second stage evaluates only the imaginary
+      part of $u\bar p$ with nine products. In addition to the four coordinates
+      of $p$, both stages use the forms $p_0-p_1$, $p_1+p_3$, and $p_0-p_2$. Only
+      the first stage also needs $p_2-p_3$, so preprocessing $p$ takes four additions
+      altogether.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004318.lean
+      declaration: Circuits.C004318.correct

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003927
+name: >-
+  Hyperbolic quaternion multiplication with two sums and a shifted difference
+slug: >-
+  hyperbolic-quaternion-multiplication-with-two-sums-and-a-shifted-difference
+summary: >-
+  Two shared differences and a product of shifted differences give ten products
+  and nineteen gates when two is invertible.
+map: M001065
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write each argument in the basis $1,i,j,k$ and number its coordinates from zero.
+    For an argument $x$, define $s_x \coloneqq x_0+x_1$, $d_x \coloneqq x_0-x_1$,
+    and $v_x \coloneqq x_2+x_3$. Given arguments $a$ and $b$, form $h \coloneqq
+    s_a s_b/2-a_3 b_2$, $t \coloneqq ((d_a+a_2)(d_b-2b_3)-a_2d_b)/2+d_a b_3$, and
+    $u \coloneqq v_a b_1-a_1 v_b$. The first two coordinates are $v_a v_b+h+t$ and
+    $h-t$. The last two are $a_2 d_b+s_a b_2+u$ and $a_3 s_b+d_a b_3-u$, so they
+    reuse two products from $t$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_2,\\
+    m_1 &\coloneqq x_3(y_0 + y_1),\\
+    m_2 &\coloneqq x_2(y_0 - y_1),\\
+    m_3 &\coloneqq (x_2 + x_3)(y_2 + y_3),\\
+    m_4 &\coloneqq (x_2 + x_3)y_1,\\
+    m_5 &\coloneqq x_1(y_2 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_1)y_2,\\
+    m_7 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_8 &\coloneqq (x_0 - x_1)y_3,\\
+    m_9 &\coloneqq (x_0 + x_2 - x_1)(y_0 - y_1 - 2y_3),\\
+    z_0 &= m_3 + \tfrac{1}{2}m_7 + m_8 + \tfrac{1}{2}m_9 - m_0 - \tfrac{1}{2}m_2,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_7 - m_0 - m_8 - \tfrac{1}{2}m_9,\\
+    z_2 &= m_2 + m_4 + m_6 - m_5,\\
+    z_3 &= m_1 + m_5 + m_8 - m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write each argument in the basis $1,i,j,k$ and number its coordinates from
+      zero. For an argument $x$, define $s_x \coloneqq x_0+x_1$, $d_x \coloneqq
+      x_0-x_1$, and $v_x \coloneqq x_2+x_3$. Given arguments $a$ and $b$, form $h
+      \coloneqq s_a s_b/2-a_3 b_2$, $t \coloneqq ((d_a+a_2)(d_b-2b_3)-a_2d_b)/2+d_a
+      b_3$, and $u \coloneqq v_a b_1-a_1 v_b$. The first two coordinates are $v_a
+      v_b+h+t$ and $h-t$. The last two are $a_2 d_b+s_a b_2+u$ and $a_3 s_b+d_a
+      b_3-u$, so they reuse two products from $t$.

@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004089
+name: Group commutator on four letters by shifted character differences
+slug: alternating-group-algebra-group-commutator-18-products-n4-2
+summary: >-
+  Two normalized character transforms per input and a shared correction give 18
+  products and 72 dyadic gates when two is invertible.
+algorithm: A003679
+file: alternating-group-algebra-group-commutator-18-products-n4-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 72
+    derivation: >-
+      60 lines combine two terms, one gate each, and six lines combine three terms,
+      two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 90
+    derivation: The eighteen products and the 72 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 107
+    derivation: >-
+      The eighteen products and the 72 additions and subtractions, together with
+      seventeen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. Use the character table $H$
+      with first row constant and row $i+1$ positive at $0$ and $i+1$, for $i$ modulo
+      three. For $g=(z,k)$ and $h=(w,l)$, the commutator $g^{-1}h^{-1}gh$ translates
+      by $R^{-k-l}((1+R^l)z+(1+R^k)w)$. Thus all outputs outside coset zero vanish.
+      In the first input write $(a,b,c,d)$ for the entries of coset zero. For cosets
+      one and two denote the images under $H/2$ by $(u,p_0,p_1,p_2)$ and $(v,q_0,q_1,q_2)$,
+      respectively. Use primes for the second input. With indices modulo three set
+      $E_i\coloneqq(p_{i-1}+q_{i+1})(p'_{i-1}+q'_{i+1})$ and $F_i\coloneqq p_i p'_i-q_{i+1}q'_{i+1}$.
+      Set $X\coloneqq F_0-(d-b)v'-v(d'-b')$ and $Y\coloneqq F_2+(c-b)u'+u(c'-b')$.
+      These differences fold the contributions with one argument in coset zero into
+      the terms with both arguments outside it. Write $s\coloneqq u+v$, $m\coloneqq
+      c+d$, and $A\coloneqq a+b+m+2s$. Set $D\coloneqq (m+s)s'+sm'$, $B\coloneqq
+      2bs'+s(2b'+s')-E_0$, and $U\coloneqq X-B$. Then set $R_1\coloneqq E_1-B$,
+      $T\coloneqq R_1+E_2-2D$, and $J\coloneqq 2F_1+R_1-E_2$. Collecting terms by
+      translation gives the four coordinates $AA'+T$, $2U-2Y-T$, $J-2U$, and $2Y-J$,
+      in that order. The 50 gates before the products form the linear forms of the
+      decomposition, and the 22 gates after them combine the eighteen products into
+      the output coordinates. Some partial sums of products enter more than one
+      coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004089.lean
+      declaration: Circuits.C004089.correct

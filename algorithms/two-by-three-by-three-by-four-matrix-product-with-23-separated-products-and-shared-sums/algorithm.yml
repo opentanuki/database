@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003412
+name: >-
+  Two-by-three by three-by-four matrix product with 23 separated products and shared
+  sums
+slug: >-
+  two-by-three-by-three-by-four-matrix-product-with-23-separated-products-and-shared-sums
+summary: >-
+  Tile the first two inner indices in pairs of output columns to obtain 23 separated
+  products.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 3
+  p: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Use the Strassen-Winograd formula for the first two columns, and form both remaining
+    columns directly. Add the outer product for the third inner index to the resulting
+    two-by-four matrix.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_4,\\
+    m_2 &\coloneqq (x_0 + x_1 - x_3 - x_4)y_5,\\
+    m_3 &\coloneqq x_4(y_0 + y_5 - y_1 - y_4),\\
+    m_4 &\coloneqq (x_3 + x_4)(y_1 - y_0),\\
+    m_5 &\coloneqq (x_3 + x_4 - x_0)(y_0 + y_5 - y_1),\\
+    m_6 &\coloneqq (x_0 - x_3)(y_5 - y_1),\\
+    m_7 &\coloneqq y_2\,x_0,\\
+    m_8 &\coloneqq y_6\,x_1,\\
+    m_9 &\coloneqq y_2\,x_3,\\
+    m_{10} &\coloneqq y_6\,x_4,\\
+    m_{11} &\coloneqq y_3\,x_0,\\
+    m_{12} &\coloneqq y_7\,x_1,\\
+    m_{13} &\coloneqq y_3\,x_3,\\
+    m_{14} &\coloneqq y_7\,x_4,\\
+    m_{15} &\coloneqq x_2\,y_8,\\
+    m_{16} &\coloneqq x_2\,y_9,\\
+    m_{17} &\coloneqq x_2\,y_{10},\\
+    m_{18} &\coloneqq x_2\,y_{11},\\
+    m_{19} &\coloneqq x_5\,y_8,\\
+    m_{20} &\coloneqq x_5\,y_9,\\
+    m_{21} &\coloneqq x_5\,y_{10},\\
+    m_{22} &\coloneqq x_5\,y_{11},\\
+    z_0 &= m_0 + m_1 + m_{15},\\
+    z_1 &= m_0 + m_2 + m_4 + m_5 + m_{16},\\
+    z_2 &= m_7 + m_8 + m_{17},\\
+    z_3 &= m_{11} + m_{12} + m_{18},\\
+    z_4 &= m_0 + m_5 + m_6 + m_{19} - m_3,\\
+    z_5 &= m_0 + m_4 + m_5 + m_6 + m_{20},\\
+    z_6 &= m_9 + m_{10} + m_{21},\\
+    z_7 &= m_{13} + m_{14} + m_{22}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the Strassen-Winograd formula for the first two columns, and form both
+      remaining columns directly. Add the outer product for the third inner index
+      to the resulting two-by-four matrix.

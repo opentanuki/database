@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005401
+name: Diagonal-plus-skew times dense product of order two with seven products
+slug: >-
+  diagonal-plus-skew-times-dense-matrix-multiplication-first-column-seven-n2-p2
+summary: >-
+  Share the off-diagonal multiplier between two entries of an output column.
+algorithm: A004894
+file: >-
+  diagonal-plus-skew-times-dense-matrix-multiplication-first-column-seven-n2-p2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  p: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 7
+    derivation: Seven lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The seven products and the seven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      The seven products and the seven additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $(a,b)$ and $(-b,d)$ be the rows of the first matrix. For a column $(u,v)$
+      of the second matrix, set $p:=b(u+v)$. The product column has entries $(a-b)u+p$
+      and $(d+b)v-p$. Apply this identity only to the first column and expand the
+      second column directly. The three gates before the products form the linear
+      forms of the decomposition, and the four gates after them combine the seven
+      products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005401.lean
+      declaration: Circuits.C005401.correct

@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004802
+name: Pentarnion multiplication with a shared skew correction
+slug: pentarnion-multiplication-skew-correction-fourteen
+summary: >-
+  Form a common correction from four products of imaginary coordinates by signed
+  linear forms.
+algorithm: A004347
+file: pentarnion-multiplication-skew-correction-fourteen.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Fourteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 37
+    derivation: The nineteen combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 51
+    derivation: The fourteen products and the 37 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      The fourteen products and the 37 additions and subtractions, together with
+      one multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(s,a)$ and $(t,b)$ with imaginary vectors $a,b$ of length
+      four. Set $L(a) := (a_2-a_3-a_4,a_3-a_1-a_4,a_1-a_2-a_4,a_1+a_2+a_3)$. Compute
+      $p_i := (s+L_i(a))b_i$ and $q_i := a_i(t-L_i(b))$. Subtract $\sum_j p_j-s\sum_j
+      b_j$ from each $p_i+q_i$ to get the imaginary coordinates. The scalar output
+      is $st-2a\cdot b$. The 21 gates before the products form the linear forms
+      of the decomposition, and the sixteen gates after them combine the fourteen
+      products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004802.lean
+      declaration: Circuits.C004802.correct

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004033
+name: >-
+  Cayley-Dickson commutator after three doublings with a shared signed triple
+slug: cayley-dickson-commutator-shared-triple-20-n3
+summary: >-
+  Sharing a line sum between the convolution and a correction gives twenty products
+  and 77 additions when two is invertible.
+algorithm: A003627
+file: cayley-dickson-commutator-shared-triple-20-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Twenty lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 77
+    derivation: >-
+      77 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 97
+    derivation: The twenty products and the 77 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 176
+    derivation: >-
+      The twenty products and the 77 additions and subtractions, together with 79
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For a frequency $r$ and imaginary coordinates $z$, put $H_r\coloneqq \tfrac12\sum_{i\ne0}(-1)^{r\cdot
+      i}z_i$, with binary dot products. When two frequencies are distinct, their
+      half-sums $H_r$ add to a signed sum on three indices. Compute the first two
+      half-sums by splitting the indices into a line and its complement. Then extend
+      them to four and eight using two further lines. The signed sum $-y_3-y_4+y_7$
+      in the second input $y$ also supplies a correction factor. Transpose the same
+      construction to obtain the imaginary coordinates. The 42 gates before the
+      products form the linear forms of the decomposition, and the 35 gates after
+      them combine the twenty products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004033.lean
+      declaration: Circuits.C004033.correct

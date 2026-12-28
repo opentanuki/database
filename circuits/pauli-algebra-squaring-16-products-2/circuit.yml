@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005525
+name: Pauli squaring with 16 products on the unit sphere
+slug: pauli-algebra-squaring-16-products-2
+summary: >-
+  A squared difference lets the scalar coefficient reuse a product from one of the
+  other coordinates.
+algorithm: A005007
+file: pauli-algebra-squaring-16-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000006, version: 1}
+input_domain:
+  equations:
+    - a0^2 + a1^2 + a2^2 + a3^2 + a4^2 + a5^2 + a6^2 + a7^2 = 1
+  description: The sum of the eight coordinate squares equals one.
+costs:
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: Sixteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, and two lines combine four
+      terms, three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000006, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: The sixteen products and the twenty gates.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: Sixteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, and two lines combine four
+      terms, three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm
+      1/2$.
+  - model: {id: MOD000007, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: The sixteen products and the twenty gates.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the generators, with increasing subscripts denoting ordered
+      products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,-e_{23},-e_{13},e_{12},-e_{123},-e_{1},e_{2},e_{3})$,
+      where $i,j,k$ are quaternion units and $h$ is central with $h^2=-1$. Let $x_0,\ldots,x_7$
+      be the coordinates in this signed basis. The sphere equation makes the scalar
+      coefficient twice the sum of the squares of $x_0,x_5,x_6,x_7$, less one. Recover
+      the first two of these squares together by adding twice $x_0x_5$ to $(x_0-x_5)^2$.
+      Reuse the mixed product for the coefficient of $hi$. The sum and difference
+      of $(x_0-x_5)(x_4+x_1)$ and $(x_0+x_5)(x_4-x_1)$ give the first two terms
+      in the coefficient of $h$ and the coefficient of $i$, respectively. Use the
+      sum and difference of $x_0$ and $x_4$ in a three-product formula for the coefficients
+      of $j$ and $hj$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005525.lean
+      declaration: Circuits.C005525.correct

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003608
+name: One-by-one quaternion matrix product from four signed forms
+slug: quaternion-matrix-multiplication-four-signs-ten-n1
+summary: >-
+  Four signed forms share a common sum and give a ten-product formula with 21 dyadic
+  gates.
+algorithm: A003221
+file: quaternion-matrix-multiplication-four-signs-ten-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Ten lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      21 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 31
+    derivation: The ten products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 35
+    derivation: >-
+      The ten products and the 21 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the entries as $(a,b,c,d)$ and $(e,f,g,h)$ in the basis $1,i,j,k$. Set
+      $U\coloneqq b+c$, $V\coloneqq a-d$, and $S\coloneqq U+V$. The four forms $2a-S$,
+      $S+2d$, $S-2b$, and $S-2c$ multiply $e$, $f$, $g$, and $h$, respectively.
+      Form the two corrections $X\coloneqq a(g-f)-b(e+h)$ and $Y\coloneqq c(g-f)+d(e+h)$.
+      With $P\coloneqq U(e-f)$ and $Q\coloneqq V(g+h)$, the scalar and $i$ coordinates
+      are $(2a-S)e+P-Y$ and $Q-(S-2c)h-X$. The $j$ and $k$ coordinates are $(S+2d)f+P+X$
+      and $Q-(S-2b)g+Y$. The eleven gates before the products form the linear forms
+      of the decomposition, and the ten gates after them combine the ten products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003608.lean
+      declaration: Circuits.C003608.correct

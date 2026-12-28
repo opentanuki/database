@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005737
+name: Toeplitz row product with two parallel partial sums
+slug: toeplitz-matrix-vector-product-balanced-four-m1-n4
+summary: A balanced addition tree combines four products in two stages.
+algorithm: A000202
+file: toeplitz-matrix-vector-product-balanced-four-m1-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+  n: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 3
+    derivation: Three lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: The four products and the three gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      The four products and the three additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the stored matrix coordinates as $a_i$ and the vector coordinates as
+      $b_i$ for $0\le i<4$. Set $p_i\coloneqq a_i b_{3-i}$. Form $p_0+p_1$ and $p_2+p_3$
+      independently, and then add the two sums. Each product multiplies a coordinate
+      of each input, and the three gates after the products combine them into the
+      output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005737.lean
+      declaration: Circuits.C005737.correct

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004216
+name: Dihedral multiplication at order four with a shared character value
+slug: dihedral-group-algebra-multiplication-5-products-n2
+summary: >-
+  Multiply both coset sums of the first input by half the total of the second input,
+  and use three more products to separate the coefficients.
+algorithm: A003800
+file: dihedral-group-algebra-multiplication-5-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Nineteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 24
+    derivation: The five products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      The five products and the nineteen additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $2$ is invertible. For the rotation $r$ and reflection $s$, write
+      the coordinates in the basis $(1,r,s,rs)$ as $(a,b,c,d)$ and $(A,B,C,D)$.
+      Put $p\coloneqq a+c$, $q\coloneqq b+d$, $t\coloneqq p-q$, and $h\coloneqq
+      d+t/2$. Define $u\coloneqq B+D$, $v\coloneqq u-(A-C)$, and $w\coloneqq A+v/2$,
+      so that $w$ is half the total of the second input. Form $P\coloneqq pw$, $Q\coloneqq
+      qw$, $J\coloneqq tu$, $K\coloneqq(c-h)(2D-v)$, and $L\coloneqq(a-h)(2B-v)$.
+      Set $S\coloneqq K+L$ and $T\coloneqq J-S$. The two values $F\coloneqq P-T/2$
+      and $G\coloneqq Q+T/2$ give the output $(F-K,G+S,F-L,G)$. The twelve gates
+      before the products form the linear forms of the decomposition, and the seven
+      gates after them combine the five products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004216.lean
+      declaration: Circuits.C004216.correct

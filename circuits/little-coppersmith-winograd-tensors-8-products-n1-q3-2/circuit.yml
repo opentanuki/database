@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006293
+name: >-
+  Shared diagonal products for an eight-product little Coppersmith-Winograd formula
+slug: little-coppersmith-winograd-tensors-8-products-n1-q3-2
+summary: >-
+  Reuse the common scalar product and two diagonal products in the coordinate sums.
+algorithm: A003544
+file: little-coppersmith-winograd-tensors-8-products-n1-q3-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 1
+  q: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Five lines combine two terms, one gate each, and three lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 19
+    derivation: The eight products and the eleven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      The eight products and the eleven additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For the little Coppersmith-Winograd product with $N=1$ and $q=3$ over a commutative
+      ring, write $s,t$ for the first entries and $x_i,y_i$ for the remaining coordinates,
+      where $1\le i\le 3$. Set $d\coloneqq st$ and $d_i\coloneqq x_i y_i$. The scalar
+      output is $d_1+d_2+d_3$. The product $(s+x_i)(t+y_i)$ minus $d$ and $d_i$
+      gives $sy_i+tx_i$. Apply this identity only to the first two pairs and evaluate
+      $sy_3+tx_3$ directly. The four gates before the products form the linear forms
+      of the decomposition, and the seven gates after them combine the eight products
+      into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006293.lean
+      declaration: Circuits.C006293.correct

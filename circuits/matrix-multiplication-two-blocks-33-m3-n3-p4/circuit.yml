@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003923
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 33 separated products
+slug: matrix-multiplication-two-blocks-33-m3-n3-p4
+summary: >-
+  Two pairs of columns use decompositions of sizes 16 and 17, with common preprocessing
+  of the first matrix.
+algorithm: A003522
+file: matrix-multiplication-two-blocks-33-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      Each of the 33 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 53
+    derivation: 53 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 86
+    derivation: The 33 products and the 53 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 86
+    derivation: >-
+      The 33 products and the 53 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Partition the second input into two consecutive column pairs and use 16 products
+      for the first pair and 17 for the second. Apply integral changes of basis
+      and add one factor to another whenever two terms share a factor, canceling
+      the extra term in the output or the other input. The circuit uses 8 additions
+      or subtractions on the first matrix, 11 on the second, and 34 on the products.
+      The nineteen gates before the products form the linear forms of the decomposition,
+      and the 34 gates after them combine the 33 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003923.lean
+      declaration: Circuits.C003923.correct

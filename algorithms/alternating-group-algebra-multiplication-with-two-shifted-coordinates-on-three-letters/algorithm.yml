@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004431
+name: >-
+  Alternating group algebra multiplication with two shifted coordinates on three
+  letters
+slug: >-
+  alternating-group-algebra-multiplication-with-two-shifted-coordinates-on-three-letters
+summary: >-
+  Compute cyclic convolution with two shifted coordinates and a correction from
+  the augmentation product when three is invertible.
+map: M002000
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 3}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Number the even permutations in lexicographic order by $0,1,2$. Composition
+    adds the indices modulo three. Assume that $3$ is invertible and write $x_i,y_i$
+    for the input coordinates. Set $a\coloneqq x_0-x_2$, $b\coloneqq x_1-x_2$, $c\coloneqq
+    y_0-y_2$, and $d\coloneqq y_1-y_2$. Let $m\coloneqq (x_0+x_1+x_2)(y_0+y_1+y_2)$
+    and $r\coloneqq(a+b)(c+d)$. The common correction $t\coloneqq(m-r)/3$ equals
+    $x_2(y_0+y_1-y_2)+(x_0+x_1)y_2$. Form the first and last coordinates as $t+ac$
+    and $t+bd$, respectively. Subtract their sum from $m$ to get the middle coordinate.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_1 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_1 - 2x_2)(y_0 + y_1 - 2y_2),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    z_0 &= m_0 + \tfrac{1}{3}m_3 - \tfrac{1}{3}m_2,\\
+    z_1 &= \tfrac{2}{3}m_2 + \tfrac{1}{3}m_3 - m_0 - m_1,\\
+    z_2 &= m_1 + \tfrac{1}{3}m_3 - \tfrac{1}{3}m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the even permutations in lexicographic order by $0,1,2$. Composition
+      adds the indices modulo three. Assume that $3$ is invertible and write $x_i,y_i$
+      for the input coordinates. Set $a\coloneqq x_0-x_2$, $b\coloneqq x_1-x_2$,
+      $c\coloneqq y_0-y_2$, and $d\coloneqq y_1-y_2$. Let $m\coloneqq (x_0+x_1+x_2)(y_0+y_1+y_2)$
+      and $r\coloneqq(a+b)(c+d)$. The common correction $t\coloneqq(m-r)/3$ equals
+      $x_2(y_0+y_1-y_2)+(x_0+x_1)y_2$. Form the first and last coordinates as $t+ac$
+      and $t+bd$, respectively. Subtract their sum from $m$ to get the middle coordinate.

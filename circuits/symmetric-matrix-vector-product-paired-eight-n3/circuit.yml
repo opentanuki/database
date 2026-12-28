@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005370
+name: >-
+  Symmetric matrix-vector multiplication of order three with eight products
+slug: symmetric-matrix-vector-product-paired-eight-n3
+summary: >-
+  The product of an off-diagonal entry with a sum of two vector coordinates contributes
+  to both corresponding rows.
+algorithm: A004869
+file: symmetric-matrix-vector-product-paired-eight-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Three lines combine two terms, one gate each, and three lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: The eight products and the nine gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      The eight products and the nine additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $A$ for the symmetric matrix and $x$ for the vector, with indices starting
+      at zero. Select the pair with indices zero and one among the unordered pairs
+      of distinct indices. For each selected pair $\{i,j\}$, add $A_{ij}(x_i+x_j)$
+      to both rows and subtract $A_{ij}$ from both diagonal coefficients. Multiply
+      each adjusted diagonal coefficient by its own vector coordinate and evaluate
+      any remaining terms directly. The three gates before the products form the
+      linear forms of the decomposition, and the six gates after them combine the
+      eight products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005370.lean
+      declaration: Circuits.C005370.correct

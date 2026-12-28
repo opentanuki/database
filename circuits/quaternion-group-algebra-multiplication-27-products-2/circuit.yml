@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003799
+name: >-
+  Quaternion group convolution with 27 products and a Klein group character
+slug: quaternion-group-algebra-multiplication-27-products-2
+summary: >-
+  Applying a character to two Klein four-group convolutions gives 27 products and
+  67 additions or subtractions over every commutative ring.
+algorithm: A003404
+file: quaternion-group-algebra-multiplication-27-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 67
+    derivation: >-
+      64 lines combine two terms, one gate each, and one line combines four terms,
+      three gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: The 27 products and the 67 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: >-
+      The 27 products and the 67 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the representatives $1,i,j,k$ from zero. In the second input exchange
+      the coefficients at $i$ and its central translate. Denote the resulting vectors
+      on the representatives by $a,b$ and those on their central translates by $a^\prime,b^\prime$.
+      Let $V$ be convolution on the Klein four-group, and let $S$ act coordinatewise
+      by the character $(1,1,-1,-1)$. Then $S V(Sa,Sb)=V(a,b)$. Compute $p\coloneqq
+      S(V(Sa,Sb)+V(Sa^\prime,Sb^\prime))$ with eight products per convolution. Set
+      $d\coloneqq a-a^\prime$, $e\coloneqq b-b^\prime$, and $q\coloneqq V(d,e)$.
+      Split each difference vector into two consecutive pairs. Use four products
+      for each of the first and last pair convolutions, then convolve the sums of
+      the pairs with three further products. The products for $q$ also give $r\coloneqq(d_2e_2+d_3e_3,d_0e_1+d_3e_2,d_1e_3+d_3e_1,0)$.
+      The character aligns signed sums in the output combinations for $p-r$ and
+      $p-q+r$ on the representatives and their translates, respectively. For the
+      last translated coordinate, combine the three products from the sums of the
+      pairs. Combine the four cross products separately, and add the representative
+      contribution last. The 30 gates before the products form the linear forms
+      of the decomposition, and the 37 gates after them combine the 27 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003799.lean
+      declaration: Circuits.C003799.correct

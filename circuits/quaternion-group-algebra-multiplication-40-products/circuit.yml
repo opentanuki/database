@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003780
+name: Quaternion group convolution with 40 products from a cyclic subgroup
+slug: quaternion-group-algebra-multiplication-40-products
+summary: >-
+  Four cyclic convolutions share signed sums, giving 40 products and 54 additions
+  or subtractions over every commutative ring.
+algorithm: A003387
+file: quaternion-group-algebra-multiplication-40-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      Each of the 40 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      Eighteen lines combine two terms, one gate each, and twelve lines combine
+      four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: The 40 products and the 54 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: >-
+      The 40 products and the 54 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write each group element as $i^m j^x$ with $m$ modulo four and $x$ in $\{0,1\}$.
+      For the second factor use $i^n j^y$ in the same notation. The product has
+      first exponent $m+(-1)^x n+2xy$ modulo four and second exponent $x+y$ modulo
+      two. Thus each of the four pairs of cosets contributes a length-four cyclic
+      convolution. Use ten products for each convolution. When $x=1$, shift the
+      first index to $m+1$ and the second to $1-n$, then shift the output by $2y-2$
+      modulo four. These permutations let the two factors reuse signed sums within
+      each coset. The input sums take 6 and 8 gates, and the output combinations
+      take 40. The fourteen gates before the products form the linear forms of the
+      decomposition, and the 40 gates after them combine the 40 products into the
+      output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003780.lean
+      declaration: Circuits.C003780.correct

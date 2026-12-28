@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003555
+name: Four-tap filtering by differences from the central sample
+slug: four-tap-filtering-by-differences-from-the-central-sample
+summary: >-
+  The sum of the taps times the central sample contributes to all four windows,
+  and eight products supply the corrections.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Index the taps $a_i$ and samples $b_j$ from zero. Set $d_j := b_j-b_3$, $s :=
+    a_0+a_1$, $t := a_2+a_3$, and $p := (s+t)b_3$. Start the first two outputs with
+    $p+s d_1$ and the last two with $p+t d_5$. Add the tap products with $d_0-d_1+d_2$,
+    $-d_1+d_2+d_4$, $d_2+d_4-d_5$, and $d_4-d_5+d_6$, respectively, using the taps
+    in order. Subtract $(a_0-a_2)d_2$ from output zero and add it to output two.
+    Subtract $(a_1-a_3)d_4$ from output one and add it to output three.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2(y_2 + y_4 - y_3 - y_5),\\
+    m_1 &\coloneqq (x_2 + x_3)(y_3 - y_5),\\
+    m_2 &\coloneqq x_1(y_1 + y_3 - y_2 - y_4),\\
+    m_3 &\coloneqq (x_0 + x_1)(y_1 - y_3),\\
+    m_4 &\coloneqq (x_1 - x_3)(y_3 - y_4),\\
+    m_5 &\coloneqq (x_0 - x_2)(y_2 - y_3),\\
+    m_6 &\coloneqq x_3(y_3 + y_5 - y_4 - y_6),\\
+    m_7 &\coloneqq x_0(y_0 + y_2 - y_1 - y_3),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3)y_3,\\
+    z_0 &= m_3 + m_7 + m_8 - m_5,\\
+    z_1 &= m_3 + m_4 + m_8 - m_2,\\
+    z_2 &= m_0 + m_5 + m_8 - m_1,\\
+    z_3 &= m_8 - m_1 - m_4 - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the taps $a_i$ and samples $b_j$ from zero. Set $d_j := b_j-b_3$, $s
+      := a_0+a_1$, $t := a_2+a_3$, and $p := (s+t)b_3$. Start the first two outputs
+      with $p+s d_1$ and the last two with $p+t d_5$. Add the tap products with
+      $d_0-d_1+d_2$, $-d_1+d_2+d_4$, $d_2+d_4-d_5$, and $d_4-d_5+d_6$, respectively,
+      using the taps in order. Subtract $(a_0-a_2)d_2$ from output zero and add
+      it to output two. Subtract $(a_1-a_3)d_4$ from output one and add it to output
+      three.

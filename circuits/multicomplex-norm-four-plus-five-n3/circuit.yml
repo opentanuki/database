@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004223
+name: Multicomplex norm with three imaginary units by four and five products
+slug: multicomplex-norm-four-plus-five-n3
+summary: >-
+  Evaluate one complex component with four products and the other with a factored
+  difference of squares and four more products.
+algorithm: A003807
+file: multicomplex-norm-four-plus-five-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: Nine lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      21 lines combine two terms, one gate each, and one line combines three terms,
+      two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: The nine products and the 23 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 38
+    derivation: >-
+      The nine products and the 23 additions and subtractions, together with six
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i_1$ and $i_2$ be commuting imaginary units over a commutative ring.
+      Use the ordered basis $1,i_1,i_2,i_1i_2$. For a third commuting imaginary
+      unit $i_3$, write the input as $X+i_3Y$ and its norm as $X^2+Y^2$. Assume
+      that $2$ is invertible. Write the coordinates of $X$ and $Y$ as $(a,b,c,d)$
+      and $(e,f,g,h)$. Set $(p,q,r,s)\coloneqq(a-d,b+c,e-h,f+g)$ and $(u,v,w,z)\coloneqq(a+d,b-c,e+h,f-g)$.
+      Use four products for the real and imaginary parts $L$ and $J$ of $(p+s+i_1(q-r))(p-s+i_1(q+r))$.
+      Compute $H\coloneqq(u+v)(u-v)+w^2-z^2$ and $K\coloneqq uv+wz$. The norm has
+      coordinates $((H+L)/2,J/2+K,J/2-K,(H-L)/2)$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004223.lean
+      declaration: Circuits.C004223.correct

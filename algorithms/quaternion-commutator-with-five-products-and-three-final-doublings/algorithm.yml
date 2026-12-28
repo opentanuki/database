@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004935
+name: Quaternion commutator with five products and three final doublings
+slug: quaternion-commutator-with-five-products-and-three-final-doublings
+summary: >-
+  Five products compute the cross product, and doubling its coordinates gives the
+  imaginary part of the commutator.
+map: M000607
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the imaginary coordinate triples as $a$ and $b$. Put $u\coloneqq a_1+a_3$,
+    $v\coloneqq b_1+b_2$, and $h\coloneqq uv-a_3b_2$. The last two coordinates of
+    the cross product are $h-a_1(v+b_3)$ and $h-(u+a_2)b_1$. Form the first coordinate
+    directly, double all three coordinates, and return zero for the scalar part.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_2,\\
+    m_1 &\coloneqq (x_1 + x_2 + x_3)y_1,\\
+    m_2 &\coloneqq (x_1 + x_3)(y_1 + y_2),\\
+    m_3 &\coloneqq x_2\,y_3,\\
+    m_4 &\coloneqq x_1(y_1 + y_2 + y_3),\\
+    z_0 &= 0,\\
+    z_1 &= 2m_3 - 2m_0,\\
+    z_2 &= 2m_2 - 2m_0 - 2m_4,\\
+    z_3 &= 2m_2 - 2m_0 - 2m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the imaginary coordinate triples as $a$ and $b$. Put $u\coloneqq a_1+a_3$,
+      $v\coloneqq b_1+b_2$, and $h\coloneqq uv-a_3b_2$. The last two coordinates
+      of the cross product are $h-a_1(v+b_3)$ and $h-(u+a_2)b_1$. Form the first
+      coordinate directly, double all three coordinates, and return zero for the
+      scalar part.

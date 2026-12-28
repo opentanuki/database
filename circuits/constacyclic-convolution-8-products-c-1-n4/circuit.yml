@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003559
+name: Constacyclic convolution with eight products for c = -1, n = 4
+slug: constacyclic-convolution-8-products-c-1-n4
+summary: Eight products and 26 gates.
+algorithm: A003174
+file: constacyclic-convolution-8-products-c-1-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  c: -1
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Nineteen lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and one line combines four terms, three gates. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 34
+    derivation: The eight products and the 26 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      The eight products and the 26 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The fourteen gates before the products form the linear forms of the decomposition,
+      and the twelve gates after them combine the eight products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003559.lean
+      declaration: Circuits.C003559.correct

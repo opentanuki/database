@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004357
+name: Trionion multiplication with a common doubling
+slug: trionion-multiplication-7-products
+summary: >-
+  Combine the two weighted diagonal products before doubling, and group the terms
+  of the middle coordinate by a shared factor.
+algorithm: A001500
+file: trionion-multiplication-7-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Six lines combine two terms, one gate each, and one line scales a single term,
+      one gate. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The seven products and the seven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      The seven products and the six additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the two inputs as $(a,b,c)$ and $(d,e,f)$. Form $h:=3be+cf$ and compute
+      the scalar coordinate as $ad-2h$. The middle coordinate is $(a+2c)e+b(d-2f)$,
+      and the last coordinate is $af+cd$. These expressions use seven products,
+      six additions or subtractions, and four scalar multiplications. The two gates
+      before the products form the linear forms of the decomposition, and the five
+      gates after them combine the seven products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004357.lean
+      declaration: Circuits.C004357.correct

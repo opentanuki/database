@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005532
+name: >-
+  Product of two diagonal-plus-skew matrices of order two with five products
+slug: product-of-two-diagonal-plus-skew-matrices-half-sums-five-n2
+summary: >-
+  A sum and a difference of two products recover the top left entry and a common
+  term in the off-diagonal entries.
+algorithm: A005014
+file: product-of-two-diagonal-plus-skew-matrices-half-sums-five-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Twelve lines combine two terms, one gate each, and one line combines three
+      terms, two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 19
+    derivation: The five products and the fourteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      The five products and the fourteen additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the upper triangles of the factors as $(a,b,d)$ and $(e,f,h)$, in row-major
+      order. Assume that 2 is invertible. Define $p:=(a-b)(e+f)$ and $q:=(a+b)(e-f)$.
+      Their half-sum is $ae-bf$, and their half-difference is $af-be$. Correct the
+      latter with $b(e+h)$ and $(a+d)f$ to obtain the off-diagonal entries. A final
+      product $(d-b)(f+h)$ supplies the remaining correction for the bottom right
+      entry. The eight gates before the products form the linear forms of the decomposition,
+      and the six gates after them combine the five products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005532.lean
+      declaration: Circuits.C005532.correct

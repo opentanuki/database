@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004611
+name: >-
+  Alternating group algebra multiplication with one paired difference on three letters
+slug: >-
+  alternating-group-algebra-multiplication-with-one-paired-difference-on-three-letters
+summary: >-
+  Use the diagonal sum and products of differences to recover the first output of
+  cyclic convolution.
+map: M002000
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Number the even permutations in lexicographic order by $0,1,2$. Composition
+    adds the indices modulo three. Let $x_i$ and $y_i$ be the input coordinates,
+    and put $d_{ij}\coloneqq(x_i-x_j)(y_i-y_j)$ for distinct indices $i,j$. Form
+    the sum $h\coloneqq x_0y_0+x_1y_1+x_2y_2$. At index $i+j$ modulo three, subtracting
+    $d_{ij}$ from $h$ replaces the two diagonal terms at $i$ and $j$ by the mixed
+    terms $x_i y_j$ and $x_j y_i$. Apply this identity to the first output. Evaluate
+    the other two coordinates directly.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_4 &\coloneqq x_0\,y_1,\\
+    m_5 &\coloneqq x_1\,y_0,\\
+    m_6 &\coloneqq x_0\,y_2,\\
+    m_7 &\coloneqq x_2\,y_0,\\
+    z_0 &= m_0 + m_1 + m_2 - m_3,\\
+    z_1 &= m_2 + m_4 + m_5,\\
+    z_2 &= m_1 + m_6 + m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the even permutations in lexicographic order by $0,1,2$. Composition
+      adds the indices modulo three. Let $x_i$ and $y_i$ be the input coordinates,
+      and put $d_{ij}\coloneqq(x_i-x_j)(y_i-y_j)$ for distinct indices $i,j$. Form
+      the sum $h\coloneqq x_0y_0+x_1y_1+x_2y_2$. At index $i+j$ modulo three, subtracting
+      $d_{ij}$ from $h$ replaces the two diagonal terms at $i$ and $j$ by the mixed
+      terms $x_i y_j$ and $x_j y_i$. Apply this identity to the first output. Evaluate
+      the other two coordinates directly.

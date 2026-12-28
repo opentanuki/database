@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005167
+name: Pauli algebra multiplication with 39 products and 57 gates
+slug: pauli-algebra-product-39-products
+summary: >-
+  A ten-product split-quaternion formula over the central subalgebra reuses short
+  sums and differences across the two components.
+algorithm: A004684
+file: pauli-algebra-product-39-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 39
+    derivation: >-
+      Each of the 39 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 57
+    derivation: >-
+      Nineteen lines combine two terms, one gate each, two lines combine four terms,
+      three gates each, and eight lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 96
+    derivation: The 39 products and the 57 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      The 39 products and the 57 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with increasing subscripts denoting
+      ordered products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,-e_{13},e_{12},-e_{23},-e_{123},e_{2},e_{3},-e_{1})$.
+      The first three nonscalar units satisfy the quaternion relations, and $h$
+      is a central square root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,-i,-hj,hk,h,-hi,j,-k)$.
+      Then $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis the Pauli algebra is
+      a split quaternion algebra over $R[H]$. Apply a ten-product split-quaternion
+      formula over $R[H]$. For $a+Hb$ and $c+Hd$, the ordinary expansion is $(ac-bd)+H(ad+bc)$.
+      Use this expansion for nine products. The tenth product uses $b(c-d)+(a-b)c$
+      for its real part and $b(c-d)+(a+b)d$ for its coefficient of $H$. The nineteen
+      gates before the products form the linear forms of the decomposition, and
+      the 38 gates after them combine the 39 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005167.lean
+      declaration: Circuits.C005167.correct

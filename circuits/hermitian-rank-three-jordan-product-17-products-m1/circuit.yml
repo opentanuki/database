@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004170
+name: >-
+  Jordan multiplication of real symmetric matrices of order three by 17 products
+slug: hermitian-rank-three-jordan-product-17-products-m1
+summary: >-
+  Summing each complementary pair of diagonal entries before multiplication saves
+  products in the three off-diagonal coordinates.
+algorithm: A003756
+file: hermitian-rank-three-jordan-product-17-products-m1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Seventeen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      23 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 40
+    derivation: The seventeen products and the 23 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      The seventeen products and the 23 additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For symmetric matrices $X,Y$ of order three, let $d_i,e_i$ be their diagonal
+      entries and let $x_i\coloneqq X_{jk}$ and $y_i\coloneqq Y_{jk}$ for cyclic
+      $(i,j,k)$. Set $s_i\coloneqq x_jy_j+x_ky_k$. The diagonal entry at $i$ is
+      $d_i e_i+s_i$. The entry at $(j,k)$ is the half-sum of $(d_j+d_k)y_i+x_i(e_j+e_k)$
+      and $x_jy_k+x_ky_j$. For $i$ in $\{1\}$, form the second term as $(x_j+x_k)(y_j+y_k)-s_i$.
+      The eight gates before the products form the linear forms of the decomposition,
+      and the fifteen gates after them combine the seventeen products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004170.lean
+      declaration: Circuits.C004170.correct

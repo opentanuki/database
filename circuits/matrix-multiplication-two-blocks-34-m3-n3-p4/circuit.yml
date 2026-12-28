@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003576
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 34 separated products
+slug: matrix-multiplication-two-blocks-34-m3-n3-p4
+summary: >-
+  Both column pairs use the same 17-product formula and share the sums of entries
+  of the first matrix.
+algorithm: A003189
+file: matrix-multiplication-two-blocks-34-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      Each of the 34 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 42
+    derivation: 42 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 76
+    derivation: The 34 products and the 42 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 76
+    derivation: >-
+      The 34 products and the 42 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Partition the second input into two consecutive column pairs and use 17 products
+      for the first pair and 17 for the second. For each column pair use seven products
+      on the leading two rows and two inner coordinates. Evaluate the other ten
+      products for that pair directly. Reuse the same four sums of entries of the
+      leading square block. The circuit uses 4 additions or subtractions on the
+      first matrix, 8 on the second, and 30 on the products. The twelve gates before
+      the products form the linear forms of the decomposition, and the 30 gates
+      after them combine the 34 products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003576.lean
+      declaration: Circuits.C003576.correct

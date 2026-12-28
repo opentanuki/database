@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005436
+name: Quaternion sandwich product in two stages with 16 products
+slug: quaternion-sandwich-product-16-products
+summary: >-
+  Two restricted quaternion products use 16 multiplications and 29 additions by
+  sharing linear forms.
+algorithm: A004925
+file: quaternion-sandwich-product-16-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: Sixteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      24 lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line combines four terms, three gates. Every weight is
+      among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: The sixteen products and the 29 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 51
+    derivation: >-
+      The sixteen products and the 29 additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $q$ be the first quaternion, and let $v$ be pure. Left and right multiplication
+      by $q$ on pure quaternions give two matrices $L_q$ and $R_q$ of size four
+      by three. The vector part of $qv\bar q$ is $R_q^{\mathsf T}L_qv$. The first
+      layer uses 8 products, and the second uses 8 products. Combining their adjacent
+      linear transformations gives 12 intermediate additions, and the two layers
+      share linear forms in the coordinates of $q$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005436.lean
+      declaration: Circuits.C005436.correct

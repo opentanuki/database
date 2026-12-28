@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005575
+name: >-
+  Dihedral multiplication at order four by an asymmetric pair of evaluations
+slug: dihedral-group-algebra-multiplication-7-products-n2-2
+summary: >-
+  Use three products for the positive evaluation of the reflection and four for
+  the negative evaluation.
+algorithm: A005054
+file: dihedral-group-algebra-multiplication-7-products-n2-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Eighteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The seven products and the eighteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      The seven products and the eighteen additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $2$ is invertible. The rotation $r$ and reflection $s$ commute
+      at order four. Write the inputs as $X+sY$ and $U+sV$ over the rotation subgroup.
+      Compute $P\coloneqq(X+Y)(U+V)$ and $Q\coloneqq(X-Y)(U-V)$. For $P$, compute
+      the identity coefficient as the sum of the two diagonal products. Subtract
+      it from the product of the two coefficient sums to get the rotation coefficient.
+      For $Q$, use all four direct products. The rotation block is $H\coloneqq(P+Q)/2$,
+      and the reflection block is $P-H$. The ten gates before the products form
+      the linear forms of the decomposition, and the eight gates after them combine
+      the seven products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005575.lean
+      declaration: Circuits.C005575.correct

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003594
+name: One-by-one quaternion matrix product with three shared corrections
+slug: quaternion-matrix-multiplication-three-corrections-eleven-n1
+summary: >-
+  Three shared corrections bring the product count to eleven, with nineteen additions
+  and subtractions.
+algorithm: A003207
+file: quaternion-matrix-multiplication-three-corrections-eleven-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Eleven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: Nineteen lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: The eleven products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      The eleven products and the nineteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the entries as $(a,b,c,d)$ and $(e,f,g,h)$ in the basis $1,i,j,k$. Set
+      $U\coloneqq a-b$ and $V\coloneqq c+d$. Form the corrections $X\coloneqq d(e-f)-a(g-h)$,
+      $Y\coloneqq b(e-f)-c(g-h)$, and $W\coloneqq V(e-h)$. The scalar and $j$ coordinates
+      are $(U-V)e+W+Y$ and $W+(U+V)h-X$, respectively. The $i$ coordinate is $(c-d)g+(a+b)f+Y$,
+      and the $k$ coordinate is $X-((c-d)f-(a+b)g)$. The nine gates before the products
+      form the linear forms of the decomposition, and the ten gates after them combine
+      the eleven products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003594.lean
+      declaration: Circuits.C003594.correct

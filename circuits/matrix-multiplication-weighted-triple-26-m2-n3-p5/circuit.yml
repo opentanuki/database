@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003960
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 26 products by a weighted
+  triple and a column pair
+slug: matrix-multiplication-weighted-triple-26-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 26 products and 59 additions or subtractions.
+algorithm: A003557
+file: matrix-multiplication-weighted-triple-26-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 59
+    derivation: >-
+      59 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 85
+    derivation: The 26 products and the 59 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 86
+    derivation: >-
+      The 26 products and the 59 additions and subtractions, together with one multiplication
+      by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The first matrix requires 11 linear gates. The second requires 14 gates on
+      the first three columns and four on the last pair. A transposed linear circuit
+      then combines the products with 30 additions or subtractions. The 29 gates
+      before the products form the linear forms of the decomposition, and the 30
+      gates after them combine the 26 products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003960.lean
+      declaration: Circuits.C003960.correct

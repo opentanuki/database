@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A005501
+name: Clifford inner product with twenty products of linear forms
+slug: clifford-inner-product-with-twenty-products-of-linear-forms
+summary: >-
+  Two signed projections use four diagonal products, three symmetric pairs, and
+  three alternating pairs each.
+map: M001213
+tags: [bilinear-complexity]
+parameters:
+  p: 0
+  q: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Use the blade coordinates $a_i$ and $b_i$ in binary order. For each sign $s$,
+    set $p\coloneqq a_0-sa_7$, $x\coloneqq(a_1,a_2,a_4)+s(a_6,-a_5,a_3)$, and define
+    $q,y$ from $b$ in the same way. Form $pq$ and the three products $x_i y_i$.
+    Then $(p+x_i)(q+y_i)$ recovers $py_i+qx_i$ after subtracting two diagonal terms.
+    For cyclic $i,j,k$, the product $(x_j+x_k)(y_j-y_k)$ recovers the alternating
+    pair using two more diagonal terms. Half-sums and half-differences across the
+    two signs recover the scalar, vector, bivector, and volume coordinates when
+    two is invertible. To share the halves, form the positive projection of the
+    first input at half scale, then subtract it from the unprojected coordinates
+    to obtain the other scaled projection.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (\tfrac{1}{2}x_0 - \tfrac{1}{2}x_7)(y_0 - y_7),\\
+    m_1 &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_6)(y_1 + y_6),\\
+    m_2 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{2}x_6 - \tfrac{1}{2}x_7)(y_0 + y_1 + y_6 - y_7),\\
+    m_3 &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 - \tfrac{1}{2}x_5)(y_2 - y_3 - y_4 - y_5),\\
+    m_4 &\coloneqq (\tfrac{1}{2}x_2 - \tfrac{1}{2}x_5)(y_2 - y_5),\\
+    m_5 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_2 - \tfrac{1}{2}x_5 - \tfrac{1}{2}x_7)(y_0 + y_2 - y_5 - y_7),\\
+    m_6 &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_6)(y_3 + y_4 - y_1 - y_6),\\
+    m_7 &\coloneqq (\tfrac{1}{2}x_3 + \tfrac{1}{2}x_4)(y_3 + y_4),\\
+    m_8 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 - \tfrac{1}{2}x_7)(y_0 + y_3 + y_4 - y_7),\\
+    m_9 &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_2 + \tfrac{1}{2}x_6 - \tfrac{1}{2}x_5)(y_1 + y_5 + y_6 - y_2),\\
+    m_{10} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_7)(y_0 + y_7),\\
+    m_{11} &\coloneqq (\tfrac{1}{2}x_1 - \tfrac{1}{2}x_6)(y_1 - y_6),\\
+    m_{12} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_6)(y_0 + y_1 + y_7 - y_6),\\
+    m_{13} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_3)(y_2 + y_3 + y_5 - y_4),\\
+    m_{14} &\coloneqq (\tfrac{1}{2}x_2 + \tfrac{1}{2}x_5)(y_2 + y_5),\\
+    m_{15} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_2 + \tfrac{1}{2}x_5 + \tfrac{1}{2}x_7)(y_0 + y_2 + y_5 + y_7),\\
+    m_{16} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_4 - \tfrac{1}{2}x_3 - \tfrac{1}{2}x_6)(y_4 + y_6 - y_1 - y_3),\\
+    m_{17} &\coloneqq (\tfrac{1}{2}x_4 - \tfrac{1}{2}x_3)(y_4 - y_3),\\
+    m_{18} &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_7 - \tfrac{1}{2}x_3)(y_0 + y_4 + y_7 - y_3),\\
+    m_{19} &\coloneqq (\tfrac{1}{2}x_1 + \tfrac{1}{2}x_2 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_6)(y_1 - y_2 - y_5 - y_6),\\
+    z_0 &= m_0 + m_{10} - m_1 - m_4 - m_7 - m_{11} - m_{14} - m_{17},\\
+    z_1 &= m_2 + m_4 + m_{12} + m_{13} + m_{17} - m_0 - m_1 - m_3 - m_7 - m_{10} - m_{11} - m_{14},\\
+    z_2 &= m_5 + m_7 + m_{11} + m_{15} + m_{16} - m_0 - m_1 - m_4 - m_6 - m_{10} - m_{14} - m_{17},\\
+    z_3 &= m_8 + m_{10} + m_{17} - m_0 - m_7 - m_{18},\\
+    z_4 &= m_1 + m_8 + m_{14} + m_{18} + m_{19} - m_0 - m_4 - m_7 - m_9 - m_{10} - m_{11} - m_{17},\\
+    z_5 &= m_0 + m_4 + m_{15} - m_5 - m_{10} - m_{14},\\
+    z_6 &= m_2 + m_{10} + m_{11} - m_0 - m_1 - m_{12},\\
+    z_7 &= m_{10} - m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Each of the twenty products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the blade coordinates $a_i$ and $b_i$ in binary order. For each sign $s$,
+      set $p\coloneqq a_0-sa_7$, $x\coloneqq(a_1,a_2,a_4)+s(a_6,-a_5,a_3)$, and
+      define $q,y$ from $b$ in the same way. Form $pq$ and the three products $x_i
+      y_i$. Then $(p+x_i)(q+y_i)$ recovers $py_i+qx_i$ after subtracting two diagonal
+      terms. For cyclic $i,j,k$, the product $(x_j+x_k)(y_j-y_k)$ recovers the alternating
+      pair using two more diagonal terms. Half-sums and half-differences across
+      the two signs recover the scalar, vector, bivector, and volume coordinates
+      when two is invertible. To share the halves, form the positive projection
+      of the first input at half scale, then subtract it from the unprojected coordinates
+      to obtain the other scaled projection.

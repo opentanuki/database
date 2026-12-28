@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003741
+name: Quaternion group convolution with a change of representatives
+slug: quaternion-group-algebra-multiplication-27-products
+summary: >-
+  Exchanging one pair of coefficients in the second factor gives a formula with
+  27 products and 68 additions or subtractions over every commutative ring.
+algorithm: A003348
+file: quaternion-group-algebra-multiplication-27-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 68
+    derivation: The 50 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 95
+    derivation: The 27 products and the 68 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 95
+    derivation: >-
+      The 27 products and the 68 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the representatives $1,i,j,k$ in that order, and number the coordinates
+      from zero. In the second input, first exchange the coefficients at $i$ and
+      its central translate. Denote the two vectors of representative coefficients
+      by $a,b$ and the vectors on their central translates by $a^\prime,b^\prime$.
+      Write $V$ for Klein four-group convolution, and set $d\coloneqq a-a^\prime$
+      and $e\coloneqq b-b^\prime$. Compute $p\coloneqq V(a,b)+V(a^\prime,b^\prime)$
+      with eight products per convolution. Set $q\coloneqq V(d,e)$ and $r\coloneqq(d_2e_2+d_3e_3,d_0e_1+d_3e_2,d_1e_3+d_3e_1,0)$.
+      The eleven products for $q$ also give $r$, since its third entry uses the
+      product of the odd-indexed sums and the corresponding diagonal products. The
+      output vectors at the representatives and their translates are $p-r$ and $p-q+r$,
+      respectively. The 30 gates before the products form the linear forms of the
+      decomposition, and the 38 gates after them combine the 27 products into the
+      output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003741.lean
+      declaration: Circuits.C003741.correct

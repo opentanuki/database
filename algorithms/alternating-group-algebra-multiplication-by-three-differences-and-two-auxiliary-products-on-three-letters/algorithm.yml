@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004302
+name: >-
+  Alternating group algebra multiplication by three differences and two auxiliary
+  products on three letters
+slug: >-
+  alternating-group-algebra-multiplication-by-three-differences-and-two-auxiliary-products-on-three-letters
+summary: >-
+  Share a sum of two products between the outputs of cyclic convolution, and recover
+  the remaining terms from three paired differences.
+map: M002000
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Number the even permutations in lexicographic order by $0,1,2$. Composition
+    adds the indices modulo three. Let $x_i$ and $y_i$ be the input coordinates,
+    and put $d_{ij}\coloneqq(x_i-x_j)(y_i-y_j)$ for distinct indices $i,j$. Form
+    the common term $t\coloneqq x_2(y_0-y_2+y_1)+(x_0+x_1)y_2$. The first and last
+    coordinates are $t+d_{02}$ and $t+d_{12}$. Add $d_{12}$ to the first coordinate
+    and subtract $d_{01}$ to recover the middle coordinate.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_1 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_2 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_3 &\coloneqq x_2(y_0 + y_1 - y_2),\\
+    m_4 &\coloneqq (x_0 + x_1)y_2,\\
+    z_0 &= m_0 + m_3 + m_4,\\
+    z_1 &= m_0 + m_1 + m_3 + m_4 - m_2,\\
+    z_2 &= m_1 + m_3 + m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the even permutations in lexicographic order by $0,1,2$. Composition
+      adds the indices modulo three. Let $x_i$ and $y_i$ be the input coordinates,
+      and put $d_{ij}\coloneqq(x_i-x_j)(y_i-y_j)$ for distinct indices $i,j$. Form
+      the common term $t\coloneqq x_2(y_0-y_2+y_1)+(x_0+x_1)y_2$. The first and
+      last coordinates are $t+d_{02}$ and $t+d_{12}$. Add $d_{12}$ to the first
+      coordinate and subtract $d_{01}$ to recover the middle coordinate.

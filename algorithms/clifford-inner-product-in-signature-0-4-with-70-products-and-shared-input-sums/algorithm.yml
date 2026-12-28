@@ -1,0 +1,192 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003253
+name: >-
+  Clifford inner product in signature (0,4) with 70 products and shared input sums
+slug: >-
+  clifford-inner-product-in-signature-0-4-with-70-products-and-shared-input-sums
+summary: >-
+  Pair complementary bivectors and reuse two input sums in the five products for
+  each selected singleton and its complementary triple.
+map: M001213
+tags: [bilinear-complexity]
+parameters:
+  p: 0
+  q: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: "Assume that 2 is invertible. Index blades by masks in generator\
+    \ order and denote the sign in the Clifford product by $s(i,j)$. Write $\\bar\
+    \ i\\coloneqq 15-i$ and $d_i\\coloneqq s(i,i)$. For input coordinates $x_i,y_i$,\
+    \ set $u_i\\coloneqq d_i x_i$. Put $D_i\\coloneqq u_i y_i$ and $B_i\\coloneqq\
+    \ D_i+D_{\\bar i}$. The sum of the eight distinct $B_i$ is the scalar output.\n\
+    \nFor a nonzero output mask $k$, take $i$ disjoint from $k$ and put $j\\coloneqq\
+    \ i+k$. The contribution of this pair is $s(i,k)(u_i y_j+d_k u_j y_i)$.\n\n\
+    Use signed sums on the mask pairs with representatives $0,3,5,9$. For each representative\
+    \ $m$ and sign $t$, put $U_{m,t}\\coloneqq u_m+t u_{\\bar m}$ and $Y_{m,t}\\\
+    coloneqq y_m+t y_{\\bar m}$. The half-sum of $U_{m,t}Y_{m,t}$ over the two signs\
+    \ gives $B_m$. At $m=0$ the half-difference gives the top coordinate. \n\nTake\
+    \ a nonzero representative $m$ from this list and put $r\\coloneqq -s(\\bar\
+    \ m,m)$. The product $(U_{0,rt}-U_{m,t})(Y_{0,rt}+Y_{m,t})$ gives\n$$F_t\\coloneqq\
+    \ U_{0,rt}Y_{m,t}-U_{m,t}Y_{0,rt}$$\nafter subtracting the first diagonal product\
+    \ and adding the second. The half-sum of $F_1$ and $F_{-1}$ supplies all terms\
+    \ involving masks 0 or 15 at output $m$, while the half-difference supplies\
+    \ them at output $\\bar m$.\n\nFor each singleton mask $i$ in the list $1,2,4,8$\
+    \ put $r\\coloneqq -s(\\bar i,i)$, $a\\coloneqq U_{0,r}$, $b\\coloneqq U_{0,-r}$,\
+    \ $p\\coloneqq u_i-u_{\\bar i}$, and $q\\coloneqq u_i+u_{\\bar i}$. Use primes\
+    \ for the corresponding forms in $y$. Set $c\\coloneqq y_0+y_i$ and $e\\coloneqq\
+    \ r y_{15}+y_{\\bar i}$. Then $a'+q'=c+e$ and $b'+p'=c-e$. Adding $b'$ to the\
+    \ first sum and $a'$ to the second gives $2y_0+q'$ and $2y_0+p'$, respectively.\
+    \ Form five products\n$$L\\coloneqq p(2y_0+q'),\\quad M\\coloneqq (a+p)(a'+q'),\\\
+    quad N\\coloneqq q(2y_0+p'),\\quad R\\coloneqq (b+q)(b'+p'),\\quad H\\coloneqq\
+    \ u_i(y_0+y_i).$$\nThen $B_i=2H-(L+N)/2$. Put $X\\coloneqq M-L-aa'$ and $Z\\\
+    coloneqq R-N-bb'$, using the two known products at mask 0. Subtraction gives\
+    \ $X=aq'-pb'$ and $Z=bp'-qa'$. Thus $(X+Z)/2$ and $(X-Z)/2$ supply the terms\
+    \ involving masks 0 or 15 at outputs $i$ and $\\bar i$, respectively.\n\nFor\
+    \ each remaining pair at output $k$, choose a sign $e_i$ and set $t_i\\coloneqq\
+    \ e_i s(i,k)$. Use $e_i(u_i+d_k t_i u_j)(y_i+t_i y_j)$ and subtract the correction\
+    \ $e_i(D_i+d_k D_j)$. For a two-bit output, give the smaller missing singleton\
+    \ mask positive sign and the larger one negative sign.\n\nFor a singleton output\
+    \ use the parity sign of the number of bits in $i$. Write $P$ for the alternating\
+    \ sum of the diagonal products by grade. At a singleton $i$ in the list, the\
+    \ remaining corrections sum to $P-B_0+B_i$. Combining them with $(X+Z)/2$ gives\
+    \ $(M+R)/2-2H-P$."
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_{15})(y_0 + y_{15}),\\
+    m_1 &\coloneqq (x_0 - x_{15})(y_0 - y_{15}),\\
+    m_2 &\coloneqq (x_3 + x_{12})(y_3 + y_{12}),\\
+    m_3 &\coloneqq (x_3 - x_{12})(y_3 - y_{12}),\\
+    m_4 &\coloneqq (x_5 + x_{10})(y_5 + y_{10}),\\
+    m_5 &\coloneqq (x_5 - x_{10})(y_5 - y_{10}),\\
+    m_6 &\coloneqq (x_6 + x_9)(y_6 + y_9),\\
+    m_7 &\coloneqq (x_9 - x_6)(y_9 - y_6),\\
+    m_8 &\coloneqq (x_1 + x_{14})(2y_0 + y_1 + y_{14}),\\
+    m_9 &\coloneqq (x_0 + x_{15} - x_1 - x_{14})(y_0 + y_1 + y_{14} + y_{15}),\\
+    m_{10} &\coloneqq (x_1 - x_{14})(2y_0 + y_1 - y_{14}),\\
+    m_{11} &\coloneqq (x_0 + x_{14} - x_1 - x_{15})(y_0 + y_1 - y_{14} - y_{15}),\\
+    m_{12} &\coloneqq x_1(y_0 + y_1),\\
+    m_{13} &\coloneqq (x_2 + x_{13})(2y_0 + y_2 + y_{13}),\\
+    m_{14} &\coloneqq (x_0 - x_2 - x_{13} - x_{15})(y_0 + y_2 + y_{13} - y_{15}),\\
+    m_{15} &\coloneqq (x_2 - x_{13})(2y_0 + y_2 - y_{13}),\\
+    m_{16} &\coloneqq (x_0 + x_{13} + x_{15} - x_2)(y_0 + y_2 + y_{15} - y_{13}),\\
+    m_{17} &\coloneqq x_2(y_0 + y_2),\\
+    m_{18} &\coloneqq (x_4 + x_{11})(2y_0 + y_4 + y_{11}),\\
+    m_{19} &\coloneqq (x_0 + x_{15} - x_4 - x_{11})(y_0 + y_4 + y_{11} + y_{15}),\\
+    m_{20} &\coloneqq (x_4 - x_{11})(2y_0 + y_4 - y_{11}),\\
+    m_{21} &\coloneqq (x_0 + x_{11} - x_4 - x_{15})(y_0 + y_4 - y_{11} - y_{15}),\\
+    m_{22} &\coloneqq x_4(y_0 + y_4),\\
+    m_{23} &\coloneqq (x_7 + x_8)(2y_0 + y_7 + y_8),\\
+    m_{24} &\coloneqq (x_0 - x_7 - x_8 - x_{15})(y_0 + y_7 + y_8 - y_{15}),\\
+    m_{25} &\coloneqq (x_8 - x_7)(2y_0 + y_8 - y_7),\\
+    m_{26} &\coloneqq (x_0 + x_7 + x_{15} - x_8)(y_0 + y_8 + y_{15} - y_7),\\
+    m_{27} &\coloneqq x_8(y_0 + y_8),\\
+    m_{28} &\coloneqq (x_0 + x_3 + x_{12} - x_{15})(y_0 + y_3 + y_{12} - y_{15}),\\
+    m_{29} &\coloneqq (x_0 + x_3 + x_{15} - x_{12})(y_0 + y_3 + y_{15} - y_{12}),\\
+    m_{30} &\coloneqq (x_0 + x_5 + x_{10} + x_{15})(y_0 + y_5 + y_{10} + y_{15}),\\
+    m_{31} &\coloneqq (x_0 + x_5 - x_{10} - x_{15})(y_0 + y_5 - y_{10} - y_{15}),\\
+    m_{32} &\coloneqq (x_0 + x_6 + x_9 - x_{15})(y_0 + y_6 + y_9 - y_{15}),\\
+    m_{33} &\coloneqq (x_0 + x_9 + x_{15} - x_6)(y_0 + y_9 + y_{15} - y_6),\\
+    m_{34} &\coloneqq (x_2 - x_3)(y_2 + y_3),\\
+    m_{35} &\coloneqq (x_4 - x_5)(y_4 + y_5),\\
+    m_{36} &\coloneqq (x_6 + x_7)(y_6 + y_7),\\
+    m_{37} &\coloneqq (x_8 - x_9)(y_8 + y_9),\\
+    m_{38} &\coloneqq (x_{10} + x_{11})(y_{10} + y_{11}),\\
+    m_{39} &\coloneqq (x_{12} + x_{13})(y_{12} + y_{13}),\\
+    m_{40} &\coloneqq (x_1 + x_3)(y_1 - y_3),\\
+    m_{41} &\coloneqq (x_4 - x_6)(y_4 + y_6),\\
+    m_{42} &\coloneqq (x_5 - x_7)(y_5 - y_7),\\
+    m_{43} &\coloneqq (x_8 - x_{10})(y_8 + y_{10}),\\
+    m_{44} &\coloneqq (x_9 - x_{11})(y_9 - y_{11}),\\
+    m_{45} &\coloneqq (x_{12} + x_{14})(y_{12} + y_{14}),\\
+    m_{46} &\coloneqq (x_4 + x_7)(y_4 + y_7),\\
+    m_{47} &\coloneqq (x_8 - x_{11})(y_8 - y_{11}),\\
+    m_{48} &\coloneqq (x_1 + x_5)(y_1 - y_5),\\
+    m_{49} &\coloneqq (x_2 + x_6)(y_2 - y_6),\\
+    m_{50} &\coloneqq (x_3 + x_7)(y_3 + y_7),\\
+    m_{51} &\coloneqq (x_8 - x_{12})(y_8 + y_{12}),\\
+    m_{52} &\coloneqq (x_9 - x_{13})(y_9 - y_{13}),\\
+    m_{53} &\coloneqq (x_{10} - x_{14})(y_{10} - y_{14}),\\
+    m_{54} &\coloneqq (x_2 - x_7)(y_2 - y_7),\\
+    m_{55} &\coloneqq (x_8 - x_{13})(y_8 - y_{13}),\\
+    m_{56} &\coloneqq (x_1 + x_7)(y_1 + y_7),\\
+    m_{57} &\coloneqq (x_8 - x_{14})(y_8 - y_{14}),\\
+    m_{58} &\coloneqq (x_1 + x_9)(y_1 - y_9),\\
+    m_{59} &\coloneqq (x_2 + x_{10})(y_2 - y_{10}),\\
+    m_{60} &\coloneqq (x_3 + x_{11})(y_3 + y_{11}),\\
+    m_{61} &\coloneqq (x_4 + x_{12})(y_4 - y_{12}),\\
+    m_{62} &\coloneqq (x_5 + x_{13})(y_5 + y_{13}),\\
+    m_{63} &\coloneqq (x_6 + x_{14})(y_6 + y_{14}),\\
+    m_{64} &\coloneqq (x_2 - x_{11})(y_2 - y_{11}),\\
+    m_{65} &\coloneqq (x_4 + x_{13})(y_4 + y_{13}),\\
+    m_{66} &\coloneqq (x_1 + x_{11})(y_1 + y_{11}),\\
+    m_{67} &\coloneqq (x_4 + x_{14})(y_4 + y_{14}),\\
+    m_{68} &\coloneqq (x_1 + x_{13})(y_1 + y_{13}),\\
+    m_{69} &\coloneqq (x_2 - x_{14})(y_2 - y_{14}),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7 - 2m_{12} - 2m_{17} - 2m_{22} - 2m_{27},\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{25} + m_{34} + m_{35} + m_{37} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - 2m_{17} - 2m_{22} - 2m_{27} - m_{36} - m_{38} - m_{39},\\
+    z_2 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{16} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{25} + m_{40} + m_{41} + m_{43} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - 2m_{12} - 2m_{22} - 2m_{27} - m_{42} - m_{44} - m_{45},\\
+    z_3 &= 2m_{22} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{25} + \tfrac{1}{2}m_{28} + \tfrac{1}{2}m_{29} + m_{47} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_{18} - \tfrac{1}{2}m_{20} - 2m_{27} - m_{46},\\
+    z_4 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{19} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{21} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{25} + m_{48} + m_{49} + m_{51} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - 2m_{12} - 2m_{17} - 2m_{27} - m_{50} - m_{52} - m_{53},\\
+    z_5 &= 2m_{17} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{25} + \tfrac{1}{2}m_{30} + \tfrac{1}{2}m_{31} + m_{55} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_{13} - \tfrac{1}{2}m_{15} - 2m_{27} - m_{54},\\
+    z_6 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_7 + 2m_{12} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{25} + \tfrac{1}{2}m_{32} + m_{57} - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_{10} - 2m_{27} - \tfrac{1}{2}m_{33} - m_{56},\\
+    z_7 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_{25} - \tfrac{1}{2}m_{26},\\
+    z_8 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_{10} + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{23} + \tfrac{1}{2}m_{24} + \tfrac{1}{2}m_{25} + \tfrac{1}{2}m_{26} + m_{58} + m_{59} + m_{61} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - 2m_{12} - 2m_{17} - 2m_{22} - m_{60} - m_{62} - m_{63},\\
+    z_9 &= 2m_{17} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{32} + \tfrac{1}{2}m_{33} + m_{65} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7 - \tfrac{1}{2}m_{13} - \tfrac{1}{2}m_{15} - 2m_{22} - m_{64},\\
+    z_{10} &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_5 + 2m_{12} + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{20} + \tfrac{1}{2}m_{30} + m_{67} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_{10} - 2m_{22} - \tfrac{1}{2}m_{31} - m_{66},\\
+    z_{11} &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_{18} + \tfrac{1}{2}m_{19} - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_{20} - \tfrac{1}{2}m_{21},\\
+    z_{12} &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_3 + 2m_{12} + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{15} + \tfrac{1}{2}m_{28} + m_{69} - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_{10} - 2m_{17} - \tfrac{1}{2}m_{29} - m_{68},\\
+    z_{13} &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{14} - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_{15} - \tfrac{1}{2}m_{16},\\
+    z_{14} &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_9 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_{10} - \tfrac{1}{2}m_{11},\\
+    z_{15} &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 70
+    derivation: >-
+      Each of the 70 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: "Assume that 2 is invertible. Index blades by masks in generator\
+      \ order and denote the sign in the Clifford product by $s(i,j)$. Write $\\\
+      bar i\\coloneqq 15-i$ and $d_i\\coloneqq s(i,i)$. For input coordinates $x_i,y_i$,\
+      \ set $u_i\\coloneqq d_i x_i$. Put $D_i\\coloneqq u_i y_i$ and $B_i\\coloneqq\
+      \ D_i+D_{\\bar i}$. The sum of the eight distinct $B_i$ is the scalar output.\n\
+      \nFor a nonzero output mask $k$, take $i$ disjoint from $k$ and put $j\\coloneqq\
+      \ i+k$. The contribution of this pair is $s(i,k)(u_i y_j+d_k u_j y_i)$.\n\n\
+      Use signed sums on the mask pairs with representatives $0,3,5,9$. For each\
+      \ representative $m$ and sign $t$, put $U_{m,t}\\coloneqq u_m+t u_{\\bar m}$\
+      \ and $Y_{m,t}\\coloneqq y_m+t y_{\\bar m}$. The half-sum of $U_{m,t}Y_{m,t}$\
+      \ over the two signs gives $B_m$. At $m=0$ the half-difference gives the top\
+      \ coordinate. \n\nTake a nonzero representative $m$ from this list and put\
+      \ $r\\coloneqq -s(\\bar m,m)$. The product $(U_{0,rt}-U_{m,t})(Y_{0,rt}+Y_{m,t})$\
+      \ gives\n$$F_t\\coloneqq U_{0,rt}Y_{m,t}-U_{m,t}Y_{0,rt}$$\nafter subtracting\
+      \ the first diagonal product and adding the second. The half-sum of $F_1$\
+      \ and $F_{-1}$ supplies all terms involving masks 0 or 15 at output $m$, while\
+      \ the half-difference supplies them at output $\\bar m$.\n\nFor each singleton\
+      \ mask $i$ in the list $1,2,4,8$ put $r\\coloneqq -s(\\bar i,i)$, $a\\coloneqq\
+      \ U_{0,r}$, $b\\coloneqq U_{0,-r}$, $p\\coloneqq u_i-u_{\\bar i}$, and $q\\\
+      coloneqq u_i+u_{\\bar i}$. Use primes for the corresponding forms in $y$.\
+      \ Set $c\\coloneqq y_0+y_i$ and $e\\coloneqq r y_{15}+y_{\\bar i}$. Then $a'+q'=c+e$\
+      \ and $b'+p'=c-e$. Adding $b'$ to the first sum and $a'$ to the second gives\
+      \ $2y_0+q'$ and $2y_0+p'$, respectively. Form five products\n$$L\\coloneqq\
+      \ p(2y_0+q'),\\quad M\\coloneqq (a+p)(a'+q'),\\quad N\\coloneqq q(2y_0+p'),\\\
+      quad R\\coloneqq (b+q)(b'+p'),\\quad H\\coloneqq u_i(y_0+y_i).$$\nThen $B_i=2H-(L+N)/2$.\
+      \ Put $X\\coloneqq M-L-aa'$ and $Z\\coloneqq R-N-bb'$, using the two known\
+      \ products at mask 0. Subtraction gives $X=aq'-pb'$ and $Z=bp'-qa'$. Thus\
+      \ $(X+Z)/2$ and $(X-Z)/2$ supply the terms involving masks 0 or 15 at outputs\
+      \ $i$ and $\\bar i$, respectively.\n\nFor each remaining pair at output $k$,\
+      \ choose a sign $e_i$ and set $t_i\\coloneqq e_i s(i,k)$. Use $e_i(u_i+d_k\
+      \ t_i u_j)(y_i+t_i y_j)$ and subtract the correction $e_i(D_i+d_k D_j)$. For\
+      \ a two-bit output, give the smaller missing singleton mask positive sign\
+      \ and the larger one negative sign.\n\nFor a singleton output use the parity\
+      \ sign of the number of bits in $i$. Write $P$ for the alternating sum of\
+      \ the diagonal products by grade. At a singleton $i$ in the list, the remaining\
+      \ corrections sum to $P-B_0+B_i$. Combining them with $(X+Z)/2$ gives $(M+R)/2-2H-P$."

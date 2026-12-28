@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004999
+name: Clifford multiplication by sharing a vector and bivector contribution
+slug: clifford-multiplication-by-sharing-a-vector-and-bivector-contribution
+summary: >-
+  A vector output and the bivector coordinate share a product correction for two
+  null generators.
+map: M001200
+tags: [bilinear-complexity]
+parameters:
+  p: 0
+  q: 0
+  r: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Use the basis $1,e_1,e_2,e_1e_2$ with two null generators over a commutative
+    ring. For inputs $a$ and $b$, define $u\coloneqq a_1-a_0$, $s\coloneqq b_2-b_1$,
+    and $q\coloneqq a_0b_2$. Set $d\coloneqq us+q$. The first vector coordinate
+    is $d+a_1(b_0-s)$, and the second is $q+a_2b_0$. Adding $(u-a_2)b_1$ to $d$
+    gives $a_1b_2-a_2b_1$, so the bivector output needs two further scalar products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_0\,y_2,\\
+    m_2 &\coloneqq (x_1 - x_0)(y_2 - y_1),\\
+    m_3 &\coloneqq x_1(y_0 + y_1 - y_2),\\
+    m_4 &\coloneqq x_2\,y_0,\\
+    m_5 &\coloneqq (x_1 - x_0 - x_2)y_1,\\
+    m_6 &\coloneqq x_0\,y_3,\\
+    m_7 &\coloneqq x_3\,y_0,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + m_2 + m_3,\\
+    z_2 &= m_1 + m_4,\\
+    z_3 &= m_1 + m_2 + m_5 + m_6 + m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $1,e_1,e_2,e_1e_2$ with two null generators over a commutative
+      ring. For inputs $a$ and $b$, define $u\coloneqq a_1-a_0$, $s\coloneqq b_2-b_1$,
+      and $q\coloneqq a_0b_2$. Set $d\coloneqq us+q$. The first vector coordinate
+      is $d+a_1(b_0-s)$, and the second is $q+a_2b_0$. Adding $(u-a_2)b_1$ to $d$
+      gives $a_1b_2-a_2b_1$, so the bivector output needs two further scalar products.

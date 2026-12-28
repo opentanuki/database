@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003760
+name: Period-two extension for three-tap filtering
+slug: period-two-extension-for-three-tap-filtering
+summary: >-
+  Apply the tap polynomial to a period-two extension of two adjacent samples, and
+  correct each output with differences between samples two positions apart.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  r: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Suppose that two is invertible, and denote the taps by a0, a1, and a2. Number
+    the samples from b0 through b4. For a period-two signal agreeing with b1 and
+    b2, the two output values follow from evaluating the taps at one and minus one
+    and multiplying by the half-sum and half-difference of b2 and b1, respectively.
+    The outer outputs share the sum of these products, and the middle output uses
+    their difference. The discrepancies b0 - b2, b4 - b2, and b3 - b1 supply four
+    corrections with single taps.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2)(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_2),\\
+    m_1 &\coloneqq (x_0 + x_2 - x_1)(\tfrac{1}{2}y_2 - \tfrac{1}{2}y_1),\\
+    m_2 &\coloneqq x_0(y_0 - y_2),\\
+    m_3 &\coloneqq x_2(y_4 - y_2),\\
+    m_4 &\coloneqq x_2(y_3 - y_1),\\
+    m_5 &\coloneqq x_1(y_3 - y_1),\\
+    z_0 &= m_0 + m_1 + m_2,\\
+    z_1 &= m_0 + m_4 - m_1,\\
+    z_2 &= m_0 + m_1 + m_3 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Suppose that two is invertible, and denote the taps by a0, a1, and a2. Number
+      the samples from b0 through b4. For a period-two signal agreeing with b1 and
+      b2, the two output values follow from evaluating the taps at one and minus
+      one and multiplying by the half-sum and half-difference of b2 and b1, respectively.
+      The outer outputs share the sum of these products, and the middle output uses
+      their difference. The discrepancies b0 - b2, b4 - b2, and b3 - b1 supply four
+      corrections with single taps.

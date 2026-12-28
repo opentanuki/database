@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004024
+name: Two-by-two matrix commutator with six products
+slug: matrix-commutator-diagonal-differences-six-n2
+summary: >-
+  Two diagonal differences reduce the commutator to three determinants of order
+  two.
+algorithm: A003619
+file: matrix-commutator-diagonal-differences-six-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines combine two terms, one gate each. Changing the sign of an output
+      is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 11
+    derivation: The six products and the five gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      The six products and the five additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the two matrices in row-major order with indices starting
+      at zero. Set $x\coloneqq a_0-a_3$ and $y\coloneqq b_0-b_3$. The first diagonal
+      entry is $a_1b_2-a_2b_1$ and the last is its negative. The off-diagonal entries
+      are $xb_1-a_1y$ and $a_2y-xb_2$, so both reuse the diagonal differences. The
+      two gates before the products form the linear forms of the decomposition,
+      and the three gates after them combine the six products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004024.lean
+      declaration: Circuits.C004024.correct

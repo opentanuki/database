@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006033
+name: Band matrix-vector product of order two using row sums
+slug: band-matrix-vector-product-row-sums-n2-p1-q1
+summary: >-
+  Both rows use the same difference of vector entries to evaluate their inner products.
+algorithm: A005474
+file: band-matrix-vector-product-row-sums-n2-p1-q1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  p: 1
+  q: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 5
+    derivation: Five lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 9
+    derivation: The four products and the five gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      The four products and the five additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Both rows use the same difference of vector entries to evaluate their inner
+      products. Write the rows as $(a,b)$ and $(c,d)$ and the vector as $(x,y)^{\mathsf
+      T}$. Set $h\coloneqq x-y$, and compute the entries as $ah+(a+b)y$ and $ch+(c+d)y$.
+      The two summands in each entry are small when the row sum and the vector difference
+      are small relative to their inputs. The three gates before the products form
+      the linear forms of the decomposition, and the two gates after them combine
+      the four products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006033.lean
+      declaration: Circuits.C006033.correct

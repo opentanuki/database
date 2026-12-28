@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A005255
+name: >-
+  Clifford product on three null generators with 20 integral products and 52 linear
+  gates
+slug: >-
+  clifford-product-on-three-null-generators-with-20-integral-products-and-52-linear-gates
+summary: >-
+  The Clifford product in signature $(0,0,3)$ uses 20 products and 52 additions
+  or subtractions with integer coefficients.
+map: M001200
+tags: [bilinear-complexity]
+parameters:
+  p: 0
+  q: 0
+  r: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: |-
+    For the algebra on three null generators, any repeated generator makes a blade product vanish. In increasing binary mask order the signed product coincides with exterior multiplication. Use binary subset indices and let $a,b,c$ be three exterior elements. We compute the coefficient of the volume element in $abc$ and transpose the dependence on $c$ to recover $ab$.
+    For any one argument, write $s,t$ for its scalar and top coefficients, $(x,y,z)$ for its coefficients at indices $1,2,4$, and $u$ for its coefficient vector at indices $6,5,3$ with the middle sign reversed. Put $v\coloneqq(x,y,z)$ and $h\coloneqq x+y+z$, using subscripts to specify the argument.
+    Define $P_a\coloneqq u_a+(x_a,0,x_a+z_a)$, $P_b\coloneqq u_b+(0,y_b+z_b,z_b)$, and $P_c\coloneqq u_c+(x_c+y_c,y_c,0)$. In each argument put $Q\coloneqq P-v$. For three such vectors let $G(P)$ be the sum over corresponding entries $p_a,p_b,p_c$ of $p_ap_b(p_c+s_c)-(p_a-s_a)(p_b-s_b)p_c$.
+    Use $G(P)-G(Q)$ for twelve of the terms. For five more terms multiply corresponding entries of $(x,y,x+z,h,z-s)$ at $a$, $(y-s,x,y+z,z,h)$ at $b$, and $(h,z,x+y,x-s,y)$ at $c$, with signs $+,-,-,+,+$ in order.
+    The last three terms are $t_as_bs_c+s_at_bs_c+s_as_b(t_c+h_c)$. Expanding cancels the shifts and leaves the determinant on the three vectors together with the complementary contributions to the volume coefficient. The computation uses only integer coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_2 - y_0),\\
+    m_1 &\coloneqq x_2\,y_1,\\
+    m_2 &\coloneqq (x_1 + x_4)(y_2 + y_4),\\
+    m_3 &\coloneqq (x_1 + x_2 + x_4)y_4,\\
+    m_4 &\coloneqq (x_4 - x_0)(y_1 + y_2 + y_4),\\
+    m_5 &\coloneqq (x_1 + x_6)y_6,\\
+    m_6 &\coloneqq (x_1 + x_6 - x_0)(y_6 - y_0),\\
+    m_7 &\coloneqq x_6(y_6 - y_1),\\
+    m_8 &\coloneqq (x_6 - x_0)(y_6 - y_0 - y_1),\\
+    m_9 &\coloneqq x_5(y_5 - y_2 - y_4),\\
+    m_{10} &\coloneqq (x_0 + x_5)(y_0 + y_5 - y_2 - y_4),\\
+    m_{11} &\coloneqq (x_2 + x_5)(y_5 - y_4),\\
+    m_{12} &\coloneqq (x_0 + x_2 + x_5)(y_0 + y_5 - y_4),\\
+    m_{13} &\coloneqq (x_1 + x_3 + x_4)(y_3 + y_4),\\
+    m_{14} &\coloneqq (x_1 + x_3 + x_4 - x_0)(y_3 + y_4 - y_0),\\
+    m_{15} &\coloneqq (x_1 + x_3)y_3,\\
+    m_{16} &\coloneqq (x_1 + x_3 - x_0)(y_3 - y_0),\\
+    m_{17} &\coloneqq x_7\,y_0,\\
+    m_{18} &\coloneqq x_0\,y_7,\\
+    m_{19} &\coloneqq x_0\,y_0,\\
+    z_0 &= m_{19},\\
+    z_1 &= m_5 + m_8 - m_6 - m_7,\\
+    z_2 &= m_9 + m_{12} - m_{10} - m_{11},\\
+    z_3 &= m_0 + m_{15} + m_{19} - m_1 - m_{16},\\
+    z_4 &= m_{13} + m_{16} - m_{14} - m_{15},\\
+    z_5 &= m_2 + m_6 + m_7 + m_{10} - m_0 - m_4 - m_5 - m_8 - m_9 - m_{19},\\
+    z_6 &= m_0 + m_3 + m_5 + m_{19} - m_2 - m_6,\\
+    z_7 &= m_5 + m_9 + m_{13} + m_{17} + m_{18} - m_3 - m_7 - m_{11} - m_{15}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Each of the twenty products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: |-
+      For the algebra on three null generators, any repeated generator makes a blade product vanish. In increasing binary mask order the signed product coincides with exterior multiplication. Use binary subset indices and let $a,b,c$ be three exterior elements. We compute the coefficient of the volume element in $abc$ and transpose the dependence on $c$ to recover $ab$.
+      For any one argument, write $s,t$ for its scalar and top coefficients, $(x,y,z)$ for its coefficients at indices $1,2,4$, and $u$ for its coefficient vector at indices $6,5,3$ with the middle sign reversed. Put $v\coloneqq(x,y,z)$ and $h\coloneqq x+y+z$, using subscripts to specify the argument.
+      Define $P_a\coloneqq u_a+(x_a,0,x_a+z_a)$, $P_b\coloneqq u_b+(0,y_b+z_b,z_b)$, and $P_c\coloneqq u_c+(x_c+y_c,y_c,0)$. In each argument put $Q\coloneqq P-v$. For three such vectors let $G(P)$ be the sum over corresponding entries $p_a,p_b,p_c$ of $p_ap_b(p_c+s_c)-(p_a-s_a)(p_b-s_b)p_c$.
+      Use $G(P)-G(Q)$ for twelve of the terms. For five more terms multiply corresponding entries of $(x,y,x+z,h,z-s)$ at $a$, $(y-s,x,y+z,z,h)$ at $b$, and $(h,z,x+y,x-s,y)$ at $c$, with signs $+,-,-,+,+$ in order.
+      The last three terms are $t_as_bs_c+s_at_bs_c+s_as_b(t_c+h_c)$. Expanding cancels the shifts and leaves the determinant on the three vectors together with the complementary contributions to the volume coefficient. The computation uses only integer coefficients.

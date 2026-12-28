@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003719
+name: Two-by-two box product with a separate diagonal coefficient
+slug: two-by-two-box-product-with-a-separate-diagonal-coefficient
+summary: >-
+  Thirteen products and eight additions or subtractions compute the coefficients
+  without subtracting the product of the two identity coordinates.
+map: M002263
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Order the inputs $a$ and $b$ by $1,p,q,qp$, and set $d\coloneqq a_0+a_3$ and
+    $h\coloneqq b_0+b_3$. Form the coefficients of $p$ and $q$ as $a_0b_1+a_1h$
+    and $a_2b_0+db_2$. For $qp$, compute $a_0b_3+a_3h+a_2b_1$ directly. This expression
+    avoids the cancellation in $dh-a_0b_0$ when the two identity coordinates dominate
+    the other inputs. Compute the remaining nonzero coefficients directly and subtract
+    a copy of one product from itself for the final zero.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_2,\\
+    m_2 &\coloneqq x_0\,y_1,\\
+    m_3 &\coloneqq x_1(y_0 + y_3),\\
+    m_4 &\coloneqq x_2\,y_0,\\
+    m_5 &\coloneqq (x_0 + x_3)y_2,\\
+    m_6 &\coloneqq x_0\,y_3,\\
+    m_7 &\coloneqq x_3(y_0 + y_3),\\
+    m_8 &\coloneqq x_2\,y_1,\\
+    m_9 &\coloneqq x_1\,y_1,\\
+    m_{10} &\coloneqq x_3\,y_1,\\
+    m_{11} &\coloneqq x_2\,y_2,\\
+    m_{12} &\coloneqq x_2\,y_3,\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_2 + m_3,\\
+    z_2 &= m_9,\\
+    z_3 &= m_4 + m_5,\\
+    z_4 &= m_6 + m_7 + m_8,\\
+    z_5 &= m_{10},\\
+    z_6 &= m_{11},\\
+    z_7 &= m_{12},\\
+    z_8 &= 0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Order the inputs $a$ and $b$ by $1,p,q,qp$, and set $d\coloneqq a_0+a_3$ and
+      $h\coloneqq b_0+b_3$. Form the coefficients of $p$ and $q$ as $a_0b_1+a_1h$
+      and $a_2b_0+db_2$. For $qp$, compute $a_0b_3+a_3h+a_2b_1$ directly. This expression
+      avoids the cancellation in $dh-a_0b_0$ when the two identity coordinates dominate
+      the other inputs. Compute the remaining nonzero coefficients directly and
+      subtract a copy of one product from itself for the final zero.

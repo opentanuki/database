@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003869
+name: >-
+  Two-by-four by four-by-four matrix multiplication with 28 products by paired differences
+slug: matrix-multiplication-shifted-pairs-28-m2-n4-p4
+summary: >-
+  Transpose the product and share the same correction across the two entries of
+  each selected row.
+algorithm: A003471
+file: matrix-multiplication-shifted-pairs-28-m2-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 51
+    derivation: >-
+      31 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 79
+    derivation: The 28 products and the 51 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 79
+    derivation: >-
+      The 28 products and the 51 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the transposed product as a four-by-four matrix times a four-by-two
+      matrix. Divide the inner indices into two consecutive pairs. Use the first
+      pair for every row and the second pair for the first 2 rows. For a selected
+      pair, let $(x,y)$ be the row entries, and let $(e,f)$ and $(g,h)$ be the corresponding
+      right rows. Set $p\coloneqq x-g$, $q\coloneqq y-f$, and $d\coloneqq pq-fg$.
+      The two contributions are $x(q+e)-d$ and $y(p+h)-d$. Accumulate the products
+      from both pairs before subtracting their common correction. Use ordinary products
+      for the unselected terms.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003869.lean
+      declaration: Circuits.C003869.correct

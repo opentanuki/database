@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004262
+name: Four-tap filtering with paired sample differences
+slug: >-
+  two-dimensional-finite-impulse-response-filtering-paired-differences-m1-n1-r1-s4
+summary: Four products and nine gates.
+algorithm: A003845
+file: >-
+  two-dimensional-finite-impulse-response-filtering-paired-differences-m1-n1-r1-s4.txt
+fused_multiply_add: true
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 1
+  n: 1
+  r: 1
+  s: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply two values that depend on the inputs, three of them inside
+      fused multiply-adds.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Six lines combine two terms, one gate each, and three fused multiply-adds
+      add their third argument with one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 13
+    derivation: The four products and the nine gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      The four products and the nine additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The program computes the map with four products and nine additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004262.lean
+      declaration: Circuits.C004262.correct

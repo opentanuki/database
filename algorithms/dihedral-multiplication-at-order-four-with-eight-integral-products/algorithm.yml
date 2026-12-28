@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003777
+name: Dihedral multiplication at order four with eight integral products
+slug: dihedral-multiplication-at-order-four-with-eight-integral-products
+summary: >-
+  Use differences between and within the two cosets of the rotation subgroup to
+  recover the four coefficients.
+map: M001007
+tags: [bilinear-complexity]
+parameters:
+  N: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For the rotation $r$ and reflection $s$, let $(a,b,c,d)$ and $(A,B,C,D)$ denote
+    the coordinates in the basis $(1,r,s,rs)$. Set $x\coloneqq a-b$, $y\coloneqq
+    c-d$, $z\coloneqq x-y$, $u\coloneqq A+B$, $v\coloneqq C+D$, and $w\coloneqq
+    u-v$. Use $n\coloneqq bu+cv$ to form $f\coloneqq n+x(A-D)$ and $g\coloneqq n+y(B-C)$.
+    The coefficients are $f+zD$, $g+zB$, $f+zB-(a-c)w$, and $g+zD-(b-d)w$. Each
+    input uses five additions or subtractions, and the output stage uses nine.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_0 + y_1),\\
+    m_1 &\coloneqq x_2(y_2 + y_3),\\
+    m_2 &\coloneqq (x_0 - x_1)(y_0 - y_3),\\
+    m_3 &\coloneqq (x_2 - x_3)(y_1 - y_2),\\
+    m_4 &\coloneqq (x_0 + x_3 - x_1 - x_2)y_3,\\
+    m_5 &\coloneqq (x_0 + x_3 - x_1 - x_2)y_1,\\
+    m_6 &\coloneqq (x_0 - x_2)(y_0 + y_1 - y_2 - y_3),\\
+    m_7 &\coloneqq (x_1 - x_3)(y_0 + y_1 - y_2 - y_3),\\
+    z_0 &= m_0 + m_1 + m_2 + m_4,\\
+    z_1 &= m_0 + m_1 + m_3 + m_5,\\
+    z_2 &= m_0 + m_1 + m_2 + m_5 - m_6,\\
+    z_3 &= m_0 + m_1 + m_3 + m_4 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For the rotation $r$ and reflection $s$, let $(a,b,c,d)$ and $(A,B,C,D)$ denote
+      the coordinates in the basis $(1,r,s,rs)$. Set $x\coloneqq a-b$, $y\coloneqq
+      c-d$, $z\coloneqq x-y$, $u\coloneqq A+B$, $v\coloneqq C+D$, and $w\coloneqq
+      u-v$. Use $n\coloneqq bu+cv$ to form $f\coloneqq n+x(A-D)$ and $g\coloneqq
+      n+y(B-C)$. The coefficients are $f+zD$, $g+zB$, $f+zB-(a-c)w$, and $g+zD-(b-d)w$.
+      Each input uses five additions or subtractions, and the output stage uses
+      nine.

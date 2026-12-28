@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003515
+name: Erdmann-Schroll commutator with shared sums of signed minor products
+slug: erdmann-schroll-commutator-15-products
+summary: >-
+  A sum of two products contributes to all three mixed minors of the commutator.
+algorithm: A003133
+file: erdmann-schroll-commutator-15-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Fifteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Eighteen lines combine two terms, one gate each, and four lines combine three
+      terms, two gates each. Changing the sign of an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: The fifteen products and the 26 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: >-
+      The fifteen products and the 26 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index coordinates from zero in path order. For each input a, set X(a) := (a0
+      - a1, a2, a3) and Y(a) := (a5 - a6, a7, a8). For triples (x,y,z) and (u,v,w),
+      write F := (xv - yu, zu - xw, yw - zv). Evaluate F on the ordered pairs (X(a),
+      X(b)), (X(a), Y(b)), and (Y(a), X(b)). The first result supplies coordinates
+      2, 3, and 5. The sum of the other two supplies coordinates 7, 8, and 9. Coordinates
+      6 and 10 are the negatives of coordinates 5 and 9, respectively. The remaining
+      coordinates vanish. For all three pairs, form the products p := xw, q := zu,
+      r := y(v - w - u), s := (x - y + z)v, and t := (x - y)(v - w). With h := p
+      + t, recover F as (h + r, q - p, h - s). For the last two pairs, first add
+      the two values of p and then add the two values of t successively to obtain
+      the sum of the h terms. Reuse the sum of the p terms in the second minor.
+      Combine the h sum with both values of r for the first minor and both values
+      of s for the third. The twelve gates before the products form the linear forms
+      of the decomposition, and the fourteen gates after them combine the fifteen
+      products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003515.lean
+      declaration: Circuits.C003515.correct

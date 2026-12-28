@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005543
+name: Dihedral multiplication at order four using two quotient groups
+slug: dihedral-group-algebra-multiplication-9-products-n2-3
+summary: >-
+  Use the identity coefficient and the coset sums for two subgroups of order two
+  to separate the remaining coefficients.
+algorithm: A005024
+file: dihedral-group-algebra-multiplication-9-products-n2-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Nine lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Sixteen lines combine two terms, one gate each, and one line combines three
+      terms, two gates.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: The nine products and the eighteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      The nine products and the eighteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Take the basis $(1,r,s,rs)$ for the rotation $r$ and reflection $s$. For inputs
+      $(a,b,c,d)$ and $(A,B,C,D)$ compute the identity coefficient $e\coloneqq aA+bB+cC+dD$.
+      Put $t\coloneqq a+b+c+d$, $w\coloneqq A+C$, and $z\coloneqq B+D$. Define $m\coloneqq(a+b)(C+D)+(c+d)(A+B)$
+      and $h\coloneqq tz-e$. The coefficient of $s$ is $k\coloneqq h-(a+c)(z-w)$.
+      The sum of the coefficients of $s$ and $rs$ is $m$, so the four outputs are
+      $e$, $h+tw-m$, $k$, and $m-k$. The nine gates before the products form the
+      linear forms of the decomposition, and the nine gates after them combine the
+      nine products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005543.lean
+      declaration: Circuits.C005543.correct

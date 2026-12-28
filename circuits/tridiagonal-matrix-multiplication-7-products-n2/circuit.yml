@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004292
+name: >-
+  Tridiagonal multiplication of order two with a shared off-diagonal product
+slug: tridiagonal-matrix-multiplication-7-products-n2
+summary: >-
+  A product of the off-diagonal entries of the first matrix serves both columns
+  of the second matrix.
+algorithm: A003874
+file: tridiagonal-matrix-multiplication-7-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: Seven lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 14
+    derivation: Fourteen lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: The seven products and the fourteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      The seven products and the fourteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      A tridiagonal matrix of order two has four free entries. Write the rows of
+      the first matrix as $(a,b)$ and $(c,d)$, and let $(x,y)$ denote the entries
+      of one column of the second matrix. Set $w \coloneqq bc$, $s \coloneqq b+x$,
+      and $t \coloneqq c+y$. The difference $h \coloneqq st-w$ gives the two output
+      entries as $h+x(a-t)$ and $h+y(d-s)$. Each column needs three products and
+      seven additions or subtractions, and the two columns share $w$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004292.lean
+      declaration: Circuits.C004292.correct

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003207
+name: One-by-one quaternion matrix product with three shared corrections
+slug: one-by-one-quaternion-matrix-product-with-three-shared-corrections
+summary: >-
+  Three shared corrections bring the product count to eleven, with nineteen additions
+  and subtractions.
+map: M001550
+tags: [bilinear-complexity]
+parameters:
+  n: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the entries as $(a,b,c,d)$ and $(e,f,g,h)$ in the basis $1,i,j,k$. Set
+    $U\coloneqq a-b$ and $V\coloneqq c+d$. Form the corrections $X\coloneqq d(e-f)-a(g-h)$,
+    $Y\coloneqq b(e-f)-c(g-h)$, and $W\coloneqq V(e-h)$. The scalar and $j$ coordinates
+    are $(U-V)e+W+Y$ and $W+(U+V)h-X$, respectively. The $i$ coordinate is $(c-d)g+(a+b)f+Y$,
+    and the $k$ coordinate is $X-((c-d)f-(a+b)g)$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)y_1,\\
+    m_1 &\coloneqq (x_2 - x_3)y_2,\\
+    m_2 &\coloneqq (x_2 - x_3)y_1,\\
+    m_3 &\coloneqq (x_0 + x_1)y_2,\\
+    m_4 &\coloneqq (x_0 - x_1 - x_2 - x_3)y_0,\\
+    m_5 &\coloneqq x_1(y_0 - y_1),\\
+    m_6 &\coloneqq x_2(y_2 - y_3),\\
+    m_7 &\coloneqq (x_0 + x_2 + x_3 - x_1)y_3,\\
+    m_8 &\coloneqq x_3(y_0 - y_1),\\
+    m_9 &\coloneqq x_0(y_2 - y_3),\\
+    m_{10} &\coloneqq (x_2 + x_3)(y_0 - y_3),\\
+    z_0 &= m_4 + m_5 + m_{10} - m_6,\\
+    z_1 &= m_0 + m_1 + m_5 - m_6,\\
+    z_2 &= m_7 + m_9 + m_{10} - m_8,\\
+    z_3 &= m_3 + m_8 - m_2 - m_9\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Each of the eleven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the entries as $(a,b,c,d)$ and $(e,f,g,h)$ in the basis $1,i,j,k$. Set
+      $U\coloneqq a-b$ and $V\coloneqq c+d$. Form the corrections $X\coloneqq d(e-f)-a(g-h)$,
+      $Y\coloneqq b(e-f)-c(g-h)$, and $W\coloneqq V(e-h)$. The scalar and $j$ coordinates
+      are $(U-V)e+W+Y$ and $W+(U+V)h-X$, respectively. The $i$ coordinate is $(c-d)g+(a+b)f+Y$,
+      and the $k$ coordinate is $X-((c-d)f-(a+b)g)$.

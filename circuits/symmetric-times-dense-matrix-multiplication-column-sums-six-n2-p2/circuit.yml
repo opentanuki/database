@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005067
+name: Symmetric matrix times two columns of length two with six products
+slug: symmetric-times-dense-matrix-multiplication-column-sums-six-n2-p2
+summary: >-
+  Two diagonal corrections and one shared product for each column give the matrix
+  product without division.
+algorithm: A004590
+file: symmetric-times-dense-matrix-multiplication-column-sums-six-n2-p2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  p: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The six products and the eight gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      The six products and the eight additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the symmetric matrix with rows $(a,b)$ and $(b,c)$. Form $r \coloneqq
+      a-b$ and $s \coloneqq c-b$ once for both columns. For a column with entries
+      $x$ and $y$, set $t \coloneqq b(x+y)$. Its image has entries $rx+t$ and $sy+t$.
+      The four gates before the products form the linear forms of the decomposition,
+      and the four gates after them combine the six products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005067.lean
+      declaration: Circuits.C005067.correct

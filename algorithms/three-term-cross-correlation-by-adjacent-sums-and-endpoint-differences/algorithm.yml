@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003861
+name: Three-term cross-correlation by adjacent sums and endpoint differences
+slug: three-term-cross-correlation-by-adjacent-sums-and-endpoint-differences
+summary: >-
+  The products of the two pairs of adjacent sums recover the odd coefficients, and
+  a product of differences supplies the central correction.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the first triple in reverse order as $(x,y,z)$ and the second in its given
+    order as $(u,v,w)$. The correlation consists of the coefficients of $(x+yX+zX^2)(u+vX+wX^2)$
+    in ascending degree. Define $p\coloneqq xu$, $q\coloneqq yv$, $r\coloneqq zw$,
+    and $T\coloneqq(z-x)(w-u)$. Set $U\coloneqq p+q$ and $V\coloneqq r+q$. The odd
+    coefficients are $(x+y)(u+v)-U$ and $(z+y)(w+v)-V$. Reuse $V$ to form the middle
+    coefficient $V+p-T$, while the endpoints are $p$ and $r$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_2,\\
+    m_1 &\coloneqq x_2\,y_0,\\
+    m_2 &\coloneqq x_1\,y_1,\\
+    m_3 &\coloneqq (x_0 + x_1)(y_1 + y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_2 - y_0),\\
+    m_5 &\coloneqq (x_1 + x_2)(y_0 + y_1),\\
+    z_0 &= m_1,\\
+    z_1 &= m_5 - m_1 - m_2,\\
+    z_2 &= m_0 + m_1 + m_2 - m_4,\\
+    z_3 &= m_3 - m_0 - m_2,\\
+    z_4 &= m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the first triple in reverse order as $(x,y,z)$ and the second in its
+      given order as $(u,v,w)$. The correlation consists of the coefficients of
+      $(x+yX+zX^2)(u+vX+wX^2)$ in ascending degree. Define $p\coloneqq xu$, $q\coloneqq
+      yv$, $r\coloneqq zw$, and $T\coloneqq(z-x)(w-u)$. Set $U\coloneqq p+q$ and
+      $V\coloneqq r+q$. The odd coefficients are $(x+y)(u+v)-U$ and $(z+y)(w+v)-V$.
+      Reuse $V$ to form the middle coefficient $V+p-T$, while the endpoints are
+      $p$ and $r$.

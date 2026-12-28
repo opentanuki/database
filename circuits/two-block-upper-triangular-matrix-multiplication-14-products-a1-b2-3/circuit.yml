@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005663
+name: Seven-product lower block for two-block upper triangular multiplication
+slug: two-block-upper-triangular-matrix-multiplication-14-products-a1-b2-3
+summary: >-
+  Separate the first-row calculation from a seven-product multiplication of the
+  two lower diagonal blocks.
+algorithm: A002678
+file: two-block-upper-triangular-matrix-multiplication-14-products-a1-b2-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  a: 1
+  b: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Fourteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Fifteen lines combine two terms, one gate each, and two lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 33
+    derivation: The fourteen products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      The fourteen products and the nineteen additions and subtractions, with no
+      multiplication by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ be block upper triangular matrices with diagonal blocks of
+      sizes one and two over a commutative ring. Compute the three entries in the
+      first row by their ordinary dot products, using seven products. For the lower
+      right block, apply the Winograd variant of the Strassen algorithm. It forms
+      four linear combinations on each side, takes seven products, and uses seven
+      additions or subtractions to assemble the entries. The eight gates before
+      the products form the linear forms of the decomposition, and the eleven gates
+      after them combine the fourteen products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005663.lean
+      declaration: Circuits.C005663.correct

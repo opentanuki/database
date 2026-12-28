@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003620
+name: One-by-one quaternion matrix product with two paired corrections
+slug: quaternion-matrix-multiplication-paired-corrections-nine-n1
+summary: >-
+  Two corrections share one product and each contributes to two output coordinates,
+  giving nine products and 23 dyadic gates.
+algorithm: A003233
+file: quaternion-matrix-multiplication-paired-corrections-nine-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Nine lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      23 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: The nine products and the 23 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 35
+    derivation: >-
+      The nine products and the 23 additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the entries as $(a,b,c,d)$ and $(e,f,g,h)$ in the basis $1,i,j,k$. Set
+      $U\coloneqq a+c$, $V\coloneqq b-d$, $W\coloneqq b-c$, and $Z\coloneqq b+c$.
+      On the left form $A\coloneqq V+U$ and $B\coloneqq V-U$. On the right form
+      $S\coloneqq (f-h)+(e-g)$ and $T\coloneqq 2(f-g)-S$. Reuse the product $V(f-g)$
+      in $X\coloneqq W(f-h)-V(f-g)$ and $Y\coloneqq Z(e-g)-V(f-g)$. The scalar and
+      $i$ coordinates are $Y-(dT+(2Z-A)e)$ and $(Af-cS)+Y$. The $j$ and $k$ coordinates
+      are $X-(Bg-cS)$ and $(X-dT)+(2W-B)h$. The thirteen gates before the products
+      form the linear forms of the decomposition, and the ten gates after them combine
+      the nine products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003620.lean
+      declaration: Circuits.C003620.correct

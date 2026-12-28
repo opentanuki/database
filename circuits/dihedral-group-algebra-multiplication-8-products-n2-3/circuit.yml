@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004298
+name: >-
+  Dihedral multiplication at order four with four differences and four sums
+slug: dihedral-group-algebra-multiplication-8-products-n2-3
+summary: >-
+  Pair four differences of the first input with selected coordinates and sums of
+  the second, then reuse two corrections in the output.
+algorithm: A003880
+file: dihedral-group-algebra-multiplication-8-products-n2-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Fifteen lines combine two terms, one gate each, and two lines combine three
+      terms, two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: The eight products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      The eight products and the nineteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a$ and $b$ be the input vectors in the basis $(1,r,s,rs)$, where $r$
+      and $s$ are the rotation and reflection. Set $x\coloneqq a_1-a_2$, $y\coloneqq
+      a_1-a_3$, $z\coloneqq a_0-a_2$, and $w\coloneqq a_0-a_3$. For the second input,
+      set $u\coloneqq b_2+b_3$, $v\coloneqq b_1+b_2$, $c\coloneqq b_0+b_3$, and
+      $t\coloneqq b_0+b_1$. Form $h\coloneqq y+z$, $m\coloneqq u+t$, and $e\coloneqq
+      xb_3-wb_1$. Use $f\coloneqq yv+e$ and $g\coloneqq zc-e$ as corrections to
+      $a_0m$ and $a_1m$. The output in basis order is $(f-hu+a_0m,\ a_1m-f,\ a_0m-g,\
+      g-ht+a_1m)$. The ten gates before the products form the linear forms of the
+      decomposition, and the nine gates after them combine the eight products into
+      the output coordinates. Some partial sums of products enter more than one
+      coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004298.lean
+      declaration: Circuits.C004298.correct

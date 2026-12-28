@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005820
+name: >-
+  Two-by-four by four-by-four matrix multiplication by opposite shifts on two inner
+  pairs
+slug: matrix-multiplication-opposite-shifts-26-m2-n4-p4
+summary: >-
+  Combine both corrections before finishing the two output entries of each transposed
+  row.
+algorithm: A005279
+file: matrix-multiplication-opposite-shifts-26-m2-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 57
+    derivation: >-
+      33 lines combine two terms, one gate each, and twelve lines combine three
+      terms, two gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 83
+    derivation: The 26 products and the 57 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 83
+    derivation: >-
+      The 26 products and the 57 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      In the transposed product, split the four inner indices into two consecutive
+      pairs. For each pair let $(x,y)$ be the left row and let $(e,f)$ and $(g,h)$
+      be the right rows. Use $\sigma\coloneqq1$ on the first pair and $\sigma\coloneqq-1$
+      on the second. Set $p\coloneqq x+\sigma g$, $q\coloneqq y+\sigma f$, and $d\coloneqq\sigma(pq-fg)$.
+      The two contributions are $d-\sigma x(q-\sigma e)$ and $d-\sigma y(p-\sigma
+      h)$. Compute the difference of the two products $fg$ once and subtract it
+      before adding the second signed product $\sigma pq$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005820.lean
+      declaration: Circuits.C005820.correct

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006100
+name: Upper triangular product of order two by column differences
+slug: >-
+  upper-triangular-times-dense-matrix-multiplication-difference-coordinates-two
+summary: >-
+  Each two-term contraction combines a sum from one input with a difference from
+  the other.
+algorithm: A005537
+file: >-
+  upper-triangular-times-dense-matrix-multiplication-difference-coordinates-two.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  p: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 5
+    derivation: Five lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 11
+    derivation: The six products and the five gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      The six products and the five additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $(a,b)$ and $(0,c)$ be the rows of the first factor. Set $s\coloneqq a+b$,
+      and use this sum for both columns of the second factor. For a column $(d,f)^{\mathsf
+      T}$ the product column is $(a(d-f)+sf,cf)^{\mathsf T}$. The two contributions
+      to the first entry are small when the column entries are close and the first
+      row nearly sums to zero. The three gates before the products form the linear
+      forms of the decomposition, and the two gates after them combine the six products
+      into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006100.lean
+      declaration: Circuits.C006100.correct

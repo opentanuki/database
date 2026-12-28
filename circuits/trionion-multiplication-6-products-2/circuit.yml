@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003558
+name: Trionion multiplication with six products and eight dyadic gates
+slug: trionion-multiplication-6-products-2
+summary: >-
+  Reuse a product from the last coordinate to recover the scalar coordinate from
+  a product involving a sum.
+algorithm: A003087
+file: trionion-multiplication-6-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Five lines combine two terms, one gate each, one line combines three terms,
+      two gates, and one line scales a single term, one gate. Every weight is among
+      $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The six products and the eight gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      The six products and the seven additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      For inputs $(a,b,c)$ and $(d,e,f)$, put $x:=a+2c$ and $y:=d-2f$. The nonscalar
+      coordinates are $xe+by$ and $xf+cy$. Reuse $xf$ in the scalar coordinate $a(d+f)-xf-6be$.
+      Forming $3be$ before the last subtraction gives eight dyadic gates altogether.
+      The three gates before the products form the linear forms of the decomposition,
+      and the five gates after them combine the six products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003558.lean
+      declaration: Circuits.C003558.correct

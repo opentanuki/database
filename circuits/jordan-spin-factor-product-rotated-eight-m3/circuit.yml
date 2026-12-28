@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003917
+name: Jordan spin factor product with a correction for two coordinates
+slug: jordan-spin-factor-product-rotated-eight-m3
+summary: >-
+  Pair the first two vector entries with opposite scalar shifts, and retain both
+  direct products for the last entry.
+algorithm: A003516
+file: jordan-spin-factor-product-rotated-eight-m3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 11
+    derivation: Eleven lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 19
+    derivation: The eight products and the eleven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      The eight products and the eleven additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $(a,x)$ and $(b,y)$ for the inputs, with $x$ and $y$ vectors of length
+      three. For $i=1,2$, set $p_i:=(a-x_i)y_i$ and $q_i:=x_i(b+y_i)$. Their sum
+      gives $ay_i+bx_i$. The scalar entry is $b(a-x_1-x_2)+q_1+q_2+x_3y_3$, so the
+      difference $a-x_1$ also enters the scalar correction. The five gates before
+      the products form the linear forms of the decomposition, and the six gates
+      after them combine the eight products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003917.lean
+      declaration: Circuits.C003917.correct

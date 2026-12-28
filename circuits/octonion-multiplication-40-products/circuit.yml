@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004344
+name: Octonion multiplication with 40 products in coordinated quaternion bases
+slug: octonion-multiplication-40-products
+summary: >-
+  Four quaternion formulas share sums of input coordinates and contributions to
+  common output directions.
+algorithm: A003921
+file: octonion-multiplication-40-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      Each of the 40 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 68
+    derivation: >-
+      68 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 108
+    derivation: The 40 products and the 68 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 110
+    derivation: >-
+      The 40 products and the 68 additions and subtractions, together with two multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as quaternion pairs $(a,b)$ and $(c,d)$, and use a bar for
+      conjugation. The two output quaternions are $ac-\bar d b$ and $da+b\bar c$.
+      The four terms in the order $ac$, $da$, $b\bar c$, and $-\bar d b$ use quaternion
+      formulas with 9, 9, 11, and 11 products, respectively. Choose signed coordinate
+      forms to share input sums between these formulas. To recover each quaternion
+      output, transpose a linear circuit for the union of the two sets of output
+      directions. The 21 gates before the products form the linear forms of the
+      decomposition, and the 47 gates after them combine the 40 products into the
+      output coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004344.lean
+      declaration: Circuits.C004344.correct

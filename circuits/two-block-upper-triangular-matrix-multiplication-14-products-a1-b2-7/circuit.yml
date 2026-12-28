@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006508
+name: >-
+  Scaled two-block upper triangular multiplication with 8 scalar multiplications
+slug: two-block-upper-triangular-matrix-multiplication-14-products-a1-b2-7
+summary: >-
+  Use diagonal scalings in a five-layer multiplication whose lower diagonal entries
+  share a product of two three-term forms.
+algorithm: A005913
+file: two-block-upper-triangular-matrix-multiplication-14-products-a1-b2-7.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  a: 1
+  b: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Fourteen lines multiply a linear form in the first input by a linear form
+      in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 20
+    derivation: >-
+      Sixteen lines combine two terms, one gate each, and two lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 34
+    derivation: The fourteen products and the twenty gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      The fourteen products and the twenty additions and subtractions, together
+      with eight multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ denote the lower right blocks of two upper triangular block
+      matrices with diagonal sizes one and two over a commutative ring where $2$
+      is invertible. Compute the top row by ordinary dot products. Set $D(r)\coloneqq\operatorname{diag}(1,2^r)$
+      and $(i,j,k)\coloneqq (-1,1,1)$. For the lower block multiply $D(i)AD(j)$
+      by $D(-j)BD(k)$, then remove the outer scalings. Absorb the powers of two
+      into the linear combinations. Write $(w,x)$ and $(y,z)$ for the rows of the
+      scaled left block, and $(e,f)$ and $(g,h)$ for those on the right. Set $s\coloneqq
+      w+y+z$ and $t\coloneqq e-g+h$. Form $s$ from $y+z$ and $t$ from $e-g$. The
+      diagonal entries of the scaled product are $st+xh-(y+z)e+(x+s)(g-h)$ and $st-wf-z(e-g)-(w+y)(t-f)$.
+      The other entries are $xh+wf$ and $(y+z)e-z(e-g)$. The eight gates before
+      the products form the linear forms of the decomposition, and the twelve gates
+      after them combine the fourteen products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006508.lean
+      declaration: Circuits.C006508.correct

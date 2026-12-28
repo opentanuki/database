@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004048
+name: Octonion commutator with thirteen corrections and three line directions
+slug: octonion-commutator-walsh-lines-21
+summary: >-
+  A sequence of three line directions shortens the signed Walsh transforms that
+  accompany the thirteen correction products.
+algorithm: A000498
+file: octonion-commutator-walsh-lines-21.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 75
+    derivation: >-
+      75 lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 96
+    derivation: The 21 products and the 75 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 150
+    derivation: >-
+      The 21 products and the 75 additions and subtractions, together with 54 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Label the points by nonzero three-bit words, and write $\oplus$ for bitwise
+      addition modulo two. For a vector $z$ on the seven points, put $H_r\coloneqq
+      \tfrac12\sum_{i\ne0}(-1)^{r\cdot i}z_i$. For a nonzero direction $d$, put
+      $L_d\coloneqq \{i\ne 0: d\cdot i=0\}$, with dot products over the binary field.
+      The relation $H_{r\oplus d}=\sum_{i\in L_d}(-1)^{r\cdot i}z_i-H_r$ doubles
+      the number of available rows for each independent direction. Compute the first
+      two rows by splitting the coordinates into a line and its complement. Two
+      more directions extend this pair to four rows and then eight. Take each of
+      the thirteen correction terms as a separate product, then transpose the construction
+      for the output. The 40 gates before the products form the linear forms of
+      the decomposition, and the 35 gates after them combine the 21 products into
+      the output coordinates. Some partial sums of products enter more than one
+      coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004048.lean
+      declaration: Circuits.C004048.correct

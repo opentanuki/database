@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004579
+name: >-
+  Dihedral multiplication at order four by block differences with 12 products
+slug: >-
+  dihedral-multiplication-at-order-four-by-block-differences-with-12-products
+summary: >-
+  Multiply the two rotation blocks, the two reflection blocks, and their differences
+  to recover both output blocks.
+map: M001007
+tags: [bilinear-complexity]
+parameters:
+  N: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $r$ and $s$ be the rotation and reflection, which commute at order four.
+    Write the inputs as $X+sY$ and $U+sV$ over the rotation subgroup algebra. Set
+    $P\coloneqq XU$, $Q\coloneqq YV$, and $T\coloneqq (X-Y)(U-V)$. The rotation
+    block is $H\coloneqq P+Q$, and the reflection block is $H-T$. Use the four direct
+    products for each of the three multiplications in the basis $(1,r)$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_1 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_2 &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_3 &\coloneqq (x_1 - x_3)(y_0 - y_2),\\
+    m_4 &\coloneqq x_0\,y_0,\\
+    m_5 &\coloneqq x_1\,y_1,\\
+    m_6 &\coloneqq x_0\,y_1,\\
+    m_7 &\coloneqq x_1\,y_0,\\
+    m_8 &\coloneqq x_2\,y_2,\\
+    m_9 &\coloneqq x_3\,y_3,\\
+    m_{10} &\coloneqq x_2\,y_3,\\
+    m_{11} &\coloneqq x_3\,y_2,\\
+    z_0 &= m_4 + m_5 + m_8 + m_9,\\
+    z_1 &= m_6 + m_7 + m_{10} + m_{11},\\
+    z_2 &= m_4 + m_5 + m_8 + m_9 - m_0 - m_1,\\
+    z_3 &= m_6 + m_7 + m_{10} + m_{11} - m_2 - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $r$ and $s$ be the rotation and reflection, which commute at order four.
+      Write the inputs as $X+sY$ and $U+sV$ over the rotation subgroup algebra.
+      Set $P\coloneqq XU$, $Q\coloneqq YV$, and $T\coloneqq (X-Y)(U-V)$. The rotation
+      block is $H\coloneqq P+Q$, and the reflection block is $H-T$. Use the four
+      direct products for each of the three multiplications in the basis $(1,r)$.

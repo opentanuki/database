@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004979
+name: >-
+  Symmetric times diagonal-plus-skew product of order two with five products
+slug: >-
+  symmetric-times-diagonal-plus-skew-product-of-order-two-with-five-products
+summary: >-
+  A sum and a difference of two products recover the top left entry and a common
+  term in the off-diagonal entries.
+map: M000210
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the upper triangles of the factors as $(a,b,d)$ and $(e,f,h)$, in row-major
+    order. Assume that 2 is invertible. Define $p:=(a+b)(e-f)$ and $q:=(a-b)(e+f)$.
+    Their half-sum is $ae-bf$, and their half-difference is $be-af$. Subtract the
+    latter from $b(e+h)$ for the upper right entry and add it to $(a-d)f$ for the
+    lower left entry. A final product $(b-d)(h-f)$ supplies the remaining correction
+    for the bottom right entry.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 - y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(y_0 + y_1),\\
+    m_2 &\coloneqq (x_1 - x_2)(y_2 - y_1),\\
+    m_3 &\coloneqq x_1(y_0 + y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)y_1,\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_1 + m_3 - \tfrac{1}{2}m_0,\\
+    z_2 &= \tfrac{1}{2}m_0 + m_4 - \tfrac{1}{2}m_1,\\
+    z_3 &= \tfrac{1}{2}m_1 + m_3 - \tfrac{1}{2}m_0 - m_2 - m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the upper triangles of the factors as $(a,b,d)$ and $(e,f,h)$, in row-major
+      order. Assume that 2 is invertible. Define $p:=(a+b)(e-f)$ and $q:=(a-b)(e+f)$.
+      Their half-sum is $ae-bf$, and their half-difference is $be-af$. Subtract
+      the latter from $b(e+h)$ for the upper right entry and add it to $(a-d)f$
+      for the lower left entry. A final product $(b-d)(h-f)$ supplies the remaining
+      correction for the bottom right entry.

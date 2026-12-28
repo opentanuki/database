@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004053
+name: >-
+  Alternating group squaring on four letters with 27 products by paired contrasts
+slug: alternating-group-algebra-squaring-27-products-n4
+summary: >-
+  Eight products of six pair sums recover two block sums and four auxiliary values,
+  giving 27 products and 97 dyadic gates over every commutative ring.
+algorithm: A003646
+file: alternating-group-algebra-squaring-27-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 97
+    derivation: The 75 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 124
+    derivation: The 27 products and the 97 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 133
+    derivation: >-
+      The 27 products and the 97 additions and subtractions, together with nine
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. Write $A,X,Y$ for the input
+      blocks in cyclic order and $L,B,C$ for the output blocks. Let $R$ move the
+      vector entry at $i$ to $R(i)$, and put $x\coloneqq RX$ and $y\coloneqq R^{-1}Y$.
+      Write $s(z)$ for the sum of a block $z$. For nonzero indices put $p_i(z)\coloneqq
+      z_0+z_i$, $q_i(z)\coloneqq s(z)-p_i(z)$, $h_i(z)\coloneqq p_i(z)-q_i(z)$,
+      and $d_i(z)\coloneqq z_0-z_i$. For distinct nonzero indices $i,j,k$ the identity
+      $h_i(z)=2d_k(z)-h_j(z)$ allows contrasts to be reused. Let $(a,b)$, $(c,d)$,
+      and $(e,f)$ denote the values of $(p_1,q_1)$ on $A,x,y$, respectively. Compute
+      $P\coloneqq ab$, $Q\coloneqq(a-c)(b-d)$, $D\coloneqq(a-e)(b-f)$, $S\coloneqq(a-c-e)(b-d-f)$,
+      and $Z\coloneqq(c+e)(d+f)$. Also compute $I\coloneqq(a-b)(c-d)$ and $J\coloneqq(e-f)^2$.
+      Set $r\coloneqq(a-c)+(b-d)$ and $t\coloneqq(a-e)+(b-f)$, then form $K\coloneqq
+      t(2r-t)$. Put $W\coloneqq 2P+S-Q-D$, $U_2\coloneqq Z-S+I+D$, and $V_2\coloneqq
+      Z-S+I+Q$. By expansion $U_2=ac+bd+ef$, so $N\coloneqq 2(2U_2-I)+J$ equals
+      $2s(A)s(x)+s(y)^2$. Thus $N$ and $N+K$ are the sums of $B$ and $L$, respectively.
+      Put $u\coloneqq d_1(A)(A_2-A_3)$ and $v\coloneqq d_2(A)(A_1-A_3)$. Set $(L_1,L_2,L_3)$
+      initially to $(W-u+2v,P+u,P-u)$, then add $h_i(x)q_i(y)+q_i(x)s(y)$ to $L_i$
+      for $i=2,3$. Use the block sum to get $L_0$. For the two other blocks, let
+      $(g,h)$, $(j,k)$, and $(l,m)$ be the values of $(d_2,d_3)$ on $A,x,y$, respectively.
+      Form $F\coloneqq g(m-h-k)+(l-j)h$, $U\coloneqq U_2+F+(l-g)(m-h)$, and $V\coloneqq
+      V_2+F+(j-g)(k-h)$. These are $B_0$ and $C_0$ with the same sum $\sum_i d_i(A)h_i(x)$
+      subtracted from each, where sums of indexed terms run over nonzero indices.
+      Put $t_i\coloneqq d_i(A)(h_i(x)-h_i(y))$. Then $B_{R^{-1}i}=U+t_i-(d_i(y)-d_i(A))h_i(y)$
+      and $C_{Ri}=V+\sum_j t_j-t_i-(d_i(x)-d_i(A))h_i(x)$. Recover $B_0$ from its
+      block sum and set $C_0\coloneqq B_0+V-U$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004053.lean
+      declaration: Circuits.C004053.correct

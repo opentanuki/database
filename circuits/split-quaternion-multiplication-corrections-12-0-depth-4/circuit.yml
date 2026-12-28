@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006318
+name: >-
+  Split-quaternion multiplication in 4 stages with two parallel corrections
+slug: split-quaternion-multiplication-corrections-12-0-depth-4
+summary: >-
+  Two shared partial sums give a twelve-product formula for split-quaternion multiplication
+  over a commutative ring.
+algorithm: A005737
+file: split-quaternion-multiplication-corrections-12-0-depth-4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 14
+    derivation: Fourteen lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: The twelve products and the fourteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      The twelve products and the fourteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Form two sums or differences of disjoint pairs of coordinates in each input.
+      Pair the first coordinate with the third and the second with the fourth. Share
+      one correction between the first and third outputs and another between the
+      second and fourth. The products form a separate layer between the input and
+      output sums, with no scalar multiplications. The four gates before the products
+      form the linear forms of the decomposition, and the ten gates after them combine
+      the twelve products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006318.lean
+      declaration: Circuits.C006318.correct

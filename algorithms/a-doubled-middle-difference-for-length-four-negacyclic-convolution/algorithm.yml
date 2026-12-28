@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003265
+name: A doubled middle difference for length-four negacyclic convolution
+slug: a-doubled-middle-difference-for-length-four-negacyclic-convolution
+summary: >-
+  Use twice the difference of the middle entries on one input and a half sum on
+  the other to form eight products when two is invertible.
+map: M000311
+tags: [bilinear-complexity]
+parameters:
+  c: -1
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write a and b for the two coefficient lists in ascending degree, and work modulo
+    x^4 + 1. For the first input set u := 2a1 - 2a2, v := a1 - a3, and w := a0 -
+    a2. For the second input set t := b0 + b1 - b2 + b3. The products include (w
+    - u)(b0 - t/2), w(t - 2b3), and (u - v)(b2 - b3). Number the eight products
+    from zero in circuit order, and form h := p7 + p2, j := p1 + p4/2, k := p0 +
+    p3, and m := p5 + h. The four output coefficients are h - k, m - j - p6 - p3,
+    m - p4 + p3, and k - j + p2.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_1 + y_3),\\
+    m_1 &\coloneqq (x_0 + x_2 - 2x_1)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_2 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_3),\\
+    m_2 &\coloneqq (x_0 + x_3 - x_1)y_0,\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq (x_0 - x_2)(y_0 + y_1 - y_2 - y_3),\\
+    m_5 &\coloneqq (x_0 + x_3 - x_2)(y_1 - y_3),\\
+    m_6 &\coloneqq (x_1 + x_3 - 2x_2)(y_2 - y_3),\\
+    m_7 &\coloneqq (x_1 - x_3)(y_0 + y_1),\\
+    z_0 &= m_2 + m_7 - m_0 - m_3,\\
+    z_1 &= m_2 + m_5 + m_7 - m_1 - m_3 - \tfrac{1}{2}m_4 - m_6,\\
+    z_2 &= m_2 + m_3 + m_5 + m_7 - m_4,\\
+    z_3 &= m_0 + m_2 + m_3 - m_1 - \tfrac{1}{2}m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write a and b for the two coefficient lists in ascending degree, and work
+      modulo x^4 + 1. For the first input set u := 2a1 - 2a2, v := a1 - a3, and
+      w := a0 - a2. For the second input set t := b0 + b1 - b2 + b3. The products
+      include (w - u)(b0 - t/2), w(t - 2b3), and (u - v)(b2 - b3). Number the eight
+      products from zero in circuit order, and form h := p7 + p2, j := p1 + p4/2,
+      k := p0 + p3, and m := p5 + h. The four output coefficients are h - k, m -
+      j - p6 - p3, m - p4 + p3, and k - j + p2.

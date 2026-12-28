@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005687
+name: Hyper-dual multiplication with two halvings
+slug: hyper-dual-multiplication-7-products
+summary: >-
+  Halving a difference of cross terms gives the second linear coordinate, which
+  is then reused in the first.
+algorithm: A000434
+file: hyper-dual-multiplication-7-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Ten lines combine two terms, one gate each, three lines combine three terms,
+      two gates each, and one line scales a single term, one gate. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 24
+    derivation: The seven products and the seventeen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      The seven products and the sixteen additions and subtractions, together with
+      two multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Work over a commutative ring in which 2 is invertible, with basis $1,\varepsilon_1,\varepsilon_2,\varepsilon_1\varepsilon_2$.
+      For a coordinate vector $x$, define $u_\pm(x)\coloneqq x_1\pm x_2$. Set $p\coloneqq
+      a_0b_0$, $q_\pm\coloneqq u_\pm(a)u_\pm(b)$, and $P_\pm\coloneqq(a_0+u_\pm(a))(b_0+u_\pm(b))$.
+      Write $d\coloneqq q_+-q_-$. The second linear coordinate is $c_2\coloneqq(P_+-P_--d)/2$,
+      while $P_--q_--p+c_2$ gives the first. The other halving supplies $d/2$ for
+      the mixed output. The eight gates before the products form the linear forms
+      of the decomposition, and the nine gates after them combine the seven products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005687.lean
+      declaration: Circuits.C005687.correct

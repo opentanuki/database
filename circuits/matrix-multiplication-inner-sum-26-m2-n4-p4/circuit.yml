@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006526
+name: >-
+  Two-by-four by four-by-four matrix multiplication with an inner sum and 26 products
+slug: matrix-multiplication-inner-sum-26-m2-n4-p4
+summary: >-
+  Change the four inner coordinates in a cyclic decomposition with 26 products and
+  share the transformed sums.
+algorithm: A005930
+file: matrix-multiplication-inner-sum-26-m2-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 82
+    derivation: 82 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 108
+    derivation: The 26 products and the 82 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 108
+    derivation: >-
+      The 26 products and the 82 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000625
+      locator: >-
+        The decomposition 4x2x4-r26-s001 in verfahren, used for rank_four_two_four_le_26
+  - role: construction
+    derivation: >-
+      Cycle the factors of the four-by-two by two-by-four decomposition. Use integral
+      basis changes and exchange pairs of summands that have a common factor. In
+      the resulting trace pairing let $(A,B,C)$ denote the coefficient matrices
+      of a summand in cyclic order. Let $P$ swap two coordinates, let $Q$ take $(u,v,w,z)$
+      to $(z,u,v+w,w)$, and let $W$ exchange the last two coordinates. Replace the
+      triple by $(PAQ^{\mathsf T},Q^{-\mathsf T}BW^{-1},WCP^{-1})$. Share partial
+      sums to form the left factors with 18 additions, the right factors with 28,
+      and the outputs with 36. The 46 gates before the products form the linear
+      forms of the decomposition, and the 36 gates after them combine the 26 products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006526.lean
+      declaration: Circuits.C006526.correct

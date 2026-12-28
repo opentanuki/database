@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005929
+name: Coppersmith-Winograd tensor with two shifted endpoint products
+slug: coppersmith-winograd-tensors-7-products-n1-q2-3
+summary: >-
+  With tensor power one and parameter two, this circuit uses 7 products and 11 additions
+  or subtractions.
+algorithm: A005377
+file: coppersmith-winograd-tensors-7-products-n1-q2-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 1
+  q: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 11
+    derivation: Eleven lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The seven products and the eleven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      The seven products and the eleven additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the two inputs, numbering the coordinates from zero.
+      For $i=1,2$, put $s_i\coloneqq(-1)^{i+1}$, $p_i\coloneqq a_i(b_0+s_i b_i)$,
+      and $q_i\coloneqq(a_0-s_i a_i)b_i$. Then $p_i+q_i$ gives the corresponding
+      middle coordinate. The first coordinate is the sum of $p_1+(a_3-a_1)b_0$ and
+      $q_2+a_0(b_3-b_2)$. The last coordinate is the independent product $a_0b_0$.
+      The six gates before the products form the linear forms of the decomposition,
+      and the five gates after them combine the seven products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005929.lean
+      declaration: Circuits.C005929.correct

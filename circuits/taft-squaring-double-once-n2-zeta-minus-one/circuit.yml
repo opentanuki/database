@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005168
+name: Taft squaring with one shared doubling
+slug: taft-squaring-double-once-n2-zeta-minus-one
+summary: >-
+  Double the scalar input once and share it among all three cross products.
+algorithm: A002628
+file: taft-squaring-double-once-n2-zeta-minus-one.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 2
+  zeta: -1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: Five lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      One line combines two terms, one gate, and one line scales a single term,
+      one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: The five products and the two gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      The five products and the one addition and subtractions, together with one
+      multiplication by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $1,x,g,gx$ over a field in which 2 is invertible, so the primitive
+      second root is $-1$. For input $(a,b,c,d)$, compute $a^2+c^2$ for the scalar
+      coordinate. Multiply each of $b,c,d$ by $2a$ for the remaining coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005168.lean
+      declaration: Circuits.C005168.correct

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003910
+name: >-
+  Four products with a shared half-difference for a column and its row swap
+slug: >-
+  four-products-with-a-shared-half-difference-for-a-column-and-its-row-swap
+summary: >-
+  Both rows reuse the half-difference of the column entries and the half-sum recovered
+  from it.
+map: M000221
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Assume that $2$ is invertible. Write $(a,b)$ for one row of the first matrix
+    and $(x,y)$ for the entries of the column. Set $t \coloneqq x/2-y/2$ and $s
+    \coloneqq x-t$. The first subtraction uses two coefficients of magnitude one
+    half, and the second subtraction gives the half-sum without further scaling.
+    For each row form $p \coloneqq (a+b)s$ and $q \coloneqq (a-b)t$. Then $p+q$
+    gives $ax+by$, and $p-q$ gives $ay+bx$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(\tfrac{1}{2}y_0 - \tfrac{1}{2}y_1),\\
+    m_2 &\coloneqq (x_2 + x_3)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_1),\\
+    m_3 &\coloneqq (x_2 - x_3)(\tfrac{1}{2}y_0 - \tfrac{1}{2}y_1),\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_2 + m_3,\\
+    z_2 &= m_0 - m_1,\\
+    z_3 &= m_2 - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $2$ is invertible. Write $(a,b)$ for one row of the first matrix
+      and $(x,y)$ for the entries of the column. Set $t \coloneqq x/2-y/2$ and $s
+      \coloneqq x-t$. The first subtraction uses two coefficients of magnitude one
+      half, and the second subtraction gives the half-sum without further scaling.
+      For each row form $p \coloneqq (a+b)s$ and $q \coloneqq (a-b)t$. Then $p+q$
+      gives $ax+by$, and $p-q$ gives $ay+bx$.

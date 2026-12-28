@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003895
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 35 separated products
+slug: matrix-multiplication-two-blocks-35-m3-n3-p4
+summary: >-
+  A seven-product formula handles one square block, and the remaining terms are
+  direct products.
+algorithm: A003495
+file: matrix-multiplication-two-blocks-35-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 35
+    derivation: >-
+      Each of the 35 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 35
+    derivation: 35 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 70
+    derivation: The 35 products and the 35 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 70
+    derivation: >-
+      The 35 products and the 35 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Partition the second input into two consecutive column pairs and use 17 products
+      for the first pair and 18 for the second. Use a seven-product decomposition
+      on the leading two rows, inner coordinates, and columns. Every term outside
+      this block is evaluated directly. The circuit uses 4 additions or subtractions
+      on the first matrix, 4 on the second, and 27 on the products. The eight gates
+      before the products form the linear forms of the decomposition, and the 27
+      gates after them combine the 35 products into the output coordinates. Some
+      partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003895.lean
+      declaration: Circuits.C003895.correct

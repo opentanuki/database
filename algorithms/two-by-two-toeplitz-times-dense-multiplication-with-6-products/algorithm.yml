@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003933
+name: Two-by-two Toeplitz times dense multiplication with 6 products
+slug: two-by-two-toeplitz-times-dense-multiplication-with-6-products
+summary: >-
+  A product involving the common diagonal feeds both entries of each column.
+map: M000218
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+  p: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $d$ for the diagonal of the Toeplitz matrix, $u$ for its upper entry,
+    and $v$ for its lower entry. For a column with entries $x$ and $y$, form $s\coloneqq
+    d(x+y)$. The two entries of the result are $s+(u-d)y$ and $s+(v-d)x$. Both columns
+    reuse the same two differences of matrix coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_0 + y_2),\\
+    m_1 &\coloneqq (x_0 - x_1)y_2,\\
+    m_2 &\coloneqq (x_2 - x_1)y_0,\\
+    m_3 &\coloneqq x_1(y_1 + y_3),\\
+    m_4 &\coloneqq (x_0 - x_1)y_3,\\
+    m_5 &\coloneqq (x_2 - x_1)y_1,\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_3 + m_4,\\
+    z_2 &= m_0 + m_2,\\
+    z_3 &= m_3 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $d$ for the diagonal of the Toeplitz matrix, $u$ for its upper entry,
+      and $v$ for its lower entry. For a column with entries $x$ and $y$, form $s\coloneqq
+      d(x+y)$. The two entries of the result are $s+(u-d)y$ and $s+(v-d)x$. Both
+      columns reuse the same two differences of matrix coefficients.

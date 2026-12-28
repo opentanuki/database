@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003794
+name: >-
+  Two-by-four by four-by-four matrix multiplication with four Winograd blocks
+slug: matrix-multiplication-winograd-blocks-28-m2-n4-p4
+summary: >-
+  Use four Winograd blocks to evaluate the product with 28 separated multiplications.
+algorithm: A003399
+file: matrix-multiplication-winograd-blocks-28-m2-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 52
+    derivation: >-
+      30 lines combine two terms, one gate each, eight lines combine three terms,
+      two gates each, and two lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: The 28 products and the 52 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 80
+    derivation: >-
+      The 28 products and the 52 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001985
+      locator: Section 2, page 3 of arXiv:0707.2347v5
+  - role: construction
+    derivation: >-
+      Partition the inner indices and the output columns into consecutive pairs.
+      This splits the calculation into four products of two-by-two blocks. Use the
+      seven-product Winograd formula on each pair of blocks. Share the transformed
+      left entries across the two column pairs that use them. Where two Winograd
+      products contribute to the same columns, combine matching terms before completing
+      the output sums. The 24 gates before the products form the linear forms of
+      the decomposition, and the 28 gates after them combine the 28 products into
+      the output coordinates. Some partial sums of products enter more than one
+      coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003794.lean
+      declaration: Circuits.C003794.correct

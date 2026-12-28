@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004095
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 31 products and
+  69 additions or subtractions
+slug: matrix-multiplication-overlapping-forms-31-m3-n3-p4
+summary: >-
+  Two rectangular decompositions share eight nontrivial linear forms of the first
+  matrix.
+algorithm: A003685
+file: matrix-multiplication-overlapping-forms-31-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      Each of the 31 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 69
+    derivation: 69 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 100
+    derivation: The 31 products and the 69 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 100
+    derivation: >-
+      The 31 products and the 69 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Partition the second matrix into consecutive pairs of columns and use 15 products
+      for the first pair and 16 for the second. Choose integral bases for the second
+      decomposition so that eight of its nine nontrivial forms of the first input
+      also occur among the 13 forms of the first decomposition, up to sign. Fourteen
+      additions or subtractions then prepare the first matrix. The second input
+      needs 18 more, and the output combinations need 37. The 32 gates before the
+      products form the linear forms of the decomposition, and the 37 gates after
+      them combine the 31 products into the output coordinates. Some partial sums
+      of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004095.lean
+      declaration: Circuits.C004095.correct

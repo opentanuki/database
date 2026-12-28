@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004768
+name: Taft commutator from two minors
+slug: taft-commutator-paired-minors-n2-zeta-minus-one
+summary: Take two determinants of order two and double each determinant once.
+algorithm: A002766
+file: taft-commutator-paired-minors-n2-zeta-minus-one.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  zeta: -1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Four lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Three lines combine two terms, one gate each, and two lines scale a single
+      term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 9
+    derivation: The four products and the five gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      The four products and the three additions and subtractions, together with
+      two multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $1,x,g,gx$ over a field in which 2 is invertible, so the primitive
+      second root is $-1$. Write the inputs as $(a,b,c,d)$ and $(e,f,h,k)$. The
+      scalar and group coordinates vanish. The coefficients of $x$ and $gx$ are
+      twice the minors $ck-dh$ and $cf-bh$, respectively. Each product multiplies
+      a coordinate of each input, and the five gates after the products combine
+      them into the output coordinates. Some partial sums of products enter more
+      than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004768.lean
+      declaration: Circuits.C004768.correct

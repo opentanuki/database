@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004064
+name: >-
+  Alternating group multiplication on four letters by a cyclic convolution and a
+  23-product matrix formula
+slug: alternating-group-algebra-multiplication-28-products-n4
+summary: >-
+  When two is invertible, the separated formula uses 28 products and 131 dyadic
+  gates by splitting the three cosets into characters.
+algorithm: A003655
+file: alternating-group-algebra-multiplication-28-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 131
+    derivation: >-
+      129 lines combine two terms, one gate each, and one line combines three terms,
+      two gates. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 159
+    derivation: The 28 products and the 131 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 183
+    derivation: >-
+      The 28 products and the 131 additions and subtractions, together with 24 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. Use the character table $H$
+      with first row constant and row $i+1$ positive at $0$ and $i+1$, for $i$ modulo
+      three. For the first input set $x_k\coloneqq(Ha_k)_0/2$ and $X_{i,i-k}\coloneqq(Ha_k)_{i+1}/2$,
+      taking matrix indices modulo three. Define $y$ and $Y$ in the same way for
+      the second input. Under the group law $(v,k)(w,l)=(v+R^kw,k+l)$ the constant
+      characters give cyclic convolution of $x,y$, while the other characters give
+      the matrix product $Z\coloneqq XY$. For triples $x,y$ set $p_i\coloneqq(x_{i+1}-x_{i+2})(y_{i+1}-y_{i+2})$
+      and $t\coloneqq x_2(y_0-y_2+y_1)+(x_0+x_1)y_2$. The cyclic product is $(t+p_1,t+p_1+p_0-p_2,t+p_0)$.
+      Compute $Z$ with the cyclic rotation of the 23-product cn122 decomposition
+      from Appendix A of Sidebottom, as in algorithm A002979. The input forms take
+      14 and 13 additions or subtractions, respectively, and the outputs take 28.
+      Let $z$ denote the cyclic product. To recover block $k$, apply $H$ to the
+      vector starting with $z_k$ and followed by $Z_{i,i-k}$ in order of increasing
+      $i$. The 77 gates before the products form the linear forms of the decomposition,
+      and the 54 gates after them combine the 28 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004064.lean
+      declaration: Circuits.C004064.correct

@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003899
+name: Tridiagonal matrix multiplication of order two with seven products
+slug: tridiagonal-matrix-multiplication-of-order-two-with-seven-products
+summary: >-
+  Every matrix of order two is tridiagonal, so the Strassen-Winograd formula applies
+  to the full set of entries.
+map: M001111
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Form four sums or differences in each matrix and multiply seven pairs of linear
+    forms. Reusing three sums of products leaves seven additions or subtractions
+    for the output stage.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_2,\\
+    m_2 &\coloneqq (x_0 + x_1 - x_2 - x_3)y_3,\\
+    m_3 &\coloneqq x_3(y_0 + y_3 - y_1 - y_2),\\
+    m_4 &\coloneqq (x_2 + x_3)(y_1 - y_0),\\
+    m_5 &\coloneqq (x_2 + x_3 - x_0)(y_0 + y_3 - y_1),\\
+    m_6 &\coloneqq (x_0 - x_2)(y_3 - y_1),\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_0 + m_2 + m_4 + m_5,\\
+    z_2 &= m_0 + m_5 + m_6 - m_3,\\
+    z_3 &= m_0 + m_4 + m_5 + m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Form four sums or differences in each matrix and multiply seven pairs of linear
+      forms. Reusing three sums of products leaves seven additions or subtractions
+      for the output stage.

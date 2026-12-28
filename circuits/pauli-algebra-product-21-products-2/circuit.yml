@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003697
+name: Pauli algebra multiplication with 21 products and 76 gates
+slug: pauli-algebra-product-21-products-2
+summary: >-
+  Two changes of matrix basis and a choice of argument order in each complex term
+  expose common linear forms.
+algorithm: A003306
+file: pauli-algebra-product-21-products-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 76
+    derivation: The 64 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 97
+    derivation: The 21 products and the 76 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 124
+    derivation: >-
+      The 21 products and the 76 additions and subtractions, together with 27 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with increasing subscripts denoting
+      ordered products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},-e_{13},e_{23},-e_{123},e_{3},e_{2},e_{1})$.
+      The first three nonscalar units satisfy the quaternion relations, and $h$
+      is a central square root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,-i,-hj,hk,-h,hi,-j,k)$.
+      Then $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis the Pauli algebra is
+      a split quaternion algebra over $R[H]$. For coordinates $(x,y,z,w)$ on $(1,I,J,K)$,
+      set $M(x,y,z,w)\coloneqq\begin{pmatrix}x+z&w-y\\w+y&x-z\end{pmatrix}$. Let
+      $P\coloneqq\begin{pmatrix}0&1\\-1&1\end{pmatrix}$ and $Q\coloneqq\begin{pmatrix}0&1\\-1&0\end{pmatrix}$.
+      For inputs $a,b$, apply a seven-product matrix formula to $P M(a) Q^{-1}$
+      and $Q M(b) P^{-1}$. The resulting matrix is $P M(ab) P^{-1}$. Pair each complex
+      product with its output form. For each trilinear term, choose an order of
+      the three factors and compute the real part of their product with three products
+      over $R$. Reuse the resulting sums and differences, then transpose the computation
+      of the output forms to recover the eight coordinates. The 42 gates before
+      the products form the linear forms of the decomposition, and the 34 gates
+      after them combine the 21 products into the output coordinates. Some partial
+      sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003697.lean
+      declaration: Circuits.C003697.correct

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A005793
+name: >-
+  Two-point transformation monoid product with five products and one halving
+slug: >-
+  two-point-transformation-monoid-product-with-five-products-and-one-halving
+summary: >-
+  The middle two coordinates are shared with the outer outputs, so only one sum
+  needs a factor of one half.
+map: M000546
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Use the transformations $11,12,21,22$ in that order, where each pair lists the
+    two images. Write the input coefficients as $(a,b,c,d)$ and $(e,f,g,h)$, respectively.
+    Let $T\coloneqq e+f+g+h$, $P\coloneqq(b+c)(f+g)$, and $Q\coloneqq(b-c)(f-g)$.
+    Add $P$ and $Q$ first, then halve their sum to get the second coordinate. Subtract
+    the second coordinate from $P$ to recover the third. To get the outer coordinates,
+    adjust $(a+b)T$ and $(c+d)T$ by opposite contributions of $(b-c)(g+h)$ and subtract
+    the corresponding permutation coordinates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_2 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_3 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_4 &\coloneqq (x_1 - x_2)(y_2 + y_3),\\
+    z_0 &= m_0 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3 - m_4,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3,\\
+    z_2 &= \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3,\\
+    z_3 &= m_1 + \tfrac{1}{2}m_3 + m_4 - \tfrac{1}{2}m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the transformations $11,12,21,22$ in that order, where each pair lists
+      the two images. Write the input coefficients as $(a,b,c,d)$ and $(e,f,g,h)$,
+      respectively. Let $T\coloneqq e+f+g+h$, $P\coloneqq(b+c)(f+g)$, and $Q\coloneqq(b-c)(f-g)$.
+      Add $P$ and $Q$ first, then halve their sum to get the second coordinate.
+      Subtract the second coordinate from $P$ to recover the third. To get the outer
+      coordinates, adjust $(a+b)T$ and $(c+d)T$ by opposite contributions of $(b-c)(g+h)$
+      and subtract the corresponding permutation coordinates.

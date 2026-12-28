@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004204
+name: Dihedral multiplication at order two by halving one character sum
+slug: dihedral-group-algebra-multiplication-2-products-n1
+summary: >-
+  Form the two normalized sign characters of one factor from a single half-sum and
+  a subtraction.
+algorithm: A003789
+file: dihedral-group-algebra-multiplication-2-products-n1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Two lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines combine two terms, one gate each. Every weight is among $\pm 1$,
+      $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 8
+    derivation: The two products and the six gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      The two products and the six additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $s$ be the reflection, and assume that $2$ is invertible. For the inputs
+      $a_0+a_1s$ and $b_0+b_1s$, set $u\coloneqq (b_0+b_1)/2$ and $v\coloneqq b_0-u$.
+      Thus $u$ and $v$ are the half-sum and half-difference of the second pair.
+      The sum and difference of $(a_0+a_1)u$ and $(a_0-a_1)v$ recover the two coefficients
+      in the basis $(1,s)$. The four gates before the products form the linear forms
+      of the decomposition, and the two gates after them combine the two products
+      into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004204.lean
+      declaration: Circuits.C004204.correct

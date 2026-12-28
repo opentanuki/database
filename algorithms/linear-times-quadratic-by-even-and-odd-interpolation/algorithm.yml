@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003155
+name: Linear times quadratic by even and odd interpolation
+slug: linear-times-quadratic-by-even-and-odd-interpolation
+summary: >-
+  Compute the two extreme coefficients directly, and use evaluations at both signs
+  of one to recover the middle coefficients.
+map: M001463
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 3
+  r: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the inputs as $a(X)\coloneqq a_0+a_1X$ and $b(X)\coloneqq b_0+b_1X+b_2X^2$,
+    and let $c_j$ denote the coefficient of $X^j$ in their product. The extreme
+    coefficients are $c_0=a_0b_0$ and $c_3=a_1b_2$. The other two products are $p_+\coloneqq
+    a(1)b(1)$ and $p_-\coloneqq a(-1)b(-1)$, so the evaluations of $b$ share the
+    sum $b_0+b_2$. When 2 is invertible, the odd and even parts give $c_1=(p_+-p_-)/2-c_3$
+    and $c_2=(p_++p_-)/2-c_0$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1\,y_2,\\
+    m_1 &\coloneqq (x_0 - x_1)(y_0 + y_2 - y_1),\\
+    m_2 &\coloneqq x_0\,y_0,\\
+    m_3 &\coloneqq (x_0 + x_1)(y_0 + y_1 + y_2),\\
+    z_0 &= m_2,\\
+    z_1 &= \tfrac{1}{2}m_3 - m_0 - \tfrac{1}{2}m_1,\\
+    z_2 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_3 - m_2,\\
+    z_3 &= m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $a(X)\coloneqq a_0+a_1X$ and $b(X)\coloneqq b_0+b_1X+b_2X^2$,
+      and let $c_j$ denote the coefficient of $X^j$ in their product. The extreme
+      coefficients are $c_0=a_0b_0$ and $c_3=a_1b_2$. The other two products are
+      $p_+\coloneqq a(1)b(1)$ and $p_-\coloneqq a(-1)b(-1)$, so the evaluations
+      of $b$ share the sum $b_0+b_2$. When 2 is invertible, the odd and even parts
+      give $c_1=(p_+-p_-)/2-c_3$ and $c_2=(p_++p_-)/2-c_0$.

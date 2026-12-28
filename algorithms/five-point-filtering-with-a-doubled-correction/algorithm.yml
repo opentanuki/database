@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003748
+name: Five-point filtering with a doubled correction
+slug: five-point-filtering-with-a-doubled-correction
+summary: >-
+  Evaluate the taps at zero, minus one, one, two, and infinity, and reuse the doubled
+  product at two in the output transform.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  r: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Suppose that six is invertible, and regard the three taps as the coefficients
+    of a quadratic in increasing degree. Apply transposed interpolation at the five
+    indicated points to the samples. Write p and q for the resulting products at
+    minus one and one, and write r for the product at two with its sign reversed.
+    Form j := q - 2r and z := p + j. The middle output is j - p, while the outer
+    outputs add z + r and z - 2r to the products at zero and infinity, respectively.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + \tfrac{1}{2}y_3 - \tfrac{1}{2}y_1 - y_2),\\
+    m_1 &\coloneqq x_2(2y_1 + y_4 - y_2 - 2y_3),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1)(\tfrac{1}{2}y_2 - \tfrac{1}{3}y_1 - \tfrac{1}{6}y_3),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2)(y_1 + \tfrac{1}{2}y_2 - \tfrac{1}{2}y_3),\\
+    m_4 &\coloneqq (x_0 + 2x_1 + 4x_2)(\tfrac{1}{6}y_1 - \tfrac{1}{6}y_3),\\
+    z_0 &= m_0 + m_2 + m_3 - m_4,\\
+    z_1 &= m_3 - m_2 - 2m_4,\\
+    z_2 &= m_1 + m_2 + m_3 - 4m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Suppose that six is invertible, and regard the three taps as the coefficients
+      of a quadratic in increasing degree. Apply transposed interpolation at the
+      five indicated points to the samples. Write p and q for the resulting products
+      at minus one and one, and write r for the product at two with its sign reversed.
+      Form j := q - 2r and z := p + j. The middle output is j - p, while the outer
+      outputs add z + r and z - 2r to the products at zero and infinity, respectively.

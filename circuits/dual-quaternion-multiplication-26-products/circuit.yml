@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003527
+name: Dual quaternion multiplication with paired nine-product formulas
+slug: dual-quaternion-multiplication-26-products
+summary: >-
+  Two nine-product quaternion multiplications share their left factors, and an eight-product
+  formula supplies the remaining term.
+algorithm: A003144
+file: dual-quaternion-multiplication-26-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 57
+    derivation: The 44 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 83
+    derivation: The 26 products and the 57 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 95
+    derivation: >-
+      The 26 products and the 57 additions and subtractions, together with twelve
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $\varepsilon$ be central with $\varepsilon^2=0$, and write the inputs
+      as $p+\varepsilon u$ and $r+\varepsilon v$. The ordinary part is $pr$, and
+      the dual part is $pv+ur$. Use related nine-product formulas for $pr$ and $pv$,
+      so their linear forms in $p$ need only six additions in all. A separate eight-product
+      formula for $ur$ reuses forms in $r$ and combines its products with those
+      of $pv$ before recovering the four dual coordinates. Preparing the two inputs
+      takes thirteen additions each, and forming the outputs takes another thirty-one.
+      The 26 gates before the products form the linear forms of the decomposition,
+      and the 31 gates after them combine the 26 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003527.lean
+      declaration: Circuits.C003527.correct

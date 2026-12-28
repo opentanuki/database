@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004296
+name: >-
+  Two-by-three times three-by-five matrix multiplication with 25 products by reusing
+  two shifted pairs
+slug: matrix-multiplication-two-pairs-25-m2-n3-p5
+summary: >-
+  The circuit computes ten entries with 25 products and 66 additions or subtractions.
+algorithm: A003878
+file: matrix-multiplication-two-pairs-25-m2-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 66
+    derivation: 66 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 91
+    derivation: The 25 products and the 66 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 91
+    derivation: >-
+      The 25 products and the 66 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: arXiv:1904.07683v2, Theorem 3, Case 2, p. 6, first four columns
+  - role: construction
+    derivation: >-
+      Use the first two indices for the fourth column and the first and third indices
+      for the fifth. Compute each remaining contribution by a direct product. Five
+      correction products serve both rows, and each row uses ten further products.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004296.lean
+      declaration: Circuits.C004296.correct

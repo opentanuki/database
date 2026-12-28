@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003663
+name: Pauli multiplication with 29 integral products and 64 gates
+slug: pauli-algebra-product-29-products
+summary: >-
+  Exchanging linear forms between terms with a common factor permits a shorter addition
+  schedule.
+algorithm: A003273
+file: pauli-algebra-product-29-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      Each of the 29 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      38 lines combine two terms, one gate each, seven lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 93
+    derivation: The 29 products and the 64 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 95
+    derivation: >-
+      The 29 products and the 64 additions and subtractions, together with two multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ denote the Pauli generators, with increasing subscripts
+      denoting ordered products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,e_{12},e_{1},-e_{2},-e_{123},e_{3},-e_{23},-e_{13})$.
+      Then $i^2=-1$, $j^2=1$, $ij=k=-ji$, and $h$ is central with $h^2=-1$. Start
+      from an eight-product formula for the split quaternion algebra on $(1,i,j,k)$.
+      Expand each central multiplication into real coordinate products. When two
+      terms of the resulting trilinear form share one factor, add or subtract the
+      second factors and compensate with the opposite operation on the third factors.
+      Share the resulting sums, then transpose the computation on the third argument
+      to obtain the output coordinates. The 30 gates before the products form the
+      linear forms of the decomposition, and the 34 gates after them combine the
+      29 products into the output coordinates. Some partial sums of products enter
+      more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003663.lean
+      declaration: Circuits.C003663.correct

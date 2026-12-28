@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005615
+name: >-
+  Dihedral multiplication at order four by two character values and a quotient
+slug: dihedral-group-algebra-multiplication-5-products-n2-3
+summary: >-
+  Use three products in the quotient by the reflection and evaluate two half-scaled
+  sign characters for the remaining coefficients.
+algorithm: A005091
+file: dihedral-group-algebra-multiplication-5-products-n2-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Nineteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 24
+    derivation: The five products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      The five products and the nineteen additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $2$ is invertible, and take the basis $(1,r,s,rs)$ for the rotation
+      $r$ and the reflection $s$. Given coordinates $(a,b,c,d)$, put $p\coloneqq
+      a+c$, $q\coloneqq b+d$, $t\coloneqq p+q$, and $h\coloneqq a-t/2$. Form the
+      two scaled character values $u\coloneqq h+b$ and $v\coloneqq h+d$. Let $P,Q,J,K,L$
+      denote the five products of corresponding values of $p,q,t,u,v$ on the two
+      inputs. Set $S\coloneqq P+Q$, $w\coloneqq S/2-K-L$, and $D\coloneqq J/2-w$.
+      The result is $(S-w,D-2L,w,D-2K)$. The twelve gates before the products form
+      the linear forms of the decomposition, and the seven gates after them combine
+      the five products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005615.lean
+      declaration: Circuits.C005615.correct

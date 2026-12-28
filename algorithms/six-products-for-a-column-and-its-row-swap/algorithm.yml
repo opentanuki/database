@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003919
+name: Six products for a column and its row swap
+slug: six-products-for-a-column-and-its-row-swap
+summary: One sum of column entries serves both matrix rows.
+map: M000221
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $(a,b)$ for a matrix row and $(x,y)$ for the input column. The two requested
+    entries are $ax+by$ and $ay+bx$. For each row, subtract $ax+by$ from $(a+b)(x+y)$
+    to get $ay+bx$. The two instances share the sum $x+y$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq x_0\,y_0,\\
+    m_2 &\coloneqq x_1\,y_1,\\
+    m_3 &\coloneqq (x_2 + x_3)(y_0 + y_1),\\
+    m_4 &\coloneqq x_2\,y_0,\\
+    m_5 &\coloneqq x_3\,y_1,\\
+    z_0 &= m_1 + m_2,\\
+    z_1 &= m_4 + m_5,\\
+    z_2 &= m_0 - m_1 - m_2,\\
+    z_3 &= m_3 - m_4 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $(a,b)$ for a matrix row and $(x,y)$ for the input column. The two requested
+      entries are $ax+by$ and $ay+bx$. For each row, subtract $ax+by$ from $(a+b)(x+y)$
+      to get $ay+bx$. The two instances share the sum $x+y$.

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004291
+name: Biquaternion squaring with 14 products and 27 gates
+slug: biquaternion-squaring-14-products-4
+summary: >-
+  A common product enters both coordinates of a difference of squares, and its factors
+  reuse differences from the vector coefficients.
+algorithm: A003873
+file: biquaternion-squaring-14-products-4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 14
+    derivation: Fourteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      21 lines combine two terms, one gate each, and two lines combine four terms,
+      three gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: The fourteen products and the 27 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 55
+    derivation: >-
+      The fourteen products and the 27 additions and subtractions, together with
+      fourteen multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $i,j,k$ be the quaternion units, and let $h$ denote the central square
+      root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,-i,-hj,hk,-h,hi,-j,k)$.
+      Then $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis a biquaternion is a
+      split quaternion over $R[H]$. Write the input as $W+XI+YJ+ZK$ over the central
+      algebra. Compute $2WX$, $2WY$, and $2WZ$ with three products each. Use $(W-Y)^2+2WY$
+      to recover $W^2+Y^2$. To obtain the remaining scalar contribution $Z^2-X^2$,
+      set $s+Hu\coloneqq Z-X$ and $t+Hv\coloneqq Z+X$. The component differences
+      already used for the vector coefficients give $s-u$ and $t-v$ by one subtraction
+      and one addition. With $p\coloneqq u(t-v)$, the two coordinates of the contribution
+      are $p+(s-u)t$ and $p+(s+u)v$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004291.lean
+      declaration: Circuits.C004291.correct

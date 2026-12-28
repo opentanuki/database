@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006313
+name: Four-layer two-block upper triangular product with shifted pairs
+slug: two-block-upper-triangular-matrix-multiplication-13-products-a1-b2-3
+summary: >-
+  Accumulate the two scalar contributions alongside the shifted product in the top
+  row, so all output coordinates are available after four layers.
+algorithm: A002640
+file: two-block-upper-triangular-matrix-multiplication-13-products-a1-b2-3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  a: 1
+  b: 2
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 13
+    derivation: Thirteen lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 24
+    derivation: 24 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 37
+    derivation: The thirteen products and the 24 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 37
+    derivation: >-
+      The thirteen products and the 24 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: Theorem 2, Section 2.2, pp. 4-5 of the preprint arXiv:1904.07683
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ be block upper triangular matrices with diagonal blocks of
+      sizes one and two over a commutative ring. Write $(e,f)$ and $(g,h)$ for the
+      rows of the lower right block of $B$, and let $(d,x,y)$ be the first row of
+      $A$. Set $p\coloneqq x-g$ and $q\coloneqq y-f$. For the final two entries
+      $u$ and $v$ in the first row of $B$, compute $du+fg$ and $dv+fg$ alongside
+      $pq$. Subtract $pq$ from each sum before adding $x(q+e)$ and $y(p+h)$ respectively.
+      In the two lower rows the difference of the corresponding shifted product
+      and $fg$ serves both columns.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006313.lean
+      declaration: Circuits.C006313.correct

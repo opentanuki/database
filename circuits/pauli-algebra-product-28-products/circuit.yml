@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004202
+name: Pauli algebra multiplication with 28 integral products and 67 gates
+slug: pauli-algebra-product-28-products
+summary: >-
+  Choosing the order of three factors separately in each trilinear term reduces
+  the number of additions in a split-quaternion product.
+algorithm: A003787
+file: pauli-algebra-product-28-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 67
+    derivation: >-
+      47 lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and four lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 95
+    derivation: The 28 products and the 67 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      The 28 products and the 67 additions and subtractions, together with one multiplication
+      by constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $e_1,e_2,e_3$ be the Pauli generators, with increasing subscripts denoting
+      ordered products. Set $(1,i,j,k,h,hi,hj,hk)\coloneqq(1,-e_{12},-e_{23},e_{13},e_{123},e_{3},e_{1},e_{2})$.
+      The first three nonscalar units satisfy the quaternion relations, and $h$
+      is a central square root of $-1$. Set $(1,I,J,K,H,HI,HJ,HK)\coloneqq(1,i,-hj,-hk,h,hi,j,k)$.
+      Then $I^2=-1$, $J^2=1$, and $IJ=K=-JI$. In this basis the Pauli algebra is
+      a split quaternion algebra over $R[H]$. Use an eight-product split-quaternion
+      formula. Expand 4 products directly with four scalar multiplications each.
+      Pair each remaining product with its output form to obtain a trilinear term.
+      For $x=a+Hb$, $y=c+Hd$, and $z=e+Hf$, the real part of $xyz$ equals $b(c-d)(e-f)+(a-b)ce-(a+b)df$.
+      Choose the order of the three arguments separately for each term. Share sums
+      and differences in each argument, and transpose the computation of the output
+      forms to recover the eight coordinates. The 34 gates before the products form
+      the linear forms of the decomposition, and the 33 gates after them combine
+      the 28 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004202.lean
+      declaration: Circuits.C004202.correct

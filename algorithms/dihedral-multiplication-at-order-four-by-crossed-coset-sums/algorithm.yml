@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004966
+name: Dihedral multiplication at order four by crossed coset sums
+slug: dihedral-multiplication-at-order-four-by-crossed-coset-sums
+summary: >-
+  Combine two pairs of coset sums on the right and subtract a common signed form
+  times one right coefficient in each output.
+map: M001007
+tags: [bilinear-complexity]
+parameters:
+  N: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as $(a,b,c,d)$ and $(A,B,C,D)$ in the basis $(1,r,s,rs)$ for
+    the rotation $r$ and reflection $s$. Set $x\coloneqq a-b$, $y\coloneqq d-c$,
+    $z\coloneqq x-y$, $u\coloneqq A+B$, and $v\coloneqq C+D$. Compute $L\coloneqq
+    bu+cv$, $H\coloneqq bv+cu$, $P\coloneqq x(A+D)$, and $Q\coloneqq x(B+C)$. The
+    outputs are $L+P-zD$, $L+Q-zC$, $H+Q-zB$, and $H+P-zA$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_0 + y_1),\\
+    m_1 &\coloneqq x_2(y_2 + y_3),\\
+    m_2 &\coloneqq x_1(y_2 + y_3),\\
+    m_3 &\coloneqq x_2(y_0 + y_1),\\
+    m_4 &\coloneqq (x_0 - x_1)(y_0 + y_3),\\
+    m_5 &\coloneqq (x_0 - x_1)(y_1 + y_2),\\
+    m_6 &\coloneqq (x_0 + x_2 - x_1 - x_3)y_3,\\
+    m_7 &\coloneqq (x_0 + x_2 - x_1 - x_3)y_2,\\
+    m_8 &\coloneqq (x_0 + x_2 - x_1 - x_3)y_1,\\
+    m_9 &\coloneqq (x_0 + x_2 - x_1 - x_3)y_0,\\
+    z_0 &= m_0 + m_1 + m_4 - m_6,\\
+    z_1 &= m_0 + m_1 + m_5 - m_7,\\
+    z_2 &= m_2 + m_3 + m_5 - m_8,\\
+    z_3 &= m_2 + m_3 + m_4 - m_9\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(a,b,c,d)$ and $(A,B,C,D)$ in the basis $(1,r,s,rs)$
+      for the rotation $r$ and reflection $s$. Set $x\coloneqq a-b$, $y\coloneqq
+      d-c$, $z\coloneqq x-y$, $u\coloneqq A+B$, and $v\coloneqq C+D$. Compute $L\coloneqq
+      bu+cv$, $H\coloneqq bv+cu$, $P\coloneqq x(A+D)$, and $Q\coloneqq x(B+C)$.
+      The outputs are $L+P-zD$, $L+Q-zC$, $H+Q-zB$, and $H+P-zA$.

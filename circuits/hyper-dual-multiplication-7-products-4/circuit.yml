@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C006332
+name: Hyper-dual multiplication by sharing two differences
+slug: hyper-dual-multiplication-7-products-4
+summary: >-
+  A shared difference supplies the mixed coefficient, and one linear output determines
+  the other.
+algorithm: A000434
+file: hyper-dual-multiplication-7-products-4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Twelve lines combine two terms, one gate each, and two lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: The seven products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      The seven products and the sixteen additions and subtractions, together with
+      three multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $1,\varepsilon_1,\varepsilon_2,\varepsilon_1\varepsilon_2$ and
+      assume 2 is invertible. For a coordinate vector $x$, write $u_\pm(x)\coloneqq
+      x_1\pm x_2$. Define $p\coloneqq a_0b_0$, $q_\pm\coloneqq u_\pm(a)u_\pm(b)$,
+      and $P_\pm\coloneqq (a_0+u_\pm(a))(b_0+u_\pm(b))$. The difference $q_+-q_-$
+      is twice the contribution of the linear coordinates to the mixed output. Subtract
+      it from $P_+-P_-$ and halve the result to recover $c_2$. Then $P_{-}-q_{-}+c_2-p$
+      gives $c_1$. The eight gates before the products form the linear forms of
+      the decomposition, and the eight gates after them combine the seven products
+      into the output coordinates. Some partial sums of products enter more than
+      one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C006332.lean
+      declaration: Circuits.C006332.correct

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003244
+name: Nine products in three triples for length-four negacyclic convolution
+slug: nine-products-in-three-triples-for-length-four-negacyclic-convolution
+summary: >-
+  Arrange three triples of integer linear forms so that two partial sums each contribute
+  to two coefficients.
+map: M000311
+tags: [bilinear-complexity]
+parameters:
+  c: -1
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Reduce the product modulo x^4 + 1, and write a and b for the two coefficient
+    lists in ascending degree. Set s := a0 + a1 and t := a2 + a3, and group the
+    first factors into the triples (a0, a2, a0 - a2), (a1, a3, a1 - a3), and (s
+    + t, s - t, s). For the second input set d := b0 - b1, e := b0 + b3, f := d
+    + b2 - b3, and g := e - b1 - b2. Use (f, g, d), (g + 2b2, 2b0 - f, e), and (b0,
+    b2, b0 - b2) as the corresponding second factors. Number the componentwise products
+    from zero, and set h := p6 - p8 and k := p7 + p8. The four coefficients are
+    k - p4 - p5, k - p1 - p2, h - p3 + p5, and h - p0 + p2.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + y_2 - y_1 - y_3),\\
+    m_1 &\coloneqq x_2(y_0 + y_3 - y_1 - y_2),\\
+    m_2 &\coloneqq (x_0 - x_2)(y_0 - y_1),\\
+    m_3 &\coloneqq x_1(y_0 + y_2 + y_3 - y_1),\\
+    m_4 &\coloneqq x_3(y_0 + y_1 + y_3 - y_2),\\
+    m_5 &\coloneqq (x_1 - x_3)(y_0 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_2 + x_3)y_0,\\
+    m_7 &\coloneqq (x_0 + x_1 - x_2 - x_3)y_2,\\
+    m_8 &\coloneqq (x_0 + x_1)(y_0 - y_2),\\
+    z_0 &= m_7 + m_8 - m_4 - m_5,\\
+    z_1 &= m_7 + m_8 - m_1 - m_2,\\
+    z_2 &= m_5 + m_6 - m_3 - m_8,\\
+    z_3 &= m_2 + m_6 - m_0 - m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Reduce the product modulo x^4 + 1, and write a and b for the two coefficient
+      lists in ascending degree. Set s := a0 + a1 and t := a2 + a3, and group the
+      first factors into the triples (a0, a2, a0 - a2), (a1, a3, a1 - a3), and (s
+      + t, s - t, s). For the second input set d := b0 - b1, e := b0 + b3, f :=
+      d + b2 - b3, and g := e - b1 - b2. Use (f, g, d), (g + 2b2, 2b0 - f, e), and
+      (b0, b2, b0 - b2) as the corresponding second factors. Number the componentwise
+      products from zero, and set h := p6 - p8 and k := p7 + p8. The four coefficients
+      are k - p4 - p5, k - p1 - p2, h - p3 + p5, and h - p0 + p2.

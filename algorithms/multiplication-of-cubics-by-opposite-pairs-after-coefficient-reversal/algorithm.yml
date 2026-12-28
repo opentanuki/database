@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003566
+name: Multiplication of cubics by opposite pairs after coefficient reversal
+slug: multiplication-of-cubics-by-opposite-pairs-after-coefficient-reversal
+summary: >-
+  Combine evaluations of the reversed cubics at opposite points and share a sum
+  in the remaining evaluation at one half.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 30}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Assume that $30$ is invertible. Reverse the order of the coefficients of each
+    cubic and call the transformed inputs $a(t)$ and $b(t)$. Evaluate their product
+    at zero, infinity, $\pm1$, $\pm2$, and one half. For coefficients $a_i$ of the
+    transformed input, put $E\coloneqq a_0+a_2$. Reuse the evaluation at one and
+    $E$ to form $8a(1/2)=3(2a_0+a_1)+E+a(1)$, and do the same for $b$. Interpolate
+    the even degrees from the paired sums and endpoint coefficients. Use the paired
+    differences and the product of the two scaled evaluations at one half for the
+    odd degrees, then reverse the seven recovered coefficients. For the transformed
+    product $C(t)\coloneqq a(t)b(t)$, the two odd interpolation steps share the
+    adjusted value $C(2)-8(C(1)-C(-1))$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_3,\\
+    m_1 &\coloneqq x_0\,y_0,\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_3 - x_0 - x_2)(y_1 + y_3 - y_0 - y_2),\\
+    m_4 &\coloneqq (8x_0 + 4x_1 + 2x_2 + x_3)(8y_0 + 4y_1 + 2y_2 + y_3),\\
+    m_5 &\coloneqq (4x_1 + x_3 - 8x_0 - 2x_2)(4y_1 + y_3 - 8y_0 - 2y_2),\\
+    m_6 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3)(y_0 + 2y_1 + 4y_2 + 8y_3),\\
+    z_0 &= m_1,\\
+    z_1 &= \tfrac{1}{9}m_3 + \tfrac{1}{36}m_4 + \tfrac{1}{90}m_6 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{3}m_2 - \tfrac{1}{60}m_5,\\
+    z_2 &= \tfrac{1}{4}m_0 + \tfrac{1}{24}m_4 + \tfrac{1}{24}m_5 - 5m_1 - \tfrac{1}{6}m_2 - \tfrac{1}{6}m_3,\\
+    z_3 &= \tfrac{5}{2}m_0 + \tfrac{5}{2}m_1 + \tfrac{3}{2}m_2 - \tfrac{7}{18}m_3 - \tfrac{1}{18}m_4 - \tfrac{1}{18}m_6,\\
+    z_4 &= 4m_1 + \tfrac{2}{3}m_2 + \tfrac{2}{3}m_3 - \tfrac{5}{4}m_0 - \tfrac{1}{24}m_4 - \tfrac{1}{24}m_5,\\
+    z_5 &= \tfrac{1}{36}m_4 + \tfrac{1}{60}m_5 + \tfrac{2}{45}m_6 - 2m_0 - 2m_1 - \tfrac{2}{3}m_2 - \tfrac{2}{9}m_3,\\
+    z_6 &= m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Assume that $30$ is invertible. Reverse the order of the coefficients of each
+      cubic and call the transformed inputs $a(t)$ and $b(t)$. Evaluate their product
+      at zero, infinity, $\pm1$, $\pm2$, and one half. For coefficients $a_i$ of
+      the transformed input, put $E\coloneqq a_0+a_2$. Reuse the evaluation at one
+      and $E$ to form $8a(1/2)=3(2a_0+a_1)+E+a(1)$, and do the same for $b$. Interpolate
+      the even degrees from the paired sums and endpoint coefficients. Use the paired
+      differences and the product of the two scaled evaluations at one half for
+      the odd degrees, then reverse the seven recovered coefficients. For the transformed
+      product $C(t)\coloneqq a(t)b(t)$, the two odd interpolation steps share the
+      adjusted value $C(2)-8(C(1)-C(-1))$.

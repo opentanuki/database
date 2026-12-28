@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003670
+name: Two-by-two matrix commutator with five products
+slug: two-by-two-matrix-commutator-with-five-products
+summary: >-
+  One common correction supplies the two off-diagonal entries, and a product from
+  that correction also enters the diagonal.
+map: M000635
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a$ and $b$ for the two matrices in row-major order with indices starting
+    at zero. Set $x\coloneqq a_0-a_3$ and $y\coloneqq b_0-b_3$. Use $s\coloneqq
+    -a_1-x$, $t\coloneqq b_2+y$, and $h\coloneqq a_1b_2+st$. The upper entry is
+    $h+x(b_1+t)$ and the lower entry is $h+(a_2-s)y$. Reuse $a_1b_2$ in the first
+    diagonal entry $a_1b_2-a_2b_1$ and negate this entry for the second diagonal
+    position.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1\,y_2,\\
+    m_1 &\coloneqq x_2\,y_1,\\
+    m_2 &\coloneqq (x_3 - x_0 - x_1)(y_0 + y_2 - y_3),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2 - x_3)(y_0 - y_3),\\
+    m_4 &\coloneqq (x_0 - x_3)(y_0 + y_1 + y_2 - y_3),\\
+    z_0 &= m_0 - m_1,\\
+    z_1 &= m_0 + m_2 + m_4,\\
+    z_2 &= m_0 + m_2 + m_3,\\
+    z_3 &= m_1 - m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the two matrices in row-major order with indices starting
+      at zero. Set $x\coloneqq a_0-a_3$ and $y\coloneqq b_0-b_3$. Use $s\coloneqq
+      -a_1-x$, $t\coloneqq b_2+y$, and $h\coloneqq a_1b_2+st$. The upper entry is
+      $h+x(b_1+t)$ and the lower entry is $h+(a_2-s)y$. Reuse $a_1b_2$ in the first
+      diagonal entry $a_1b_2-a_2b_1$ and negate this entry for the second diagonal
+      position.

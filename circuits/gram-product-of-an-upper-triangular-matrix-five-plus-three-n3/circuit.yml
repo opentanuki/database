@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004105
+name: Triangular Gram matrix of order three with eight products
+slug: gram-product-of-an-upper-triangular-matrix-five-plus-three-n3
+summary: >-
+  Five products give the squared lengths and the inner product of the first two
+  rows. The third row contributes three further products.
+algorithm: A003695
+file: gram-product-of-an-upper-triangular-matrix-five-plus-three-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Thirteen lines combine two terms, one gate each, one line combines three terms,
+      two gates, and two lines combine four terms, three gates each. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 29
+    derivation: The eight products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: >-
+      The eight products and the 21 additions and subtractions, together with ten
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the rows as $(a,b,c)$, $(0,d,e)$, and $(0,0,f)$. Define $t:=(b-d)/2$,
+      $z:=c-e$, and $u:=b+t$. Form $p:=a^2-(b-t)^2$, $q:=(z+c/2)^2$, $r:=(t+c/2)(2t-c)$,
+      $s:=b^2-z^2$, and $w:=u^2-e^2$. Each difference of squares uses a single product.
+      The inner product of the first two rows is $v:=q-w+r/2+2s$. Their squared
+      norms are $p+w-s+2v$ and $2v+2r-s$, and the last column consists of $cf$,
+      $ef$, and $f^2$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004105.lean
+      declaration: Circuits.C004105.correct

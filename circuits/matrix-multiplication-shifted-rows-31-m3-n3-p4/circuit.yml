@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004109
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 31 products from
+  row differences
+slug: matrix-multiplication-shifted-rows-31-m3-n3-p4
+summary: >-
+  A shift by one entry of the first row lets the active rows share one correction
+  in each selected column.
+algorithm: A003699
+file: matrix-multiplication-shifted-rows-31-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      Each of the 31 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 55
+    derivation: 55 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 86
+    derivation: The 31 products and the 55 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 86
+    derivation: >-
+      The 31 products and the 55 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: >-
+        Theorem 2 in Section 2.2 of arXiv:1904.07683v2, specialized to inner dimension
+        two
+  - role: construction
+    derivation: >-
+      Write the rows of the first matrix as $(a_i,b_i,c_i)$ and the columns of the
+      second as $(x_j,y_j,z_j)$. Use row $1$ as a pivot. For each active column
+      form $Q_j \coloneqq y_j(x_j-b_1)$ and compute the pivot entry as $x_j(a_1+y_j)-Q_j+c_1
+      z_j$. For rows $2$ and $3$ set $u_i \coloneqq b_i-b_1$ and $P_i \coloneqq
+      a_i u_i$. The active entries are $(u_i+x_j)(a_i+y_j)-P_i-Q_j+c_i z_j$. Use
+      the formula throughout the first two rows and in the first three columns of
+      the last row. The remaining entry is a direct dot product.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004109.lean
+      declaration: Circuits.C004109.correct

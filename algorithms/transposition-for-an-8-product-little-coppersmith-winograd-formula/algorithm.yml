@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A005822
+name: Transposition for an 8-product little Coppersmith-Winograd formula
+slug: transposition-for-an-8-product-little-coppersmith-winograd-formula
+summary: >-
+  Recover the dot product from shifted terms and a common sum in the second argument.
+map: M000340
+tags: [bilinear-complexity]
+parameters:
+  N: 1
+  q: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For the little Coppersmith-Winograd product with $N=1$ and $q=3$ over a commutative
+    ring, write $s,t$ for the first entries and $x_i,y_i$ for the remaining coordinates,
+    where $1\le i\le 3$. Use the first two indices and compute the terms at the
+    third index directly. For each selected index define $d_i\coloneqq (s-x_i)y_i$.
+    Then $d_i+x_i(t+y_i)$ gives the cross term $sy_i+tx_i$. The contribution of
+    the selected indices to the scalar output is $s\sum_i y_i-\sum_i d_i$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_1)y_1,\\
+    m_1 &\coloneqq x_1(y_0 + y_1),\\
+    m_2 &\coloneqq (x_0 - x_2)y_2,\\
+    m_3 &\coloneqq x_2(y_0 + y_2),\\
+    m_4 &\coloneqq x_3\,y_0,\\
+    m_5 &\coloneqq x_0\,y_3,\\
+    m_6 &\coloneqq x_3\,y_3,\\
+    m_7 &\coloneqq x_0(y_1 + y_2),\\
+    z_0 &= m_6 + m_7 - m_0 - m_2,\\
+    z_1 &= m_0 + m_1,\\
+    z_2 &= m_2 + m_3,\\
+    z_3 &= m_4 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For the little Coppersmith-Winograd product with $N=1$ and $q=3$ over a commutative
+      ring, write $s,t$ for the first entries and $x_i,y_i$ for the remaining coordinates,
+      where $1\le i\le 3$. Use the first two indices and compute the terms at the
+      third index directly. For each selected index define $d_i\coloneqq (s-x_i)y_i$.
+      Then $d_i+x_i(t+y_i)$ gives the cross term $sy_i+tx_i$. The contribution of
+      the selected indices to the scalar output is $s\sum_i y_i-\sum_i d_i$.

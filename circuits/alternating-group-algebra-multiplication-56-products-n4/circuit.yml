@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004005
+name: >-
+  Alternating group multiplication on four letters with 56 products by paired supports
+slug: alternating-group-algebra-multiplication-56-products-n4
+summary: >-
+  Two matrix products and two cyclic convolutions use 56 products and 186 additions
+  or subtractions over every commutative ring.
+algorithm: A003600
+file: alternating-group-algebra-multiplication-56-products-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      Each of the 56 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 186
+    derivation: >-
+      155 lines combine two terms, one gate each, eleven lines combine three terms,
+      two gates each, and three lines combine four terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 242
+    derivation: The 56 products and the 186 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 242
+    derivation: >-
+      The 56 products and the 186 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Identify the four letters with the Klein four-group, indexed from zero, and
+      let $R$ cycle the three nonzero elements in order. Write $(v,k)$ for the permutation
+      $w\mapsto v+R^k w$, with $k$ modulo three. In lexicographic order these twelve
+      permutations give the alternating group on four letters. For each $k$ let
+      $a_k$ be the four coefficients indexed by $v$. For the first input, take the
+      block at $k$ in the order $R^k(0,1,2,3)$ and denote its entries by $(a,b,c,d)$.
+      For the second input take the block at $l$ in the original order $(A,B,C,D)$.
+      Form $r\coloneqq a-b$, $s\coloneqq c-d$, $t\coloneqq s-r$, $w\coloneqq B-C$,
+      $m\coloneqq A-D$, and $n\coloneqq w+m$. Set $L\coloneqq(b,s,t)$ and $M\coloneqq(n,m,B)$,
+      then set $U\coloneqq(d,r,t)$ and $W\coloneqq(n,w,D)$. Index each triple from
+      zero. With $i,j,h$ modulo three, form matrices $F_{ih}\coloneqq L_h(i-h)$
+      and $G_{hj}\coloneqq M_h(j+h)$, where the argument selects the input block.
+      Add $(FG)_{ij}$ to positions $0$ and $i+1$ of block $i+j$. Repeat with $U,W$
+      instead of $L,M$, and add the result at the two complementary positions. Lastly
+      convolve the triples of $t$ and $n$ cyclically and subtract each result at
+      position zero of its block. Add the cyclic convolution of $a+d$ and $C+D$
+      at all four positions. Indeed each pair of blocks contributes their Klein
+      convolution rotated by $R^k$ after the indicated reordering. For triples $x,y$
+      set $p_i\coloneqq(x_{i+1}-x_{i+2})(y_{i+1}-y_{i+2})$ and $t\coloneqq x_2(y_0-y_2+y_1)+(x_0+x_1)y_2$.
+      The cyclic product is $(t+p_1,t+p_1+p_0-p_2,t+p_0)$. Both matrix products
+      use the cyclic rotation of the 23-product cn122 decomposition from Appendix
+      A of Sidebottom, as in algorithm A002979. Signed permutations of the inner
+      and outer indices and transposing the second multiplication allow several
+      intermediate differences to be reused. The 87 gates before the products form
+      the linear forms of the decomposition, and the 99 gates after them combine
+      the 56 products into the output coordinates. Some partial sums of products
+      enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004005.lean
+      declaration: Circuits.C004005.correct

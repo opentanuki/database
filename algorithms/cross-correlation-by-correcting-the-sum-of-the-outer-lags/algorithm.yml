@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003875
+name: Cross-correlation by correcting the sum of the outer lags
+slug: cross-correlation-by-correcting-the-sum-of-the-outer-lags
+summary: >-
+  Add the product of the two first differences to the sum of the outer lags to recover
+  the central lag.
+map: M001275
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let L := a1 b0 and R := a0 b1 be the two outer lags. Form their sum before applying
+    the correction (a0 - a1)(b0 - b1). Its two negative terms cancel L and R, leaving
+    the central lag a0 b0 + a1 b1. When either input is constant, the correction
+    vanishes.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1\,y_0,\\
+    m_1 &\coloneqq x_0\,y_1,\\
+    m_2 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    z_0 &= m_0,\\
+    z_1 &= m_0 + m_1 + m_2,\\
+    z_2 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let L := a1 b0 and R := a0 b1 be the two outer lags. Form their sum before
+      applying the correction (a0 - a1)(b0 - b1). Its two negative terms cancel
+      L and R, leaving the central lag a0 b0 + a1 b1. When either input is constant,
+      the correction vanishes.

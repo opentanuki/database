@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003745
+name: Length-four Dirichlet convolution by two right differences
+slug: length-four-dirichlet-convolution-by-two-right-differences
+summary: >-
+  Subtract the second right coefficient from the first and fourth, and reuse a product
+  in the second and fourth outputs.
+map: M000315
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Index the inputs $a_i$ and $b_i$ by the integers from one to four. Put $p\coloneqq
+    (a_1+a_2)b_2$, $q\coloneqq a_2(b_1-b_2)$, and $r\coloneqq a_1(b_4-b_2)$. The
+    second output is $p+q$. For the fourth output, first add $r$ to $a_4 b_1$ and
+    then add $p$. The two terms in $a_1 b_2$ cancel and leave $a_2 b_2$ as the contribution
+    from the factorization of four into two equal factors. Use the direct products
+    for the first and third outputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_0 + x_1)y_1,\\
+    m_2 &\coloneqq x_1(y_0 - y_1),\\
+    m_3 &\coloneqq x_0(y_3 - y_1),\\
+    m_4 &\coloneqq x_3\,y_0,\\
+    m_5 &\coloneqq x_2\,y_0,\\
+    m_6 &\coloneqq x_0\,y_2,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + m_2,\\
+    z_2 &= m_5 + m_6,\\
+    z_3 &= m_1 + m_3 + m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the inputs $a_i$ and $b_i$ by the integers from one to four. Put $p\coloneqq
+      (a_1+a_2)b_2$, $q\coloneqq a_2(b_1-b_2)$, and $r\coloneqq a_1(b_4-b_2)$. The
+      second output is $p+q$. For the fourth output, first add $r$ to $a_4 b_1$
+      and then add $p$. The two terms in $a_1 b_2$ cancel and leave $a_2 b_2$ as
+      the contribution from the factorization of four into two equal factors. Use
+      the direct products for the first and third outputs.

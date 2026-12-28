@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005880
+name: >-
+  Three-by-three times three-by-four matrix multiplication with 30 products and
+  73 additions or subtractions
+slug: matrix-multiplication-overlapping-forms-30-m3-n3-p4
+summary: >-
+  Both pairs of columns reuse 13 sums and differences from a decomposition of the
+  square matrix.
+algorithm: A005333
+file: matrix-multiplication-overlapping-forms-30-m3-n3-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 73
+    derivation: 73 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 103
+    derivation: The 30 products and the 73 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 103
+    derivation: >-
+      The 30 products and the 73 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Pair the output with a matrix of variables and group the four columns into
+      two consecutive pairs. For each pair, use a 15-term trilinear decomposition
+      of the format with dimensions three, three, and two. Rotating the factors
+      of the trilinear form puts the square matrix first. Its 13 nontrivial linear
+      forms are computed once. Each column pair uses ten additional sums to prepare
+      the second input and 20 additions or subtractions to recover the six outputs.
+      The 33 gates before the products form the linear forms of the decomposition,
+      and the 40 gates after them combine the 30 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005880.lean
+      declaration: Circuits.C005880.correct

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005472
+name: >-
+  Coppersmith-Winograd tensor with seven products in three arithmetic layers
+slug: coppersmith-winograd-tensors-7-products-n1-q2-2
+summary: >-
+  With tensor power one and parameter two, this circuit uses 7 products and 11 additions
+  or subtractions.
+algorithm: A004958
+file: coppersmith-winograd-tensors-7-products-n1-q2-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  N: 1
+  q: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 11
+    derivation: Eleven lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The seven products and the eleven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      The seven products and the eleven additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a$ and $b$ for the two inputs, numbering the coordinates from zero.
+      Set $d_i\coloneqq a_i b_i$ for $0\leq i\leq 2$. For $i=1,2$, form $(a_0-a_i)(b_i-b_0)$
+      in parallel with $d_0+d_i$. Adding these two quantities gives the corresponding
+      middle coordinate. Pair the four terms of the first coordinate before their
+      final addition, so each output uses at most three successive arithmetic operations
+      along any dependency path. The four gates before the products form the linear
+      forms of the decomposition, and the seven gates after them combine the seven
+      products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005472.lean
+      declaration: Circuits.C005472.correct

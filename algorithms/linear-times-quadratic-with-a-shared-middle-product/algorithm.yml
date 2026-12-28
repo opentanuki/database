@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A003740
+name: Linear times quadratic with a shared middle product
+slug: linear-times-quadratic-with-a-shared-middle-product
+summary: >-
+  The middle coefficient of the quadratic multiplies the sum of the two linear coefficients,
+  and both interior outputs reuse this product.
+map: M001463
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 3
+  r: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the factors as $A(X)\coloneqq a_0+a_1X$ and $B(X)\coloneqq b_0+b_1X+b_2X^2$.
+    Set $T\coloneqq(a_0+a_1)b_1$, $U\coloneqq a_1(b_0-b_1)$, and $V\coloneqq a_0(b_2-b_1)$.
+    The two interior coefficients are $T+U$ and $T+V$. Compute the constant and
+    leading coefficients as $a_0b_0$ and $a_1b_2$, respectively.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_2,\\
+    m_2 &\coloneqq (x_0 + x_1)y_1,\\
+    m_3 &\coloneqq x_1(y_0 - y_1),\\
+    m_4 &\coloneqq x_0(y_2 - y_1),\\
+    z_0 &= m_0,\\
+    z_1 &= m_2 + m_3,\\
+    z_2 &= m_2 + m_4,\\
+    z_3 &= m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the factors as $A(X)\coloneqq a_0+a_1X$ and $B(X)\coloneqq b_0+b_1X+b_2X^2$.
+      Set $T\coloneqq(a_0+a_1)b_1$, $U\coloneqq a_1(b_0-b_1)$, and $V\coloneqq a_0(b_2-b_1)$.
+      The two interior coefficients are $T+U$ and $T+V$. Compute the constant and
+      leading coefficients as $a_0b_0$ and $a_1b_2$, respectively.

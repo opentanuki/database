@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C005866
+name: Three-by-three matrix multiplication with 21 quadratic products
+slug: matrix-multiplication-three-corrections-21-m3-n3-p3
+summary: >-
+  Share three correction products across rows, and reuse each shifted entry in a
+  diagonal term.
+algorithm: A005319
+file: matrix-multiplication-three-corrections-21-m3-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 63
+    derivation: >-
+      27 lines combine two terms, one gate each, and eighteen lines combine three
+      terms, two gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: The 21 products and the 63 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      The 21 products and the 63 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000547
+      locator: Corollary 1, page 4 of arXiv:1904.07683v2
+  - role: construction
+    derivation: >-
+      Let $x$ be a row of the left matrix, and let $B$ be the right matrix over
+      a commutative ring. For distinct indices $i$ and $j$, set $s_{ij}\coloneqq
+      x_i+B_{ji}$ and $q_{ij}\coloneqq s_{ij}s_{ji}-B_{ji}B_{ij}$. The product $B_{ji}B_{ij}$
+      is common to all rows. For column $i$, use the term $x_i(B_{ii}-s_{ji}-s_{ki})$
+      with the two remaining indices $j,k$, and add $q_{ij}+q_{ik}$.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C005866.lean
+      declaration: Circuits.C005866.correct

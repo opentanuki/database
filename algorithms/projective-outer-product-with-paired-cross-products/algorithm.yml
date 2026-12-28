@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A004309
+name: Projective outer product with paired cross products
+slug: projective-outer-product-with-paired-cross-products
+summary: >-
+  Combine two vector cross products before adding the other blade contributions.
+map: M001234
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: |-
+    Number the generators by their mask values $1,2,4,8$, with blades ordered by increasing mask. For each input let its lower triple consist of coordinates $1,2,4$, and let its upper triple consist of coordinates $9,10,12$. Denote the two pairs of triples by $(x,X)$ and $(y,Y)$. The terms that pair a lower triple with an upper triple contribute $x\times Y-X\times y$ at masks $14,13,11$, with the middle component negated because of the blade order.
+
+    For triples $a,b$ indexed from zero, put $s\coloneqq a_1-a_2$ and $t\coloneqq b_0-b_1$. Define the five products by
+    $$P(a,b)\coloneqq(a_2 b_0,st,a_1(t+b_2),(a_0-s)b_1,a_0 b_2).$$
+    Form $w\coloneqq P(x,Y)-P(X,y)$ and $q\coloneqq w_0+w_1$. The three signed contributions are $w_2-q$, $w_4-w_0$, and $w_3-q$. Compute the remaining terms directly, pairing the two orders of each pair of disjoint blades.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_4\,y_9,\\
+    m_1 &\coloneqq (x_2 - x_4)(y_9 - y_{10}),\\
+    m_2 &\coloneqq x_2(y_9 + y_{12} - y_{10}),\\
+    m_3 &\coloneqq (x_1 + x_4 - x_2)y_{10},\\
+    m_4 &\coloneqq x_1\,y_{12},\\
+    m_5 &\coloneqq x_{12}\,y_1,\\
+    m_6 &\coloneqq (x_{10} - x_{12})(y_1 - y_2),\\
+    m_7 &\coloneqq x_{10}(y_1 + y_4 - y_2),\\
+    m_8 &\coloneqq (x_9 + x_{12} - x_{10})y_2,\\
+    m_9 &\coloneqq x_9\,y_4,\\
+    m_{10} &\coloneqq x_0\,y_0,\\
+    m_{11} &\coloneqq x_0\,y_1,\\
+    m_{12} &\coloneqq x_1\,y_0,\\
+    m_{13} &\coloneqq x_0\,y_2,\\
+    m_{14} &\coloneqq x_2\,y_0,\\
+    m_{15} &\coloneqq x_0\,y_3,\\
+    m_{16} &\coloneqq x_3\,y_0,\\
+    m_{17} &\coloneqq x_0\,y_4,\\
+    m_{18} &\coloneqq x_4\,y_0,\\
+    m_{19} &\coloneqq x_0\,y_5,\\
+    m_{20} &\coloneqq x_5\,y_0,\\
+    m_{21} &\coloneqq x_0\,y_6,\\
+    m_{22} &\coloneqq x_6\,y_0,\\
+    m_{23} &\coloneqq x_0\,y_7,\\
+    m_{24} &\coloneqq x_7\,y_0,\\
+    m_{25} &\coloneqq x_0\,y_8,\\
+    m_{26} &\coloneqq x_8\,y_0,\\
+    m_{27} &\coloneqq x_0\,y_9,\\
+    m_{28} &\coloneqq x_9\,y_0,\\
+    m_{29} &\coloneqq x_0\,y_{10},\\
+    m_{30} &\coloneqq x_{10}\,y_0,\\
+    m_{31} &\coloneqq x_0\,y_{11},\\
+    m_{32} &\coloneqq x_{11}\,y_0,\\
+    m_{33} &\coloneqq x_0\,y_{12},\\
+    m_{34} &\coloneqq x_{12}\,y_0,\\
+    m_{35} &\coloneqq x_0\,y_{13},\\
+    m_{36} &\coloneqq x_{13}\,y_0,\\
+    m_{37} &\coloneqq x_0\,y_{14},\\
+    m_{38} &\coloneqq x_{14}\,y_0,\\
+    m_{39} &\coloneqq x_0\,y_{15},\\
+    m_{40} &\coloneqq x_{15}\,y_0,\\
+    m_{41} &\coloneqq x_1\,y_2,\\
+    m_{42} &\coloneqq x_2\,y_1,\\
+    m_{43} &\coloneqq x_1\,y_4,\\
+    m_{44} &\coloneqq x_4\,y_1,\\
+    m_{45} &\coloneqq x_1\,y_6,\\
+    m_{46} &\coloneqq x_6\,y_1,\\
+    m_{47} &\coloneqq x_1\,y_8,\\
+    m_{48} &\coloneqq x_8\,y_1,\\
+    m_{49} &\coloneqq x_1\,y_{14},\\
+    m_{50} &\coloneqq x_{14}\,y_1,\\
+    m_{51} &\coloneqq x_2\,y_4,\\
+    m_{52} &\coloneqq x_4\,y_2,\\
+    m_{53} &\coloneqq x_2\,y_5,\\
+    m_{54} &\coloneqq x_5\,y_2,\\
+    m_{55} &\coloneqq x_2\,y_8,\\
+    m_{56} &\coloneqq x_8\,y_2,\\
+    m_{57} &\coloneqq x_2\,y_{13},\\
+    m_{58} &\coloneqq x_{13}\,y_2,\\
+    m_{59} &\coloneqq x_3\,y_4,\\
+    m_{60} &\coloneqq x_4\,y_3,\\
+    m_{61} &\coloneqq x_3\,y_8,\\
+    m_{62} &\coloneqq x_8\,y_3,\\
+    m_{63} &\coloneqq x_3\,y_{12},\\
+    m_{64} &\coloneqq x_{12}\,y_3,\\
+    m_{65} &\coloneqq x_4\,y_8,\\
+    m_{66} &\coloneqq x_8\,y_4,\\
+    m_{67} &\coloneqq x_4\,y_{11},\\
+    m_{68} &\coloneqq x_{11}\,y_4,\\
+    m_{69} &\coloneqq x_5\,y_8,\\
+    m_{70} &\coloneqq x_8\,y_5,\\
+    m_{71} &\coloneqq x_5\,y_{10},\\
+    m_{72} &\coloneqq x_{10}\,y_5,\\
+    m_{73} &\coloneqq x_6\,y_8,\\
+    m_{74} &\coloneqq x_8\,y_6,\\
+    m_{75} &\coloneqq x_6\,y_9,\\
+    m_{76} &\coloneqq x_9\,y_6,\\
+    m_{77} &\coloneqq x_7\,y_8,\\
+    m_{78} &\coloneqq x_8\,y_7,\\
+    z_0 &= m_{10},\\
+    z_1 &= m_{11} + m_{12},\\
+    z_2 &= m_{13} + m_{14},\\
+    z_3 &= m_{15} + m_{16} + m_{41} - m_{42},\\
+    z_4 &= m_{17} + m_{18},\\
+    z_5 &= m_{19} + m_{20} + m_{43} - m_{44},\\
+    z_6 &= m_{21} + m_{22} + m_{51} - m_{52},\\
+    z_7 &= m_{23} + m_{24} + m_{45} + m_{46} + m_{59} + m_{60} - m_{53} - m_{54},\\
+    z_8 &= m_{25} + m_{26},\\
+    z_9 &= m_{27} + m_{28} + m_{47} - m_{48},\\
+    z_{10} &= m_{29} + m_{30} + m_{55} - m_{56},\\
+    z_{11} &= m_3 + m_5 + m_6 + m_{31} + m_{32} + m_{61} + m_{62} - m_0 - m_1 - m_8,\\
+    z_{12} &= m_{33} + m_{34} + m_{65} - m_{66},\\
+    z_{13} &= m_4 + m_5 + m_{35} + m_{36} + m_{69} + m_{70} - m_0 - m_9,\\
+    z_{14} &= m_2 + m_5 + m_6 + m_{37} + m_{38} + m_{73} + m_{74} - m_0 - m_1 - m_7,\\
+    z_{15} &= m_{39} + m_{40} + m_{49} + m_{58} + m_{63} + m_{64} + m_{67} + m_{75} + m_{76} + m_{77} - m_{50} - m_{57} - m_{68} - m_{71} - m_{72} - m_{78}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 79
+    derivation: >-
+      Each of the 79 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: |-
+      Number the generators by their mask values $1,2,4,8$, with blades ordered by increasing mask. For each input let its lower triple consist of coordinates $1,2,4$, and let its upper triple consist of coordinates $9,10,12$. Denote the two pairs of triples by $(x,X)$ and $(y,Y)$. The terms that pair a lower triple with an upper triple contribute $x\times Y-X\times y$ at masks $14,13,11$, with the middle component negated because of the blade order.
+
+      For triples $a,b$ indexed from zero, put $s\coloneqq a_1-a_2$ and $t\coloneqq b_0-b_1$. Define the five products by
+      $$P(a,b)\coloneqq(a_2 b_0,st,a_1(t+b_2),(a_0-s)b_1,a_0 b_2).$$
+      Form $w\coloneqq P(x,Y)-P(X,y)$ and $q\coloneqq w_0+w_1$. The three signed contributions are $w_2-q$, $w_4-w_0$, and $w_3-q$. Compute the remaining terms directly, pairing the two orders of each pair of disjoint blades.

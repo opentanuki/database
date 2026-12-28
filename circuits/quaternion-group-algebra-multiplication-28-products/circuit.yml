@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C003757
+name: >-
+  Quaternion group convolution with 28 products and a Klein group character
+slug: quaternion-group-algebra-multiplication-28-products
+summary: >-
+  Applying a character to two Klein four-group convolutions gives 28 products and
+  64 additions or subtractions over every commutative ring.
+algorithm: A003364
+file: quaternion-group-algebra-multiplication-28-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 64
+    derivation: The 49 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 92
+    derivation: The 28 products and the 64 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 92
+    derivation: >-
+      The 28 products and the 64 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Number the representatives $1,i,j,k$ from zero. In the second input exchange
+      the coefficients at $i$ and its central translate. Denote the resulting vectors
+      on the representatives by $a,b$ and those on their central translates by $a^\prime,b^\prime$.
+      Let $V$ be convolution on the Klein four-group, and let $S$ act coordinatewise
+      by the character $(1,1,-1,-1)$. Then $S V(Sa,Sb)=V(a,b)$. Compute $p\coloneqq
+      S(V(Sa,Sb)+V(Sa^\prime,Sb^\prime))$ with eight products per convolution. Set
+      $d\coloneqq a-a^\prime$, $e\coloneqq b-b^\prime$, and $q\coloneqq V(d,e)$.
+      Split each difference vector into two consecutive pairs. Compute the cyclic
+      convolutions of the first pairs, the last pairs, and the sums of the pairs
+      with four products each. The products for $q$ also give $r\coloneqq(d_2e_2+d_3e_3,d_0e_1+d_3e_2,d_1e_3+d_3e_1,0)$.
+      The character aligns signed sums in the output combinations for $p-r$ and
+      $p-q+r$ on the representatives and their translates, respectively. The 28
+      gates before the products form the linear forms of the decomposition, and
+      the 36 gates after them combine the 28 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C003757.lean
+      declaration: Circuits.C003757.correct

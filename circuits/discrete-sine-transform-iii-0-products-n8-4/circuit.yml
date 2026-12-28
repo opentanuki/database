@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C004280
+name: Eight-point type-III sine transform with balanced rotations
+slug: discrete-sine-transform-iii-0-products-n8-4
+summary: >-
+  Two scaled rotations keep the odd branch of a reversed cosine transform within
+  the joint input and output bound.
+algorithm: A003862
+file: discrete-sine-transform-iii-0-products-n8-4.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+parameters:
+  n: 8
+assumptions:
+  - {parameter: K, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      The 26 additions and subtractions, together with sixteen multiplications by
+      constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Reverse the input, split its coordinates by parity, and evaluate each branch
+      separately. The odd inputs enter two rotations scaled by the reciprocal of
+      the square root of two. The final sums and differences include the alternating
+      signs needed for the sine transform.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C004280.lean
+      declaration: Circuits.C004280.correct
