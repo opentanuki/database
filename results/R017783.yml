@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R017783
+map: M000014
+assumptions:
+  - {parameter: R, predicate: nonzero-ring}
+  - {parameter: R, predicate: invertible, value: 2}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: big-o
+value: {expression: 'N*(1+log2(N))^(1/2+epsilon)', latex: 'N (1 + \log N)^{1/2+\epsilon}'}
+asymptotic:
+  variables:
+    n: {tends_to: infinity}
+  definitions:
+    N: {expression: '2^n'}
+  quantifiers:
+    - {parameter: epsilon, quantifier: for-all, condition: epsilon > 0, fixed: true}
+  constants:
+    may_depend_on: [epsilon]
+    independent_of: [R]
+statement: >-
+  Let $N \coloneqq 2^n$. For every $\epsilon > 0$ there is a constant $C_\epsilon$ such that, over every nonzero commutative ring $R$ in which $2$ is invertible, multiplication in the loop algebra $R[Q_n]$ of the Cayley-Dickson loop of order $2N$ takes at most $C_\epsilon N (1 + \log N)^{1/2+\epsilon}$ operations.
+status: established
+review: accepted
+evidence:
+  - role: formalization
+    citation:
+      reference: P000800
+      revision: 546a3efe163c1d154b0aee3452047cc831305f0b
+      path: CDComplexity/TheoremB.lean
+      declaration: CDComplexity.theoremB
+      lines: [73, 77]
+      external: true
+      notes: >-
+        For every $\epsilon > 0$, the third part of the Lean theorem gives one constant $B$ such that, for all such rings and all $n \geq 0$, some straight-line program has cost at most $B \, 2^n (1 + n)^{1/2+\epsilon}$. Its cost counts each addition, subtraction, product, and scalar multiplication once, so it bounds the cost in the model from above.
+  - role: proof
+    citation:
+      reference: P000311
+      locator: Theorem 3.2
+      notes: >-
+        The decomposition $R[Q_n] \cong R^N \oplus A_n(R)$ reduces multiplication in $R[Q_n]$ to one multiplication in $A_n(R)$, $N$ coordinatewise products, and Walsh-Hadamard transforms of order $N$.
+tags:
+  - lean

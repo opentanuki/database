@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008910
+name: Octonion multiplication with 48 products by three-product complex blocks
+slug: octonion-multiplication-with-48-products-by-three-product-complex-blocks
+summary: >-
+  Multiplies two octonions with 48 products and 56 additions by computing each two
+  by two block of the product as a complex product with three products.
+map: M000017
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a = a_0 + a_1e_1 + \cdots + a_7e_7$ and $b$ likewise, and group both
+    into the coordinate pairs $(a_{2k}, a_{2k+1})$ and $(b_{2l}, b_{2l+1})$. The
+    contribution of one pair of $a$ and one pair of $b$ to the product is, up to
+    signs, conjugation, and the order of coordinates, a complex product. The algorithm
+    computes it with three products, such as $(a_0 + a_1)b_0$, $a_1(b_0 + b_1)$,
+    and $a_0(b_0 - b_1)$ for the leading block, which gives $a_0b_0 - a_1b_1$ and
+    $a_0b_1 + a_1b_0$. The 16 blocks take 48 products, and the algorithm adds the
+    shared products of all blocks before applying the corrections.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_0 + y_1),\\
+    m_1 &\coloneqq x_0(y_0 - y_1),\\
+    m_2 &\coloneqq (x_0 + x_1)y_0,\\
+    m_3 &\coloneqq x_1(y_2 + y_3),\\
+    m_4 &\coloneqq x_0(y_2 - y_3),\\
+    m_5 &\coloneqq (x_0 + x_1)y_2,\\
+    m_6 &\coloneqq x_1(y_4 + y_5),\\
+    m_7 &\coloneqq x_0(y_4 - y_5),\\
+    m_8 &\coloneqq (x_0 + x_1)y_4,\\
+    m_9 &\coloneqq x_0(y_6 - y_7),\\
+    m_{10} &\coloneqq x_1(y_6 + y_7),\\
+    m_{11} &\coloneqq (x_0 + x_1)y_7,\\
+    m_{12} &\coloneqq x_3(y_2 - y_3),\\
+    m_{13} &\coloneqq x_2(y_2 + y_3),\\
+    m_{14} &\coloneqq (x_2 + x_3)y_2,\\
+    m_{15} &\coloneqq x_3(y_0 - y_1),\\
+    m_{16} &\coloneqq x_2(y_0 + y_1),\\
+    m_{17} &\coloneqq (x_2 + x_3)y_0,\\
+    m_{18} &\coloneqq x_2(y_6 - y_7),\\
+    m_{19} &\coloneqq x_3(y_6 + y_7),\\
+    m_{20} &\coloneqq (x_2 + x_3)y_7,\\
+    m_{21} &\coloneqq x_3(y_4 + y_5),\\
+    m_{22} &\coloneqq x_2(y_4 - y_5),\\
+    m_{23} &\coloneqq (x_2 + x_3)y_4,\\
+    m_{24} &\coloneqq x_5(y_4 - y_5),\\
+    m_{25} &\coloneqq x_4(y_4 + y_5),\\
+    m_{26} &\coloneqq (x_4 + x_5)y_4,\\
+    m_{27} &\coloneqq x_4(y_6 - y_7),\\
+    m_{28} &\coloneqq x_5(y_6 + y_7),\\
+    m_{29} &\coloneqq (x_4 + x_5)y_7,\\
+    m_{30} &\coloneqq x_5(y_0 - y_1),\\
+    m_{31} &\coloneqq x_4(y_0 + y_1),\\
+    m_{32} &\coloneqq (x_4 + x_5)y_0,\\
+    m_{33} &\coloneqq x_5(y_2 + y_3),\\
+    m_{34} &\coloneqq x_4(y_2 - y_3),\\
+    m_{35} &\coloneqq (x_4 + x_5)y_2,\\
+    m_{36} &\coloneqq x_6(y_6 - y_7),\\
+    m_{37} &\coloneqq x_7(y_6 + y_7),\\
+    m_{38} &\coloneqq (x_6 + x_7)y_7,\\
+    m_{39} &\coloneqq x_7(y_4 - y_5),\\
+    m_{40} &\coloneqq x_6(y_4 + y_5),\\
+    m_{41} &\coloneqq (x_6 + x_7)y_4,\\
+    m_{42} &\coloneqq x_7(y_2 - y_3),\\
+    m_{43} &\coloneqq x_6(y_2 + y_3),\\
+    m_{44} &\coloneqq (x_6 + x_7)y_2,\\
+    m_{45} &\coloneqq x_7(y_0 + y_1),\\
+    m_{46} &\coloneqq x_6(y_0 - y_1),\\
+    m_{47} &\coloneqq (x_6 + x_7)y_0,\\
+    z_0 &= m_2 + m_{12} + m_{24} - m_0 - m_{14} - m_{26} - m_{36} - m_{38},\\
+    z_1 &= m_2 + m_{13} + m_{25} + m_{37} - m_1 - m_{14} - m_{26} - m_{38},\\
+    z_2 &= m_5 + m_{17} + m_{27} + m_{29} + m_{39} - m_3 - m_{15} - m_{41},\\
+    z_3 &= m_5 + m_{17} + m_{29} + m_{40} - m_4 - m_{16} - m_{28} - m_{41},\\
+    z_4 &= m_8 + m_{32} + m_{44} - m_6 - m_{18} - m_{20} - m_{30} - m_{42},\\
+    z_5 &= m_8 + m_{19} + m_{32} + m_{44} - m_7 - m_{20} - m_{31} - m_{43},\\
+    z_6 &= m_9 + m_{11} + m_{23} + m_{33} + m_{47} - m_{21} - m_{35} - m_{45},\\
+    z_7 &= m_{11} + m_{23} + m_{34} + m_{47} - m_{10} - m_{22} - m_{35} - m_{46}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Each of the 48 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a = a_0 + a_1e_1 + \cdots + a_7e_7$ and $b$ likewise, and group both
+      into the coordinate pairs $(a_{2k}, a_{2k+1})$ and $(b_{2l}, b_{2l+1})$. The
+      contribution of one pair of $a$ and one pair of $b$ to the product is, up
+      to signs, conjugation, and the order of coordinates, a complex product. The
+      algorithm computes it with three products, such as $(a_0 + a_1)b_0$, $a_1(b_0
+      + b_1)$, and $a_0(b_0 - b_1)$ for the leading block, which gives $a_0b_0 -
+      a_1b_1$ and $a_0b_1 + a_1b_0$. The 16 blocks take 48 products, and the algorithm
+      adds the shared products of all blocks before applying the corrections.
+  - role: original-source
+    citation:
+      reference: P002011
+      locator: "Equations (3)-(8), Figures 2-4, and Table 2"

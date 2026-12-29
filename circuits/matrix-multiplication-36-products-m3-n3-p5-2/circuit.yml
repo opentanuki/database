@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010434
+name: Matrix multiplication with 36 products for m = 3, n = 3, p = 5
+slug: matrix-multiplication-36-products-m3-n3-p5-2
+summary: In all 36 products and 185 gates.
+algorithm: A009602
+file: matrix-multiplication-36-products-m3-n3-p5-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 185
+    derivation: The 66 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 221
+    derivation: The 36 products and the 185 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 228
+    derivation: >-
+      The 36 products and the 185 additions and subtractions, together with seven
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000573
+      locator: Figure 3, standard column, 3,3,5
+  - role: construction
+    derivation: >-
+      The 119 gates before the products form the linear forms of the decomposition,
+      and the 66 gates after them combine the 36 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010434.lean
+      declaration: Circuits.C010434.correct

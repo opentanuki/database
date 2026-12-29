@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010384
+name: Matrix multiplication with 82 products for m = 3, n = 5, p = 7
+slug: matrix-multiplication-82-products-m3-n5-p7
+summary: In all 82 products and 818 gates.
+algorithm: A009553
+file: matrix-multiplication-82-products-m3-n5-p7.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 5
+  p: 7
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 82
+    derivation: >-
+      Each of the 82 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 818
+    derivation: >-
+      The 159 combinations of k terms cost k - 1 gates each, and seven further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 900
+    derivation: The 82 products and the 818 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 893
+    derivation: >-
+      The 82 products and the 811 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000645
+      locator: Table 3, p. 34, comparison for sizes 3, 5, 7
+  - role: construction
+    derivation: >-
+      The 478 gates before the products form the linear forms of the decomposition,
+      and the 340 gates after them combine the 82 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010384.lean
+      declaration: Circuits.C010384.correct

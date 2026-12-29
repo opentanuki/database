@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010437
+name: Matrix multiplication with 103 products for m = 3, n = 4, p = 11
+slug: matrix-multiplication-103-products-m3-n4-p11
+summary: In all 103 products and 730 gates.
+algorithm: A009605
+file: matrix-multiplication-103-products-m3-n4-p11.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 11
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 103
+    derivation: >-
+      Each of the 103 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 730
+    derivation: >-
+      The 198 combinations of k terms cost k - 1 gates each, and 22 further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 833
+    derivation: The 103 products and the 730 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 828
+    derivation: >-
+      The 103 products and the 708 additions and subtractions, together with seventeen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000573
+      locator: Extended Data Table 1, 3,4,11
+  - role: construction
+    derivation: >-
+      The 488 gates before the products form the linear forms of the decomposition,
+      and the 242 gates after them combine the 103 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010437.lean
+      declaration: Circuits.C010437.correct

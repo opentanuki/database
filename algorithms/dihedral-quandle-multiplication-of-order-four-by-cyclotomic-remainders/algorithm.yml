@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009368
+name: Dihedral quandle multiplication of order four by cyclotomic remainders
+slug: dihedral-quandle-multiplication-of-order-four-by-cyclotomic-remainders
+summary: >-
+  In characteristic zero, multiplies in the dihedral quandle algebra of order four
+  with 4 products by Chinese remaindering modulo the irreducible factors of $z^2-1$.
+map: M002260
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the basis by $\mathbb Z/n$ with $e_ie_j=e_{2j-i}$, and let $h\coloneqq\gcd(n,2)$
+    and $m\coloneqq n/h$. Since $e_{2j-i}$ depends on $j$ only through $2j$, the
+    outputs on each of the $h$ cosets of $2\mathbb Z/n$ are the coefficients of
+    $X_j(z)Y(z)\bmod(z^m-1)$, where $Y_t\coloneqq\sum_{2k\equiv ht}y_k$ and $X_{j,t}\coloneqq
+    x_{-j-ht}$ are read as polynomials in $z$. In characteristic zero the algorithm
+    reduces each list modulo the $t$ distinct irreducible factors of $z^m-1$ over
+    the field and multiplies the residues modulo a factor of degree $d$ by evaluation
+    at $0,\pm1,\dots,\pm(d-1)$, pointwise products, and interpolation. It then reconstructs
+    the cyclic product from the residues, for $2n-ht$ products in all, which is
+    4 when $n=4$ since $z^2-1=(z-1)(z+1)$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (x_0 - x_2)(y_0 + y_2 - y_1 - y_3),\\
+    m_2 &\coloneqq (x_1 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq (x_3 - x_1)(y_0 + y_2 - y_1 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3,\\
+    z_2 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1,\\
+    z_3 &= \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the basis by $\mathbb Z/n$ with $e_ie_j=e_{2j-i}$, and let $h\coloneqq\gcd(n,2)$
+      and $m\coloneqq n/h$. Since $e_{2j-i}$ depends on $j$ only through $2j$, the
+      outputs on each of the $h$ cosets of $2\mathbb Z/n$ are the coefficients of
+      $X_j(z)Y(z)\bmod(z^m-1)$, where $Y_t\coloneqq\sum_{2k\equiv ht}y_k$ and $X_{j,t}\coloneqq
+      x_{-j-ht}$ are read as polynomials in $z$. In characteristic zero the algorithm
+      reduces each list modulo the $t$ distinct irreducible factors of $z^m-1$ over
+      the field and multiplies the residues modulo a factor of degree $d$ by evaluation
+      at $0,\pm1,\dots,\pm(d-1)$, pointwise products, and interpolation. It then
+      reconstructs the cyclic product from the residues, for $2n-ht$ products in
+      all, which is 4 when $n=4$ since $z^2-1=(z-1)(z+1)$.
+  - role: original-source
+    citation:
+      reference: P000279
+      locator: "§2.2 and opening of §3, pp. 2-3"

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008893
+name: Howell and Lafon's eight-product quaternion multiplication by transformation
+slug: howell-and-lafons-eight-product-quaternion-multiplication-2
+summary: >-
+  Multiplies two quaternions with eight products of two-term sums and differences,
+  halving four combinations of them.
+map: M000001
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the factors as $x = x_1 + x_2i + x_3j + x_4k$ and $y = y_1 + y_2i + y_3j
+    + y_4k$. The algorithm forms $p_1 \coloneqq (x_1 + x_2)(y_1 + y_2)$, $p_2 \coloneqq
+    (x_4 - x_3)(y_3 - y_4)$, $p_3 \coloneqq (x_2 - x_1)(y_3 + y_4)$, $p_4 \coloneqq
+    (x_3 + x_4)(y_2 - y_1)$, $p_5 \coloneqq (x_2 + x_4)(y_2 + y_3)$, $p_6 \coloneqq
+    (x_2 - x_4)(y_2 - y_3)$, $p_7 \coloneqq (x_1 + x_3)(y_1 - y_4)$, and $p_8 \coloneqq
+    (x_1 - x_3)(y_1 + y_4)$. The coordinates of $xy$ are $p_2 + (-p_5 - p_6 + p_7
+    + p_8)/2$, $p_1 - (p_5 + p_6 + p_7 + p_8)/2$, $-p_3 + (p_5 - p_6 + p_7 - p_8)/2$,
+    and $-p_4 + (p_5 - p_6 - p_7 + p_8)/2$. Since the last four products enter every
+    coordinate with weight $\pm 1/2$, the algorithm needs $2$ to be invertible.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_3 - x_2)(y_2 - y_3),\\
+    m_2 &\coloneqq (x_1 - x_0)(y_2 + y_3),\\
+    m_3 &\coloneqq (x_2 + x_3)(y_1 - y_0),\\
+    m_4 &\coloneqq (x_1 + x_3)(y_1 + y_2),\\
+    m_5 &\coloneqq (x_1 - x_3)(y_1 - y_2),\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 - y_3),\\
+    m_7 &\coloneqq (x_0 - x_2)(y_0 + y_3),\\
+    z_0 &= m_1 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5,\\
+    z_1 &= m_0 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7,\\
+    z_2 &= \tfrac{1}{2}m_4 + \tfrac{1}{2}m_6 - m_2 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_7,\\
+    z_3 &= \tfrac{1}{2}m_4 + \tfrac{1}{2}m_7 - m_3 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the factors as $x = x_1 + x_2i + x_3j + x_4k$ and $y = y_1 + y_2i +
+      y_3j + y_4k$. The algorithm forms $p_1 \coloneqq (x_1 + x_2)(y_1 + y_2)$,
+      $p_2 \coloneqq (x_4 - x_3)(y_3 - y_4)$, $p_3 \coloneqq (x_2 - x_1)(y_3 + y_4)$,
+      $p_4 \coloneqq (x_3 + x_4)(y_2 - y_1)$, $p_5 \coloneqq (x_2 + x_4)(y_2 + y_3)$,
+      $p_6 \coloneqq (x_2 - x_4)(y_2 - y_3)$, $p_7 \coloneqq (x_1 + x_3)(y_1 - y_4)$,
+      and $p_8 \coloneqq (x_1 - x_3)(y_1 + y_4)$. The coordinates of $xy$ are $p_2
+      + (-p_5 - p_6 + p_7 + p_8)/2$, $p_1 - (p_5 + p_6 + p_7 + p_8)/2$, $-p_3 +
+      (p_5 - p_6 + p_7 - p_8)/2$, and $-p_4 + (p_5 - p_6 - p_7 + p_8)/2$. Since
+      the last four products enter every coordinate with weight $\pm 1/2$, the algorithm
+      needs $2$ to be invertible.
+  - role: original-source
+    citation:
+      reference: P000005
+      locator: "Section 5, Example, pp. 7-8, products I-VIII and output formulas"
+  - role: original-source
+    citation:
+      reference: P002009
+      locator: "QuaternionRankDichotomyW25.lean, q8U, q8V, q8W2, and q8_Z_valid"

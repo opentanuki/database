@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010575
+name: >-
+  Two-output filtering by projective evaluation of the tap polynomial at m = 2,
+  r = 7
+slug: >-
+  two-output-filtering-by-projective-evaluation-of-the-tap-polynomial-at-m-2-r-7
+summary: >-
+  Computes two consecutive outputs of an $r$-tap filter with $r+1$ multiplications,
+  3 for two taps over the field with two elements.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  r: 7
+assumptions:
+  - {parameter: R, predicate: invertible, value: 30}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The outputs $y_0 = \sum_k g_kd_k$ and $y_1 = \sum_k g_kd_{k+1}$ are the transpose
+    of multiplying the tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a linear
+    polynomial. The algorithm evaluates $g$ at $r$ distinct finite points and at
+    infinity, where its value is $g_{r-1}$, and multiplies each value by a linear
+    form in the samples obtained by transposing the interpolation. Over the field
+    with two elements and $r=2$ the products are $p_0 \coloneqq g_0(d_0+d_1)$, $p_1
+    \coloneqq (g_0+g_1)d_1$, and $p_2 \coloneqq g_1(d_1+d_2)$, with $y_0 = p_0+p_1$
+    and $y_1 = p_1+p_2$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + \tfrac{7}{18}y_4 - \tfrac{49}{36}y_2 - \tfrac{1}{36}y_6),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_4 + x_6 - x_1 - x_3 - x_5)(\tfrac{3}{4}y_2 + \tfrac{13}{48}y_3 + \tfrac{1}{48}y_6 - \tfrac{3}{4}y_1 - \tfrac{13}{48}y_4 - \tfrac{1}{48}y_5),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6)(\tfrac{3}{4}y_1 + \tfrac{3}{4}y_2 + \tfrac{1}{48}y_5 + \tfrac{1}{48}y_6 - \tfrac{13}{48}y_3 - \tfrac{13}{48}y_4),\\
+    m_3 &\coloneqq (x_0 + 4x_2 + 16x_4 + 64x_6 - 2x_1 - 8x_3 - 32x_5)(\tfrac{3}{20}y_1 + \tfrac{1}{12}y_4 + \tfrac{1}{60}y_5 - \tfrac{3}{40}y_2 - \tfrac{1}{6}y_3 - \tfrac{1}{120}y_6),\\
+    m_4 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3 + 16x_4 + 32x_5 + 64x_6)(\tfrac{1}{6}y_3 + \tfrac{1}{12}y_4 - \tfrac{3}{20}y_1 - \tfrac{3}{40}y_2 - \tfrac{1}{60}y_5 - \tfrac{1}{120}y_6),\\
+    m_5 &\coloneqq (x_0 + 9x_2 + 81x_4 + 729x_6 - 3x_1 - 27x_3 - 243x_5)(\tfrac{1}{180}y_2 + \tfrac{1}{48}y_3 + \tfrac{1}{720}y_6 - \tfrac{1}{60}y_1 - \tfrac{1}{144}y_4 - \tfrac{1}{240}y_5),\\
+    m_6 &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3 + 81x_4 + 243x_5 + 729x_6)(\tfrac{1}{60}y_1 + \tfrac{1}{180}y_2 + \tfrac{1}{240}y_5 + \tfrac{1}{720}y_6 - \tfrac{1}{48}y_3 - \tfrac{1}{144}y_4),\\
+    m_7 &\coloneqq x_6(49y_3 + y_7 - 36y_1 - 14y_5),\\
+    z_0 &= m_0 + m_1 + m_2 + m_3 + m_4 + m_5 + m_6,\\
+    z_1 &= m_2 + 2m_4 + 3m_6 + m_7 - m_1 - 2m_3 - 3m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_0 = \sum_k g_kd_k$ and $y_1 = \sum_k g_kd_{k+1}$ are the transpose
+      of multiplying the tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a linear
+      polynomial. The algorithm evaluates $g$ at $r$ distinct finite points and
+      at infinity, where its value is $g_{r-1}$, and multiplies each value by a
+      linear form in the samples obtained by transposing the interpolation. Over
+      the field with two elements and $r=2$ the products are $p_0 \coloneqq g_0(d_0+d_1)$,
+      $p_1 \coloneqq (g_0+g_1)d_1$, and $p_2 \coloneqq g_1(d_1+d_2)$, with $y_0
+      = p_0+p_1$ and $y_1 = p_1+p_2$.
+  - role: original-source
+    citation:
+      reference: P002393
+      locator: "Section 3.3 and Table 1"

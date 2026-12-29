@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009928
+name: Product of two symmetric matrices with five products for n = 2
+slug: product-of-two-symmetric-matrices-5-products-n2
+summary: Five products and seventeen gates.
+algorithm: A009111
+file: product-of-two-symmetric-matrices-5-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      Nine lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and one line combines five terms, four gates. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: The five products and the seventeen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      The five products and the seventeen additions and subtractions, together with
+      four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000150
+      locator: Sections 5-7 and supplementary scheme ss-222-rank5-rec-0-2-0-q.txt
+  - role: construction
+    derivation: >-
+      The eight gates before the products form the linear forms of the decomposition,
+      and the nine gates after them combine the five products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009928.lean
+      declaration: Circuits.C009928.correct

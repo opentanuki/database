@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010292
+name: Matrix multiplication with 40 products for m = 2, n = 5, p = 5
+slug: matrix-multiplication-40-products-m2-n5-p5-2
+summary: In all 40 products and 144 gates.
+algorithm: A009462
+file: matrix-multiplication-40-products-m2-n5-p5-2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 5
+  p: 5
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      Each of the 40 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 144
+    derivation: The 82 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 184
+    derivation: The 40 products and the 144 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 184
+    derivation: >-
+      The 40 products and the 144 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: Theorem 3, pp. 5-6, Case 1
+  - role: construction
+    derivation: >-
+      The program computes the map with 40 products and 144 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010292.lean
+      declaration: Circuits.C010292.correct

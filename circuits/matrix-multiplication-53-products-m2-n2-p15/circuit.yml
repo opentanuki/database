@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010276
+name: Matrix multiplication with 53 products for m = 2, n = 2, p = 15
+slug: matrix-multiplication-53-products-m2-n2-p15
+summary: In all 53 products and 132 gates.
+algorithm: A009446
+file: matrix-multiplication-53-products-m2-n2-p15.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 2
+  p: 15
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 53
+    derivation: >-
+      Each of the 53 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 132
+    derivation: >-
+      90 lines combine two terms, one gate each, and fourteen lines combine four
+      terms, three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 185
+    derivation: The 53 products and the 132 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 185
+    derivation: >-
+      The 53 products and the 132 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001986
+      locator: Table 1, p. 1975, row 34
+  - role: construction
+    derivation: >-
+      The 74 gates before the products form the linear forms of the decomposition,
+      and the 58 gates after them combine the 53 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010276.lean
+      declaration: Circuits.C010276.correct

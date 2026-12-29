@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010981
+name: Gram product of a dense matrix with 28 products for n = 4, p = 4
+slug: gram-product-of-a-dense-matrix-28-products-n4-p4
+summary: In all 28 products and 98 gates.
+algorithm: A010121
+file: gram-product-of-a-dense-matrix-28-products-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 4
+  p: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 98
+    derivation: >-
+      74 lines combine two terms, one gate each, and twelve lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 126
+    derivation: The 28 products and the 98 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 162
+    derivation: >-
+      The 28 products and the 98 additions and subtractions, together with 36 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: Theorem 6, Algorithm 2 and Theorem 7, pp. 9-11
+  - role: construction
+    derivation: >-
+      The program computes the map with 28 products, 98 additions and subtractions,
+      and 36 multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010981.lean
+      declaration: Circuits.C010981.correct

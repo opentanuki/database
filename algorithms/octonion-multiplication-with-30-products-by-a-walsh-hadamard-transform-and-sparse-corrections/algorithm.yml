@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010628
+name: >-
+  Octonion multiplication with 30 products by a Walsh-Hadamard transform and sparse
+  corrections
+slug: >-
+  octonion-multiplication-with-30-products-by-a-walsh-hadamard-transform-and-sparse-corrections
+summary: >-
+  Multiplies two octonions with eight Walsh-Hadamard products and 22 correction
+  products.
+map: M000017
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the coordinates by three-bit strings, so that $e_ae_b = \pm e_{a \oplus
+    b}$, and let $c_m \coloneqq \sum_{a \oplus b = m} x_ay_b$ be the dyadic convolution
+    of the two factors. The algorithm computes the eight $c_m$ by Walsh-Hadamard
+    transforms of both factors, one of them scaled by $1/8$, eight coordinatewise
+    products, and a transform of the products. The real coordinate of the product
+    is $2x_0y_0 - c_0$, and in each imaginary coordinate exactly three of the eight
+    convolution terms have the wrong sign, so the algorithm subtracts twice each
+    of them. The corrections take 22 products, which brings the total to 30.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7)(\tfrac{1}{8}y_0 + \tfrac{1}{8}y_1 + \tfrac{1}{8}y_2 + \tfrac{1}{8}y_3 + \tfrac{1}{8}y_4 + \tfrac{1}{8}y_5 + \tfrac{1}{8}y_6 + \tfrac{1}{8}y_7),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_4 + x_6 - x_1 - x_3 - x_5 - x_7)(\tfrac{1}{8}y_0 + \tfrac{1}{8}y_2 + \tfrac{1}{8}y_4 + \tfrac{1}{8}y_6 - \tfrac{1}{8}y_1 - \tfrac{1}{8}y_3 - \tfrac{1}{8}y_5 - \tfrac{1}{8}y_7),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_4 + x_5 - x_2 - x_3 - x_6 - x_7)(\tfrac{1}{8}y_0 + \tfrac{1}{8}y_1 + \tfrac{1}{8}y_4 + \tfrac{1}{8}y_5 - \tfrac{1}{8}y_2 - \tfrac{1}{8}y_3 - \tfrac{1}{8}y_6 - \tfrac{1}{8}y_7),\\
+    m_3 &\coloneqq (x_0 + x_3 + x_4 + x_7 - x_1 - x_2 - x_5 - x_6)(\tfrac{1}{8}y_0 + \tfrac{1}{8}y_3 + \tfrac{1}{8}y_4 + \tfrac{1}{8}y_7 - \tfrac{1}{8}y_1 - \tfrac{1}{8}y_2 - \tfrac{1}{8}y_5 - \tfrac{1}{8}y_6),\\
+    m_4 &\coloneqq (x_0 + x_1 + x_2 + x_3 - x_4 - x_5 - x_6 - x_7)(\tfrac{1}{8}y_0 + \tfrac{1}{8}y_1 + \tfrac{1}{8}y_2 + \tfrac{1}{8}y_3 - \tfrac{1}{8}y_4 - \tfrac{1}{8}y_5 - \tfrac{1}{8}y_6 - \tfrac{1}{8}y_7),\\
+    m_5 &\coloneqq (x_0 + x_2 + x_5 + x_7 - x_1 - x_3 - x_4 - x_6)(\tfrac{1}{8}y_0 + \tfrac{1}{8}y_2 + \tfrac{1}{8}y_5 + \tfrac{1}{8}y_7 - \tfrac{1}{8}y_1 - \tfrac{1}{8}y_3 - \tfrac{1}{8}y_4 - \tfrac{1}{8}y_6),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_6 + x_7 - x_2 - x_3 - x_4 - x_5)(\tfrac{1}{8}y_0 + \tfrac{1}{8}y_1 + \tfrac{1}{8}y_6 + \tfrac{1}{8}y_7 - \tfrac{1}{8}y_2 - \tfrac{1}{8}y_3 - \tfrac{1}{8}y_4 - \tfrac{1}{8}y_5),\\
+    m_7 &\coloneqq (x_0 + x_3 + x_5 + x_6 - x_1 - x_2 - x_4 - x_7)(\tfrac{1}{8}y_0 + \tfrac{1}{8}y_3 + \tfrac{1}{8}y_5 + \tfrac{1}{8}y_6 - \tfrac{1}{8}y_1 - \tfrac{1}{8}y_2 - \tfrac{1}{8}y_4 - \tfrac{1}{8}y_7),\\
+    m_8 &\coloneqq x_0\,y_0,\\
+    m_9 &\coloneqq x_3\,y_2,\\
+    m_{10} &\coloneqq x_5\,y_4,\\
+    m_{11} &\coloneqq x_6\,y_7,\\
+    m_{12} &\coloneqq x_1\,y_3,\\
+    m_{13} &\coloneqq x_6\,y_4,\\
+    m_{14} &\coloneqq x_7\,y_5,\\
+    m_{15} &\coloneqq x_2\,y_1,\\
+    m_{16} &\coloneqq x_5\,y_6,\\
+    m_{17} &\coloneqq x_7\,y_4,\\
+    m_{18} &\coloneqq x_1\,y_5,\\
+    m_{19} &\coloneqq x_2\,y_6,\\
+    m_{20} &\coloneqq x_3\,y_7,\\
+    m_{21} &\coloneqq x_2\,y_7,\\
+    m_{22} &\coloneqq x_4\,y_1,\\
+    m_{23} &\coloneqq x_6\,y_3,\\
+    m_{24} &\coloneqq x_3\,y_5,\\
+    m_{25} &\coloneqq x_4\,y_2,\\
+    m_{26} &\coloneqq x_7\,y_1,\\
+    m_{27} &\coloneqq x_1\,y_6,\\
+    m_{28} &\coloneqq x_4\,y_3,\\
+    m_{29} &\coloneqq x_5\,y_2,\\
+    z_0 &= 2m_8 - m_0 - m_1 - m_2 - m_3 - m_4 - m_5 - m_6 - m_7,\\
+    z_1 &= m_0 + m_2 + m_4 + m_6 - m_1 - m_3 - m_5 - m_7 - 2m_9 - 2m_{10} - 2m_{11},\\
+    z_2 &= m_0 + m_1 + m_4 + m_5 - m_2 - m_3 - m_6 - m_7 - 2m_{12} - 2m_{13} - 2m_{14},\\
+    z_3 &= m_0 + m_3 + m_4 + m_7 - m_1 - m_2 - m_5 - m_6 - 2m_{15} - 2m_{16} - 2m_{17},\\
+    z_4 &= m_0 + m_1 + m_2 + m_3 - m_4 - m_5 - m_6 - m_7 - 2m_{18} - 2m_{19} - 2m_{20},\\
+    z_5 &= m_0 + m_2 + m_5 + m_7 - m_1 - m_3 - m_4 - m_6 - 2m_{21} - 2m_{22} - 2m_{23},\\
+    z_6 &= m_0 + m_1 + m_6 + m_7 - m_2 - m_3 - m_4 - m_5 - 2m_{24} - 2m_{25} - 2m_{26},\\
+    z_7 &= m_0 + m_3 + m_5 + m_6 - m_1 - m_2 - m_4 - m_7 - 2m_{27} - 2m_{28} - 2m_{29}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates by three-bit strings, so that $e_ae_b = \pm e_{a \oplus
+      b}$, and let $c_m \coloneqq \sum_{a \oplus b = m} x_ay_b$ be the dyadic convolution
+      of the two factors. The algorithm computes the eight $c_m$ by Walsh-Hadamard
+      transforms of both factors, one of them scaled by $1/8$, eight coordinatewise
+      products, and a transform of the products. The real coordinate of the product
+      is $2x_0y_0 - c_0$, and in each imaginary coordinate exactly three of the
+      eight convolution terms have the wrong sign, so the algorithm subtracts twice
+      each of them. The corrections take 22 products, which brings the total to
+      30.
+  - role: original-source
+    citation:
+      reference: P002001
+      locator: "Equations (5)-(8), Figures 3-4, and Tables 1-3"

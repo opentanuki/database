@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010604
+name: Quaternion multiplication with ten products and 25 additions
+slug: quaternion-multiplication-with-ten-products-and-25-additions
+summary: >-
+  Multiplies two quaternions with ten products, four of them the coordinatewise
+  products, and 25 additions or subtractions.
+map: M000001
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$, set
+    $d_m \coloneqq x_my_m$ for $m = 0, 1, 2, 3$, and set $t \coloneqq d_0 + d_1
+    + d_2 + d_3$. The real coordinate of $xy$ is $2d_0 - t$. For each cyclic arrangement
+    $(k, i, j)$ of $(1, 2, 3)$, the coordinate at $k$ is $(x_0 + x_k)(y_0 + y_k)
+    + (x_i + x_j)(y_j - y_i) - t + 2d_i$, which costs two further products. The
+    doublings need no multiplications, so the algorithm uses ten products in all.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq x_2\,y_2,\\
+    m_3 &\coloneqq x_3\,y_3,\\
+    m_4 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_5 &\coloneqq (x_2 + x_3)(y_3 - y_2),\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_7 &\coloneqq (x_1 + x_3)(y_1 - y_3),\\
+    m_8 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_9 &\coloneqq (x_1 + x_2)(y_2 - y_1),\\
+    z_0 &= m_0 - m_1 - m_2 - m_3,\\
+    z_1 &= m_2 + m_4 + m_5 - m_0 - m_1 - m_3,\\
+    z_2 &= m_3 + m_6 + m_7 - m_0 - m_1 - m_2,\\
+    z_3 &= m_1 + m_8 + m_9 - m_0 - m_2 - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$, set
+      $d_m \coloneqq x_my_m$ for $m = 0, 1, 2, 3$, and set $t \coloneqq d_0 + d_1
+      + d_2 + d_3$. The real coordinate of $xy$ is $2d_0 - t$. For each cyclic arrangement
+      $(k, i, j)$ of $(1, 2, 3)$, the coordinate at $k$ is $(x_0 + x_k)(y_0 + y_k)
+      + (x_i + x_j)(y_j - y_i) - t + 2d_i$, which costs two further products. The
+      doublings need no multiplications, so the algorithm uses ten products in all.
+  - role: original-source
+    citation:
+      reference: P001988
+      locator: "Section 6.2 and §6.2.1, pp. 24-25"

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008907
+name: >-
+  Cayley-Dickson multiplication after two doublings by Walsh-Hadamard products and
+  four corrections
+slug: >-
+  cayley-dickson-multiplication-after-two-doublings-by-walsh-hadamard-products-and-four-corrections
+summary: >-
+  Multiplies two elements of the quaternion level of the Cayley-Dickson tower with
+  four Walsh-Hadamard products and four correction products.
+map: M000013
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the coordinates by two-bit strings, so that $e_ae_b = \pm e_{a \oplus
+    b}$, and let $c_m \coloneqq \sum_{a \oplus b = m} x_ay_b$ be the dyadic convolution
+    of the two factors. The algorithm computes the four $c_m$ by Walsh-Hadamard
+    transforms of both factors, one of them scaled by $1/4$, four coordinatewise
+    products, and a transform of the products. After the sign of the scalar output
+    is reversed, the product differs from the convolution only in the terms whose
+    basis product has the opposite sign, and the algorithm subtracts twice their
+    sum. This gives $xy = (2x_0y_0 - c_0,\ c_1 - 2x_3y_2,\ c_2 - 2x_1y_3,\ c_3 -
+    2x_2y_1)$ with eight products in all.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3)(\tfrac{1}{4}y_0 + \tfrac{1}{4}y_1 + \tfrac{1}{4}y_2 + \tfrac{1}{4}y_3),\\
+    m_1 &\coloneqq (x_0 + x_2 - x_1 - x_3)(\tfrac{1}{4}y_0 + \tfrac{1}{4}y_2 - \tfrac{1}{4}y_1 - \tfrac{1}{4}y_3),\\
+    m_2 &\coloneqq (x_0 + x_1 - x_2 - x_3)(\tfrac{1}{4}y_0 + \tfrac{1}{4}y_1 - \tfrac{1}{4}y_2 - \tfrac{1}{4}y_3),\\
+    m_3 &\coloneqq (x_0 + x_3 - x_1 - x_2)(\tfrac{1}{4}y_0 + \tfrac{1}{4}y_3 - \tfrac{1}{4}y_1 - \tfrac{1}{4}y_2),\\
+    m_4 &\coloneqq x_0\,y_0,\\
+    m_5 &\coloneqq x_3\,y_2,\\
+    m_6 &\coloneqq x_1\,y_3,\\
+    m_7 &\coloneqq x_2\,y_1,\\
+    z_0 &= 2m_4 - m_0 - m_1 - m_2 - m_3,\\
+    z_1 &= m_0 + m_2 - m_1 - m_3 - 2m_5,\\
+    z_2 &= m_0 + m_1 - m_2 - m_3 - 2m_6,\\
+    z_3 &= m_0 + m_3 - m_1 - m_2 - 2m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates by two-bit strings, so that $e_ae_b = \pm e_{a \oplus
+      b}$, and let $c_m \coloneqq \sum_{a \oplus b = m} x_ay_b$ be the dyadic convolution
+      of the two factors. The algorithm computes the four $c_m$ by Walsh-Hadamard
+      transforms of both factors, one of them scaled by $1/4$, four coordinatewise
+      products, and a transform of the products. After the sign of the scalar output
+      is reversed, the product differs from the convolution only in the terms whose
+      basis product has the opposite sign, and the algorithm subtracts twice their
+      sum. This gives $xy = (2x_0y_0 - c_0,\ c_1 - 2x_3y_2,\ c_2 - 2x_1y_3,\ c_3
+      - 2x_2y_1)$ with eight products in all.
+  - role: original-source
+    citation:
+      reference: P002001
+      locator: "Equations (5)-(8), Figures 3-4, and Tables 1-3"

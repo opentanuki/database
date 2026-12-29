@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010695
+name: Matrix multiplication with 56 products for m = 3, n = 4, p = 6
+slug: matrix-multiplication-56-products-m3-n4-p6
+summary: In all 56 products and 800 gates.
+algorithm: A009850
+file: matrix-multiplication-56-products-m3-n4-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      Each of the 56 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 800
+    derivation: >-
+      The 123 combinations of k terms cost k - 1 gates each, and five further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 856
+    derivation: The 56 products and the 800 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 897
+    derivation: >-
+      The 56 products and the 795 additions and subtractions, together with 46 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002162
+      locator: Section 3, table on p. 3 and appendix, pp. 7-9
+  - role: construction
+    derivation: >-
+      The 552 gates before the products form the linear forms of the decomposition,
+      and the 248 gates after them combine the 56 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010695.lean
+      declaration: Circuits.C010695.correct

@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011563
+name: Matrix multiplication with 48 products for m = 4, n = 4, p = 4
+slug: matrix-multiplication-48-products-m4-n4-p4
+summary: In all 48 products and 120 gates.
+algorithm: A010697
+file: matrix-multiplication-48-products-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Each of the 48 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 120
+    derivation: 120 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 168
+    derivation: The 48 products and the 120 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 168
+    derivation: >-
+      The 48 products and the 120 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002043
+      locator: Section 2.2, equations (2.21)-(2.24), pp. 3-5
+  - role: construction
+    derivation: >-
+      The program computes the map with 48 products and 120 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011563.lean
+      declaration: Circuits.C011563.correct

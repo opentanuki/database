@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010673
+name: >-
+  5 by 5 by 5 matrix multiplication with 135 products at m = 2, n = 2, p = 2
+slug: 5-by-5-by-5-matrix-multiplication-with-135-products-at-m-2-n-2-p-2
+summary: >-
+  Computes the product of a $5 \times 5$ matrix and a $5 \times 5$ matrix with 135
+  products.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 2
+  p: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ be a $5 \times 5$ matrix and $B$ a $5 \times 5$ matrix. The algorithm
+    forms 135 products, each of a linear form in the entries of $A$ and a linear
+    form in the entries of $B$. Every entry of $AB$ is then a linear combination
+    of these products, so the algorithm is a bilinear algorithm of rank 135.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_1 &\coloneqq x_0\,y_1,\\
+    m_2 &\coloneqq x_1\,y_2,\\
+    m_3 &\coloneqq x_1\,y_3,\\
+    m_4 &\coloneqq x_2\,y_0,\\
+    m_5 &\coloneqq x_2\,y_1,\\
+    m_6 &\coloneqq x_3\,y_2,\\
+    m_7 &\coloneqq x_0\,y_0,\\
+    m_8 &\coloneqq x_0\,y_3,\\
+    m_9 &\coloneqq x_0\,y_3,\\
+    m_{10} &\coloneqq x_3\,y_0,\\
+    m_{11} &\coloneqq x_3\,y_0,\\
+    m_{12} &\coloneqq x_3\,y_3,\\
+    z_0 &= m_0 + m_2 - m_8 - m_{10} - m_{12},\\
+    z_1 &= m_1 + m_3,\\
+    z_2 &= m_4 + m_6,\\
+    z_3 &= m_0 + m_5 - m_7 - m_9 - m_{11}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ be a $5 \times 5$ matrix and $B$ a $5 \times 5$ matrix. The algorithm
+      forms 135 products, each of a linear form in the entries of $A$ and a linear
+      form in the entries of $B$. Every entry of $AB$ is then a linear combination
+      of these products, so the algorithm is a bilinear algorithm of rank 135.
+  - role: original-source
+    citation:
+      reference: P002039
+      locator: "Definition 6 and Lemma 7, with the example in Section 4"

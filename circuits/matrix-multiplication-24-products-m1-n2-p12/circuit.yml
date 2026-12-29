@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010658
+name: Matrix multiplication with 24 products for m = 1, n = 2, p = 12
+slug: matrix-multiplication-24-products-m1-n2-p12
+summary: In all 24 products and twelve gates.
+algorithm: A009813
+file: matrix-multiplication-24-products-m1-n2-p12.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+  n: 2
+  p: 12
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: Twelve lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: The 24 products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      The 24 products and the twelve additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000814
+      locator: Sections 3.2-3.4, equation (11) and Lemmas 2-3, pp. 9-10
+  - role: construction
+    derivation: >-
+      Each product multiplies a coordinate of each input, and the twelve gates after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010658.lean
+      declaration: Circuits.C010658.correct

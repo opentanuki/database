@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010267
+name: Matrix multiplication with 40 products for m = 2, n = 5, p = 5
+slug: matrix-multiplication-40-products-m2-n5-p5
+summary: In all 40 products and 219 gates.
+algorithm: A009437
+file: matrix-multiplication-40-products-m2-n5-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 5
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 40
+    derivation: >-
+      Each of the 40 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 219
+    derivation: >-
+      The 70 combinations of k terms cost k - 1 gates each, and three further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 259
+    derivation: The 40 products and the 219 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 256
+    derivation: >-
+      The 40 products and the 216 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001986
+      locator: Table 1, p. 1975, row 25
+  - role: construction
+    derivation: >-
+      The 129 gates before the products form the linear forms of the decomposition,
+      and the 90 gates after them combine the 40 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010267.lean
+      declaration: Circuits.C010267.correct

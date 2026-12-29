@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008980
+name: Dyadic convolution by fast Walsh-Hadamard transforms at n = 4
+slug: dyadic-convolution-by-fast-walsh-hadamard-transforms-at-n-4
+summary: >-
+  Computes the dyadic convolution of two vectors of length $2^n$ with $2^n$ products
+  and three fast Walsh-Hadamard transforms.
+map: M000015
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the coordinates by $n$-bit strings, so that the dyadic convolution is
+    $z_m \coloneqq \sum_{a \oplus b = m} x_ay_b$. The unnormalized Walsh-Hadamard
+    transform $H$ satisfies $Hz = (Hx) \odot (Hy)$ and $H^2 = 2^nI$. The algorithm
+    computes $Hx$ and $Hy$ by $n$ rounds of butterflies, each replacing every pair
+    of entries that differ in the current bit by their sum and difference, multiplies
+    matching entries, transforms the products in the same way, and divides by $2^n$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7 + x_8 + x_9 + x_{10} + x_{11} + x_{12} + x_{13} + x_{14} + x_{15})(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7 + y_8 + y_9 + y_{10} + y_{11} + y_{12} + y_{13} + y_{14} + y_{15}),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_4 + x_6 + x_8 + x_{10} + x_{12} + x_{14} - x_1 - x_3 - x_5 - x_7 - x_9 - x_{11} - x_{13} - x_{15})(y_0 + y_2 + y_4 + y_6 + y_8 + y_{10} + y_{12} + y_{14} - y_1 - y_3 - y_5 - y_7 - y_9 - y_{11} - y_{13} - y_{15}),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_4 + x_5 + x_8 + x_9 + x_{12} + x_{13} - x_2 - x_3 - x_6 - x_7 - x_{10} - x_{11} - x_{14} - x_{15})(y_0 + y_1 + y_4 + y_5 + y_8 + y_9 + y_{12} + y_{13} - y_2 - y_3 - y_6 - y_7 - y_{10} - y_{11} - y_{14} - y_{15}),\\
+    m_3 &\coloneqq (x_0 + x_3 + x_4 + x_7 + x_8 + x_{11} + x_{12} + x_{15} - x_1 - x_2 - x_5 - x_6 - x_9 - x_{10} - x_{13} - x_{14})(y_0 + y_3 + y_4 + y_7 + y_8 + y_{11} + y_{12} + y_{15} - y_1 - y_2 - y_5 - y_6 - y_9 - y_{10} - y_{13} - y_{14}),\\
+    m_4 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_8 + x_9 + x_{10} + x_{11} - x_4 - x_5 - x_6 - x_7 - x_{12} - x_{13} - x_{14} - x_{15})(y_0 + y_1 + y_2 + y_3 + y_8 + y_9 + y_{10} + y_{11} - y_4 - y_5 - y_6 - y_7 - y_{12} - y_{13} - y_{14} - y_{15}),\\
+    m_5 &\coloneqq (x_0 + x_2 + x_5 + x_7 + x_8 + x_{10} + x_{13} + x_{15} - x_1 - x_3 - x_4 - x_6 - x_9 - x_{11} - x_{12} - x_{14})(y_0 + y_2 + y_5 + y_7 + y_8 + y_{10} + y_{13} + y_{15} - y_1 - y_3 - y_4 - y_6 - y_9 - y_{11} - y_{12} - y_{14}),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_6 + x_7 + x_8 + x_9 + x_{14} + x_{15} - x_2 - x_3 - x_4 - x_5 - x_{10} - x_{11} - x_{12} - x_{13})(y_0 + y_1 + y_6 + y_7 + y_8 + y_9 + y_{14} + y_{15} - y_2 - y_3 - y_4 - y_5 - y_{10} - y_{11} - y_{12} - y_{13}),\\
+    m_7 &\coloneqq (x_0 + x_3 + x_5 + x_6 + x_8 + x_{11} + x_{13} + x_{14} - x_1 - x_2 - x_4 - x_7 - x_9 - x_{10} - x_{12} - x_{15})(y_0 + y_3 + y_5 + y_6 + y_8 + y_{11} + y_{13} + y_{14} - y_1 - y_2 - y_4 - y_7 - y_9 - y_{10} - y_{12} - y_{15}),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7 - x_8 - x_9 - x_{10} - x_{11} - x_{12} - x_{13} - x_{14} - x_{15})(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7 - y_8 - y_9 - y_{10} - y_{11} - y_{12} - y_{13} - y_{14} - y_{15}),\\
+    m_9 &\coloneqq (x_0 + x_2 + x_4 + x_6 + x_9 + x_{11} + x_{13} + x_{15} - x_1 - x_3 - x_5 - x_7 - x_8 - x_{10} - x_{12} - x_{14})(y_0 + y_2 + y_4 + y_6 + y_9 + y_{11} + y_{13} + y_{15} - y_1 - y_3 - y_5 - y_7 - y_8 - y_{10} - y_{12} - y_{14}),\\
+    m_{10} &\coloneqq (x_0 + x_1 + x_4 + x_5 + x_{10} + x_{11} + x_{14} + x_{15} - x_2 - x_3 - x_6 - x_7 - x_8 - x_9 - x_{12} - x_{13})(y_0 + y_1 + y_4 + y_5 + y_{10} + y_{11} + y_{14} + y_{15} - y_2 - y_3 - y_6 - y_7 - y_8 - y_9 - y_{12} - y_{13}),\\
+    m_{11} &\coloneqq (x_0 + x_3 + x_4 + x_7 + x_9 + x_{10} + x_{13} + x_{14} - x_1 - x_2 - x_5 - x_6 - x_8 - x_{11} - x_{12} - x_{15})(y_0 + y_3 + y_4 + y_7 + y_9 + y_{10} + y_{13} + y_{14} - y_1 - y_2 - y_5 - y_6 - y_8 - y_{11} - y_{12} - y_{15}),\\
+    m_{12} &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_{12} + x_{13} + x_{14} + x_{15} - x_4 - x_5 - x_6 - x_7 - x_8 - x_9 - x_{10} - x_{11})(y_0 + y_1 + y_2 + y_3 + y_{12} + y_{13} + y_{14} + y_{15} - y_4 - y_5 - y_6 - y_7 - y_8 - y_9 - y_{10} - y_{11}),\\
+    m_{13} &\coloneqq (x_0 + x_2 + x_5 + x_7 + x_9 + x_{11} + x_{12} + x_{14} - x_1 - x_3 - x_4 - x_6 - x_8 - x_{10} - x_{13} - x_{15})(y_0 + y_2 + y_5 + y_7 + y_9 + y_{11} + y_{12} + y_{14} - y_1 - y_3 - y_4 - y_6 - y_8 - y_{10} - y_{13} - y_{15}),\\
+    m_{14} &\coloneqq (x_0 + x_1 + x_6 + x_7 + x_{10} + x_{11} + x_{12} + x_{13} - x_2 - x_3 - x_4 - x_5 - x_8 - x_9 - x_{14} - x_{15})(y_0 + y_1 + y_6 + y_7 + y_{10} + y_{11} + y_{12} + y_{13} - y_2 - y_3 - y_4 - y_5 - y_8 - y_9 - y_{14} - y_{15}),\\
+    m_{15} &\coloneqq (x_0 + x_3 + x_5 + x_6 + x_9 + x_{10} + x_{12} + x_{15} - x_1 - x_2 - x_4 - x_7 - x_8 - x_{11} - x_{13} - x_{14})(y_0 + y_3 + y_5 + y_6 + y_9 + y_{10} + y_{12} + y_{15} - y_1 - y_2 - y_4 - y_7 - y_8 - y_{11} - y_{13} - y_{14}),\\
+    z_0 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_1 + \tfrac{1}{16}m_2 + \tfrac{1}{16}m_3 + \tfrac{1}{16}m_4 + \tfrac{1}{16}m_5 + \tfrac{1}{16}m_6 + \tfrac{1}{16}m_7 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_9 + \tfrac{1}{16}m_{10} + \tfrac{1}{16}m_{11} + \tfrac{1}{16}m_{12} + \tfrac{1}{16}m_{13} + \tfrac{1}{16}m_{14} + \tfrac{1}{16}m_{15},\\
+    z_1 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_2 + \tfrac{1}{16}m_4 + \tfrac{1}{16}m_6 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_{10} + \tfrac{1}{16}m_{12} + \tfrac{1}{16}m_{14} - \tfrac{1}{16}m_1 - \tfrac{1}{16}m_3 - \tfrac{1}{16}m_5 - \tfrac{1}{16}m_7 - \tfrac{1}{16}m_9 - \tfrac{1}{16}m_{11} - \tfrac{1}{16}m_{13} - \tfrac{1}{16}m_{15},\\
+    z_2 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_1 + \tfrac{1}{16}m_4 + \tfrac{1}{16}m_5 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_9 + \tfrac{1}{16}m_{12} + \tfrac{1}{16}m_{13} - \tfrac{1}{16}m_2 - \tfrac{1}{16}m_3 - \tfrac{1}{16}m_6 - \tfrac{1}{16}m_7 - \tfrac{1}{16}m_{10} - \tfrac{1}{16}m_{11} - \tfrac{1}{16}m_{14} - \tfrac{1}{16}m_{15},\\
+    z_3 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_3 + \tfrac{1}{16}m_4 + \tfrac{1}{16}m_7 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_{11} + \tfrac{1}{16}m_{12} + \tfrac{1}{16}m_{15} - \tfrac{1}{16}m_1 - \tfrac{1}{16}m_2 - \tfrac{1}{16}m_5 - \tfrac{1}{16}m_6 - \tfrac{1}{16}m_9 - \tfrac{1}{16}m_{10} - \tfrac{1}{16}m_{13} - \tfrac{1}{16}m_{14},\\
+    z_4 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_1 + \tfrac{1}{16}m_2 + \tfrac{1}{16}m_3 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_9 + \tfrac{1}{16}m_{10} + \tfrac{1}{16}m_{11} - \tfrac{1}{16}m_4 - \tfrac{1}{16}m_5 - \tfrac{1}{16}m_6 - \tfrac{1}{16}m_7 - \tfrac{1}{16}m_{12} - \tfrac{1}{16}m_{13} - \tfrac{1}{16}m_{14} - \tfrac{1}{16}m_{15},\\
+    z_5 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_2 + \tfrac{1}{16}m_5 + \tfrac{1}{16}m_7 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_{10} + \tfrac{1}{16}m_{13} + \tfrac{1}{16}m_{15} - \tfrac{1}{16}m_1 - \tfrac{1}{16}m_3 - \tfrac{1}{16}m_4 - \tfrac{1}{16}m_6 - \tfrac{1}{16}m_9 - \tfrac{1}{16}m_{11} - \tfrac{1}{16}m_{12} - \tfrac{1}{16}m_{14},\\
+    z_6 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_1 + \tfrac{1}{16}m_6 + \tfrac{1}{16}m_7 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_9 + \tfrac{1}{16}m_{14} + \tfrac{1}{16}m_{15} - \tfrac{1}{16}m_2 - \tfrac{1}{16}m_3 - \tfrac{1}{16}m_4 - \tfrac{1}{16}m_5 - \tfrac{1}{16}m_{10} - \tfrac{1}{16}m_{11} - \tfrac{1}{16}m_{12} - \tfrac{1}{16}m_{13},\\
+    z_7 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_3 + \tfrac{1}{16}m_5 + \tfrac{1}{16}m_6 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_{11} + \tfrac{1}{16}m_{13} + \tfrac{1}{16}m_{14} - \tfrac{1}{16}m_1 - \tfrac{1}{16}m_2 - \tfrac{1}{16}m_4 - \tfrac{1}{16}m_7 - \tfrac{1}{16}m_9 - \tfrac{1}{16}m_{10} - \tfrac{1}{16}m_{12} - \tfrac{1}{16}m_{15},\\
+    z_8 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_1 + \tfrac{1}{16}m_2 + \tfrac{1}{16}m_3 + \tfrac{1}{16}m_4 + \tfrac{1}{16}m_5 + \tfrac{1}{16}m_6 + \tfrac{1}{16}m_7 - \tfrac{1}{16}m_8 - \tfrac{1}{16}m_9 - \tfrac{1}{16}m_{10} - \tfrac{1}{16}m_{11} - \tfrac{1}{16}m_{12} - \tfrac{1}{16}m_{13} - \tfrac{1}{16}m_{14} - \tfrac{1}{16}m_{15},\\
+    z_9 &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_2 + \tfrac{1}{16}m_4 + \tfrac{1}{16}m_6 + \tfrac{1}{16}m_9 + \tfrac{1}{16}m_{11} + \tfrac{1}{16}m_{13} + \tfrac{1}{16}m_{15} - \tfrac{1}{16}m_1 - \tfrac{1}{16}m_3 - \tfrac{1}{16}m_5 - \tfrac{1}{16}m_7 - \tfrac{1}{16}m_8 - \tfrac{1}{16}m_{10} - \tfrac{1}{16}m_{12} - \tfrac{1}{16}m_{14},\\
+    z_{10} &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_1 + \tfrac{1}{16}m_4 + \tfrac{1}{16}m_5 + \tfrac{1}{16}m_{10} + \tfrac{1}{16}m_{11} + \tfrac{1}{16}m_{14} + \tfrac{1}{16}m_{15} - \tfrac{1}{16}m_2 - \tfrac{1}{16}m_3 - \tfrac{1}{16}m_6 - \tfrac{1}{16}m_7 - \tfrac{1}{16}m_8 - \tfrac{1}{16}m_9 - \tfrac{1}{16}m_{12} - \tfrac{1}{16}m_{13},\\
+    z_{11} &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_3 + \tfrac{1}{16}m_4 + \tfrac{1}{16}m_7 + \tfrac{1}{16}m_9 + \tfrac{1}{16}m_{10} + \tfrac{1}{16}m_{13} + \tfrac{1}{16}m_{14} - \tfrac{1}{16}m_1 - \tfrac{1}{16}m_2 - \tfrac{1}{16}m_5 - \tfrac{1}{16}m_6 - \tfrac{1}{16}m_8 - \tfrac{1}{16}m_{11} - \tfrac{1}{16}m_{12} - \tfrac{1}{16}m_{15},\\
+    z_{12} &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_1 + \tfrac{1}{16}m_2 + \tfrac{1}{16}m_3 + \tfrac{1}{16}m_{12} + \tfrac{1}{16}m_{13} + \tfrac{1}{16}m_{14} + \tfrac{1}{16}m_{15} - \tfrac{1}{16}m_4 - \tfrac{1}{16}m_5 - \tfrac{1}{16}m_6 - \tfrac{1}{16}m_7 - \tfrac{1}{16}m_8 - \tfrac{1}{16}m_9 - \tfrac{1}{16}m_{10} - \tfrac{1}{16}m_{11},\\
+    z_{13} &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_2 + \tfrac{1}{16}m_5 + \tfrac{1}{16}m_7 + \tfrac{1}{16}m_9 + \tfrac{1}{16}m_{11} + \tfrac{1}{16}m_{12} + \tfrac{1}{16}m_{14} - \tfrac{1}{16}m_1 - \tfrac{1}{16}m_3 - \tfrac{1}{16}m_4 - \tfrac{1}{16}m_6 - \tfrac{1}{16}m_8 - \tfrac{1}{16}m_{10} - \tfrac{1}{16}m_{13} - \tfrac{1}{16}m_{15},\\
+    z_{14} &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_1 + \tfrac{1}{16}m_6 + \tfrac{1}{16}m_7 + \tfrac{1}{16}m_{10} + \tfrac{1}{16}m_{11} + \tfrac{1}{16}m_{12} + \tfrac{1}{16}m_{13} - \tfrac{1}{16}m_2 - \tfrac{1}{16}m_3 - \tfrac{1}{16}m_4 - \tfrac{1}{16}m_5 - \tfrac{1}{16}m_8 - \tfrac{1}{16}m_9 - \tfrac{1}{16}m_{14} - \tfrac{1}{16}m_{15},\\
+    z_{15} &= \tfrac{1}{16}m_0 + \tfrac{1}{16}m_3 + \tfrac{1}{16}m_5 + \tfrac{1}{16}m_6 + \tfrac{1}{16}m_9 + \tfrac{1}{16}m_{10} + \tfrac{1}{16}m_{12} + \tfrac{1}{16}m_{15} - \tfrac{1}{16}m_1 - \tfrac{1}{16}m_2 - \tfrac{1}{16}m_4 - \tfrac{1}{16}m_7 - \tfrac{1}{16}m_8 - \tfrac{1}{16}m_{11} - \tfrac{1}{16}m_{13} - \tfrac{1}{16}m_{14}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Each of the sixteen products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates by $n$-bit strings, so that the dyadic convolution is
+      $z_m \coloneqq \sum_{a \oplus b = m} x_ay_b$. The unnormalized Walsh-Hadamard
+      transform $H$ satisfies $Hz = (Hx) \odot (Hy)$ and $H^2 = 2^nI$. The algorithm
+      computes $Hx$ and $Hy$ by $n$ rounds of butterflies, each replacing every
+      pair of entries that differ in the current bit by their sum and difference,
+      multiplies matching entries, transforms the products in the same way, and
+      divides by $2^n$.
+  - role: original-source
+    citation:
+      reference: P000428
+      locator: "Section 1.1, equations (1)-(2)"

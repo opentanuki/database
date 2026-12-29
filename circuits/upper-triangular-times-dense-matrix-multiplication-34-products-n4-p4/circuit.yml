@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011811
+name: >-
+  Upper triangular times dense matrix multiplication with 34 products for n = 4,
+  p = 4
+slug: upper-triangular-times-dense-matrix-multiplication-34-products-n4-p4
+summary: In all 34 products and 133 gates.
+algorithm: A010937
+file: upper-triangular-times-dense-matrix-multiplication-34-products-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      Each of the 34 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 133
+    derivation: The 51 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 167
+    derivation: The 34 products and the 133 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 167
+    derivation: >-
+      The 34 products and the 133 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002601
+      locator: Algorithm 2 (version 2), with 1 by 1 blocks
+  - role: construction
+    derivation: >-
+      The 77 gates before the products form the linear forms of the decomposition,
+      and the 56 gates after them combine the 34 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011811.lean
+      declaration: Circuits.C011811.correct

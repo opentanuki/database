@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R017778
+map: M000013
+assumptions:
+  - {parameter: R, predicate: nonzero-ring}
+  - {parameter: R, predicate: invertible, value: 2}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: big-omega
+value: {expression: 'N*sqrt(log2(N))', latex: 'N \sqrt{\log N}'}
+asymptotic:
+  variables:
+    n: {tends_to: infinity}
+  definitions:
+    N: {expression: '2^n'}
+  constants:
+    independent_of: [R]
+statement: >-
+  Over every nonzero commutative ring in which $2$ is invertible, multiplication in the Cayley-Dickson algebra $A_n$ of dimension $N \coloneqq 2^n$ takes $\Omega(N \sqrt{\log N})$ operations, with an implied constant that does not depend on the ring.
+status: established
+review: accepted
+evidence:
+  - role: formalization
+    citation:
+      reference: P000800
+      revision: 546a3efe163c1d154b0aee3452047cc831305f0b
+      path: CDComplexity/Arithmetic/Lower.lean
+      declaration: CDComplexity.cd_arith_lower
+      lines: [20, 23]
+      external: true
+      notes: >-
+        The Lean theorem states that for $n \geq 3$ every straight-line program computing the coordinates of the product as polynomials, with each addition, subtraction, product, and scalar multiplication counted once, has cost at least $c \, 2^n \sqrt{n}$ for an absolute constant $c$.
+  - role: formalization
+    citation:
+      reference: P000800
+      revision: 546a3efe163c1d154b0aee3452047cc831305f0b
+      path: CDComplexity/TheoremA.lean
+      declaration: CDComplexity.lowerConstant_pos
+      lines: [20, 21]
+      external: true
+      notes: The constant $c$ of the lower bound is positive.
+  - role: proof
+    derivation: >-
+      The Lean theorem gives at least $c N \sqrt{\log N}$ operations for an absolute constant $c > 0$, but it counts a change of sign as an operation, which the model makes free. A program with free changes of sign becomes one without them once the sign of each wire is recorded and absorbed into the later additions, subtractions, products, and scalar multiplications, at the cost of at most one negation for each of the $N$ output coordinates. The cost in the model is therefore at least $c N \sqrt{\log N} - N$, which is at least $(c/2) N \sqrt{\log N}$ once $\log N \geq 4/c^2$.
+  - role: proof
+    citation:
+      reference: P001926
+      revision: 25d68c071b4859f800ddbe07a3d51f37830104d2
+      path: lean/OAI/LinearAlgebra/FiniteFourier/BatchedTheorem.lean
+      notes: >-
+        The proof restricts the product to a Walsh-Hadamard transform of order $N/4$ and applies the lower bound of order $m \sqrt{\log m}$ for linear circuits computing the Walsh-Hadamard transform of order $m$ over every field of characteristic other than $2$, which this library proves.
+tags:
+  - lean

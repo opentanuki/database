@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009188
+name: Dihedral group algebra multiplication for order 2 by its two characters
+slug: dihedral-group-algebra-multiplication-for-order-2-by-its-two-characters
+summary: >-
+  Multiplies in the group algebra of the dihedral group of order 2 with 2 products
+  of character values.
+map: M001007
+tags: [bilinear-complexity]
+parameters:
+  N: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The dihedral group of order 2 is cyclic of order 2, so its group algebra splits
+    by its two characters into two copies of the field. The algorithm evaluates
+    both inputs at the characters, $x_0 + x_1$ and $x_0 - x_1$, and multiplies the
+    corresponding values. Half the sum and half the difference of the two products
+    give the coefficients; larger dihedral groups add irreducible blocks of size
+    2, multiplied as matrices.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Each of the two products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The dihedral group of order 2 is cyclic of order 2, so its group algebra splits
+      by its two characters into two copies of the field. The algorithm evaluates
+      both inputs at the characters, $x_0 + x_1$ and $x_0 - x_1$, and multiplies
+      the corresponding values. Half the sum and half the difference of the two
+      products give the coefficients; larger dihedral groups add irreducible blocks
+      of size 2, multiplied as matrices.
+  - role: original-source
+    citation:
+      reference: P000513
+      locator: "§§4 and 6.1, Theorem 7, and §7, Theorem 10"

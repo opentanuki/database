@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010617
+name: Matrix multiplication with 114 products for m = 2, n = 6, p = 12
+slug: matrix-multiplication-114-products-m2-n6-p12
+summary: In all 114 products and 714 gates.
+algorithm: A009772
+file: matrix-multiplication-114-products-m2-n6-p12.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 6
+  p: 12
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 114
+    derivation: >-
+      Each of the 114 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 714
+    derivation: >-
+      The 204 combinations of k terms cost k - 1 gates each, and six further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 828
+    derivation: The 114 products and the 714 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 822
+    derivation: >-
+      The 114 products and the 708 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000629
+      locator: Section 10, Table 9 and Figure 19, 2 by 6 by 12
+  - role: construction
+    derivation: >-
+      The 438 gates before the products form the linear forms of the decomposition,
+      and the 276 gates after them combine the 114 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010617.lean
+      declaration: Circuits.C010617.correct

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009818
+name: Matrix multiplication with 26 products for m = 2, n = 4, p = 4
+slug: matrix-multiplication-26-products-m2-n4-p4
+summary: In all 26 products and 137 gates.
+algorithm: A009009
+file: matrix-multiplication-26-products-m2-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Each of the 26 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 137
+    derivation: >-
+      The 50 combinations of k terms cost k - 1 gates each, and one further gate
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 163
+    derivation: The 26 products and the 137 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 162
+    derivation: >-
+      The 26 products and the 136 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001986
+      locator: Table 1, p. 1975, row 11
+  - role: construction
+    derivation: >-
+      The 83 gates before the products form the linear forms of the decomposition,
+      and the 54 gates after them combine the 26 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009818.lean
+      declaration: Circuits.C009818.correct

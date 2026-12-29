@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010567
+name: >-
+  Two-output seven-tap filtering by Winograd F(2,3) blocks with 10 multiplications
+  at m = 2, r = 9
+slug: >-
+  two-output-seven-tap-filtering-by-winograd-f-2-3-blocks-with-10-multiplications-at-m-2-r-9
+summary: >-
+  Computes two outputs of a seven-tap filter with 10 multiplications by splitting
+  the taps into short Winograd blocks.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  r: 9
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Split the taps into consecutive groups of three, followed by a group of two
+    or one when needed; for seven taps the groups have lengths 3, 1, and 3. Each
+    group filters its own window of samples, and the outputs are the sums of the
+    group outputs. A group of three taps $a$, $b$, $c$ on samples $p$, $q$, $r$,
+    $s$ uses the four products $u \coloneqq a(p-r)$, $v \coloneqq \tfrac12(a+b+c)(q+r)$,
+    $w \coloneqq \tfrac12(a-b+c)(r-q)$, and $z \coloneqq c(q-s)$, with outputs $u+v+w$
+    and $v-w-z$. A group of two taps uses three products, and a single tap uses
+    two.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{2}x_2)(y_1 + y_2),\\
+    m_1 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_2 - \tfrac{1}{2}x_1)(y_2 - y_1),\\
+    m_2 &\coloneqq x_0(y_0 - y_2),\\
+    m_3 &\coloneqq x_2(y_1 - y_3),\\
+    m_4 &\coloneqq (\tfrac{1}{2}x_3 + \tfrac{1}{2}x_4 + \tfrac{1}{2}x_5)(y_4 + y_5),\\
+    m_5 &\coloneqq (\tfrac{1}{2}x_3 + \tfrac{1}{2}x_5 - \tfrac{1}{2}x_4)(y_5 - y_4),\\
+    m_6 &\coloneqq x_3(y_3 - y_5),\\
+    m_7 &\coloneqq x_5(y_4 - y_6),\\
+    m_8 &\coloneqq (\tfrac{1}{2}x_6 + \tfrac{1}{2}x_7 + \tfrac{1}{2}x_8)(y_7 + y_8),\\
+    m_9 &\coloneqq (\tfrac{1}{2}x_6 + \tfrac{1}{2}x_8 - \tfrac{1}{2}x_7)(y_8 - y_7),\\
+    m_{10} &\coloneqq x_6(y_6 - y_8),\\
+    m_{11} &\coloneqq x_8(y_7 - y_9),\\
+    z_0 &= m_0 + m_1 + m_2 + m_4 + m_5 + m_6 + m_8 + m_9 + m_{10},\\
+    z_1 &= m_0 + m_4 + m_8 - m_1 - m_3 - m_5 - m_7 - m_9 - m_{11}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Split the taps into consecutive groups of three, followed by a group of two
+      or one when needed; for seven taps the groups have lengths 3, 1, and 3. Each
+      group filters its own window of samples, and the outputs are the sums of the
+      group outputs. A group of three taps $a$, $b$, $c$ on samples $p$, $q$, $r$,
+      $s$ uses the four products $u \coloneqq a(p-r)$, $v \coloneqq \tfrac12(a+b+c)(q+r)$,
+      $w \coloneqq \tfrac12(a-b+c)(r-q)$, and $z \coloneqq c(q-s)$, with outputs
+      $u+v+w$ and $v-w-z$. A group of two taps uses three products, and a single
+      tap uses two.
+  - role: original-source
+    citation:
+      reference: P002393
+      locator: "Section 3.4, equation (7) and Figure 5"

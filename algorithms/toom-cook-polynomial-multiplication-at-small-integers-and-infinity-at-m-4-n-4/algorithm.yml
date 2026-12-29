@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009000
+name: >-
+  Toom-Cook polynomial multiplication at small integers and infinity at m = 4, n
+  = 4
+slug: >-
+  toom-cook-polynomial-multiplication-at-small-integers-and-infinity-at-m-4-n-4
+summary: >-
+  Multiplies polynomials with $m$ and $n$ coefficients using $m + n - 1$ products
+  of values at small integers and at infinity.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+  - {parameter: R, predicate: invertible, value: 5}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $u$ and $v$ have $m$ and $n$ coefficients, so that their product has $L
+    \coloneqq m + n - 1$ coefficients. The algorithm evaluates both inputs at the
+    first $L - 1$ of the points $0, 1, -1, 2, -2, \ldots$ and takes their top coefficients
+    as the values at infinity, multiplies the $L$ pairs of values, and interpolates.
+    For two quadratics the products are $u_0v_0$, $u(1)v(1)$, $u(-1)v(-1)$, $u(2)v(2)$,
+    and $u_2v_2$, and the interpolation divides by $2$ and $3$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3)(y_0 + 2y_1 + 4y_2 + 8y_3),\\
+    m_4 &\coloneqq (x_0 + 4x_2 - 2x_1 - 8x_3)(y_0 + 4y_2 - 2y_1 - 8y_3),\\
+    m_5 &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3)(y_0 + 3y_1 + 9y_2 + 27y_3),\\
+    m_6 &\coloneqq x_3\,y_3,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + \tfrac{1}{20}m_4 + \tfrac{1}{30}m_5 - \tfrac{1}{3}m_0 - \tfrac{1}{2}m_2 - \tfrac{1}{4}m_3 - 12m_6,\\
+    z_2 &= \tfrac{2}{3}m_1 + \tfrac{2}{3}m_2 + 4m_6 - \tfrac{5}{4}m_0 - \tfrac{1}{24}m_3 - \tfrac{1}{24}m_4,\\
+    z_3 &= \tfrac{5}{12}m_0 + \tfrac{7}{24}m_3 + 15m_6 - \tfrac{7}{12}m_1 - \tfrac{1}{24}m_2 - \tfrac{1}{24}m_4 - \tfrac{1}{24}m_5,\\
+    z_4 &= \tfrac{1}{4}m_0 + \tfrac{1}{24}m_3 + \tfrac{1}{24}m_4 - \tfrac{1}{6}m_1 - \tfrac{1}{6}m_2 - 5m_6,\\
+    z_5 &= \tfrac{1}{12}m_1 + \tfrac{1}{24}m_2 + \tfrac{1}{120}m_5 - \tfrac{1}{12}m_0 - \tfrac{1}{24}m_3 - \tfrac{1}{120}m_4 - 3m_6,\\
+    z_6 &= m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $u$ and $v$ have $m$ and $n$ coefficients, so that their product has $L
+      \coloneqq m + n - 1$ coefficients. The algorithm evaluates both inputs at
+      the first $L - 1$ of the points $0, 1, -1, 2, -2, \ldots$ and takes their
+      top coefficients as the values at infinity, multiplies the $L$ pairs of values,
+      and interpolates. For two quadratics the products are $u_0v_0$, $u(1)v(1)$,
+      $u(-1)v(-1)$, $u(2)v(2)$, and $u_2v_2$, and the interpolation divides by $2$
+      and $3$.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Sections 4 and 4.2, equations (4.2)-(4.3), Table 3"

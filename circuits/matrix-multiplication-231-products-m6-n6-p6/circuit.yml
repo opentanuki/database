@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010338
+name: Matrix multiplication with 231 products for m = 6, n = 6, p = 6
+slug: matrix-multiplication-231-products-m6-n6-p6
+summary: In all 231 products and 204 gates.
+algorithm: A009508
+file: matrix-multiplication-231-products-m6-n6-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 6
+  n: 6
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 231
+    derivation: >-
+      Each of the 231 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 204
+    derivation: >-
+      Six lines combine two terms, one gate each, 30 lines combine six terms, five
+      gates each, and six lines combine nine terms, eight gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 435
+    derivation: The 231 products and the 204 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 435
+    derivation: >-
+      The 231 products and the 204 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002039
+      locator: Definition 6 and Lemma 7, with the example in Section 5
+  - role: construction
+    derivation: >-
+      The six gates before the products form the linear forms of the decomposition,
+      and the 198 gates after them combine the 231 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010338.lean
+      declaration: Circuits.C010338.correct

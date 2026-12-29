@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012021
+name: Hankel matrix-vector product with 129 products for m = 18, n = 18
+slug: hankel-matrix-vector-product-129-products-m18-n18
+summary: In all 129 products and 565 gates.
+algorithm: A011146
+file: hankel-matrix-vector-product-129-products-m18-n18.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 18
+  n: 18
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 129
+    derivation: >-
+      Each of the 129 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 565
+    derivation: 565 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 694
+    derivation: The 129 products and the 565 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 694
+    derivation: >-
+      The 129 products and the 565 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002522
+      locator: >-
+        Sections 1.1 and 1.2, Theorems 1 and 2, pp. 417-419, and the conclusion
+        on p. 432
+  - role: construction
+    derivation: >-
+      The 364 gates before the products form the linear forms of the decomposition,
+      and the 201 gates after them combine the 129 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012021.lean
+      declaration: Circuits.C012021.correct

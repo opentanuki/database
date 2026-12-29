@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010218
+name: Matrix multiplication with 24 products for m = 4, n = 2, p = 4
+slug: matrix-multiplication-24-products-m4-n2-p4
+summary: In all 24 products and 64 gates.
+algorithm: A009388
+file: matrix-multiplication-24-products-m4-n2-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 4
+  n: 2
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 64
+    derivation: >-
+      32 lines combine two terms, one gate each, and sixteen lines combine three
+      terms, two gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 88
+    derivation: The 24 products and the 64 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 88
+    derivation: >-
+      The 24 products and the 64 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000504
+      locator: Main construction
+  - role: construction
+    derivation: >-
+      The program computes the map with 24 products and 64 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010218.lean
+      declaration: Circuits.C010218.correct

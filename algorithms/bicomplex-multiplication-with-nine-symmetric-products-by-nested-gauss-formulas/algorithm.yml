@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010819
+name: >-
+  Bicomplex multiplication with nine symmetric products by nested Gauss formulas
+slug: >-
+  bicomplex-multiplication-with-nine-symmetric-products-by-nested-gauss-formulas
+summary: >-
+  Multiplies two bicomplex numbers with 9 products and integer coefficients, valid
+  in every characteristic.
+map: M001030
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write a bicomplex number as $a + bi_2$ with $a$ and $b$ in $F[i_1]$, so that
+    $(a + bi_2)(c + di_2) = (ac - bd) + \bigl((a+b)(c+d) - ac - bd\bigr)i_2$ needs
+    the three complex products $ac$, $bd$, and $(a+b)(c+d)$. Each of them uses the
+    same three-product rule, $pr$, $qs$, and $(p+q)(r+s)$ for $(p + qi_1)(r + si_1)$,
+    so the algorithm takes 9 products. Every product applies the same integer linear
+    form to both inputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq x_3\,y_3,\\
+    m_5 &\coloneqq (x_2 + x_3)(y_2 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_7 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    z_0 &= m_0 + m_4 - m_1 - m_3,\\
+    z_1 &= m_2 + m_3 + m_4 - m_0 - m_1 - m_5,\\
+    z_2 &= m_1 + m_4 + m_6 - m_0 - m_3 - m_7,\\
+    z_3 &= m_0 + m_1 + m_3 + m_4 + m_8 - m_2 - m_5 - m_6 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write a bicomplex number as $a + bi_2$ with $a$ and $b$ in $F[i_1]$, so that
+      $(a + bi_2)(c + di_2) = (ac - bd) + \bigl((a+b)(c+d) - ac - bd\bigr)i_2$ needs
+      the three complex products $ac$, $bd$, and $(a+b)(c+d)$. Each of them uses
+      the same three-product rule, $pr$, $qs$, and $(p+q)(r+s)$ for $(p + qi_1)(r
+      + si_1)$, so the algorithm takes 9 products. Every product applies the same
+      integer linear form to both inputs.
+  - role: original-source
+    citation:
+      reference: P000807
+      locator: "Eqs. (2.3)-(2.7) and Proposition 1, pp. 65-66"

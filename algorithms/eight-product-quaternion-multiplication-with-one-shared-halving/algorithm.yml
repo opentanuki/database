@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008899
+name: Eight-product quaternion multiplication with one shared halving
+slug: eight-product-quaternion-multiplication-with-one-shared-halving
+summary: >-
+  Multiplies two quaternions with eight products of two-term sums and differences
+  and a single division by two.
+map: M000001
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the left factor as $q = q_0 + q_1i + q_2j + q_3k$ and the right factor
+    as $x = x_0 + x_1i + x_2j + x_3k$. The algorithm forms $p_0 \coloneqq (x_0 +
+    x_1)(q_0 + q_1)$, $p_1 \coloneqq (x_0 - x_1)(q_2 + q_3)$, $p_2 \coloneqq (x_2
+    + x_3)(q_0 - q_1)$, $p_3 \coloneqq (x_2 - x_3)(q_3 - q_2)$, $p_4 \coloneqq (x_0
+    + x_3)(q_0 - q_2)$, $p_5 \coloneqq (x_0 - x_3)(q_0 + q_2)$, $p_6 \coloneqq (x_1
+    + x_2)(q_1 + q_3)$, and $p_7 \coloneqq (x_1 - x_2)(q_3 - q_1)$. With $r \coloneqq
+    p_4 + p_5 + p_6$ and $h \coloneqq (p_7 + r)/2$, the coordinates of $qx$ are
+    $p_3 + h - p_6$, $p_0 + h - r$, $p_2 + h - p_4$, and $p_1 + h - p_5$. All four
+    coordinates share the one halving $h$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (y_0 + y_1)(x_0 + x_1),\\
+    m_1 &\coloneqq (y_0 - y_1)(x_2 + x_3),\\
+    m_2 &\coloneqq (y_2 + y_3)(x_0 - x_1),\\
+    m_3 &\coloneqq (y_2 - y_3)(x_3 - x_2),\\
+    m_4 &\coloneqq (y_0 + y_3)(x_0 - x_2),\\
+    m_5 &\coloneqq (y_0 - y_3)(x_0 + x_2),\\
+    m_6 &\coloneqq (y_1 + y_2)(x_1 + x_3),\\
+    m_7 &\coloneqq (y_1 - y_2)(x_3 - x_1),\\
+    z_0 &= m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_6,\\
+    z_1 &= m_0 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6,\\
+    z_2 &= m_2 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_4,\\
+    z_3 &= m_1 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the left factor as $q = q_0 + q_1i + q_2j + q_3k$ and the right factor
+      as $x = x_0 + x_1i + x_2j + x_3k$. The algorithm forms $p_0 \coloneqq (x_0
+      + x_1)(q_0 + q_1)$, $p_1 \coloneqq (x_0 - x_1)(q_2 + q_3)$, $p_2 \coloneqq
+      (x_2 + x_3)(q_0 - q_1)$, $p_3 \coloneqq (x_2 - x_3)(q_3 - q_2)$, $p_4 \coloneqq
+      (x_0 + x_3)(q_0 - q_2)$, $p_5 \coloneqq (x_0 - x_3)(q_0 + q_2)$, $p_6 \coloneqq
+      (x_1 + x_2)(q_1 + q_3)$, and $p_7 \coloneqq (x_1 - x_2)(q_3 - q_1)$. With
+      $r \coloneqq p_4 + p_5 + p_6$ and $h \coloneqq (p_7 + r)/2$, the coordinates
+      of $qx$ are $p_3 + h - p_6$, $p_0 + h - r$, $p_2 + h - p_4$, and $p_1 + h
+      - p_5$. All four coordinates share the one halving $h$.
+  - role: original-source
+    citation:
+      reference: P001987
+      locator: "Algorithm 1 and Table 2, p. 114"

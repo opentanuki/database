@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011867
+name: Matrix multiplication with 77 products for m = 2, n = 5, p = 5
+slug: matrix-multiplication-77-products-m2-n5-p5
+summary: In all 77 products and 133 gates.
+algorithm: A010995
+file: matrix-multiplication-77-products-m2-n5-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 5
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 77
+    derivation: >-
+      Each of the 77 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 133
+    derivation: >-
+      The 31 combinations of k terms cost k - 1 gates each, and 37 further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 210
+    derivation: The 77 products and the 133 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 173
+    derivation: >-
+      The 77 products and the 96 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001986
+      locator: Table 1, p. 1975, row 25
+  - role: construction
+    derivation: >-
+      The 59 gates before the products form the linear forms of the decomposition,
+      and the 74 gates after them combine the 77 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011867.lean
+      declaration: Circuits.C011867.correct

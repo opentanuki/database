@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010444
+name: Matrix multiplication with two products for m = 1, n = 2, p = 1
+slug: matrix-multiplication-2-products-m1-n2-p1-2
+summary: Two products and one gate.
+algorithm: A000913
+file: matrix-multiplication-2-products-m1-n2-p1-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+  n: 2
+  p: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Two lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 1
+    derivation: One line combines two terms, one gate.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 3
+    derivation: The two products and the one gate.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      The two products and the one addition and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002145
+      locator: §3C, after 3.45, p. 74
+  - role: construction
+    derivation: >-
+      Each product multiplies a coordinate of each input, and the one gate after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010444.lean
+      declaration: Circuits.C010444.correct

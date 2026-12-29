@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009155
+name: >-
+  Multiplication in Sweedler's Hopf algebra by a group transform with six products
+slug: >-
+  multiplication-in-sweedlers-hopf-algebra-by-a-group-transform-with-six-products
+summary: >-
+  Multiplies in the Taft algebra with $n = 2$ and $\zeta = -1$ with 6 products after
+  a Fourier transform in the group-like generator.
+map: M000528
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+  zeta: -1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Use the basis $g^ix^j$ with $g^2 = 1$, $x^2 = 0$, and $xg = -gx$, and write
+    each input as $p_0(g) + p_1(g)x$. Let $A_j(s)$ and $B_j(s)$ be the values of
+    the polynomials $p_j$ of the two inputs at $g = (-1)^s$ for $s = 0, 1$. Since
+    $x^jq(g) = q(\zeta^jg)x^j$, the transform of the degree-$l$ part of the product
+    is $C_l(s) \coloneqq \sum_{j=0}^{l} A_j(s)B_{l-j}(s+j)$ with $s + j$ read modulo
+    2, which takes two products for $l = 0$ and four for $l = 1$. The inverse transform
+    in each degree, half the sum and half the difference of the two values, gives
+    the output coordinates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_1 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_2)(y_1 + y_3),\\
+    m_3 &\coloneqq (x_1 + x_3)(y_0 - y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_1 - y_3),\\
+    m_5 &\coloneqq (x_1 - x_3)(y_0 + y_2),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5,\\
+    z_2 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1,\\
+    z_3 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the basis $g^ix^j$ with $g^2 = 1$, $x^2 = 0$, and $xg = -gx$, and write
+      each input as $p_0(g) + p_1(g)x$. Let $A_j(s)$ and $B_j(s)$ be the values
+      of the polynomials $p_j$ of the two inputs at $g = (-1)^s$ for $s = 0, 1$.
+      Since $x^jq(g) = q(\zeta^jg)x^j$, the transform of the degree-$l$ part of
+      the product is $C_l(s) \coloneqq \sum_{j=0}^{l} A_j(s)B_{l-j}(s+j)$ with $s
+      + j$ read modulo 2, which takes two products for $l = 0$ and four for $l =
+      1$. The inverse transform in each degree, half the sum and half the difference
+      of the two values, gives the output coordinates.
+  - role: original-source
+    citation:
+      reference: P002078
+      locator: "Section 2.1 and Equations (2.1)-(2.2), p. 8"

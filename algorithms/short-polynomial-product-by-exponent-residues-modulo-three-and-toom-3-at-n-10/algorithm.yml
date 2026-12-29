@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010268
+name: >-
+  Short polynomial product by exponent residues modulo three and Toom-3 at n = 10
+slug: >-
+  short-polynomial-product-by-exponent-residues-modulo-three-and-toom-3-at-n-10
+summary: >-
+  Computes the low $n$ coefficients of a product by splitting the exponents modulo
+  three and interpolating five shorter products at $0$, $1$, $-1$, $2$, and infinity.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 10
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    For $n$ divisible by three, write $u = u_0(x^3) + xu_1(x^3) + x^2u_2(x^3)$ and
+    likewise $v$, so that the product is a quadratic in the residue index whose
+    coefficients are products of the parts. The algorithm computes the five short
+    products at $0$, $1$, $-1$, $2$, and infinity of this quadratic, interpolates,
+    and interleaves the coefficients, shifting the contributions in residues three
+    and four to the next group. For $n = 3k + 1$ it keeps one extra coefficient
+    at the point $0$, for $n = 3k + 2$ it uses the Mulders recursion with a Toom-3
+    cutoff, and $n = 4$ takes seven products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_0\,y_9,\\
+    m_2 &\coloneqq x_9\,y_0,\\
+    m_3 &\coloneqq x_6\,y_6,\\
+    m_4 &\coloneqq (x_0 + x_3 + x_6)(y_0 + y_3 + y_6),\\
+    m_5 &\coloneqq (x_0 + x_6 - x_3)(y_0 + y_6 - y_3),\\
+    m_6 &\coloneqq (x_0 + 2x_3 + 4x_6)(y_0 + 2y_3 + 4y_6),\\
+    m_7 &\coloneqq x_2\,y_2,\\
+    m_8 &\coloneqq x_8\,y_8,\\
+    m_9 &\coloneqq (x_2 + x_5 + x_8)(y_2 + y_5 + y_8),\\
+    m_{10} &\coloneqq (x_2 + x_8 - x_5)(y_2 + y_8 - y_5),\\
+    m_{11} &\coloneqq (x_2 + 2x_5 + 4x_8)(y_2 + 2y_5 + 4y_8),\\
+    m_{12} &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    m_{13} &\coloneqq (x_6 + x_7 + x_8)(y_6 + y_7 + y_8),\\
+    m_{14} &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7 + x_8)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7 + y_8),\\
+    m_{15} &\coloneqq (x_0 + x_1 + x_2 + x_6 + x_7 + x_8 - x_3 - x_4 - x_5)(y_0 + y_1 + y_2 + y_6 + y_7 + y_8 - y_3 - y_4 - y_5),\\
+    m_{16} &\coloneqq (x_0 + x_1 + x_2 + 2x_3 + 2x_4 + 2x_5 + 4x_6 + 4x_7 + 4x_8)(y_0 + y_1 + y_2 + 2y_3 + 2y_4 + 2y_5 + 4y_6 + 4y_7 + 4y_8),\\
+    m_{17} &\coloneqq (x_0 + x_2 - x_1)(y_0 + y_2 - y_1),\\
+    m_{18} &\coloneqq (x_6 + x_8 - x_7)(y_6 + y_8 - y_7),\\
+    m_{19} &\coloneqq (x_0 + x_2 + x_3 + x_5 + x_6 + x_8 - x_1 - x_4 - x_7)(y_0 + y_2 + y_3 + y_5 + y_6 + y_8 - y_1 - y_4 - y_7),\\
+    m_{20} &\coloneqq (x_0 + x_2 + x_4 + x_6 + x_8 - x_1 - x_3 - x_5 - x_7)(y_0 + y_2 + y_4 + y_6 + y_8 - y_1 - y_3 - y_5 - y_7),\\
+    m_{21} &\coloneqq (x_0 + x_2 + 2x_3 + 2x_5 + 4x_6 + 4x_8 - x_1 - 2x_4 - 4x_7)(y_0 + y_2 + 2y_3 + 2y_5 + 4y_6 + 4y_8 - y_1 - 2y_4 - 4y_7),\\
+    m_{22} &\coloneqq (x_0 + 2x_1 + 4x_2)(y_0 + 2y_1 + 4y_2),\\
+    m_{23} &\coloneqq (x_6 + 2x_7 + 4x_8)(y_6 + 2y_7 + 4y_8),\\
+    m_{24} &\coloneqq (x_0 + 2x_1 + 4x_2 + x_3 + 2x_4 + 4x_5 + x_6 + 2x_7 + 4x_8)(y_0 + 2y_1 + 4y_2 + y_3 + 2y_4 + 4y_5 + y_6 + 2y_7 + 4y_8),\\
+    m_{25} &\coloneqq (x_0 + 2x_1 + 4x_2 + x_6 + 2x_7 + 4x_8 - x_3 - 2x_4 - 4x_5)(y_0 + 2y_1 + 4y_2 + y_6 + 2y_7 + 4y_8 - y_3 - 2y_4 - 4y_5),\\
+    m_{26} &\coloneqq (x_0 + 2x_1 + 4x_2 + 2x_3 + 4x_4 + 8x_5 + 4x_6 + 8x_7 + 16x_8)(y_0 + 2y_1 + 4y_2 + 2y_3 + 4y_4 + 8y_5 + 4y_6 + 8y_7 + 16y_8),\\
+    z_0 &= m_0,\\
+    z_1 &= 2m_7 + m_{12} - \tfrac{1}{2}m_0 - \tfrac{1}{3}m_{17} - \tfrac{1}{6}m_{22},\\
+    z_2 &= \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{17} - m_0 - m_7,\\
+    z_3 &= 2m_3 + m_4 + \tfrac{1}{6}m_{22} - \tfrac{1}{3}m_5 - \tfrac{1}{6}m_6 - 2m_7 - \tfrac{1}{2}m_{12} - \tfrac{1}{6}m_{17},\\
+    z_4 &= \tfrac{1}{4}m_0 + \tfrac{1}{6}m_5 + \tfrac{1}{12}m_6 + 4m_8 + 2m_9 + 2m_{13} + m_{14} + \tfrac{1}{6}m_{17} + \tfrac{1}{9}m_{20} + \tfrac{1}{18}m_{21} + \tfrac{1}{12}m_{22} + \tfrac{1}{18}m_{25} + \tfrac{1}{36}m_{26} - m_3 - \tfrac{1}{2}m_4 - \tfrac{2}{3}m_{10} - \tfrac{1}{3}m_{11} - \tfrac{1}{2}m_{12} - \tfrac{1}{3}m_{15} - \tfrac{1}{6}m_{16} - \tfrac{2}{3}m_{18} - \tfrac{1}{3}m_{19} - \tfrac{1}{3}m_{23} - \tfrac{1}{6}m_{24},\\
+    z_5 &= \tfrac{1}{2}m_0 + \tfrac{1}{3}m_5 + \tfrac{1}{6}m_6 + \tfrac{1}{2}m_7 + \tfrac{1}{3}m_{10} + \tfrac{1}{6}m_{11} + m_{13} + \tfrac{1}{2}m_{14} + m_{18} + \tfrac{1}{2}m_{19} - 2m_3 - m_4 - 2m_8 - m_9 - \tfrac{1}{4}m_{12} - \tfrac{1}{6}m_{15} - \tfrac{1}{12}m_{16} - \tfrac{1}{4}m_{17} - \tfrac{1}{6}m_{20} - \tfrac{1}{12}m_{21},\\
+    z_6 &= m_4 + \tfrac{1}{3}m_5 + m_7 + \tfrac{2}{3}m_{10} + \tfrac{1}{3}m_{11} + \tfrac{1}{4}m_{12} + \tfrac{1}{6}m_{15} + \tfrac{1}{12}m_{16} + \tfrac{1}{12}m_{17} + \tfrac{1}{18}m_{20} + \tfrac{1}{36}m_{21} + \tfrac{1}{3}m_{23} + \tfrac{1}{6}m_{24} - \tfrac{5}{4}m_0 - \tfrac{1}{12}m_6 - 4m_8 - 2m_9 - m_{13} - \tfrac{1}{2}m_{14} - \tfrac{1}{3}m_{18} - \tfrac{1}{6}m_{19} - \tfrac{1}{12}m_{22} - \tfrac{1}{18}m_{25} - \tfrac{1}{36}m_{26},\\
+    z_7 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_3 + 2m_9 + \tfrac{2}{3}m_{10} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{15} + \tfrac{1}{3}m_{17} + \tfrac{1}{3}m_{18} + \tfrac{1}{6}m_{22} + \tfrac{1}{6}m_{23} - \tfrac{1}{4}m_4 - \tfrac{1}{4}m_5 - \tfrac{5}{2}m_7 - \tfrac{1}{6}m_{11} - m_{12} - m_{13} - \tfrac{1}{6}m_{19} - \tfrac{1}{6}m_{20} - \tfrac{1}{12}m_{24} - \tfrac{1}{12}m_{25},\\
+    z_8 &= m_0 + m_3 + m_7 + m_8 + \tfrac{1}{4}m_{14} + \tfrac{1}{4}m_{15} + \tfrac{1}{4}m_{19} + \tfrac{1}{4}m_{20} - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_9 - \tfrac{1}{2}m_{10} - \tfrac{1}{2}m_{12} - \tfrac{1}{2}m_{13} - \tfrac{1}{2}m_{17} - \tfrac{1}{2}m_{18},\\
+    z_9 &= m_1 + m_2 + \tfrac{1}{12}m_5 + \tfrac{1}{6}m_6 + 2m_7 + 2m_8 + \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{13} + \tfrac{1}{6}m_{17} + \tfrac{1}{6}m_{18} + \tfrac{1}{12}m_{24} + \tfrac{1}{12}m_{25} - \tfrac{5}{2}m_3 - \tfrac{1}{4}m_4 - m_9 - m_{10} - \tfrac{1}{4}m_{14} - \tfrac{1}{4}m_{15} - \tfrac{1}{12}m_{19} - \tfrac{1}{12}m_{20} - \tfrac{1}{6}m_{22} - \tfrac{1}{6}m_{23}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      For $n$ divisible by three, write $u = u_0(x^3) + xu_1(x^3) + x^2u_2(x^3)$
+      and likewise $v$, so that the product is a quadratic in the residue index
+      whose coefficients are products of the parts. The algorithm computes the five
+      short products at $0$, $1$, $-1$, $2$, and infinity of this quadratic, interpolates,
+      and interleaves the coefficients, shifting the contributions in residues three
+      and four to the next group. For $n = 3k + 1$ it keeps one extra coefficient
+      at the point $0$, for $n = 3k + 2$ it uses the Mulders recursion with a Toom-3
+      cutoff, and $n = 4$ takes seven products.
+  - role: original-source
+    citation:
+      reference: P001992
+      locator: "§6, p. 400"

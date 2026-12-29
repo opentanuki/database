@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010755
+name: >-
+  Partial rotation monoid algebra multiplication for $n = 2$ by rectangle products
+slug: >-
+  partial-rotation-monoid-algebra-multiplication-for-n-2-by-rectangle-products
+summary: >-
+  Multiplies in the algebra of the partial rotation monoid with $n = 2$ with 24
+  products of sums of coordinates.
+map: M000540
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Each pair of monoid elements multiplies to a single element, so for each output
+    $s$ the pairs $(x, y)$ with $xy = s$ form a zero-one matrix. The algorithm partitions
+    each such matrix into rectangles by grouping the pairs according to the restriction
+    of $y$ to the domain of $s$. A rectangle contributes the product of the sum
+    of its row coordinates and the sum of its column coordinates, added to output
+    $s$. For $n = 2$ the partition needs $2^n + \sum_{k>0} n^2\binom{n}{k}2^{n-k}
+    = 24$ rectangles, and every coefficient is 0 or 1.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6)y_0,\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2)(y_1 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_3 + x_5)(y_2 + y_5),\\
+    m_3 &\coloneqq x_0(y_4 + y_6),\\
+    m_4 &\coloneqq (x_1 + x_6)y_2,\\
+    m_5 &\coloneqq x_1\,y_4,\\
+    m_6 &\coloneqq (x_3 + x_4)y_1,\\
+    m_7 &\coloneqq x_3\,y_6,\\
+    m_8 &\coloneqq (x_2 + x_4)y_2,\\
+    m_9 &\coloneqq x_2\,y_4,\\
+    m_{10} &\coloneqq (x_5 + x_6)y_1,\\
+    m_{11} &\coloneqq x_5\,y_6,\\
+    m_{12} &\coloneqq (x_1 + x_6)y_5,\\
+    m_{13} &\coloneqq x_1\,y_6,\\
+    m_{14} &\coloneqq (x_3 + x_4)y_3,\\
+    m_{15} &\coloneqq x_3\,y_4,\\
+    m_{16} &\coloneqq x_4\,y_4,\\
+    m_{17} &\coloneqq x_6\,y_6,\\
+    m_{18} &\coloneqq (x_2 + x_4)y_5,\\
+    m_{19} &\coloneqq x_2\,y_6,\\
+    m_{20} &\coloneqq (x_5 + x_6)y_3,\\
+    m_{21} &\coloneqq x_5\,y_4,\\
+    m_{22} &\coloneqq x_4\,y_6,\\
+    m_{23} &\coloneqq x_6\,y_4,\\
+    z_0 &= m_0 + m_1 + m_2 + m_3,\\
+    z_1 &= m_4 + m_5 + m_6 + m_7,\\
+    z_2 &= m_8 + m_9 + m_{10} + m_{11},\\
+    z_3 &= m_{12} + m_{13} + m_{14} + m_{15},\\
+    z_4 &= m_{16} + m_{17},\\
+    z_5 &= m_{18} + m_{19} + m_{20} + m_{21},\\
+    z_6 &= m_{22} + m_{23}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Each pair of monoid elements multiplies to a single element, so for each output
+      $s$ the pairs $(x, y)$ with $xy = s$ form a zero-one matrix. The algorithm
+      partitions each such matrix into rectangles by grouping the pairs according
+      to the restriction of $y$ to the domain of $s$. A rectangle contributes the
+      product of the sum of its row coordinates and the sum of its column coordinates,
+      added to output $s$. For $n = 2$ the partition needs $2^n + \sum_{k>0} n^2\binom{n}{k}2^{n-k}
+      = 24$ rectangles, and every coefficient is 0 or 1.
+  - role: original-source
+    citation:
+      reference: P002494
+      locator: "§2, Theorems 2.3 and 2.5, pp. 3-4, §4, (2)-(3), Theorems 4.3-4.5 and Corollaries 4.6-4.7, pp. 8-12"

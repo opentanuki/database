@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008911
+name: Eight-product quaternion multiplication with a shared half-sum
+slug: eight-product-quaternion-multiplication-with-a-shared-half-sum
+summary: >-
+  Multiplies two quaternions with eight products of two-term sums and differences
+  and a single division by two.
+map: M000001
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$. The
+    algorithm forms $p_1 \coloneqq (x_3 - x_2)(y_2 - y_3)$, $p_2 \coloneqq (x_0
+    + x_1)(y_0 + y_1)$, $p_3 \coloneqq (x_0 - x_1)(y_2 + y_3)$, $p_4 \coloneqq (x_2
+    + x_3)(y_0 - y_1)$, $p_5 \coloneqq (x_3 - x_1)(y_1 - y_2)$, $p_6 \coloneqq (x_1
+    + x_3)(y_1 + y_2)$, $p_7 \coloneqq (x_0 + x_2)(y_0 - y_3)$, and $p_8 \coloneqq
+    (x_0 - x_2)(y_0 + y_3)$. With $s \coloneqq p_6 + p_7 + p_8$ and $h \coloneqq
+    (p_5 + s)/2$, the coordinates of $xy$ are $p_1 + h - p_6$, $p_2 + h - s$, $p_3
+    + h - p_8$, and $p_4 + h - p_7$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_3 - x_2)(y_2 - y_3),\\
+    m_1 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_2 &\coloneqq (x_0 - x_1)(y_2 + y_3),\\
+    m_3 &\coloneqq (x_2 + x_3)(y_0 - y_1),\\
+    m_4 &\coloneqq (x_3 - x_1)(y_1 - y_2),\\
+    m_5 &\coloneqq (x_1 + x_3)(y_1 + y_2),\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 - y_3),\\
+    m_7 &\coloneqq (x_0 - x_2)(y_0 + y_3),\\
+    z_0 &= m_0 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_5,\\
+    z_1 &= m_1 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7,\\
+    z_2 &= m_2 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7,\\
+    z_3 &= m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$. The
+      algorithm forms $p_1 \coloneqq (x_3 - x_2)(y_2 - y_3)$, $p_2 \coloneqq (x_0
+      + x_1)(y_0 + y_1)$, $p_3 \coloneqq (x_0 - x_1)(y_2 + y_3)$, $p_4 \coloneqq
+      (x_2 + x_3)(y_0 - y_1)$, $p_5 \coloneqq (x_3 - x_1)(y_1 - y_2)$, $p_6 \coloneqq
+      (x_1 + x_3)(y_1 + y_2)$, $p_7 \coloneqq (x_0 + x_2)(y_0 - y_3)$, and $p_8
+      \coloneqq (x_0 - x_2)(y_0 + y_3)$. With $s \coloneqq p_6 + p_7 + p_8$ and
+      $h \coloneqq (p_5 + s)/2$, the coordinates of $xy$ are $p_1 + h - p_6$, $p_2
+      + h - s$, $p_3 + h - p_8$, and $p_4 + h - p_7$.
+  - role: original-source
+    citation:
+      reference: P002012
+      locator: "Equation (B.45), p. 200"

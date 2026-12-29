@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008926
+name: Winograd's five-product cyclic convolution of length 4
+slug: winograds-five-product-cyclic-convolution-of-length-4
+summary: >-
+  Computes the cyclic convolution of two sequences of length 4 with five products
+  when 2 is invertible.
+map: M000311
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+  c: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The algorithm reduces both inputs modulo $x - 1$, $x + 1$, and $x^2 + 1$, the
+    irreducible factors of $x^4 - 1$ over the rationals. One product handles each
+    linear factor, and three products handle the residue modulo $x^2 + 1$ as in
+    the three-product multiplication of complex numbers. The Chinese remainder theorem
+    then recovers the four outputs with denominators $2$ and $4$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_2 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_3 &\coloneqq (x_1 - x_3)(y_1 - y_3),\\
+    m_4 &\coloneqq (x_0 + x_1 - x_2 - x_3)(y_0 + y_1 - y_2 - y_3),\\
+    z_0 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3,\\
+    z_1 &= \tfrac{1}{4}m_0 + \tfrac{1}{2}m_4 - \tfrac{1}{4}m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3,\\
+    z_2 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_2,\\
+    z_3 &= \tfrac{1}{4}m_0 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 - \tfrac{1}{4}m_1 - \tfrac{1}{2}m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The algorithm reduces both inputs modulo $x - 1$, $x + 1$, and $x^2 + 1$,
+      the irreducible factors of $x^4 - 1$ over the rationals. One product handles
+      each linear factor, and three products handle the residue modulo $x^2 + 1$
+      as in the three-product multiplication of complex numbers. The Chinese remainder
+      theorem then recovers the four outputs with denominators $2$ and $4$.

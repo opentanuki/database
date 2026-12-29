@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009149
+name: Spin factor product with seven products from signed pairs
+slug: spin-factor-product-with-seven-products-from-signed-pairs
+summary: >-
+  Computes the Jordan product of the spin factor with a three-dimensional vector
+  part with 7 products, using division by 2.
+map: M000482
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the inputs as $(a, x_1, x_2, x_3)$ and $(b, y_1, y_2, y_3)$, so that the
+    product has scalar part $ab + \sum_i x_iy_i$ and vector part $ay_i + bx_i$.
+    For each $i$ the algorithm forms $(a+x_i)(b+y_i)$ and $(a-x_i)(b-y_i)$, whose
+    half difference is $ay_i + bx_i$ and whose half sum is $ab + x_iy_i$. Adding
+    the three half sums counts $ab$ three times, so one further product $ab$ with
+    coefficient $-2$ corrects the scalar part.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_2 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_3 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_5 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_6 &\coloneqq x_0\,y_0,\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 - 2m_6,\\
+    z_1 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_3,\\
+    z_2 &= \tfrac{1}{2}m_1 - \tfrac{1}{2}m_4,\\
+    z_3 &= \tfrac{1}{2}m_2 - \tfrac{1}{2}m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(a, x_1, x_2, x_3)$ and $(b, y_1, y_2, y_3)$, so that
+      the product has scalar part $ab + \sum_i x_iy_i$ and vector part $ay_i + bx_i$.
+      For each $i$ the algorithm forms $(a+x_i)(b+y_i)$ and $(a-x_i)(b-y_i)$, whose
+      half difference is $ay_i + bx_i$ and whose half sum is $ab + x_iy_i$. Adding
+      the three half sums counts $ab$ three times, so one further product $ab$ with
+      coefficient $-2$ corrects the scalar part.
+  - role: original-source
+    citation:
+      reference: P000536
+      locator: "Example 2.2, formula (2.3), p. 3"

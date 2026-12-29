@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010331
+name: Matrix multiplication with 54 products for m = 4, n = 6, p = 3
+slug: matrix-multiplication-54-products-m4-n6-p3
+summary: In all 54 products and 162 gates.
+algorithm: A009501
+file: matrix-multiplication-54-products-m4-n6-p3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 4
+  n: 6
+  p: 3
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      Each of the 54 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 162
+    derivation: >-
+      78 lines combine two terms, one gate each, four lines combine six terms, five
+      gates each, and eight lines combine nine terms, eight gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 216
+    derivation: The 54 products and the 162 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 216
+    derivation: >-
+      The 54 products and the 162 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: Theorem 2, pp. 4-5
+  - role: construction
+    derivation: >-
+      The program computes the map with 54 products and 162 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010331.lean
+      declaration: Circuits.C010331.correct

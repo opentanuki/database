@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009871
+name: Matrix multiplication with seven products for m = 2, n = 2, p = 2
+slug: matrix-multiplication-7-products-m2-n2-p2-6
+summary: Seven products and 26 gates.
+algorithm: A008889
+file: matrix-multiplication-7-products-m2-n2-p2-6.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 2
+  p: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: Seven lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      21 lines combine two terms, one gate each, one line combines three terms,
+      two gates, and three lines scale a single term, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 33
+    derivation: The seven products and the 26 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      The seven products and the 23 additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000523
+      locator: >-
+        §I, p. 1, rectangular example, §VI, Lemma 7, and §VII, p. 8 on rectangular
+        lower bounds
+  - role: construction
+    derivation: >-
+      The program computes the map with seven products, 23 additions and subtractions,
+      and three multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009871.lean
+      declaration: Circuits.C009871.correct

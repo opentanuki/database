@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010048
+name: >-
+  Short-filter polynomial multiplication by Toom-Cook blocks with overlap-add at
+  m = 2, n = 8
+slug: >-
+  short-filter-polynomial-multiplication-by-toom-cook-blocks-with-overlap-add-at-m-2-n-8
+summary: >-
+  Multiplies a short polynomial by a long one by splitting the long one into blocks
+  and applying one Toom-Cook evaluation of the short factor to every block.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 8
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let the short factor have $m$ coefficients, and split the long factor into consecutive
+    blocks of $m$ coefficients, padding the last block with zeros. The algorithm
+    evaluates the short factor once at $2m - 1$ projective points, evaluates every
+    block at the same points, multiplies, and interpolates each block product. It
+    adds block product $i$ at offset $im$ and truncates at $m + n - 1$ coefficients.
+    For $m = 4$ the points are $0$, $\pm 1$, $\pm 2$, $3$, and infinity, which needs
+    $2$, $3$, and $5$ to be invertible, and a long factor with 16 coefficients takes
+    28 products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_2 &\coloneqq x_1\,y_1,\\
+    m_3 &\coloneqq x_0\,y_2,\\
+    m_4 &\coloneqq (x_0 + x_1)(y_2 + y_3),\\
+    m_5 &\coloneqq x_1\,y_3,\\
+    m_6 &\coloneqq x_0\,y_4,\\
+    m_7 &\coloneqq (x_0 + x_1)(y_4 + y_5),\\
+    m_8 &\coloneqq x_1\,y_5,\\
+    m_9 &\coloneqq x_0\,y_6,\\
+    m_{10} &\coloneqq (x_0 + x_1)(y_6 + y_7),\\
+    m_{11} &\coloneqq x_1\,y_7,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 - m_0 - m_2,\\
+    z_2 &= m_2 + m_3,\\
+    z_3 &= m_4 - m_3 - m_5,\\
+    z_4 &= m_5 + m_6,\\
+    z_5 &= m_7 - m_6 - m_8,\\
+    z_6 &= m_8 + m_9,\\
+    z_7 &= m_{10} - m_9 - m_{11},\\
+    z_8 &= m_{11}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Each of the twelve products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let the short factor have $m$ coefficients, and split the long factor into
+      consecutive blocks of $m$ coefficients, padding the last block with zeros.
+      The algorithm evaluates the short factor once at $2m - 1$ projective points,
+      evaluates every block at the same points, multiplies, and interpolates each
+      block product. It adds block product $i$ at offset $im$ and truncates at $m
+      + n - 1$ coefficients. For $m = 4$ the points are $0$, $\pm 1$, $\pm 2$, $3$,
+      and infinity, which needs $2$, $3$, and $5$ to be invertible, and a long factor
+      with 16 coefficients takes 28 products.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Section 7.1, equation (7.1), pp. 17-18"

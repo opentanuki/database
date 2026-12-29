@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010549
+name: >-
+  Four-output four-tap filtering by Toom-Cook at small integer points at m = 5,
+  r = 5
+slug: >-
+  four-output-four-tap-filtering-by-toom-cook-at-small-integer-points-at-m-5-r-5
+summary: >-
+  Computes four outputs of a four-tap filter with 7 multiplications by projective
+  evaluation at $0$, $\pm1$, $\pm2$, $3$, and infinity.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 5
+  r: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+  - {parameter: R, predicate: invertible, value: 5}
+  - {parameter: R, predicate: invertible, value: 7}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the tap
+    polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+    and Toom-Cook evaluation computes that product from the values of both factors
+    at $m+r-1$ projective points. The points are the first $m+r-2$ entries of $0,
+    1, -1, 2, -2, \dots$ together with infinity, where the value is the leading
+    coefficient even when it vanishes. Transposition exchanges the evaluation of
+    the sample-side factor with the interpolation, so the samples pass through the
+    transposed inverse Vandermonde matrix and the products are combined by the transposed
+    evaluation matrix.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + \tfrac{49}{144}y_3 + \tfrac{7}{18}y_4 + \tfrac{1}{144}y_7 - \tfrac{1}{4}y_1 - \tfrac{49}{36}y_2 - \tfrac{7}{72}y_5 - \tfrac{1}{36}y_6),\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4)(y_1 + \tfrac{3}{4}y_2 + \tfrac{17}{144}y_5 + \tfrac{1}{48}y_6 - \tfrac{11}{18}y_3 - \tfrac{13}{48}y_4 - \tfrac{1}{144}y_7),\\
+    m_2 &\coloneqq (x_0 + x_2 + x_4 - x_1 - x_3)(\tfrac{3}{4}y_2 + \tfrac{1}{15}y_3 + \tfrac{3}{80}y_5 + \tfrac{1}{48}y_6 - \tfrac{3}{5}y_1 - \tfrac{13}{48}y_4 - \tfrac{1}{240}y_7),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3 + 16x_4)(\tfrac{89}{240}y_3 + \tfrac{1}{12}y_4 + \tfrac{1}{240}y_7 - \tfrac{3}{10}y_1 - \tfrac{3}{40}y_2 - \tfrac{3}{40}y_5 - \tfrac{1}{120}y_6),\\
+    m_4 &\coloneqq (x_0 + 4x_2 + 16x_4 - 2x_1 - 8x_3)(\tfrac{1}{10}y_1 + \tfrac{1}{12}y_4 + \tfrac{1}{720}y_7 - \tfrac{3}{40}y_2 - \tfrac{71}{720}y_3 - \tfrac{1}{360}y_5 - \tfrac{1}{120}y_6),\\
+    m_5 &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3 + 81x_4)(\tfrac{1}{15}y_1 + \tfrac{1}{180}y_2 + \tfrac{17}{720}y_5 + \tfrac{1}{720}y_6 - \tfrac{4}{45}y_3 - \tfrac{1}{144}y_4 - \tfrac{1}{720}y_7),\\
+    m_6 &\coloneqq (x_0 + 9x_2 + 81x_4 - 3x_1 - 27x_3)(\tfrac{1}{180}y_2 + \tfrac{1}{90}y_3 + \tfrac{1}{720}y_6 - \tfrac{1}{105}y_1 - \tfrac{1}{144}y_4 - \tfrac{1}{720}y_5 - \tfrac{1}{5040}y_7),\\
+    m_7 &\coloneqq (x_0 + 4x_1 + 16x_2 + 64x_3 + 256x_4)(\tfrac{7}{720}y_3 + \tfrac{1}{5040}y_7 - \tfrac{1}{140}y_1 - \tfrac{1}{360}y_5),\\
+    m_8 &\coloneqq x_4(144y_1 + 49y_4 + 56y_5 + y_8 - 36y_2 - 196y_3 - 14y_6 - 4y_7),\\
+    z_0 &= m_0 + m_1 + m_2 + m_3 + m_4 + m_5 + m_6 + m_7,\\
+    z_1 &= m_1 + 2m_3 + 3m_5 + 4m_7 - m_2 - 2m_4 - 3m_6,\\
+    z_2 &= m_1 + m_2 + 4m_3 + 4m_4 + 9m_5 + 9m_6 + 16m_7,\\
+    z_3 &= m_1 + 8m_3 + 27m_5 + 64m_7 - m_2 - 8m_4 - 27m_6,\\
+    z_4 &= m_1 + m_2 + 16m_3 + 16m_4 + 81m_5 + 81m_6 + 256m_7 + m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the
+      tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+      and Toom-Cook evaluation computes that product from the values of both factors
+      at $m+r-1$ projective points. The points are the first $m+r-2$ entries of
+      $0, 1, -1, 2, -2, \dots$ together with infinity, where the value is the leading
+      coefficient even when it vanishes. Transposition exchanges the evaluation
+      of the sample-side factor with the interpolation, so the samples pass through
+      the transposed inverse Vandermonde matrix and the products are combined by
+      the transposed evaluation matrix.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Sections 4 and 4.2, equations (4.2)-(4.3), Table 3"

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009902
+name: >-
+  Symmetric times dense matrix multiplication with six products for n = 2, p = 2
+slug: symmetric-times-dense-matrix-multiplication-6-products-n2-p2
+summary: Six products and 22 gates.
+algorithm: A009086
+file: symmetric-times-dense-matrix-multiplication-6-products-n2-p2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  p: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 22
+    derivation: The thirteen combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: The six products and the 22 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 35
+    derivation: >-
+      The six products and the 22 additions and subtractions, together with seven
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000150
+      locator: Sections 5-7 and supplementary scheme sg-222-rank6-rec-1-0-0-q.txt
+  - role: construction
+    derivation: >-
+      The twelve gates before the products form the linear forms of the decomposition,
+      and the ten gates after them combine the six products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009902.lean
+      declaration: Circuits.C009902.correct

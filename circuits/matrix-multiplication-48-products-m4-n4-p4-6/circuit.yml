@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009830
+name: Matrix multiplication with 48 products for m = 4, n = 4, p = 4
+slug: matrix-multiplication-48-products-m4-n4-p4-6
+summary: In all 48 products and 235 gates.
+algorithm: A009020
+file: matrix-multiplication-48-products-m4-n4-p4-6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Each of the 48 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 235
+    derivation: >-
+      230 lines combine two terms, one gate each, and five lines scale a single
+      term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 283
+    derivation: The 48 products and the 235 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 283
+    derivation: >-
+      The 48 products and the 230 additions and subtractions, together with five
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000564
+      locator: Table 1 and Remark 4.1
+  - role: construction
+    derivation: >-
+      The 134 gates before the products form the linear forms of the decomposition,
+      and the 101 gates after them combine the 48 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009830.lean
+      declaration: Circuits.C009830.correct

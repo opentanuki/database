@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009873
+name: Matrix multiplication with 38 products for m = 3, n = 4, p = 4
+slug: matrix-multiplication-38-products-m3-n4-p4
+summary: In all 38 products and 216 gates.
+algorithm: A009058
+file: matrix-multiplication-38-products-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 38
+    derivation: >-
+      Each of the 38 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 216
+    derivation: >-
+      The 68 combinations of k terms cost k - 1 gates each, and twelve further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 254
+    derivation: The 38 products and the 216 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 245
+    derivation: >-
+      The 38 products and the 204 additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000573
+      locator: Figure 3, standard column, 3,4,4
+  - role: construction
+    derivation: >-
+      The 133 gates before the products form the linear forms of the decomposition,
+      and the 83 gates after them combine the 38 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009873.lean
+      declaration: Circuits.C009873.correct

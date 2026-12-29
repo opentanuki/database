@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011883
+name: Matrix multiplication with 23 products for m = 3, n = 3, p = 3
+slug: matrix-multiplication-23-products-m3-n3-p3-19
+summary: In all 23 products and 59 gates.
+algorithm: A011011
+file: matrix-multiplication-23-products-m3-n3-p3-19.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 59
+    derivation: The 48 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: The 23 products and the 59 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 82
+    derivation: >-
+      The 23 products and the 59 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002620
+      locator: Table 2
+  - role: construction
+    derivation: >-
+      The 30 gates before the products form the linear forms of the decomposition,
+      and the 29 gates after them combine the 23 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011883.lean
+      declaration: Circuits.C011883.correct

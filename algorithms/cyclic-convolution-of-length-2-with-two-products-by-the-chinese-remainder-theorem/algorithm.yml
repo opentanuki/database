@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010938
+name: >-
+  Cyclic convolution of length 2 with two products by the Chinese remainder theorem
+slug: >-
+  cyclic-convolution-of-length-2-with-two-products-by-the-chinese-remainder-theorem
+summary: >-
+  Computes the cyclic convolution of two sequences of length 2 with 2 products and
+  6 additions when 2 is invertible.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The product of $a_0 + a_1x$ and $b_0 + b_1x$ modulo $x^2 - 1$ is determined
+    by its residues modulo $x - 1$ and $x + 1$, which are the products $p \coloneqq
+    (a_0 + a_1)(b_0 + b_1)/2$ and $q \coloneqq (a_0 - a_1)(b_0 - b_1)/2$ up to the
+    factor $2$. The coefficients of the convolution are $c_0 = p + q$ and $c_1 =
+    p - q$. The halving is applied to the second sequence, as for a fixed filter
+    whose transformed coefficients are computed in advance.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(\tfrac{1}{2}y_0 - \tfrac{1}{2}y_1),\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_0 - m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Each of the two products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The product of $a_0 + a_1x$ and $b_0 + b_1x$ modulo $x^2 - 1$ is determined
+      by its residues modulo $x - 1$ and $x + 1$, which are the products $p \coloneqq
+      (a_0 + a_1)(b_0 + b_1)/2$ and $q \coloneqq (a_0 - a_1)(b_0 - b_1)/2$ up to
+      the factor $2$. The coefficients of the convolution are $c_0 = p + q$ and
+      $c_1 = p - q$. The halving is applied to the second sequence, as for a fixed
+      filter whose transformed coefficients are computed in advance.

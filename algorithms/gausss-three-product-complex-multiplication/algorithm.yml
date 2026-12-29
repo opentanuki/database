@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009213
+name: Gauss's three-product complex multiplication
+slug: gausss-three-product-complex-multiplication
+summary: >-
+  Multiplies two complex numbers with the three real products $ac$, $bd$, and $(a+b)(c+d)$.
+map: M001015
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For $x = a + bi$ and $y = c + di$, form $u \coloneqq ac$, $v \coloneqq bd$,
+    and $w \coloneqq (a+b)(c+d)$. Then $xy = (u - v) + (w - u - v)i$, since $w -
+    u - v = ad + bc$. Applied to matrices with $a, b, c, d$ as blocks, the same
+    three products give the three-multiplication method for complex matrix products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    z_0 &= m_0 - m_1,\\
+    z_1 &= m_2 - m_0 - m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For $x = a + bi$ and $y = c + di$, form $u \coloneqq ac$, $v \coloneqq bd$,
+      and $w \coloneqq (a+b)(c+d)$. Then $xy = (u - v) + (w - u - v)i$, since $w
+      - u - v = ad + bc$. Applied to matrices with $a, b, c, d$ as blocks, the same
+      three products give the three-multiplication method for complex matrix products.
+  - role: original-source
+    citation:
+      reference: P001988
+      locator: "Algorithm 38, Lemma 39, Example 40 and Table 2, pp. 22-24"

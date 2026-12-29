@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009114
+name: >-
+  Product of two diagonal-plus-skew 2 by 2 matrices with five products and halvings
+slug: >-
+  product-of-two-diagonal-plus-skew-2-by-2-matrices-with-five-products-and-halvings
+summary: >-
+  Multiplies two diagonal-plus-skew 2 by 2 matrices with five products, two of which
+  carry a factor $\tfrac12$.
+map: M000212
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the factors $W$ and $W'$ with diagonal entries $w_{11}, w_{22}$ and $w'_{11},
+    w'_{22}$ and off-diagonal entries $W_{12} = -W_{21} = w_{12}$ and $W'_{12} =
+    -W'_{21} = w'_{12}$, and $C \coloneqq WW' = (c_{ik})$. The algorithm forms $m_1
+    \coloneqq (w_{12} - w_{22})(w'_{12} + w'_{22})$, $m_2 \coloneqq \tfrac{1}{2}(w_{11}
+    + w_{12})(w'_{11} - w'_{12})$, $m_3 \coloneqq (w_{11} + w_{22})w'_{12}$, $m_4
+    \coloneqq \tfrac{1}{2}(w_{11} - w_{12})(w'_{11} + w'_{12})$, and $m_5 \coloneqq
+    w_{12}(w'_{11} + w'_{22})$. The entries of the product are $c_{11} = m_2 + m_4$,
+    $c_{12} = -m_2 + m_4 + m_5$, $c_{21} = -m_2 - m_3 + m_4$, and $c_{22} = -m_1
+    - m_2 - m_3 + m_4 + m_5$. The factors $\tfrac12$ require $2$ to be invertible.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 - x_2)(y_1 + y_2),\\
+    m_1 &\coloneqq (\tfrac{1}{2}x_0 + \tfrac{1}{2}x_1)(y_0 - y_1),\\
+    m_2 &\coloneqq (x_0 + x_2)y_1,\\
+    m_3 &\coloneqq (\tfrac{1}{2}x_0 - \tfrac{1}{2}x_1)(y_0 + y_1),\\
+    m_4 &\coloneqq x_1(y_0 + y_2),\\
+    z_0 &= m_1 + m_3,\\
+    z_1 &= m_3 + m_4 - m_1,\\
+    z_2 &= m_3 - m_1 - m_2,\\
+    z_3 &= m_3 + m_4 - m_0 - m_1 - m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the factors $W$ and $W'$ with diagonal entries $w_{11}, w_{22}$ and
+      $w'_{11}, w'_{22}$ and off-diagonal entries $W_{12} = -W_{21} = w_{12}$ and
+      $W'_{12} = -W'_{21} = w'_{12}$, and $C \coloneqq WW' = (c_{ik})$. The algorithm
+      forms $m_1 \coloneqq (w_{12} - w_{22})(w'_{12} + w'_{22})$, $m_2 \coloneqq
+      \tfrac{1}{2}(w_{11} + w_{12})(w'_{11} - w'_{12})$, $m_3 \coloneqq (w_{11}
+      + w_{22})w'_{12}$, $m_4 \coloneqq \tfrac{1}{2}(w_{11} - w_{12})(w'_{11} +
+      w'_{12})$, and $m_5 \coloneqq w_{12}(w'_{11} + w'_{22})$. The entries of the
+      product are $c_{11} = m_2 + m_4$, $c_{12} = -m_2 + m_4 + m_5$, $c_{21} = -m_2
+      - m_3 + m_4$, and $c_{22} = -m_1 - m_2 - m_3 + m_4 + m_5$. The factors $\tfrac12$
+      require $2$ to be invertible.
+  - role: original-source
+    citation:
+      reference: P000150
+      locator: "Sections 5-7 and supplementary scheme ww-222-rank5-rec-0-2-0-q.txt"

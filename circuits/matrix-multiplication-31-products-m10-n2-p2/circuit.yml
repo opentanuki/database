@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010569
+name: Matrix multiplication with 31 products for m = 10, n = 2, p = 2
+slug: matrix-multiplication-31-products-m10-n2-p2
+summary: In all 31 products and 122 gates.
+algorithm: A009734
+file: matrix-multiplication-31-products-m10-n2-p2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 10
+  n: 2
+  p: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 31
+    derivation: >-
+      Each of the 31 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 122
+    derivation: >-
+      93 lines combine two terms, one gate each, nine lines combine three terms,
+      two gates each, and eleven lines scale a single term, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 153
+    derivation: The 31 products and the 122 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 153
+    derivation: >-
+      The 31 products and the 111 additions and subtractions, together with eleven
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000523
+      locator: >-
+        §I, p. 1, rectangular example, §VI, Lemma 7, and §VII, p. 8 on rectangular
+        lower bounds
+  - role: construction
+    derivation: >-
+      The program computes the map with 31 products, 111 additions and subtractions,
+      and eleven multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010569.lean
+      declaration: Circuits.C010569.correct

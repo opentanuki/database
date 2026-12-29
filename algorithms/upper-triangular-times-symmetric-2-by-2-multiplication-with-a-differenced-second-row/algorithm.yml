@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009097
+name: >-
+  Upper triangular times symmetric 2 by 2 multiplication with a differenced second
+  row
+slug: >-
+  upper-triangular-times-symmetric-2-by-2-multiplication-with-a-differenced-second-row
+summary: >-
+  Multiplies an upper triangular 2 by 2 matrix by a symmetric one with five integral
+  products, obtaining $c_{22}$ as a difference of two products.
+map: M000205
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the upper triangular factor $U$ with entries $u_{11}$, $u_{12}$, and $u_{22}$,
+    the symmetric factor $S$ with entries $s_{11}$, $s_{12}$, and $s_{22}$ on and
+    above the diagonal, and $C \coloneqq US = (c_{ik})$. The algorithm forms $m_1
+    \coloneqq u_{22}(s_{12} - s_{22})$, $m_2 \coloneqq u_{22}\,s_{12}$, $m_3 \coloneqq
+    u_{12}(s_{12} - s_{22})$, $m_4 \coloneqq u_{11}(s_{11} - s_{12})$, and $m_5
+    \coloneqq (u_{11} + u_{12})s_{12}$. The entries of the product are $c_{11} =
+    m_4 + m_5$, $c_{12} = -m_3 + m_5$, $c_{21} = m_2$, and $c_{22} = -m_1 + m_2$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2(y_1 - y_2),\\
+    m_1 &\coloneqq x_2\,y_1,\\
+    m_2 &\coloneqq x_1(y_1 - y_2),\\
+    m_3 &\coloneqq x_0(y_0 - y_1),\\
+    m_4 &\coloneqq (x_0 + x_1)y_1,\\
+    z_0 &= m_3 + m_4,\\
+    z_1 &= m_4 - m_2,\\
+    z_2 &= m_1,\\
+    z_3 &= m_1 - m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the upper triangular factor $U$ with entries $u_{11}$, $u_{12}$, and
+      $u_{22}$, the symmetric factor $S$ with entries $s_{11}$, $s_{12}$, and $s_{22}$
+      on and above the diagonal, and $C \coloneqq US = (c_{ik})$. The algorithm
+      forms $m_1 \coloneqq u_{22}(s_{12} - s_{22})$, $m_2 \coloneqq u_{22}\,s_{12}$,
+      $m_3 \coloneqq u_{12}(s_{12} - s_{22})$, $m_4 \coloneqq u_{11}(s_{11} - s_{12})$,
+      and $m_5 \coloneqq (u_{11} + u_{12})s_{12}$. The entries of the product are
+      $c_{11} = m_4 + m_5$, $c_{12} = -m_3 + m_5$, $c_{21} = m_2$, and $c_{22} =
+      -m_1 + m_2$.
+  - role: original-source
+    citation:
+      reference: P000150
+      locator: "Sections 5-7 and supplementary scheme us-222-rank5-rec-0-3-0-z.txt"

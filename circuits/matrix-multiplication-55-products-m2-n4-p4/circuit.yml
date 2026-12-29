@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012144
+name: Matrix multiplication with 55 products for m = 2, n = 4, p = 4
+slug: matrix-multiplication-55-products-m2-n4-p4
+summary: In all 55 products and 100 gates.
+algorithm: A011265
+file: matrix-multiplication-55-products-m2-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 55
+    derivation: >-
+      Each of the 55 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 100
+    derivation: >-
+      The 24 combinations of k terms cost k - 1 gates each, and 30 further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 155
+    derivation: The 55 products and the 100 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 125
+    derivation: >-
+      The 55 products and the 70 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001986
+      locator: Table 1, p. 1975, row 11
+  - role: construction
+    derivation: >-
+      The 47 gates before the products form the linear forms of the decomposition,
+      and the 53 gates after them combine the 55 products into the output coordinates.

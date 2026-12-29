@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009972
+name: Taft multiplication with six products for n = 2, zeta = -1
+slug: taft-multiplication-6-products-n2-zeta-1
+summary: Six products and fourteen gates.
+algorithm: A009155
+file: taft-multiplication-6-products-n2-zeta-1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+  zeta: -1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Fourteen lines combine two terms, one gate each. Every weight is among $\pm
+      1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 20
+    derivation: The six products and the fourteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      The six products and the fourteen additions and subtractions, together with
+      eight multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002078
+      locator: Section 2.1 and Equations (2.1)-(2.2), p. 8
+  - role: construction
+    derivation: >-
+      The eight gates before the products form the linear forms of the decomposition,
+      and the six gates after them combine the six products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009972.lean
+      declaration: Circuits.C009972.correct

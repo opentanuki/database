@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008925
+name: Winograd's four-product cyclic convolution of length 3
+slug: winograds-four-product-cyclic-convolution-of-length-3
+summary: >-
+  Computes the cyclic convolution of two sequences of length 3 with four products
+  when 3 is invertible.
+map: M000311
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+  c: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 3}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The algorithm reduces both inputs modulo $x - 1$ and modulo $x^2 + x + 1$, the
+    two factors of $x^3 - 1$ over the rationals. One product gives the residue modulo
+    $x - 1$, and three products give the residue modulo $x^2 + x + 1$ by Karatsuba's
+    identity. The Chinese remainder theorem then recovers the three outputs with
+    denominators $3$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    m_1 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_2 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_3 &\coloneqq (x_0 + x_1 - 2x_2)(y_0 + y_1 - 2y_2),\\
+    z_0 &= \tfrac{1}{3}m_0 + m_1 - \tfrac{1}{3}m_3,\\
+    z_1 &= \tfrac{1}{3}m_0 + \tfrac{2}{3}m_3 - m_1 - m_2,\\
+    z_2 &= \tfrac{1}{3}m_0 + m_2 - \tfrac{1}{3}m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The algorithm reduces both inputs modulo $x - 1$ and modulo $x^2 + x + 1$,
+      the two factors of $x^3 - 1$ over the rationals. One product gives the residue
+      modulo $x - 1$, and three products give the residue modulo $x^2 + x + 1$ by
+      Karatsuba's identity. The Chinese remainder theorem then recovers the three
+      outputs with denominators $3$.

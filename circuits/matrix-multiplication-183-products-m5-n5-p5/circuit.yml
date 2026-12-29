@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011889
+name: Matrix multiplication with 183 products for m = 5, n = 5, p = 5
+slug: matrix-multiplication-183-products-m5-n5-p5
+summary: In all 183 products and 344 gates.
+algorithm: A011017
+file: matrix-multiplication-183-products-m5-n5-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 5
+  n: 5
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 183
+    derivation: >-
+      Each of the 183 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 344
+    derivation: >-
+      The 105 combinations of k terms cost k - 1 gates each, and 67 further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 527
+    derivation: The 183 products and the 344 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 463
+    derivation: >-
+      The 183 products and the 277 additions and subtractions, together with three
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002143
+      locator: Theorem 1.1, equations (40)-(52) and Section 4.2
+  - role: construction
+    derivation: >-
+      The 162 gates before the products form the linear forms of the decomposition,
+      and the 182 gates after them combine the 183 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011889.lean
+      declaration: Circuits.C011889.correct

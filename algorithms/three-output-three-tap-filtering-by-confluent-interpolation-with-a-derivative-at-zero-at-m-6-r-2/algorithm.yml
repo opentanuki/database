@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010541
+name: >-
+  Three-output three-tap filtering by confluent interpolation with a derivative
+  at zero at m = 6, r = 2
+slug: >-
+  three-output-three-tap-filtering-by-confluent-interpolation-with-a-derivative-at-zero-at-m-6-r-2
+summary: >-
+  Computes three outputs of a three-tap filter with 6 multiplications using only
+  the nodes $0$ and $\pm1$, so that only 2 must be invertible.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 6
+  r: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the tap
+    polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+    here a quadratic $a(t)$. The product is recovered by confluent interpolation
+    from its values at $0$, $1$, and $-1$, its leading coefficient, and its derivative
+    $g_0a_1+g_1a_0$ at $0$, which costs two products. Transposing gives the products
+    $g_0(d_0-d_2)$, $\tfrac12(g_0+g_1+g_2)(d_2+d_3)$, $\tfrac12(g_0-g_1+g_2)(d_2-d_3)$,
+    $g_2(d_4-d_2)$, $g_1(d_1-d_3)$, and $g_0(d_1-d_3)$, which the three outputs
+    combine with coefficients $\pm1$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + \tfrac{1}{4}y_4 - \tfrac{5}{4}y_2),\\
+    m_1 &\coloneqq (x_0 + x_1)(\tfrac{2}{3}y_2 + \tfrac{2}{3}y_3 - \tfrac{1}{6}y_4 - \tfrac{1}{6}y_5),\\
+    m_2 &\coloneqq (x_0 - x_1)(\tfrac{2}{3}y_2 + \tfrac{1}{6}y_5 - \tfrac{2}{3}y_3 - \tfrac{1}{6}y_4),\\
+    m_3 &\coloneqq (x_0 + 2x_1)(\tfrac{1}{24}y_4 + \tfrac{1}{48}y_5 - \tfrac{1}{24}y_2 - \tfrac{1}{48}y_3),\\
+    m_4 &\coloneqq (x_0 - 2x_1)(\tfrac{1}{48}y_3 + \tfrac{1}{24}y_4 - \tfrac{1}{24}y_2 - \tfrac{1}{48}y_5),\\
+    m_5 &\coloneqq x_1(4y_2 + y_6 - 5y_4),\\
+    m_6 &\coloneqq x_1(y_1 + \tfrac{1}{4}y_5 - \tfrac{5}{4}y_3),\\
+    m_7 &\coloneqq x_0(y_1 + \tfrac{1}{4}y_5 - \tfrac{5}{4}y_3),\\
+    z_0 &= m_0 + m_1 + m_2 + m_3 + m_4 + m_6,\\
+    z_1 &= m_1 + 2m_3 + m_7 - m_2 - 2m_4,\\
+    z_2 &= m_1 + m_2 + 4m_3 + 4m_4,\\
+    z_3 &= m_1 + 8m_3 - m_2 - 8m_4,\\
+    z_4 &= m_1 + m_2 + 16m_3 + 16m_4,\\
+    z_5 &= m_1 + 32m_3 + m_5 - m_2 - 32m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the
+      tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+      here a quadratic $a(t)$. The product is recovered by confluent interpolation
+      from its values at $0$, $1$, and $-1$, its leading coefficient, and its derivative
+      $g_0a_1+g_1a_0$ at $0$, which costs two products. Transposing gives the products
+      $g_0(d_0-d_2)$, $\tfrac12(g_0+g_1+g_2)(d_2+d_3)$, $\tfrac12(g_0-g_1+g_2)(d_2-d_3)$,
+      $g_2(d_4-d_2)$, $g_1(d_1-d_3)$, and $g_0(d_1-d_3)$, which the three outputs
+      combine with coefficients $\pm1$.
+  - role: original-source
+    citation:
+      reference: P002118
+      locator: "Section 4, equations (3) and (4), and Section 4.1, last paragraph"

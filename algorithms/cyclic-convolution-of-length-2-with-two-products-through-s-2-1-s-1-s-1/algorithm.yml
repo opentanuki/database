@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010943
+name: >-
+  Cyclic convolution of length 2 with two products through $s^2 - 1 = (s - 1)(s
+  + 1)$
+slug: cyclic-convolution-of-length-2-with-two-products-through-s-2-1-s-1-s-1
+summary: >-
+  Computes the cyclic convolution of length 2 with two products when 2 is invertible.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x$ and $y$ for the inputs and $z$ for their cyclic convolution, the product
+    of $x_0 + x_1s$ and $y_0 + y_1s$ modulo $s^2 - 1$. The program evaluates both
+    factors at $s = 1$ and $s = -1$ and forms the products $m_\pm \coloneqq \tfrac{1}{2}(x_0
+    \pm x_1)(y_0 \pm y_1)$. The Chinese remainder theorem then gives $z_0 = m_+
+    + m_-$ and $z_1 = m_+ - m_-$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Each of the two products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$ and $y$ for the inputs and $z$ for their cyclic convolution, the
+      product of $x_0 + x_1s$ and $y_0 + y_1s$ modulo $s^2 - 1$. The program evaluates
+      both factors at $s = 1$ and $s = -1$ and forms the products $m_\pm \coloneqq
+      \tfrac{1}{2}(x_0 \pm x_1)(y_0 \pm y_1)$. The Chinese remainder theorem then
+      gives $z_0 = m_+ + m_-$ and $z_1 = m_+ - m_-$.

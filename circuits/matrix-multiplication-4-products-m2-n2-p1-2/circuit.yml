@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010539
+name: Matrix multiplication with four products for m = 2, n = 2, p = 1
+slug: matrix-multiplication-4-products-m2-n2-p1-2
+summary: Four products and fourteen gates.
+algorithm: A009705
+file: matrix-multiplication-4-products-m2-n2-p1-2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 2
+  p: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Twelve lines combine two terms, one gate each, and two lines scale a single
+      term, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: The four products and the fourteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      The four products and the twelve additions and subtractions, together with
+      two multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000523
+      locator: >-
+        §I, p. 1, rectangular example, §VI, Lemma 7, and §VII, p. 8 on rectangular
+        lower bounds
+  - role: construction
+    derivation: >-
+      The program computes the map with four products, twelve additions and subtractions,
+      and two multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010539.lean
+      declaration: Circuits.C010539.correct

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009840
+name: Matrix multiplication with 49 products for m = 4, n = 4, p = 4
+slug: matrix-multiplication-49-products-m4-n4-p4-6
+summary: In all 49 products and 322 gates.
+algorithm: A009030
+file: matrix-multiplication-49-products-m4-n4-p4-6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 49
+    derivation: >-
+      Each of the 49 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 322
+    derivation: >-
+      The 106 combinations of k terms cost k - 1 gates each, and four further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 371
+    derivation: The 49 products and the 322 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 367
+    derivation: >-
+      The 49 products and the 318 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000573
+      locator: Figure 5 and Code availability, TPU v2
+  - role: construction
+    derivation: >-
+      The 194 gates before the products form the linear forms of the decomposition,
+      and the 128 gates after them combine the 49 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009840.lean
+      declaration: Circuits.C009840.correct

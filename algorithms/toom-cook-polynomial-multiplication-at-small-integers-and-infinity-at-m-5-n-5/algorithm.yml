@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010001
+name: >-
+  Toom-Cook polynomial multiplication at small integers and infinity at m = 5, n
+  = 5
+slug: >-
+  toom-cook-polynomial-multiplication-at-small-integers-and-infinity-at-m-5-n-5
+summary: >-
+  Multiplies polynomials with $m$ and $n$ coefficients using $m + n - 1$ products
+  of values at small integers and at infinity.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 5
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+  - {parameter: R, predicate: invertible, value: 5}
+  - {parameter: R, predicate: invertible, value: 7}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $u$ and $v$ have $m$ and $n$ coefficients, so that their product has $L
+    \coloneqq m + n - 1$ coefficients. The algorithm evaluates both inputs at the
+    first $L - 1$ of the points $0, 1, -1, 2, -2, \ldots$ and takes their top coefficients
+    as the values at infinity, multiplies the $L$ pairs of values, and interpolates.
+    For two quadratics the products are $u_0v_0$, $u(1)v(1)$, $u(-1)v(-1)$, $u(2)v(2)$,
+    and $u_2v_2$, and the interpolation divides by $2$ and $3$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4)(y_0 + y_1 + y_2 + y_3 + y_4),\\
+    m_2 &\coloneqq (x_0 + x_2 + x_4 - x_1 - x_3)(y_0 + y_2 + y_4 - y_1 - y_3),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3 + 16x_4)(y_0 + 2y_1 + 4y_2 + 8y_3 + 16y_4),\\
+    m_4 &\coloneqq (x_0 + 4x_2 + 16x_4 - 2x_1 - 8x_3)(y_0 + 4y_2 + 16y_4 - 2y_1 - 8y_3),\\
+    m_5 &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3 + 81x_4)(y_0 + 3y_1 + 9y_2 + 27y_3 + 81y_4),\\
+    m_6 &\coloneqq (x_0 + 9x_2 + 81x_4 - 3x_1 - 27x_3)(y_0 + 9y_2 + 81y_4 - 3y_1 - 27y_3),\\
+    m_7 &\coloneqq (x_0 + 4x_1 + 16x_2 + 64x_3 + 256x_4)(y_0 + 4y_1 + 16y_2 + 64y_3 + 256y_4),\\
+    m_8 &\coloneqq x_4\,y_4,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + \tfrac{1}{10}m_4 + \tfrac{1}{15}m_5 + 144m_8 - \tfrac{1}{4}m_0 - \tfrac{3}{5}m_2 - \tfrac{3}{10}m_3 - \tfrac{1}{105}m_6 - \tfrac{1}{140}m_7,\\
+    z_2 &= \tfrac{3}{4}m_1 + \tfrac{3}{4}m_2 + \tfrac{1}{180}m_5 + \tfrac{1}{180}m_6 - \tfrac{49}{36}m_0 - \tfrac{3}{40}m_3 - \tfrac{3}{40}m_4 - 36m_8,\\
+    z_3 &= \tfrac{49}{144}m_0 + \tfrac{1}{15}m_2 + \tfrac{89}{240}m_3 + \tfrac{1}{90}m_6 + \tfrac{7}{720}m_7 - \tfrac{11}{18}m_1 - \tfrac{71}{720}m_4 - \tfrac{4}{45}m_5 - 196m_8,\\
+    z_4 &= \tfrac{7}{18}m_0 + \tfrac{1}{12}m_3 + \tfrac{1}{12}m_4 + 49m_8 - \tfrac{13}{48}m_1 - \tfrac{13}{48}m_2 - \tfrac{1}{144}m_5 - \tfrac{1}{144}m_6,\\
+    z_5 &= \tfrac{17}{144}m_1 + \tfrac{3}{80}m_2 + \tfrac{17}{720}m_5 + 56m_8 - \tfrac{7}{72}m_0 - \tfrac{3}{40}m_3 - \tfrac{1}{360}m_4 - \tfrac{1}{720}m_6 - \tfrac{1}{360}m_7,\\
+    z_6 &= \tfrac{1}{48}m_1 + \tfrac{1}{48}m_2 + \tfrac{1}{720}m_5 + \tfrac{1}{720}m_6 - \tfrac{1}{36}m_0 - \tfrac{1}{120}m_3 - \tfrac{1}{120}m_4 - 14m_8,\\
+    z_7 &= \tfrac{1}{144}m_0 + \tfrac{1}{240}m_3 + \tfrac{1}{720}m_4 + \tfrac{1}{5040}m_7 - \tfrac{1}{144}m_1 - \tfrac{1}{240}m_2 - \tfrac{1}{720}m_5 - \tfrac{1}{5040}m_6 - 4m_8,\\
+    z_8 &= m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $u$ and $v$ have $m$ and $n$ coefficients, so that their product has $L
+      \coloneqq m + n - 1$ coefficients. The algorithm evaluates both inputs at
+      the first $L - 1$ of the points $0, 1, -1, 2, -2, \ldots$ and takes their
+      top coefficients as the values at infinity, multiplies the $L$ pairs of values,
+      and interpolates. For two quadratics the products are $u_0v_0$, $u(1)v(1)$,
+      $u(-1)v(-1)$, $u(2)v(2)$, and $u_2v_2$, and the interpolation divides by $2$
+      and $3$.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Sections 4 and 4.2, equations (4.2)-(4.3), Table 3"

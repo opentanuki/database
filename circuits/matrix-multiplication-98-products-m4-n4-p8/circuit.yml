@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010390
+name: Matrix multiplication with 98 products for m = 4, n = 4, p = 8
+slug: matrix-multiplication-98-products-m4-n4-p8
+summary: In all 98 products and 636 gates.
+algorithm: A009559
+file: matrix-multiplication-98-products-m4-n4-p8.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 8
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 98
+    derivation: >-
+      Each of the 98 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 636
+    derivation: The 212 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 734
+    derivation: The 98 products and the 636 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 734
+    derivation: >-
+      The 98 products and the 636 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000645
+      locator: Table 3, p. 34, sizes 4, 4, 8
+  - role: construction
+    derivation: >-
+      The 380 gates before the products form the linear forms of the decomposition,
+      and the 256 gates after them combine the 98 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010390.lean
+      declaration: Circuits.C010390.correct

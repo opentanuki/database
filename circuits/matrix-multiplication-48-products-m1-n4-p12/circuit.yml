@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010667
+name: Matrix multiplication with 48 products for m = 1, n = 4, p = 12
+slug: matrix-multiplication-48-products-m1-n4-p12
+summary: In all 48 products and 36 gates.
+algorithm: A009822
+file: matrix-multiplication-48-products-m1-n4-p12.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 1
+  n: 4
+  p: 12
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Each of the 48 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 36
+    derivation: 36 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: The 48 products and the 36 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      The 48 products and the 36 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000814
+      locator: Sections 3.2-3.4, equation (11) and Lemmas 2-3, pp. 9-10
+  - role: construction
+    derivation: >-
+      Each product multiplies a coordinate of each input, and the 36 gates after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010667.lean
+      declaration: Circuits.C010667.correct

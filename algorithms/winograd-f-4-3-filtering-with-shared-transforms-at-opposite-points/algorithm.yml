@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010538
+name: Winograd F(4,3) filtering with shared transforms at opposite points
+slug: winograd-f-4-3-filtering-with-shared-transforms-at-opposite-points
+summary: >-
+  Computes four outputs of a three-tap filter with 6 multiplications, 13 multiplications
+  by constants, and 28 additions.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The algorithm is Winograd's minimal filtering $y = A^{\mathsf{T}}[(Gg) \odot
+    (B^{\mathsf{T}}d)]$ with the points $0$, $\pm1$, $\pm2$, and $\infty$, where
+    $G$ evaluates the tap polynomial $g(t) \coloneqq g_0+g_1t+g_2t^2$ with individual
+    row scalings. The values at $\pm p$ share the even part $g_0+p^2g_2$ and the
+    odd part $pg_1$; on the samples, with $u \coloneqq d_4-4d_2$ and $v \coloneqq
+    d_3-4d_1$, the forms at $\pm1$ are $u \pm v$, and similar shared parts give
+    the forms at $\pm2$. After the products, the sum and difference of each pair
+    at opposite points enter the even-indexed and odd-indexed outputs with the weights
+    $p^i$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq \tfrac{1}{4}x_0(4y_0 + y_4 - 5y_2),\\
+    m_1 &\coloneqq (\tfrac{1}{6}x_0 + \tfrac{1}{6}x_1 + \tfrac{1}{6}x_2)(y_3 + y_4 - 4y_1 - 4y_2),\\
+    m_2 &\coloneqq (\tfrac{1}{6}x_1 - \tfrac{1}{6}x_0 - \tfrac{1}{6}x_2)(4y_1 + y_4 - 4y_2 - y_3),\\
+    m_3 &\coloneqq (\tfrac{1}{24}x_0 + \tfrac{1}{12}x_1 + \tfrac{1}{6}x_2)(2y_3 + y_4 - 2y_1 - y_2),\\
+    m_4 &\coloneqq (\tfrac{1}{24}x_0 + \tfrac{1}{6}x_2 - \tfrac{1}{12}x_1)(2y_1 + y_4 - y_2 - 2y_3),\\
+    m_5 &\coloneqq x_2(4y_1 + y_5 - 5y_3),\\
+    z_0 &= m_0 + m_2 + m_3 + m_4 - m_1,\\
+    z_1 &= 2m_3 - m_1 - m_2 - 2m_4,\\
+    z_2 &= m_2 + 4m_3 + 4m_4 - m_1,\\
+    z_3 &= 8m_3 + m_5 - m_1 - m_2 - 8m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The algorithm is Winograd's minimal filtering $y = A^{\mathsf{T}}[(Gg) \odot
+      (B^{\mathsf{T}}d)]$ with the points $0$, $\pm1$, $\pm2$, and $\infty$, where
+      $G$ evaluates the tap polynomial $g(t) \coloneqq g_0+g_1t+g_2t^2$ with individual
+      row scalings. The values at $\pm p$ share the even part $g_0+p^2g_2$ and the
+      odd part $pg_1$; on the samples, with $u \coloneqq d_4-4d_2$ and $v \coloneqq
+      d_3-4d_1$, the forms at $\pm1$ are $u \pm v$, and similar shared parts give
+      the forms at $\pm2$. After the products, the sum and difference of each pair
+      at opposite points enter the even-indexed and odd-indexed outputs with the
+      weights $p^i$.
+  - role: original-source
+    citation:
+      reference: P002118
+      locator: "Section 4.3, equation (15)"

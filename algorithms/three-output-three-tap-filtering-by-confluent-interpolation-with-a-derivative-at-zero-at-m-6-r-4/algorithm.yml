@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010546
+name: >-
+  Three-output three-tap filtering by confluent interpolation with a derivative
+  at zero at m = 6, r = 4
+slug: >-
+  three-output-three-tap-filtering-by-confluent-interpolation-with-a-derivative-at-zero-at-m-6-r-4
+summary: >-
+  Computes three outputs of a three-tap filter with 6 multiplications using only
+  the nodes $0$ and $\pm1$, so that only 2 must be invertible.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 6
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 30}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the tap
+    polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+    here a quadratic $a(t)$. The product is recovered by confluent interpolation
+    from its values at $0$, $1$, and $-1$, its leading coefficient, and its derivative
+    $g_0a_1+g_1a_0$ at $0$, which costs two products. Transposing gives the products
+    $g_0(d_0-d_2)$, $\tfrac12(g_0+g_1+g_2)(d_2+d_3)$, $\tfrac12(g_0-g_1+g_2)(d_2-d_3)$,
+    $g_2(d_4-d_2)$, $g_1(d_1-d_3)$, and $g_0(d_1-d_3)$, which the three outputs
+    combine with coefficients $\pm1$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + \tfrac{7}{18}y_4 - \tfrac{49}{36}y_2 - \tfrac{1}{36}y_6),\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2 + x_3)(\tfrac{3}{4}y_2 + \tfrac{3}{4}y_3 + \tfrac{1}{48}y_6 + \tfrac{1}{48}y_7 - \tfrac{13}{48}y_4 - \tfrac{13}{48}y_5),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1 - x_3)(\tfrac{3}{4}y_2 + \tfrac{13}{48}y_5 + \tfrac{1}{48}y_6 - \tfrac{3}{4}y_3 - \tfrac{13}{48}y_4 - \tfrac{1}{48}y_7),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3)(\tfrac{1}{12}y_4 + \tfrac{1}{24}y_5 - \tfrac{3}{40}y_2 - \tfrac{3}{80}y_3 - \tfrac{1}{120}y_6 - \tfrac{1}{240}y_7),\\
+    m_4 &\coloneqq (x_0 + 4x_2 - 2x_1 - 8x_3)(\tfrac{3}{80}y_3 + \tfrac{1}{12}y_4 + \tfrac{1}{240}y_7 - \tfrac{3}{40}y_2 - \tfrac{1}{24}y_5 - \tfrac{1}{120}y_6),\\
+    m_5 &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3)(\tfrac{1}{180}y_2 + \tfrac{1}{540}y_3 + \tfrac{1}{720}y_6 + \tfrac{1}{2160}y_7 - \tfrac{1}{144}y_4 - \tfrac{1}{432}y_5),\\
+    m_6 &\coloneqq (x_0 + 9x_2 - 3x_1 - 27x_3)(\tfrac{1}{180}y_2 + \tfrac{1}{432}y_5 + \tfrac{1}{720}y_6 - \tfrac{1}{540}y_3 - \tfrac{1}{144}y_4 - \tfrac{1}{2160}y_7),\\
+    m_7 &\coloneqq x_3(49y_4 + y_8 - 36y_2 - 14y_6),\\
+    m_8 &\coloneqq x_1(y_1 + \tfrac{7}{18}y_5 - \tfrac{49}{36}y_3 - \tfrac{1}{36}y_7),\\
+    m_9 &\coloneqq x_0(y_1 + \tfrac{7}{18}y_5 - \tfrac{49}{36}y_3 - \tfrac{1}{36}y_7),\\
+    z_0 &= m_0 + m_1 + m_2 + m_3 + m_4 + m_5 + m_6 + m_8,\\
+    z_1 &= m_1 + 2m_3 + 3m_5 + m_9 - m_2 - 2m_4 - 3m_6,\\
+    z_2 &= m_1 + m_2 + 4m_3 + 4m_4 + 9m_5 + 9m_6,\\
+    z_3 &= m_1 + 8m_3 + 27m_5 - m_2 - 8m_4 - 27m_6,\\
+    z_4 &= m_1 + m_2 + 16m_3 + 16m_4 + 81m_5 + 81m_6,\\
+    z_5 &= m_1 + 32m_3 + 243m_5 + m_7 - m_2 - 32m_4 - 243m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the
+      tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+      here a quadratic $a(t)$. The product is recovered by confluent interpolation
+      from its values at $0$, $1$, and $-1$, its leading coefficient, and its derivative
+      $g_0a_1+g_1a_0$ at $0$, which costs two products. Transposing gives the products
+      $g_0(d_0-d_2)$, $\tfrac12(g_0+g_1+g_2)(d_2+d_3)$, $\tfrac12(g_0-g_1+g_2)(d_2-d_3)$,
+      $g_2(d_4-d_2)$, $g_1(d_1-d_3)$, and $g_0(d_1-d_3)$, which the three outputs
+      combine with coefficients $\pm1$.
+  - role: original-source
+    citation:
+      reference: P002118
+      locator: "Section 4, equations (3) and (4), and Section 4.1, last paragraph"

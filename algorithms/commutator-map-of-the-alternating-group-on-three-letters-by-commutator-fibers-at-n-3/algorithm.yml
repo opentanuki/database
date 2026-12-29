@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011006
+name: >-
+  Commutator map of the alternating group on three letters by commutator fibers
+  at n = 3
+slug: >-
+  commutator-map-of-the-alternating-group-on-three-letters-by-commutator-fibers-at-n-3
+summary: >-
+  Computes the group commutator map in the group algebra of the alternating group
+  on three letters with 3 products, by summing the second input over the fibers
+  of each commutator.
+map: M002005
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as $\sum_gx_gg$ and $\sum_hy_hh$, so that the map returns $\sum_{g,h}x_gy_h[g,h]$.
+    For each $g$, the algorithm sums the coordinates $y_h$ over each fiber $\{h:[g,h]=c\}$,
+    multiplies the sum by $x_g$, and adds the product to coordinate $c$, which uses
+    one product for each pair of $g$ and a commutator value $c$ that occurs. The
+    alternating group on three letters is cyclic, so every commutator is trivial
+    and the three products $x_g(y_0+y_1+y_2)$ all go to the identity coordinate.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + y_1 + y_2),\\
+    m_1 &\coloneqq x_1(y_0 + y_1 + y_2),\\
+    m_2 &\coloneqq x_2(y_0 + y_1 + y_2),\\
+    z_0 &= m_0 + m_1 + m_2,\\
+    z_1 &= 0,\\
+    z_2 &= 0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $\sum_gx_gg$ and $\sum_hy_hh$, so that the map returns
+      $\sum_{g,h}x_gy_h[g,h]$. For each $g$, the algorithm sums the coordinates
+      $y_h$ over each fiber $\{h:[g,h]=c\}$, multiplies the sum by $x_g$, and adds
+      the product to coordinate $c$, which uses one product for each pair of $g$
+      and a commutator value $c$ that occurs. The alternating group on three letters
+      is cyclic, so every commutator is trivial and the three products $x_g(y_0+y_1+y_2)$
+      all go to the identity coordinate.

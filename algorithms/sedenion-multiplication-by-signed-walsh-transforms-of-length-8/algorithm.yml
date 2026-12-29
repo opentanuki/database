@@ -1,0 +1,179 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011148
+name: Sedenion multiplication by signed Walsh transforms of length 8
+slug: sedenion-multiplication-by-signed-walsh-transforms-of-length-8
+summary: >-
+  Corrections on nested squares give sedenion multiplication with 106 products and
+  234 gates.
+map: M000018
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    View a basis index as a vector of four bits. Change the binary basis, then attach
+    signs to the coordinates of both inputs and the output. The multiplication table
+    now gives a sign for each pair of indices, and the output index is their bitwise
+    exclusive or. Partition the sign table into four squares of side eight. Within
+    each square, multiply the row and column signs by binary characters. These characters
+    permute the transformed coordinates. Approximate each square by one sign, then
+    subdivide it into four smaller squares and record a correction wherever the
+    sign changes. Repeating the subdivision down to individual entries gives the
+    exact sign table. Each square contributes an exclusive-or convolution of its
+    two coordinate lists. Products of Walsh transforms compute these convolutions,
+    and the smaller squares use intermediate stages of the same transforms. In the
+    inverse transform a half sum and a subtraction recover the two entries of each
+    pair.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_{11} - x_8 - x_9 - x_{10})(y_0 + y_1 + y_2 + y_3 + y_8 + y_9 + y_{10} - y_{11}),\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_8 + x_9 + x_{10} - x_{11})(y_0 + y_1 + y_2 + y_3 + y_{11} - y_8 - y_9 - y_{10}),\\
+    m_2 &\coloneqq (x_0 + x_2 + x_8 + x_{10} + x_{11} - x_1 - x_3 - x_9)(y_0 + y_2 + y_9 - y_1 - y_3 - y_8 - y_{10} - y_{11}),\\
+    m_3 &\coloneqq (x_0 + x_2 + x_9 - x_1 - x_3 - x_8 - x_{10} - x_{11})(y_0 + y_2 + y_8 + y_{10} + y_{11} - y_1 - y_3 - y_9),\\
+    m_4 &\coloneqq (x_0 + x_1 + x_{10} - x_2 - x_3 - x_8 - x_9 - x_{11})(y_0 + y_1 + y_8 + y_9 + y_{11} - y_2 - y_3 - y_{10}),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_8 + x_9 + x_{11} - x_2 - x_3 - x_{10})(y_0 + y_1 + y_{10} - y_2 - y_3 - y_8 - y_9 - y_{11}),\\
+    m_6 &\coloneqq (x_0 + x_3 + x_8 - x_1 - x_2 - x_9 - x_{10} - x_{11})(y_0 + y_3 + y_9 + y_{10} + y_{11} - y_1 - y_2 - y_8),\\
+    m_7 &\coloneqq (x_0 + x_3 + x_9 + x_{10} + x_{11} - x_1 - x_2 - x_8)(y_0 + y_3 + y_8 - y_1 - y_2 - y_9 - y_{10} - y_{11}),\\
+    m_8 &\coloneqq x_9\,y_0,\\
+    m_9 &\coloneqq x_0\,y_8,\\
+    m_{10} &\coloneqq x_8\,y_9,\\
+    m_{11} &\coloneqq x_1\,y_1,\\
+    m_{12} &\coloneqq x_0\,y_{11},\\
+    m_{13} &\coloneqq x_0\,y_{10},\\
+    m_{14} &\coloneqq x_8\,y_2,\\
+    m_{15} &\coloneqq (x_1 - x_8)(y_3 + y_{10}),\\
+    m_{16} &\coloneqq (x_1 + x_8)(y_3 - y_{10}),\\
+    m_{17} &\coloneqq x_8\,y_3,\\
+    m_{18} &\coloneqq x_{11}\,y_9,\\
+    m_{19} &\coloneqq (x_2 + x_{11})(y_1 + y_8),\\
+    m_{20} &\coloneqq (x_2 - x_{11})(y_1 - y_8),\\
+    m_{21} &\coloneqq x_{11}\,y_1,\\
+    m_{22} &\coloneqq x_{10}\,y_9,\\
+    m_{23} &\coloneqq x_{10}\,y_1,\\
+    m_{24} &\coloneqq x_2\,y_2,\\
+    m_{25} &\coloneqq x_{11}\,y_3,\\
+    m_{26} &\coloneqq (x_3 - x_{10})(y_2 - y_{11}),\\
+    m_{27} &\coloneqq (x_3 + x_{10})(y_2 + y_{11}),\\
+    m_{28} &\coloneqq x_{10}\,y_2,\\
+    m_{29} &\coloneqq x_3\,y_3,\\
+    m_{30} &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_{11} - x_8 - x_9 - x_{10})(y_4 + y_5 + y_6 + y_{13} - y_7 - y_{12} - y_{14} - y_{15}),\\
+    m_{31} &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_8 + x_9 + x_{10} - x_{11})(y_4 + y_5 + y_6 + y_{12} + y_{14} + y_{15} - y_7 - y_{13}),\\
+    m_{32} &\coloneqq (x_0 + x_2 + x_8 + x_{10} + x_{11} - x_1 - x_3 - x_9)(y_4 + y_6 + y_7 + y_{12} + y_{13} + y_{14} - y_5 - y_{15}),\\
+    m_{33} &\coloneqq (x_0 + x_2 + x_9 - x_1 - x_3 - x_8 - x_{10} - x_{11})(y_4 + y_6 + y_7 + y_{15} - y_5 - y_{12} - y_{13} - y_{14}),\\
+    m_{34} &\coloneqq (x_0 + x_1 + x_{10} - x_2 - x_3 - x_8 - x_9 - x_{11})(y_4 + y_5 + y_7 + y_{13} + y_{14} + y_{15} - y_6 - y_{12}),\\
+    m_{35} &\coloneqq (x_0 + x_1 + x_8 + x_9 + x_{11} - x_2 - x_3 - x_{10})(y_4 + y_5 + y_7 + y_{12} - y_6 - y_{13} - y_{14} - y_{15}),\\
+    m_{36} &\coloneqq (x_0 + x_3 + x_8 - x_1 - x_2 - x_9 - x_{10} - x_{11})(y_4 + y_{12} + y_{13} + y_{15} - y_5 - y_6 - y_7 - y_{14}),\\
+    m_{37} &\coloneqq (x_0 + x_3 + x_9 + x_{10} + x_{11} - x_1 - x_2 - x_8)(y_4 + y_{14} - y_5 - y_6 - y_7 - y_{12} - y_{13} - y_{15}),\\
+    m_{38} &\coloneqq x_9\,y_{13},\\
+    m_{39} &\coloneqq x_9\,y_{12},\\
+    m_{40} &\coloneqq (x_1 - x_8)(y_4 + y_{13}),\\
+    m_{41} &\coloneqq (x_1 + x_8)(y_4 - y_{13}),\\
+    m_{42} &\coloneqq x_1\,y_4,\\
+    m_{43} &\coloneqq x_1\,y_5,\\
+    m_{44} &\coloneqq x_9\,y_{15},\\
+    m_{45} &\coloneqq (x_0 - x_9)(-y_7 - y_{14}),\\
+    m_{46} &\coloneqq (x_0 + x_9)(y_{14} - y_7),\\
+    m_{47} &\coloneqq x_9\,y_{14},\\
+    m_{48} &\coloneqq x_1\,y_6,\\
+    m_{49} &\coloneqq x_1\,y_7,\\
+    m_{50} &\coloneqq (x_3 - x_{10})(y_5 - y_{12}),\\
+    m_{51} &\coloneqq (x_3 + x_{10})(y_5 + y_{12}),\\
+    m_{52} &\coloneqq (x_2 + x_{11})(y_6 - y_{15}),\\
+    m_{53} &\coloneqq (x_2 - x_{11})(y_6 + y_{15}),\\
+    m_{54} &\coloneqq (x_4 + x_5 + x_6 + x_7 + x_{13} + x_{14} - x_{12} - x_{15})(y_0 + y_1 + y_2 + y_3 + y_{11} - y_8 - y_9 - y_{10}),\\
+    m_{55} &\coloneqq (x_4 + x_5 + x_6 + x_7 + x_{12} + x_{15} - x_{13} - x_{14})(y_0 + y_1 + y_2 + y_3 + y_8 + y_9 + y_{10} - y_{11}),\\
+    m_{56} &\coloneqq (x_4 + x_6 + x_{12} + x_{13} - x_5 - x_7 - x_{14} - x_{15})(y_0 + y_2 + y_8 + y_{10} + y_{11} - y_1 - y_3 - y_9),\\
+    m_{57} &\coloneqq (x_4 + x_6 + x_{14} + x_{15} - x_5 - x_7 - x_{12} - x_{13})(y_0 + y_2 + y_9 - y_1 - y_3 - y_8 - y_{10} - y_{11}),\\
+    m_{58} &\coloneqq (x_4 + x_5 + x_{13} + x_{15} - x_6 - x_7 - x_{12} - x_{14})(y_0 + y_1 + y_{10} - y_2 - y_3 - y_8 - y_9 - y_{11}),\\
+    m_{59} &\coloneqq (x_4 + x_5 + x_{12} + x_{14} - x_6 - x_7 - x_{13} - x_{15})(y_0 + y_1 + y_8 + y_9 + y_{11} - y_2 - y_3 - y_{10}),\\
+    m_{60} &\coloneqq (x_4 + x_7 + x_{12} + x_{13} + x_{14} + x_{15} - x_5 - x_6)(y_0 + y_3 + y_8 - y_1 - y_2 - y_9 - y_{10} - y_{11}),\\
+    m_{61} &\coloneqq (x_4 + x_7 - x_5 - x_6 - x_{12} - x_{13} - x_{14} - x_{15})(y_0 + y_3 + y_9 + y_{10} + y_{11} - y_1 - y_2 - y_8),\\
+    m_{62} &\coloneqq x_4\,y_9,\\
+    m_{63} &\coloneqq x_4\,y_1,\\
+    m_{64} &\coloneqq x_5\,y_9,\\
+    m_{65} &\coloneqq (x_5 - x_{12})(y_1 - y_8),\\
+    m_{66} &\coloneqq (x_5 + x_{12})(y_1 + y_8),\\
+    m_{67} &\coloneqq x_5\,y_1,\\
+    m_{68} &\coloneqq (x_4 + x_5 + x_{13} - x_{12})(y_2 + y_3 + y_{11} - y_{10}),\\
+    m_{69} &\coloneqq (x_4 + x_5 + x_{12} - x_{13})(y_2 + y_3 + y_{10} - y_{11}),\\
+    m_{70} &\coloneqq (x_4 + x_{12} + x_{13} - x_5)(y_2 + y_{10} + y_{11} - y_3),\\
+    m_{71} &\coloneqq (x_4 - x_5 - x_{12} - x_{13})(y_2 - y_3 - y_{10} - y_{11}),\\
+    m_{72} &\coloneqq (x_5 - x_{12})(y_3 - y_{10}),\\
+    m_{73} &\coloneqq (x_5 + x_{12})(y_3 + y_{10}),\\
+    m_{74} &\coloneqq x_6\,y_9,\\
+    m_{75} &\coloneqq (x_6 - x_{15})(y_1 - y_8),\\
+    m_{76} &\coloneqq (x_6 + x_{15})(y_1 + y_8),\\
+    m_{77} &\coloneqq x_6\,y_1,\\
+    m_{78} &\coloneqq x_7\,y_9,\\
+    m_{79} &\coloneqq x_7\,y_1,\\
+    m_{80} &\coloneqq (x_6 - x_{15})(y_3 - y_{10}),\\
+    m_{81} &\coloneqq (x_6 + x_{15})(y_3 + y_{10}),\\
+    m_{82} &\coloneqq (x_4 + x_5 + x_6 + x_7 + x_{13} + x_{14} - x_{12} - x_{15})(y_4 + y_5 + y_6 + y_{13} - y_7 - y_{12} - y_{14} - y_{15}),\\
+    m_{83} &\coloneqq (x_4 + x_5 + x_6 + x_7 + x_{12} + x_{15} - x_{13} - x_{14})(y_4 + y_5 + y_6 + y_{12} + y_{14} + y_{15} - y_7 - y_{13}),\\
+    m_{84} &\coloneqq (x_4 + x_6 + x_{12} + x_{13} - x_5 - x_7 - x_{14} - x_{15})(y_4 + y_6 + y_7 + y_{12} + y_{13} + y_{14} - y_5 - y_{15}),\\
+    m_{85} &\coloneqq (x_4 + x_6 + x_{14} + x_{15} - x_5 - x_7 - x_{12} - x_{13})(y_4 + y_6 + y_7 + y_{15} - y_5 - y_{12} - y_{13} - y_{14}),\\
+    m_{86} &\coloneqq (x_4 + x_5 + x_{13} + x_{15} - x_6 - x_7 - x_{12} - x_{14})(y_4 + y_5 + y_7 + y_{13} + y_{14} + y_{15} - y_6 - y_{12}),\\
+    m_{87} &\coloneqq (x_4 + x_5 + x_{12} + x_{14} - x_6 - x_7 - x_{13} - x_{15})(y_4 + y_5 + y_7 + y_{12} - y_6 - y_{13} - y_{14} - y_{15}),\\
+    m_{88} &\coloneqq (x_4 + x_7 + x_{12} + x_{13} + x_{14} + x_{15} - x_5 - x_6)(y_4 + y_{12} + y_{13} + y_{15} - y_5 - y_6 - y_7 - y_{14}),\\
+    m_{89} &\coloneqq (x_4 + x_7 - x_5 - x_6 - x_{12} - x_{13} - x_{14} - x_{15})(y_4 + y_{14} - y_5 - y_6 - y_7 - y_{12} - y_{13} - y_{15}),\\
+    m_{90} &\coloneqq x_{13}\,y_4,\\
+    m_{91} &\coloneqq x_4\,y_5,\\
+    m_{92} &\coloneqq (x_5 - x_{12})(y_4 + y_{13}),\\
+    m_{93} &\coloneqq (x_5 + x_{12})(y_4 - y_{13}),\\
+    m_{94} &\coloneqq x_5\,y_4,\\
+    m_{95} &\coloneqq x_{12}\,y_5,\\
+    m_{96} &\coloneqq (x_4 + x_{13})(y_6 - y_{15}),\\
+    m_{97} &\coloneqq (x_4 - x_{13})(y_6 + y_{15}),\\
+    m_{98} &\coloneqq (x_6 - x_{15})(y_5 - y_{12}),\\
+    m_{99} &\coloneqq (x_6 + x_{15})(y_5 + y_{12}),\\
+    m_{100} &\coloneqq x_{15}\,y_6,\\
+    m_{101} &\coloneqq x_6\,y_7,\\
+    m_{102} &\coloneqq x_7\,y_6,\\
+    m_{103} &\coloneqq (x_7 + x_{14})(-y_7 - y_{14}),\\
+    m_{104} &\coloneqq (x_7 - x_{14})(y_{14} - y_7),\\
+    m_{105} &\coloneqq x_{14}\,y_7,\\
+    z_0 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_3 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_5 + \tfrac{1}{8}m_6 + \tfrac{1}{8}m_7 + m_{103} + m_{104} - 2m_{11} - 2m_{24} - 2m_{29} - \tfrac{1}{8}m_{82} - \tfrac{1}{8}m_{83} - \tfrac{1}{8}m_{84} - \tfrac{1}{8}m_{85} - \tfrac{1}{8}m_{86} - \tfrac{1}{8}m_{87} - \tfrac{1}{8}m_{88} - \tfrac{1}{8}m_{89},\\
+    z_1 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_5 + 2m_{10} + \tfrac{1}{8}m_{84} + \tfrac{1}{8}m_{85} + \tfrac{1}{8}m_{88} + \tfrac{1}{8}m_{89} + 2m_{91} + m_{92} + m_{93} + 2m_{102} - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_6 - \tfrac{1}{8}m_7 - m_{26} - m_{27} - \tfrac{1}{8}m_{82} - \tfrac{1}{8}m_{83} - \tfrac{1}{8}m_{86} - \tfrac{1}{8}m_{87} - 2m_{94} - 2m_{101},\\
+    z_2 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_3 + \tfrac{1}{8}m_{86} + \tfrac{1}{8}m_{87} + \tfrac{1}{8}m_{88} + \tfrac{1}{8}m_{89} + m_{96} + m_{97} - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_6 - \tfrac{1}{8}m_7 - m_{15} - m_{16} - 2m_{18} - \tfrac{1}{8}m_{82} - \tfrac{1}{8}m_{83} - \tfrac{1}{8}m_{84} - \tfrac{1}{8}m_{85},\\
+    z_3 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_6 + \tfrac{1}{8}m_7 + 2m_{22} + \tfrac{1}{8}m_{84} + \tfrac{1}{8}m_{85} + \tfrac{1}{8}m_{86} + \tfrac{1}{8}m_{87} + m_{98} + m_{99} - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_5 - m_{19} - m_{20} - \tfrac{1}{8}m_{82} - \tfrac{1}{8}m_{83} - \tfrac{1}{8}m_{88} - \tfrac{1}{8}m_{89},\\
+    z_4 &= \tfrac{1}{8}m_{30} + \tfrac{1}{8}m_{31} + \tfrac{1}{8}m_{32} + \tfrac{1}{8}m_{33} + \tfrac{1}{8}m_{34} + \tfrac{1}{8}m_{35} + \tfrac{1}{8}m_{36} + \tfrac{1}{8}m_{37} + 2m_{38} + \tfrac{1}{8}m_{54} + \tfrac{1}{8}m_{55} + \tfrac{1}{8}m_{56} + \tfrac{1}{8}m_{57} + \tfrac{1}{8}m_{58} + \tfrac{1}{8}m_{59} + \tfrac{1}{8}m_{60} + \tfrac{1}{8}m_{61} + 2m_{67} - 2m_{43} - m_{52} - m_{53} - m_{65} - m_{66},\\
+    z_5 &= \tfrac{1}{8}m_{30} + \tfrac{1}{8}m_{31} + \tfrac{1}{8}m_{34} + \tfrac{1}{8}m_{35} + 2m_{42} + \tfrac{1}{8}m_{54} + \tfrac{1}{8}m_{55} + \tfrac{1}{8}m_{58} + \tfrac{1}{8}m_{59} - \tfrac{1}{8}m_{32} - \tfrac{1}{8}m_{33} - \tfrac{1}{8}m_{36} - \tfrac{1}{8}m_{37} - 2m_{39} - m_{40} - m_{41} - \tfrac{1}{8}m_{56} - \tfrac{1}{8}m_{57} - \tfrac{1}{8}m_{60} - \tfrac{1}{8}m_{61} - 2m_{63} - m_{80} - m_{81},\\
+    z_6 &= \tfrac{1}{8}m_{30} + \tfrac{1}{8}m_{31} + \tfrac{1}{8}m_{32} + \tfrac{1}{8}m_{33} + 2m_{49} + \tfrac{1}{8}m_{54} + \tfrac{1}{8}m_{55} + \tfrac{1}{8}m_{56} + \tfrac{1}{8}m_{57} + m_{72} + m_{73} - \tfrac{1}{8}m_{34} - \tfrac{1}{8}m_{35} - \tfrac{1}{8}m_{36} - \tfrac{1}{8}m_{37} - 2m_{44} - m_{50} - m_{51} - \tfrac{1}{8}m_{58} - \tfrac{1}{8}m_{59} - \tfrac{1}{8}m_{60} - \tfrac{1}{8}m_{61} - \tfrac{1}{2}m_{68} - \tfrac{1}{2}m_{69} - \tfrac{1}{2}m_{70} - \tfrac{1}{2}m_{71} - 2m_{79},\\
+    z_7 &= \tfrac{1}{8}m_{30} + \tfrac{1}{8}m_{31} + \tfrac{1}{8}m_{36} + \tfrac{1}{8}m_{37} + 2m_{47} + \tfrac{1}{8}m_{54} + \tfrac{1}{8}m_{55} + \tfrac{1}{8}m_{60} + \tfrac{1}{8}m_{61} + \tfrac{1}{2}m_{70} + \tfrac{1}{2}m_{71} + 2m_{77} - \tfrac{1}{8}m_{32} - \tfrac{1}{8}m_{33} - \tfrac{1}{8}m_{34} - \tfrac{1}{8}m_{35} - m_{45} - m_{46} - 2m_{48} - \tfrac{1}{8}m_{56} - \tfrac{1}{8}m_{57} - \tfrac{1}{8}m_{58} - \tfrac{1}{8}m_{59} - \tfrac{1}{2}m_{68} - \tfrac{1}{2}m_{69} - m_{75} - m_{76},\\
+    z_8 &= \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_5 + \tfrac{1}{8}m_6 + 2m_9 + 2m_{25} + m_{26} + 2m_{28} + \tfrac{1}{8}m_{82} + \tfrac{1}{8}m_{85} + \tfrac{1}{8}m_{86} + \tfrac{1}{8}m_{89} + m_{93} - \tfrac{1}{8}m_0 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_7 - m_{27} - \tfrac{1}{8}m_{83} - \tfrac{1}{8}m_{84} - \tfrac{1}{8}m_{87} - \tfrac{1}{8}m_{88} - m_{92},\\
+    z_9 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_6 + 2m_8 + \tfrac{1}{8}m_{83} + \tfrac{1}{8}m_{85} + \tfrac{1}{8}m_{87} + \tfrac{1}{8}m_{89} + 2m_{90} + m_{103} + 2m_{105} - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_7 - \tfrac{1}{8}m_{82} - \tfrac{1}{8}m_{84} - \tfrac{1}{8}m_{86} - \tfrac{1}{8}m_{88} - 2m_{95} - 2m_{100} - m_{104},\\
+    z_{10} &= \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_7 + 2m_{13} + m_{19} + \tfrac{1}{8}m_{82} + \tfrac{1}{8}m_{85} + \tfrac{1}{8}m_{87} + \tfrac{1}{8}m_{88} + m_{99} - \tfrac{1}{8}m_0 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_6 - 2m_{14} - m_{20} - 2m_{21} - \tfrac{1}{8}m_{83} - \tfrac{1}{8}m_{84} - \tfrac{1}{8}m_{86} - \tfrac{1}{8}m_{89} - m_{98},\\
+    z_{11} &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_5 + \tfrac{1}{8}m_7 + 2m_{12} + m_{16} + 2m_{23} + \tfrac{1}{8}m_{83} + \tfrac{1}{8}m_{85} + \tfrac{1}{8}m_{86} + \tfrac{1}{8}m_{88} + m_{96} - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_6 - m_{15} - 2m_{17} - \tfrac{1}{8}m_{82} - \tfrac{1}{8}m_{84} - \tfrac{1}{8}m_{87} - \tfrac{1}{8}m_{89} - m_{97},\\
+    z_{12} &= \tfrac{1}{8}m_{31} + \tfrac{1}{8}m_{32} + \tfrac{1}{8}m_{35} + \tfrac{1}{8}m_{36} + m_{40} + \tfrac{1}{8}m_{55} + \tfrac{1}{8}m_{56} + \tfrac{1}{8}m_{59} + \tfrac{1}{8}m_{60} + m_{80} - \tfrac{1}{8}m_{30} - \tfrac{1}{8}m_{33} - \tfrac{1}{8}m_{34} - \tfrac{1}{8}m_{37} - m_{41} - \tfrac{1}{8}m_{54} - \tfrac{1}{8}m_{57} - \tfrac{1}{8}m_{58} - \tfrac{1}{8}m_{61} - 2m_{64} - m_{81},\\
+    z_{13} &= \tfrac{1}{8}m_{30} + \tfrac{1}{8}m_{32} + \tfrac{1}{8}m_{34} + \tfrac{1}{8}m_{36} + m_{53} + \tfrac{1}{8}m_{54} + \tfrac{1}{8}m_{56} + \tfrac{1}{8}m_{58} + \tfrac{1}{8}m_{60} + 2m_{62} + m_{66} - \tfrac{1}{8}m_{31} - \tfrac{1}{8}m_{33} - \tfrac{1}{8}m_{35} - \tfrac{1}{8}m_{37} - m_{52} - \tfrac{1}{8}m_{55} - \tfrac{1}{8}m_{57} - \tfrac{1}{8}m_{59} - \tfrac{1}{8}m_{61} - m_{65},\\
+    z_{14} &= \tfrac{1}{8}m_{30} + \tfrac{1}{8}m_{33} + \tfrac{1}{8}m_{35} + \tfrac{1}{8}m_{36} + m_{46} + \tfrac{1}{8}m_{54} + \tfrac{1}{8}m_{57} + \tfrac{1}{8}m_{59} + \tfrac{1}{8}m_{60} + \tfrac{1}{2}m_{69} + \tfrac{1}{2}m_{70} + m_{76} + 2m_{78} - \tfrac{1}{8}m_{31} - \tfrac{1}{8}m_{32} - \tfrac{1}{8}m_{34} - \tfrac{1}{8}m_{37} - m_{45} - \tfrac{1}{8}m_{55} - \tfrac{1}{8}m_{56} - \tfrac{1}{8}m_{58} - \tfrac{1}{8}m_{61} - \tfrac{1}{2}m_{68} - \tfrac{1}{2}m_{71} - m_{75},\\
+    z_{15} &= \tfrac{1}{8}m_{31} + \tfrac{1}{8}m_{33} + \tfrac{1}{8}m_{34} + \tfrac{1}{8}m_{36} + m_{50} + \tfrac{1}{8}m_{55} + \tfrac{1}{8}m_{57} + \tfrac{1}{8}m_{58} + \tfrac{1}{8}m_{60} + \tfrac{1}{2}m_{68} + \tfrac{1}{2}m_{70} + m_{73} - \tfrac{1}{8}m_{30} - \tfrac{1}{8}m_{32} - \tfrac{1}{8}m_{35} - \tfrac{1}{8}m_{37} - m_{51} - \tfrac{1}{8}m_{54} - \tfrac{1}{8}m_{56} - \tfrac{1}{8}m_{59} - \tfrac{1}{8}m_{61} - \tfrac{1}{2}m_{69} - \tfrac{1}{2}m_{71} - m_{72} - 2m_{74}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 106
+    derivation: >-
+      Each of the 106 products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      View a basis index as a vector of four bits. Change the binary basis, then
+      attach signs to the coordinates of both inputs and the output. The multiplication
+      table now gives a sign for each pair of indices, and the output index is their
+      bitwise exclusive or. Partition the sign table into four squares of side eight.
+      Within each square, multiply the row and column signs by binary characters.
+      These characters permute the transformed coordinates. Approximate each square
+      by one sign, then subdivide it into four smaller squares and record a correction
+      wherever the sign changes. Repeating the subdivision down to individual entries
+      gives the exact sign table. Each square contributes an exclusive-or convolution
+      of its two coordinate lists. Products of Walsh transforms compute these convolutions,
+      and the smaller squares use intermediate stages of the same transforms. In
+      the inverse transform a half sum and a subtraction recover the two entries
+      of each pair.

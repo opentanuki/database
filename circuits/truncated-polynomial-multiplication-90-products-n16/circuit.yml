@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011088
+name: Truncated polynomial multiplication with 90 products for n = 16
+slug: truncated-polynomial-multiplication-90-products-n16
+summary: In all 90 products and 150 gates.
+algorithm: A010228
+file: truncated-polynomial-multiplication-90-products-n16.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 16
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      Each of the 90 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 150
+    derivation: 150 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 240
+    derivation: The 90 products and the 150 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 240
+    derivation: >-
+      The 90 products and the 150 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001992
+      locator: §4, Theorems 3 and 4, pp. 395-399
+  - role: construction
+    derivation: >-
+      The 40 gates before the products form the linear forms of the decomposition,
+      and the 110 gates after them combine the 90 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011088.lean
+      declaration: Circuits.C011088.correct

@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008993
+name: Dyadic convolution by Walsh-Hadamard and subset-sum transforms at n = 3
+slug: dyadic-convolution-by-walsh-hadamard-and-subset-sum-transforms-at-n-3
+summary: >-
+  Computes the dyadic convolution with $2^n$ products, inverting the Walsh-Hadamard
+  transform by two subset-sum transforms and a diagonal scaling.
+map: M000015
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the coordinates by subsets of $\{1, \ldots, n\}$, so that the dyadic convolution
+    is $z_S \coloneqq \sum_{T \triangle U = S} x_Ty_U$. The algorithm applies the
+    unnormalized Walsh-Hadamard transform to both inputs by butterflies and multiplies
+    matching entries. For the inverse transform it uses $(-1)^{|S \cap T|} = \sum_{U
+    \subseteq S \cap T} (-2)^{|U|}$: it sums each entry over supersets, multiplies
+    the entry at $U$ by $(-1)^{|U|}2^{|U| - n}$, and then sums over subsets.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_4 + x_6 - x_1 - x_3 - x_5 - x_7)(y_0 + y_2 + y_4 + y_6 - y_1 - y_3 - y_5 - y_7),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_4 + x_5 - x_2 - x_3 - x_6 - x_7)(y_0 + y_1 + y_4 + y_5 - y_2 - y_3 - y_6 - y_7),\\
+    m_3 &\coloneqq (x_0 + x_3 + x_4 + x_7 - x_1 - x_2 - x_5 - x_6)(y_0 + y_3 + y_4 + y_7 - y_1 - y_2 - y_5 - y_6),\\
+    m_4 &\coloneqq (x_0 + x_1 + x_2 + x_3 - x_4 - x_5 - x_6 - x_7)(y_0 + y_1 + y_2 + y_3 - y_4 - y_5 - y_6 - y_7),\\
+    m_5 &\coloneqq (x_0 + x_2 + x_5 + x_7 - x_1 - x_3 - x_4 - x_6)(y_0 + y_2 + y_5 + y_7 - y_1 - y_3 - y_4 - y_6),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_6 + x_7 - x_2 - x_3 - x_4 - x_5)(y_0 + y_1 + y_6 + y_7 - y_2 - y_3 - y_4 - y_5),\\
+    m_7 &\coloneqq (x_0 + x_3 + x_5 + x_6 - x_1 - x_2 - x_4 - x_7)(y_0 + y_3 + y_5 + y_6 - y_1 - y_2 - y_4 - y_7),\\
+    z_0 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_3 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_5 + \tfrac{1}{8}m_6 + \tfrac{1}{8}m_7,\\
+    z_1 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_6 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_7,\\
+    z_2 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_5 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_6 - \tfrac{1}{8}m_7,\\
+    z_3 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_3 + \tfrac{1}{8}m_4 + \tfrac{1}{8}m_7 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_6,\\
+    z_4 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_5 - \tfrac{1}{8}m_6 - \tfrac{1}{8}m_7,\\
+    z_5 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_2 + \tfrac{1}{8}m_5 + \tfrac{1}{8}m_7 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_6,\\
+    z_6 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_1 + \tfrac{1}{8}m_6 + \tfrac{1}{8}m_7 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_3 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_5,\\
+    z_7 &= \tfrac{1}{8}m_0 + \tfrac{1}{8}m_3 + \tfrac{1}{8}m_5 + \tfrac{1}{8}m_6 - \tfrac{1}{8}m_1 - \tfrac{1}{8}m_2 - \tfrac{1}{8}m_4 - \tfrac{1}{8}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates by subsets of $\{1, \ldots, n\}$, so that the dyadic
+      convolution is $z_S \coloneqq \sum_{T \triangle U = S} x_Ty_U$. The algorithm
+      applies the unnormalized Walsh-Hadamard transform to both inputs by butterflies
+      and multiplies matching entries. For the inverse transform it uses $(-1)^{|S
+      \cap T|} = \sum_{U \subseteq S \cap T} (-2)^{|U|}$: it sums each entry over
+      supersets, multiplies the entry at $U$ by $(-1)^{|U|}2^{|U| - n}$, and then
+      sums over subsets.
+  - role: original-source
+    citation:
+      reference: P000453
+      locator: "Chapter 1, Definition 1.24 and Theorem 1.27, p. 30"

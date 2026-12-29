@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009327
+name: >-
+  Coppersmith-Winograd tensor at parameter two by shifted products on every coordinate
+slug: >-
+  coppersmith-winograd-tensor-at-parameter-two-by-shifted-products-on-every-coordinate
+summary: >-
+  Computes the Coppersmith-Winograd product for $q=2$ and $N=1$ with 7 products
+  of integral linear forms.
+map: M001469
+tags: [bilinear-complexity]
+parameters:
+  q: 2
+  N: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $a\coloneqq x_0$ and $b\coloneqq y_0$. The algorithm computes $ab$ and,
+    for each $1\le i\le q+1$, the products $x_iy_i$ and $(a+x_i)(b+y_i)$, so that
+    $z_i\coloneqq(a+x_i)(b+y_i)-x_iy_i-ab=ay_i+bx_i$. The outputs are $z_{q+1}+\sum_{i=1}^qx_iy_i$
+    in coordinate zero, $z_1,\dots,z_q$ in the middle coordinates, and $ab$ in the
+    last, for $2q+3$ products with integer coefficients. Tensoring this decomposition
+    with itself gives one for the $N$th Kronecker power with $(2q+3)^N$ products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_5 &\coloneqq x_3\,y_3,\\
+    m_6 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    z_0 &= m_1 + m_3 + m_6 - m_0 - m_5,\\
+    z_1 &= m_2 - m_0 - m_1,\\
+    z_2 &= m_4 - m_0 - m_3,\\
+    z_3 &= m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $a\coloneqq x_0$ and $b\coloneqq y_0$. The algorithm computes $ab$ and,
+      for each $1\le i\le q+1$, the products $x_iy_i$ and $(a+x_i)(b+y_i)$, so that
+      $z_i\coloneqq(a+x_i)(b+y_i)-x_iy_i-ab=ay_i+bx_i$. The outputs are $z_{q+1}+\sum_{i=1}^qx_iy_i$
+      in coordinate zero, $z_1,\dots,z_q$ in the middle coordinates, and $ab$ in
+      the last, for $2q+3$ products with integer coefficients. Tensoring this decomposition
+      with itself gives one for the $N$th Kronecker power with $(2q+3)^N$ products.
+  - role: original-source
+    citation:
+      reference: P002070
+      locator: "§3.4, pp. 7-9, equation (2) and Example 3.7"

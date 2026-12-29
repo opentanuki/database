@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009259
+name: >-
+  Cyclic convolution of length four by real Fourier pairs with five products at
+  n = 4
+slug: >-
+  cyclic-convolution-of-length-four-by-real-fourier-pairs-with-five-products-at-n-4
+summary: >-
+  Computes the cyclic convolution of length 4 with 5 multiplications from the real
+  and imaginary parts of the discrete Fourier transforms of the inputs.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The discrete Fourier transform with $\omega\coloneqq e^{-2\pi i/n}$ turns cyclic
+    convolution into coordinatewise multiplication, and for real inputs the value
+    at frequency $n-k$ is the conjugate of the value at $k$. Only the real values
+    at frequencies 0 and $n/2$ and one member of each conjugate pair are kept, and
+    each real value costs one product. A complex product $(a+ib)(c+id)$ uses three
+    real products through $t\coloneqq a(c+d)$, with real part $t-(a+b)d$ and imaginary
+    part $t+(b-a)c$. For $n=4$ this gives $2+3=5$ products, and the inverse transform
+    with its factor $1/4$ restores the output.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_2 &\coloneqq (x_0 - x_2)(y_0 + y_3 - y_1 - y_2),\\
+    m_3 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_3 - y_1),\\
+    m_4 &\coloneqq (x_2 + x_3 - x_0 - x_1)(y_0 - y_2),\\
+    z_0 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3,\\
+    z_1 &= \tfrac{1}{4}m_0 - \tfrac{1}{4}m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_4,\\
+    z_2 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_2,\\
+    z_3 &= \tfrac{1}{4}m_0 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_4 - \tfrac{1}{4}m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The discrete Fourier transform with $\omega\coloneqq e^{-2\pi i/n}$ turns
+      cyclic convolution into coordinatewise multiplication, and for real inputs
+      the value at frequency $n-k$ is the conjugate of the value at $k$. Only the
+      real values at frequencies 0 and $n/2$ and one member of each conjugate pair
+      are kept, and each real value costs one product. A complex product $(a+ib)(c+id)$
+      uses three real products through $t\coloneqq a(c+d)$, with real part $t-(a+b)d$
+      and imaginary part $t+(b-a)c$. For $n=4$ this gives $2+3=5$ products, and
+      the inverse transform with its factor $1/4$ restores the output.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Theorem 4.1 and Section 4.4"

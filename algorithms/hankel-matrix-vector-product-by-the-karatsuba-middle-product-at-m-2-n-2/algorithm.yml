@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011125
+name: >-
+  Hankel matrix-vector product by the Karatsuba middle product at m = 2, n = 2
+slug: hankel-matrix-vector-product-by-the-karatsuba-middle-product-at-m-2-n-2
+summary: >-
+  Multiplies a vector by a Hankel matrix as a middle product of two polynomials,
+  computed by the transposed Karatsuba recursion.
+map: M000107
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    After the vector is reversed, the entries of a Hankel matrix-vector product
+    are consecutive middle coefficients of the product of the polynomial of antidiagonal
+    values with the vector. The algorithm pads the problem to a square one of size
+    $N \coloneqq \max(m, n)$ and computes the middle coefficients by the odd-length
+    Karatsuba rule for middle products, with three recursive calls on sums and differences
+    of half-size pieces. It keeps the first $m$ outputs, so a single row of length
+    four takes four products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq y_0(x_0 + x_1),\\
+    m_1 &\coloneqq (y_0 - y_1)x_1,\\
+    m_2 &\coloneqq y_1(x_1 + x_2),\\
+    z_0 &= m_0 - m_1,\\
+    z_1 &= m_1 + m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      After the vector is reversed, the entries of a Hankel matrix-vector product
+      are consecutive middle coefficients of the product of the polynomial of antidiagonal
+      values with the vector. The algorithm pads the problem to a square one of
+      size $N \coloneqq \max(m, n)$ and computes the middle coefficients by the
+      odd-length Karatsuba rule for middle products, with three recursive calls
+      on sums and differences of half-size pieces. It keeps the first $m$ outputs,
+      so a single row of length four takes four products.

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../schemas/implementation.schema.json
+
+id: I005306
+name: Dyadic convolution with sixteen products for n = 4
+slug: dyadic-convolution-n4-16-products
+summary: >-
+  Evaluates its circuit on batches of rows or planar arrays in single and double
+  precision, with one kernel each for scalar code, SSE2, AVX2, AVX-512, and NEON.
+algorithm: A008980
+circuit: C009790
+software: S000001
+language: C
+source: {reference: P001974, path: kernels/dyadic-convolution-n4/16-products}
+license: MIT
+entry_points:
+  - {function: ot_dyadic_convolution_n4_16_products_f32, inputs: [x0, x1], output: 'out, one row per evaluation', data_types: [float32], batching: true}
+  - {function: ot_dyadic_convolution_n4_16_products_f64, inputs: [x0, x1], output: 'out, one row per evaluation', data_types: [float64], batching: true}
+  - {function: ot_dyadic_convolution_n4_16_products_f32_planar, inputs: [x0, x1], output: 'out, holding coefficient j of row i at j * stride + i', data_types: [float32], batching: true}
+  - {function: ot_dyadic_convolution_n4_16_products_f64_planar, inputs: [x0, x1], output: 'out, holding coefficient j of row i at j * stride + i', data_types: [float64], batching: true}
+  - {language: Python, package: opentanuki-kernels, module: opentanuki_kernels, function: apply, inputs: [x, y], output: 'NumPy array, one row per evaluation', data_types: [float32, float64], batching: true}
+bindings: [Python]
+platforms: [Linux, macOS, Windows]
+optional_instruction_sets: [sse2, avx2, fma, avx512f, neon]
+data_types: [float32, float64]
+usage: |-
+  ```python
+  import opentanuki_kernels as ot
+  out = ot.apply("dyadic-convolution-n4", x, y, implementation="16-products")
+  ```
+
+  Each input is a float32 or float64 array of shape `(..., 16)` whose last axis
+  holds the coefficients of one element. In C,
+  `ot_dyadic_convolution_n4_16_products_f64(x0, x1, out, count, OT_AUTO)`
+  evaluates `count` rows and returns `OT_OK` on success.

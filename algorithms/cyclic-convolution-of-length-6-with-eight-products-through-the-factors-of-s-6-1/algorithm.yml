@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010945
+name: >-
+  Cyclic convolution of length 6 with eight products through the factors of $s^6
+  - 1$
+slug: >-
+  cyclic-convolution-of-length-6-with-eight-products-through-the-factors-of-s-6-1
+summary: >-
+  Computes the cyclic convolution of length 6 with eight products when 6 is invertible.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x$ and $y$ for the inputs and $z$ for their cyclic convolution, the product
+    of $X(s) \coloneqq \sum_i x_is^i$ and $Y(s) \coloneqq \sum_j y_js^j$ modulo
+    $s^6 - 1 = (s - 1)(s + 1)(s^2 + s + 1)(s^2 - s + 1)$. The program forms the
+    products $X(1)Y(1)$ and $X(-1)Y(-1)$ and, for each quadratic factor, three products
+    of linear forms in the coefficients of the residues of $X$ and $Y$, which suffice
+    for the product of the two residues. For $s^2 + s + 1$, the residue of $Y$ is
+    $v_1s + v_0$ with $v_1 \coloneqq (y_1 + y_4) - (y_2 + y_5)$ and $v_0 \coloneqq
+    (y_0 + y_3) - (y_2 + y_5)$, and the three products multiply $v_1$, $v_0$, and
+    $v_0 - v_1$ by linear forms in $x$, while the factor $s^2 - s + 1$ is treated
+    in the same way with the differences $y_{j+3} - y_j$. The Chinese remainder
+    theorem then recombines the eight products, each scaled by $\tfrac{1}{6}$, into
+    the six coefficients with 18 additions.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5)(y_0 + y_1 + y_2 + y_3 + y_4 + y_5),\\
+    m_1 &\coloneqq (2x_0 + 2x_3 - x_1 - x_2 - x_4 - x_5)(y_1 + y_4 - y_2 - y_5),\\
+    m_2 &\coloneqq (x_0 + x_2 + x_3 + x_5 - 2x_1 - 2x_4)(y_0 + y_3 - y_2 - y_5),\\
+    m_3 &\coloneqq (x_3 + 2x_4 + x_5 - x_0 - 2x_1 - x_2)(y_2 + y_3 - y_0 - y_5),\\
+    m_4 &\coloneqq (x_2 + 2x_3 + x_4 - 2x_0 - x_1 - x_5)(y_4 + y_5 - y_1 - y_2),\\
+    m_5 &\coloneqq (x_1 + x_3 + x_5 - x_0 - x_2 - x_4)(y_1 + y_3 + y_5 - y_0 - y_2 - y_4),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_3 + x_4 - 2x_2 - 2x_5)(y_0 + y_3 - y_1 - y_4),\\
+    m_7 &\coloneqq (x_0 + x_4 + 2x_5 - x_1 - 2x_2 - x_3)(y_3 + y_4 - y_0 - y_1),\\
+    z_0 &= \tfrac{1}{6}m_0 + \tfrac{1}{6}m_2 + \tfrac{1}{6}m_3 + \tfrac{1}{6}m_5 + \tfrac{1}{6}m_6 - \tfrac{1}{6}m_7,\\
+    z_1 &= \tfrac{1}{6}m_0 + \tfrac{1}{6}m_1 + \tfrac{1}{6}m_3 + \tfrac{1}{6}m_4 - \tfrac{1}{6}m_2 - \tfrac{1}{6}m_5,\\
+    z_2 &= \tfrac{1}{6}m_0 + \tfrac{1}{6}m_4 + \tfrac{1}{6}m_5 + \tfrac{1}{6}m_7 - \tfrac{1}{6}m_1 - \tfrac{1}{6}m_6,\\
+    z_3 &= \tfrac{1}{6}m_0 + \tfrac{1}{6}m_2 + \tfrac{1}{6}m_6 + \tfrac{1}{6}m_7 - \tfrac{1}{6}m_3 - \tfrac{1}{6}m_5,\\
+    z_4 &= \tfrac{1}{6}m_0 + \tfrac{1}{6}m_1 + \tfrac{1}{6}m_5 - \tfrac{1}{6}m_2 - \tfrac{1}{6}m_3 - \tfrac{1}{6}m_4,\\
+    z_5 &= \tfrac{1}{6}m_0 - \tfrac{1}{6}m_1 - \tfrac{1}{6}m_4 - \tfrac{1}{6}m_5 - \tfrac{1}{6}m_6 - \tfrac{1}{6}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$ and $y$ for the inputs and $z$ for their cyclic convolution, the
+      product of $X(s) \coloneqq \sum_i x_is^i$ and $Y(s) \coloneqq \sum_j y_js^j$
+      modulo $s^6 - 1 = (s - 1)(s + 1)(s^2 + s + 1)(s^2 - s + 1)$. The program forms
+      the products $X(1)Y(1)$ and $X(-1)Y(-1)$ and, for each quadratic factor, three
+      products of linear forms in the coefficients of the residues of $X$ and $Y$,
+      which suffice for the product of the two residues. For $s^2 + s + 1$, the
+      residue of $Y$ is $v_1s + v_0$ with $v_1 \coloneqq (y_1 + y_4) - (y_2 + y_5)$
+      and $v_0 \coloneqq (y_0 + y_3) - (y_2 + y_5)$, and the three products multiply
+      $v_1$, $v_0$, and $v_0 - v_1$ by linear forms in $x$, while the factor $s^2
+      - s + 1$ is treated in the same way with the differences $y_{j+3} - y_j$.
+      The Chinese remainder theorem then recombines the eight products, each scaled
+      by $\tfrac{1}{6}$, into the six coefficients with 18 additions.

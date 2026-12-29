@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010560
+name: >-
+  Three-output three-tap filtering by Chinese remaindering with a quadratic factor
+  at m = 5, r = 5
+slug: >-
+  three-output-three-tap-filtering-by-chinese-remaindering-with-a-quadratic-factor-at-m-5-r-5
+summary: >-
+  Computes three outputs of a three-tap filter with 6 multiplications by multiplying
+  polynomials modulo $t(t-1)(t+1)(t^2+1)$.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 5
+  r: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+  - {parameter: R, predicate: invertible, value: 5}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the tap
+    polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+    and here both factors are quadratics with a product of degree four. Winograd's
+    construction computes the product modulo $M(t) \coloneqq t(t-1)(t+1)(t^2+1)$:
+    both factors are reduced modulo each factor of $M$, the residues are multiplied
+    with one product per linear factor and three for $t^2+1$, and the results are
+    recombined with the idempotents of the Chinese remainder theorem. Transposition
+    exchanges the reduction of the sample-side factor with the recombination, so
+    the samples pass through the transposed recombination matrix.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_4 - x_2)(\tfrac{21}{50}y_3 + \tfrac{21}{50}y_4 + \tfrac{2}{25}y_7 + \tfrac{2}{25}y_8 - \tfrac{2}{25}y_1 - \tfrac{2}{25}y_2 - \tfrac{21}{50}y_5 - \tfrac{21}{50}y_6),\\
+    m_1 &\coloneqq (x_0 + x_1 + x_4 - x_2 - x_3)(\tfrac{2}{25}y_1 + \tfrac{21}{50}y_5 - \tfrac{21}{50}y_3 - \tfrac{2}{25}y_7),\\
+    m_2 &\coloneqq (x_1 - x_3)(\tfrac{2}{25}y_2 + \tfrac{21}{50}y_3 + \tfrac{21}{50}y_6 + \tfrac{2}{25}y_7 - \tfrac{2}{25}y_1 - \tfrac{21}{50}y_4 - \tfrac{21}{50}y_5 - \tfrac{2}{25}y_8),\\
+    m_3 &\coloneqq x_0(y_0 + \tfrac{17}{4}y_6 - \tfrac{17}{4}y_2 - y_8),\\
+    m_4 &\coloneqq (x_0 + x_2 + x_4 - x_1 - x_3)(\tfrac{1}{9}y_1 + \tfrac{13}{36}y_4 + \tfrac{13}{36}y_6 + \tfrac{1}{9}y_7 - \tfrac{1}{9}y_2 - \tfrac{13}{36}y_3 - \tfrac{13}{36}y_5 - \tfrac{1}{9}y_8),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4)(\tfrac{13}{36}y_3 + \tfrac{13}{36}y_4 + \tfrac{13}{36}y_5 + \tfrac{13}{36}y_6 - \tfrac{1}{9}y_1 - \tfrac{1}{9}y_2 - \tfrac{1}{9}y_7 - \tfrac{1}{9}y_8),\\
+    m_6 &\coloneqq (x_0 + 4x_2 + 16x_4 - 2x_1 - 8x_3)(\tfrac{1}{1800}y_2 + \tfrac{1}{225}y_3 + \tfrac{1}{900}y_5 + \tfrac{1}{450}y_8 - \tfrac{1}{900}y_1 - \tfrac{1}{450}y_4 - \tfrac{1}{1800}y_6 - \tfrac{1}{225}y_7),\\
+    m_7 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3 + 16x_4)(\tfrac{1}{900}y_1 + \tfrac{1}{1800}y_2 + \tfrac{1}{225}y_7 + \tfrac{1}{450}y_8 - \tfrac{1}{225}y_3 - \tfrac{1}{450}y_4 - \tfrac{1}{900}y_5 - \tfrac{1}{1800}y_6),\\
+    m_8 &\coloneqq (x_0 + \tfrac{1}{4}x_2 + \tfrac{1}{16}x_4 - \tfrac{1}{2}x_1 - \tfrac{1}{8}x_3)(\tfrac{512}{225}y_2 + \tfrac{64}{225}y_3 + \tfrac{256}{225}y_5 + \tfrac{128}{225}y_8 - \tfrac{256}{225}y_1 - \tfrac{128}{225}y_4 - \tfrac{512}{225}y_6 - \tfrac{64}{225}y_7),\\
+    m_9 &\coloneqq (x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{4}x_2 + \tfrac{1}{8}x_3 + \tfrac{1}{16}x_4)(\tfrac{256}{225}y_1 + \tfrac{512}{225}y_2 + \tfrac{64}{225}y_7 + \tfrac{128}{225}y_8 - \tfrac{64}{225}y_3 - \tfrac{128}{225}y_4 - \tfrac{256}{225}y_5 - \tfrac{512}{225}y_6),\\
+    z_0 &= m_0 + m_1 + m_3 + m_4 + m_5 + m_6 + m_7 + m_8 + m_9,\\
+    z_1 &= m_1 + m_2 + m_5 + 2m_7 + \tfrac{1}{2}m_9 - m_4 - 2m_6 - \tfrac{1}{2}m_8,\\
+    z_2 &= m_4 + m_5 + 4m_6 + 4m_7 + \tfrac{1}{4}m_8 + \tfrac{1}{4}m_9 - m_0 - m_1,\\
+    z_3 &= m_5 + 8m_7 + \tfrac{1}{8}m_9 - m_1 - m_2 - m_4 - 8m_6 - \tfrac{1}{8}m_8,\\
+    z_4 &= m_0 + m_1 + m_4 + m_5 + 16m_6 + 16m_7 + \tfrac{1}{16}m_8 + \tfrac{1}{16}m_9\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the
+      tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+      and here both factors are quadratics with a product of degree four. Winograd's
+      construction computes the product modulo $M(t) \coloneqq t(t-1)(t+1)(t^2+1)$:
+      both factors are reduced modulo each factor of $M$, the residues are multiplied
+      with one product per linear factor and three for $t^2+1$, and the results
+      are recombined with the idempotents of the Chinese remainder theorem. Transposition
+      exchanges the reduction of the sample-side factor with the recombination,
+      so the samples pass through the transposed recombination matrix.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Theorem 5.2, equations (5.1)-(5.6), Table 4"

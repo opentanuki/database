@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008914
+name: Quaternionic inner product with eight products per pair
+slug: quaternionic-inner-product-with-eight-products-per-pair
+summary: >-
+  Computes $\sum_i \bar p_iq_i$ with $8n$ products by an eight-product quaternion
+  multiplication for each pair.
+map: M000037
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For $n$-tuples $p$ and $q$ of quaternions, the algorithm computes each product
+    $\bar p_iq_i$ with an eight-product quaternion multiplication, applying the
+    conjugation as sign changes of the coordinates of $p_i$. It then adds the $n$
+    quaternions coordinatewise. The quaternion formula divides by two, so $2$ must
+    be invertible.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq -x_3(y_1 + y_3),\\
+    m_1 &\coloneqq -x_2(y_0 + y_2),\\
+    m_2 &\coloneqq (x_1 - x_3)(y_1 - y_0),\\
+    m_3 &\coloneqq (-x_1 - x_2)(y_0 + y_2 + y_3 - y_1),\\
+    m_4 &\coloneqq (x_0 - x_3)(y_0 + y_1 + y_3 - y_2),\\
+    m_5 &\coloneqq (-x_0 - x_2)(y_3 - y_2),\\
+    m_6 &\coloneqq (x_0 + x_1 - x_2 - x_3)y_0,\\
+    m_7 &\coloneqq (-x_0 - x_1 - x_2 - x_3)y_3,\\
+    m_8 &\coloneqq -x_7(y_5 + y_7),\\
+    m_9 &\coloneqq -x_6(y_4 + y_6),\\
+    m_{10} &\coloneqq (x_5 - x_7)(y_5 - y_4),\\
+    m_{11} &\coloneqq (-x_5 - x_6)(y_4 + y_6 + y_7 - y_5),\\
+    m_{12} &\coloneqq (x_4 - x_7)(y_4 + y_5 + y_7 - y_6),\\
+    m_{13} &\coloneqq (-x_4 - x_6)(y_7 - y_6),\\
+    m_{14} &\coloneqq (x_4 + x_5 - x_6 - x_7)y_4,\\
+    m_{15} &\coloneqq (-x_4 - x_5 - x_6 - x_7)y_7,\\
+    z_0 &= m_2 + m_6 + m_{10} + m_{14} - m_0 - m_1 - m_8 - m_9,\\
+    z_1 &= m_1 + m_4 + m_5 + m_9 + m_{12} + m_{13} - m_0 - m_6 - m_8 - m_{14},\\
+    z_2 &= m_0 + m_1 + m_5 + m_8 + m_9 + m_{13} - m_7 - m_{15},\\
+    z_3 &= m_0 + m_3 + m_8 + m_{11} - m_1 - m_2 - m_7 - m_9 - m_{10} - m_{15}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Each of the sixteen products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For $n$-tuples $p$ and $q$ of quaternions, the algorithm computes each product
+      $\bar p_iq_i$ with an eight-product quaternion multiplication, applying the
+      conjugation as sign changes of the coordinates of $p_i$. It then adds the
+      $n$ quaternions coordinatewise. The quaternion formula divides by two, so
+      $2$ must be invertible.
+  - role: original-source
+    citation:
+      reference: P002017
+      locator: "Sections 2.2-2.4 and Chapter 3, multiplication and standard involution"

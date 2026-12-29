@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011011
+name: >-
+  Rank-23 3 by 3 matrix multiplication with 59 additions in the standard basis
+slug: >-
+  rank-23-3-by-3-matrix-multiplication-with-59-additions-in-the-standard-basis
+summary: >-
+  Multiplies two 3 by 3 matrices with 23 products and 59 additions, without a change
+  of basis.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+  p: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the entries of $A$, $B$, and $C \coloneqq AB$ in row-major order as $A_0,
+    \ldots, A_8$ and so on. Of the 23 products, seven multiply two single entries,
+    such as $A_1 B_4$, seven multiply a single entry by a signed sum, such as $A_5
+    (B_6 + B_7 + B_8 - B_4 - B_5)$, and nine multiply two signed sums, such as $(A_1
+    - A_7)(B_2 + B_5)$. Shared partial sums such as $t_0 \coloneqq A_3 + A_6$, $u_0
+    \coloneqq B_2 + B_5$, and $u_1 \coloneqq B_4 + u_0$ build the factors with 30
+    additions, and shared partial sums of the products build the nine entries of
+    $C$ with 29 more.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1\,y_4,\\
+    m_1 &\coloneqq x_0\,y_1,\\
+    m_2 &\coloneqq (x_4 + x_5 + x_7 + x_8 - x_3 - x_6)y_8,\\
+    m_3 &\coloneqq (x_2 - x_8)y_8,\\
+    m_4 &\coloneqq (x_5 + x_8 - x_3 - x_6)y_6,\\
+    m_5 &\coloneqq x_2\,y_7,\\
+    m_6 &\coloneqq x_0\,y_0,\\
+    m_7 &\coloneqq (x_1 - x_7)(y_2 + y_5),\\
+    m_8 &\coloneqq x_5(y_6 + y_7 + y_8 - y_4 - y_5),\\
+    m_9 &\coloneqq x_4\,y_3,\\
+    m_{10} &\coloneqq (x_0 + x_7 - x_1 - x_6)y_2,\\
+    m_{11} &\coloneqq (x_8 - x_3 - x_6)(y_6 - y_1 - y_2 - y_4 - y_5),\\
+    m_{12} &\coloneqq (x_1 + x_6 - x_7)(y_2 + y_4 + y_5),\\
+    m_{13} &\coloneqq x_1\,y_3,\\
+    m_{14} &\coloneqq (x_1 + x_3 + x_6 - x_7)(y_3 - y_2 - y_5),\\
+    m_{15} &\coloneqq (x_4 + x_7 - x_3 - x_6)(y_3 + y_8 - y_5),\\
+    m_{16} &\coloneqq (x_4 + x_5 + x_7 - x_3 - x_6)(y_8 - y_4 - y_5),\\
+    m_{17} &\coloneqq x_3(y_0 + y_1 + y_2 + y_4 + y_5),\\
+    m_{18} &\coloneqq (x_3 - x_4 - x_5)(y_4 + y_5),\\
+    m_{19} &\coloneqq x_8(y_1 + y_2 + y_4 + y_5 + y_7),\\
+    m_{20} &\coloneqq x_2\,y_6,\\
+    m_{21} &\coloneqq (x_6 - x_8)(y_1 + y_2 + y_4 + y_5),\\
+    m_{22} &\coloneqq (x_3 + x_6)(y_0 + y_3 + y_6 - y_2 - y_5),\\
+    z_0 &= m_6 + m_{13} + m_{20},\\
+    z_1 &= m_0 + m_1 + m_5,\\
+    z_2 &= m_2 + m_3 + m_{10} + m_{12} + m_{18} - m_0 - m_{16},\\
+    z_3 &= m_4 + m_9 + m_{17} + m_{21} - m_{11},\\
+    z_4 &= m_8 + m_{11} + m_{12} + m_{14} + m_{15} - m_0 - m_4 - m_9 - m_{13} - m_{16} - m_{21},\\
+    z_5 &= m_0 + m_9 + m_{13} + m_{16} - m_{12} - m_{14} - m_{15} - m_{18},\\
+    z_6 &= m_{11} + m_{13} + m_{22} - m_7 - m_{14} - m_{17} - m_{21},\\
+    z_7 &= m_0 + m_7 + m_{19} + m_{21} - m_{12},\\
+    z_8 &= m_2 + m_{12} + m_{18} - m_0 - m_7 - m_{16}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the entries of $A$, $B$, and $C \coloneqq AB$ in row-major order as
+      $A_0, \ldots, A_8$ and so on. Of the 23 products, seven multiply two single
+      entries, such as $A_1 B_4$, seven multiply a single entry by a signed sum,
+      such as $A_5 (B_6 + B_7 + B_8 - B_4 - B_5)$, and nine multiply two signed
+      sums, such as $(A_1 - A_7)(B_2 + B_5)$. Shared partial sums such as $t_0 \coloneqq
+      A_3 + A_6$, $u_0 \coloneqq B_2 + B_5$, and $u_1 \coloneqq B_4 + u_0$ build
+      the factors with 30 additions, and shared partial sums of the products build
+      the nine entries of $C$ with 29 more.

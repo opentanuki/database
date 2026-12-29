@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008902
+name: Eight-product quaternion multiplication with paired sums and differences
+slug: eight-product-quaternion-multiplication-with-paired-sums-and-differences
+summary: >-
+  Multiplies two quaternions with eight products and 28 additions or subtractions,
+  halving four combinations of the products.
+map: M000001
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write the factors as $a + bi + cj + dk$ and $e + fi + gj + hk$. The algorithm
+    forms $P \coloneqq (a + b)(e + f)$, $Q \coloneqq (d - c)(g - h)$, $R \coloneqq
+    (b - a)(g + h)$, $S \coloneqq (c + d)(f - e)$, $U \coloneqq (b + d)(f + g)$,
+    $V \coloneqq (b - d)(f - g)$, $W \coloneqq (a + c)(e - h)$, and $X \coloneqq
+    (a - c)(e + h)$. With $A \coloneqq U + V$, $B \coloneqq W + X$, $C \coloneqq
+    U - V$, and $D \coloneqq W - X$, the coordinates of the product are $Q + (B
+    - A)/2$, $P - (A + B)/2$, $(C + D)/2 - R$, and $(C - D)/2 - S$. Every product
+    keeps the form in the left factor on the left, so the same formulas apply when
+    the coordinates are square matrices.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_3 - x_2)(y_2 - y_3),\\
+    m_2 &\coloneqq (x_1 - x_0)(y_2 + y_3),\\
+    m_3 &\coloneqq (x_2 + x_3)(y_1 - y_0),\\
+    m_4 &\coloneqq (x_1 + x_3)(y_1 + y_2),\\
+    m_5 &\coloneqq (x_1 - x_3)(y_1 - y_2),\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 - y_3),\\
+    m_7 &\coloneqq (x_0 - x_2)(y_0 + y_3),\\
+    z_0 &= m_1 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5,\\
+    z_1 &= m_0 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7,\\
+    z_2 &= \tfrac{1}{2}m_4 + \tfrac{1}{2}m_6 - m_2 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_7,\\
+    z_3 &= \tfrac{1}{2}m_4 + \tfrac{1}{2}m_7 - m_3 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the factors as $a + bi + cj + dk$ and $e + fi + gj + hk$. The algorithm
+      forms $P \coloneqq (a + b)(e + f)$, $Q \coloneqq (d - c)(g - h)$, $R \coloneqq
+      (b - a)(g + h)$, $S \coloneqq (c + d)(f - e)$, $U \coloneqq (b + d)(f + g)$,
+      $V \coloneqq (b - d)(f - g)$, $W \coloneqq (a + c)(e - h)$, and $X \coloneqq
+      (a - c)(e + h)$. With $A \coloneqq U + V$, $B \coloneqq W + X$, $C \coloneqq
+      U - V$, and $D \coloneqq W - X$, the coordinates of the product are $Q + (B
+      - A)/2$, $P - (A + B)/2$, $(C + D)/2 - R$, and $(C - D)/2 - S$. Every product
+      keeps the form in the left factor on the left, so the same formulas apply
+      when the coordinates are square matrices.
+  - role: original-source
+    citation:
+      reference: P001988
+      locator: "Equations (55)-(60), Algorithm 41 and Proposition 42, pp. 23-25"

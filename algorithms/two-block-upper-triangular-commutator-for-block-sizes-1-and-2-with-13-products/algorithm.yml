@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009179
+name: >-
+  Two-block upper triangular commutator for block sizes 1 and 2 with 13 products
+slug: >-
+  two-block-upper-triangular-commutator-for-block-sizes-1-and-2-with-13-products
+summary: >-
+  Computes the commutator of two block upper triangular matrices with diagonal blocks
+  of sizes 1 and 2 with 13 products.
+map: M000646
+tags: [bilinear-complexity]
+parameters:
+  a: 1
+  b: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write each matrix as $\begin{pmatrix} A & C \\ 0 & B \end{pmatrix}$ with $A$
+    of size $1 \times 1$, $C$ of size $1 \times 2$, and $B$ of size $2 \times 2$,
+    so that the commutator has diagonal blocks $0$ and $[B,B']$ and upper right
+    block $AC' + CB' - A'C - C'B$. Subtracting $A$ times the identity from the first
+    input and $A'$ times the identity from the second leaves the commutator unchanged,
+    so the upper right block becomes $C\tilde B' - C'\tilde B$ with $\tilde B \coloneqq
+    B - AI$, which takes eight products. The block $[B,B']$ depends only on the
+    coordinates $X_1 \coloneqq B_{11} - B_{22}$, $X_2 \coloneqq B_{12}$, and $X_3
+    \coloneqq B_{21}$ and their analogues $Y_i$ for $B'$, through the three minors
+    $X_iY_j - X_jY_i$. With $D_1 \coloneqq 0$ and $D_i \coloneqq X_i(Y_i - Y_1)$,
+    each minor equals $(X_i - X_j)(Y_i + Y_j - Y_1) - D_i + D_j$, which takes five
+    products in all.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_3 - x_4 - x_6)y_4,\\
+    m_1 &\coloneqq x_4(y_4 + y_6 - y_3),\\
+    m_2 &\coloneqq (x_3 - x_5 - x_6)y_5,\\
+    m_3 &\coloneqq x_5(y_5 + y_6 - y_3),\\
+    m_4 &\coloneqq (x_4 - x_5)(y_4 + y_5 + y_6 - y_3),\\
+    m_5 &\coloneqq x_1(y_3 - y_0),\\
+    m_6 &\coloneqq x_2\,y_5,\\
+    m_7 &\coloneqq x_1\,y_4,\\
+    m_8 &\coloneqq x_2(y_6 - y_0),\\
+    m_9 &\coloneqq y_1(x_3 - x_0),\\
+    m_{10} &\coloneqq y_2\,x_5,\\
+    m_{11} &\coloneqq y_1\,x_4,\\
+    m_{12} &\coloneqq y_2(x_6 - x_0),\\
+    z_0 &= 0,\\
+    z_1 &= m_5 + m_6 - m_9 - m_{10},\\
+    z_2 &= m_7 + m_8 - m_{11} - m_{12},\\
+    z_3 &= m_3 + m_4 - m_1,\\
+    z_4 &= m_0 + m_1,\\
+    z_5 &= -m_2 - m_3,\\
+    z_6 &= m_1 - m_3 - m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write each matrix as $\begin{pmatrix} A & C \\ 0 & B \end{pmatrix}$ with $A$
+      of size $1 \times 1$, $C$ of size $1 \times 2$, and $B$ of size $2 \times
+      2$, so that the commutator has diagonal blocks $0$ and $[B,B']$ and upper
+      right block $AC' + CB' - A'C - C'B$. Subtracting $A$ times the identity from
+      the first input and $A'$ times the identity from the second leaves the commutator
+      unchanged, so the upper right block becomes $C\tilde B' - C'\tilde B$ with
+      $\tilde B \coloneqq B - AI$, which takes eight products. The block $[B,B']$
+      depends only on the coordinates $X_1 \coloneqq B_{11} - B_{22}$, $X_2 \coloneqq
+      B_{12}$, and $X_3 \coloneqq B_{21}$ and their analogues $Y_i$ for $B'$, through
+      the three minors $X_iY_j - X_jY_i$. With $D_1 \coloneqq 0$ and $D_i \coloneqq
+      X_i(Y_i - Y_1)$, each minor equals $(X_i - X_j)(Y_i + Y_j - Y_1) - D_i + D_j$,
+      which takes five products in all.
+  - role: original-source
+    citation:
+      reference: P002065
+      locator: "§2.5, Example 2.14(2), p. 27, and §2.9, Problem 2.21, p. 30"

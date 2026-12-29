@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012145
+name: Matrix multiplication with 89 products for m = 4, n = 4, p = 4
+slug: matrix-multiplication-89-products-m4-n4-p4
+summary: In all 89 products and 178 gates.
+algorithm: A011266
+file: matrix-multiplication-89-products-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 89
+    derivation: >-
+      Each of the 89 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 178
+    derivation: >-
+      The 51 combinations of k terms cost k - 1 gates each, and 34 further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 267
+    derivation: The 89 products and the 178 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 233
+    derivation: >-
+      The 89 products and the 144 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000561
+      locator: Algorithm, pp. 2-7, all 46 rows
+  - role: construction
+    derivation: >-
+      The 79 gates before the products form the linear forms of the decomposition,
+      and the 99 gates after them combine the 89 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012145.lean
+      declaration: Circuits.C012145.correct

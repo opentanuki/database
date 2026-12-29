@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010644
+name: >-
+  Polynomial multiplication by recursive Hankel matrix-vector products at m = 3,
+  n = 3
+slug: >-
+  polynomial-multiplication-by-recursive-hankel-matrix-vector-products-at-m-3-n-3
+summary: >-
+  Multiplies two polynomials through a Hankel matrix-vector product that splits
+  into three half-size Hankel products at each level.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Reversing the second factor turns the product into a Hankel matrix-vector product,
+    which the algorithm pads with zeros to size $N$, a power of two. A Hankel matrix
+    of size $2d$ has the block form with rows $(A, B)$ and $(B, C)$, where $A$,
+    $B$, and $C$ are Hankel, so for the vector $(u, v)$ the product is $(w + p,
+    w + q)$ with $w \coloneqq B(u + v)$, $p \coloneqq (A - B)u$, and $q \coloneqq
+    (C - B)v$. The three half-size products are computed recursively down to scalars,
+    and the output is restricted to the coefficients of the product. The padding
+    makes many products vanish, and for two inputs with five coefficients 23 products
+    remain.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_2\,y_2,\\
+    m_1 &\coloneqq x_1(y_0 + y_1 + y_2),\\
+    m_2 &\coloneqq (x_0 - x_1)(y_0 + y_2),\\
+    m_3 &\coloneqq (x_2 - x_1)y_1,\\
+    m_4 &\coloneqq x_1(y_1 + y_2),\\
+    m_5 &\coloneqq (x_1 - x_0 - x_2)y_2,\\
+    m_6 &\coloneqq (x_0 + x_1 - x_2)y_1,\\
+    m_7 &\coloneqq x_1\,y_0,\\
+    m_8 &\coloneqq (x_1 + x_2 - x_0)y_0,\\
+    z_0 &= m_0 + m_1 + m_2 + m_5 - m_4,\\
+    z_1 &= m_1 + m_3 + m_6 - m_4,\\
+    z_2 &= m_1 + m_2 + m_8 - m_7,\\
+    z_3 &= m_1 + m_3 - m_7,\\
+    z_4 &= m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Reversing the second factor turns the product into a Hankel matrix-vector
+      product, which the algorithm pads with zeros to size $N$, a power of two.
+      A Hankel matrix of size $2d$ has the block form with rows $(A, B)$ and $(B,
+      C)$, where $A$, $B$, and $C$ are Hankel, so for the vector $(u, v)$ the product
+      is $(w + p, w + q)$ with $w \coloneqq B(u + v)$, $p \coloneqq (A - B)u$, and
+      $q \coloneqq (C - B)v$. The three half-size products are computed recursively
+      down to scalars, and the output is restricted to the coefficients of the product.
+      The padding makes many products vanish, and for two inputs with five coefficients
+      23 products remain.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Section 6.1, pp. 16-17, recursion with two blocks"

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011864
+name: Matrix multiplication with 29 products for m = 3, n = 2, p = 3
+slug: matrix-multiplication-29-products-m3-n2-p3
+summary: In all 29 products and 45 gates.
+algorithm: A010992
+file: matrix-multiplication-29-products-m3-n2-p3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 2
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 29
+    derivation: >-
+      Each of the 29 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 45
+    derivation: >-
+      The seventeen combinations of k terms cost k - 1 gates each, and nine further
+      gates scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 74
+    derivation: The 29 products and the 45 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 65
+    derivation: >-
+      The 29 products and the 36 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001986
+      locator: Table 4, p. 1980
+  - role: construction
+    derivation: >-
+      The seventeen gates before the products form the linear forms of the decomposition,
+      and the 28 gates after them combine the 29 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011864.lean
+      declaration: Circuits.C011864.correct

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009129
+name: >-
+  Truncated polynomial multiplication of length five by evaluation at nine integers
+slug: >-
+  truncated-polynomial-multiplication-of-length-five-by-evaluation-at-nine-integers
+summary: >-
+  Multiplies two polynomials modulo $z^5$ with nine products by computing their
+  full product from values at $0, \pm 1, \pm 2, \pm 3, \pm 4$.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 210}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    In the basis $1, z, \ldots, z^4$ of $R[z]/(z^5)$, the algorithm evaluates the
+    two inputs, as polynomials of degree four, at the nine points $0$, $\pm 1$,
+    $\pm 2$, $\pm 3$, and $\pm 4$. It multiplies the nine pairs of values, interpolates
+    the full product of degree eight, and keeps the coefficients of $1$ through
+    $z^4$. The interpolation divides by integers whose prime factors are $2$, $3$,
+    $5$, and $7$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4)(y_0 + y_1 + y_2 + y_3 + y_4),\\
+    m_2 &\coloneqq (x_0 + x_2 + x_4 - x_1 - x_3)(y_0 + y_2 + y_4 - y_1 - y_3),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3 + 16x_4)(y_0 + 2y_1 + 4y_2 + 8y_3 + 16y_4),\\
+    m_4 &\coloneqq (x_0 + 4x_2 + 16x_4 - 2x_1 - 8x_3)(y_0 + 4y_2 + 16y_4 - 2y_1 - 8y_3),\\
+    m_5 &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3 + 81x_4)(y_0 + 3y_1 + 9y_2 + 27y_3 + 81y_4),\\
+    m_6 &\coloneqq (x_0 + 9x_2 + 81x_4 - 3x_1 - 27x_3)(y_0 + 9y_2 + 81y_4 - 3y_1 - 27y_3),\\
+    m_7 &\coloneqq (x_0 + 4x_1 + 16x_2 + 64x_3 + 256x_4)(y_0 + 4y_1 + 16y_2 + 64y_3 + 256y_4),\\
+    m_8 &\coloneqq (x_0 + 16x_2 + 256x_4 - 4x_1 - 64x_3)(y_0 + 16y_2 + 256y_4 - 4y_1 - 64y_3),\\
+    z_0 &= m_0,\\
+    z_1 &= \tfrac{4}{5}m_1 + \tfrac{1}{5}m_4 + \tfrac{4}{105}m_5 + \tfrac{1}{280}m_8 - \tfrac{4}{5}m_2 - \tfrac{1}{5}m_3 - \tfrac{4}{105}m_6 - \tfrac{1}{280}m_7,\\
+    z_2 &= \tfrac{4}{5}m_1 + \tfrac{4}{5}m_2 + \tfrac{4}{315}m_5 + \tfrac{4}{315}m_6 - \tfrac{205}{144}m_0 - \tfrac{1}{10}m_3 - \tfrac{1}{10}m_4 - \tfrac{1}{1120}m_7 - \tfrac{1}{1120}m_8,\\
+    z_3 &= \tfrac{61}{180}m_2 + \tfrac{169}{720}m_3 + \tfrac{1}{20}m_6 + \tfrac{7}{1440}m_7 - \tfrac{61}{180}m_1 - \tfrac{169}{720}m_4 - \tfrac{1}{20}m_5 - \tfrac{7}{1440}m_8,\\
+    z_4 &= \tfrac{91}{192}m_0 + \tfrac{169}{1440}m_3 + \tfrac{169}{1440}m_4 + \tfrac{7}{5760}m_7 + \tfrac{7}{5760}m_8 - \tfrac{61}{180}m_1 - \tfrac{61}{180}m_2 - \tfrac{1}{60}m_5 - \tfrac{1}{60}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      In the basis $1, z, \ldots, z^4$ of $R[z]/(z^5)$, the algorithm evaluates
+      the two inputs, as polynomials of degree four, at the nine points $0$, $\pm
+      1$, $\pm 2$, $\pm 3$, and $\pm 4$. It multiplies the nine pairs of values,
+      interpolates the full product of degree eight, and keeps the coefficients
+      of $1$ through $z^4$. The interpolation divides by integers whose prime factors
+      are $2$, $3$, $5$, and $7$.
+  - role: original-source
+    citation:
+      reference: P000578
+      locator: "Section 3, Lemma 2"

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010087
+name: Matrix multiplication with 73 products for m = 4, n = 4, p = 6
+slug: matrix-multiplication-73-products-m4-n4-p6
+summary: In all 73 products and 740 gates.
+algorithm: A009269
+file: matrix-multiplication-73-products-m4-n4-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 73
+    derivation: >-
+      Each of the 73 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 740
+    derivation: The 159 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 813
+    derivation: The 73 products and the 740 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 821
+    derivation: >-
+      The 73 products and the 740 additions and subtractions, together with eight
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002093
+      locator: >-
+        Section 6, Figure 4, format (4, 4, 6); scheme 446/k0cef5a8da5b948d.m of
+        https://github.com/mkauers/matrix-multiplication
+  - role: construction
+    derivation: >-
+      The 507 gates before the products form the linear forms of the decomposition,
+      and the 233 gates after them combine the 73 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010087.lean
+      declaration: Circuits.C010087.correct

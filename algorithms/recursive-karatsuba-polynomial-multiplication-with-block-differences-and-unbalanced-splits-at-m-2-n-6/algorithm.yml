@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010023
+name: >-
+  Recursive Karatsuba polynomial multiplication with block differences and unbalanced
+  splits at m = 2, n = 6
+slug: >-
+  recursive-karatsuba-polynomial-multiplication-with-block-differences-and-unbalanced-splits-at-m-2-n-6
+summary: >-
+  Multiplies polynomials of possibly different lengths by Karatsuba's identity with
+  differences of blocks, splitting only the longer factor when the lengths are far
+  apart.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 6
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let the factors have $m$ and $n$ coefficients, put $u \coloneqq \lceil m/2\rceil$
+    and $v \coloneqq \lceil n/2\rceil$, and use direct products at length one. When
+    $u \ge n$, the algorithm splits only the first factor at $u$, multiplies both
+    parts by the second factor recursively, and adds the results with a shift by
+    $u$, and when $v \ge m$ it exchanges the factors. Otherwise it splits both factors
+    at $h \coloneqq \max(u, v)$ and computes $P$ from the low blocks, $Q$ from the
+    high blocks, and $Z$ from the differences of the blocks, padding missing high
+    entries with zeros. The product is $P + x^h(P + Q - Z) + x^{2h}Q$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_3 &\coloneqq x_0\,y_2,\\
+    m_4 &\coloneqq x_1\,y_2,\\
+    m_5 &\coloneqq x_0\,y_3,\\
+    m_6 &\coloneqq x_1\,y_4,\\
+    m_7 &\coloneqq (x_0 - x_1)(y_3 - y_4),\\
+    m_8 &\coloneqq x_0\,y_5,\\
+    m_9 &\coloneqq x_1\,y_5,\\
+    z_0 &= m_0,\\
+    z_1 &= m_0 + m_1 - m_2,\\
+    z_2 &= m_1 + m_3,\\
+    z_3 &= m_4 + m_5,\\
+    z_4 &= m_5 + m_6 - m_7,\\
+    z_5 &= m_6 + m_8,\\
+    z_6 &= m_9\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let the factors have $m$ and $n$ coefficients, put $u \coloneqq \lceil m/2\rceil$
+      and $v \coloneqq \lceil n/2\rceil$, and use direct products at length one.
+      When $u \ge n$, the algorithm splits only the first factor at $u$, multiplies
+      both parts by the second factor recursively, and adds the results with a shift
+      by $u$, and when $v \ge m$ it exchanges the factors. Otherwise it splits both
+      factors at $h \coloneqq \max(u, v)$ and computes $P$ from the low blocks,
+      $Q$ from the high blocks, and $Z$ from the differences of the blocks, padding
+      missing high entries with zeros. The product is $P + x^h(P + Q - Z) + x^{2h}Q$.
+  - role: original-source
+    citation:
+      reference: P002160
+      locator: "Section 4.2, Figures 3-4 and Proposition 3, pp. 40-41"

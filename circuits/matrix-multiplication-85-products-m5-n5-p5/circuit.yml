@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010323
+name: Matrix multiplication with 85 products for m = 5, n = 5, p = 5
+slug: matrix-multiplication-85-products-m5-n5-p5
+summary: In all 85 products and 342 gates.
+algorithm: A009493
+file: matrix-multiplication-85-products-m5-n5-p5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 5
+  n: 5
+  p: 5
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 85
+    derivation: >-
+      Each of the 85 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 342
+    derivation: The 190 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 427
+    derivation: The 85 products and the 342 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 427
+    derivation: >-
+      The 85 products and the 342 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: Theorem 3, pp. 5-6, Case 1
+  - role: construction
+    derivation: >-
+      The program computes the map with 85 products and 342 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010323.lean
+      declaration: Circuits.C010323.correct

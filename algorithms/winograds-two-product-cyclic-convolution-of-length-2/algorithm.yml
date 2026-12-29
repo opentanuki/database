@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008924
+name: Winograd's two-product cyclic convolution of length 2
+slug: winograds-two-product-cyclic-convolution-of-length-2
+summary: >-
+  Computes the cyclic convolution of two sequences of length 2 with two products
+  when 2 is invertible.
+map: M000311
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+  c: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $a \coloneqq (a_0, a_1)$ and $b \coloneqq (b_0, b_1)$. The algorithm forms
+    $p \coloneqq (a_0 + a_1)(b_0 + b_1)$ and $q \coloneqq (a_0 - a_1)(b_0 - b_1)$,
+    the products of the residues modulo $x - 1$ and $x + 1$. The two outputs are
+    $(p + q)/2$ and $(p - q)/2$, which recombine the residues by the Chinese remainder
+    theorem.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Each of the two products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $a \coloneqq (a_0, a_1)$ and $b \coloneqq (b_0, b_1)$. The algorithm forms
+      $p \coloneqq (a_0 + a_1)(b_0 + b_1)$ and $q \coloneqq (a_0 - a_1)(b_0 - b_1)$,
+      the products of the residues modulo $x - 1$ and $x + 1$. The two outputs are
+      $(p + q)/2$ and $(p - q)/2$, which recombine the residues by the Chinese remainder
+      theorem.

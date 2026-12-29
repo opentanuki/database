@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010702
+name: Matrix multiplication with 85 products for m = 3, n = 6, p = 6
+slug: matrix-multiplication-85-products-m3-n6-p6
+summary: In all 85 products and 1020 gates.
+algorithm: A009857
+file: matrix-multiplication-85-products-m3-n6-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 6
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 85
+    derivation: >-
+      Each of the 85 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 1020
+    derivation: The 178 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 1105
+    derivation: The 85 products and the 1020 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 1105
+    derivation: >-
+      The 85 products and the 1020 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002162
+      locator: Section 3, table on p. 3 and remark on (3,6,6)
+  - role: construction
+    derivation: >-
+      The 687 gates before the products form the linear forms of the decomposition,
+      and the 333 gates after them combine the 85 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010702.lean
+      declaration: Circuits.C010702.correct

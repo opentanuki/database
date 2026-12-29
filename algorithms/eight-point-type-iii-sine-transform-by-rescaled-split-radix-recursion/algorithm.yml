@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009301
+name: Eight-point type-III sine transform by rescaled split-radix recursion
+slug: eight-point-type-iii-sine-transform-by-rescaled-split-radix-recursion
+summary: >-
+  Computes the eight-point type-III sine transform with 16 multiplications by constants
+  and 26 additions through a split-radix recursion with rescaled twiddle factors.
+map: M001269
+parameters:
+  n: 8
+assumptions:
+  - {parameter: K, predicate: invertible, value: 2}
+definition:
+  type: formula
+  description: >-
+    After the last input is halved and the input order reversed, the map is the
+    type-III cosine transform with a full first term followed by alternating output
+    signs, since $\sin(\pi(j+1)(k+\tfrac12)/n) = (-1)^k\cos(\pi(n-1-j)(k+\tfrac12)/n)$.
+    The type-III cosine transform of length $d$ with a full first term splits into
+    a half-length transform $U$ of the even-indexed inputs and quarter-length type-III
+    cosine and sine transforms $W$ and $V$ of $w_j \coloneqq x_{4j-1}+x_{4j+1}$
+    and $v_j \coloneqq x_{4j-1}-x_{4j+1}$, with out-of-range terms omitted. With
+    $t_k$ the real part of $e^{-2\pi\mathrm{i}(2k+1)/(4d)}(W_k+\mathrm{i}V_k)$,
+    where $W+\mathrm{i}V$ is extended by conjugate reflection, the outputs at positions
+    $k$ and $d-1-k$ are $U_k \pm t_k$. Every subtransform returns its outputs divided
+    by fixed scale factors $s(m,k)$, defined recursively as products of $\max(|\cos\phi|,|\sin\phi|)$
+    over twiddle angles $\phi$, and the twiddle factors absorb these divisors, so
+    that many multiplications become trivial or merge.
+evidence:
+  - role: construction
+    derivation: >-
+      After the last input is halved and the input order reversed, the map is the
+      type-III cosine transform with a full first term followed by alternating output
+      signs, since $\sin(\pi(j+1)(k+\tfrac12)/n) = (-1)^k\cos(\pi(n-1-j)(k+\tfrac12)/n)$.
+      The type-III cosine transform of length $d$ with a full first term splits
+      into a half-length transform $U$ of the even-indexed inputs and quarter-length
+      type-III cosine and sine transforms $W$ and $V$ of $w_j \coloneqq x_{4j-1}+x_{4j+1}$
+      and $v_j \coloneqq x_{4j-1}-x_{4j+1}$, with out-of-range terms omitted. With
+      $t_k$ the real part of $e^{-2\pi\mathrm{i}(2k+1)/(4d)}(W_k+\mathrm{i}V_k)$,
+      where $W+\mathrm{i}V$ is extended by conjugate reflection, the outputs at
+      positions $k$ and $d-1-k$ are $U_k \pm t_k$. Every subtransform returns its
+      outputs divided by fixed scale factors $s(m,k)$, defined recursively as products
+      of $\max(|\cos\phi|,|\sin\phi|)$ over twiddle angles $\phi$, and the twiddle
+      factors absorb these divisors, so that many multiplications become trivial
+      or merge.
+  - role: original-source
+    citation:
+      reference: P001989
+      locator: "Section IV, equations (10)-(11) and (17)-(22), Algorithm 3"

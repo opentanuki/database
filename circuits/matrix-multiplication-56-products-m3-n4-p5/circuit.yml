@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011891
+name: Matrix multiplication with 56 products for m = 3, n = 4, p = 5
+slug: matrix-multiplication-56-products-m3-n4-p5
+summary: In all 56 products and 81 gates.
+algorithm: A011019
+file: matrix-multiplication-56-products-m3-n4-p5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 56
+    derivation: >-
+      Each of the 56 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 81
+    derivation: 81 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 137
+    derivation: The 56 products and the 81 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 137
+    derivation: >-
+      The 56 products and the 81 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002043
+      locator: Section 4.3, pp. 24-25 and Section 6.3, pp. 42-43
+  - role: construction
+    derivation: >-
+      The 30 gates before the products form the linear forms of the decomposition,
+      and the 51 gates after them combine the 56 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011891.lean
+      declaration: Circuits.C011891.correct

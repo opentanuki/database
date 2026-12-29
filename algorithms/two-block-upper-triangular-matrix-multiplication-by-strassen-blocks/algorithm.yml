@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009130
+name: Two-block upper triangular matrix multiplication by Strassen blocks
+slug: two-block-upper-triangular-matrix-multiplication-by-strassen-blocks
+summary: >-
+  Multiplies two block upper triangular matrices by multiplying their blocks separately,
+  with Strassen's recursion on square blocks.
+map: M000302
+tags: [bilinear-complexity]
+parameters:
+  a: 1
+  b: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write each factor with square diagonal blocks $A$ and $C$ of sizes $a$ and $b$
+    and an $a \times b$ upper right block $B$, so that the product has diagonal
+    blocks $AA'$ and $CC'$ and upper right block $AB' + BC'$. The algorithm computes
+    the four block products separately: square blocks of even size use Strassen's
+    seven-product recursion, blocks of size three a 23-product scheme, other odd
+    sizes split off the last row and column, and rectangular products are evaluated
+    directly. For $a = 1$ and $b = 2$ this takes 14 products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_3 + x_6)(y_3 + y_6),\\
+    m_2 &\coloneqq (x_5 + x_6)y_3,\\
+    m_3 &\coloneqq x_3(y_4 - y_6),\\
+    m_4 &\coloneqq x_6(y_5 - y_3),\\
+    m_5 &\coloneqq (x_3 + x_4)y_6,\\
+    m_6 &\coloneqq (x_5 - x_3)(y_3 + y_4),\\
+    m_7 &\coloneqq (x_4 - x_6)(y_5 + y_6),\\
+    m_8 &\coloneqq x_0\,y_1,\\
+    m_9 &\coloneqq x_0\,y_2,\\
+    m_{10} &\coloneqq x_1\,y_3,\\
+    m_{11} &\coloneqq x_2\,y_5,\\
+    m_{12} &\coloneqq x_1\,y_4,\\
+    m_{13} &\coloneqq x_2\,y_6,\\
+    z_0 &= m_0,\\
+    z_1 &= m_8 + m_{10} + m_{11},\\
+    z_2 &= m_9 + m_{12} + m_{13},\\
+    z_3 &= m_1 + m_4 + m_7 - m_5,\\
+    z_4 &= m_3 + m_5,\\
+    z_5 &= m_2 + m_4,\\
+    z_6 &= m_1 + m_3 + m_6 - m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write each factor with square diagonal blocks $A$ and $C$ of sizes $a$ and
+      $b$ and an $a \times b$ upper right block $B$, so that the product has diagonal
+      blocks $AA'$ and $CC'$ and upper right block $AB' + BC'$. The algorithm computes
+      the four block products separately: square blocks of even size use Strassen's
+      seven-product recursion, blocks of size three a 23-product scheme, other odd
+      sizes split off the last row and column, and rectangular products are evaluated
+      directly. For $a = 1$ and $b = 2$ this takes 14 products.
+  - role: original-source
+    citation:
+      reference: P002065
+      locator: "§2.5, Example 2.14(2), p. 27, and §2.9, Problem 2.21, p. 30"

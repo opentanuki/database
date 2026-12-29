@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010382
+name: Matrix multiplication with 90 products for m = 4, n = 5, p = 6
+slug: matrix-multiplication-90-products-m4-n5-p6
+summary: In all 90 products and 788 gates.
+algorithm: A009551
+file: matrix-multiplication-90-products-m4-n5-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 5
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      Each of the 90 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 788
+    derivation: >-
+      The 172 combinations of k terms cost k - 1 gates each, and thirteen further
+      gates scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 878
+    derivation: The 90 products and the 788 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 869
+    derivation: >-
+      The 90 products and the 775 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000645
+      locator: Table 2, p. 9, and Table 3, p. 34, sizes 4, 5, 6
+  - role: construction
+    derivation: >-
+      The 492 gates before the products form the linear forms of the decomposition,
+      and the 296 gates after them combine the 90 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010382.lean
+      declaration: Circuits.C010382.correct

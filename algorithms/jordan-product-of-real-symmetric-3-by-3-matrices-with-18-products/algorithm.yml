@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009148
+name: Jordan product of real symmetric 3 by 3 matrices with 18 products
+slug: jordan-product-of-real-symmetric-3-by-3-matrices-with-18-products
+summary: >-
+  Computes the Jordan product of two real symmetric $3 \times 3$ matrices with 18
+  products by forming each product of corresponding off-diagonal entries once.
+map: M000481
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $X \circ Y \coloneqq (XY+YX)/2$ for two real symmetric $3 \times 3$ matrices.
+    Each diagonal entry $(X \circ Y)_{ii} = X_{ii}Y_{ii} + \sum_{k \ne i} X_{ik}Y_{ik}$
+    uses its own diagonal product and two of the three products $X_{ik}Y_{ik}$ of
+    corresponding off-diagonal entries, which are shared between the diagonal entries.
+    Each off-diagonal entry $(X \circ Y)_{ij} = \frac12\bigl((X_{ii}+X_{jj})Y_{ij}
+    + (Y_{ii}+Y_{jj})X_{ij} + X_{ik}Y_{kj} + X_{kj}Y_{ik}\bigr)$, where $k$ is the
+    third index, costs four products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_3\,y_3,\\
+    m_1 &\coloneqq x_4\,y_4,\\
+    m_2 &\coloneqq x_5\,y_5,\\
+    m_3 &\coloneqq x_4\,y_5,\\
+    m_4 &\coloneqq y_4\,x_5,\\
+    m_5 &\coloneqq (x_0 + x_1)y_3,\\
+    m_6 &\coloneqq (y_0 + y_1)x_3,\\
+    m_7 &\coloneqq x_3\,y_5,\\
+    m_8 &\coloneqq y_3\,x_5,\\
+    m_9 &\coloneqq (x_0 + x_2)y_4,\\
+    m_{10} &\coloneqq (y_0 + y_2)x_4,\\
+    m_{11} &\coloneqq x_3\,y_4,\\
+    m_{12} &\coloneqq y_3\,x_4,\\
+    m_{13} &\coloneqq (x_1 + x_2)y_5,\\
+    m_{14} &\coloneqq (y_1 + y_2)x_5,\\
+    m_{15} &\coloneqq x_0\,y_0,\\
+    m_{16} &\coloneqq x_1\,y_1,\\
+    m_{17} &\coloneqq x_2\,y_2,\\
+    z_0 &= m_0 + m_1 + m_{15},\\
+    z_1 &= m_0 + m_2 + m_{16},\\
+    z_2 &= m_1 + m_2 + m_{17},\\
+    z_3 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6,\\
+    z_4 &= \tfrac{1}{2}m_7 + \tfrac{1}{2}m_8 + \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{10},\\
+    z_5 &= \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{12} + \tfrac{1}{2}m_{13} + \tfrac{1}{2}m_{14}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Each of the eighteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $X \circ Y \coloneqq (XY+YX)/2$ for two real symmetric $3 \times 3$
+      matrices. Each diagonal entry $(X \circ Y)_{ii} = X_{ii}Y_{ii} + \sum_{k \ne
+      i} X_{ik}Y_{ik}$ uses its own diagonal product and two of the three products
+      $X_{ik}Y_{ik}$ of corresponding off-diagonal entries, which are shared between
+      the diagonal entries. Each off-diagonal entry $(X \circ Y)_{ij} = \frac12\bigl((X_{ii}+X_{jj})Y_{ij}
+      + (Y_{ii}+Y_{jj})X_{ij} + X_{ik}Y_{kj} + X_{kj}Y_{ik}\bigr)$, where $k$ is
+      the third index, costs four products.
+  - role: original-source
+    citation:
+      reference: P000536
+      locator: "Introduction, table (i), p. 1, Example 2.1, equation (2.2), Example 2.3, and Proposition 2.1, equations (2.11)-(2.15)"

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011120
+name: >-
+  Hankel matrix-vector product by the Karatsuba middle product at m = 3, n = 3
+slug: hankel-matrix-vector-product-by-the-karatsuba-middle-product-at-m-3-n-3
+summary: >-
+  Multiplies a vector by a Hankel matrix as a middle product of two polynomials,
+  computed by the transposed Karatsuba recursion.
+map: M000107
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    After the vector is reversed, the entries of a Hankel matrix-vector product
+    are consecutive middle coefficients of the product of the polynomial of antidiagonal
+    values with the vector. The algorithm pads the problem to a square one of size
+    $N \coloneqq \max(m, n)$ and computes the middle coefficients by the odd-length
+    Karatsuba rule for middle products, with three recursive calls on sums and differences
+    of half-size pieces. It keeps the first $m$ outputs, so a single row of length
+    four takes four products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq y_0(x_0 + x_1 + x_2 + x_3),\\
+    m_1 &\coloneqq (y_0 - y_1)(x_1 + x_3),\\
+    m_2 &\coloneqq y_1(x_1 + x_2 + x_3 + x_4),\\
+    m_3 &\coloneqq (y_0 - y_2)(x_2 + x_3),\\
+    m_4 &\coloneqq (y_0 - y_1 - y_2)x_3,\\
+    m_5 &\coloneqq y_1(x_3 + x_4),\\
+    m_6 &\coloneqq y_2(x_2 + x_4),\\
+    z_0 &= m_0 + m_4 - m_1 - m_3,\\
+    z_1 &= m_1 + m_2 - m_4 - m_5,\\
+    z_2 &= m_3 + m_6 - m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      After the vector is reversed, the entries of a Hankel matrix-vector product
+      are consecutive middle coefficients of the product of the polynomial of antidiagonal
+      values with the vector. The algorithm pads the problem to a square one of
+      size $N \coloneqq \max(m, n)$ and computes the middle coefficients by the
+      odd-length Karatsuba rule for middle products, with three recursive calls
+      on sums and differences of half-size pieces. It keeps the first $m$ outputs,
+      so a single row of length four takes four products.

@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009829
+name: Matrix multiplication with 46 products for m = 4, n = 4, p = 4
+slug: matrix-multiplication-46-products-m4-n4-p4
+summary: In all 46 products and 142 gates.
+algorithm: A009019
+file: matrix-multiplication-46-products-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 46
+    derivation: >-
+      Each of the 46 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 142
+    derivation: >-
+      70 lines combine two terms, one gate each, four lines combine four terms,
+      three gates each, and twelve lines combine six terms, five gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 188
+    derivation: The 46 products and the 142 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 188
+    derivation: >-
+      The 46 products and the 142 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: Theorem 2, pp. 4-5
+  - role: construction
+    derivation: >-
+      The program computes the map with 46 products and 142 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009829.lean
+      declaration: Circuits.C009829.correct

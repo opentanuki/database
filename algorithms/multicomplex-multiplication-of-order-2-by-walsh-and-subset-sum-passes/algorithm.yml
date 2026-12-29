@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009220
+name: Multicomplex multiplication of order 2 by Walsh and subset-sum passes
+slug: multicomplex-multiplication-of-order-2-by-walsh-and-subset-sum-passes
+summary: >-
+  Multiplies two multicomplex numbers of order 2 with 6 products by splitting them
+  into two complex components.
+map: M001037
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    In the basis $1, i_1, i_2, i_1i_2$, the substitutions $i_2 = i_1$ and $i_2 =
+    -i_1$ are homomorphisms onto the complex numbers, with images $(x_0 - x_3) +
+    (x_1 + x_2)i_1$ and $(x_0 + x_3) + (x_1 - x_2)i_1$; together they form an isomorphism
+    when 2 is invertible. The algorithm computes them by multiplying the second
+    complex block by $i_1$ and applying a Walsh transform to the real and imaginary
+    arrays. Each pair of complex components is multiplied with the three products
+    $ac$, $bd$, and $(a+b)(c+d)$. The inverse is applied as a transposed subset-sum
+    pass, a scaling of entry $j$ by $(-1)^{\mathrm{wt}(j)}/2^{1-\mathrm{wt}(j)}$,
+    a subset-sum pass, and a final division by the power of $i_1$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_3)(y_0 - y_3),\\
+    m_1 &\coloneqq (x_1 + x_2)(y_1 + y_2),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2 - x_3)(y_0 + y_1 + y_2 - y_3),\\
+    m_3 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_4 &\coloneqq (x_1 - x_2)(y_1 - y_2),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_3 - x_2)(y_0 + y_1 + y_3 - y_2),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_4,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4,\\
+    z_2 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_5,\\
+    z_3 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_3 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      In the basis $1, i_1, i_2, i_1i_2$, the substitutions $i_2 = i_1$ and $i_2
+      = -i_1$ are homomorphisms onto the complex numbers, with images $(x_0 - x_3)
+      + (x_1 + x_2)i_1$ and $(x_0 + x_3) + (x_1 - x_2)i_1$; together they form an
+      isomorphism when 2 is invertible. The algorithm computes them by multiplying
+      the second complex block by $i_1$ and applying a Walsh transform to the real
+      and imaginary arrays. Each pair of complex components is multiplied with the
+      three products $ac$, $bd$, and $(a+b)(c+d)$. The inverse is applied as a transposed
+      subset-sum pass, a scaling of entry $j$ by $(-1)^{\mathrm{wt}(j)}/2^{1-\mathrm{wt}(j)}$,
+      a subset-sum pass, and a final division by the power of $i_1$.
+  - role: original-source
+    citation:
+      reference: P001973
+      locator: "Section 2.3, equations (9)-(10), pp. 115-116 and Table 1"

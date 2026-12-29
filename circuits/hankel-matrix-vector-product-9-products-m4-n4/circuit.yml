@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010942
+name: Hankel matrix-vector product with nine products for m = 4, n = 4
+slug: hankel-matrix-vector-product-9-products-m4-n4
+summary: Nine products and 27 gates.
+algorithm: A010082
+file: hankel-matrix-vector-product-9-products-m4-n4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Nine lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 27
+    derivation: 27 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: The nine products and the 27 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      The nine products and the 27 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: Section 6.1, pp. 16-17, recursion with two blocks
+  - role: construction
+    derivation: >-
+      The seventeen gates before the products form the linear forms of the decomposition,
+      and the ten gates after them combine the nine products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010942.lean
+      declaration: Circuits.C010942.correct

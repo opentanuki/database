@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009212
+name: Complex multiplication with three products sharing the term $d(a-b)$
+slug: complex-multiplication-with-three-products-sharing-the-term-d-a-b
+summary: Multiplies two complex numbers with 3 real products and 5 additions.
+map: M001015
+tags: [bilinear-complexity]
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For $x = a + bi$ and $y = c + di$, form $p \coloneqq a(c-d)$, $q \coloneqq b(c+d)$,
+    and $r \coloneqq d(a-b)$. Then $p + r = ac - bd$ and $q + r = ad + bc$, so $xy
+    = (p + r) + (q + r)i$. Each of the three products can also be evaluated with
+    squaring units by the quarter-square identity.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 - y_1),\\
+    m_1 &\coloneqq x_1(y_0 + y_1),\\
+    m_2 &\coloneqq y_1(x_0 - x_1),\\
+    z_0 &= m_0 + m_2,\\
+    z_1 &= m_1 + m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      Each of the three products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For $x = a + bi$ and $y = c + di$, form $p \coloneqq a(c-d)$, $q \coloneqq
+      b(c+d)$, and $r \coloneqq d(a-b)$. Then $p + r = ac - bd$ and $q + r = ad
+      + bc$, so $xy = (p + r) + (q + r)i$. Each of the three products can also be
+      evaluated with squaring units by the quarter-square identity.
+  - role: original-source
+    citation:
+      reference: P001981
+      locator: "Equation (7), three pairs before applying the quarter-square identity"

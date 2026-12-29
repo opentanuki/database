@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010185
+name: Short polynomial product by splitting the exponents by parity at n = 3
+slug: short-polynomial-product-by-splitting-the-exponents-by-parity-at-n-3
+summary: >-
+  Computes the low $n$ coefficients of a product from three short products of the
+  even and odd parts, recursively.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $u(x) = u_0(x^2) + xu_1(x^2)$ and likewise $v$, splitting the coefficients
+    by the parity of their exponents. The algorithm multiplies $u_0v_0$ to precision
+    $\lceil n/2\rceil$ and $u_1v_1$ and $(u_0 + u_1)(v_0 + v_1)$ to precision $\lfloor
+    n/2\rfloor$, recursively, and subtracts the first two products from the third
+    to get the cross term $u_0v_1 + u_1v_0$. The even coefficients of the result
+    come from $u_0v_0 + yu_1v_1$ with $y \coloneqq x^2$ and the odd ones from the
+    cross term, so $n = 5$ takes 11 products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_2\,y_2,\\
+    m_2 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_3 &\coloneqq x_1\,y_1,\\
+    m_4 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    z_0 &= m_0,\\
+    z_1 &= m_4 - m_0 - m_3,\\
+    z_2 &= m_2 + m_3 - m_0 - m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $u(x) = u_0(x^2) + xu_1(x^2)$ and likewise $v$, splitting the coefficients
+      by the parity of their exponents. The algorithm multiplies $u_0v_0$ to precision
+      $\lceil n/2\rceil$ and $u_1v_1$ and $(u_0 + u_1)(v_0 + v_1)$ to precision
+      $\lfloor n/2\rfloor$, recursively, and subtracts the first two products from
+      the third to get the cross term $u_0v_1 + u_1v_0$. The even coefficients of
+      the result come from $u_0v_0 + yu_1v_1$ with $y \coloneqq x^2$ and the odd
+      ones from the cross term, so $n = 5$ takes 11 products.
+  - role: original-source
+    citation:
+      reference: P001992
+      locator: "§§2-3, Theorems 1 and 2, pp. 392-395"

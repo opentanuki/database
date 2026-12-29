@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010839
+name: >-
+  Multicomplex multiplication of order 2 with nine symmetric integer products
+slug: >-
+  multicomplex-multiplication-of-order-2-with-nine-symmetric-integer-products
+summary: >-
+  Multiplies two multicomplex numbers of order 2 with 9 products and integer coefficients,
+  valid in every characteristic.
+map: M001037
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write each input as $a + bi_2$ with $a$ and $b$ in $F[i_1]$, so that the product
+    needs the three complex products $ac$, $bd$, and $(a+b)(c+d)$, from which $ac
+    - bd$ and $(a+b)(c+d) - ac - bd$ give the two halves. Each complex product is
+    computed recursively by the same rule in $i_1$, which takes three products,
+    so the algorithm uses 9. Every product applies the same integer linear form
+    to both inputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq x_3\,y_3,\\
+    m_5 &\coloneqq (x_2 + x_3)(y_2 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_7 &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    z_0 &= m_0 + m_4 - m_1 - m_3,\\
+    z_1 &= m_2 + m_3 + m_4 - m_0 - m_1 - m_5,\\
+    z_2 &= m_1 + m_4 + m_6 - m_0 - m_3 - m_7,\\
+    z_3 &= m_0 + m_1 + m_3 + m_4 + m_8 - m_2 - m_5 - m_6 - m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write each input as $a + bi_2$ with $a$ and $b$ in $F[i_1]$, so that the product
+      needs the three complex products $ac$, $bd$, and $(a+b)(c+d)$, from which
+      $ac - bd$ and $(a+b)(c+d) - ac - bd$ give the two halves. Each complex product
+      is computed recursively by the same rule in $i_1$, which takes three products,
+      so the algorithm uses 9. Every product applies the same integer linear form
+      to both inputs.
+  - role: original-source
+    citation:
+      reference: P002540
+      locator: "Propositions 4.1 and 4.4, Eqs. (4.1)-(4.3), pp. 12-14 and Theorem 5.1, p. 15"

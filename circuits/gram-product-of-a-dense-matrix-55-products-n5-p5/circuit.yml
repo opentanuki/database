@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010979
+name: Gram product of a dense matrix with 55 products for n = 5, p = 5
+slug: gram-product-of-a-dense-matrix-55-products-n5-p5
+summary: In all 55 products and 170 gates.
+algorithm: A010119
+file: gram-product-of-a-dense-matrix-55-products-n5-p5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 5
+  p: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 55
+    derivation: >-
+      Each of the 55 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 170
+    derivation: >-
+      130 lines combine two terms, one gate each, and twenty lines combine three
+      terms, two gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 225
+    derivation: The 55 products and the 170 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 285
+    derivation: >-
+      The 55 products and the 170 additions and subtractions, together with 60 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: Theorem 6, Algorithm 2 and Theorem 7, pp. 9-11
+  - role: construction
+    derivation: >-
+      The program computes the map with 55 products, 170 additions and subtractions,
+      and 60 multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010979.lean
+      declaration: Circuits.C010979.correct

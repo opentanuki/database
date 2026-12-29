@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011712
+name: Split octonion multiplication with 44 products
+slug: split-octonion-multiplication-44-products
+summary: In all 44 products and 114 gates.
+algorithm: A010842
+file: split-octonion-multiplication-44-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 44
+    derivation: >-
+      Each of the 44 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 114
+    derivation: >-
+      84 lines combine two terms, one gate each, and 30 lines scale a single term,
+      one gate each. Changing the sign of an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 158
+    derivation: The 44 products and the 114 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 158
+    derivation: >-
+      The 44 products and the 84 additions and subtractions, together with 30 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002524
+      locator: Section 3, equation (3) and Figure 1
+  - role: construction
+    derivation: >-
+      The 48 gates before the products form the linear forms of the decomposition,
+      and the 66 gates after them combine the 44 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011712.lean
+      declaration: Circuits.C011712.correct

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010877
+name: >-
+  Three-output three-tap filtering by Chinese remaindering with a quadratic factor
+  at m = 2, r = 2
+slug: >-
+  three-output-three-tap-filtering-by-chinese-remaindering-with-a-quadratic-factor-at-m-2-r-2
+summary: >-
+  Computes three outputs of a three-tap filter with 6 multiplications by multiplying
+  polynomials modulo $t(t-1)(t+1)(t^2+1)$.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  r: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the tap
+    polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+    and here both factors are quadratics with a product of degree four. Winograd's
+    construction computes the product modulo $M(t) \coloneqq t(t-1)(t+1)(t^2+1)$:
+    both factors are reduced modulo each factor of $M$, the residues are multiplied
+    with one product per linear factor and three for $t^2+1$, and the results are
+    recombined with the idempotents of the Chinese remainder theorem. Transposition
+    exchanges the reduction of the sample-side factor with the recombination, so
+    the samples pass through the transposed recombination matrix.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_1 + y_2),\\
+    m_1 &\coloneqq (x_0 + x_1)y_1,\\
+    m_2 &\coloneqq x_1(y_2 - y_1),\\
+    m_3 &\coloneqq x_0(y_0 + y_2),\\
+    z_0 &= m_1 + m_3 - m_0,\\
+    z_1 &= m_1 + m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the
+      tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+      and here both factors are quadratics with a product of degree four. Winograd's
+      construction computes the product modulo $M(t) \coloneqq t(t-1)(t+1)(t^2+1)$:
+      both factors are reduced modulo each factor of $M$, the residues are multiplied
+      with one product per linear factor and three for $t^2+1$, and the results
+      are recombined with the idempotents of the Chinese remainder theorem. Transposition
+      exchanges the reduction of the sample-side factor with the recombination,
+      so the samples pass through the transposed recombination matrix.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Theorem 5.2, equations (5.1)-(5.6), Table 4"

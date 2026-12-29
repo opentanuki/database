@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010757
+name: Union product on subsets of a two-element set by interval sums
+slug: union-product-on-subsets-of-a-two-element-set-by-interval-sums
+summary: >-
+  Multiplies in the algebra of the Boolean union semilattice on two elements with
+  9 products and nonnegative coefficients.
+map: M000536
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Index the coordinates by subsets of $\{1, 2\}$, so that the output at $S$ is
+    $\sum_{T \cup U = S} x_Ty_U$. For each $T \subseteq S$ the sets $U$ with $T
+    \cup U = S$ are exactly those with $S \setminus T \subseteq U \subseteq S$,
+    so the algorithm multiplies $x_T$ by the sum of $y_U$ over this interval. This
+    takes one product for each pair $T \subseteq S$, nine in all.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1(y_0 + y_1),\\
+    m_2 &\coloneqq x_0\,y_1,\\
+    m_3 &\coloneqq x_2(y_0 + y_2),\\
+    m_4 &\coloneqq x_0\,y_2,\\
+    m_5 &\coloneqq x_3(y_0 + y_1 + y_2 + y_3),\\
+    m_6 &\coloneqq x_2(y_1 + y_3),\\
+    m_7 &\coloneqq x_1(y_2 + y_3),\\
+    m_8 &\coloneqq x_0\,y_3,\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + m_2,\\
+    z_2 &= m_3 + m_4,\\
+    z_3 &= m_5 + m_6 + m_7 + m_8\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 9
+    derivation: >-
+      Each of the nine products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the coordinates by subsets of $\{1, 2\}$, so that the output at $S$
+      is $\sum_{T \cup U = S} x_Ty_U$. For each $T \subseteq S$ the sets $U$ with
+      $T \cup U = S$ are exactly those with $S \setminus T \subseteq U \subseteq
+      S$, so the algorithm multiplies $x_T$ by the sum of $y_U$ over this interval.
+      This takes one product for each pair $T \subseteq S$, nine in all.
+  - role: original-source
+    citation:
+      reference: P000428
+      locator: "Section 2.5, equations (15)-(17)"

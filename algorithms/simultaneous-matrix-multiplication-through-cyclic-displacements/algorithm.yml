@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009085
+name: Simultaneous matrix multiplication through cyclic displacements
+slug: simultaneous-matrix-multiplication-through-cyclic-displacements
+summary: >-
+  Multiplies $p$ independent pairs of square matrices by embedding them at displacements
+  that form no three-term arithmetic progression.
+map: M000101
+tags: [bilinear-complexity]
+parameters:
+  p: 1
+  q: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Choose $p$ residues $r_1, \ldots, r_p$ such that $r_i + r_j = 2r_k$ only when
+    $i = j = k$. The algorithm places the $k$th pair of matrices at displacement
+    $r_k$, multiplies in the adjacency algebra of a cyclic configuration, and reads
+    $X_kY_k$ at displacement $2r_k$, where the condition on the residues keeps the
+    products of different pairs away. For a single pair of 2 by 2 matrices the seven
+    products are those of Strassen's algorithm.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_1 &\coloneqq (x_2 + x_3)y_0,\\
+    m_2 &\coloneqq x_0(y_1 - y_3),\\
+    m_3 &\coloneqq x_3(y_2 - y_0),\\
+    m_4 &\coloneqq (x_0 + x_1)y_3,\\
+    m_5 &\coloneqq (x_2 - x_0)(y_0 + y_1),\\
+    m_6 &\coloneqq (x_1 - x_3)(y_2 + y_3),\\
+    z_0 &= m_0 + m_3 + m_6 - m_4,\\
+    z_1 &= m_2 + m_4,\\
+    z_2 &= m_1 + m_3,\\
+    z_3 &= m_0 + m_2 + m_5 - m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Choose $p$ residues $r_1, \ldots, r_p$ such that $r_i + r_j = 2r_k$ only when
+      $i = j = k$. The algorithm places the $k$th pair of matrices at displacement
+      $r_k$, multiplies in the adjacency algebra of a cyclic configuration, and
+      reads $X_kY_k$ at displacement $2r_k$, where the condition on the residues
+      keeps the products of different pairs away. For a single pair of 2 by 2 matrices
+      the seven products are those of Strassen's algorithm.
+  - role: original-source
+    citation:
+      reference: P000611
+      locator: "Example 5.2 and Section 4.3"

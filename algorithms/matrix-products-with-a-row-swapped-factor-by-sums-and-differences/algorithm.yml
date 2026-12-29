@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009137
+name: Matrix products with a row-swapped factor by sums and differences
+slug: matrix-products-with-a-row-swapped-factor-by-sums-and-differences
+summary: >-
+  Computes $AB$ and $AB'$, where $B'$ is $B$ with its two rows exchanged, with two
+  products per row of $A$ and column of $B$.
+map: M000221
+tags: [bilinear-complexity]
+parameters:
+  m: 1
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    For a row $(a, b)$ of $A$ and a column $(e, g)$ of $B$, the entries of $AB$
+    and $AB'$ in that position are $ae + bg$ and $ag + be$. The algorithm forms
+    the two products $(a + b)(e + g)$ and $(a - b)(e - g)$, whose half sum is $ae
+    + bg$ and whose half difference is $ag + be$. It thus uses $4m$ products for
+    a 2 by $m$ matrix $B$, and the halvings require $2$ to be invertible.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 - x_1)(y_0 - y_1),\\
+    m_2 &\coloneqq (x_2 + x_3)(y_0 + y_1),\\
+    m_3 &\coloneqq (x_2 - x_3)(y_0 - y_1),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3,\\
+    z_2 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1,\\
+    z_3 &= \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For a row $(a, b)$ of $A$ and a column $(e, g)$ of $B$, the entries of $AB$
+      and $AB'$ in that position are $ae + bg$ and $ag + be$. The algorithm forms
+      the two products $(a + b)(e + g)$ and $(a - b)(e - g)$, whose half sum is
+      $ae + bg$ and whose half difference is $ag + be$. It thus uses $4m$ products
+      for a 2 by $m$ matrix $B$, and the halvings require $2$ to be invertible.
+  - role: original-source
+    citation:
+      reference: P000102
+      locator: "Propositions 17.1 and 17.3, Corollary 17.4, pp. 33-34"

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009095
+name: >-
+  Diagonal-plus-skew times dense 2 by 2 matrix multiplication with six integral
+  products
+slug: >-
+  diagonal-plus-skew-times-dense-2-by-2-matrix-multiplication-with-six-integral-products
+summary: >-
+  Multiplies a diagonal-plus-skew 2 by 2 matrix by a dense 2 by 2 matrix with six
+  products whose coefficients are $0$ and $\pm 1$.
+map: M000203
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+  p: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the first factor $W$ with diagonal entries $w_{11}$ and $w_{22}$ and off-diagonal
+    entries $W_{12} = w_{12}$ and $W_{21} = -w_{12}$, the dense factor $B = (b_{jk})$,
+    and $C \coloneqq WB = (c_{ik})$. The algorithm forms $m_1 \coloneqq (w_{11}
+    + w_{12})b_{11}$, $m_2 \coloneqq w_{12}(b_{12} - b_{22})$, $m_3 \coloneqq (w_{12}
+    - w_{22})b_{22}$, $m_4 \coloneqq (w_{11} + w_{12})b_{12}$, $m_5 \coloneqq w_{12}(b_{11}
+    - b_{21})$, and $m_6 \coloneqq (w_{12} - w_{22})b_{21}$. The entries of the
+    product are $c_{11} = m_1 - m_5$, $c_{12} = -m_2 + m_4$, $c_{21} = -m_5 - m_6$,
+    and $c_{22} = -m_2 - m_3$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)y_0,\\
+    m_1 &\coloneqq x_1(y_1 - y_3),\\
+    m_2 &\coloneqq (x_1 - x_2)y_3,\\
+    m_3 &\coloneqq (x_0 + x_1)y_1,\\
+    m_4 &\coloneqq x_1(y_0 - y_2),\\
+    m_5 &\coloneqq (x_1 - x_2)y_2,\\
+    z_0 &= m_0 - m_4,\\
+    z_1 &= m_3 - m_1,\\
+    z_2 &= -m_4 - m_5,\\
+    z_3 &= -m_1 - m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the first factor $W$ with diagonal entries $w_{11}$ and $w_{22}$ and
+      off-diagonal entries $W_{12} = w_{12}$ and $W_{21} = -w_{12}$, the dense factor
+      $B = (b_{jk})$, and $C \coloneqq WB = (c_{ik})$. The algorithm forms $m_1
+      \coloneqq (w_{11} + w_{12})b_{11}$, $m_2 \coloneqq w_{12}(b_{12} - b_{22})$,
+      $m_3 \coloneqq (w_{12} - w_{22})b_{22}$, $m_4 \coloneqq (w_{11} + w_{12})b_{12}$,
+      $m_5 \coloneqq w_{12}(b_{11} - b_{21})$, and $m_6 \coloneqq (w_{12} - w_{22})b_{21}$.
+      The entries of the product are $c_{11} = m_1 - m_5$, $c_{12} = -m_2 + m_4$,
+      $c_{21} = -m_5 - m_6$, and $c_{22} = -m_2 - m_3$.
+  - role: original-source
+    citation:
+      reference: P000150
+      locator: "Sections 5-7 and supplementary scheme wg-222-rank6-rec-0-0-0-z.txt"

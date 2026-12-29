@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010544
+name: Matrix multiplication with ten products for m = 3, n = 2, p = 2
+slug: matrix-multiplication-10-products-m3-n2-p2
+summary: Ten products and 38 gates.
+algorithm: A009710
+file: matrix-multiplication-10-products-m3-n2-p2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 2
+  p: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: Ten lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 38
+    derivation: >-
+      30 lines combine two terms, one gate each, two lines combine three terms,
+      two gates each, and four lines scale a single term, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 48
+    derivation: The ten products and the 38 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      The ten products and the 34 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000523
+      locator: >-
+        §I, p. 1, rectangular example, §VI, Lemma 7, and §VII, p. 8 on rectangular
+        lower bounds
+  - role: construction
+    derivation: >-
+      The program computes the map with ten products, 34 additions and subtractions,
+      and four multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010544.lean
+      declaration: Circuits.C010544.correct

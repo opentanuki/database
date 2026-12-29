@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009842
+name: Matrix multiplication with eleven products for m = 2, n = 2, p = 3
+slug: matrix-multiplication-11-products-m2-n2-p3-4
+summary: Eleven products and 43 gates.
+algorithm: A009032
+file: matrix-multiplication-11-products-m2-n2-p3-4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 2
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      Eleven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 43
+    derivation: >-
+      The nineteen combinations of k terms cost k - 1 gates each, and one further
+      gate scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 54
+    derivation: The eleven products and the 43 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 60
+    derivation: >-
+      The eleven products and the 42 additions and subtractions, together with seven
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002041
+      locator: Table 1, Flip column, sizes 2,2,3
+  - role: construction
+    derivation: >-
+      The 23 gates before the products form the linear forms of the decomposition,
+      and the twenty gates after them combine the eleven products into the output
+      coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009842.lean
+      declaration: Circuits.C009842.correct

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009151
+name: Even exterior multiplication on three generators with paired sums
+slug: even-exterior-multiplication-on-three-generators-with-paired-sums
+summary: >-
+  Computes the product in the even exterior algebra on three generators with 7 products.
+map: M000329
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Order the basis of the even exterior algebra on three generators as $1, e_{12},
+    e_{13}, e_{23}$. Any two of the bivectors share a generator, so their products
+    vanish, and the output is $x_0y_0$ in the scalar coordinate and $x_0y_S + x_Sy_0$
+    in coordinate $S$. The algorithm forms $x_0y_0$, the three matching products
+    $x_Sy_S$, and the three products $(x_0+x_S)(y_0+y_S)$. Each mixed output is
+    then $(x_0+x_S)(y_0+y_S) - x_0y_0 - x_Sy_S$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_1 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_2 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_3 &\coloneqq x_0\,y_0,\\
+    m_4 &\coloneqq x_1\,y_1,\\
+    m_5 &\coloneqq x_2\,y_2,\\
+    m_6 &\coloneqq x_3\,y_3,\\
+    z_0 &= m_3,\\
+    z_1 &= m_0 - m_3 - m_4,\\
+    z_2 &= m_1 - m_3 - m_5,\\
+    z_3 &= m_2 - m_3 - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Order the basis of the even exterior algebra on three generators as $1, e_{12},
+      e_{13}, e_{23}$. Any two of the bivectors share a generator, so their products
+      vanish, and the output is $x_0y_0$ in the scalar coordinate and $x_0y_S +
+      x_Sy_0$ in coordinate $S$. The algorithm forms $x_0y_0$, the three matching
+      products $x_Sy_S$, and the three products $(x_0+x_S)(y_0+y_S)$. Each mixed
+      output is then $(x_0+x_S)(y_0+y_S) - x_0y_0 - x_Sy_S$.
+  - role: original-source
+    citation:
+      reference: P002074
+      locator: "§4, equations (11)-(12) on p. 18, Remark 4.1 and Corollary 4.4 on p. 20, and Theorems 4.11 and 4.14 on pp. 27-28"

@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010599
+name: >-
+  Four-output four-tap filtering by nested Karatsuba products with overlap-add at
+  m = 9, r = 9
+slug: >-
+  four-output-four-tap-filtering-by-nested-karatsuba-products-with-overlap-add-at-m-9-r-9
+summary: >-
+  Computes four outputs of a four-tap filter with 9 multiplications and no multiplications
+  by constants.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 9
+  r: 9
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the tap
+    polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+    and here both factors have four coefficients. Splitting each index into a high
+    and a low binary digit turns each factor into a polynomial of degree one in
+    each of two variables, and Karatsuba's evaluation at $0$, $1$, and $\infty$
+    along both axes multiplies them with $3 \cdot 3 = 9$ products. Adding the bivariate
+    coefficient $(i,j)$ into position $2i+j$ reassembles the product by overlap-add,
+    and transposing the sample-side transform with this reassembly gives the filter.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + \tfrac{1}{4}y_4 + \tfrac{1}{2}y_5 + \tfrac{1}{2}y_7 + y_8 + \tfrac{1}{4}y_{12} - \tfrac{1}{2}y_1 - y_2 - \tfrac{5}{4}y_6 - \tfrac{1}{4}y_{10} - \tfrac{1}{2}y_{11}),\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2)(y_1 + \tfrac{1}{2}y_2 + \tfrac{1}{4}y_6 + \tfrac{1}{2}y_9 + \tfrac{1}{2}y_{10} + \tfrac{1}{4}y_{11} - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_4 - \tfrac{1}{4}y_5 - y_7 - \tfrac{1}{2}y_8 - \tfrac{1}{4}y_{12}),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1)(\tfrac{1}{2}y_2 + \tfrac{1}{6}y_4 + \tfrac{1}{12}y_6 + \tfrac{1}{3}y_7 + \tfrac{1}{6}y_9 + \tfrac{1}{4}y_{11} - \tfrac{1}{3}y_1 - \tfrac{1}{6}y_3 - \tfrac{1}{4}y_5 - \tfrac{1}{2}y_8 - \tfrac{1}{6}y_{10} - \tfrac{1}{12}y_{12}),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2)(\tfrac{1}{6}y_3 + \tfrac{1}{12}y_4 + \tfrac{1}{6}y_7 + \tfrac{1}{12}y_{12} - \tfrac{1}{6}y_1 - \tfrac{1}{12}y_6 - \tfrac{1}{6}y_9 - \tfrac{1}{12}y_{10}),\\
+    m_4 &\coloneqq x_2(2y_1 + \tfrac{1}{2}y_5 + y_6 + y_8 + 2y_9 + \tfrac{1}{2}y_{13} - y_2 - 2y_3 - \tfrac{5}{2}y_7 - \tfrac{1}{2}y_{11} - y_{12}),\\
+    m_5 &\coloneqq (x_0 + x_3 + x_6)(y_3 + y_6 + \tfrac{1}{4}y_{10} + \tfrac{1}{2}y_{11} - \tfrac{1}{2}y_4 - y_5 - \tfrac{1}{4}y_7 - \tfrac{1}{2}y_8 - \tfrac{1}{4}y_9 - \tfrac{1}{4}y_{12}),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7 + x_8)(y_4 + \tfrac{1}{2}y_5 + \tfrac{1}{2}y_7 + \tfrac{1}{4}y_8 + \tfrac{1}{4}y_{12} - \tfrac{1}{2}y_6 - \tfrac{1}{4}y_9 - \tfrac{1}{2}y_{10} - \tfrac{1}{4}y_{11}),\\
+    m_7 &\coloneqq (x_0 + x_2 + x_3 + x_5 + x_6 + x_8 - x_1 - x_4 - x_7)(\tfrac{1}{2}y_5 + \tfrac{1}{4}y_8 + \tfrac{1}{6}y_{10} + \tfrac{1}{12}y_{12} - \tfrac{1}{3}y_4 - \tfrac{1}{6}y_6 - \tfrac{1}{6}y_7 - \tfrac{1}{12}y_9 - \tfrac{1}{4}y_{11}),\\
+    m_8 &\coloneqq (x_0 + 2x_1 + 4x_2 + x_3 + 2x_4 + 4x_5 + x_6 + 2x_7 + 4x_8)(\tfrac{1}{6}y_6 + \tfrac{1}{12}y_9 + \tfrac{1}{12}y_{10} - \tfrac{1}{6}y_4 - \tfrac{1}{12}y_7 - \tfrac{1}{12}y_{12}),\\
+    m_9 &\coloneqq (x_2 + x_5 + x_8)(2y_4 + 2y_7 + \tfrac{1}{2}y_{11} + y_{12} - y_5 - 2y_6 - \tfrac{1}{2}y_8 - y_9 - \tfrac{1}{2}y_{10} - \tfrac{1}{2}y_{13}),\\
+    m_{10} &\coloneqq (x_0 + x_6 - x_3)(\tfrac{1}{6}y_4 + \tfrac{1}{3}y_5 + \tfrac{1}{3}y_6 + \tfrac{1}{12}y_9 + \tfrac{1}{12}y_{10} + \tfrac{1}{6}y_{11} - \tfrac{1}{3}y_3 - \tfrac{1}{4}y_7 - \tfrac{1}{2}y_8 - \tfrac{1}{12}y_{12}),\\
+    m_{11} &\coloneqq (x_0 + x_1 + x_2 + x_6 + x_7 + x_8 - x_3 - x_4 - x_5)(\tfrac{1}{6}y_6 + \tfrac{1}{2}y_7 + \tfrac{1}{4}y_8 + \tfrac{1}{12}y_{12} - \tfrac{1}{3}y_4 - \tfrac{1}{6}y_5 - \tfrac{1}{4}y_9 - \tfrac{1}{6}y_{10} - \tfrac{1}{12}y_{11}),\\
+    m_{12} &\coloneqq (x_0 + x_2 + x_4 + x_6 + x_8 - x_1 - x_3 - x_5 - x_7)(\tfrac{1}{9}y_4 + \tfrac{1}{18}y_6 + \tfrac{1}{4}y_8 + \tfrac{1}{18}y_{10} + \tfrac{1}{36}y_{12} - \tfrac{1}{6}y_5 - \tfrac{1}{6}y_7 - \tfrac{1}{12}y_9 - \tfrac{1}{12}y_{11}),\\
+    m_{13} &\coloneqq (x_0 + 2x_1 + 4x_2 + x_6 + 2x_7 + 4x_8 - x_3 - 2x_4 - 4x_5)(\tfrac{1}{18}y_4 + \tfrac{1}{12}y_9 + \tfrac{1}{36}y_{10} - \tfrac{1}{18}y_6 - \tfrac{1}{12}y_7 - \tfrac{1}{36}y_{12}),\\
+    m_{14} &\coloneqq (x_2 + x_8 - x_5)(\tfrac{1}{3}y_5 + \tfrac{2}{3}y_6 + \tfrac{2}{3}y_7 + \tfrac{1}{6}y_{10} + \tfrac{1}{6}y_{11} + \tfrac{1}{3}y_{12} - \tfrac{2}{3}y_4 - \tfrac{1}{2}y_8 - y_9 - \tfrac{1}{6}y_{13}),\\
+    m_{15} &\coloneqq (x_0 + 2x_3 + 4x_6)(\tfrac{1}{12}y_4 + \tfrac{1}{6}y_5 + \tfrac{1}{6}y_9 + \tfrac{1}{12}y_{12} - \tfrac{1}{6}y_3 - \tfrac{1}{12}y_6 - \tfrac{1}{12}y_{10} - \tfrac{1}{6}y_{11}),\\
+    m_{16} &\coloneqq (x_0 + x_1 + x_2 + 2x_3 + 2x_4 + 2x_5 + 4x_6 + 4x_7 + 4x_8)(\tfrac{1}{12}y_6 + \tfrac{1}{6}y_{10} + \tfrac{1}{12}y_{11} - \tfrac{1}{6}y_4 - \tfrac{1}{12}y_5 - \tfrac{1}{12}y_{12}),\\
+    m_{17} &\coloneqq (x_0 + x_2 + 2x_3 + 2x_5 + 4x_6 + 4x_8 - x_1 - 2x_4 - 4x_7)(\tfrac{1}{18}y_4 + \tfrac{1}{36}y_6 + \tfrac{1}{12}y_{11} - \tfrac{1}{12}y_5 - \tfrac{1}{18}y_{10} - \tfrac{1}{36}y_{12}),\\
+    m_{18} &\coloneqq (x_0 + 2x_1 + 4x_2 + 2x_3 + 4x_4 + 8x_5 + 4x_6 + 8x_7 + 16x_8)(\tfrac{1}{36}y_4 + \tfrac{1}{36}y_{12} - \tfrac{1}{36}y_6 - \tfrac{1}{36}y_{10}),\\
+    m_{19} &\coloneqq (x_2 + 2x_5 + 4x_8)(\tfrac{1}{6}y_5 + \tfrac{1}{3}y_6 + \tfrac{1}{3}y_{10} + \tfrac{1}{6}y_{13} - \tfrac{1}{3}y_4 - \tfrac{1}{6}y_7 - \tfrac{1}{6}y_{11} - \tfrac{1}{3}y_{12}),\\
+    m_{20} &\coloneqq x_6(2y_3 + \tfrac{1}{2}y_7 + y_8 + y_{10} + 2y_{11} + \tfrac{1}{2}y_{15} - y_4 - 2y_5 - \tfrac{5}{2}y_9 - \tfrac{1}{2}y_{13} - y_{14}),\\
+    m_{21} &\coloneqq (x_6 + x_7 + x_8)(2y_4 + y_5 + \tfrac{1}{2}y_9 + y_{12} + y_{13} + \tfrac{1}{2}y_{14} - y_6 - y_7 - \tfrac{1}{2}y_8 - 2y_{10} - y_{11} - \tfrac{1}{2}y_{15}),\\
+    m_{22} &\coloneqq (x_6 + x_8 - x_7)(y_5 + \tfrac{1}{3}y_7 + \tfrac{1}{6}y_9 + \tfrac{2}{3}y_{10} + \tfrac{1}{3}y_{12} + \tfrac{1}{2}y_{14} - \tfrac{2}{3}y_4 - \tfrac{1}{3}y_6 - \tfrac{1}{2}y_8 - y_{11} - \tfrac{1}{3}y_{13} - \tfrac{1}{6}y_{15}),\\
+    m_{23} &\coloneqq (x_6 + 2x_7 + 4x_8)(\tfrac{1}{3}y_6 + \tfrac{1}{6}y_7 + \tfrac{1}{3}y_{10} + \tfrac{1}{6}y_{15} - \tfrac{1}{3}y_4 - \tfrac{1}{6}y_9 - \tfrac{1}{3}y_{12} - \tfrac{1}{6}y_{13}),\\
+    m_{24} &\coloneqq x_8(4y_4 + y_8 + 2y_9 + 2y_{11} + 4y_{12} + y_{16} - 2y_5 - 4y_6 - 5y_{10} - y_{14} - 2y_{15}),\\
+    z_0 &= m_0 + m_1 + m_2 + m_3 + m_5 + m_6 + m_7 + m_8 + m_{10} + m_{11} + m_{12} + m_{13} + m_{15} + m_{16} + m_{17} + m_{18},\\
+    z_1 &= m_1 + 2m_3 + m_6 + 2m_8 + m_{11} + 2m_{13} + m_{16} + 2m_{18} - m_2 - m_7 - m_{12} - m_{17},\\
+    z_2 &= m_1 + m_2 + 4m_3 + m_4 + m_6 + m_7 + 4m_8 + m_9 + m_{11} + m_{12} + 4m_{13} + m_{14} + m_{16} + m_{17} + 4m_{18} + m_{19},\\
+    z_3 &= m_5 + m_6 + m_7 + m_8 + 2m_{15} + 2m_{16} + 2m_{17} + 2m_{18} - m_{10} - m_{11} - m_{12} - m_{13},\\
+    z_4 &= m_6 + 2m_8 + m_{12} + 2m_{16} + 4m_{18} - m_7 - m_{11} - 2m_{13} - 2m_{17},\\
+    z_5 &= m_6 + m_7 + 4m_8 + m_9 + 2m_{16} + 2m_{17} + 8m_{18} + 2m_{19} - m_{11} - m_{12} - 4m_{13} - m_{14},\\
+    z_6 &= m_5 + m_6 + m_7 + m_8 + m_{10} + m_{11} + m_{12} + m_{13} + 4m_{15} + 4m_{16} + 4m_{17} + 4m_{18} + m_{20} + m_{21} + m_{22} + m_{23},\\
+    z_7 &= m_6 + 2m_8 + m_{11} + 2m_{13} + 4m_{16} + 8m_{18} + m_{21} + 2m_{23} - m_7 - m_{12} - 4m_{17} - m_{22},\\
+    z_8 &= m_6 + m_7 + 4m_8 + m_9 + m_{11} + m_{12} + 4m_{13} + m_{14} + 4m_{16} + 4m_{17} + 16m_{18} + 4m_{19} + m_{21} + m_{22} + 4m_{23} + m_{24}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the
+      tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+      and here both factors have four coefficients. Splitting each index into a
+      high and a low binary digit turns each factor into a polynomial of degree
+      one in each of two variables, and Karatsuba's evaluation at $0$, $1$, and
+      $\infty$ along both axes multiplies them with $3 \cdot 3 = 9$ products. Adding
+      the bivariate coefficient $(i,j)$ into position $2i+j$ reassembles the product
+      by overlap-add, and transposing the sample-side transform with this reassembly
+      gives the filter.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Theorem 7.1, equations (7.4)-(7.5), Table 5"

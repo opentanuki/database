@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010563
+name: >-
+  Six-output two-tap filtering by transposed Karatsuba recursion with sums at m
+  = 6, r = 2
+slug: >-
+  six-output-two-tap-filtering-by-transposed-karatsuba-recursion-with-sums-at-m-6-r-2
+summary: >-
+  Computes six outputs of a two-tap filter with 10 multiplications by the transposed
+  Karatsuba algorithm.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 6
+  r: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    The outputs are the middle product of the taps $g$ with the samples $d$, the
+    transpose of multiplication by the tap polynomial, so transposing Karatsuba's
+    algorithm gives a recursion with the same number of products. For balanced sizes,
+    split $g$ into halves $L$ and $H$ at $h$, write $d_{[i,j)}$ for the samples
+    with indices $i \le l < j$, and put $e \coloneqq d_{[h,3h-1)}$. The three half-size
+    middle products are $P$ of $L$ with $d_{[0,2h-1)}-e$, $Q$ of $H$ with $d_{[2h,\dots)}-e$,
+    and $Z$ of $L+H$ with $e$, and the outputs are $P+Z$ followed by $Q+Z$. Unbalanced
+    sizes split only the taps and add the two results, or split only the outputs
+    and concatenate them.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 - y_1),\\
+    m_1 &\coloneqq x_1(y_2 - y_1),\\
+    m_2 &\coloneqq (x_0 + x_1)y_1,\\
+    m_3 &\coloneqq x_0\,y_2,\\
+    m_4 &\coloneqq x_1\,y_3,\\
+    m_5 &\coloneqq x_0(y_3 - y_4),\\
+    m_6 &\coloneqq x_1(y_5 - y_4),\\
+    m_7 &\coloneqq (x_0 + x_1)y_4,\\
+    m_8 &\coloneqq x_0\,y_5,\\
+    m_9 &\coloneqq x_1\,y_6,\\
+    z_0 &= m_0 + m_2,\\
+    z_1 &= m_1 + m_2,\\
+    z_2 &= m_3 + m_4,\\
+    z_3 &= m_5 + m_7,\\
+    z_4 &= m_6 + m_7,\\
+    z_5 &= m_8 + m_9\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs are the middle product of the taps $g$ with the samples $d$, the
+      transpose of multiplication by the tap polynomial, so transposing Karatsuba's
+      algorithm gives a recursion with the same number of products. For balanced
+      sizes, split $g$ into halves $L$ and $H$ at $h$, write $d_{[i,j)}$ for the
+      samples with indices $i \le l < j$, and put $e \coloneqq d_{[h,3h-1)}$. The
+      three half-size middle products are $P$ of $L$ with $d_{[0,2h-1)}-e$, $Q$
+      of $H$ with $d_{[2h,\dots)}-e$, and $Z$ of $L+H$ with $e$, and the outputs
+      are $P+Z$ followed by $Q+Z$. Unbalanced sizes split only the taps and add
+      the two results, or split only the outputs and concatenate them.
+  - role: original-source
+    citation:
+      reference: P002160
+      locator: "Section 4.2, Figures 3-4 and Proposition 3, pp. 40-41"

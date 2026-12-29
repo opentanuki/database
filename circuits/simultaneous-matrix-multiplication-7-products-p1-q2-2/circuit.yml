@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009901
+name: >-
+  Simultaneous square matrix multiplication with seven products for p = 1, q = 2
+slug: simultaneous-matrix-multiplication-7-products-p1-q2-2
+summary: Seven products and 34 gates.
+algorithm: A009085
+file: simultaneous-matrix-multiplication-7-products-p1-q2-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  p: 1
+  q: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Seven lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 34
+    derivation: >-
+      30 lines combine two terms, one gate each, and four lines scale a single term,
+      one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: The seven products and the 34 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: >-
+      The seven products and the 30 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000611
+      locator: Example 5.2 and Section 4.3
+  - role: construction
+    derivation: >-
+      The ten gates before the products form the linear forms of the decomposition,
+      and the 24 gates after them combine the seven products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009901.lean
+      declaration: Circuits.C009901.correct

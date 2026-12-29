@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010810
+name: >-
+  Split-octonion multiplication with 28 products by Walsh-Hadamard diagonalization
+  of two cores
+slug: >-
+  split-octonion-multiplication-with-28-products-by-walsh-hadamard-diagonalization-of-two-cores
+summary: >-
+  Multiplies two split octonions with 28 products, using division by 2, by diagonalizing
+  two $4 \times 4$ Walsh-Hadamard blocks of the multiplication matrix.
+map: M001014
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    After a signed change of basis from Zorn coordinates, the multiplication matrix
+    of the left factor consists of two $4 \times 4$ cores with Walsh-Hadamard structure,
+    row corrections, and a sparse remainder. Each core is diagonalized by the $4
+    \times 4$ Walsh-Hadamard transform of the corresponding halves of both factors,
+    which leaves four products per core. Two groups of four products of single coordinates
+    with half differences supply the row corrections, and twelve products of half
+    sums and half differences supply the sparse remainder. The result is converted
+    back to Zorn coordinates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_1 - x_2 - x_3)(y_7 - y_1 - y_2 - y_3),\\
+    m_1 &\coloneqq (x_0 + x_1 + x_3 - x_2)(y_1 + y_3 + y_7 - y_2),\\
+    m_2 &\coloneqq (x_0 + x_2 + x_3 - x_1)(y_2 + y_3 + y_7 - y_1),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2 - x_3)(y_1 + y_2 + y_7 - y_3),\\
+    m_4 &\coloneqq (x_4 + x_5 + x_6 + x_7)(y_0 + y_4 + y_5 + y_6),\\
+    m_5 &\coloneqq (x_5 + x_7 - x_4 - x_6)(y_0 + y_5 - y_4 - y_6),\\
+    m_6 &\coloneqq (x_4 + x_7 - x_5 - x_6)(y_0 + y_4 - y_5 - y_6),\\
+    m_7 &\coloneqq (x_6 + x_7 - x_4 - x_5)(y_0 + y_6 - y_4 - y_5),\\
+    m_8 &\coloneqq x_0(\tfrac{1}{2}y_0 - \tfrac{1}{2}y_7),\\
+    m_9 &\coloneqq -x_1(\tfrac{1}{2}y_4 - \tfrac{1}{2}y_1),\\
+    m_{10} &\coloneqq -x_2(\tfrac{1}{2}y_5 - \tfrac{1}{2}y_2),\\
+    m_{11} &\coloneqq -x_3(\tfrac{1}{2}y_6 - \tfrac{1}{2}y_3),\\
+    m_{12} &\coloneqq x_7(\tfrac{1}{2}y_0 - \tfrac{1}{2}y_7),\\
+    m_{13} &\coloneqq x_4(\tfrac{1}{2}y_4 - \tfrac{1}{2}y_1),\\
+    m_{14} &\coloneqq x_5(\tfrac{1}{2}y_5 - \tfrac{1}{2}y_2),\\
+    m_{15} &\coloneqq x_6(\tfrac{1}{2}y_6 - \tfrac{1}{2}y_3),\\
+    m_{16} &\coloneqq (\tfrac{1}{2}x_6 - \tfrac{1}{2}x_3)(\tfrac{1}{2}y_5 - \tfrac{1}{2}y_2),\\
+    m_{17} &\coloneqq (-\tfrac{1}{2}x_3 - \tfrac{1}{2}x_6)(-\tfrac{1}{2}y_2 - \tfrac{1}{2}y_5),\\
+    m_{18} &\coloneqq (\tfrac{1}{2}x_4 - \tfrac{1}{2}x_1)(\tfrac{1}{2}y_6 - \tfrac{1}{2}y_3),\\
+    m_{19} &\coloneqq (-\tfrac{1}{2}x_1 - \tfrac{1}{2}x_4)(-\tfrac{1}{2}y_3 - \tfrac{1}{2}y_6),\\
+    m_{20} &\coloneqq (\tfrac{1}{2}x_5 - \tfrac{1}{2}x_2)(\tfrac{1}{2}y_4 - \tfrac{1}{2}y_1),\\
+    m_{21} &\coloneqq (-\tfrac{1}{2}x_2 - \tfrac{1}{2}x_5)(-\tfrac{1}{2}y_1 - \tfrac{1}{2}y_4),\\
+    m_{22} &\coloneqq (\tfrac{1}{2}x_5 - \tfrac{1}{2}x_2)(-\tfrac{1}{2}y_3 - \tfrac{1}{2}y_6),\\
+    m_{23} &\coloneqq (-\tfrac{1}{2}x_2 - \tfrac{1}{2}x_5)(\tfrac{1}{2}y_6 - \tfrac{1}{2}y_3),\\
+    m_{24} &\coloneqq (\tfrac{1}{2}x_6 - \tfrac{1}{2}x_3)(-\tfrac{1}{2}y_1 - \tfrac{1}{2}y_4),\\
+    m_{25} &\coloneqq (-\tfrac{1}{2}x_3 - \tfrac{1}{2}x_6)(\tfrac{1}{2}y_4 - \tfrac{1}{2}y_1),\\
+    m_{26} &\coloneqq (\tfrac{1}{2}x_4 - \tfrac{1}{2}x_1)(-\tfrac{1}{2}y_2 - \tfrac{1}{2}y_5),\\
+    m_{27} &\coloneqq (-\tfrac{1}{2}x_1 - \tfrac{1}{2}x_4)(\tfrac{1}{2}y_5 - \tfrac{1}{2}y_2),\\
+    z_0 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + \tfrac{1}{4}m_3 + 2m_8 - 2m_9 - 2m_{10} - 2m_{11},\\
+    z_1 &= \tfrac{1}{4}m_1 + \tfrac{1}{4}m_3 + 2m_{16} + 2m_{17} + 2m_{22} + 2m_{23} - \tfrac{1}{4}m_0 - \tfrac{1}{4}m_2,\\
+    z_2 &= \tfrac{1}{4}m_2 + \tfrac{1}{4}m_3 + 2m_{18} + 2m_{19} + 2m_{24} + 2m_{25} - \tfrac{1}{4}m_0 - \tfrac{1}{4}m_1,\\
+    z_3 &= \tfrac{1}{4}m_1 + \tfrac{1}{4}m_2 + 2m_{20} + 2m_{21} + 2m_{26} + 2m_{27} - \tfrac{1}{4}m_0 - \tfrac{1}{4}m_3,\\
+    z_4 &= \tfrac{1}{4}m_4 + \tfrac{1}{4}m_6 + 2m_{22} + 2m_{23} - \tfrac{1}{4}m_5 - \tfrac{1}{4}m_7 - 2m_{16} - 2m_{17},\\
+    z_5 &= \tfrac{1}{4}m_4 + \tfrac{1}{4}m_5 + 2m_{24} + 2m_{25} - \tfrac{1}{4}m_6 - \tfrac{1}{4}m_7 - 2m_{18} - 2m_{19},\\
+    z_6 &= \tfrac{1}{4}m_4 + \tfrac{1}{4}m_7 + 2m_{26} + 2m_{27} - \tfrac{1}{4}m_5 - \tfrac{1}{4}m_6 - 2m_{20} - 2m_{21},\\
+    z_7 &= \tfrac{1}{4}m_4 + \tfrac{1}{4}m_5 + \tfrac{1}{4}m_6 + \tfrac{1}{4}m_7 - 2m_{12} - 2m_{13} - 2m_{14} - 2m_{15}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      After a signed change of basis from Zorn coordinates, the multiplication matrix
+      of the left factor consists of two $4 \times 4$ cores with Walsh-Hadamard
+      structure, row corrections, and a sparse remainder. Each core is diagonalized
+      by the $4 \times 4$ Walsh-Hadamard transform of the corresponding halves of
+      both factors, which leaves four products per core. Two groups of four products
+      of single coordinates with half differences supply the row corrections, and
+      twelve products of half sums and half differences supply the sparse remainder.
+      The result is converted back to Zorn coordinates.
+  - role: original-source
+    citation:
+      reference: P002524
+      locator: "Equations (1)-(8), Figures 3-4, and Section 4"

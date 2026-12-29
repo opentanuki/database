@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011432
+name: >-
+  Finite impulse response filtering with fifteen products for m = 2, r = 11
+slug: finite-impulse-response-filtering-15-products-m2-r11
+summary: Fifteen products and 50 gates.
+algorithm: A010566
+file: finite-impulse-response-filtering-15-products-m2-r11.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  r: 11
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Fifteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 50
+    derivation: >-
+      44 lines combine two terms, one gate each, and six lines scale a single term,
+      one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 65
+    derivation: The fifteen products and the 50 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 65
+    derivation: >-
+      The fifteen products and the 44 additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002393
+      locator: Section 3.5, equation (8) and Figure 6
+  - role: construction
+    derivation: >-
+      The 30 gates before the products form the linear forms of the decomposition,
+      and the twenty gates after them combine the fifteen products into the output
+      coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011432.lean
+      declaration: Circuits.C011432.correct

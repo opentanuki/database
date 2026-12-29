@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010579
+name: Matrix multiplication with eight products for m = 4, n = 2, p = 1
+slug: matrix-multiplication-8-products-m4-n2-p1
+summary: Eight products and four gates.
+algorithm: A000913
+file: matrix-multiplication-8-products-m4-n2-p1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 2
+  p: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 12
+    derivation: The eight products and the four gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      The eight products and the four additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000453
+      locator: >-
+        Chapter 11, (SDP) and equations (11.34)-(11.36), pp. 364-365, and Exercise
+        11.34, p. 379
+  - role: construction
+    derivation: >-
+      Each product multiplies a coordinate of each input, and the four gates after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010579.lean
+      declaration: Circuits.C010579.correct

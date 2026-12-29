@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009170
+name: >-
+  Spin factor product with seven integral products from shifted coordinates
+slug: >-
+  spin-factor-product-with-seven-integral-products-from-shifted-coordinates
+summary: >-
+  Computes the Jordan product of the spin factor with a three-dimensional vector
+  part with 7 products and integer coefficients.
+map: M000482
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as $(a, x_1, x_2, x_3)$ and $(b, y_1, y_2, y_3)$, so that the
+    product has scalar part $ab + \sum_i x_iy_i$ and vector part $ay_i + bx_i$.
+    The algorithm forms $ab$, the three products $x_iy_i$, and the three products
+    $(a+x_i)(b+y_i)$. Then $(a+x_i)(b+y_i) - ab - x_iy_i$ is vector coordinate $i$,
+    and the scalar part is $ab$ plus the three coordinate products. Every product
+    applies the same linear form to both inputs.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_5 &\coloneqq x_3\,y_3,\\
+    m_6 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    z_0 &= m_0 + m_1 + m_3 + m_5,\\
+    z_1 &= m_2 - m_0 - m_1,\\
+    z_2 &= m_4 - m_0 - m_3,\\
+    z_3 &= m_6 - m_0 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $(a, x_1, x_2, x_3)$ and $(b, y_1, y_2, y_3)$, so that
+      the product has scalar part $ab + \sum_i x_iy_i$ and vector part $ay_i + bx_i$.
+      The algorithm forms $ab$, the three products $x_iy_i$, and the three products
+      $(a+x_i)(b+y_i)$. Then $(a+x_i)(b+y_i) - ab - x_iy_i$ is vector coordinate
+      $i$, and the scalar part is $ab$ plus the three coordinate products. Every
+      product applies the same linear form to both inputs.
+  - role: original-source
+    citation:
+      reference: P002070
+      locator: "§4.1, Lemma 4.3 and Corollary 4.4, p. 10"

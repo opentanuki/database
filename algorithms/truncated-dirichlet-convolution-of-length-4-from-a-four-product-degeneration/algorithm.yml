@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011268
+name: >-
+  Truncated Dirichlet convolution of length 4 from a four-product degeneration
+slug: >-
+  truncated-dirichlet-convolution-of-length-4-from-a-four-product-degeneration
+summary: >-
+  Computes the Dirichlet convolution truncated at index 4 with 13 products, obtained
+  as the constant term of a border-rank algorithm with 4 products.
+map: M000315
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Encode the index $k$ by the monomial $X^{v_2(k)}Y^{v_3(k)}$, so that the truncated
+    Dirichlet convolution of length 4 becomes multiplication in $F[X,Y]/(X^3, XY,
+    Y^2)$. Choose distinct nonzero $c_1$, $c_2$, and $c_3$, evaluate both inputs
+    at the points $(0,0)$, $(tc_1,0)$, $(tc_2,0)$, and $(0,tc_3)$, multiply the
+    values, and interpolate in the Newton basis $1$, $X$, $X(X-tc_1)$, $Y$. As $t
+    \to 0$ the interpolant tends to the truncated product, so 4 products give a
+    degeneration. Expanding them in powers of $t$ and keeping the constant term
+    gives an exact circuit with 13 products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_0\,y_1,\\
+    m_2 &\coloneqq x_0\,y_3,\\
+    m_3 &\coloneqq x_1\,y_0,\\
+    m_4 &\coloneqq x_1\,y_1,\\
+    m_5 &\coloneqq x_3\,y_0,\\
+    m_6 &\coloneqq x_0\,y_2,\\
+    m_7 &\coloneqq x_2\,y_0,\\
+    m_8 &\coloneqq x_0\,2y_1,\\
+    m_9 &\coloneqq x_0\,4y_3,\\
+    m_{10} &\coloneqq 2x_1\,y_0,\\
+    m_{11} &\coloneqq 2x_1\,2y_1,\\
+    m_{12} &\coloneqq 4x_3\,y_0,\\
+    z_0 &= m_0,\\
+    z_1 &= 2m_1 + 2m_3 - \tfrac{1}{2}m_8 - \tfrac{1}{2}m_{10},\\
+    z_2 &= m_6 + m_7,\\
+    z_3 &= \tfrac{1}{2}m_9 + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{12} - m_2 - m_4 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 13
+    derivation: >-
+      Each of the thirteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Encode the index $k$ by the monomial $X^{v_2(k)}Y^{v_3(k)}$, so that the truncated
+      Dirichlet convolution of length 4 becomes multiplication in $F[X,Y]/(X^3,
+      XY, Y^2)$. Choose distinct nonzero $c_1$, $c_2$, and $c_3$, evaluate both
+      inputs at the points $(0,0)$, $(tc_1,0)$, $(tc_2,0)$, and $(0,tc_3)$, multiply
+      the values, and interpolate in the Newton basis $1$, $X$, $X(X-tc_1)$, $Y$.
+      As $t \to 0$ the interpolant tends to the truncated product, so 4 products
+      give a degeneration. Expanding them in powers of $t$ and keeping the constant
+      term gives an exact circuit with 13 products.

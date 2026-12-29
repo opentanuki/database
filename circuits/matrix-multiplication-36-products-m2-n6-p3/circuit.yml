@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010683
+name: Matrix multiplication with 36 products for m = 2, n = 6, p = 3
+slug: matrix-multiplication-36-products-m2-n6-p3
+summary: In all 36 products and 30 gates.
+algorithm: A009838
+file: matrix-multiplication-36-products-m2-n6-p3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 6
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 30
+    derivation: 30 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 66
+    derivation: The 36 products and the 30 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 66
+    derivation: >-
+      The 36 products and the 30 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001448
+      locator: Sections II.G and III.A, equations (46)-(48) and (57)-(60), pp. 8-10
+  - role: construction
+    derivation: >-
+      Each product multiplies a coordinate of each input, and the 30 gates after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010683.lean
+      declaration: Circuits.C010683.correct

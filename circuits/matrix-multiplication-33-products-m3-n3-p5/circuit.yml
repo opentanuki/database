@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010304
+name: Matrix multiplication with 33 products for m = 3, n = 3, p = 5
+slug: matrix-multiplication-33-products-m3-n3-p5
+summary: In all 33 products and 134 gates.
+algorithm: A009474
+file: matrix-multiplication-33-products-m3-n3-p5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 3
+  p: 5
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      Each of the 33 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 134
+    derivation: The 84 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 167
+    derivation: The 33 products and the 134 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 167
+    derivation: >-
+      The 33 products and the 134 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: Theorem 3, pp. 5-6, Case 1
+  - role: construction
+    derivation: >-
+      The program computes the map with 33 products and 134 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010304.lean
+      declaration: Circuits.C010304.correct

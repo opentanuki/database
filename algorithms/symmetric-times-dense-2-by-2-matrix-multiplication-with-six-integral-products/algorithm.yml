@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009087
+name: >-
+  Symmetric times dense 2 by 2 matrix multiplication with six integral products
+slug: >-
+  symmetric-times-dense-2-by-2-matrix-multiplication-with-six-integral-products
+summary: >-
+  Multiplies a symmetric 2 by 2 matrix by a dense 2 by 2 matrix with six products
+  whose coefficients are $0$ and $\pm 1$.
+map: M000201
+tags: [bilinear-complexity]
+parameters:
+  n: 2
+  p: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the symmetric factor $S$ with entries $s_{11}$, $s_{12}$, and $s_{22}$
+    on and above the diagonal, the dense factor $B = (b_{jk})$, and $C \coloneqq
+    SB = (c_{ik})$. The algorithm forms $m_1 \coloneqq (s_{12} - s_{22})b_{22}$,
+    $m_2 \coloneqq (s_{11} - s_{12})b_{12}$, $m_3 \coloneqq s_{12}(b_{11} + b_{21})$,
+    $m_4 \coloneqq s_{12}(b_{12} + b_{22})$, $m_5 \coloneqq (s_{12} - s_{22})b_{21}$,
+    and $m_6 \coloneqq (s_{11} - s_{12})b_{11}$. The entries of the product are
+    $c_{11} = m_3 + m_6$, $c_{12} = m_2 + m_4$, $c_{21} = m_3 - m_5$, and $c_{22}
+    = -m_1 + m_4$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_1 - x_2)y_3,\\
+    m_1 &\coloneqq (x_0 - x_1)y_1,\\
+    m_2 &\coloneqq x_1(y_0 + y_2),\\
+    m_3 &\coloneqq x_1(y_1 + y_3),\\
+    m_4 &\coloneqq (x_1 - x_2)y_2,\\
+    m_5 &\coloneqq (x_0 - x_1)y_0,\\
+    z_0 &= m_2 + m_5,\\
+    z_1 &= m_1 + m_3,\\
+    z_2 &= m_2 - m_4,\\
+    z_3 &= m_3 - m_0\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the symmetric factor $S$ with entries $s_{11}$, $s_{12}$, and $s_{22}$
+      on and above the diagonal, the dense factor $B = (b_{jk})$, and $C \coloneqq
+      SB = (c_{ik})$. The algorithm forms $m_1 \coloneqq (s_{12} - s_{22})b_{22}$,
+      $m_2 \coloneqq (s_{11} - s_{12})b_{12}$, $m_3 \coloneqq s_{12}(b_{11} + b_{21})$,
+      $m_4 \coloneqq s_{12}(b_{12} + b_{22})$, $m_5 \coloneqq (s_{12} - s_{22})b_{21}$,
+      and $m_6 \coloneqq (s_{11} - s_{12})b_{11}$. The entries of the product are
+      $c_{11} = m_3 + m_6$, $c_{12} = m_2 + m_4$, $c_{21} = m_3 - m_5$, and $c_{22}
+      = -m_1 + m_4$.
+  - role: original-source
+    citation:
+      reference: P000150
+      locator: "Sections 5-7 and supplementary scheme sg-222-rank6-rec-0-0-0-z.txt"

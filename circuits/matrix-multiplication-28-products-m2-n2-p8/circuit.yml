@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010255
+name: Matrix multiplication with 28 products for m = 2, n = 2, p = 8
+slug: matrix-multiplication-28-products-m2-n2-p8
+summary: In all 28 products and 72 gates.
+algorithm: A009425
+file: matrix-multiplication-28-products-m2-n2-p8.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 2
+  p: 8
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 72
+    derivation: >-
+      48 lines combine two terms, one gate each, and eight lines combine four terms,
+      three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 100
+    derivation: The 28 products and the 72 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 100
+    derivation: >-
+      The 28 products and the 72 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P001986
+      locator: Table 1, p. 1975, row 12
+  - role: construction
+    derivation: >-
+      The 40 gates before the products form the linear forms of the decomposition,
+      and the 32 gates after them combine the 28 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010255.lean
+      declaration: Circuits.C010255.correct

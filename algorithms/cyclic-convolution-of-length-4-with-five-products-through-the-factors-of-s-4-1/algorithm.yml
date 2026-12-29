@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010944
+name: >-
+  Cyclic convolution of length 4 with five products through the factors of $s^4
+  - 1$
+slug: >-
+  cyclic-convolution-of-length-4-with-five-products-through-the-factors-of-s-4-1
+summary: >-
+  Computes the cyclic convolution of length 4 with five products when 2 is invertible.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x$ and $y$ for the inputs and $z$ for their cyclic convolution, the product
+    of $\sum_i x_is^i$ and $\sum_j y_js^j$ modulo $s^4 - 1$. The program evaluates
+    this product modulo $s - 1$ and $s + 1$ with the products $m_\pm \coloneqq (x_0
+    \pm x_1 + x_2 \pm x_3)(y_0 \pm y_1 + y_2 \pm y_3)$, and modulo $s^2 + 1$, for
+    $u_0 \coloneqq x_0 - x_2$, $u_1 \coloneqq x_1 - x_3$, $v_0 \coloneqq y_0 - y_2$,
+    and $v_1 \coloneqq y_1 - y_3$, with the three products $P \coloneqq (u_0 + u_1)v_1$,
+    $Q \coloneqq (u_0 - u_1)v_0$, and $R \coloneqq u_0(v_0 + v_1)$, since $u_0v_0
+    - u_1v_1 = R - P$ and $u_0v_1 + u_1v_0 = R - Q$. The Chinese remainder theorem
+    then gives $z_0, z_2 = \tfrac{1}{4}(m_+ + m_-) \pm \tfrac{1}{2}(R - P)$ and
+    $z_1, z_3 = \tfrac{1}{4}(m_+ - m_-) \pm \tfrac{1}{2}(R - Q)$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_2 &\coloneqq (x_0 + x_1 - x_2 - x_3)(y_1 - y_3),\\
+    m_3 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_0 - y_2),\\
+    m_4 &\coloneqq (x_0 - x_2)(y_0 + y_1 - y_2 - y_3),\\
+    z_0 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{2}m_4 - \tfrac{1}{2}m_2,\\
+    z_1 &= \tfrac{1}{4}m_0 + \tfrac{1}{2}m_4 - \tfrac{1}{4}m_1 - \tfrac{1}{2}m_3,\\
+    z_2 &= \tfrac{1}{4}m_0 + \tfrac{1}{4}m_1 + \tfrac{1}{2}m_2 - \tfrac{1}{2}m_4,\\
+    z_3 &= \tfrac{1}{4}m_0 + \tfrac{1}{2}m_3 - \tfrac{1}{4}m_1 - \tfrac{1}{2}m_4\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x$ and $y$ for the inputs and $z$ for their cyclic convolution, the
+      product of $\sum_i x_is^i$ and $\sum_j y_js^j$ modulo $s^4 - 1$. The program
+      evaluates this product modulo $s - 1$ and $s + 1$ with the products $m_\pm
+      \coloneqq (x_0 \pm x_1 + x_2 \pm x_3)(y_0 \pm y_1 + y_2 \pm y_3)$, and modulo
+      $s^2 + 1$, for $u_0 \coloneqq x_0 - x_2$, $u_1 \coloneqq x_1 - x_3$, $v_0
+      \coloneqq y_0 - y_2$, and $v_1 \coloneqq y_1 - y_3$, with the three products
+      $P \coloneqq (u_0 + u_1)v_1$, $Q \coloneqq (u_0 - u_1)v_0$, and $R \coloneqq
+      u_0(v_0 + v_1)$, since $u_0v_0 - u_1v_1 = R - P$ and $u_0v_1 + u_1v_0 = R
+      - Q$. The Chinese remainder theorem then gives $z_0, z_2 = \tfrac{1}{4}(m_+
+      + m_-) \pm \tfrac{1}{2}(R - P)$ and $z_1, z_3 = \tfrac{1}{4}(m_+ - m_-) \pm
+      \tfrac{1}{2}(R - Q)$.

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009365
+name: >-
+  Dihedral quandle multiplication of order four by evaluation at roots of unity
+slug: >-
+  dihedral-quandle-multiplication-of-order-four-by-evaluation-at-roots-of-unity
+summary: >-
+  Multiplies in the dihedral quandle algebra of order four with 4 products by evaluating
+  cyclic convolutions at the roots of $z^2-1$.
+map: M002260
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Index the basis by $\mathbb Z/n$ with $e_ie_j=e_{2j-i}$, and let $h\coloneqq\gcd(n,2)$
+    and $m\coloneqq n/h$. Since $e_{2j-i}$ depends on $j$ only through $2j$, the
+    outputs on each of the $h$ cosets of $2\mathbb Z/n$ are the coefficients of
+    $X_j(z)Y(z)\bmod(z^m-1)$, where $Y_t\coloneqq\sum_{2k\equiv ht}y_k$ and $X_{j,t}\coloneqq
+    x_{-j-ht}$ are read as polynomials in $z$. When $z^m-1$ has $m$ distinct roots
+    in the field, the algorithm evaluates every list at these roots, multiplies
+    one pair of values per coset and root, and interpolates with the inverse Vandermonde
+    matrix. This uses $n$ products, so the order-four case needs 4 products and
+    a division by 2.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_2)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (x_0 - x_2)(y_0 + y_2 - y_1 - y_3),\\
+    m_2 &\coloneqq (x_1 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_3 &\coloneqq (x_3 - x_1)(y_0 + y_2 - y_1 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3,\\
+    z_2 &= \tfrac{1}{2}m_0 - \tfrac{1}{2}m_1,\\
+    z_3 &= \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 4
+    derivation: >-
+      Each of the four products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the basis by $\mathbb Z/n$ with $e_ie_j=e_{2j-i}$, and let $h\coloneqq\gcd(n,2)$
+      and $m\coloneqq n/h$. Since $e_{2j-i}$ depends on $j$ only through $2j$, the
+      outputs on each of the $h$ cosets of $2\mathbb Z/n$ are the coefficients of
+      $X_j(z)Y(z)\bmod(z^m-1)$, where $Y_t\coloneqq\sum_{2k\equiv ht}y_k$ and $X_{j,t}\coloneqq
+      x_{-j-ht}$ are read as polynomials in $z$. When $z^m-1$ has $m$ distinct roots
+      in the field, the algorithm evaluates every list at these roots, multiplies
+      one pair of values per coset and root, and interpolates with the inverse Vandermonde
+      matrix. This uses $n$ products, so the order-four case needs 4 products and
+      a division by 2.
+  - role: original-source
+    citation:
+      reference: P000279
+      locator: "§2.2 and opening of §3, pp. 2-3"

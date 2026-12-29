@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008912
+name: >-
+  Eight-product quaternion multiplication by Walsh-Hadamard transforms and four
+  corrections
+slug: >-
+  eight-product-quaternion-multiplication-by-walsh-hadamard-transforms-and-four-corrections
+summary: >-
+  Multiplies two quaternions with four products of Walsh-Hadamard transformed coordinates
+  and four correction products.
+map: M000001
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$, and
+    let $c_m \coloneqq \sum_{a \oplus b = m} x_ay_b$ be their dyadic convolution,
+    with indices combined by bitwise exclusive or. The algorithm computes the four
+    $c_m$ by applying a four-point Walsh-Hadamard transform to each factor, scaling
+    one transform by $1/4$, multiplying coordinatewise, and transforming the four
+    products again. The real coordinate of $xy$ is $2x_0y_0 - c_0$, and in each
+    imaginary coordinate exactly one term of the convolution has the wrong sign,
+    so the imaginary coordinates are $c_1 - 2x_3y_2$, $c_2 - 2x_1y_3$, and $c_3
+    - 2x_2y_1$. The four correction products bring the total to eight.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (\tfrac{1}{4}x_0 + \tfrac{1}{4}x_1 + \tfrac{1}{4}x_2 + \tfrac{1}{4}x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (\tfrac{1}{4}x_0 + \tfrac{1}{4}x_2 - \tfrac{1}{4}x_1 - \tfrac{1}{4}x_3)(y_1 + y_3 - y_0 - y_2),\\
+    m_2 &\coloneqq (\tfrac{1}{4}x_0 + \tfrac{1}{4}x_3 - \tfrac{1}{4}x_1 - \tfrac{1}{4}x_2)(y_1 + y_2 - y_0 - y_3),\\
+    m_3 &\coloneqq (\tfrac{1}{4}x_0 + \tfrac{1}{4}x_1 - \tfrac{1}{4}x_2 - \tfrac{1}{4}x_3)(y_0 + y_1 - y_2 - y_3),\\
+    m_4 &\coloneqq 2x_3\,y_2,\\
+    m_5 &\coloneqq 2x_1\,y_3,\\
+    m_6 &\coloneqq 2x_2\,y_1,\\
+    m_7 &\coloneqq 2x_0\,y_0,\\
+    z_0 &= m_1 + m_2 + m_7 - m_0 - m_3,\\
+    z_1 &= m_0 + m_1 + m_2 + m_3 - m_4,\\
+    z_2 &= m_0 + m_2 - m_1 - m_3 - m_5,\\
+    z_3 &= m_0 + m_1 - m_2 - m_3 - m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$, and
+      let $c_m \coloneqq \sum_{a \oplus b = m} x_ay_b$ be their dyadic convolution,
+      with indices combined by bitwise exclusive or. The algorithm computes the
+      four $c_m$ by applying a four-point Walsh-Hadamard transform to each factor,
+      scaling one transform by $1/4$, multiplying coordinatewise, and transforming
+      the four products again. The real coordinate of $xy$ is $2x_0y_0 - c_0$, and
+      in each imaginary coordinate exactly one term of the convolution has the wrong
+      sign, so the imaginary coordinates are $c_1 - 2x_3y_2$, $c_2 - 2x_1y_3$, and
+      $c_3 - 2x_2y_1$. The four correction products bring the total to eight.
+  - role: original-source
+    citation:
+      reference: P002013
+      locator: "Equations (14)-(20) and Figure 3"

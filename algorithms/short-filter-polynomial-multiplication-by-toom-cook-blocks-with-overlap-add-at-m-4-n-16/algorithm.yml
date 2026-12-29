@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010041
+name: >-
+  Short-filter polynomial multiplication by Toom-Cook blocks with overlap-add at
+  m = 4, n = 16
+slug: >-
+  short-filter-polynomial-multiplication-by-toom-cook-blocks-with-overlap-add-at-m-4-n-16
+summary: >-
+  Multiplies a short polynomial by a long one by splitting the long one into blocks
+  and applying one Toom-Cook evaluation of the short factor to every block.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 16
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+  - {parameter: R, predicate: invertible, value: 5}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let the short factor have $m$ coefficients, and split the long factor into consecutive
+    blocks of $m$ coefficients, padding the last block with zeros. The algorithm
+    evaluates the short factor once at $2m - 1$ projective points, evaluates every
+    block at the same points, multiplies, and interpolates each block product. It
+    adds block product $i$ at offset $im$ and truncates at $m + n - 1$ coefficients.
+    For $m = 4$ the points are $0$, $\pm 1$, $\pm 2$, $3$, and infinity, which needs
+    $2$, $3$, and $5$ to be invertible, and a long factor with 16 coefficients takes
+    28 products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_0 + y_1 + y_2 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_0 + y_2 - y_1 - y_3),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3)(y_0 + 2y_1 + 4y_2 + 8y_3),\\
+    m_4 &\coloneqq (x_0 + 4x_2 - 2x_1 - 8x_3)(y_0 + 4y_2 - 2y_1 - 8y_3),\\
+    m_5 &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3)(y_0 + 3y_1 + 9y_2 + 27y_3),\\
+    m_6 &\coloneqq x_3\,y_3,\\
+    m_7 &\coloneqq x_0\,y_4,\\
+    m_8 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_4 + y_5 + y_6 + y_7),\\
+    m_9 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_4 + y_6 - y_5 - y_7),\\
+    m_{10} &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3)(y_4 + 2y_5 + 4y_6 + 8y_7),\\
+    m_{11} &\coloneqq (x_0 + 4x_2 - 2x_1 - 8x_3)(y_4 + 4y_6 - 2y_5 - 8y_7),\\
+    m_{12} &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3)(y_4 + 3y_5 + 9y_6 + 27y_7),\\
+    m_{13} &\coloneqq x_3\,y_7,\\
+    m_{14} &\coloneqq x_0\,y_8,\\
+    m_{15} &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_8 + y_9 + y_{10} + y_{11}),\\
+    m_{16} &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_8 + y_{10} - y_9 - y_{11}),\\
+    m_{17} &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3)(y_8 + 2y_9 + 4y_{10} + 8y_{11}),\\
+    m_{18} &\coloneqq (x_0 + 4x_2 - 2x_1 - 8x_3)(y_8 + 4y_{10} - 2y_9 - 8y_{11}),\\
+    m_{19} &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3)(y_8 + 3y_9 + 9y_{10} + 27y_{11}),\\
+    m_{20} &\coloneqq x_3\,y_{11},\\
+    m_{21} &\coloneqq x_0\,y_{12},\\
+    m_{22} &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_{12} + y_{13} + y_{14} + y_{15}),\\
+    m_{23} &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_{12} + y_{14} - y_{13} - y_{15}),\\
+    m_{24} &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3)(y_{12} + 2y_{13} + 4y_{14} + 8y_{15}),\\
+    m_{25} &\coloneqq (x_0 + 4x_2 - 2x_1 - 8x_3)(y_{12} + 4y_{14} - 2y_{13} - 8y_{15}),\\
+    m_{26} &\coloneqq (x_0 + 3x_1 + 9x_2 + 27x_3)(y_{12} + 3y_{13} + 9y_{14} + 27y_{15}),\\
+    m_{27} &\coloneqq x_3\,y_{15},\\
+    z_0 &= m_0,\\
+    z_1 &= m_1 + \tfrac{1}{20}m_4 + \tfrac{1}{30}m_5 - \tfrac{1}{3}m_0 - \tfrac{1}{2}m_2 - \tfrac{1}{4}m_3 - 12m_6,\\
+    z_2 &= \tfrac{2}{3}m_1 + \tfrac{2}{3}m_2 + 4m_6 - \tfrac{5}{4}m_0 - \tfrac{1}{24}m_3 - \tfrac{1}{24}m_4,\\
+    z_3 &= \tfrac{5}{12}m_0 + \tfrac{7}{24}m_3 + 15m_6 - \tfrac{7}{12}m_1 - \tfrac{1}{24}m_2 - \tfrac{1}{24}m_4 - \tfrac{1}{24}m_5,\\
+    z_4 &= \tfrac{1}{4}m_0 + \tfrac{1}{24}m_3 + \tfrac{1}{24}m_4 + m_7 - \tfrac{1}{6}m_1 - \tfrac{1}{6}m_2 - 5m_6,\\
+    z_5 &= \tfrac{1}{12}m_1 + \tfrac{1}{24}m_2 + \tfrac{1}{120}m_5 + m_8 + \tfrac{1}{20}m_{11} + \tfrac{1}{30}m_{12} - \tfrac{1}{12}m_0 - \tfrac{1}{24}m_3 - \tfrac{1}{120}m_4 - 3m_6 - \tfrac{1}{3}m_7 - \tfrac{1}{2}m_9 - \tfrac{1}{4}m_{10} - 12m_{13},\\
+    z_6 &= m_6 + \tfrac{2}{3}m_8 + \tfrac{2}{3}m_9 + 4m_{13} - \tfrac{5}{4}m_7 - \tfrac{1}{24}m_{10} - \tfrac{1}{24}m_{11},\\
+    z_7 &= \tfrac{5}{12}m_7 + \tfrac{7}{24}m_{10} + 15m_{13} - \tfrac{7}{12}m_8 - \tfrac{1}{24}m_9 - \tfrac{1}{24}m_{11} - \tfrac{1}{24}m_{12},\\
+    z_8 &= \tfrac{1}{4}m_7 + \tfrac{1}{24}m_{10} + \tfrac{1}{24}m_{11} + m_{14} - \tfrac{1}{6}m_8 - \tfrac{1}{6}m_9 - 5m_{13},\\
+    z_9 &= \tfrac{1}{12}m_8 + \tfrac{1}{24}m_9 + \tfrac{1}{120}m_{12} + m_{15} + \tfrac{1}{20}m_{18} + \tfrac{1}{30}m_{19} - \tfrac{1}{12}m_7 - \tfrac{1}{24}m_{10} - \tfrac{1}{120}m_{11} - 3m_{13} - \tfrac{1}{3}m_{14} - \tfrac{1}{2}m_{16} - \tfrac{1}{4}m_{17} - 12m_{20},\\
+    z_{10} &= m_{13} + \tfrac{2}{3}m_{15} + \tfrac{2}{3}m_{16} + 4m_{20} - \tfrac{5}{4}m_{14} - \tfrac{1}{24}m_{17} - \tfrac{1}{24}m_{18},\\
+    z_{11} &= \tfrac{5}{12}m_{14} + \tfrac{7}{24}m_{17} + 15m_{20} - \tfrac{7}{12}m_{15} - \tfrac{1}{24}m_{16} - \tfrac{1}{24}m_{18} - \tfrac{1}{24}m_{19},\\
+    z_{12} &= \tfrac{1}{4}m_{14} + \tfrac{1}{24}m_{17} + \tfrac{1}{24}m_{18} + m_{21} - \tfrac{1}{6}m_{15} - \tfrac{1}{6}m_{16} - 5m_{20},\\
+    z_{13} &= \tfrac{1}{12}m_{15} + \tfrac{1}{24}m_{16} + \tfrac{1}{120}m_{19} + m_{22} + \tfrac{1}{20}m_{25} + \tfrac{1}{30}m_{26} - \tfrac{1}{12}m_{14} - \tfrac{1}{24}m_{17} - \tfrac{1}{120}m_{18} - 3m_{20} - \tfrac{1}{3}m_{21} - \tfrac{1}{2}m_{23} - \tfrac{1}{4}m_{24} - 12m_{27},\\
+    z_{14} &= m_{20} + \tfrac{2}{3}m_{22} + \tfrac{2}{3}m_{23} + 4m_{27} - \tfrac{5}{4}m_{21} - \tfrac{1}{24}m_{24} - \tfrac{1}{24}m_{25},\\
+    z_{15} &= \tfrac{5}{12}m_{21} + \tfrac{7}{24}m_{24} + 15m_{27} - \tfrac{7}{12}m_{22} - \tfrac{1}{24}m_{23} - \tfrac{1}{24}m_{25} - \tfrac{1}{24}m_{26},\\
+    z_{16} &= \tfrac{1}{4}m_{21} + \tfrac{1}{24}m_{24} + \tfrac{1}{24}m_{25} - \tfrac{1}{6}m_{22} - \tfrac{1}{6}m_{23} - 5m_{27},\\
+    z_{17} &= \tfrac{1}{12}m_{22} + \tfrac{1}{24}m_{23} + \tfrac{1}{120}m_{26} - \tfrac{1}{12}m_{21} - \tfrac{1}{24}m_{24} - \tfrac{1}{120}m_{25} - 3m_{27},\\
+    z_{18} &= m_{27}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let the short factor have $m$ coefficients, and split the long factor into
+      consecutive blocks of $m$ coefficients, padding the last block with zeros.
+      The algorithm evaluates the short factor once at $2m - 1$ projective points,
+      evaluates every block at the same points, multiplies, and interpolates each
+      block product. It adds block product $i$ at offset $im$ and truncates at $m
+      + n - 1$ coefficients. For $m = 4$ the points are $0$, $\pm 1$, $\pm 2$, $3$,
+      and infinity, which needs $2$, $3$, and $5$ to be invertible, and a long factor
+      with 16 coefficients takes 28 products.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Section 7.1, equation (7.1), pp. 17-18"

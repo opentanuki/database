@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010563
+name: Matrix multiplication with 28 products for m = 2, n = 2, p = 9
+slug: matrix-multiplication-28-products-m2-n2-p9
+summary: In all 28 products and 110 gates.
+algorithm: A009728
+file: matrix-multiplication-28-products-m2-n2-p9.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 2
+  n: 2
+  p: 9
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 28
+    derivation: >-
+      Each of the 28 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 110
+    derivation: >-
+      84 lines combine two terms, one gate each, eight lines combine three terms,
+      two gates each, and ten lines scale a single term, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 138
+    derivation: The 28 products and the 110 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 138
+    derivation: >-
+      The 28 products and the 100 additions and subtractions, together with ten
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000523
+      locator: >-
+        §I, p. 1, rectangular example, §VI, Lemma 7, and §VII, p. 8 on rectangular
+        lower bounds
+  - role: construction
+    derivation: >-
+      The program computes the map with 28 products, 100 additions and subtractions,
+      and ten multiplications by constants.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010563.lean
+      declaration: Circuits.C010563.correct

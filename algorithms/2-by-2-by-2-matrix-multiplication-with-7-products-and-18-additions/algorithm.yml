@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008889
+name: Strassen's seven-product 2 by 2 matrix multiplication
+slug: 2-by-2-by-2-matrix-multiplication-with-7-products-and-18-additions
+summary: >-
+  Computes the product of two $2 \times 2$ matrices with seven products and
+  eighteen additions.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 2
+  p: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ be $2 \times 2$ matrices. The algorithm forms seven products,
+    each of a sum or difference of entries of $A$ and a sum or difference of
+    entries of $B$, and every entry of $AB$ is a signed sum of these products.
+    Applied recursively to blocks, the scheme multiplies $n \times n$ matrices
+    with $O(n^{\log_2 7})$ operations.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_1(y_0 + y_2),\\
+    m_1 &\coloneqq (x_0 - x_1)y_0,\\
+    m_2 &\coloneqq (x_2 - x_3)y_3,\\
+    m_3 &\coloneqq x_2(y_1 + y_3),\\
+    m_4 &\coloneqq (x_1 + x_3)(y_2 + y_3),\\
+    m_5 &\coloneqq (x_0 + x_2)(y_0 + y_1),\\
+    m_6 &\coloneqq (x_1 + x_2)(y_0 - y_3),\\
+    z_0 &= m_0 + m_1,\\
+    z_1 &= m_5 - m_1 - m_3 - m_6,\\
+    z_2 &= m_2 + m_4 + m_6 - m_0,\\
+    z_3 &= m_3 - m_2\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ be a $2 \times 2$ matrix and $B$ a $2 \times 2$ matrix. The algorithm
+      forms 7 products, each of a linear form in the entries of $A$ and a linear
+      form in the entries of $B$. Every entry of $AB$ is then a linear combination
+      of these products, so the algorithm is a bilinear algorithm of rank 7.
+  - role: original-source
+    citation:
+      reference: P001908
+      locator: "pp. 354-356"
+  - role: original-source
+    citation:
+      reference: P000150
+      locator: "Sections 5-7 and supplementary scheme gg-222-rank7-rec-0-0-0-z.txt"
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: "Theorem 2, pp. 4-5"
+  - role: original-source
+    citation:
+      reference: P000573
+      locator: "Figure 3, standard column, 2,2,2"
+  - role: original-source
+    citation:
+      reference: P000523
+      locator: "§I, p. 1, rectangular example, §VI, Lemma 7, and §VII, p. 8 on rectangular lower bounds"
+  - role: original-source
+    citation:
+      reference: P000100
+      locator: "§7, Extending a given algorithm, pp. 6-7"

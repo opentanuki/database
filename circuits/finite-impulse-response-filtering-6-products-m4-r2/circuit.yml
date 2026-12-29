@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011401
+name: Finite impulse response filtering with six products for m = 4, r = 2
+slug: finite-impulse-response-filtering-6-products-m4-r2
+summary: Six products and sixteen gates.
+algorithm: A010540
+file: finite-impulse-response-filtering-6-products-m4-r2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  r: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Fourteen lines combine two terms, one gate each, and two lines scale a single
+      term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: The six products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 22
+    derivation: >-
+      The six products and the fourteen additions and subtractions, together with
+      two multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002118
+      locator: Section 4, equations (3) and (4), and Section 4.1, last paragraph
+  - role: construction
+    derivation: >-
+      The nine gates before the products form the linear forms of the decomposition,
+      and the seven gates after them combine the six products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011401.lean
+      declaration: Circuits.C011401.correct

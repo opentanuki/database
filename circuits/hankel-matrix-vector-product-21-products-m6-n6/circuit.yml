@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012001
+name: Hankel matrix-vector product with 21 products for m = 6, n = 6
+slug: hankel-matrix-vector-product-21-products-m6-n6
+summary: In all 21 products and 73 gates.
+algorithm: A011126
+file: hankel-matrix-vector-product-21-products-m6-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 6
+  n: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 73
+    derivation: 73 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: The 21 products and the 73 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 94
+    derivation: >-
+      The 21 products and the 73 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002522
+      locator: >-
+        Sections 1.1 and 1.2, Theorems 1 and 2, pp. 417-419, and the conclusion
+        on p. 432
+  - role: construction
+    derivation: >-
+      The 46 gates before the products form the linear forms of the decomposition,
+      and the 27 gates after them combine the 21 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012001.lean
+      declaration: Circuits.C012001.correct

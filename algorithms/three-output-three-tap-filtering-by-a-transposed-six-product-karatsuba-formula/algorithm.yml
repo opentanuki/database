@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009328
+name: >-
+  Three-output three-tap filtering by a transposed six-product Karatsuba formula
+slug: >-
+  three-output-three-tap-filtering-by-a-transposed-six-product-karatsuba-formula
+summary: >-
+  Computes three outputs of a three-tap filter with 6 multiplications and no multiplications
+  by constants.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  r: 3
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    For polynomials with coefficients $a_0, a_1, a_2$ and $b_0, b_1, b_2$, put $p_i
+    \coloneqq a_ib_i$ and $q_{ij} \coloneqq (a_i+a_j)(b_i+b_j)$ for $i<j$. The product
+    has the coefficients $p_0$, $q_{01}-p_0-p_1$, $q_{02}-p_0+p_1-p_2$, $q_{12}-p_1-p_2$,
+    and $p_2$. With the taps as one factor, the filter is the transpose of this
+    algorithm in the other factor and the product, so the samples enter through
+    the transposed recombination matrix and output $l$ adds the products whose second
+    factor contains $b_l$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 - y_1 - y_2),\\
+    m_1 &\coloneqq x_1(y_2 - y_1 - y_3),\\
+    m_2 &\coloneqq x_2(y_4 - y_2 - y_3),\\
+    m_3 &\coloneqq (x_0 + x_1)y_1,\\
+    m_4 &\coloneqq (x_0 + x_2)y_2,\\
+    m_5 &\coloneqq (x_1 + x_2)y_3,\\
+    z_0 &= m_0 + m_3 + m_4,\\
+    z_1 &= m_1 + m_3 + m_5,\\
+    z_2 &= m_2 + m_4 + m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      For polynomials with coefficients $a_0, a_1, a_2$ and $b_0, b_1, b_2$, put
+      $p_i \coloneqq a_ib_i$ and $q_{ij} \coloneqq (a_i+a_j)(b_i+b_j)$ for $i<j$.
+      The product has the coefficients $p_0$, $q_{01}-p_0-p_1$, $q_{02}-p_0+p_1-p_2$,
+      $q_{12}-p_1-p_2$, and $p_2$. With the taps as one factor, the filter is the
+      transpose of this algorithm in the other factor and the product, so the samples
+      enter through the transposed recombination matrix and output $l$ adds the
+      products whose second factor contains $b_l$.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Section 6.2, equation (6.1), p. 17"

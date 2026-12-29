@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008981
+name: Quaternion multiplication with eight products in two components
+slug: quaternion-multiplication-with-eight-products-in-two-components
+summary: >-
+  Multiplies two quaternions with eight products, each of one coordinate of one
+  factor by a linear form in the other.
+map: M000001
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x = a_0 + a_1 i + a_2 j + a_3 k$ and $y = b_0 + b_1 i + b_2 j + b_3 k$.
+    Each basis product $e_r e_s$ lies in the span of two fixed quaternions $z'_r$
+    and $z''_s$, where $z'_0 \coloneqq 1 + i + j + k$ and $z''_0 \coloneqq 1 - i
+    - j - k$ and the other six change the signs of two imaginary parts, so that
+    $e_r e_s = \lambda_{rs} z'_r + \mu_{rs} z''_s$ with $\lambda_{rs}, \mu_{rs}
+    \in \{\pm 1/2\}$. The algorithm forms the four products $a_r \sum_s \lambda_{rs}
+    b_s$ and the four products $b_s \sum_r \mu_{rs} a_r$, and the result is $\sum_r
+    (a_r \sum_s \lambda_{rs} b_s) z'_r + \sum_s (b_s \sum_r \mu_{rs} a_r) z''_s$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq x_1(y_0 + y_3 - y_1 - y_2),\\
+    m_2 &\coloneqq x_2(y_0 + y_1 - y_2 - y_3),\\
+    m_3 &\coloneqq x_3(y_0 + y_2 - y_1 - y_3),\\
+    m_4 &\coloneqq (x_0 - x_1 - x_2 - x_3)y_0,\\
+    m_5 &\coloneqq (x_3 - x_0 - x_1 - x_2)y_1,\\
+    m_6 &\coloneqq (x_1 - x_0 - x_2 - x_3)y_2,\\
+    m_7 &\coloneqq (x_2 - x_0 - x_1 - x_3)y_3,\\
+    z_0 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7,\\
+    z_1 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_1 + \tfrac{1}{2}m_6 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_5,\\
+    z_2 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_6,\\
+    z_3 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_5 + \tfrac{1}{2}m_6 - \tfrac{1}{2}m_1 - \tfrac{1}{2}m_2 - \tfrac{1}{2}m_4 - \tfrac{1}{2}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = a_0 + a_1 i + a_2 j + a_3 k$ and $y = b_0 + b_1 i + b_2 j + b_3
+      k$. Each basis product $e_r e_s$ lies in the span of two fixed quaternions
+      $z'_r$ and $z''_s$, where $z'_0 \coloneqq 1 + i + j + k$ and $z''_0 \coloneqq
+      1 - i - j - k$ and the other six change the signs of two imaginary parts,
+      so that $e_r e_s = \lambda_{rs} z'_r + \mu_{rs} z''_s$ with $\lambda_{rs},
+      \mu_{rs} \in \{\pm 1/2\}$. The algorithm forms the four products $a_r \sum_s
+      \lambda_{rs} b_s$ and the four products $b_s \sum_r \mu_{rs} a_r$, and the
+      result is $\sum_r (a_r \sum_s \lambda_{rs} b_s) z'_r + \sum_s (b_s \sum_r
+      \mu_{rs} a_r) z''_s$.

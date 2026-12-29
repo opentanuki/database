@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011116
+name: >-
+  Five-point cyclic convolution with eight products at reciprocal arguments
+slug: cyclic-convolution-reciprocal-arguments-n5
+summary: >-
+  A change of the second input pairs the reconstruction coefficients at reciprocal
+  arguments when thirty is invertible.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 30}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $A$ and $B$ denote the input polynomials and write $F(z) \coloneqq 1+z+z^2+z^3+z^4$.
+    Reduce $A$ and $(1+z)B$ modulo $F$ to obtain two cubics. Evaluate their product
+    at zero, infinity, $-1$, $2$, $-2$, $1/2$, and $-1/2$. Use the leading coefficient
+    at infinity and multiply each cubic value at either half argument by eight.
+    Modulo $F$, the inverse of $1+z$ is $-z-z^3$. Combine interpolation with this
+    inverse and restore the coefficient sum using the eighth product $A(1)B(1)$.
+    Reciprocal pairs of evaluation points give sums and differences that serve two
+    outputs each.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_4)(y_0 - y_3),\\
+    m_1 &\coloneqq (x_3 - x_4)(y_2 - y_4),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_4 - y_3),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2 + 8x_3 - 15x_4)(3y_0 + 6y_1 + 12y_2 - 7y_3 - 14y_4),\\
+    m_4 &\coloneqq (x_0 + 4x_2 + 5x_4 - 2x_1 - 8x_3)(2y_1 + 6y_4 - y_0 - 4y_2 - 3y_3),\\
+    m_5 &\coloneqq (8x_0 + 4x_1 + 2x_2 + x_3 - 15x_4)(12y_0 + 6y_1 + 3y_2 - 14y_3 - 7y_4),\\
+    m_6 &\coloneqq (8x_0 + 2x_2 - 4x_1 - x_3 - 5x_4)(4y_0 + y_2 + 3y_4 - 2y_1 - 6y_3),\\
+    m_7 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4)(y_0 + y_1 + y_2 + y_3 + y_4),\\
+    z_0 &= \tfrac{29}{20}m_0 + \tfrac{29}{20}m_1 + \tfrac{1}{5}m_7 - \tfrac{2}{5}m_2 - \tfrac{1}{200}m_3 - \tfrac{1}{200}m_4 - \tfrac{1}{200}m_5 - \tfrac{1}{200}m_6,\\
+    z_1 &= \tfrac{9}{20}m_0 + \tfrac{29}{20}m_1 + \tfrac{47}{45}m_2 + \tfrac{11}{1800}m_5 + \tfrac{1}{5}m_7 - \tfrac{19}{1800}m_3 - \tfrac{13}{600}m_4 - \tfrac{23}{600}m_6,\\
+    z_2 &= \tfrac{9}{20}m_1 + \tfrac{1}{300}m_4 + \tfrac{31}{1800}m_5 + \tfrac{37}{600}m_6 + \tfrac{1}{5}m_7 - \tfrac{19}{5}m_0 - \tfrac{38}{45}m_2 - \tfrac{7}{900}m_3,\\
+    z_3 &= \tfrac{9}{20}m_0 + \tfrac{31}{1800}m_3 + \tfrac{37}{600}m_4 + \tfrac{1}{300}m_6 + \tfrac{1}{5}m_7 - \tfrac{19}{5}m_1 - \tfrac{38}{45}m_2 - \tfrac{7}{900}m_5,\\
+    z_4 &= \tfrac{29}{20}m_0 + \tfrac{9}{20}m_1 + \tfrac{47}{45}m_2 + \tfrac{11}{1800}m_3 + \tfrac{1}{5}m_7 - \tfrac{23}{600}m_4 - \tfrac{19}{1800}m_5 - \tfrac{13}{600}m_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ denote the input polynomials and write $F(z) \coloneqq 1+z+z^2+z^3+z^4$.
+      Reduce $A$ and $(1+z)B$ modulo $F$ to obtain two cubics. Evaluate their product
+      at zero, infinity, $-1$, $2$, $-2$, $1/2$, and $-1/2$. Use the leading coefficient
+      at infinity and multiply each cubic value at either half argument by eight.
+      Modulo $F$, the inverse of $1+z$ is $-z-z^3$. Combine interpolation with this
+      inverse and restore the coefficient sum using the eighth product $A(1)B(1)$.
+      Reciprocal pairs of evaluation points give sums and differences that serve
+      two outputs each.

@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009821
+name: Matrix multiplication with 36 products for m = 3, n = 4, p = 4
+slug: matrix-multiplication-36-products-m3-n4-p4
+summary: In all 36 products and 108 gates.
+algorithm: A009011
+file: matrix-multiplication-36-products-m3-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  m: 3
+  n: 4
+  p: 4
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 108
+    derivation: >-
+      54 lines combine two terms, one gate each, three lines combine four terms,
+      three gates each, and nine lines combine six terms, five gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 144
+    derivation: The 36 products and the 108 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 144
+    derivation: >-
+      The 36 products and the 108 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: Theorem 2, pp. 4-5
+  - role: construction
+    derivation: >-
+      The program computes the map with 36 products and 108 additions and subtractions.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009821.lean
+      declaration: Circuits.C009821.correct

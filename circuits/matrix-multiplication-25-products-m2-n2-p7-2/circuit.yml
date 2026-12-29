@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010428
+name: Matrix multiplication with 25 products for m = 2, n = 2, p = 7
+slug: matrix-multiplication-25-products-m2-n2-p7-2
+summary: In all 25 products and 75 gates.
+algorithm: A009596
+file: matrix-multiplication-25-products-m2-n2-p7-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 2
+  p: 7
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 25
+    derivation: >-
+      Each of the 25 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 75
+    derivation: The 49 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 100
+    derivation: The 25 products and the 75 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 110
+    derivation: >-
+      The 25 products and the 75 additions and subtractions, together with ten multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000573
+      locator: Data availability, supplementary size 2,2,7
+  - role: construction
+    derivation: >-
+      The 44 gates before the products form the linear forms of the decomposition,
+      and the 31 gates after them combine the 25 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010428.lean
+      declaration: Circuits.C010428.correct

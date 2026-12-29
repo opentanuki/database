@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009143
+name: >-
+  Truncated Dirichlet convolution of length 4 by sums with the unit coordinate
+slug: >-
+  truncated-dirichlet-convolution-of-length-4-by-sums-with-the-unit-coordinate
+summary: >-
+  Computes the Dirichlet convolution of two sequences truncated at index 4 with
+  7 products.
+map: M000315
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write $x_k$ and $y_k$ for the coordinates at $k = 1, \dots, 4$, so that the
+    output at $k$ is $\sum_{ij = k} x_iy_j$. The algorithm forms $x_1y_1$, the matching
+    products $x_ky_k$ for $k = 2, 3, 4$, and the products $(x_1+x_k)(y_1+y_k)$ for
+    the same $k$. Subtracting $x_1y_1$ and $x_ky_k$ from the last products gives
+    $x_1y_k + x_ky_1$, which is the whole output at $k = 2, 3$, while the output
+    at 4 also receives the matching product $x_2y_2$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_1\,y_1,\\
+    m_2 &\coloneqq (x_0 + x_1)(y_0 + y_1),\\
+    m_3 &\coloneqq x_2\,y_2,\\
+    m_4 &\coloneqq (x_0 + x_2)(y_0 + y_2),\\
+    m_5 &\coloneqq x_3\,y_3,\\
+    m_6 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    z_0 &= m_0,\\
+    z_1 &= m_2 - m_0 - m_1,\\
+    z_2 &= m_4 - m_0 - m_3,\\
+    z_3 &= m_1 + m_6 - m_0 - m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x_k$ and $y_k$ for the coordinates at $k = 1, \dots, 4$, so that the
+      output at $k$ is $\sum_{ij = k} x_iy_j$. The algorithm forms $x_1y_1$, the
+      matching products $x_ky_k$ for $k = 2, 3, 4$, and the products $(x_1+x_k)(y_1+y_k)$
+      for the same $k$. Subtracting $x_1y_1$ and $x_ky_k$ from the last products
+      gives $x_1y_k + x_ky_1$, which is the whole output at $k = 2, 3$, while the
+      output at 4 also receives the matching product $x_2y_2$.
+  - role: original-source
+    citation:
+      reference: P002070
+      locator: "§§2.2-2.3, Theorem 3.2 and Corollary 3.3, pp. 4-6"

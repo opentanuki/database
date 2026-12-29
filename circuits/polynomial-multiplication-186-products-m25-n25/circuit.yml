@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011985
+name: Polynomial multiplication with 186 products for m = 25, n = 25
+slug: polynomial-multiplication-186-products-m25-n25
+summary: In all 186 products and 857 gates.
+algorithm: A011110
+file: polynomial-multiplication-186-products-m25-n25.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 25
+  m: 25
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 186
+    derivation: >-
+      Each of the 186 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 857
+    derivation: 857 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 1043
+    derivation: The 186 products and the 857 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 1043
+    derivation: >-
+      The 186 products and the 857 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002588
+      locator: >-
+        Sections 5.1-5.2, Figure 5.1, equations (5.9)-(5.10), and Appendix I, pp.
+        141-145 and 305-306
+  - role: construction
+    derivation: >-
+      The 308 gates before the products form the linear forms of the decomposition,
+      and the 549 gates after them combine the 186 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011985.lean
+      declaration: Circuits.C011985.correct

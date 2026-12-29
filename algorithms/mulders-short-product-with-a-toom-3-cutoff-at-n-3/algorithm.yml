@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010243
+name: Mulders short product with a Toom-3 cutoff at n = 3
+slug: mulders-short-product-with-a-toom-3-cutoff-at-n-3
+summary: >-
+  Computes the low $n$ coefficients of a product by a full Toom-3 product below
+  a cutoff of the form $3^j$ or $2 \cdot 3^j$ and two recursive short products.
+map: M000310
+tags: [bilinear-complexity]
+parameters:
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Let $k \le n$ be the largest integer of the form $3^j$ or $2 \cdot 3^j$, and
+    split both inputs after their first $k$ coefficients. The algorithm computes
+    the full product of the low parts by splitting them into three equal blocks,
+    evaluating at $0$, $1$, $-1$, $2$, and infinity, multiplying recursively, interpolating,
+    and overlapping the output blocks, with Karatsuba's three products at length
+    two. It adds the two cross products truncated to the remaining length and omits
+    the product of the high parts, so $n = 4$ takes seven products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_2\,y_2,\\
+    m_2 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    m_3 &\coloneqq (x_0 + x_2 - x_1)(y_0 + y_2 - y_1),\\
+    m_4 &\coloneqq (x_0 + 2x_1 + 4x_2)(y_0 + 2y_1 + 4y_2),\\
+    z_0 &= m_0,\\
+    z_1 &= 2m_1 + m_2 - \tfrac{1}{2}m_0 - \tfrac{1}{3}m_3 - \tfrac{1}{6}m_4,\\
+    z_2 &= \tfrac{1}{2}m_2 + \tfrac{1}{2}m_3 - m_0 - m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Each of the five products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $k \le n$ be the largest integer of the form $3^j$ or $2 \cdot 3^j$, and
+      split both inputs after their first $k$ coefficients. The algorithm computes
+      the full product of the low parts by splitting them into three equal blocks,
+      evaluating at $0$, $1$, $-1$, $2$, and infinity, multiplying recursively,
+      interpolating, and overlapping the output blocks, with Karatsuba's three products
+      at length two. It adds the two cross products truncated to the remaining length
+      and omits the product of the high parts, so $n = 4$ takes seven products.
+  - role: original-source
+    citation:
+      reference: P001992
+      locator: "§6, p. 400"

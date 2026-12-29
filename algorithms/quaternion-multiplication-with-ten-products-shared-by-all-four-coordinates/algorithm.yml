@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010605
+name: >-
+  Quaternion multiplication with ten products shared by all four coordinates
+slug: >-
+  quaternion-multiplication-with-ten-products-shared-by-all-four-coordinates
+summary: >-
+  Multiplies two quaternions with ten products of integer linear forms, two of which
+  enter each of the last two coordinates with weight one half.
+map: M000001
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$. The
+    algorithm forms $m_1 \coloneqq x_0(y_0 + y_1 + y_2 + y_3)$, $m_2 \coloneqq (x_0
+    + x_1 + x_2 - x_3)y_1$, $m_3 \coloneqq (x_0 + x_3)(y_2 + y_3)$, $m_4 \coloneqq
+    (x_0 - x_2)(2y_0 + y_1 + y_3)$, $m_5 \coloneqq (x_0 + 2x_1 + x_2)(y_1 - y_3)$,
+    $m_6 \coloneqq (x_0 - x_3)(2y_0 - y_1 + y_2)$, $m_7 \coloneqq (x_2 + x_3)y_3$,
+    $m_8 \coloneqq (x_0 - 2x_1 + x_3)(y_1 + y_2)$, $m_9 \coloneqq (x_2 - x_3)(y_1
+    - y_2)$, and $m_{10} \coloneqq (x_0 - x_1)y_0$. The coordinates of $xy$ are
+    $m_1 - m_2 - m_3 + m_9$, $m_1 - m_3 + m_7 - m_{10}$, $m_1 - m_2 - (m_4 - m_5)/2$,
+    and $m_1 - m_2 - (m_6 + m_8)/2$. The ten products form one common family of
+    rank-one terms for the four coefficient matrices of the product.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + y_1 + y_2 + y_3),\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2 - x_3)y_1,\\
+    m_2 &\coloneqq (x_0 + x_3)(y_2 + y_3),\\
+    m_3 &\coloneqq (x_0 - x_2)(2y_0 + y_1 + y_3),\\
+    m_4 &\coloneqq (x_0 + 2x_1 + x_2)(y_1 - y_3),\\
+    m_5 &\coloneqq (x_0 - x_3)(2y_0 + y_2 - y_1),\\
+    m_6 &\coloneqq (x_2 + x_3)y_3,\\
+    m_7 &\coloneqq (x_0 + x_3 - 2x_1)(y_1 + y_2),\\
+    m_8 &\coloneqq (x_2 - x_3)(y_1 - y_2),\\
+    m_9 &\coloneqq (x_0 - x_1)y_0,\\
+    z_0 &= m_0 + m_8 - m_1 - m_2,\\
+    z_1 &= m_0 + m_6 - m_2 - m_9,\\
+    z_2 &= m_0 + \tfrac{1}{2}m_4 - m_1 - \tfrac{1}{2}m_3,\\
+    z_3 &= m_0 - m_1 - \tfrac{1}{2}m_5 - \tfrac{1}{2}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Each of the ten products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$. The
+      algorithm forms $m_1 \coloneqq x_0(y_0 + y_1 + y_2 + y_3)$, $m_2 \coloneqq
+      (x_0 + x_1 + x_2 - x_3)y_1$, $m_3 \coloneqq (x_0 + x_3)(y_2 + y_3)$, $m_4
+      \coloneqq (x_0 - x_2)(2y_0 + y_1 + y_3)$, $m_5 \coloneqq (x_0 + 2x_1 + x_2)(y_1
+      - y_3)$, $m_6 \coloneqq (x_0 - x_3)(2y_0 - y_1 + y_2)$, $m_7 \coloneqq (x_2
+      + x_3)y_3$, $m_8 \coloneqq (x_0 - 2x_1 + x_3)(y_1 + y_2)$, $m_9 \coloneqq
+      (x_2 - x_3)(y_1 - y_2)$, and $m_{10} \coloneqq (x_0 - x_1)y_0$. The coordinates
+      of $xy$ are $m_1 - m_2 - m_3 + m_9$, $m_1 - m_3 + m_7 - m_{10}$, $m_1 - m_2
+      - (m_4 - m_5)/2$, and $m_1 - m_2 - (m_6 + m_8)/2$. The ten products form one
+      common family of rank-one terms for the four coefficient matrices of the product.
+  - role: original-source
+    citation:
+      reference: P002012
+      locator: "Equation (3.131), p. 110"

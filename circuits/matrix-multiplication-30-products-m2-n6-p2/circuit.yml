@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011902
+name: Matrix multiplication with 30 products for m = 2, n = 6, p = 2
+slug: matrix-multiplication-30-products-m2-n6-p2
+summary: In all 30 products and 146 gates.
+algorithm: A011027
+file: matrix-multiplication-30-products-m2-n6-p2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 6
+  p: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 146
+    derivation: >-
+      The 56 combinations of k terms cost k - 1 gates each, and four further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 176
+    derivation: The 30 products and the 146 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 174
+    derivation: >-
+      The 30 products and the 142 additions and subtractions, together with two
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002644
+      locator: Sections 4.2 and 5.1
+  - role: construction
+    derivation: >-
+      The 92 gates before the products form the linear forms of the decomposition,
+      and the 54 gates after them combine the 30 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011902.lean
+      declaration: Circuits.C011902.correct

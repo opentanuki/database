@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009860
+name: Matrix multiplication with fifteen products for m = 2, n = 3, p = 3
+slug: matrix-multiplication-15-products-m2-n3-p3-2
+summary: Fifteen products and 58 gates.
+algorithm: A009049
+file: matrix-multiplication-15-products-m2-n3-p3-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 3
+  p: 3
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Fifteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 58
+    derivation: The 26 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 73
+    derivation: The fifteen products and the 58 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 73
+    derivation: >-
+      The fifteen products and the 58 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000573
+      locator: Figure 3, standard column, 2,3,3
+  - role: construction
+    derivation: >-
+      The 32 gates before the products form the linear forms of the decomposition,
+      and the 26 gates after them combine the fifteen products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009860.lean
+      declaration: Circuits.C009860.correct

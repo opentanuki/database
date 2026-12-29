@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008932
+name: >-
+  Walsh-Hadamard transform by a four-way recursion with scalings moved to the inputs
+slug: >-
+  walsh-hadamard-transform-by-a-four-way-recursion-with-scalings-moved-to-the-inputs
+summary: >-
+  Computes the unnormalized Walsh-Hadamard transform with seven block additions
+  and one halving per four-way step, applying all doublings to the inputs.
+map: M000016
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: formula
+  description: >-
+    Split the input into four equal blocks with transforms $A, B, C, D$, so that
+    the output blocks are $A + B + C + D$, $A - B + C - D$, $A + B - C - D$, and
+    $A - B - C + D$. A call with parameter $k$ returns $2^k$ times the transform,
+    the first block keeps $k$, the other three receive $k + 1$, and blocks shorter
+    than four use the ordinary sum-and-difference recursion after their inputs are
+    multiplied by $2^k$. With the results $a = 2^kA$ and $b, c, d$, which carry
+    one more factor of two, a step forms $s \coloneqq (b + c + d)/2$ and $u \coloneqq
+    a - s$ and returns $a + s$, $u + c$, $u + b$, and $u + d$. A four-way step thus
+    takes seven additions and one halving instead of the eight additions of two
+    radix-two stages.
+evidence:
+  - role: construction
+    derivation: >-
+      Split the input into four equal blocks with transforms $A, B, C, D$, so that
+      the output blocks are $A + B + C + D$, $A - B + C - D$, $A + B - C - D$, and
+      $A - B - C + D$. A call with parameter $k$ returns $2^k$ times the transform,
+      the first block keeps $k$, the other three receive $k + 1$, and blocks shorter
+      than four use the ordinary sum-and-difference recursion after their inputs
+      are multiplied by $2^k$. With the results $a = 2^kA$ and $b, c, d$, which
+      carry one more factor of two, a step forms $s \coloneqq (b + c + d)/2$ and
+      $u \coloneqq a - s$ and returns $a + s$, $u + c$, $u + b$, and $u + d$. A
+      four-way step thus takes seven additions and one halving instead of the eight
+      additions of two radix-two stages.
+  - role: original-source
+    citation:
+      reference: P002010
+      locator: "Section 6.1, Algorithm 9 and Theorem 6.1, pp. 23-25"

@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009315
+name: >-
+  Four-output four-tap filtering by Toom-Cook at symmetric points with balanced
+  rows at m = 4, r = 4
+slug: >-
+  four-output-four-tap-filtering-by-toom-cook-at-symmetric-points-with-balanced-rows-at-m-4-r-4
+summary: >-
+  Computes four outputs of a four-tap filter with 7 multiplications by projective
+  evaluation at $\pm1$, $\pm2$, $\pm\tfrac12$, and infinity.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  r: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+  - {parameter: R, predicate: invertible, value: 5}
+  - {parameter: R, predicate: invertible, value: 7}
+  - {parameter: R, predicate: invertible, value: 17}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the tap
+    polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+    and the transposed Toom-Cook construction computes that product from values
+    at $m+r-1$ projective points. With $k \coloneqq m+r-2$ finite points, the points
+    are infinity, $0$ when $k$ is odd, $\pm1$ when $\lfloor k/2\rfloor$ is odd,
+    and groups $\pm2^j, \pm2^{-j}$ for $j = 1, 2, \dots$; for four taps and four
+    outputs they are $\pm1$, $\pm2$, $\pm\tfrac12$, and $\infty$. Every row of the
+    two input transforms is divided by the largest absolute value of its coefficients,
+    and the matching column of the output transform is multiplied by the product
+    of the two removed factors, which keeps the constants balanced in size.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_2 + y_3 - \tfrac{4}{17}y_0 - \tfrac{4}{17}y_1 - \tfrac{4}{17}y_4 - \tfrac{4}{17}y_5),\\
+    m_1 &\coloneqq (x_0 + x_2 - x_1 - x_3)(\tfrac{4}{17}y_1 + y_2 + \tfrac{4}{17}y_5 - \tfrac{4}{17}y_0 - y_3 - \tfrac{4}{17}y_4),\\
+    m_2 &\coloneqq (\tfrac{1}{8}x_0 + \tfrac{1}{4}x_1 + \tfrac{1}{2}x_2 + x_3)(\tfrac{1}{5}y_0 + \tfrac{1}{10}y_1 + \tfrac{4}{5}y_4 + \tfrac{2}{5}y_5 - y_2 - \tfrac{1}{2}y_3),\\
+    m_3 &\coloneqq (\tfrac{1}{8}x_0 + \tfrac{1}{2}x_2 - \tfrac{1}{4}x_1 - x_3)(\tfrac{1}{5}y_0 + \tfrac{1}{2}y_3 + \tfrac{4}{5}y_4 - \tfrac{1}{10}y_1 - y_2 - \tfrac{2}{5}y_5),\\
+    m_4 &\coloneqq (x_0 + \tfrac{1}{2}x_1 + \tfrac{1}{4}x_2 + \tfrac{1}{8}x_3)(\tfrac{2}{5}y_0 + \tfrac{4}{5}y_1 + \tfrac{1}{10}y_4 + \tfrac{1}{5}y_5 - \tfrac{1}{2}y_2 - y_3),\\
+    m_5 &\coloneqq (x_0 + \tfrac{1}{4}x_2 - \tfrac{1}{2}x_1 - \tfrac{1}{8}x_3)(\tfrac{2}{5}y_0 + y_3 + \tfrac{1}{10}y_4 - \tfrac{4}{5}y_1 - \tfrac{1}{2}y_2 - \tfrac{1}{5}y_5),\\
+    m_6 &\coloneqq x_3(y_2 + \tfrac{4}{21}y_6 - \tfrac{4}{21}y_0 - y_4),\\
+    z_0 &= \tfrac{17}{18}m_0 + \tfrac{17}{18}m_1 + \tfrac{4}{9}m_2 + \tfrac{4}{9}m_3 + \tfrac{16}{9}m_4 + \tfrac{16}{9}m_5,\\
+    z_1 &= \tfrac{17}{18}m_0 + \tfrac{8}{9}m_2 + \tfrac{8}{9}m_4 - \tfrac{17}{18}m_1 - \tfrac{8}{9}m_3 - \tfrac{8}{9}m_5,\\
+    z_2 &= \tfrac{17}{18}m_0 + \tfrac{17}{18}m_1 + \tfrac{16}{9}m_2 + \tfrac{16}{9}m_3 + \tfrac{4}{9}m_4 + \tfrac{4}{9}m_5,\\
+    z_3 &= \tfrac{17}{18}m_0 + \tfrac{32}{9}m_2 + \tfrac{2}{9}m_4 + \tfrac{21}{4}m_6 - \tfrac{17}{18}m_1 - \tfrac{32}{9}m_3 - \tfrac{2}{9}m_5\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the
+      tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+      and the transposed Toom-Cook construction computes that product from values
+      at $m+r-1$ projective points. With $k \coloneqq m+r-2$ finite points, the
+      points are infinity, $0$ when $k$ is odd, $\pm1$ when $\lfloor k/2\rfloor$
+      is odd, and groups $\pm2^j, \pm2^{-j}$ for $j = 1, 2, \dots$; for four taps
+      and four outputs they are $\pm1$, $\pm2$, $\pm\tfrac12$, and $\infty$. Every
+      row of the two input transforms is divided by the largest absolute value of
+      its coefficients, and the matching column of the output transform is multiplied
+      by the product of the two removed factors, which keeps the constants balanced
+      in size.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Section 9.1, p. 26, symmetric points and diagonal scaling"

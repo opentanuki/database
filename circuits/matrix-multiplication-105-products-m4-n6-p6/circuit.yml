@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010711
+name: Matrix multiplication with 105 products for m = 4, n = 6, p = 6
+slug: matrix-multiplication-105-products-m4-n6-p6
+summary: In all 105 products and 536 gates.
+algorithm: A009866
+file: matrix-multiplication-105-products-m4-n6-p6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 6
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 105
+    derivation: >-
+      Each of the 105 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 536
+    derivation: >-
+      The 281 combinations of k terms cost k - 1 gates each, and seven further gates
+      scale terms or change signs.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 641
+    derivation: The 105 products and the 536 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 634
+    derivation: >-
+      The 105 products and the 529 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002162
+      locator: Section 3, table on p. 3
+  - role: construction
+    derivation: >-
+      The 306 gates before the products form the linear forms of the decomposition,
+      and the 230 gates after them combine the 105 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010711.lean
+      declaration: Circuits.C010711.correct

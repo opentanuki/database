@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008891
+name: A symmetric variant of Strassen's 2 by 2 matrix multiplication
+slug: 2-by-2-by-2-matrix-multiplication-with-7-products-and-18-additions-2
+summary: >-
+  Computes the product of two $2 \times 2$ matrices with seven products and
+  eighteen additions, in a form equivalent to Strassen's.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 2
+  n: 2
+  p: 2
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ be $2 \times 2$ matrices. The algorithm forms seven products
+    of a sum or difference of entries of $A$ and a sum or difference of entries of
+    $B$, and recovers each entry of $AB$ as a signed sum of them. Every bilinear
+    algorithm with seven products for this product is obtained from Strassen's by
+    a symmetry of the matrix multiplication tensor, so this scheme is Strassen's
+    algorithm in different coordinates.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 + x_3)(y_0 + y_3),\\
+    m_1 &\coloneqq (x_2 + x_3)y_0,\\
+    m_2 &\coloneqq x_0(y_1 - y_3),\\
+    m_3 &\coloneqq x_3(y_2 - y_0),\\
+    m_4 &\coloneqq (x_0 + x_1)y_3,\\
+    m_5 &\coloneqq (x_2 - x_0)(y_0 + y_1),\\
+    m_6 &\coloneqq (x_1 - x_3)(y_2 + y_3),\\
+    z_0 &= m_0 + m_3 + m_6 - m_4,\\
+    z_1 &= m_2 + m_4,\\
+    z_2 &= m_1 + m_3,\\
+    z_3 &= m_0 + m_2 + m_5 - m_1\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 7
+    derivation: >-
+      Each of the seven products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ be a $2 \times 2$ matrix and $B$ a $2 \times 2$ matrix. The algorithm
+      forms 7 products, each of a linear form in the entries of $A$ and a linear
+      form in the entries of $B$. Every entry of $AB$ is then a linear combination
+      of these products, so the algorithm is a bilinear algorithm of rank 7.
+  - role: original-source
+    citation:
+      reference: P001908
+      locator: "pp. 354-356"
+  - role: proof
+    citation:
+      reference: P000006
+      locator: "entire work"
+  - role: original-source
+    citation:
+      reference: P000548
+      locator: "Figures 1 and 2, pp. 2 and 4"

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008901
+name: Eight-product quaternion multiplication from two signed frames
+slug: eight-product-quaternion-multiplication-from-two-signed-frames
+summary: >-
+  Multiplies two quaternions with eight products, each pairing a signed sum of all
+  four coordinates of the first factor with a two-term form in the second.
+map: M000001
+tags: [bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$. The
+    algorithm forms $m_1 \coloneqq (x_0 - x_1 - x_2 - x_3)(y_2 - y_3)$, $m_2 \coloneqq
+    (x_0 - x_1 + x_2 + x_3)(y_2 + y_3)$, $m_3 \coloneqq (x_0 + x_1 - x_2 + x_3)(y_0
+    + y_1)$, $m_4 \coloneqq (x_0 + x_1 + x_2 - x_3)(y_0 - y_1)$, $m_5 \coloneqq
+    (x_0 - x_1 - x_2 + x_3)(y_0 + y_2)$, $m_6 \coloneqq (x_0 - x_1 + x_2 - x_3)(y_1
+    + y_3)$, $m_7 \coloneqq (x_0 + x_1 - x_2 - x_3)(y_0 - y_2)$, and $m_8 \coloneqq
+    (x_0 + x_1 + x_2 + x_3)(y_1 - y_3)$. The coordinates of $xy$ are $(-m_2 + m_4
+    + m_5 + m_6)/2$, $(m_1 + m_3 - m_5 + m_6)/2$, $(m_2 + m_4 - m_7 + m_8)/2$, and
+    $(-m_1 + m_3 - m_7 - m_8)/2$. The first four products use the forms $y_0 \pm
+    y_1$ and $y_2 \pm y_3$, the last four use $y_0 \pm y_2$ and $y_1 \pm y_3$, and
+    each group comes from one of two orthogonal frames of signed coordinate combinations.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_1 - x_2 - x_3)(y_2 - y_3),\\
+    m_1 &\coloneqq (x_0 + x_2 + x_3 - x_1)(y_2 + y_3),\\
+    m_2 &\coloneqq (x_0 + x_1 + x_3 - x_2)(y_0 + y_1),\\
+    m_3 &\coloneqq (x_0 + x_1 + x_2 - x_3)(y_0 - y_1),\\
+    m_4 &\coloneqq (x_0 + x_3 - x_1 - x_2)(y_0 + y_2),\\
+    m_5 &\coloneqq (x_0 + x_2 - x_1 - x_3)(y_1 + y_3),\\
+    m_6 &\coloneqq (x_0 + x_1 - x_2 - x_3)(y_0 - y_2),\\
+    m_7 &\coloneqq (x_0 + x_1 + x_2 + x_3)(y_1 - y_3),\\
+    z_0 &= \tfrac{1}{2}m_3 + \tfrac{1}{2}m_4 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_1,\\
+    z_1 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_2 + \tfrac{1}{2}m_5 - \tfrac{1}{2}m_4,\\
+    z_2 &= \tfrac{1}{2}m_1 + \tfrac{1}{2}m_3 + \tfrac{1}{2}m_7 - \tfrac{1}{2}m_6,\\
+    z_3 &= \tfrac{1}{2}m_2 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_6 - \tfrac{1}{2}m_7\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Each of the eight products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $x = x_0 + x_1i + x_2j + x_3k$ and $y = y_0 + y_1i + y_2j + y_3k$. The
+      algorithm forms $m_1 \coloneqq (x_0 - x_1 - x_2 - x_3)(y_2 - y_3)$, $m_2 \coloneqq
+      (x_0 - x_1 + x_2 + x_3)(y_2 + y_3)$, $m_3 \coloneqq (x_0 + x_1 - x_2 + x_3)(y_0
+      + y_1)$, $m_4 \coloneqq (x_0 + x_1 + x_2 - x_3)(y_0 - y_1)$, $m_5 \coloneqq
+      (x_0 - x_1 - x_2 + x_3)(y_0 + y_2)$, $m_6 \coloneqq (x_0 - x_1 + x_2 - x_3)(y_1
+      + y_3)$, $m_7 \coloneqq (x_0 + x_1 - x_2 - x_3)(y_0 - y_2)$, and $m_8 \coloneqq
+      (x_0 + x_1 + x_2 + x_3)(y_1 - y_3)$. The coordinates of $xy$ are $(-m_2 +
+      m_4 + m_5 + m_6)/2$, $(m_1 + m_3 - m_5 + m_6)/2$, $(m_2 + m_4 - m_7 + m_8)/2$,
+      and $(-m_1 + m_3 - m_7 - m_8)/2$. The first four products use the forms $y_0
+      \pm y_1$ and $y_2 \pm y_3$, the last four use $y_0 \pm y_2$ and $y_1 \pm y_3$,
+      and each group comes from one of two orthogonal frames of signed coordinate
+      combinations.
+  - role: original-source
+    citation:
+      reference: P000519
+      locator: "Theorem 10.1, pp. 25-26"

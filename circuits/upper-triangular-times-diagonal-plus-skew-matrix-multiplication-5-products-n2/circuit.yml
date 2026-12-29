@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C009921
+name: >-
+  Upper triangular times diagonal-plus-skew matrix multiplication with five products
+  for n = 2
+slug: >-
+  upper-triangular-times-diagonal-plus-skew-matrix-multiplication-5-products-n2
+summary: Five products and twelve gates.
+algorithm: A009105
+file: >-
+  upper-triangular-times-diagonal-plus-skew-matrix-multiplication-5-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 2
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Five lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Three lines combine two terms, one gate each, three lines combine three terms,
+      two gates each, and one line combines four terms, three gates. Every weight
+      is among $\pm 1$, $\pm 2$, and $\pm 1/2$. Changing the sign of an output is
+      free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: The five products and the twelve gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      The five products and the twelve additions and subtractions, together with
+      six multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000150
+      locator: Sections 5-7 and supplementary scheme uw-222-rank5-rec-2-1-0-q.txt
+  - role: construction
+    derivation: >-
+      The seven gates before the products form the linear forms of the decomposition,
+      and the five gates after them combine the five products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C009921.lean
+      declaration: Circuits.C009921.correct

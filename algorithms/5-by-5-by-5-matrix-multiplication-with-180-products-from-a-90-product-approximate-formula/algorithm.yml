@@ -1,0 +1,239 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A009732
+name: >-
+  5 by 5 by 5 matrix multiplication with 180 products from a 90-product approximate
+  formula
+slug: >-
+  5-by-5-by-5-matrix-multiplication-with-180-products-from-a-90-product-approximate-formula
+summary: >-
+  Computes the product of two $5 \times 5$ matrices over a commutative ring in which
+  2 is invertible with 180 products, by averaging a 90-product formula at $\lambda
+  = 1$ and $\lambda = -1$.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 5
+  n: 5
+  p: 5
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Let $A$ and $B$ be $5 \times 5$ matrices over a commutative ring and let $\lambda$
+    be a parameter. For the row pairs $(i, h) = (1, 2)$, $(3, 4)$, and $(5, 5)$,
+    the formula uses the products $(A_{ik} + \lambda B_{jk})(A_{hj} + \lambda B_{kj})$,
+    only those with $j \le k$ for the last row, and the row corrections $\bigl(\sum_k
+    (A_{ik} + \lambda B_{jk})\bigr)A_{hj}$, 90 products in all. After division by
+    $\lambda$ their combination equals $AB$ plus $\lambda$ times an error whose
+    $(i, j)$ entry $\sum_k B_{jk}B_{kj}$ does not depend on $i$. Averaging the values
+    at $\lambda = 1$ and $\lambda = -1$ removes the error and gives the exact product
+    with 180 products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq y_0\,x_5,\\
+    m_2 &\coloneqq x_1\,y_5,\\
+    m_3 &\coloneqq y_1\,x_5,\\
+    m_4 &\coloneqq x_2\,y_{10},\\
+    m_5 &\coloneqq y_2\,x_5,\\
+    m_6 &\coloneqq x_3\,y_{15},\\
+    m_7 &\coloneqq y_3\,x_5,\\
+    m_8 &\coloneqq x_4\,y_{20},\\
+    m_9 &\coloneqq y_4\,x_5,\\
+    m_{10} &\coloneqq x_0\,y_1,\\
+    m_{11} &\coloneqq y_5\,x_6,\\
+    m_{12} &\coloneqq x_1\,y_6,\\
+    m_{13} &\coloneqq y_6\,x_6,\\
+    m_{14} &\coloneqq x_2\,y_{11},\\
+    m_{15} &\coloneqq y_7\,x_6,\\
+    m_{16} &\coloneqq x_3\,y_{16},\\
+    m_{17} &\coloneqq y_8\,x_6,\\
+    m_{18} &\coloneqq x_4\,y_{21},\\
+    m_{19} &\coloneqq y_9\,x_6,\\
+    m_{20} &\coloneqq x_0\,y_2,\\
+    m_{21} &\coloneqq y_{10}\,x_7,\\
+    m_{22} &\coloneqq x_1\,y_7,\\
+    m_{23} &\coloneqq y_{11}\,x_7,\\
+    m_{24} &\coloneqq x_2\,y_{12},\\
+    m_{25} &\coloneqq y_{12}\,x_7,\\
+    m_{26} &\coloneqq x_3\,y_{17},\\
+    m_{27} &\coloneqq y_{13}\,x_7,\\
+    m_{28} &\coloneqq x_4\,y_{22},\\
+    m_{29} &\coloneqq y_{14}\,x_7,\\
+    m_{30} &\coloneqq x_0\,y_3,\\
+    m_{31} &\coloneqq y_{15}\,x_8,\\
+    m_{32} &\coloneqq x_1\,y_8,\\
+    m_{33} &\coloneqq y_{16}\,x_8,\\
+    m_{34} &\coloneqq x_2\,y_{13},\\
+    m_{35} &\coloneqq y_{17}\,x_8,\\
+    m_{36} &\coloneqq x_3\,y_{18},\\
+    m_{37} &\coloneqq y_{18}\,x_8,\\
+    m_{38} &\coloneqq x_4\,y_{23},\\
+    m_{39} &\coloneqq y_{19}\,x_8,\\
+    m_{40} &\coloneqq x_0\,y_4,\\
+    m_{41} &\coloneqq y_{20}\,x_9,\\
+    m_{42} &\coloneqq x_1\,y_9,\\
+    m_{43} &\coloneqq y_{21}\,x_9,\\
+    m_{44} &\coloneqq x_2\,y_{14},\\
+    m_{45} &\coloneqq y_{22}\,x_9,\\
+    m_{46} &\coloneqq x_3\,y_{19},\\
+    m_{47} &\coloneqq y_{23}\,x_9,\\
+    m_{48} &\coloneqq x_4\,y_{24},\\
+    m_{49} &\coloneqq y_{24}\,x_9,\\
+    m_{50} &\coloneqq (y_0 + y_1 + y_2 + y_3 + y_4)x_5,\\
+    m_{51} &\coloneqq (y_5 + y_6 + y_7 + y_8 + y_9)x_6,\\
+    m_{52} &\coloneqq (y_{10} + y_{11} + y_{12} + y_{13} + y_{14})x_7,\\
+    m_{53} &\coloneqq (y_{15} + y_{16} + y_{17} + y_{18} + y_{19})x_8,\\
+    m_{54} &\coloneqq (y_{20} + y_{21} + y_{22} + y_{23} + y_{24})x_9,\\
+    m_{55} &\coloneqq (y_0 + y_1 + y_2 + y_3 + y_4)x_0,\\
+    m_{56} &\coloneqq (y_5 + y_6 + y_7 + y_8 + y_9)x_1,\\
+    m_{57} &\coloneqq (y_{10} + y_{11} + y_{12} + y_{13} + y_{14})x_2,\\
+    m_{58} &\coloneqq (y_{15} + y_{16} + y_{17} + y_{18} + y_{19})x_3,\\
+    m_{59} &\coloneqq (y_{20} + y_{21} + y_{22} + y_{23} + y_{24})x_4,\\
+    m_{60} &\coloneqq x_{10}\,y_0,\\
+    m_{61} &\coloneqq y_0\,x_{15},\\
+    m_{62} &\coloneqq x_{11}\,y_5,\\
+    m_{63} &\coloneqq y_1\,x_{15},\\
+    m_{64} &\coloneqq x_{12}\,y_{10},\\
+    m_{65} &\coloneqq y_2\,x_{15},\\
+    m_{66} &\coloneqq x_{13}\,y_{15},\\
+    m_{67} &\coloneqq y_3\,x_{15},\\
+    m_{68} &\coloneqq x_{14}\,y_{20},\\
+    m_{69} &\coloneqq y_4\,x_{15},\\
+    m_{70} &\coloneqq x_{10}\,y_1,\\
+    m_{71} &\coloneqq y_5\,x_{16},\\
+    m_{72} &\coloneqq x_{11}\,y_6,\\
+    m_{73} &\coloneqq y_6\,x_{16},\\
+    m_{74} &\coloneqq x_{12}\,y_{11},\\
+    m_{75} &\coloneqq y_7\,x_{16},\\
+    m_{76} &\coloneqq x_{13}\,y_{16},\\
+    m_{77} &\coloneqq y_8\,x_{16},\\
+    m_{78} &\coloneqq x_{14}\,y_{21},\\
+    m_{79} &\coloneqq y_9\,x_{16},\\
+    m_{80} &\coloneqq x_{10}\,y_2,\\
+    m_{81} &\coloneqq y_{10}\,x_{17},\\
+    m_{82} &\coloneqq x_{11}\,y_7,\\
+    m_{83} &\coloneqq y_{11}\,x_{17},\\
+    m_{84} &\coloneqq x_{12}\,y_{12},\\
+    m_{85} &\coloneqq y_{12}\,x_{17},\\
+    m_{86} &\coloneqq x_{13}\,y_{17},\\
+    m_{87} &\coloneqq y_{13}\,x_{17},\\
+    m_{88} &\coloneqq x_{14}\,y_{22},\\
+    m_{89} &\coloneqq y_{14}\,x_{17},\\
+    m_{90} &\coloneqq x_{10}\,y_3,\\
+    m_{91} &\coloneqq y_{15}\,x_{18},\\
+    m_{92} &\coloneqq x_{11}\,y_8,\\
+    m_{93} &\coloneqq y_{16}\,x_{18},\\
+    m_{94} &\coloneqq x_{12}\,y_{13},\\
+    m_{95} &\coloneqq y_{17}\,x_{18},\\
+    m_{96} &\coloneqq x_{13}\,y_{18},\\
+    m_{97} &\coloneqq y_{18}\,x_{18},\\
+    m_{98} &\coloneqq x_{14}\,y_{23},\\
+    m_{99} &\coloneqq y_{19}\,x_{18},\\
+    m_{100} &\coloneqq x_{10}\,y_4,\\
+    m_{101} &\coloneqq y_{20}\,x_{19},\\
+    m_{102} &\coloneqq x_{11}\,y_9,\\
+    m_{103} &\coloneqq y_{21}\,x_{19},\\
+    m_{104} &\coloneqq x_{12}\,y_{14},\\
+    m_{105} &\coloneqq y_{22}\,x_{19},\\
+    m_{106} &\coloneqq x_{13}\,y_{19},\\
+    m_{107} &\coloneqq y_{23}\,x_{19},\\
+    m_{108} &\coloneqq x_{14}\,y_{24},\\
+    m_{109} &\coloneqq y_{24}\,x_{19},\\
+    m_{110} &\coloneqq (y_0 + y_1 + y_2 + y_3 + y_4)x_{15},\\
+    m_{111} &\coloneqq (y_5 + y_6 + y_7 + y_8 + y_9)x_{16},\\
+    m_{112} &\coloneqq (y_{10} + y_{11} + y_{12} + y_{13} + y_{14})x_{17},\\
+    m_{113} &\coloneqq (y_{15} + y_{16} + y_{17} + y_{18} + y_{19})x_{18},\\
+    m_{114} &\coloneqq (y_{20} + y_{21} + y_{22} + y_{23} + y_{24})x_{19},\\
+    m_{115} &\coloneqq (y_0 + y_1 + y_2 + y_3 + y_4)x_{10},\\
+    m_{116} &\coloneqq (y_5 + y_6 + y_7 + y_8 + y_9)x_{11},\\
+    m_{117} &\coloneqq (y_{10} + y_{11} + y_{12} + y_{13} + y_{14})x_{12},\\
+    m_{118} &\coloneqq (y_{15} + y_{16} + y_{17} + y_{18} + y_{19})x_{13},\\
+    m_{119} &\coloneqq (y_{20} + y_{21} + y_{22} + y_{23} + y_{24})x_{14},\\
+    m_{120} &\coloneqq x_{20}\,y_0,\\
+    m_{121} &\coloneqq y_0\,x_{20},\\
+    m_{122} &\coloneqq x_{21}\,y_5,\\
+    m_{123} &\coloneqq y_1\,x_{20},\\
+    m_{124} &\coloneqq x_{22}\,y_{10},\\
+    m_{125} &\coloneqq y_2\,x_{20},\\
+    m_{126} &\coloneqq x_{23}\,y_{15},\\
+    m_{127} &\coloneqq y_3\,x_{20},\\
+    m_{128} &\coloneqq x_{24}\,y_{20},\\
+    m_{129} &\coloneqq y_4\,x_{20},\\
+    m_{130} &\coloneqq x_{21}\,y_6,\\
+    m_{131} &\coloneqq y_6\,x_{21},\\
+    m_{132} &\coloneqq x_{22}\,y_{11},\\
+    m_{133} &\coloneqq y_7\,x_{21},\\
+    m_{134} &\coloneqq x_{23}\,y_{16},\\
+    m_{135} &\coloneqq y_8\,x_{21},\\
+    m_{136} &\coloneqq x_{24}\,y_{21},\\
+    m_{137} &\coloneqq y_9\,x_{21},\\
+    m_{138} &\coloneqq x_{22}\,y_{12},\\
+    m_{139} &\coloneqq y_{12}\,x_{22},\\
+    m_{140} &\coloneqq x_{23}\,y_{17},\\
+    m_{141} &\coloneqq y_{13}\,x_{22},\\
+    m_{142} &\coloneqq x_{24}\,y_{22},\\
+    m_{143} &\coloneqq y_{14}\,x_{22},\\
+    m_{144} &\coloneqq x_{23}\,y_{18},\\
+    m_{145} &\coloneqq y_{18}\,x_{23},\\
+    m_{146} &\coloneqq x_{24}\,y_{23},\\
+    m_{147} &\coloneqq y_{19}\,x_{23},\\
+    m_{148} &\coloneqq x_{24}\,y_{24},\\
+    m_{149} &\coloneqq y_{24}\,x_{24},\\
+    m_{150} &\coloneqq (y_0 + y_1 + y_2 + y_3 + y_4)x_{20},\\
+    m_{151} &\coloneqq (y_5 + y_6 + y_7 + y_8 + y_9)x_{21},\\
+    m_{152} &\coloneqq (y_{10} + y_{11} + y_{12} + y_{13} + y_{14})x_{22},\\
+    m_{153} &\coloneqq (y_{15} + y_{16} + y_{17} + y_{18} + y_{19})x_{23},\\
+    m_{154} &\coloneqq (y_{20} + y_{21} + y_{22} + y_{23} + y_{24})x_{24},\\
+    z_0 &= m_0 + m_1 + m_2 + m_3 + m_4 + m_5 + m_6 + m_7 + m_8 + m_9 - m_{50},\\
+    z_1 &= m_{10} + m_{11} + m_{12} + m_{13} + m_{14} + m_{15} + m_{16} + m_{17} + m_{18} + m_{19} - m_{51},\\
+    z_2 &= m_{20} + m_{21} + m_{22} + m_{23} + m_{24} + m_{25} + m_{26} + m_{27} + m_{28} + m_{29} - m_{52},\\
+    z_3 &= m_{30} + m_{31} + m_{32} + m_{33} + m_{34} + m_{35} + m_{36} + m_{37} + m_{38} + m_{39} - m_{53},\\
+    z_4 &= m_{40} + m_{41} + m_{42} + m_{43} + m_{44} + m_{45} + m_{46} + m_{47} + m_{48} + m_{49} - m_{54},\\
+    z_5 &= m_0 + m_1 + m_{10} + m_{11} + m_{20} + m_{21} + m_{30} + m_{31} + m_{40} + m_{41} - m_{55},\\
+    z_6 &= m_2 + m_3 + m_{12} + m_{13} + m_{22} + m_{23} + m_{32} + m_{33} + m_{42} + m_{43} - m_{56},\\
+    z_7 &= m_4 + m_5 + m_{14} + m_{15} + m_{24} + m_{25} + m_{34} + m_{35} + m_{44} + m_{45} - m_{57},\\
+    z_8 &= m_6 + m_7 + m_{16} + m_{17} + m_{26} + m_{27} + m_{36} + m_{37} + m_{46} + m_{47} - m_{58},\\
+    z_9 &= m_8 + m_9 + m_{18} + m_{19} + m_{28} + m_{29} + m_{38} + m_{39} + m_{48} + m_{49} - m_{59},\\
+    z_{10} &= m_{60} + m_{61} + m_{62} + m_{63} + m_{64} + m_{65} + m_{66} + m_{67} + m_{68} + m_{69} - m_{110},\\
+    z_{11} &= m_{70} + m_{71} + m_{72} + m_{73} + m_{74} + m_{75} + m_{76} + m_{77} + m_{78} + m_{79} - m_{111},\\
+    z_{12} &= m_{80} + m_{81} + m_{82} + m_{83} + m_{84} + m_{85} + m_{86} + m_{87} + m_{88} + m_{89} - m_{112},\\
+    z_{13} &= m_{90} + m_{91} + m_{92} + m_{93} + m_{94} + m_{95} + m_{96} + m_{97} + m_{98} + m_{99} - m_{113},\\
+    z_{14} &= m_{100} + m_{101} + m_{102} + m_{103} + m_{104} + m_{105} + m_{106} + m_{107} + m_{108} + m_{109} - m_{114},\\
+    z_{15} &= m_{60} + m_{61} + m_{70} + m_{71} + m_{80} + m_{81} + m_{90} + m_{91} + m_{100} + m_{101} - m_{115},\\
+    z_{16} &= m_{62} + m_{63} + m_{72} + m_{73} + m_{82} + m_{83} + m_{92} + m_{93} + m_{102} + m_{103} - m_{116},\\
+    z_{17} &= m_{64} + m_{65} + m_{74} + m_{75} + m_{84} + m_{85} + m_{94} + m_{95} + m_{104} + m_{105} - m_{117},\\
+    z_{18} &= m_{66} + m_{67} + m_{76} + m_{77} + m_{86} + m_{87} + m_{96} + m_{97} + m_{106} + m_{107} - m_{118},\\
+    z_{19} &= m_{68} + m_{69} + m_{78} + m_{79} + m_{88} + m_{89} + m_{98} + m_{99} + m_{108} + m_{109} - m_{119},\\
+    z_{20} &= m_{120} + m_{121} + m_{122} + m_{123} + m_{124} + m_{125} + m_{126} + m_{127} + m_{128} + m_{129} - m_{150},\\
+    z_{21} &= m_{122} + m_{123} + m_{130} + m_{131} + m_{132} + m_{133} + m_{134} + m_{135} + m_{136} + m_{137} - m_{151},\\
+    z_{22} &= m_{124} + m_{125} + m_{132} + m_{133} + m_{138} + m_{139} + m_{140} + m_{141} + m_{142} + m_{143} - m_{152},\\
+    z_{23} &= m_{126} + m_{127} + m_{134} + m_{135} + m_{140} + m_{141} + m_{144} + m_{145} + m_{146} + m_{147} - m_{153},\\
+    z_{24} &= m_{128} + m_{129} + m_{136} + m_{137} + m_{142} + m_{143} + m_{146} + m_{147} + m_{148} + m_{149} - m_{154}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 155
+    derivation: >-
+      Each of the 155 products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $A$ and $B$ be $5 \times 5$ matrices over a commutative ring and let $\lambda$
+      be a parameter. For the row pairs $(i, h) = (1, 2)$, $(3, 4)$, and $(5, 5)$,
+      the formula uses the products $(A_{ik} + \lambda B_{jk})(A_{hj} + \lambda
+      B_{kj})$, only those with $j \le k$ for the last row, and the row corrections
+      $\bigl(\sum_k (A_{ik} + \lambda B_{jk})\bigr)A_{hj}$, 90 products in all.
+      After division by $\lambda$ their combination equals $AB$ plus $\lambda$ times
+      an error whose $(i, j)$ entry $\sum_k B_{jk}B_{kj}$ does not depend on $i$.
+      Averaging the values at $\lambda = 1$ and $\lambda = -1$ removes the error
+      and gives the exact product with 180 products.
+  - role: original-source
+    citation:
+      reference: P002032
+      locator: "Theorem 9, p. 11"

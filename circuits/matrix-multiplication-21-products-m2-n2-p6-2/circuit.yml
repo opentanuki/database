@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010430
+name: Matrix multiplication with 21 products for m = 2, n = 2, p = 6
+slug: matrix-multiplication-21-products-m2-n2-p6-2
+summary: In all 21 products and 54 gates.
+algorithm: A009598
+file: matrix-multiplication-21-products-m2-n2-p6-2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 2
+  n: 2
+  p: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Each of the 21 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 54
+    derivation: >-
+      36 lines combine two terms, one gate each, and six lines combine four terms,
+      three gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 75
+    derivation: The 21 products and the 54 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 75
+    derivation: >-
+      The 21 products and the 54 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000573
+      locator: Data availability, supplementary size 2,2,6
+  - role: construction
+    derivation: >-
+      The 30 gates before the products form the linear forms of the decomposition,
+      and the 24 gates after them combine the 21 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010430.lean
+      declaration: Circuits.C010430.correct

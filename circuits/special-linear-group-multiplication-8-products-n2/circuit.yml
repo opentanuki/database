@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012203
+name: Direct multiplication in the special linear group of two-by-two matrices
+slug: special-linear-group-multiplication-8-products-n2
+summary: Compute four dot products of length two in row-major order.
+algorithm: A011324
+file: special-linear-group-multiplication-8-products-n2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 2
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: Eight lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 12
+    derivation: The eight products and the four gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      The eight products and the four additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the two rows of the first matrix and the two columns of the second matrix.
+      Each row and column pair gives one entry of the product, and the determinant
+      of that product is one. Each product multiplies a coordinate of each input,
+      and the four gates after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012203.lean
+      declaration: Circuits.C012203.correct

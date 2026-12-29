@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011842
+name: Polynomial multiplication with 96 products for m = 11, n = 11
+slug: polynomial-multiplication-96-products-m11-n11
+summary: In all 96 products and 104 gates.
+algorithm: A010971
+file: polynomial-multiplication-96-products-m11-n11.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 11
+  n: 11
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      Each of the 96 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 104
+    derivation: The 54 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 200
+    derivation: The 96 products and the 104 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 200
+    derivation: >-
+      The 96 products and the 104 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002624
+      locator: Section 6.1, pp. 13-15
+  - role: construction
+    derivation: >-
+      The ten gates before the products form the linear forms of the decomposition,
+      and the 94 gates after them combine the 96 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011842.lean
+      declaration: Circuits.C011842.correct

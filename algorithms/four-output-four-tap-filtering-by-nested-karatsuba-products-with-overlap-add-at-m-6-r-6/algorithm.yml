@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A010592
+name: >-
+  Four-output four-tap filtering by nested Karatsuba products with overlap-add at
+  m = 6, r = 6
+slug: >-
+  four-output-four-tap-filtering-by-nested-karatsuba-products-with-overlap-add-at-m-6-r-6
+summary: >-
+  Computes four outputs of a four-tap filter with 9 multiplications and no multiplications
+  by constants.
+map: M001276
+tags: [bilinear-complexity]
+parameters:
+  m: 6
+  r: 6
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: R, predicate: invertible, value: 3}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the tap
+    polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+    and here both factors have four coefficients. Splitting each index into a high
+    and a low binary digit turns each factor into a polynomial of degree one in
+    each of two variables, and Karatsuba's evaluation at $0$, $1$, and $\infty$
+    along both axes multiplies them with $3 \cdot 3 = 9$ products. Adding the bivariate
+    coefficient $(i,j)$ into position $2i+j$ reassembles the product by overlap-add,
+    and transposing the sample-side transform with this reassembly gives the filter.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + \tfrac{1}{2}y_4 + y_5 - \tfrac{1}{2}y_1 - y_2 - \tfrac{1}{2}y_3 - \tfrac{1}{2}y_6),\\
+    m_1 &\coloneqq (x_0 + x_1 + x_2)(y_1 + \tfrac{1}{2}y_2 + \tfrac{1}{2}y_6 - \tfrac{1}{2}y_3 - y_4 - \tfrac{1}{2}y_5),\\
+    m_2 &\coloneqq (x_0 + x_2 - x_1)(\tfrac{1}{2}y_2 + \tfrac{1}{3}y_4 + \tfrac{1}{6}y_6 - \tfrac{1}{3}y_1 - \tfrac{1}{6}y_3 - \tfrac{1}{2}y_5),\\
+    m_3 &\coloneqq (x_0 + 2x_1 + 4x_2)(\tfrac{1}{6}y_3 + \tfrac{1}{6}y_4 - \tfrac{1}{6}y_1 - \tfrac{1}{6}y_6),\\
+    m_4 &\coloneqq x_2(2y_1 + y_5 + 2y_6 - y_2 - 2y_3 - y_4 - y_7),\\
+    m_5 &\coloneqq (x_0 + x_3)(y_3 + \tfrac{1}{2}y_6 - \tfrac{1}{2}y_4 - y_5),\\
+    m_6 &\coloneqq (x_0 + x_1 + x_2 + x_3 + x_4 + x_5)(y_4 + \tfrac{1}{2}y_5 - \tfrac{1}{2}y_6),\\
+    m_7 &\coloneqq (x_0 + x_2 + x_3 + x_5 - x_1 - x_4)(\tfrac{1}{2}y_5 - \tfrac{1}{3}y_4 - \tfrac{1}{6}y_6),\\
+    m_8 &\coloneqq (x_0 + 2x_1 + 4x_2 + x_3 + 2x_4 + 4x_5)(\tfrac{1}{6}y_6 - \tfrac{1}{6}y_4),\\
+    m_9 &\coloneqq (x_2 + x_5)(2y_4 + y_7 - y_5 - 2y_6),\\
+    m_{10} &\coloneqq x_3(\tfrac{1}{2}y_4 + y_5 + \tfrac{1}{2}y_6 + \tfrac{1}{2}y_9 - y_3 - \tfrac{1}{2}y_7 - y_8),\\
+    m_{11} &\coloneqq (x_3 + x_4 + x_5)(\tfrac{1}{2}y_6 + y_7 + \tfrac{1}{2}y_8 - y_4 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_9),\\
+    m_{12} &\coloneqq (x_3 + x_5 - x_4)(\tfrac{1}{3}y_4 + \tfrac{1}{6}y_6 + \tfrac{1}{2}y_8 - \tfrac{1}{2}y_5 - \tfrac{1}{3}y_7 - \tfrac{1}{6}y_9),\\
+    m_{13} &\coloneqq (x_3 + 2x_4 + 4x_5)(\tfrac{1}{6}y_4 + \tfrac{1}{6}y_9 - \tfrac{1}{6}y_6 - \tfrac{1}{6}y_7),\\
+    m_{14} &\coloneqq x_5(y_5 + 2y_6 + y_7 + y_{10} - 2y_4 - y_8 - 2y_9),\\
+    z_0 &= m_0 + m_1 + m_2 + m_3 + m_5 + m_6 + m_7 + m_8,\\
+    z_1 &= m_1 + 2m_3 + m_6 + 2m_8 - m_2 - m_7,\\
+    z_2 &= m_1 + m_2 + 4m_3 + m_4 + m_6 + m_7 + 4m_8 + m_9,\\
+    z_3 &= m_5 + m_6 + m_7 + m_8 + m_{10} + m_{11} + m_{12} + m_{13},\\
+    z_4 &= m_6 + 2m_8 + m_{11} + 2m_{13} - m_7 - m_{12},\\
+    z_5 &= m_6 + m_7 + 4m_8 + m_9 + m_{11} + m_{12} + 4m_{13} + m_{14}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      Each of the fifteen products multiplies a linear form in the first input by
+      a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      The outputs $y_i = \sum_k g_kd_{i+k}$ are the transpose of multiplying the
+      tap polynomial $g(t) \coloneqq \sum_k g_kt^k$ by a polynomial with $m$ coefficients,
+      and here both factors have four coefficients. Splitting each index into a
+      high and a low binary digit turns each factor into a polynomial of degree
+      one in each of two variables, and Karatsuba's evaluation at $0$, $1$, and
+      $\infty$ along both axes multiplies them with $3 \cdot 3 = 9$ products. Adding
+      the bivariate coefficient $(i,j)$ into position $2i+j$ reassembles the product
+      by overlap-add, and transposing the sample-side transform with this reassembly
+      gives the filter.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Theorem 7.1, equations (7.4)-(7.5), Table 5"

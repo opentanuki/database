@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A008933
+name: >-
+  Winograd polynomial multiplication by the Chinese remainder theorem with a quadratic
+  modulus
+slug: >-
+  winograd-polynomial-multiplication-by-the-chinese-remainder-theorem-with-a-quadratic-modulus
+summary: >-
+  Multiplies two polynomials by reducing them modulo coprime factors, including
+  $x^2 + 1$, multiplying the residues, and recombining them.
+map: M000020
+tags: [bilinear-complexity]
+parameters:
+  m: 3
+  n: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Choose pairwise coprime monic factors whose product $M$ has degree $m + n -
+    1$, starting with $x^2 + 1$ and $x$ and continuing with linear factors at $\pm
+    1, \pm 2, \pm 1/2, \ldots$. The algorithm reduces both inputs modulo each factor,
+    multiplies the residues by interpolation, reduces each product again, and recombines
+    the residues with the idempotents of the Chinese remainder theorem modulo $M$.
+    For two quadratics the factors are $x$, $x - 1$, $x + 1$, and $x^2 + 1$: the
+    first three give $u_0v_0$, $u(1)v(1)$, and $u(-1)v(-1)$, and modulo $x^2 + 1$
+    the residues $(u_0 - u_2) + u_1x$ and $(v_0 - v_2) + v_1x$ are multiplied with
+    the three products $(u_0 - u_2)(v_0 - v_2)$, $u_1v_1$, and $(u_0 + u_1 - u_2)(v_0
+    + v_1 - v_2)$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_0 - x_2)(y_0 - y_2),\\
+    m_1 &\coloneqq (x_0 + x_1 - x_2)(y_0 + y_1 - y_2),\\
+    m_2 &\coloneqq x_1\,y_1,\\
+    m_3 &\coloneqq x_0\,y_0,\\
+    m_4 &\coloneqq (x_0 + x_2 - x_1)(y_0 + y_2 - y_1),\\
+    m_5 &\coloneqq (x_0 + x_1 + x_2)(y_0 + y_1 + y_2),\\
+    z_0 &= m_3,\\
+    z_1 &= \tfrac{1}{2}m_1 + \tfrac{1}{4}m_5 - \tfrac{1}{2}m_0 - \tfrac{1}{2}m_2 - \tfrac{1}{4}m_4,\\
+    z_2 &= \tfrac{1}{2}m_2 + \tfrac{1}{4}m_4 + \tfrac{1}{4}m_5 - \tfrac{1}{2}m_0,\\
+    z_3 &= \tfrac{1}{2}m_0 + \tfrac{1}{2}m_2 + \tfrac{1}{4}m_5 - \tfrac{1}{2}m_1 - \tfrac{1}{4}m_4,\\
+    z_4 &= \tfrac{1}{2}m_0 + \tfrac{1}{4}m_4 + \tfrac{1}{4}m_5 - \tfrac{1}{2}m_2 - m_3\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Each of the six products multiplies a linear form in the first input by a
+      linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      Choose pairwise coprime monic factors whose product $M$ has degree $m + n
+      - 1$, starting with $x^2 + 1$ and $x$ and continuing with linear factors at
+      $\pm 1, \pm 2, \pm 1/2, \ldots$. The algorithm reduces both inputs modulo
+      each factor, multiplies the residues by interpolation, reduces each product
+      again, and recombines the residues with the idempotents of the Chinese remainder
+      theorem modulo $M$. For two quadratics the factors are $x$, $x - 1$, $x +
+      1$, and $x^2 + 1$: the first three give $u_0v_0$, $u(1)v(1)$, and $u(-1)v(-1)$,
+      and modulo $x^2 + 1$ the residues $(u_0 - u_2) + u_1x$ and $(v_0 - v_2) +
+      v_1x$ are multiplied with the three products $(u_0 - u_2)(v_0 - v_2)$, $u_1v_1$,
+      and $(u_0 + u_1 - u_2)(v_0 + v_1 - v_2)$.
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: "Theorem 5.2, equations (5.1)-(5.6), Table 4"

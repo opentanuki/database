@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010924
+name: Polynomial multiplication with 27 products for m = 8, n = 8
+slug: polynomial-multiplication-27-products-m8-n8-3
+summary: In all 27 products and 104 gates.
+algorithm: A010050
+file: polynomial-multiplication-27-products-m8-n8-3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 8
+  n: 8
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 27
+    derivation: >-
+      Each of the 27 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 104
+    derivation: >-
+      50 lines combine two terms, one gate each, and 27 lines combine three terms,
+      two gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 131
+    derivation: The 27 products and the 104 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 131
+    derivation: >-
+      The 27 products and the 104 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002014
+      locator: Theorem 7.1, equations (7.4)-(7.5), Claim 8.1 and Table 5
+  - role: construction
+    derivation: >-
+      The 38 gates before the products form the linear forms of the decomposition,
+      and the 66 gates after them combine the 27 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010924.lean
+      declaration: Circuits.C010924.correct

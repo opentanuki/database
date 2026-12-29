@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011422
+name: Finite impulse response filtering with sixteen products for m = 4, r = 5
+slug: finite-impulse-response-filtering-16-products-m4-r5
+summary: Sixteen products and 50 gates.
+algorithm: A010561
+file: finite-impulse-response-filtering-16-products-m4-r5.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  r: 5
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 50
+    derivation: 50 lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 66
+    derivation: The sixteen products and the 50 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 66
+    derivation: >-
+      The sixteen products and the 50 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002160
+      locator: Section 4.2, Figures 3-4 and Proposition 3, pp. 40-41
+  - role: construction
+    derivation: >-
+      The 31 gates before the products form the linear forms of the decomposition,
+      and the nineteen gates after them combine the sixteen products into the output
+      coordinates. Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011422.lean
+      declaration: Circuits.C011422.correct

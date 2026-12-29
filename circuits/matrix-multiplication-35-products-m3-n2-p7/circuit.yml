@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C011929
+name: Matrix multiplication with 35 products for m = 3, n = 2, p = 7
+slug: matrix-multiplication-35-products-m3-n2-p7
+summary: In all 35 products and 174 gates.
+algorithm: A011054
+file: matrix-multiplication-35-products-m3-n2-p7.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  n: 2
+  p: 7
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 35
+    derivation: >-
+      Each of the 35 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 174
+    derivation: The 78 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 209
+    derivation: The 35 products and the 174 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 222
+    derivation: >-
+      The 35 products and the 174 additions and subtractions, together with thirteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002645
+      locator: Companion at the pinned revision, verfahren/3x2x7-r35-hk71.json
+  - role: construction
+    derivation: >-
+      The 96 gates before the products form the linear forms of the decomposition,
+      and the 78 gates after them combine the 35 products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C011929.lean
+      declaration: Circuits.C011929.correct

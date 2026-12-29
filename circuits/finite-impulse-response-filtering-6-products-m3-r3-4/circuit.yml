@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C010130
+name: Finite impulse response filtering with six products for m = 3, r = 3
+slug: finite-impulse-response-filtering-6-products-m3-r3-4
+summary: Six products and eighteen gates.
+algorithm: A009312
+file: finite-impulse-response-filtering-6-products-m3-r3-4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 3
+  r: 3
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 6
+    derivation: >-
+      Six lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Sixteen lines combine two terms, one gate each, and two lines scale a single
+      term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 24
+    derivation: The six products and the eighteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      The six products and the sixteen additions and subtractions, together with
+      two multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002118
+      locator: Section 4, equations (3) and (4), and Section 4.1, last paragraph
+  - role: construction
+    derivation: >-
+      The eleven gates before the products form the linear forms of the decomposition,
+      and the seven gates after them combine the six products into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C010130.lean
+      declaration: Circuits.C010130.correct
