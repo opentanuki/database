@@ -29,6 +29,7 @@ SUPPORTED = {
 # a claim about one ring rather than a class of rings: the ring argument of the map becomes this type
 CONCRETE = {"complex": ("ℂ", "field", "D000013"), "real": ("ℝ", "field", "D000001"),
             "rational": ("ℚ", "field", "D000015"), "integers": ("ℤ", "commutative-ring", "D000002")}
+ALIASES = {"lambda": "lam"}
 FINITE_FIELDS = {2: "D000003", 3: "D000004", 4: "D000005", 5: "D000006", 7: "D000007", 8: "D000008", 9: "D000009"}
 CLAIM_KEYS = {"map", "instance", "model", "measure", "relation", "value", "latex", "fields", "conditions",
               "statement", "family", "object", "proof", "dependencies", "tags", "notes"}
@@ -176,7 +177,7 @@ def parse_fields(fields):
     if not isinstance(fields, dict):
         raise ClaimError("fields must be a word or a mapping")
     allowed = {"ring", "characteristic", "characteristic_not", "invertible", "cardinality", "domain", "infinite",
-               "odd_finite"}
+               "odd_finite", "alg_closed"}
     unknown = set(fields) - allowed
     if unknown:
         raise ClaimError(f"fields has unknown keys {sorted(unknown)}; allowed: {sorted(allowed)}")
@@ -187,14 +188,14 @@ def parse_fields(fields):
            "characteristic_not": list(fields.get("characteristic_not") or []),
            "invertible": list(fields.get("invertible") or []), "cardinality": fields.get("cardinality"),
            "domain": fields.get("domain"), "infinite": bool(fields.get("infinite")),
-           "odd_finite": bool(fields.get("odd_finite"))}
+           "odd_finite": bool(fields.get("odd_finite")), "alg_closed": bool(fields.get("alg_closed"))}
     if out["domain"] is not None:
         if out["domain"] not in CONCRETE:
             raise ClaimError(f"fields.domain is one of {sorted(CONCRETE)}")
         if ring != CONCRETE[out["domain"]][1]:
             raise ClaimError(f"fields.domain {out['domain']} needs ring: {CONCRETE[out['domain']][1]}")
         if any(out[k] for k in ("characteristic", "characteristic_not", "invertible", "cardinality", "infinite",
-                                "odd_finite")):
+                                "odd_finite", "alg_closed")):
             raise ClaimError("a concrete domain takes no other field condition")
     if out["cardinality"] is not None and ring != "field":
         raise ClaimError("a cardinality needs ring: field")
@@ -259,12 +260,20 @@ def expected(claim, catalog):
     if ring_class == "Field" and fields["ring"] != "field":
         raise ClaimError(f"{declaration} is defined over fields, so fields.ring must be field")
     nat_names = [n for b in binders if b.bracket == "(" and b.type == "ℕ" for n in b.names]
+    scalar_names = [n for b in binders if b.bracket == "(" and b.type == ring_name for n in b.names]
+    # a catalogue parameter whose Lean argument has another name, such as lambda, a Lean keyword
+    instance = {(ALIASES.get(k, k) if k not in nat_names + scalar_names else k): v for k, v in instance.items()}
+    scalars = {}
     for k, v in instance.items():
+        if k in scalar_names and isinstance(v, int) and not isinstance(v, bool):
+            scalars[k] = v
+            continue
         if k not in nat_names:
             raise ClaimError(f"instance fixes {k}, which is not a ℕ argument of {declaration} "
                              f"(its ℕ arguments are {nat_names})")
         if not isinstance(v, int) or isinstance(v, bool) or v < 0:
             raise ClaimError(f"instance value {k}: {v!r} must be a natural number")
+    instance = {k: v for k, v in instance.items() if k not in scalars}
     free = [n for n in nat_names if n not in instance]
     # assemble the binders and the arguments of the map
     out_binders, arguments, assumptions = [], [], []
@@ -273,6 +282,8 @@ def expected(claim, catalog):
     concrete = CONCRETE[fields["domain"]][0] if fields["domain"] else None
     if fields["infinite"]:
         extra_instances.append(f"[Infinite {ring_name}]")
+    if fields["alg_closed"]:
+        extra_instances.append(f"[IsAlgClosed {ring_name}]")
     if fields["odd_finite"]:
         extra_instances.append(f"[Fintype {ring_name}]")
     if fields["characteristic"] is not None:
@@ -281,7 +292,11 @@ def expected(claim, catalog):
     if fields["cardinality"] is not None:
         extra_instances.append(f"[Fintype {ring_name}]")
     for n in fields["invertible"]:
-        extra_instances.append(f"[Invertible ({int(n)} : {ring_name})]")
+        if isinstance(n, str):
+            # an integer expression in the free parameters, cast from ℕ into the ring
+            extra_instances.append(f"[Invertible (({lean_value(n, free)} : ℕ) : {ring_name})]")
+        else:
+            extra_instances.append(f"[Invertible ({int(n)} : {ring_name})]")
     explicit_hyps = []
     if fields["cardinality"] is not None:
         explicit_hyps.append(f"(hcard : Fintype.card {ring_name} = {int(fields['cardinality'])})")
@@ -291,7 +306,15 @@ def expected(claim, catalog):
         explicit_hyps.append(f"(hodd : ringChar {ring_name} ≠ 2)")
     conditions = []
     for text in claim.get("conditions") or []:
-        m = re.fullmatch(r"\s*([A-Za-z_][\w']*)\s*(>=|>|!=)\s*(\d+)\s*", str(text))
+        congruence = re.fullmatch(r"\s*([A-Za-z_][\w']*)\s*%\s*(\d+)\s*=\s*(\d+)\s*", str(text))
+        if congruence:
+            name, modulus, residue = congruence.group(1), int(congruence.group(2)), int(congruence.group(3))
+            if name not in free:
+                raise ClaimError(f"condition {text!r} names no free ℕ argument")
+            conditions.append(f"(h_{name} : {name} % {modulus} = {residue})")
+            assumptions.append({"parameter": name, "predicate": "congruent", "value": residue, "modulus": modulus})
+            continue
+        m = re.fullmatch(r"\s*([A-Za-z_][\w']*)\s*(>=|>|!=|<=|=)\s*(-?\d+)\s*", str(text))
         if not m:
             raise ClaimError(f"condition {text!r}: write '<parameter> >= <n>', '<parameter> > <n>' or "
                              "'<parameter> != 0'")
@@ -299,13 +322,17 @@ def expected(claim, catalog):
         if name not in free and not any(name in b.names for b in binders if b.bracket == "(" and
                                         b.type == ring_name):
             raise ClaimError(f"condition {text!r} names no free argument of the map")
-        if op == "!=" and n != 0:
-            raise ClaimError("only '!= 0' is accepted")
-        lean = {">=": f"{n} ≤ {name}", ">": f"{n} < {name}", "!=": f"{name} ≠ 0"}[op]
+        if n < 0 and name in free:
+            raise ClaimError(f"condition {text!r} compares a natural number with a negative one")
+        lean = {">=": f"{n} ≤ {name}", ">": f"{n} < {name}", "!=": f"{name} ≠ {n}", "<=": f"{name} ≤ {n}",
+                "=": f"{name} = {n}"}[op]
         conditions.append(f"(h_{name} : {lean})")
         db = {">=": {"parameter": name, "predicate": "at-least", "value": n},
               ">": {"parameter": name, "predicate": "greater-than", "value": n},
-              "!=": {"parameter": name, "predicate": "nonzero"}}[op]
+              "!=": ({"parameter": name, "predicate": "nonzero"} if n == 0 else
+                     {"parameter": name, "predicate": "not-equal", "value": n}),
+              "<=": {"parameter": name, "predicate": "at-most", "value": n},
+              "=": {"parameter": name, "predicate": "equal", "value": n}}[op]
         assumptions.append(db)
     variants = [[]]
     if concrete:
@@ -346,10 +373,19 @@ def expected(claim, catalog):
             continue
         # later binders mention the ring and the ℕ arguments by name: a concrete ring and the instance's
         # numerals replace those names, as they replace the arguments of the map
+        if b.bracket == "(" and b.type == ring_name and any(n in scalars for n in b.names):
+            # a scalar fixed by the instance is a numeral of the ring
+            ring_type = concrete or ring_name
+            kept = [n for n in b.names if n not in scalars]
+            arguments.extend(f"({scalars[n]} : {ring_type})" if n in scalars else n for n in b.names)
+            if kept:
+                out_binders.append(Binder("(", kept, substitute(b.type)))
+            continue
         out_binders.append(Binder(b.bracket, b.names, substitute(b.type)))
         if b.bracket == "(":
             arguments.extend(b.names)
-    term = f"{declaration} " + " ".join(a if re.fullmatch(r"[\w'.]+", a) else f"({a})" for a in arguments)
+    term = f"{declaration} " + " ".join(a if re.fullmatch(r"[\w'.]+", a) or re.fullmatch(r"\([^()]*\)", a)
+                                        else f"({a})" for a in arguments)
     term = term.strip()
     if bilinear_products:
         term = f"OpenTanuki.bilinearPolynomials ({term})"
@@ -426,7 +462,8 @@ DOMAIN_FIELDS = {
     "D000016": {"ring": "field", "infinite": True},
     **{d: {"ring": "field", "cardinality": q} for q, d in FINITE_FIELDS.items()},
 }
-CONDITIONS = {"at-least": ">=", "greater-than": ">"}
+CONDITIONS = {"at-least": ">=", "greater-than": ">", "at-most": "<=", "not-equal": "!="}
+NATURAL_TYPES = ("positive-integer", "nonnegative-integer", "prime", "odd-prime", "integer")
 
 
 def _merge(fields, extra, rid):
@@ -449,6 +486,7 @@ def claim(record, mapping):
             raise ClaimError(f"{rid}: no generated form for the domain {record['domain']}")
         _merge(fields, DOMAIN_FIELDS[record["domain"]], rid)
     conditions = []
+    equal = {}
     for a in record.get("assumptions") or []:
         name, predicate = a.get("parameter"), a.get("predicate")
         if name == base:
@@ -465,12 +503,25 @@ def claim(record, mapping):
                 fields.setdefault("invertible", []).append(int(a["value"]))
             elif predicate == "equals-domain" and a.get("domain") in DOMAIN_FIELDS:
                 _merge(fields, DOMAIN_FIELDS[a["domain"]], rid)
+            elif predicate == "algebraically-closed":
+                fields["ring"] = "field"
+                fields["alg_closed"] = True
+            elif predicate == "invertible" and isinstance(a.get("value"), dict) and "expression" in a["value"]:
+                fields.setdefault("invertible", []).append(str(a["value"]["expression"]))
             else:
                 raise ClaimError(f"{rid}: no generated form for the assumption {a}")
         elif predicate in CONDITIONS and isinstance(a.get("value"), int):
             conditions.append(f"{name} {CONDITIONS[predicate]} {a['value']}")
         elif predicate == "nonzero":
             conditions.append(f"{name} != 0")
+        elif predicate == "equal" and isinstance(a.get("value"), int) and not isinstance(a["value"], bool):
+            # a ℕ parameter fixed by an assumption is part of the instance; a scalar one is a hypothesis
+            if (mapping.get("parameters") or {}).get(name, {}).get("type") in NATURAL_TYPES:
+                equal[name] = a["value"]
+            else:
+                conditions.append(f"{name} = {a['value']}")
+        elif predicate == "congruent" and isinstance(a.get("value"), int) and isinstance(a.get("modulus"), int):
+            conditions.append(f"{name} % {a['modulus']} = {a['value']}")
         else:
             raise ClaimError(f"{rid}: no generated form for the assumption {a}")
     value = record.get("value")
@@ -483,7 +534,7 @@ def claim(record, mapping):
             claim["latex"] = value["latex"]
     else:
         claim["value"] = value
-    params = record.get("parameters") or {}
+    params = {**equal, **(record.get("parameters") or {})}
     bad = {k: v for k, v in params.items() if not (isinstance(v, int) and not isinstance(v, bool))}
     if bad:
         raise ClaimError(f"{rid}: the instance fixes non-numeral parameters {bad}")
