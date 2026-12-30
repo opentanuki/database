@@ -32,10 +32,14 @@ import yaml
 
 from .catalogue import ROOT, validate
 from .publication import passed_targets
+from . import statements
 from .release_audit_cache import AXIOMS as ALLOWED_AXIOMS
 from .release_audit_cache import AuditCache, ProofInputs, REVISION, git_blobs, verification_checks
 
 LEAN_REFERENCE = "P000500"
+# the source of a file of lean-proofs at the run's commit, or None; run_release sets it
+LEAN_SOURCE = None
+ADOPTED = re.compile(r"results/([A-Za-z0-9]+)/(R\d{6,})/Main\.lean")
 IDENTIFIER = re.compile(r"[^\W\d][\w'₀-₉]*(?:\.[^\W\d][\w'₀-₉]*)*", re.UNICODE)
 RECORD_ID = re.compile(r"[A-Z]+\d{6,}")
 AXIOMS = re.compile(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)")
@@ -639,8 +643,51 @@ def audit(checkout, wrapper, requests, env, timeout, built=False, checkpoint=Non
             | audit(checkout, wrapper, dict(entries[middle:]), env, timeout, built, checkpoint))
 
 
+class _Maps:
+    def __init__(self, by_id):
+        self.by_id = by_id
+
+    def map_record(self, key):
+        return self.by_id[key]
+
+
+def canonical_scope(record, citation, by_id):
+    """Full coverage when the cited theorem is stated exactly as the canonical statement of the record.
+
+    tools/statements.py generates the theorem header from the record's own fields. A module of lean-proofs that
+    proves a result under its ID, results/<Family>/<Rid>/Main.lean with the theorem <Family>.<Rid>.main, carries
+    that header verbatim when it was written from the record, and the header's names are fully qualified, so the
+    elaborated statement is the record's claim. The audit separately checks that the declaration builds with the
+    allowed axioms. Any difference in the text leaves the decision to the other rules."""
+    match = ADOPTED.fullmatch(str(citation.get("path", "")))
+    if not match or LEAN_SOURCE is None or citation.get("declaration") != f"{match[1]}.{match[2]}.main" \
+            or match[2] != record["id"]:
+        return None
+    text = LEAN_SOURCE(citation["path"])
+    if text is None:
+        return None
+    try:
+        claim = statements.claim(record, by_id[record["map"]])
+        expected = statements.expected(claim, _Maps(by_id))
+    except (statements.ClaimError, KeyError):
+        return None
+    source = " ".join(text.split())
+    for header in expected.headers or [expected.header]:
+        text = " ".join(header.removesuffix(" := by").split()) + " :="
+        if text in source:
+            return {"coverage": "full", "statement": record["statement"],
+                    "correspondence": "The theorem's statement is the canonical statement that the record's map, "
+                    "instance, model, measure, relation, value, and scope determine: "
+                    + " ".join(header.removeprefix("theorem main ").removesuffix(" := by").split())}
+    return None
+
+
 def scope(record, citation, statement, by_id, previous):
     key = record["id"]
+    if key.startswith("R"):
+        canonical = canonical_scope(record, citation, by_id)
+        if canonical:
+            return canonical
     if key.startswith("C") and citation["declaration"] == f"Circuits.{key}.correct":
         return {"coverage": "partial",
                 "statement": f"Circuit {key} computes its map under the hypotheses of the declaration.",
@@ -1020,7 +1067,13 @@ def main(argv=None):
 
 
 def run_release(args, database, lean, wrapper, journals):
+    global LEAN_SOURCE
     commit = Commit(lean, args.lean_commit)
+
+    def lean_source(path):
+        oid = commit.blobs.get(path)
+        return git(commit.root, "cat-file", "blob", oid).decode("utf-8", "replace") if oid else None
+    LEAN_SOURCE = lean_source
     native = Commit(args.kernels.resolve(), args.kernels_commit) if args.kernels_commit else None
     by_id, pending, pinned = {}, {}, {}
     proof_pins, kernel_pins, kernels_kept, skipped = 0, 0, 0, 0

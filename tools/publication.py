@@ -15,6 +15,26 @@ def active(record):
     return record.get("lifecycle", {}).get("status", "active") == "active"
 
 
+def accepted_formalizations(references):
+    """The outside formalizations that the maintainers accept as verified, by reference ID, with the pinned
+    revision at which their own registry or authors machine-checked them (the reference's acceptance field)."""
+    accepted = {}
+    for key, reference in references.items():
+        revision = (reference.get("repository") or {}).get("revision")
+        if (isinstance(reference, dict) and active(reference) and reference.get("type") == "formalization"
+                and (reference.get("acceptance") or {}).get("status") == "accepted" and pinned(revision)):
+            accepted[key] = revision
+    return accepted
+
+
+def accepted_citation(citation, accepted):
+    """Whether a citation names a declaration of an accepted formalization at its accepted revision."""
+    reference = citation.get("reference")
+    revision = citation.get("revision", (accepted or {}).get(reference))
+    return bool(accepted) and reference in accepted and revision == accepted[reference] \
+        and bool(citation.get("declaration"))
+
+
 def target_id(target):
     return next((target[name] for name in ("result", "algorithm", "circuit", "implementation") if name in target), None)
 
@@ -44,8 +64,9 @@ def passed_targets(verification):
                 break
 
 
-def release_results(results, verifications, *, passed=None, known=()):
-    """Return established results with an exact match between the citation and the audit."""
+def release_results(results, verifications, *, passed=None, known=(), accepted=None):
+    """Return established results with an exact match between the citation and the audit, or whose formalization
+    citation names a declaration of an accepted outside formalization (accepted_formalizations)."""
     if passed is None:
         passed = defaultdict(lambda: defaultdict(set))
     for verification in verifications:
@@ -56,13 +77,15 @@ def release_results(results, verifications, *, passed=None, known=()):
         if (not active(result) or result.get("status") != "established" or result.get("review") != "accepted"):
             continue
         identifiers = set()
+        outside = False
         key = result["id"]
         for evidence in result.get("evidence", []):
             if evidence.get("role") == "formalization":
                 citation = evidence.get("citation", {})
                 proof = tuple(citation.get(name) for name in ("reference", "revision", "path", "declaration"))
                 identifiers.update(passed[key].get(proof, ()))
-        if identifiers:
+                outside = outside or accepted_citation(citation, accepted)
+        if identifiers or outside:
             evidence = [item for item in result["evidence"] if item.get("role") != "verification"
                         or item.get("verification") in identifiers]
             linked = {item.get("verification") for item in evidence}
@@ -98,6 +121,8 @@ def property_verified(proof, key, references, nodes, attestations):
         return bool(node and (not node.get("catalogue") or key in node["catalogue"]))
     reference = references.get(proof.get("reference"), {})
     revision = reference.get("repository", {}).get("revision")
+    if accepted_citation(proof, accepted_formalizations({proof.get("reference"): reference})):
+        return True
     return pinned(revision) and (proof.get("reference"), revision, proof.get("declaration"), key) in attestations
 
 
@@ -107,9 +132,10 @@ def checked_attestations(receipts):
             and not set(item.get("observed_axioms", [])) - ALLOWED_AXIOMS}
 
 
-def theorem_verified(theorem, attestations):
+def theorem_verified(theorem, attestations, accepted=None):
     return active(theorem) and any(
         (citation.get("reference"), citation.get("revision"), citation.get("declaration"), theorem["id"]) in attestations
+        or accepted_citation(citation, accepted)
         for evidence in theorem.get("evidence", []) if evidence.get("role") == "formalization"
         for citation in (evidence.get("citation", {}),)
     )

@@ -1,0 +1,494 @@
+"""The canonical Lean statement of a recorded claim, generated from the record's fields alone.
+
+claim(record, mapping) turns a result record and its map record into a claim: the map, the instance, the model,
+the measure, the relation, the value, and the field conditions that the record's domain and assumptions give.
+expected(claim, catalog) writes the Lean statement of that claim about the map's Lean declaration, whose signature
+the map record carries in formalization.declarations[0].source; catalog needs only map_record(map_id). The
+statement quantifies over the arguments of the declaration in their order: a ℕ argument fixed by the instance
+becomes a numeral, every other argument stays a binder, and the scalar ring's class becomes the claim's ring (Field
+or CommRing), or the ring itself for a claim about one ring such as ℂ, followed by the claim's instance hypotheses.
+Explicit hypotheses come last: the cardinality of a finite field, characteristics excluded, and the conditions on
+free parameters, in that order. The conclusion compares the measure's Lean quantity with the value.
+
+A theorem whose statement is one of these texts, elaborated with the declaration's module imported, proves exactly
+the record's claim, so tools/verify_release.py records full coverage for it without any review. A record whose
+scope the fields cannot state, such as one with free-text constraints, raises ClaimError and needs a reviewer.
+"""
+import re
+from dataclasses import dataclass, field
+
+
+SUPPORTED = {
+    ("MOD000001", "MEAS000001"): {"lower-bound", "upper-bound", "exact"},
+    ("MOD000002", "MEAS000002"): {"lower-bound", "upper-bound", "exact"},
+    ("MOD000009", "MEAS000006"): {"lower-bound", "upper-bound", "exact"},
+    ("MOD000009", "MEAS000003"): {"lower-bound", "upper-bound", "exact"},
+    ("MOD000011", "MEAS000006"): {"lower-bound"},
+    ("MOD000012", "MEAS000003"): {"lower-bound", "upper-bound", "exact"},
+}
+# a claim about one ring rather than a class of rings: the ring argument of the map becomes this type
+CONCRETE = {"complex": ("ℂ", "field", "D000013"), "real": ("ℝ", "field", "D000001"),
+            "rational": ("ℚ", "field", "D000015"), "integers": ("ℤ", "commutative-ring", "D000002")}
+FINITE_FIELDS = {2: "D000003", 3: "D000004", 4: "D000005", 5: "D000006", 7: "D000007", 8: "D000008", 9: "D000009"}
+CLAIM_KEYS = {"map", "instance", "model", "measure", "relation", "value", "latex", "fields", "conditions",
+              "statement", "family", "object", "proof", "dependencies", "tags", "notes"}
+TYPE = re.compile(r"^(Type|Sort)(\*|\s+_|\s+u\w*|\s+\d+)?$")
+
+
+class ClaimError(Exception):
+    pass
+
+
+@dataclass
+class Binder:
+    bracket: str            # "(", "[", "{", "⦃"
+    names: list             # empty for an anonymous instance binder
+    type: str
+
+    def text(self):
+        close = {"(": ")", "[": "]", "{": "}", "⦃": "⦄"}[self.bracket]
+        inner = f"{' '.join(self.names)} : {self.type}" if self.names else self.type
+        return f"{self.bracket}{inner}{close}"
+
+
+@dataclass
+class Expected:
+    statements: list = field(default_factory=list)   # alternative closed propositions
+    header: str = ""                                 # a theorem header to copy
+    headers: list = field(default_factory=list)      # the header of every alternative statement
+    declaration: str = ""
+    module: str = ""
+    parameters: dict = field(default_factory=dict)
+    assumptions: list = field(default_factory=list)
+    domain: str = None
+    value: object = None
+    description: str = ""
+
+
+def strip_comments(text):
+    text = re.sub(r"/-.*?-/", " ", text, flags=re.S)
+    return re.sub(r"--[^\n]*", " ", text)
+
+
+def parse_signature(source, short_name):
+    """The binders and result type of a definition, from its source text."""
+    text = strip_comments(source)
+    m = re.search(rf"\b(?:def|abbrev)\s+{re.escape(short_name)}(?![\w'.])", text)
+    if not m:
+        raise ClaimError(f"cannot find the definition {short_name} in its source")
+    i = m.end()
+    binders = []
+    pairs = {"(": ")", "[": "]", "{": "}", "⦃": "⦄"}
+    while i < len(text):
+        c = text[i]
+        if c.isspace():
+            i += 1
+            continue
+        if c in pairs:
+            depth, j = 0, i
+            while j < len(text):
+                if text[j] in "([{⦃":
+                    depth += 1
+                elif text[j] in ")]}⦄":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            inner = " ".join(text[i + 1:j].split())
+            names, typ = [], inner
+            colon = _top_colon(inner)
+            if colon is not None and (c != "[" or re.fullmatch(r"[\w']+", inner[:colon].strip())):
+                names = inner[:colon].split()
+                typ = inner[colon + 1:].strip()
+            binders.append(Binder(c, names, typ))
+            i = j + 1
+            continue
+        if c == ":":
+            end = _top_assign(text, i + 1)
+            return binders, " ".join(text[i + 1:end].split())
+        raise ClaimError(f"cannot read the signature of {short_name} at {text[i:i + 30]!r}")
+    raise ClaimError(f"the definition {short_name} has no type")
+
+
+def _top_colon(text):
+    depth = 0
+    for k, ch in enumerate(text):
+        if ch in "([{⦃":
+            depth += 1
+        elif ch in ")]}⦄":
+            depth -= 1
+        elif ch == ":" and depth == 0 and text[k + 1:k + 2] != "=":
+            return k
+    return None
+
+
+def _top_assign(text, start):
+    depth = 0
+    for k in range(start, len(text) - 1):
+        ch = text[k]
+        if ch in "([{⦃":
+            depth += 1
+        elif ch in ")]}⦄":
+            depth -= 1
+        elif ch == ":" and text[k + 1] == "=" and depth == 0:
+            return k
+    return len(text)
+
+
+def map_kind(result_type):
+    if result_type.count("→ₗ[") >= 2:
+        return "bilinear"
+    if "MvPolynomial" in result_type and "RatFun" not in result_type:
+        return "polynomial"
+    if "→ₗ[" in result_type:
+        return "linear"
+    return "other"
+
+
+def lean_value(value, free):
+    """A value of the claim as a Lean natural number expression."""
+    if isinstance(value, bool):
+        raise ClaimError("value must be a number or an expression")
+    if isinstance(value, int):
+        if value < 0:
+            raise ClaimError("value must be nonnegative")
+        return str(value)
+    if isinstance(value, dict) and "expression" in value:
+        value = value["expression"]
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9A-Za-z_+\-*^() ]+", value):
+        raise ClaimError("value must be an integer or an expression with integers, free parameters, + - * ^ and "
+                         "parentheses")
+    names = set(re.findall(r"[A-Za-z_]\w*", value))
+    unknown = names - set(free)
+    if unknown:
+        raise ClaimError(f"the value names {sorted(unknown)}, which are not free ℕ arguments of the map "
+                         f"(free: {sorted(free)})")
+    text = re.sub(r"\s+", "", value)
+    text = re.sub(r"([+\-*^])", r" \1 ", text)
+    return "(" + " ".join(text.split()) + ")"
+
+
+def parse_fields(fields):
+    if fields is None:
+        raise ClaimError("the claim needs fields: field, commutative-ring, or a mapping with ring: ...")
+    if isinstance(fields, str):
+        fields = {"ring": fields}
+    if not isinstance(fields, dict):
+        raise ClaimError("fields must be a word or a mapping")
+    allowed = {"ring", "characteristic", "characteristic_not", "invertible", "cardinality", "domain", "infinite",
+               "odd_finite"}
+    unknown = set(fields) - allowed
+    if unknown:
+        raise ClaimError(f"fields has unknown keys {sorted(unknown)}; allowed: {sorted(allowed)}")
+    ring = fields.get("ring", "field")
+    if ring not in ("field", "commutative-ring"):
+        raise ClaimError("fields.ring is field or commutative-ring")
+    out = {"ring": ring, "characteristic": fields.get("characteristic"),
+           "characteristic_not": list(fields.get("characteristic_not") or []),
+           "invertible": list(fields.get("invertible") or []), "cardinality": fields.get("cardinality"),
+           "domain": fields.get("domain"), "infinite": bool(fields.get("infinite")),
+           "odd_finite": bool(fields.get("odd_finite"))}
+    if out["domain"] is not None:
+        if out["domain"] not in CONCRETE:
+            raise ClaimError(f"fields.domain is one of {sorted(CONCRETE)}")
+        if ring != CONCRETE[out["domain"]][1]:
+            raise ClaimError(f"fields.domain {out['domain']} needs ring: {CONCRETE[out['domain']][1]}")
+        if any(out[k] for k in ("characteristic", "characteristic_not", "invertible", "cardinality", "infinite",
+                                "odd_finite")):
+            raise ClaimError("a concrete domain takes no other field condition")
+    if out["cardinality"] is not None and ring != "field":
+        raise ClaimError("a cardinality needs ring: field")
+    if out["characteristic"] is not None and ring != "field":
+        raise ClaimError("a characteristic needs ring: field")
+    return out
+
+
+def expected(claim, catalog):
+    unknown = set(claim) - CLAIM_KEYS
+    if unknown:
+        raise ClaimError(f"the claim has unknown keys {sorted(unknown)}; allowed: {sorted(CLAIM_KEYS)}")
+    for k in ("map", "model", "measure", "relation", "value", "fields", "statement"):
+        if k not in claim:
+            raise ClaimError(f"the claim needs {k}")
+    mapping = catalog.map_record(claim["map"])
+    model = claim["model"]["id"] if isinstance(claim["model"], dict) else claim["model"]
+    measure = claim["measure"]["id"] if isinstance(claim["measure"], dict) else claim["measure"]
+    relation = claim["relation"]
+    if relation not in ("lower-bound", "upper-bound", "exact"):
+        raise ClaimError("relation is lower-bound, upper-bound or exact")
+    if (model, measure) not in SUPPORTED:
+        raise ClaimError(f"no canonical Lean statement for {model} {measure} yet; supported: "
+                         + ", ".join(f"{a} {b} ({', '.join(sorted(r))})" for (a, b), r in SUPPORTED.items()))
+    if relation not in SUPPORTED[(model, measure)]:
+        raise ClaimError(f"{model} {measure} supports {sorted(SUPPORTED[(model, measure)])}, not {relation}")
+    formal = mapping.get("formalization")
+    if not formal or not formal.get("declarations"):
+        raise ClaimError(f"{mapping['id']} has no Lean declaration in its record")
+    declaration = formal["declarations"][0]["name"]
+    short = declaration.split(".")[-1]
+    binders, result_type = parse_signature(formal["declarations"][0]["source"], short)
+    kind = map_kind(result_type)
+    if (model, measure) == ("MOD000001", "MEAS000001") and kind != "bilinear":
+        raise ClaimError(f"tensor rank needs a bilinear map, and {declaration} has type {result_type}")
+    if (model, measure) == ("MOD000002", "MEAS000002") and kind != "bilinear":
+        raise ClaimError(f"border rank needs a bilinear map, and {declaration} has type {result_type}")
+    # the products of a program or a quadratic algorithm for a bilinear map count those for its coordinate
+    # polynomials, OpenTanuki.bilinearPolynomials, whose product counts do not depend on the bases
+    bilinear_products = model in ("MOD000009", "MOD000012") and measure == "MEAS000003" and kind == "bilinear"
+    if model in ("MOD000009", "MOD000011", "MOD000012") and kind != "polynomial" and not bilinear_products:
+        raise ClaimError(f"{model} {measure} needs a map given by polynomials, and {declaration} has type "
+                         f"{result_type}")
+    fields = parse_fields(claim["fields"])
+    if (model, measure) == ("MOD000002", "MEAS000002") and fields["ring"] != "field":
+        raise ClaimError("border rank is defined over fields, so fields.ring must be field")
+    base = mapping["base_ring"]
+    base_type = mapping["parameters"].get(base, {}).get("type")
+    if base_type == "field" and fields["ring"] != "field":
+        raise ClaimError(f"{mapping['id']} is defined over fields, so fields.ring must be field")
+    instance = dict(claim.get("instance") or {})
+    # the scalar ring: the last Type binder followed by a CommRing or Field instance
+    ring_index, ring_name, ring_class = None, None, None
+    for k, b in enumerate(binders):
+        if b.bracket == "(" and TYPE.match(b.type) and len(b.names) == 1:
+            for later in binders[k + 1:]:
+                m = re.fullmatch(r"(CommRing|Field)\s+" + re.escape(b.names[0]), later.type)
+                if later.bracket == "[" and m:
+                    ring_index, ring_name, ring_class = k, b.names[0], m.group(1)
+    if ring_index is None:
+        raise ClaimError(f"cannot find the scalar ring among the arguments of {declaration}")
+    if ring_class == "Field" and fields["ring"] != "field":
+        raise ClaimError(f"{declaration} is defined over fields, so fields.ring must be field")
+    nat_names = [n for b in binders if b.bracket == "(" and b.type == "ℕ" for n in b.names]
+    for k, v in instance.items():
+        if k not in nat_names:
+            raise ClaimError(f"instance fixes {k}, which is not a ℕ argument of {declaration} "
+                             f"(its ℕ arguments are {nat_names})")
+        if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+            raise ClaimError(f"instance value {k}: {v!r} must be a natural number")
+    free = [n for n in nat_names if n not in instance]
+    # assemble the binders and the arguments of the map
+    out_binders, arguments, assumptions = [], [], []
+    ring_word = "Field" if fields["ring"] == "field" else "CommRing"
+    extra_instances = []
+    concrete = CONCRETE[fields["domain"]][0] if fields["domain"] else None
+    if fields["infinite"]:
+        extra_instances.append(f"[Infinite {ring_name}]")
+    if fields["odd_finite"]:
+        extra_instances.append(f"[Fintype {ring_name}]")
+    if fields["characteristic"] is not None:
+        p = int(fields["characteristic"])
+        extra_instances.append(f"[CharZero {ring_name}]" if p == 0 else f"[CharP {ring_name} {p}]")
+    if fields["cardinality"] is not None:
+        extra_instances.append(f"[Fintype {ring_name}]")
+    for n in fields["invertible"]:
+        extra_instances.append(f"[Invertible ({int(n)} : {ring_name})]")
+    explicit_hyps = []
+    if fields["cardinality"] is not None:
+        explicit_hyps.append(f"(hcard : Fintype.card {ring_name} = {int(fields['cardinality'])})")
+    for p in fields["characteristic_not"]:
+        explicit_hyps.append(f"(hchar{int(p)} : ({int(p)} : {ring_name}) ≠ 0)")
+    if fields["odd_finite"]:
+        explicit_hyps.append(f"(hodd : ringChar {ring_name} ≠ 2)")
+    conditions = []
+    for text in claim.get("conditions") or []:
+        m = re.fullmatch(r"\s*([A-Za-z_][\w']*)\s*(>=|>|!=)\s*(\d+)\s*", str(text))
+        if not m:
+            raise ClaimError(f"condition {text!r}: write '<parameter> >= <n>', '<parameter> > <n>' or "
+                             "'<parameter> != 0'")
+        name, op, n = m.group(1), m.group(2), int(m.group(3))
+        if name not in free and not any(name in b.names for b in binders if b.bracket == "(" and
+                                        b.type == ring_name):
+            raise ClaimError(f"condition {text!r} names no free argument of the map")
+        if op == "!=" and n != 0:
+            raise ClaimError("only '!= 0' is accepted")
+        lean = {">=": f"{n} ≤ {name}", ">": f"{n} < {name}", "!=": f"{name} ≠ 0"}[op]
+        conditions.append(f"(h_{name} : {lean})")
+        db = {">=": {"parameter": name, "predicate": "at-least", "value": n},
+              ">": {"parameter": name, "predicate": "greater-than", "value": n},
+              "!=": {"parameter": name, "predicate": "nonzero"}}[op]
+        assumptions.append(db)
+    variants = [[]]
+    if concrete:
+        pass
+    elif fields["ring"] == "commutative-ring" and ((model, measure) == ("MOD000001", "MEAS000001") or
+                                                   bilinear_products):
+        variants = [[f"[StrongRankCondition {ring_name}]"], [f"[Nontrivial {ring_name}]"]]
+    elif fields["ring"] == "commutative-ring":
+        variants = [[], [f"[Nontrivial {ring_name}]"]]
+    names = {n: str(v) for n, v in instance.items()}
+    if concrete:
+        names[ring_name] = concrete
+
+    def substitute(text):
+        if not names:
+            return text
+        pattern = r"(?<![\w'.])(" + "|".join(map(re.escape, sorted(names, key=len, reverse=True))) + r")(?![\w'])"
+        return re.sub(pattern, lambda m: names[m.group(1)], text)
+
+    for k, b in enumerate(binders):
+        if k == ring_index:
+            if concrete:
+                arguments.append(concrete)
+                continue
+            out_binders.append(Binder("(", [ring_name], "Type"))
+            arguments.append(ring_name)
+            continue
+        if b.bracket == "[" and re.fullmatch(r"(CommRing|Field)\s+" + re.escape(ring_name), b.type):
+            if not concrete:
+                out_binders.append("RING-CLASS")
+            continue
+        if b.bracket == "(" and b.type == "ℕ":
+            kept = [n for n in b.names if n not in instance]
+            for n in b.names:
+                arguments.append(str(instance[n]) if n in instance else n)
+            if kept:
+                out_binders.append(Binder("(", kept, "ℕ"))
+            continue
+        # later binders mention the ring and the ℕ arguments by name: a concrete ring and the instance's
+        # numerals replace those names, as they replace the arguments of the map
+        out_binders.append(Binder(b.bracket, b.names, substitute(b.type)))
+        if b.bracket == "(":
+            arguments.extend(b.names)
+    term = f"{declaration} " + " ".join(a if re.fullmatch(r"[\w'.]+", a) else f"({a})" for a in arguments)
+    term = term.strip()
+    if bilinear_products:
+        term = f"OpenTanuki.bilinearPolynomials ({term})"
+    quantity = {("MOD000001", "MEAS000001"): "OpenTanuki.bilinearRank",
+                ("MOD000002", "MEAS000002"): "OpenTanuki.bilinearBorderRank",
+                ("MOD000009", "MEAS000006"): "OpenTanuki.StraightLine.totalComplexity",
+                ("MOD000009", "MEAS000003"): "OpenTanuki.StraightLine.multiplicativeComplexity",
+                ("MOD000011", "MEAS000006"): "OpenTanuki.StraightLine.totalComplexity"}.get((model, measure))
+    if (model, measure) == ("MOD000012", "MEAS000003"):
+        # a lower bound on the products of every straight-line program bounds quadratic algorithms too
+        quantity = "OpenTanuki.StraightLine.multiplicativeComplexity" if relation == "lower-bound" else \
+            "OpenTanuki.StraightLine.quadraticComplexity"
+    value = lean_value(claim["value"], free)
+    lhs = f"{quantity} ({term})"
+    conclusion = {"lower-bound": f"{value} ≤ {lhs}", "upper-bound": f"{lhs} ≤ {value}",
+                  "exact": f"{lhs} = {value}"}[relation]
+    statements = []
+    headers = []
+    for variant in variants:
+        parts = []
+        # an instance that the map's declaration already binds is not repeated
+        bound = {b.text() for b in out_binders if b != "RING-CLASS"}
+        for b in out_binders:
+            if b == "RING-CLASS":
+                parts.append(f"[{ring_word} {ring_name}]")
+                parts += [x for x in variant + extra_instances if x not in bound]
+            else:
+                parts.append(b.text())
+        parts += explicit_hyps + conditions
+        statements.append(("∀ " + " ".join(parts) + ", " if parts else "") + conclusion)
+        headers.append("theorem main " + " ".join(parts) + " :\n    " + conclusion + " := by")
+    # database fields
+    db_assumptions = []
+    if concrete:
+        pass
+    elif fields["ring"] == "field":
+        db_assumptions.append({"parameter": base, "predicate": "field"})
+    else:
+        db_assumptions.append({"parameter": base, "predicate": "nonzero-ring"})
+    domain = CONCRETE[fields["domain"]][2] if concrete else None
+    if fields["cardinality"] is not None:
+        q = int(fields["cardinality"])
+        if q not in FINITE_FIELDS:
+            raise ClaimError(f"the catalogue has no domain record for the field with {q} elements")
+        domain = FINITE_FIELDS[q]
+    if fields["characteristic"] is not None:
+        db_assumptions.append({"parameter": base, "predicate": "characteristic-equal",
+                               "value": int(fields["characteristic"])})
+    for p in fields["characteristic_not"]:
+        db_assumptions.append({"parameter": base, "predicate": "characteristic-not-equal", "value": int(p)})
+    for n in fields["invertible"]:
+        db_assumptions.append({"parameter": base, "predicate": "invertible", "value": int(n)})
+    db_value = claim["value"]
+    if isinstance(db_value, str):
+        db_value = {"expression": db_value}
+        if claim.get("latex"):
+            db_value["latex"] = claim["latex"]
+    return Expected(statements=statements, header=headers[0], headers=headers, declaration=declaration,
+                    module=formal["module"],
+                    parameters=instance, assumptions=db_assumptions + assumptions, domain=domain, value=db_value,
+                    description=f"{relation} for {model} {measure} of {declaration}")
+
+
+# the claim of a recorded result --------------------------------------------------------------------------
+
+DOMAIN_FIELDS = {
+    "D000013": {"ring": "field", "domain": "complex"},
+    "D000001": {"ring": "field", "domain": "real"},
+    "D000015": {"ring": "field", "domain": "rational"},
+    "D000002": {"ring": "commutative-ring", "domain": "integers"},
+    "D000012": {"ring": "field", "characteristic": 0},
+    "D000010": {"ring": "field", "characteristic": 2},
+    "D000014": {"ring": "field", "odd_finite": True},
+    "D000016": {"ring": "field", "infinite": True},
+    **{d: {"ring": "field", "cardinality": q} for q, d in FINITE_FIELDS.items()},
+}
+CONDITIONS = {"at-least": ">=", "greater-than": ">"}
+
+
+def _merge(fields, extra, rid):
+    for key, value in extra.items():
+        if key in fields and fields[key] != value and key != "ring":
+            raise ClaimError(f"{rid}: conflicting field conditions {key}={fields[key]!r} and {value!r}")
+        fields[key] = value
+
+
+def claim(record, mapping):
+    """The claim that states the record's claim, or ClaimError when its scope has no generated form."""
+    rid = record["id"]
+    if record.get("constraints"):
+        raise ClaimError(f"{rid}: free-text constraints need a reviewer")
+    base = mapping.get("base_ring")
+    base_type = (mapping.get("parameters") or {}).get(base, {}).get("type")
+    fields = {"ring": "field" if base_type == "field" else "commutative-ring"}
+    if record.get("domain"):
+        if record["domain"] not in DOMAIN_FIELDS:
+            raise ClaimError(f"{rid}: no generated form for the domain {record['domain']}")
+        _merge(fields, DOMAIN_FIELDS[record["domain"]], rid)
+    conditions = []
+    for a in record.get("assumptions") or []:
+        name, predicate = a.get("parameter"), a.get("predicate")
+        if name == base:
+            if predicate == "field":
+                fields["ring"] = "field"
+            elif predicate == "nonzero-ring":
+                fields.setdefault("ring", "commutative-ring")
+            elif predicate == "characteristic-equal":
+                _merge(fields, {"ring": "field", "characteristic": int(a["value"])}, rid)
+                fields["ring"] = "field"
+            elif predicate == "characteristic-not-equal":
+                fields.setdefault("characteristic_not", []).append(int(a["value"]))
+            elif predicate == "invertible" and isinstance(a.get("value"), int):
+                fields.setdefault("invertible", []).append(int(a["value"]))
+            elif predicate == "equals-domain" and a.get("domain") in DOMAIN_FIELDS:
+                _merge(fields, DOMAIN_FIELDS[a["domain"]], rid)
+            else:
+                raise ClaimError(f"{rid}: no generated form for the assumption {a}")
+        elif predicate in CONDITIONS and isinstance(a.get("value"), int):
+            conditions.append(f"{name} {CONDITIONS[predicate]} {a['value']}")
+        elif predicate == "nonzero":
+            conditions.append(f"{name} != 0")
+        else:
+            raise ClaimError(f"{rid}: no generated form for the assumption {a}")
+    value = record.get("value")
+    claim = {"map": record["map"], "model": record["model"]["id"], "measure": record["measure"]["id"],
+             "relation": record["relation"], "fields": fields,
+             "statement": " ".join(str(record.get("statement", "")).split())}
+    if isinstance(value, dict):
+        claim["value"] = value.get("expression")
+        if value.get("latex"):
+            claim["latex"] = value["latex"]
+    else:
+        claim["value"] = value
+    params = record.get("parameters") or {}
+    bad = {k: v for k, v in params.items() if not (isinstance(v, int) and not isinstance(v, bool))}
+    if bad:
+        raise ClaimError(f"{rid}: the instance fixes non-numeral parameters {bad}")
+    if params:
+        claim["instance"] = dict(params)
+    if conditions:
+        claim["conditions"] = conditions
+    return claim

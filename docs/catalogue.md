@@ -1383,6 +1383,29 @@ establish `unsat`, meaning that no assignment of truth values satisfies its
 Boolean formula, which `sat.expected_result` records and assumes when it is
 omitted.
 
+An outside formalization can also count as verified without a run by Open
+TANUKI. Its reference record then carries `acceptance`, which states that the
+maintainers accept the machine check that its registry or its authors performed
+at the pinned `repository.revision`, gives the basis of that check, and dates
+the decision:
+
+```yaml
+acceptance:
+  status: accepted
+  basis: >-
+    Machine-checked by the Palomar registry at the pinned commit as entry
+    PALOMAR-2026-11-26-000064, version 1: the theorem
+    MatMulRank.rank_four_two_four_eq_26, using only the axioms propext,
+    Classical.choice, and Quot.sound.
+  date: '2026-12-30'
+```
+
+A result, a theorem, or a property assertion then counts as verified when the
+citation of its proof names a declaration of that reference at the accepted
+revision. The citation keeps `external: true`, since no run by Open TANUKI has
+rebuilt the proof, and [`tools/publication.py`](../tools/publication.py) applies
+the same rule for the website and the API.
+
 ## Complexity assessments
 
 Objects and maps carry a dated editorial judgment of how well their most
