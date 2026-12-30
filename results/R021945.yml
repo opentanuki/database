@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R021945
+map: M001280
+assumptions:
+  - {parameter: N, predicate: at-least, value: 2}
+  - {parameter: N, predicate: custom, condition: '$N$ is a power of $2$'}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: upper-bound
+value: {expression: '3*N*log2(N) - 2*N + 6', latex: '3N\log_2 N - 2N + 6'}
+statement: >-
+  Over every admissible field, for $N \ge 2$ a power of $2$, a straight-line program computes the Fourier
+  transform on the dihedral group of order $2N$ with at most $3N\log_2 N - 2N + 6$ operations, by two
+  fast Fourier transforms of length $N$ and four additions and subtractions.
+status: established
+review: accepted
+problems:
+  - problem: Q003215
+    role: special-case
+    justification: The bound needs $N$ to be a power of $2$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $X_a \coloneqq x_{r^a}$ and $Y_a \coloneqq x_{r^as}$, and let $\hat{X}_k \coloneqq \sum_a
+      \omega^{ka}X_a$ and $\hat{Y}_k$ be their discrete Fourier transforms of length $N$ for the root
+      $\omega$. Then $\rho_h(x)$ has the entries $\hat{X}_h$, $\hat{Y}_h$, $\hat{Y}_{N-h}$, and
+      $\hat{X}_{N-h}$, while the four characters take the values $\hat{X}_0 \pm \hat{Y}_0$ and
+      $\hat{X}_{N/2} \pm \hat{Y}_{N/2}$, so the transform costs two transforms of length $N$ and four
+      additions and subtractions. The field has characteristic other than $2$ because $2N$ is invertible,
+      so result R021935 bounds each transform of length $N$ by $\tfrac{3}{2}N\log_2 N - N + 1$ operations,
+      and the total is at most $3N\log_2 N - 2N + 2 + 4$.
+dependencies: [R021935]

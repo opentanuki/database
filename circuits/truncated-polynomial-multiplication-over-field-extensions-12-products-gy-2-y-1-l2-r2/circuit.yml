@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012384
+name: Truncated multiplication over a quadratic extension at length two
+slug: >-
+  truncated-polynomial-multiplication-over-field-extensions-12-products-gy-2-y-1-l2-r2
+summary: >-
+  Three coefficient products in the quadratic extension yield the two retained coefficients
+  of the product.
+algorithm: A011493
+file: >-
+  truncated-polynomial-multiplication-over-field-extensions-12-products-gy-2-y-1-l2-r2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  r: 2
+  l: 2
+  g:
+    literal: y^2 + y + 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      Twelve lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 11
+    derivation: The four combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: The twelve products and the eleven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      The twelve products and the eleven additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the ordered basis $1,y,t,yt$ with $y^2=-y-1$ and $t^2=0$. For the input
+      polynomials $u$ and $v$, write $u_i$ and $v_i$ for the coefficients of $t^i$
+      in the quadratic extension. Set $w_0\coloneqq u_0v_0$ and $w_1\coloneqq u_0v_1+u_1v_0$.
+      Expand each coefficient product in the basis $1,y$ and reduce each occurrence
+      of $y^2$ by the defining relation. Each product multiplies a coordinate of
+      each input, and the eleven gates after the products combine them into the
+      output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012384.lean
+      declaration: Circuits.C012384.correct

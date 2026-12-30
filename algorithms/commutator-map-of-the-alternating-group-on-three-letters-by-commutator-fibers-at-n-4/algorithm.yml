@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011403
+name: >-
+  Commutator map of the alternating group on three letters by commutator fibers
+  at n = 4
+slug: >-
+  commutator-map-of-the-alternating-group-on-three-letters-by-commutator-fibers-at-n-4
+summary: >-
+  Computes the group commutator map in the group algebra of the alternating group
+  on three letters with 3 products, by summing the second input over the fibers
+  of each commutator.
+map: M002005
+tags: [bilinear-complexity]
+parameters:
+  n: 4
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    Write the inputs as $\sum_gx_gg$ and $\sum_hy_hh$, so that the map returns $\sum_{g,h}x_gy_h[g,h]$.
+    For each $g$, the algorithm sums the coordinates $y_h$ over each fiber $\{h:[g,h]=c\}$,
+    multiplies the sum by $x_g$, and adds the product to coordinate $c$, which uses
+    one product for each pair of $g$ and a commutator value $c$ that occurs. The
+    alternating group on three letters is cyclic, so every commutator is trivial
+    and the three products $x_g(y_0+y_1+y_2)$ all go to the identity coordinate.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0(y_0 + y_1 + y_2 + y_3 + y_4 + y_5 + y_6 + y_7 + y_8 + y_9 + y_{10} + y_{11}),\\
+    m_1 &\coloneqq x_1(y_0 + y_1 + y_2),\\
+    m_2 &\coloneqq x_1(y_3 + y_6 + y_9),\\
+    m_3 &\coloneqq x_1(y_4 + y_8 + y_{10}),\\
+    m_4 &\coloneqq x_1(y_5 + y_7 + y_{11}),\\
+    m_5 &\coloneqq x_2(y_0 + y_1 + y_2),\\
+    m_6 &\coloneqq x_2(y_3 + y_6 + y_9),\\
+    m_7 &\coloneqq x_2(y_4 + y_8 + y_{10}),\\
+    m_8 &\coloneqq x_2(y_5 + y_7 + y_{11}),\\
+    m_9 &\coloneqq x_3(y_0 + y_3 + y_8 + y_{11}),\\
+    m_{10} &\coloneqq x_3(y_1 + y_5 + y_6 + y_{10}),\\
+    m_{11} &\coloneqq x_3(y_2 + y_4 + y_7 + y_9),\\
+    m_{12} &\coloneqq x_4(y_0 + y_4 + y_6),\\
+    m_{13} &\coloneqq x_4(y_1 + y_3 + y_7),\\
+    m_{14} &\coloneqq x_4(y_2 + y_5 + y_8),\\
+    m_{15} &\coloneqq x_4(y_9 + y_{10} + y_{11}),\\
+    m_{16} &\coloneqq x_5(y_0 + y_5 + y_9),\\
+    m_{17} &\coloneqq x_5(y_1 + y_4 + y_{11}),\\
+    m_{18} &\coloneqq x_5(y_2 + y_3 + y_{10}),\\
+    m_{19} &\coloneqq x_5(y_6 + y_7 + y_8),\\
+    m_{20} &\coloneqq x_6(y_0 + y_4 + y_6),\\
+    m_{21} &\coloneqq x_6(y_1 + y_3 + y_7),\\
+    m_{22} &\coloneqq x_6(y_2 + y_5 + y_8),\\
+    m_{23} &\coloneqq x_6(y_9 + y_{10} + y_{11}),\\
+    m_{24} &\coloneqq x_7(y_0 + y_7 + y_{10}),\\
+    m_{25} &\coloneqq x_7(y_1 + y_8 + y_9),\\
+    m_{26} &\coloneqq x_7(y_2 + y_6 + y_{11}),\\
+    m_{27} &\coloneqq x_7(y_3 + y_4 + y_5),\\
+    m_{28} &\coloneqq x_8(y_0 + y_3 + y_8 + y_{11}),\\
+    m_{29} &\coloneqq x_8(y_1 + y_5 + y_6 + y_{10}),\\
+    m_{30} &\coloneqq x_8(y_2 + y_4 + y_7 + y_9),\\
+    m_{31} &\coloneqq x_9(y_0 + y_5 + y_9),\\
+    m_{32} &\coloneqq x_9(y_1 + y_4 + y_{11}),\\
+    m_{33} &\coloneqq x_9(y_2 + y_3 + y_{10}),\\
+    m_{34} &\coloneqq x_9(y_6 + y_7 + y_8),\\
+    m_{35} &\coloneqq x_{10}(y_0 + y_7 + y_{10}),\\
+    m_{36} &\coloneqq x_{10}(y_1 + y_8 + y_9),\\
+    m_{37} &\coloneqq x_{10}(y_2 + y_6 + y_{11}),\\
+    m_{38} &\coloneqq x_{10}(y_3 + y_4 + y_5),\\
+    m_{39} &\coloneqq x_{11}(y_0 + y_3 + y_8 + y_{11}),\\
+    m_{40} &\coloneqq x_{11}(y_1 + y_5 + y_6 + y_{10}),\\
+    m_{41} &\coloneqq x_{11}(y_2 + y_4 + y_7 + y_9),\\
+    z_0 &= m_0 + m_1 + m_5 + m_9 + m_{12} + m_{16} + m_{20} + m_{24} + m_{28} + m_{31} + m_{35} + m_{39},\\
+    z_1 &= 0,\\
+    z_2 &= 0,\\
+    z_3 &= m_4 + m_7 + m_{14} + m_{17} + m_{23} + m_{25} + m_{30} + m_{34} + m_{37} + m_{40},\\
+    z_4 &= 0,\\
+    z_5 &= 0,\\
+    z_6 &= 0,\\
+    z_7 &= 0,\\
+    z_8 &= m_2 + m_8 + m_{10} + m_{15} + m_{18} + m_{21} + m_{26} + m_{32} + m_{38} + m_{41},\\
+    z_9 &= 0,\\
+    z_{10} &= 0,\\
+    z_{11} &= m_3 + m_6 + m_{11} + m_{13} + m_{19} + m_{22} + m_{27} + m_{29} + m_{33} + m_{36}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      Each of the 42 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Write the inputs as $\sum_gx_gg$ and $\sum_hy_hh$, so that the map returns
+      $\sum_{g,h}x_gy_h[g,h]$. For each $g$, the algorithm sums the coordinates
+      $y_h$ over each fiber $\{h:[g,h]=c\}$, multiplies the sum by $x_g$, and adds
+      the product to coordinate $c$, which uses one product for each pair of $g$
+      and a commutator value $c$ that occurs. The alternating group on three letters
+      is cyclic, so every commutator is trivial and the three products $x_g(y_0+y_1+y_2)$
+      all go to the identity coordinate.
+  - role: original-source
+    citation:
+      reference: P002641
+      locator: "Theorem 1, p. 939, and the character formula for commutators in Section 2"

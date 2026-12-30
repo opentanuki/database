@@ -1,9 +1,15 @@
-"""Pin release evidence and record successful Lean checks at an explicit commit."""
+"""Pin release evidence and record successful Lean checks at an explicit commit.
+
+Each run does only the work that its changed inputs require. Lean builds run in a persistent verification
+worktree whose build cache survives between runs, so Lake rebuilds only the modules whose sources changed.
+Parsed records come from a private cache keyed by file contents, and Git's index tells which working-tree files
+differ from a commit, so unchanged kernel routines and Lean sources are not read again.
+"""
 
 import argparse
 from bisect import bisect_left
 from collections import defaultdict
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import date
 import fcntl
 from functools import cached_property
@@ -11,10 +17,14 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+import pickle
 import re
 import shlex
+import shutil
 import signal
+import sqlite3
 import subprocess
+import sys
 import tempfile
 import tomllib
 
@@ -55,10 +65,24 @@ COSTS = {
     "MEAS000007": "operations including divisions",
     "MEAS000008": "nonscalar operations",
 }
+# Git attributes that can make Git's comparison differ from a comparison of raw bytes.
+CONVERSIONS = ("text", "eol", "crlf", "filter", "ident", "working-tree-encoding")
+# The C loader builds the same objects as yaml.SafeLoader; it is about ten times faster.
+FAST_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+RECORD_CACHE_FORMAT = "verify-release-records-v1"
+SEED_STAMP = "verification-seed.json"
+SEED_PASSES = 4
 
 
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args])
+
+
+def git_paths(root, *args, data=None):
+    """Run a Git command that prints NUL-separated paths and return them as strings."""
+    command = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", str(root), *args]
+    output = subprocess.run(command, input=data, capture_output=True, check=True).stdout
+    return [os.fsdecode(path) for path in output.split(b"\0") if path]
 
 
 class Commit:
@@ -67,17 +91,70 @@ class Commit:
         self.revision = git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
         self.algorithm = git(root, "rev-parse", "--show-object-format").decode().strip()
         self.blobs = {}
+        self.irregular = set()
         for entry in git(root, "ls-tree", "-rz", self.revision).split(b"\0"):
             if entry:
                 metadata, name = entry.split(b"\t", 1)
                 mode, kind, oid = metadata.decode().split()
                 if kind == "blob" and mode in {"100644", "100755"}:
                     self.blobs[os.fsdecode(name)] = oid
+                else:
+                    self.irregular.add(os.fsdecode(name))
+
+    @cached_property
+    def worktree_changes(self):
+        """Return the sorted paths whose working-tree state may differ from this commit, or None.
+
+        Git compares the working tree with the commit through its index, so it reads only the files whose size
+        or timestamps changed. The paths cover modified, deleted, added, and untracked files, ignored files
+        included, together with the commit's symbolic links and submodules. The answer is None when Git cannot
+        vouch for byte equality, for example under content filters, line-ending conversion, or index flags, or
+        outside a Git checkout. Every path that the answer names, or every path when it is None, is then
+        compared byte by byte as before. The snapshot is taken once, at the first question.
+        """
+        revision, irregular = getattr(self, "revision", None), getattr(self, "irregular", None)
+        if revision is None or irregular is None:
+            return None
+        try:
+            autocrlf = subprocess.run(["git", "-C", str(self.root), "config", "--get", "core.autocrlf"],
+                                      capture_output=True).stdout.strip().lower()
+            if autocrlf not in (b"", b"false"):
+                return None
+            index = git_paths(self.root, "ls-files", "-v", "-z")
+            if any(not entry.startswith("H ") for entry in index):
+                return None
+            names = b"".join(os.fsencode(entry[2:]) + b"\0" for entry in index)
+            attributes = git_paths(self.root, "check-attr", "-z", "--stdin", *CONVERSIONS, data=names)
+            if any(value not in ("unspecified", "unset") for value in attributes[2::3]):
+                return None
+            changed = git_paths(self.root, "diff", "--name-only", "-z", "--no-renames", "--no-relative",
+                                "--no-ext-diff", "--no-textconv", "--ignore-submodules=none", revision, "--")
+            untracked = git_paths(self.root, "ls-files", "-z", "--others", "--directory")
+        except (OSError, subprocess.CalledProcessError):
+            return None
+        return sorted({*changed, *untracked, *irregular})
+
+    def confirmed(self, names, folder=None):
+        """Tell whether Git vouches that the named committed files are unchanged and the folder holds no others."""
+        changes = self.worktree_changes
+        if changes is None:
+            return False
+        for name in names:
+            position = bisect_left(changes, name)
+            if position < len(changes) and changes[position] == name:
+                return False
+        if folder:
+            position = bisect_left(changes, folder)
+            if position < len(changes) and changes[position].startswith(folder):
+                return False
+        return True
 
     def unchanged(self, name):
         path = PurePosixPath(name)
         if path.is_absolute() or ".." in path.parts or name not in self.blobs:
             return False
+        if self.confirmed([name]):
+            return True
         local = self.root / path
         if local.is_symlink() or not local.resolve().is_relative_to(self.root):
             return False
@@ -92,6 +169,8 @@ class Commit:
         folder, dependencies = self.routine_files(source)
         if not dependencies:
             return False
+        if self.confirmed(dependencies, folder):
+            return True
         local = {p.relative_to(self.root).as_posix() for p in (self.root / folder).rglob("*")
                  if p.is_file()}
         return {name for name in dependencies if name.startswith(folder)} == local and all(
@@ -204,16 +283,91 @@ def edit_revisions(raw, updates):
     return raw
 
 
-def records(root):
+def parse_yaml(raw):
+    """Parse one file with the C loader and fall back to the pure-Python loader if the C loader fails.
+
+    Both loaders build the same objects from every record in the catalogue. The fallback keeps the pure-Python
+    loader's error for a file that neither loader accepts.
+    """
+    if FAST_LOADER is not yaml.SafeLoader:
+        try:
+            return yaml.load(raw, Loader=FAST_LOADER)
+        except Exception:
+            pass
+    return yaml.safe_load(raw)
+
+
+class RecordCache:
+    """Keep parsed records in a private SQLite file, keyed by each file's path and the digest of its text.
+
+    The digest also covers the cache format, the PyYAML and Python versions, and the loader, so an upgrade
+    parses every file again. Rows are pickled, which preserves the exact objects the loader built, so the
+    file must stay private to the release pipeline, like the audit cache beside it.
+    """
+
+    def __init__(self, path, root):
+        self.path = Path(path)
+        self.root = str(root)
+        self.salt = json.dumps([RECORD_CACHE_FORMAT, yaml.__version__, FAST_LOADER.__name__,
+                                list(sys.version_info[:2])]).encode()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        os.close(os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600))
+        with closing(sqlite3.connect(self.path, timeout=120)) as db, db:
+            db.execute("""CREATE TABLE IF NOT EXISTS records (
+                root TEXT NOT NULL, path TEXT NOT NULL, digest TEXT NOT NULL, data BLOB NOT NULL,
+                PRIMARY KEY (root, path)
+            )""")
+
+    def digest(self, raw):
+        return hashlib.sha256(self.salt + b"\0" + raw.encode("utf-8", "surrogatepass")).hexdigest()
+
+    def load(self):
+        with closing(sqlite3.connect(self.path, timeout=120)) as db:
+            rows = db.execute("SELECT path, digest, data FROM records WHERE root=?", (self.root,))
+            return {path: (digest, data) for path, digest, data in rows}
+
+    def save(self, fresh, stale):
+        with closing(sqlite3.connect(self.path, timeout=120)) as db, db:
+            db.executemany("INSERT OR REPLACE INTO records VALUES (?, ?, ?, ?)",
+                           ((self.root, path, digest, data) for path, digest, data in fresh))
+            db.executemany("DELETE FROM records WHERE root=? AND path=?", ((self.root, path) for path in stale))
+
+
+def records(root, cache=None):
+    """Yield the path, text, and parsed data of every catalogue record, in a stable order.
+
+    Every file is read, because the text is compared again before a record is rewritten. Parsing is the slow
+    step, so with a cache only the files whose text changed since an earlier run are parsed; the others are
+    loaded from the cache.
+    """
+    files = []
     for pattern in ("*/*.yml", "*/*/*.yml"):
-        for file in sorted(root.glob(pattern)):
-            try:
-                raw = file.read_text(encoding="utf-8")
-            except FileNotFoundError:
-                continue
-            data = yaml.safe_load(raw)
-            if isinstance(data, dict) and isinstance(data.get("id"), str):
-                yield file, raw, data
+        files.extend(sorted(root.glob(pattern)))
+    stored = cache.load() if cache else {}
+    entries, fresh, present = [], [], set()
+    for file in files:
+        try:
+            raw = file.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            continue
+        if cache:
+            name = file.relative_to(root).as_posix()
+            digest = cache.digest(raw)
+            present.add(name)
+            saved = stored.get(name)
+            if saved and saved[0] == digest:
+                data = pickle.loads(saved[1])
+            else:
+                data = parse_yaml(raw)
+                fresh.append((name, digest, pickle.dumps(data, protocol=pickle.HIGHEST_PROTOCOL)))
+        else:
+            data = parse_yaml(raw)
+        entries.append((file, raw, data))
+    if cache and (fresh or stored.keys() - present):
+        cache.save(fresh, stored.keys() - present)
+    for file, raw, data in entries:
+        if isinstance(data, dict) and isinstance(data.get("id"), str):
+            yield file, raw, data
 
 
 def command(args, cwd, env=None, timeout=3600):
@@ -231,8 +385,135 @@ def command(args, cwd, env=None, timeout=3600):
         return job.returncode, output
 
 
+def cache_entries(commit, target):
+    """Pair the main checkout's build folder and packages with their places under a new `.lake` folder.
+
+    The sources are resolved first, so a package that the main checkout links to is copied as a folder. A
+    symbolic link inside a source that points outside it would make the copy depend on the main checkout, so
+    it stops the copy.
+    """
+    cache = commit.root / ".lake"
+    entries = [(cache / "build", target / "build")]
+    entries += [(package, target / "packages" / package.name) for package in sorted((cache / "packages").iterdir())]
+    resolved = []
+    for entry, destination in entries:
+        source = entry.resolve(strict=True)
+        for path in source.rglob("*"):
+            if path.is_symlink() and (os.path.isabs(os.readlink(path))
+                                       or not path.resolve().is_relative_to(source)):
+                raise ValueError(f"build cache link escapes the copy: {path}")
+        resolved.append((source, destination))
+    return resolved
+
+
+def seed_build_cache(commit, checkout):
+    """Copy the main checkout's build cache into a new verification worktree, once.
+
+    A worktree whose stamp records a completed seed is never copied into again. Otherwise one full copy runs,
+    followed by `cp -u` passes until a pass copies nothing, so a file that a concurrent build rewrote during
+    the first pass is refreshed. The copies run at the lowest best-effort disk priority. Each copied package
+    then refreshes its Git index once, so that later checks of its pinned revision read only changed files.
+    The stamp, written last, records the toolchain and package manifest that the cache was built for. An
+    interrupted seed leaves no stamp and starts again with a full copy.
+    """
+    stamp = checkout / ".lake" / SEED_STAMP
+    inputs = {name: commit.blobs[name] for name in ("lean-toolchain", "lake-manifest.json")}
+    if stamp.exists():
+        if json.loads(stamp.read_text()).get("inputs") != inputs:
+            raise ValueError(f"The verification worktree {checkout} was seeded for another toolchain or manifest")
+        return False
+    for name in inputs:
+        if (checkout / name).read_bytes() != (commit.root / name).read_bytes():
+            raise ValueError(f"{name} differs from the source of the offline build cache")
+    target = checkout / ".lake"
+    (target / "packages").mkdir(parents=True, exist_ok=True)
+    entries = cache_entries(commit, target)
+    print(f"Seeding the verification worktree {checkout} from {commit.root / '.lake'}, once.", flush=True)
+    copy = (["ionice", "-c2", "-n7"] if shutil.which("ionice") else []) + ["cp", "-a", "--reflink=auto", "-T"]
+    for source, destination in entries:
+        subprocess.run([*copy, "--", str(source), str(destination)], check=True)
+    for _ in range(SEED_PASSES):
+        refreshed = [subprocess.run([*copy, "-u", "-v", "--", str(source), str(destination)],
+                                    check=True, capture_output=True).stdout.strip()
+                     for source, destination in entries]
+        if not any(refreshed):
+            break
+    else:
+        print(f"Files of {commit.root / '.lake'} changed during every pass of the seed, so a build there was "
+              "probably running; Lake rebuilds any module whose recorded trace no longer matches its inputs.")
+    for package in sorted((target / "packages").iterdir()):
+        if (package / ".git").exists():
+            subprocess.run(["git", "-C", str(package), "update-index", "-q", "--refresh"], capture_output=True)
+    record = {"inputs": inputs, "source": str(commit.root), "revision": commit.revision,
+              "date": date.today().isoformat()}
+    temporary = stamp.with_name(stamp.name + ".tmp")
+    temporary.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+    temporary.replace(stamp)
+    return True
+
+
+def worktree_location(commit, parent):
+    """Name the persistent worktree after the toolchain and package manifest that fix its packages."""
+    key = hashlib.sha256(f"{commit.blobs['lean-toolchain']} {commit.blobs['lake-manifest.json']}".encode())
+    return Path(parent) / f"lean-verification-{key.hexdigest()[:16]}"
+
+
+def common_dir(root):
+    return Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip()).resolve()
+
+
 @contextmanager
-def lean_worktree(commit, parent, reused_cache=None):
+def persistent_worktree(commit, parent):
+    """Check the commit out in a long-lived worktree whose build cache persists between runs.
+
+    The worktree is added once with `git worktree add --lock` and its `.lake` is seeded once from the main
+    checkout. Later runs only move it to the selected commit with `git checkout --detach`, so Lake rebuilds
+    just the modules whose sources changed. A new toolchain or package manifest selects a new worktree, and
+    the old one stays for an operator to remove. A lock file beside the worktree keeps concurrent runs apart.
+    Nothing here deletes or cleans a build cache: a worktree that cannot be used stops the run with a message.
+    """
+    location = worktree_location(commit, parent)
+    location.parent.mkdir(parents=True, exist_ok=True)
+    with open(location.with_name(location.name + ".lock"), "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not location.exists():
+            git(commit.root, "worktree", "add", "--quiet", "--detach", "--lock", "--reason",
+                "persistent release verification worktree", str(location), commit.revision)
+        else:
+            try:
+                top = Path(git(location, "rev-parse", "--show-toplevel").decode().strip()).resolve()
+                shared = common_dir(location)
+            except subprocess.CalledProcessError:
+                top = shared = None
+            if top != location.resolve() or shared != common_dir(commit.root):
+                raise ValueError(f"{location} is not a worktree of {commit.root}; move it aside and run again")
+        git(location, "checkout", "--quiet", "--detach", "--force", commit.revision)
+        if git(location, "rev-parse", "HEAD").decode().strip() != commit.revision:
+            raise ValueError(f"The verification worktree {location} is not at {commit.revision}")
+        modified = git_paths(location, "status", "--porcelain", "-z", "--untracked-files=no")
+        stray = [path for path in git_paths(location, "ls-files", "-z", "--others", "--directory")
+                 if path.split("/", 1)[0] != ".lake"]
+        if modified or stray:
+            raise ValueError(f"The verification worktree {location} holds files outside the commit: "
+                             f"{', '.join((modified + stray)[:10])}")
+        seed_build_cache(commit, location)
+        yield location
+
+
+@contextmanager
+def lean_worktree(commit, parent, reused_cache=None, persistent=None):
+    """Provide a checkout of the commit with a build cache.
+
+    With `persistent`, the folder of the persistent worktrees, this is the long-lived worktree described in
+    `persistent_worktree`. Without it, a disposable worktree receives a full copy of the main checkout's
+    build cache and is removed afterwards, which costs a copy of the whole cache on every run.
+    """
+    if persistent is not None:
+        if reused_cache:
+            raise ValueError("A reused disposable cache cannot be combined with the persistent worktree")
+        with persistent_worktree(commit, persistent) as checkout:
+            yield checkout
+        return
     cache = commit.root / ".lake"
     with tempfile.TemporaryDirectory(dir=parent, prefix="verify-release-") as tmp:
         checkout = Path(tmp) / "proofs"
@@ -249,17 +530,8 @@ def lean_worktree(commit, parent, reused_cache=None):
                     raise ValueError("The reused cache must be a saved disposable cache for the selected commit")
                 reused_cache.rename(copied)
             else:
-                copied.mkdir()
-                packages = copied / "packages"
-                packages.mkdir()
-                cache_entries = [(cache / "build", copied / "build")]
-                cache_entries += [(package, packages / package.name) for package in (cache / "packages").iterdir()]
-                for entry, destination in cache_entries:
-                    source = entry.resolve(strict=True)
-                    for path in source.rglob("*"):
-                        if path.is_symlink() and (os.path.isabs(os.readlink(path))
-                                                   or not path.resolve().is_relative_to(source)):
-                            raise ValueError(f"build cache link escapes the copy: {path}")
+                (copied / "packages").mkdir(parents=True)
+                for source, destination in cache_entries(commit, copied):
                     subprocess.run(["cp", "-a", "--reflink=auto", "--", str(source), str(destination)], check=True)
             try:
                 yield checkout
@@ -322,10 +594,16 @@ def parse_audit(output, positions):
 
 
 def audit(checkout, wrapper, requests, env, timeout, built=False, checkpoint=None):
-    """Build in batches and isolate failed builds or audits without repeating successful builds."""
+    """Build in batches and isolate failed builds or audits without repeating successful builds.
+
+    Lake writes each `.hash` file together with its artifact, so in a build cache that only Lake writes, the
+    hashes it trusts are current. Rehashing every artifact on each call (`--rehash`) would instead reread the
+    whole import closure, Mathlib included, on every build. The audit file lives outside the worktree, so an
+    interrupted run leaves nothing in the persistent checkout.
+    """
     if not requests:
         return {}
-    prefix = [str(wrapper), "--lake", f"--dir={checkout}", "--rehash"]
+    prefix = [str(wrapper), "--lake", f"--dir={checkout}"]
     entries = list(requests.items())
     try:
         if not built:
@@ -339,7 +617,7 @@ def audit(checkout, wrapper, requests, env, timeout, built=False, checkpoint=Non
         if built:
             source, positions = audit_source(requests)
             with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".lean",
-                                             dir=checkout) as file:
+                                             prefix="verify-release-audit-") as file:
                 file.write(source)
                 file.flush()
                 status, output = command(prefix + ["env", "lean", "--json", "-DwarningAsError=true",
@@ -654,6 +932,9 @@ def verify_declarations(args, commit, wrapper, pending, by_id, failed):
         if (toolchain_bin / "lake").is_file():
             env["PATH"] = str(toolchain_bin) + os.pathsep + env.get("PATH", os.defpath)
         reused_cache = args.reuse_copied_cache.resolve() if args.reuse_copied_cache else None
+        persistent = None
+        if not reused_cache and not getattr(args, "disposable_worktree", False):
+            persistent = Path(args.worktree_parent or Path(args.audit_cache).parent).resolve()
 
         def save_completed(results):
             receipts = {name: dict(receipt, revision=commit.revision) for name, receipt in results.items()}
@@ -661,7 +942,7 @@ def verify_declarations(args, commit, wrapper, pending, by_id, failed):
             observed.update(receipts)
 
         total_batches = (len(remaining) + args.batch_size - 1) // args.batch_size
-        with lean_worktree(commit, args.worktree_parent or commit.root.parent, reused_cache) as checkout:
+        with lean_worktree(commit, args.worktree_parent or commit.root.parent, reused_cache, persistent) as checkout:
             check_pinned_packages(checkout)
             for index, group in enumerate(batches(list(remaining.items()), args.batch_size), 1):
                 audit(checkout, wrapper, dict(group), env, args.timeout, checkpoint=save_completed)
@@ -694,12 +975,19 @@ def main(argv=None):
                         default=os.environ.get("RELEASE_LEAN_BUILD_WRAPPER"))
     parser.add_argument("--journals", type=Path,
                         default=os.environ.get("RELEASE_SUBMISSION_JOURNALS"))
-    parser.add_argument("--worktree-parent", type=Path)
+    parser.add_argument("--worktree-parent", type=Path,
+                        help="folder of the persistent verification worktree (default: the audit cache's folder)")
+    parser.add_argument("--disposable-worktree", action="store_true",
+                        help="copy the whole build cache into a temporary worktree instead, as earlier versions did")
     parser.add_argument("--reuse-copied-cache", type=Path,
-                        help="saved disposable .lake copy for this commit under the worktree parent")
+                        help="saved disposable .lake copy for this commit under the worktree parent; "
+                             "implies --disposable-worktree")
     parser.add_argument("--audit-cache", type=Path,
                         default=os.environ.get("RELEASE_AUDIT_CACHE"),
                         help="private SQLite file for completed declaration checks")
+    parser.add_argument("--record-cache", type=Path,
+                        default=os.environ.get("RELEASE_RECORD_CACHE"),
+                        help="private SQLite file of parsed records (default: beside the audit cache)")
     parser.add_argument("--recheck", action="store_true", help="replay Lean even if an unchanged check is saved")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--timeout", type=int, default=3600)
@@ -725,6 +1013,7 @@ def main(argv=None):
         cache_path = cache_root / "lean-audit-cache.sqlite3"
     args.audit_cache = cache_path.resolve()
     args.audit_cache.parent.mkdir(parents=True, exist_ok=True)
+    args.record_cache = (args.record_cache or args.audit_cache.parent / "record-parse-cache.sqlite3").resolve()
     with args.audit_cache.with_suffix(args.audit_cache.suffix + ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         return run_release(args, database, lean, wrapper, journals)
@@ -737,7 +1026,11 @@ def run_release(args, database, lean, wrapper, journals):
     proof_pins, kernel_pins, kernels_kept, skipped = 0, 0, 0, 0
     prior_kernels = {}
     open_journals = journal_names(journals)
-    for path, raw, record in records(database):
+    cache_path = getattr(args, "record_cache", None)
+    # A cache inside the catalogue could arrive with a contribution, so it is never read there.
+    record_cache = (RecordCache(cache_path, database)
+                    if cache_path and not Path(cache_path).resolve().is_relative_to(database.resolve()) else None)
+    for path, raw, record in records(database, record_cache):
         key = record["id"]
         by_id[key] = record
         if args.target and key not in args.target:

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012406
+name: Direct Jordan product of symmetric matrices of order three
+slug: symmetric-matrix-jordan-product-24-products-n3
+summary: >-
+  Evaluate the diagonal dot products and average each pair of transposed off-diagonal
+  entries.
+algorithm: A011512
+file: symmetric-matrix-jordan-product-24-products-n3.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 24
+    derivation: >-
+      Each of the 24 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      Three lines combine three terms, two gates each, and three lines combine six
+      terms, five gates each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 45
+    derivation: The 24 products and the 21 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 63
+    derivation: >-
+      The 24 products and the 21 additions and subtractions, together with eighteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the diagonal coordinates first, followed by upper triangular entries in
+      lexicographic order. Since the inputs are symmetric, reversing the factors
+      transposes the ordinary product. Each diagonal entry is already its own average,
+      and each other coordinate averages two three-term dot products. Each product
+      multiplies a coordinate of each input, and the 21 gates after the products
+      combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012406.lean
+      declaration: Circuits.C012406.correct

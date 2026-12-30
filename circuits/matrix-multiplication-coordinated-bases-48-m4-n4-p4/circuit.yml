@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012314
+name: Four-by-four matrix multiplication with 48 products in coordinated bases
+slug: matrix-multiplication-coordinated-bases-48-m4-n4-p4
+summary: In all 48 products and 200 gates.
+algorithm: A011432
+file: matrix-multiplication-coordinated-bases-48-m4-n4-p4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  m: 4
+  n: 4
+  p: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Each of the 48 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 200
+    derivation: >-
+      The 163 combinations of k terms cost k - 1 gates each. Changing the sign of
+      an output is free.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 248
+    derivation: The 48 products and the 200 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 398
+    derivation: >-
+      The 48 products and the 200 additions and subtractions, together with 150
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000563
+      locator: Section 4, equations (35)-(82)
+  - role: construction
+    derivation: >-
+      The 114 gates before the products form the linear forms of the decomposition,
+      and the 86 gates after them combine the 48 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.

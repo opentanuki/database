@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012362
+name: Direct associator for symmetric matrices of order three
+slug: symmetric-matrix-jordan-associator-96-products-n3
+summary: >-
+  Evaluate both associations of the three Jordan factors and take the difference.
+algorithm: A011475
+file: symmetric-matrix-jordan-associator-96-products-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 96
+    derivation: >-
+      Each of the 96 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 90
+    derivation: >-
+      Six lines combine two terms, one gate each, twelve lines combine three terms,
+      two gates each, and twelve lines combine six terms, five gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 186
+    derivation: The 96 products and the 90 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 258
+    derivation: >-
+      The 96 products and the 90 additions and subtractions, together with 72 multiplications
+      by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the diagonal entries followed by the strictly upper triangular entries
+      in lexicographic order. Each Jordan product averages two orders of matrix
+      multiplication. Evaluate the left-associated and right-associated products
+      in the same basis, then subtract the second result from the first coordinate
+      by coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012362.lean
+      declaration: Circuits.C012362.correct

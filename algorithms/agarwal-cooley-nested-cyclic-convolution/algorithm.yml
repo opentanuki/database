@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011756
+name: Agarwal-Cooley nested cyclic convolution
+slug: agarwal-cooley-nested-cyclic-convolution
+summary: >-
+  Computes a cyclic convolution of length $n = n_1 \cdots n_r$ with pairwise coprime
+  factors as a multidimensional cyclic convolution, nesting short convolution
+  algorithms.
+map: M001250
+tags: [group-algebra, bilinear-complexity]
+definition:
+  type: composition
+  description: >-
+    Write $n = n_1n_2 \cdots n_r$ with pairwise coprime factors. The Chinese remainder
+    theorem identifies $\mathbb{Z}/n$ with $\mathbb{Z}/n_1 \times \cdots \times
+    \mathbb{Z}/n_r$ by $i \mapsto (i \bmod n_1, \ldots, i \bmod n_r)$. Reindexing both
+    sequences by this map turns the cyclic convolution of length $n$ into a cyclic
+    convolution of size $n_1 \times \cdots \times n_r$, which is the product in $R[t_1,
+    \ldots, t_r]/(t_1^{n_1} - 1, \ldots, t_r^{n_r} - 1)$. The algorithm applies a
+    bilinear algorithm for the cyclic convolution of length $n_1$ in which every product
+    of two scalars is replaced by a convolution of size $n_2 \times \cdots \times n_r$,
+    computed in the same way. The reindexing takes no arithmetic, and the number of
+    products is the product of the numbers used by the short algorithms.
+evidence:
+  - role: proof
+    derivation: >-
+      The reindexing is a group isomorphism $\mathbb{Z}/n \cong \prod_i \mathbb{Z}/n_i$,
+      so it induces an isomorphism of group algebras $R[\mathbb{Z}/n] \cong \bigotimes_i
+      R[\mathbb{Z}/n_i]$. A bilinear algorithm for one factor remains valid over the
+      commutative ring formed by the remaining factors.
+  - role: original-source
+    citation:
+      reference: P001993
+      locator: "pp. 392-410"

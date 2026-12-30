@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R021935
+map: M001251
+assumptions:
+  - {parameter: R, predicate: field}
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: n, predicate: custom, condition: '$n$ is a power of $2$'}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: upper-bound
+value: {expression: '3*n*log2(n)/2 - n + 1', latex: '\tfrac{3}{2}n\log_2 n - n + 1'}
+statement: >-
+  Over every field of characteristic other than $2$, for $n$ a power of $2$, a straight-line program
+  computes the discrete Fourier transform of length $n$ with at most $\tfrac{3}{2}n\log_2 n - n + 1$
+  operations, namely $n\log_2 n$ additions and subtractions and $\tfrac{1}{2}n\log_2 n - n + 1$
+  multiplications by constants, by the radix-2 fast Fourier transform.
+status: established
+review: accepted
+problems:
+  - problem: Q002001
+    role: special-case
+    justification: The bound needs $n$ to be a power of $2$ and a field of characteristic other than $2$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000855
+      url: https://doi.org/10.1090/S0025-5718-1965-0178586-1
+      notes: >-
+        The splitting of a transform of length $N = r_1r_2$ into transforms of lengths $r_1$ and $r_2$
+        and multiplications by roots of unity, which for $N$ a power of $2$ is the radix-2 fast Fourier
+        transform.
+  - role: construction
+    derivation: >-
+      Since $n$ is invertible in $R$, the principal root $\omega$ is a primitive $n$-th root of unity, so
+      $\omega^{n/2} = -1$ for $n \ge 2$. Let $E$ and $O$ be the transforms of length $n/2$ for the root
+      $\omega^2$ of the coefficients with even and with odd indices. Then $\hat{x}_k = E_k + \omega^kO_k$
+      and $\hat{x}_{k+n/2} = E_k - \omega^kO_k$ for $0 \le k < n/2$, which takes $n$ additions and
+      subtractions and $n/2 - 1$ multiplications by the constants $\omega^k$ with $k \ne 0$. The cost
+      $T(n)$ therefore satisfies $T(1) = 0$ and $T(n) \le 2T(n/2) + \tfrac{3}{2}n - 1$, whose solution is
+      $T(n) \le \tfrac{3}{2}n\log_2 n - n + 1$.
+references: [P000858, P000319]

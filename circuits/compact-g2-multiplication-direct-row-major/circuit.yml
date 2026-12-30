@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012401
+name: Compact G2 multiplication with 512 products
+slug: compact-g2-multiplication-direct-row-major
+summary: In all 512 products and 448 gates.
+algorithm: A011508
+file: compact-g2-multiplication-direct-row-major.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 512
+    derivation: >-
+      Each of the 512 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 448
+    derivation: 64 lines combine eight terms, seven gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 960
+    derivation: The 512 products and the 448 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 960
+    derivation: >-
+      The 512 products and the 448 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Multiply the two eight-by-eight matrices by taking the dot product of each
+      row of the first with each column of the second. Read both inputs and return
+      the product in row-major order. Each product multiplies a coordinate of each
+      input, and the 448 gates after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012401.lean
+      declaration: Circuits.C012401.correct

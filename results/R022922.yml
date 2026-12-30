@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R022922
+map: M000542
+parameters:
+  G:
+    literal: the cyclic group of order 2
+domain: D000013
+assumptions:
+  - {parameter: n, predicate: at-least, value: 2}
+model: {id: MOD000002, version: 1}
+measure: {id: MEAS000002, version: 1}
+relation: lower-bound
+value:
+  expression: >-
+    ceil((3*sum(k,0,n,(factorial(n)/(factorial(k)*factorial(n-k)))^2*factorial(k)*2^k)
+    - 5)/2)
+  latex: >-
+    \Bigl\lceil \bigl(3\sum_{k=0}^{n} \binom{n}{k}^2 k!\, 2^k - 5\bigr)/2 \Bigr\rceil
+statement: >-
+  Over the complex numbers and for every $n \ge 2$, the border rank of multiplication
+  in the wreath rook monoid algebra $\mathbb{C}[C_2 \wr R_n]$ of the cyclic group
+  $C_2$ of order $2$ is at least $\Bigl\lceil \bigl(3\sum_{k=0}^{n} \binom{n}{k}^2
+  k!\, 2^k - 5\bigr)/2 \Bigr\rceil$.
+status: established
+review: accepted
+problems:
+  - problem: Q003548
+    role: special-case
+evidence:
+  - role: proof
+    derivation: >-
+      Let $N \coloneqq \sum_{k=0}^{n} \binom{n}{k}^2 k!\, 2^k$. Over $\mathbb{C}$
+      the algebra is $\prod_{k=0}^{n} M_{\binom{n}{k}}(\mathbb{C}[C_2 \wr S_k])$,
+      a product of matrix algebras $M_{\binom{n}{k} d}(\mathbb{C})$, one for each
+      irreducible representation of $C_2 \wr S_k$, of dimension $d$. Such a factor
+      has size $1$ only for $k = 0$ and for $k = n$ with $d = 1$, and for $n \ge
+      2$ the group $C_2 \wr S_n$ has four representations of dimension $1$, so exactly
+      $5$ factors have size $1$. In each factor of size at least $2$ the commutator
+      of a diagonal matrix with distinct entries and the cyclic permutation matrix
+      is invertible, which gives $x$ and $y$ with $L_{xy - yx}$ of rank $N - 5$.
+      Projecting the first input onto the span of $1$, $x$ and $y$ and applying
+      the Koszul flattening of Landsberg and Ottaviani with $p = 1$, whose rank
+      is $2N + \operatorname{rank}[L_x, L_y]$ because $L_1$ is the identity, gives
+      at least $N + (N - 5)/2$.
+  - role: proof
+    citation:
+      reference: P001990
+      locator: Theorem 4.6
+      url: https://arxiv.org/abs/math/0607564
+      notes: >-
+        For a finite inverse semigroup $S$ and a commutative ring $A$ with identity,
+        $AS \cong \prod_i M_{n_i}(A G_{e_i})$, with one factor for each class of
+        isomorphic idempotents $e_i$, $n_i$ idempotents in the class and maximal
+        subgroup $G_{e_i}$.
+  - role: proof
+    citation:
+      reference: P000508
+      locator: Theorem 2.1
+      url: https://arxiv.org/abs/1112.6007
+      notes: >-
+        The lower bound $\operatorname{rank} T_A^{\wedge p} / \binom{a-1}{p}$ for
+        the border rank of a tensor $T \in A \otimes B \otimes C$ with $\dim A =
+        a$, used with $p = 1$ and $a = 3$; when one of the three slices is the identity
+        the Koszul flattening has rank $2 \dim B + \operatorname{rank}[X, Y]$ for
+        the other two slices $X$ and $Y$, which is Strassen's bound.
+  - role: proof
+    citation:
+      reference: P001831
+      url: https://doi.org/10.1016/0024-3795(83)90041-1
+      notes: >-
+        Strassen's equations for tensors of small border rank, from which the commutator
+        bound for the border rank comes.

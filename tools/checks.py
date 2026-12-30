@@ -1,7 +1,9 @@
 """Consistency rules that require the definitions referenced by a catalogue record."""
 
+from contextvars import ContextVar
 from fractions import Fraction
 from math import gcd
+import re
 
 from .catalogue import SCHEMAS, _target_ids, validator
 from .expressions import UnsupportedValue, evaluate, parse
@@ -11,6 +13,11 @@ SCALARS = SCHEMAS["common"]["$defs"]["scalarType"]["enum"]
 INTEGERS = {"integer", "positive-integer", "nonnegative-integer", "dimension",
             "prime", "prime-power", "odd-prime"}
 
+# What the check running now has read, as a set, or None when nothing is being noted. An entry is a record
+# identifier, ("scan", letters) for a pass over one kind of record, ("scan", "*") for a pass over all of them,
+# ("file", path) for a file, or another pair that lint adds.
+READS = ContextVar("reads", default=None)
+
 
 def require(condition, message):
     if not condition:
@@ -19,6 +26,76 @@ def require(condition, message):
 
 def pin(reference):
     return reference["id"], reference["version"]
+
+
+def note(item):
+    """Note that the running check read something, when a caller is noting reads."""
+    seen = READS.get()
+    if seen is not None:
+        seen.add(item)
+
+
+def prefix(key):
+    """The capital letters that name the kind of an identifier, such as V for V000001 and MOD for a model version."""
+    text = key[0] if isinstance(key, tuple) and key else key
+    return re.match(r"[A-Z]*", text).group() if isinstance(text, str) else ""
+
+
+class RecordIndex(dict):
+    """Records by identifier, which note in READS every identifier that a check looks up, whether or not it is
+    present. A pass over every record notes ("scan", "*"), and of_kind() notes a pass over one kind instead, so a
+    later change to the catalogue can tell which checks it affects."""
+
+    def __getitem__(self, key):
+        seen = READS.get()
+        if seen is not None:
+            seen.add(key)
+        return dict.__getitem__(self, key)
+
+    def get(self, key, default=None):
+        seen = READS.get()
+        if seen is not None:
+            seen.add(key)
+        return dict.get(self, key, default)
+
+    def __contains__(self, key):
+        seen = READS.get()
+        if seen is not None:
+            seen.add(key)
+        return dict.__contains__(self, key)
+
+    def __iter__(self):
+        note(("scan", "*"))
+        return dict.__iter__(self)
+
+    def __len__(self):
+        note(("scan", "*"))
+        return dict.__len__(self)
+
+    def keys(self):
+        note(("scan", "*"))
+        return dict.keys(self)
+
+    def values(self):
+        note(("scan", "*"))
+        return dict.values(self)
+
+    def items(self):
+        note(("scan", "*"))
+        return dict.items(self)
+
+    def copy(self):
+        note(("scan", "*"))
+        return dict.copy(self)
+
+
+def of_kind(records, kind):
+    """The identifiers and records of one kind, such as V for the verifications, in catalogue order. The pass is
+    noted as a read of the whole kind, so adding, changing or deleting any record of that kind affects the reader."""
+    note(("scan", kind))
+    size = len(kind)
+    return ((key, item) for key, item in dict.items(records)
+            if isinstance(key, str) and key.startswith(kind) and key[size:size + 1].isdigit())
 
 
 def number(value, names, fixed=None):
@@ -377,7 +454,7 @@ def check_external(record, records):
         return
     require(not record["id"].startswith("V"), "A verification states the origin of each run instead of marking its "
                                               "source external")
-    verifications = [v for k, v in records.items() if isinstance(k, str) and k.startswith("V")]
+    verifications = [v for _, v in of_kind(records, "V")]
     for citation in found:
         key = citation["reference"]
         require("declaration" in citation, "A citation marked external names the declaration that proves the claim")

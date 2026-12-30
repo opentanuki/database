@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011738
+name: Cariow-Cariowa Cayley-Dickson squaring
+slug: cariow-cariowa-cayley-dickson-squaring
+summary: >-
+  Squares an element of $A_n$ by the Cariow-Cariowa multiplication with two equal
+  factors.
+map: M000606
+tags: [hypercomplex, cayley-dickson]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    The algorithm applies the Cariow-Cariowa multiplication with both factors equal to
+    $x$. With $N \coloneqq 2^n$ and the Walsh-Hadamard matrix $H_N$, the transform
+    $H_Nx$ is computed once, the $N$ coordinatewise products become the squares of its
+    coordinates, and the sign corrections are those of the multiplication.
+relationships:
+  - type: specialization-of
+    algorithm: A011736
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the multiplication algorithm with equal factors.
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: {expression: '2^n*(2^n - 1)/2 + 2', latex: '2^{n-1}(2^n - 1) + 2'}
+    derivation: >-
+      Let $N \coloneqq 2^n$. The convolution takes the $N$ squares of the
+      coordinates of $H_Nx$. The correction of the real coordinate takes the
+      square $x_0^2$, and the correction of each coordinate $k \ge 1$ takes one
+      product $x_ix_j$ for each of the $(N - 2)/2$ unordered pairs of distinct
+      imaginary indices with $i \oplus j = k$, as in the multiplication. The total
+      is $N + 1 + (N - 1)(N - 2)/2 = N(N - 1)/2 + 2$.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '4^n + 2*n*2^n + 4', latex: '4^n + 2n2^n + 4'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 2$. The two fast Walsh-Hadamard transforms,
+      of $x$ and of the squares, take $nN$ additions and subtractions each, the
+      convolution takes $N$ squares, and the factor $N^{-1}$ takes $N$
+      multiplications by a constant. Each imaginary coordinate takes $(N - 2)/2$
+      products, $(N - 2)/2 - 1$ additions to sum them, one doubling of the sum,
+      and one subtraction from $w_k$, and the real coordinate $2x_0x_0 - w_0$
+      takes one product, one doubling, and one subtraction, which gives $(N - 1)^2
+      + 3$ operations. The total is $2nN + 2N + (N - 1)^2 + 3 = 4^n + 2n2^n + 4$.
+evidence:
+  - role: proof
+    derivation: >-
+      Squaring is multiplication with equal factors, so the identities of the
+      multiplication algorithm hold with $y = x$.
+  - role: original-source
+    citation:
+      reference: P002001
+      locator: "Equations (5)-(8) and Figures 3 and 4"

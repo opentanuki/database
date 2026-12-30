@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012589
+name: >-
+  Finite chain ring squaring with ten products for e = 1, f = x^4+2*x^2+3*x+1, g
+  = x+2, k = 2, p = 2, r = 4
+slug: finite-chain-ring-squaring-10-products-e1-fx-4-2-x-2-3-x-1-gx-2-k2-p2-r4
+summary: Ten products and fifteen gates.
+algorithm: A011657
+file: >-
+  finite-chain-ring-squaring-10-products-e1-fx-4-2-x-2-3-x-1-gx-2-k2-p2-r4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  e: 1
+  f:
+    literal: x^4+2*x^2+3*x+1
+  g:
+    literal: x+2
+  k: 2
+  p: 2
+  r: 4
+assumptions:
+  - {parameter: R, predicate: characteristic-equal, value: 4}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: Ten lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 15
+    derivation: >-
+      The seven combinations of k terms cost k - 1 gates each, and two further gates
+      scale terms or change signs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 25
+    derivation: The ten products and the fifteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 33
+    derivation: >-
+      The ten products and the thirteen additions and subtractions, together with
+      ten multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Form the coefficients of the square by convolution. In the basis of increasing
+      powers of y, reduce each power of degree at least four using y^4 = -1 + y
+      + 2y^2 over the integers modulo four.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012589.lean
+      declaration: Circuits.C012589.correct

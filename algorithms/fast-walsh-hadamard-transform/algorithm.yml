@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011757
+name: Fast Walsh-Hadamard transform
+slug: fast-walsh-hadamard-transform
+aliases:
+  - Yates's algorithm
+summary: >-
+  Computes the Walsh-Hadamard transform of length $2^n$ in $n$ passes of sums and
+  differences, with $n2^n$ additions and subtractions and no multiplications.
+map: M000016
+tags: [transform]
+definition:
+  type: recurrence
+  description: >-
+    Index the coordinates by the bit strings $g \in \mathbb{F}_2^n$. For each of the $n$
+    bit positions in turn, the algorithm replaces every pair of coordinates $(a, b)$
+    whose indices differ only in that position, with $a$ at the index whose bit is $0$,
+    by $(a + b, a - b)$. After the $n$ passes the vector is the transform.
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 0
+    derivation: >-
+      The algorithm forms only sums and differences of coordinates.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: {expression: 'n*2^n', latex: 'n2^n'}
+    derivation: >-
+      Each of the $n$ passes replaces the $2^{n-1}$ pairs of coordinates whose
+      indices differ in one bit by their sum and difference, which takes $2^n$
+      gates with weights $\pm 1$, so the transform takes $n2^n$ gates and no
+      product.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: 'n*2^n', latex: 'n2^n'}
+    derivation: >-
+      The $n2^n$ gates, with no product.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: 'n*2^n', latex: 'n2^n'}
+    derivation: >-
+      Each of the $n$ passes replaces the $2^{n-1}$ pairs of coordinates whose
+      indices differ in one bit by their sum and difference, which takes $2^n$
+      additions and subtractions, so the transform takes $n2^n$ of them and no
+      product.
+evidence:
+  - role: proof
+    derivation: >-
+      The matrix of the transform is the Kronecker power $H_2^{\otimes n}$ of $H_2
+      \coloneqq \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, which is the product of
+      the $n$ matrices $I \otimes \cdots \otimes H_2 \otimes \cdots \otimes I$, and each
+      of these matrices is one pass.
+  - role: original-source
+    citation:
+      reference: P002006
+      locator: "entire work"
+references: [P000453]

@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012512
+name: Polynomial interpolation with 22 products for n = 4
+slug: polynomial-interpolation-direct-n4
+summary: The circuit uses 22 products and 46 operations in all.
+algorithm: A011598
+file: polynomial-interpolation-direct-n4.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+parameters:
+  n: 4
+nonvanishing:
+  polynomials:
+    - x0 - x1
+    - x0 - x2
+    - x0 - x3
+    - x1 - x2
+    - x1 - x3
+    - x2 - x3
+  description: The four interpolation nodes are pairwise distinct.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 46
+    derivation: The 22 products, the twenty gates, and the four divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      Index the nodes and values from zero. Let $w_i\coloneqq y_i/\prod_{j\ne i}(x_i-x_j)$.
+      Form the four Lagrange terms $w_i\prod_{j\ne i}(t-x_j)$, using each node difference
+      in one orientation and accounting for its sign. Group the first two terms
+      and the last two terms by their common quadratic factors. Add the resulting
+      coefficients in increasing order of degree.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012512.lean
+      declaration: Circuits.C012512.correct

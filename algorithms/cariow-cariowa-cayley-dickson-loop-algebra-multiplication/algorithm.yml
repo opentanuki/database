@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011745
+name: Cariow-Cariowa Cayley-Dickson loop algebra multiplication
+slug: cariow-cariowa-cayley-dickson-loop-algebra-multiplication
+summary: >-
+  Multiplies two elements of $R[Q_n]$ by splitting the loop algebra into a group algebra
+  and $A_n$ and multiplying in $A_n$ with the Cariow-Cariowa method.
+map: M000014
+tags: [cayley-dickson, loop-algebra]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    Let $N \coloneqq 2^n$, and write the coefficients of $x$ at $[e_p]$ and $[-e_p]$ as
+    $a_p$ and $b_p$, and those of $y$ as $a'_p$ and $b'_p$. As in the quasilinear loop
+    algebra multiplication, the algorithm forms $c \coloneqq (a_p + b_p)_p$, $d
+    \coloneqq (a_p - b_p)_p$, $c'$, and $d'$, computes the dyadic convolution $f$ of $c$
+    and $c'$ with the Walsh-Hadamard transform, and computes the product $g \coloneqq
+    dd'$ in $A_n$, here with the Cariow-Cariowa multiplication. It returns the
+    coefficient $(f_p + g_p)/2$ of $[e_p]$ and $(f_p - g_p)/2$ of $[-e_p]$.
+relationships:
+  - type: uses
+    algorithm: A011736
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Cayley-Dickson component uses the Cariow-Cariowa multiplication.
+  - type: derived-from
+    algorithm: A011744
+    description: >-
+      It replaces the multiplication in the Cayley-Dickson component.
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: '2^n*(2^n + 1)/2 + 2', latex: '2^{n-1}(2^n + 1) + 2'}
+    derivation: >-
+      Let $N \coloneqq 2^n$. The dyadic convolution $f$ takes $N$ products, and
+      the Cariow-Cariowa multiplication of $d$ and $d'$ takes $N(N - 1)/2 + 2$,
+      which gives $N(N + 1)/2 + 2$. Every product multiplies a linear form in $x$
+      by a linear form in $y$.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '4^n + 6*n*2^n + 9*2^n + 4', latex: '4^n + 6n2^n + 9 \cdot 2^n + 4'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 2$. Forming $c$, $d$, $c'$, and $d'$ takes
+      $4N$ additions and subtractions, the transforms of $c$, of $c'$, and of the
+      coordinatewise products take $nN$ each, and the convolution takes $N$
+      products. The factor $1/2$ of the outputs is merged into the scaling of $f$,
+      which multiplies by $2^{-n-1}$ in $N$ multiplications by a constant, while
+      $g$ is halved by $N$ such multiplications, and the recombination $f/2 \pm
+      g/2$ takes $2N$ additions and subtractions. The Cariow-Cariowa
+      multiplication of $d$ and $d'$ takes $4^n + 3n2^n + 4$ operations, so the
+      total is $3nN + 9N + 4^n + 3n2^n + 4$.
+evidence:
+  - role: proof
+    derivation: >-
+      When $2$ is invertible, $R[Q_n]$ is isomorphic to $R[C_2^n] \times A_n$ through
+      the two quotient maps, so any multiplication algorithm for $A_n$ can compute the
+      second component.
+  - role: original-source
+    citation:
+      reference: P000311
+      locator: "Theorem 3.2, Algorithm 3.3, and Section 6.1"
+  - role: original-source
+    citation:
+      reference: P002001
+      locator: "Equations (5)-(8) and Figures 3 and 4"

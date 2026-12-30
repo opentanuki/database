@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R021956
+map: M001251
+domain: D000013
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: upper-bound
+value: {expression: '12*n*log2(n) + 22*n + 2', latex: '12n\log_2 n + 22n + 2'}
+statement: >-
+  Over the complex numbers, for every length $n$ and every primitive $n$-th root of unity $\omega$, a
+  straight-line program computes the discrete Fourier transform of length $n$ with at most
+  $12n\log_2 n + 22n + 2$ operations, by Bluestein's reduction to a cyclic convolution whose length is a
+  power of $2$.
+status: established
+review: accepted
+problems:
+  - problem: Q002001
+    role: special-case
+    justification: The bound holds over the complex numbers.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002657
+      url: https://doi.org/10.1109/TAU.1970.1162132
+      notes: The reduction of a transform of any length to a convolution by the identity $2jk = j^2 + k^2 - (k - j)^2$.
+  - role: construction
+    derivation: >-
+      Choose $\zeta \in \mathbb{C}$ with $\zeta^2 = \omega$. Since $2jk = j^2 + k^2 - (k - j)^2$, the
+      transform is $\hat{x}_k = \zeta^{k^2}\sum_{j<n} a_j\zeta^{-(k-j)^2}$ with $a_j \coloneqq
+      \zeta^{j^2}x_j$. Let $M$ be the least power of $2$ with $M \ge 2n - 1$, so that $M < 4n$, and let
+      $b \in \mathbb{C}^M$ have the entries $b_m = b_{M-m} = \zeta^{-m^2}$ for $0 \le m < n$ and $0$
+      otherwise. Then the sums are the first $n$ entries of the cyclic convolution $a \ast b$ of length $M$,
+      which equals $F_{\theta^{-1}}(F_\theta(a) \cdot B)$ for a primitive $M$-th root of unity $\theta$ and
+      the constant vector $B \coloneqq M^{-1}F_\theta(b)$. By result R021935, the two transforms of length
+      $M$ take at most $2(\tfrac{3}{2}M\log_2 M - M + 1)$ operations, and the products with $B$ and the
+      two multiplications by powers of $\zeta$ take at most $M + 2n$ more, so the total is at most
+      $3M\log_2 M - M + 2n + 2$. This expression increases with $M$, and $M < 4n$ gives at most
+      $12n\log_2 n + 22n + 2$ operations.
+dependencies: [R021935]

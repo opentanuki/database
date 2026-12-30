@@ -1,6 +1,6 @@
 """Checks of question and theorem records that go beyond their schemas."""
 
-from .checks import require
+from .checks import of_kind, require
 from .expressions import approximate, parse
 from .regions import contains, nondecreasing, point, shape, variables
 from .values import variables as free_variables
@@ -35,7 +35,7 @@ def check_bound(record, question, records):
     """The value of a bound is a real number, and no lower bound exceeds an upper bound of the same constant over a
     common scalar domain: both theorems hold over every domain, or they name a common domain."""
     value = bound_value(record["bound"])
-    for other in records.values():
+    for _, other in of_kind(records, "T"):
         if other is record or other.get("question") != question["id"] or "bound" not in other:
             continue
         if record.get("domains") is not None and other.get("domains") is not None and not (

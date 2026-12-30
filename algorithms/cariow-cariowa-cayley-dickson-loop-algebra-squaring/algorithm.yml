@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011747
+name: Cariow-Cariowa Cayley-Dickson loop algebra squaring
+slug: cariow-cariowa-cayley-dickson-loop-algebra-squaring
+summary: >-
+  Squares an element of $R[Q_n]$ by splitting the loop algebra into a group algebra and
+  $A_n$ and squaring in $A_n$ with the Cariow-Cariowa method.
+map: M000612
+tags: [cayley-dickson, loop-algebra]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    The algorithm applies the Cariow-Cariowa loop algebra multiplication with both
+    factors equal to $x$. The group algebra component is squared by the Walsh-Hadamard
+    transform with $2^n$ squarings, and the Cayley-Dickson component by the
+    Cariow-Cariowa squaring.
+relationships:
+  - type: specialization-of
+    algorithm: A011745
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the Cariow-Cariowa loop algebra multiplication with equal factors.
+  - type: uses
+    algorithm: A011738
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Cayley-Dickson component uses the Cariow-Cariowa squaring.
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: {expression: '2^n*(2^n + 1)/2 + 2', latex: '2^{n-1}(2^n + 1) + 2'}
+    derivation: >-
+      Let $N \coloneqq 2^n$. The group algebra component takes $N$ squares, and
+      the Cariow-Cariowa squaring of $d$ takes $N(N - 1)/2 + 2$ products, which
+      gives $N(N + 1)/2 + 2$.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '4^n + 4*n*2^n + 7*2^n + 4', latex: '4^n + 4n2^n + 7 \cdot 2^n + 4'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 2$. Forming $c$ and $d$ takes $2N$
+      additions and subtractions, the two transforms take $nN$ each, and $f$ takes
+      $N$ squares. The factor $1/2$ of the outputs is merged into the scaling of
+      $f$, which multiplies by $2^{-n-1}$ in $N$ multiplications by a constant,
+      while $g$ is halved by $N$ such multiplications, and the recombination $f/2
+      \pm g/2$ takes $2N$ additions and subtractions. The Cariow-Cariowa squaring
+      of $d$ takes $4^n + 2n2^n + 4$ operations, so the total is $2nN + 7N + 4^n +
+      2n2^n + 4$.
+evidence:
+  - role: proof
+    derivation: >-
+      The splitting $R[Q_n] \cong R[C_2^n] \times A_n$ is an algebra isomorphism, so it
+      maps the square of $x$ to the squares of its two components.
+  - role: original-source
+    citation:
+      reference: P000311
+      locator: "Theorem 3.2 and Algorithm 3.3"
+  - role: original-source
+    citation:
+      reference: P002001
+      locator: "Equations (5)-(8) and Figures 3 and 4"

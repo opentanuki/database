@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011398
+name: Cyclic convolution of length six by coprime axes and Karatsuba splitting
+slug: cyclic-convolution-of-length-six-by-coprime-axes-and-karatsuba-splitting
+summary: >-
+  Computes the cyclic convolution of length 6 with 32 multiplications by a two-dimensional
+  reindexing and Karatsuba-style products on the axis of length 3.
+map: M001250
+tags: [bilinear-complexity]
+parameters:
+  n: 6
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    By the Chinese remainder theorem, the index map $i\mapsto(i\bmod 2,i\bmod 3)$
+    turns the cyclic convolution of length 6 into a cyclic convolution on a $2\times3$
+    grid. The four pairs of rows are multiplied as cyclic convolutions of length
+    3, each a product of $a_0+a_1t+a_2t^2$ and $b_0+b_1t+b_2t^2$ reduced modulo
+    $t^3-1$. The low parts $a_0+a_1t$ and $b_0+b_1t$ multiply with Karatsuba's three
+    products, the mixed terms $a_0b_2+a_2b_0$ and $a_1b_2+a_2b_1$ use four products,
+    and $a_2b_2$ uses one. Each pair of rows thus costs 8 products instead of 9,
+    and undoing the index map gives the output.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_4\,y_4,\\
+    m_2 &\coloneqq x_4\,y_2,\\
+    m_3 &\coloneqq x_2\,y_4,\\
+    m_4 &\coloneqq x_2\,y_2,\\
+    m_5 &\coloneqq (x_0 + x_4)(y_0 + y_4),\\
+    m_6 &\coloneqq (x_0 + x_4)y_2,\\
+    m_7 &\coloneqq x_2(y_0 + y_4),\\
+    m_8 &\coloneqq x_0\,y_3,\\
+    m_9 &\coloneqq x_4\,y_1,\\
+    m_{10} &\coloneqq x_4\,y_5,\\
+    m_{11} &\coloneqq x_2\,y_1,\\
+    m_{12} &\coloneqq x_2\,y_5,\\
+    m_{13} &\coloneqq (x_0 + x_4)(y_1 + y_3),\\
+    m_{14} &\coloneqq (x_0 + x_4)y_5,\\
+    m_{15} &\coloneqq x_2(y_1 + y_3),\\
+    m_{16} &\coloneqq x_3\,y_0,\\
+    m_{17} &\coloneqq x_1\,y_4,\\
+    m_{18} &\coloneqq x_1\,y_2,\\
+    m_{19} &\coloneqq x_5\,y_4,\\
+    m_{20} &\coloneqq x_5\,y_2,\\
+    m_{21} &\coloneqq (x_1 + x_3)(y_0 + y_4),\\
+    m_{22} &\coloneqq (x_1 + x_3)y_2,\\
+    m_{23} &\coloneqq x_5(y_0 + y_4),\\
+    m_{24} &\coloneqq x_3\,y_3,\\
+    m_{25} &\coloneqq x_1\,y_1,\\
+    m_{26} &\coloneqq x_1\,y_5,\\
+    m_{27} &\coloneqq x_5\,y_1,\\
+    m_{28} &\coloneqq x_5\,y_5,\\
+    m_{29} &\coloneqq (x_1 + x_3)(y_1 + y_3),\\
+    m_{30} &\coloneqq (x_1 + x_3)y_5,\\
+    m_{31} &\coloneqq x_5(y_1 + y_3),\\
+    z_0 &= m_0 + m_2 + m_3 + m_{24} + m_{26} + m_{27},\\
+    z_1 &= m_{12} + m_{13} + m_{20} + m_{21} - m_8 - m_9 - m_{16} - m_{17},\\
+    z_2 &= m_1 + m_6 + m_7 + m_{25} + m_{30} + m_{31} - m_2 - m_3 - m_{26} - m_{27},\\
+    z_3 &= m_8 + m_{10} + m_{11} + m_{16} + m_{18} + m_{19},\\
+    z_4 &= m_4 + m_5 + m_{28} + m_{29} - m_0 - m_1 - m_{24} - m_{25},\\
+    z_5 &= m_9 + m_{14} + m_{15} + m_{17} + m_{22} + m_{23} - m_{10} - m_{11} - m_{18} - m_{19}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      Each of the 32 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      By the Chinese remainder theorem, the index map $i\mapsto(i\bmod 2,i\bmod
+      3)$ turns the cyclic convolution of length 6 into a cyclic convolution on
+      a $2\times3$ grid. The four pairs of rows are multiplied as cyclic convolutions
+      of length 3, each a product of $a_0+a_1t+a_2t^2$ and $b_0+b_1t+b_2t^2$ reduced
+      modulo $t^3-1$. The low parts $a_0+a_1t$ and $b_0+b_1t$ multiply with Karatsuba's
+      three products, the mixed terms $a_0b_2+a_2b_0$ and $a_1b_2+a_2b_1$ use four
+      products, and $a_2b_2$ uses one. Each pair of rows thus costs 8 products instead
+      of 9, and undoing the index map gives the output.
+  - role: original-source
+    citation:
+      reference: P001512
+      locator: "Section 5, step 2 of the reduction to multidimensional convolution, p. 41"

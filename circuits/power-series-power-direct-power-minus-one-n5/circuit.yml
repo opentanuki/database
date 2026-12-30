@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012392
+name: Power series power with seven products for alpha = -1, n = 5
+slug: power-series-power-direct-power-minus-one-n5
+summary: Seven products and eight gates.
+algorithm: A011500
+file: power-series-power-direct-power-minus-one-n5.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  alpha: -1
+  n: 5
+assumptions:
+  - {parameter: R, predicate: invertible, value: 6}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 7
+    derivation: Seven lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      The three combinations of k terms cost k - 1 gates each, and one further gate
+      scale terms or change signs. Changing the sign of an output is free.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 15
+    derivation: The seven products and the eight gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 17
+    derivation: >-
+      The seven products and the seven additions and subtractions, together with
+      three multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Write $g$ for the positive-degree part of the input. At exponent $-1$, expand
+      $-g+g^2-g^3+g^4$ modulo $x^5$, and return the coefficients of degrees one
+      through four.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012392.lean
+      declaration: Circuits.C012392.correct

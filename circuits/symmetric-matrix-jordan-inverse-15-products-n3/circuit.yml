@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012467
+name: Direct inverse for symmetric matrices of order three
+slug: symmetric-matrix-jordan-inverse-15-products-n3
+summary: Divide the six independent signed minors by the determinant.
+algorithm: A011563
+file: symmetric-matrix-jordan-inverse-15-products-n3.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+nonvanishing:
+  polynomials:
+    - x0*x1*x2 + 2*x3*x4*x5 - x0*x5^2 - x1*x4^2 - x2*x3^2
+  description: The determinant of the symmetric input matrix is nonzero.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 29
+    derivation: The fifteen products, the eight gates, and the six divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the diagonal entries followed by the strictly upper triangular entries
+      in lexicographic order. The cofactor matrix is symmetric, so its upper triangular
+      entries give all six coordinates of the adjugate. The dot product of the first
+      row with the first row of cofactors gives the determinant.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012467.lean
+      declaration: Circuits.C012467.correct

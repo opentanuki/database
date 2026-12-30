@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012691
+name: Direct transvectants of a cubic and a linear binary form
+slug: su2-tensor-product-decomposition-8-products-a3-b1
+summary: >-
+  Compute each pairwise coefficient product once and combine the products in increasing
+  order of contraction.
+algorithm: A011682
+file: su2-tensor-product-decomposition-8-products-a3-b1.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  a: 3
+  b: 1
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Six lines combine two terms, one gate each, and two lines scale a single term,
+      one gate each. Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 16
+    derivation: The eight products and the eight gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      The eight products and the six additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Index each coefficient by its exponent of $x$. For contraction order $r$,
+      the product of coefficients with indices $i,j$ contributes to index $i+j-r$.
+      Its weight is the alternating binomial sum of the falling factorials from
+      the two mixed derivatives. Return the transvectants in increasing order of
+      $r$, starting with the ordinary product. Each product multiplies a coordinate
+      of each input, and the eight gates after the products combine them into the
+      output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012691.lean
+      declaration: Circuits.C012691.correct

@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012514
+name: Split G2 multiplication with 512 products
+slug: split-g2-multiplication-512-products
+summary: In all 512 products and 448 gates.
+algorithm: A011599
+file: split-g2-multiplication-512-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 512
+    derivation: >-
+      Each of the 512 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 448
+    derivation: 64 lines combine eight terms, seven gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 960
+    derivation: The 512 products and the 448 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 960
+    derivation: >-
+      The 512 products and the 448 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Each product multiplies a coordinate of each input, and the 448 gates after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012514.lean
+      declaration: Circuits.C012514.correct

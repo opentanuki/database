@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012321
+name: Quasilinear sedenion multiplication
+slug: cayley-dickson-multiplication-lemley-fastcd-16
+summary: In all 160 products and 275 gates.
+algorithm: A011439
+file: cayley-dickson-multiplication-lemley-fastcd-16.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  n: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 160
+    derivation: >-
+      Each of the 160 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 275
+    derivation: >-
+      242 lines combine two terms, one gate each, fifteen lines scale a single term,
+      one gate each, and eighteen sign changes of a value read later cost one gate
+      each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 435
+    derivation: The 160 products and the 275 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 417
+    derivation: >-
+      The 160 products and the 242 additions and subtractions, together with fifteen
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P000001
+      locator: >-
+        Algorithm 3.5, equation (2.6), and Appendix A Table 7, fastCD generator
+        routine fastcd_ql_mul_16
+  - role: construction
+    derivation: >-
+      The 72 gates before the products form the linear forms of the decomposition,
+      and the 203 gates after them combine the 160 products into the output coordinates.
+      Some partial sums of products enter more than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012321.lean
+      declaration: Circuits.C012321.correct
+notes: >-
+  Table 7 gives 160 input-dependent real multiplications and 242 additions or subtractions.
+  Appendix A gives 15 fixed halvings. Appendix A.1 treats copies, permutations,
+  and sign changes as free.

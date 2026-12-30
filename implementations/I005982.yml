@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../schemas/implementation.schema.json
+
+id: I005982
+name: 'Matrix multiplication with 121 products for m = 2, n = 7, p = 11'
+slug: matrix-multiplication-m2-n7-p11-121-products
+summary: >-
+  Evaluates its circuit on batches of rows or planar arrays in single and double
+  precision, with one kernel each for scalar code, SSE2, AVX2, AVX-512, and NEON.
+  The AVX2, AVX-512, and NEON kernels evaluate the weighted gates with fused
+  multiply-add instructions.
+algorithm: A009779
+circuit: C010624
+software: S000001
+language: C
+source: {reference: P001974, path: kernels/matrix-multiplication-m2-n7-p11/121-products}
+license: MIT
+entry_points:
+  - {function: ot_matrix_multiplication_m2_n7_p11_121_products_f32, inputs: [x0, x1], output: 'out, one row per evaluation', data_types: [float32], batching: true}
+  - {function: ot_matrix_multiplication_m2_n7_p11_121_products_f64, inputs: [x0, x1], output: 'out, one row per evaluation', data_types: [float64], batching: true}
+  - {function: ot_matrix_multiplication_m2_n7_p11_121_products_f32_planar, inputs: [x0, x1], output: 'out, holding coefficient j of row i at j * stride + i', data_types: [float32], batching: true}
+  - {function: ot_matrix_multiplication_m2_n7_p11_121_products_f64_planar, inputs: [x0, x1], output: 'out, holding coefficient j of row i at j * stride + i', data_types: [float64], batching: true}
+  - {language: Python, package: opentanuki-kernels, module: opentanuki_kernels, function: apply, inputs: [x, y], output: 'NumPy array, one row per evaluation', data_types: [float32, float64], batching: true}
+bindings: [Python]
+platforms: [Linux, macOS, Windows]
+optional_instruction_sets: [sse2, avx2, fma, avx512f, neon]
+data_types: [float32, float64]
+usage: |-
+  ```python
+  import opentanuki_kernels as ot
+  out = ot.apply("matrix-multiplication-m2-n7-p11", x, y, implementation="121-products")
+  ```
+
+  Each input is a float32 or float64 array of shape `(..., n)`, with n the
+  dimension of that input, whose last axis holds the coefficients of one element.
+  In C, `ot_matrix_multiplication_m2_n7_p11_121_products_f64(x0, x1, out, count,
+  OT_AUTO)` evaluates `count` rows and returns `OT_OK` on success.

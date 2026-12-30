@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012522
+name: Matrix product with two entries in the left row
+slug: >-
+  matrix-multiplication-with-fixed-sparsity-patterns-2-products-p11-12-q11-21-31-41-a1-b4-c1-r1-s2-t4
+summary: Pair the supported row entries with the first two entries of the column.
+algorithm: A011607
+file: >-
+  matrix-multiplication-with-fixed-sparsity-patterns-2-products-p11-12-q11-21-31-41-a1-b4-c1-r1-s2-t4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  P:
+    literal: '11.12'
+  Q:
+    literal: 11.21.31.41
+  a: 1
+  b: 4
+  c: 1
+  r: 1
+  s: 2
+  t: 4
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 2
+    derivation: >-
+      Two lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 1
+    derivation: One line combines two terms, one gate.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 3
+    derivation: The two products and the one gate.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 3
+    derivation: >-
+      The two products and the one addition and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Read the supported positions in row-major order. The row has entries in columns
+      one and two, so only the first two coordinates of the column contribute to
+      the product. Each product multiplies a coordinate of each input, and the one
+      gate after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012522.lean
+      declaration: Circuits.C012522.correct

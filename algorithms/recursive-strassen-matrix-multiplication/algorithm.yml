@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011748
+name: Recursive Strassen matrix multiplication
+slug: recursive-strassen-matrix-multiplication
+summary: >-
+  Multiplies matrices by splitting them into $2 \times 2$ blocks and forming seven block
+  products recursively, after zero padding to a square order $s2^k$.
+map: M000100
+tags: [matrix-multiplication, bilinear-complexity]
+options:
+  depth:
+    type: nonnegative-integer
+    description: >-
+      The number of levels of recursion before the blocks are multiplied directly.
+definition:
+  type: recurrence
+  description: >-
+    Let $k$ be the recursion depth and $s \coloneqq \lceil \max(m, n, p)/2^k \rceil$.
+    The algorithm pads both factors with zero rows and columns to square matrices $X$
+    and $Y$ of order $s2^k$ and partitions each into four blocks $X_{ij}$ and $Y_{ij}$
+    of equal order. It forms the seven block products below, each computed recursively
+    by the same rule, and assembles the blocks of $Z = XY$ from them. At depth $k$ the
+    blocks have order $s$ and are multiplied by the direct method. The leading $m \times
+    p$ block of $Z$ is the product, and the algorithm uses $s^3 7^k$ multiplications in
+    $R$.
+  expression: |-
+    \begin{aligned}
+    M_1 &\coloneqq (X_{11} + X_{22})(Y_{11} + Y_{22}), & M_2 &\coloneqq (X_{21} + X_{22})Y_{11},\\
+    M_3 &\coloneqq X_{11}(Y_{12} - Y_{22}), & M_4 &\coloneqq X_{22}(Y_{21} - Y_{11}),\\
+    M_5 &\coloneqq (X_{11} + X_{12})Y_{22}, & M_6 &\coloneqq (X_{21} - X_{11})(Y_{11} + Y_{12}),\\
+    M_7 &\coloneqq (X_{12} - X_{22})(Y_{21} + Y_{22}), & &\\
+    Z_{11} &= M_1 + M_4 - M_5 + M_7, & Z_{12} &= M_3 + M_5,\\
+    Z_{21} &= M_2 + M_4, & Z_{22} &= M_1 - M_2 + M_3 + M_6\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: 'ceil(max(max(m, n), p)/2^depth)^3*7^depth', latex: '7^k \lceil \max(m, n, p)/2^k \rceil^3'}
+    derivation: >-
+      Let $k$ be the depth and $s \coloneqq \lceil \max(m, n, p)/2^k \rceil$. Each
+      level of the recursion replaces a block product by seven block products of
+      half the order, so after $k$ levels there are $7^k$ products of $s \times s$
+      blocks, each by the direct method with $s^3$ products, including those that
+      involve padded zero entries. Every product multiplies a linear form in the
+      entries of the first factor by one in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: {expression: '(n/2^depth)^3*7^depth', latex: '7^k(n/2^k)^3'}
+    assumptions:
+      - {parameter: m, predicate: equal, value: {expression: 'n'}}
+      - {parameter: p, predicate: equal, value: {expression: 'n'}}
+      - parameter: n
+        predicate: custom
+        condition: >-
+          The order $n$ is divisible by $2^k$, where $k$ is the option depth.
+    derivation: >-
+      Let $m = n = p$, let $k$ be the depth, and let $s \coloneqq n/2^k$, an
+      integer, so that no padding occurs. There are $7^k$ block products of order
+      $s$, each with $s^3$ products.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: {expression: '(n/2^depth)^2*(7^depth*(n/2^depth + 5) - 6*4^depth)', latex: '(n/2^k)^2\bigl(7^k(n/2^k + 5) - 6 \cdot 4^k\bigr)'}
+    assumptions:
+      - {parameter: m, predicate: equal, value: {expression: 'n'}}
+      - {parameter: p, predicate: equal, value: {expression: 'n'}}
+      - parameter: n
+        predicate: custom
+        condition: >-
+          The order $n$ is divisible by $2^k$, where $k$ is the option depth.
+    derivation: >-
+      Let $m = n = p$, let $k$ be the depth, and let $s \coloneqq n/2^k$, an
+      integer, so that no padding occurs. A level on blocks of order $2b$ forms 18
+      sums or differences of blocks of order $b$, which take $18b^2$ gates with
+      weights $\pm 1$, around its seven recursive products, and each direct
+      product of $s \times s$ blocks at depth $k$ takes $s^2(s - 1)$ gates. With
+      $b = s2^{j-1}$ at the level $j$ counted from the bottom, the total is
+      $7^ks^2(s - 1) + 18s^2\sum_{j=1}^{k} 7^{k-j}4^{j-1} = 7^ks^2(s - 1) +
+      6s^2(7^k - 4^k)$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '(n/2^depth)^2*(7^depth*(2*n/2^depth + 5) - 6*4^depth)', latex: '(n/2^k)^2\bigl(7^k(2n/2^k + 5) - 6 \cdot 4^k\bigr)'}
+    assumptions:
+      - {parameter: m, predicate: equal, value: {expression: 'n'}}
+      - {parameter: p, predicate: equal, value: {expression: 'n'}}
+      - parameter: n
+        predicate: custom
+        condition: >-
+          The order $n$ is divisible by $2^k$, where $k$ is the option depth.
+    derivation: >-
+      Let $m = n = p$, let $k$ be the depth, and let $s \coloneqq n/2^k$, an
+      integer, so that no padding occurs. The total is the sum of the $7^ks^3$
+      products and the gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '(n/2^depth)^2*(7^depth*(2*n/2^depth + 5) - 6*4^depth)', latex: '(n/2^k)^2\bigl(7^k(2n/2^k + 5) - 6 \cdot 4^k\bigr)'}
+    assumptions:
+      - {parameter: m, predicate: equal, value: {expression: 'n'}}
+      - {parameter: p, predicate: equal, value: {expression: 'n'}}
+      - parameter: n
+        predicate: custom
+        condition: >-
+          The order $n$ is divisible by $2^k$, where $k$ is the option depth.
+    derivation: >-
+      Let $m = n = p$, let $k$ be the depth, and let $s \coloneqq n/2^k$, an
+      integer, so that no padding occurs. Every weight is $\pm 1$, so the count is
+      the sum of the $7^ks^3$ products and the additions and subtractions, which
+      are as many as the gates.
+evidence:
+  - role: proof
+    derivation: >-
+      The seven block identities use only the ring axioms for matrices and never commute
+      two factors, so they hold for blocks and justify the recursion. Zero padding
+      leaves the leading $m \times p$ block of the product unchanged.
+  - role: original-source
+    citation:
+      reference: P001908
+      locator: "pp. 354-356"

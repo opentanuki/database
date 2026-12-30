@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012620
+name: GHASH field addition with zero products
+slug: ghash-field-addition-0-products
+summary: Zero products and 128 gates.
+algorithm: A011680
+file: ghash-field-addition-0-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 0
+    derivation: No line multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 128
+    derivation: 128 lines combine two terms, one gate each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 128
+    derivation: The 128 gates alone.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 128
+    derivation: >-
+      The 128 additions and subtractions, with no multiplication by a constant other
+      than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Add the two coefficient vectors in the polynomial basis. Each coordinate is
+      the sum of the two input coefficients at the same power of the variable.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012620.lean
+      declaration: Circuits.C012620.correct

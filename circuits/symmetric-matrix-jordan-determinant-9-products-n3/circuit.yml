@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012338
+name: Direct determinant for symmetric matrices of order three
+slug: symmetric-matrix-jordan-determinant-9-products-n3
+summary: Expand the determinant along the first row of the symmetric matrix.
+algorithm: A011455
+file: symmetric-matrix-jordan-determinant-9-products-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 9
+    derivation: Nine lines multiply two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 5
+    derivation: >-
+      Three lines combine two terms, one gate each, and one line combines three
+      terms, two gates.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: The nine products and the five gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      The nine products and the five additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the diagonal entries followed by the strictly upper triangular entries
+      in lexicographic order. Evaluate the three signed minors of order two associated
+      with the first row. Their dot product with that row is the determinant.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012338.lean
+      declaration: Circuits.C012338.correct

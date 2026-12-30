@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R021955
+map: M001252
+assumptions:
+  - {parameter: R, predicate: field}
+  - {parameter: n, predicate: custom, condition: '$n$ is a power of $2$'}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: upper-bound
+value: {expression: '3*n*log2(n)/2 + 1', latex: '\tfrac{3}{2}n\log_2 n + 1'}
+statement: >-
+  Over every field in which $n$ is invertible, for $n$ a power of $2$, a straight-line program computes the
+  inverse discrete Fourier transform of length $n$ with at most $\tfrac{3}{2}n\log_2 n + 1$ operations, by
+  the radix-2 fast Fourier transform for the root $\omega^{-1}$ followed by $n$ multiplications by $n^{-1}$.
+status: established
+review: accepted
+problems:
+  - problem: Q002002
+    role: special-case
+    justification: The bound needs $n$ to be a power of $2$ and a field as the base ring.
+evidence:
+  - role: construction
+    derivation: >-
+      The inverse transform is $x = n^{-1}F_{\omega^{-1}}(X)$ with $F_{\omega^{-1}}(X)_j \coloneqq
+      \sum_k \omega^{-jk}X_k$. The map requires $n$ to be a unit, so for $n \ge 2$ the field has
+      characteristic other than $2$ and $\omega^{-1}$ is a primitive $n$-th root of unity, and result
+      R021935 computes $F_{\omega^{-1}}(X)$ with at most $\tfrac{3}{2}n\log_2 n - n + 1$ operations. The
+      scaling by $n^{-1}$ takes at most $n$ multiplications by a constant, which gives at most
+      $\tfrac{3}{2}n\log_2 n + 1$ operations; for $n = 1$ the map is the identity.
+dependencies: [R021935]

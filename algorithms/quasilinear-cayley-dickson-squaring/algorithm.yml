@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011739
+name: Quasilinear Cayley-Dickson squaring
+slug: quasilinear-cayley-dickson-squaring
+summary: >-
+  Squares an element of $A_n$ with a linear number of operations, since the alternating
+  product of the quasilinear multiplication vanishes for equal factors.
+map: M000606
+tags: [hypercomplex, cayley-dickson]
+definition:
+  type: formula
+  description: >-
+    Let $N \coloneqq 2^n$, write $x = \alpha + X$ with a scalar $\alpha \in R$ and an
+    imaginary part $X$, and let $\langle X, X\rangle \coloneqq \sum_j X_j^2$. The
+    quasilinear multiplication evaluates $xy = \alpha\beta - \langle X, Y\rangle +
+    \alpha Y + \beta X + X \times Y$ for $y = \beta + Y$, and the alternating product $X
+    \times X$ vanishes. The algorithm therefore returns the value below without a
+    recursive call, using $2N - 1$ products.
+  expression: |-
+    x^2 = \alpha^2 - \langle X, X\rangle + 2\alpha X\,.
+relationships:
+  - type: specialization-of
+    algorithm: A011737
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the quasilinear multiplication with equal factors, in which the alternating
+      product vanishes and the recursion is omitted.
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: {expression: '2^(n+1) - 1', latex: '2^{n+1} - 1'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 1$. The algorithm forms $\alpha^2$ and the
+      $N - 1$ squares $X_j^2$, combines them into the real coordinate, forms
+      $2\alpha$ once, and multiplies it by the $N - 1$ coordinates of $X$. This
+      gives $N + (N - 1) = 2N - 1$ products.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: {expression: '2^n', latex: '2^n'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 1$. The algorithm forms $\alpha^2$ and the
+      $N - 1$ squares $X_j^2$, combines them into the real coordinate, forms
+      $2\alpha$ once, and multiplies it by the $N - 1$ coordinates of $X$. The
+      real coordinate takes $N - 1$ gates and the doubling of $\alpha$ one gate,
+      which gives $N$ gates.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '3*2^n - 1', latex: '3 \cdot 2^n - 1'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      For $n \ge 1$, the $2^{n+1} - 1$ products and the $2^n$ gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '3*2^n - 1', latex: '3 \cdot 2^n - 1'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 1$. The algorithm forms $\alpha^2$ and the
+      $N - 1$ squares $X_j^2$, combines them into the real coordinate, forms
+      $2\alpha$ once, and multiplies it by the $N - 1$ coordinates of $X$. This
+      takes $2N - 1$ products, $N - 1$ subtractions, and one multiplication by
+      $2$, which total $3N - 1$.
+evidence:
+  - role: proof
+    derivation: >-
+      The alternating product is alternating, so $X \times X = 0$, and the formula for
+      $xy$ with $y = x$ gives the expression. It is a polynomial identity with integer
+      coefficients, so it holds over every commutative ring, including those in which
+      $2$ is not invertible.
+  - role: original-source
+    citation:
+      reference: P000001
+      locator: "Lemma 2.3 and Proposition 2.4"

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012396
+name: >-
+  Linearized polynomial composition with sixteen products for g = x^2+x+1, m = 2
+slug: linearized-polynomial-composition-16-products-gx-2-x-1-m2
+summary: Sixteen products and sixteen gates.
+algorithm: A011504
+file: linearized-polynomial-composition-16-products-gx-2-x-1-m2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  g:
+    literal: x^2+x+1
+  m: 2
+assumptions:
+  - parameter: K
+    predicate: equals-domain
+    domain: D000003
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 16
+    derivation: Four lines combine five terms, four gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: The sixteen products and the sixteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 32
+    derivation: >-
+      The sixteen products and the sixteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $y$ denote the class of the indeterminate in the coefficient field, so
+      that $y^2 = y+1$. The basis consists of $z$, $yz$, $z^2$, and $yz^2$. Multiply
+      each pair of input coordinates once, and collect its contribution using $y^3
+      = 1$ and $z^4 = z$ under composition. Each product multiplies a coordinate
+      of each input, and the sixteen gates after the products combine them into
+      the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012396.lean
+      declaration: Circuits.C012396.correct

@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012389
+name: ML-DSA ring multiplication with 65536 products
+slug: ml-dsa-ring-multiplication-65536-products
+summary: In all 65536 products and 65280 gates.
+algorithm: A011498
+file: ml-dsa-ring-multiplication-65536-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 65536
+    derivation: >-
+      Each of the 65536 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 65280
+    derivation: 256 lines combine 256 terms, 255 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 130816
+    derivation: The 65536 products and the 65280 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 130816
+    derivation: >-
+      The 65536 products and the 65280 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Multiply every pair of coefficients in the polynomial basis. For each output
+      degree, add the products of that degree and subtract the products whose degree
+      exceeds it by 256. Each product multiplies a coordinate of each input, and
+      the 65280 gates after the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012389.lean
+      declaration: Circuits.C012389.correct

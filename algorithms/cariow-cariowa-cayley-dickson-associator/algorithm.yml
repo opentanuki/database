@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011742
+name: Cariow-Cariowa Cayley-Dickson associator
+slug: cariow-cariowa-cayley-dickson-associator
+summary: >-
+  Computes $(xy)z - x(yz)$ in $A_n$ with four Cariow-Cariowa multiplications.
+map: M000608
+tags: [hypercomplex, cayley-dickson]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    The algorithm computes $xy$, $(xy)z$, $yz$, and $x(yz)$ with the Cariow-Cariowa
+    multiplication and returns $(xy)z - x(yz)$.
+relationships:
+  - type: uses
+    algorithm: A011736
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      Each of the four products uses the Cariow-Cariowa multiplication.
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: {expression: '2^(n+1)*(2^n - 1) + 8', latex: '2^{n+1}(2^n - 1) + 8'}
+    derivation: >-
+      Let $N \coloneqq 2^n$. Each of the four Cariow-Cariowa multiplications takes
+      $N(N - 1)/2 + 2$ products, and the final subtraction takes none, so the
+      total is $2N(N - 1) + 8$.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '4^(n+1) + 12*n*2^n + 2^n + 16', latex: '4^{n+1} + 12n2^n + 2^n + 16'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    derivation: >-
+      Let $n \ge 2$. Each of the four Cariow-Cariowa multiplications takes $4^n +
+      3n2^n + 4$ operations, and the final subtraction takes $2^n$, so the total
+      is $4(4^n + 3n2^n + 4) + 2^n$.
+evidence:
+  - role: proof
+    derivation: >-
+      The algorithm evaluates the definition of the associator.
+  - role: original-source
+    citation:
+      reference: P002001
+      locator: "Equations (5)-(8) and Figures 3 and 4"

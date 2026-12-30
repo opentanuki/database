@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011736
+name: Cariow-Cariowa Cayley-Dickson multiplication
+slug: cariow-cariowa-cayley-dickson-multiplication
+summary: >-
+  Multiplies two elements of $A_n$ with $N(N - 1)/2 + 2$ products, where $N \coloneqq
+  2^n$, by a Walsh-Hadamard evaluation of the unsigned product followed by sign
+  corrections.
+map: M000013
+tags: [hypercomplex, cayley-dickson, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: matrix-factorization
+  description: >-
+    Let $N \coloneqq 2^n$, and let $H_N$ be the Walsh-Hadamard matrix with entries
+    $(-1)^{i \cdot j}$, where $i \cdot j$ is the parity of the binary digits that the
+    indices $i$ and $j$ share. Write $e_ie_j = \sigma_{ij}e_{i \oplus j}$ with signs
+    $\sigma_{ij} \in \{1, -1\}$, where $\oplus$ is the bitwise exclusive or of the
+    indices. The unsigned product $w_k \coloneqq \sum_{i \oplus j = k} x_iy_j$ is a
+    dyadic convolution, so the algorithm computes $w = N^{-1}H_N\bigl((H_Nx) \odot
+    (H_Ny)\bigr)$ with $N$ coordinatewise products $\odot$. It then corrects the terms
+    whose sign differs from that of $w$. It returns $z_0 \coloneqq 2x_0y_0 - w_0$ and,
+    for $1 \le k < N$, $z_k \coloneqq w_k - 2\sum x_iy_j$, where the sum runs over the
+    pairs with $i \oplus j = k$ and $\sigma_{ij} = -1$. In matrix form, the
+    multiplication matrix with its first row negated is the sum of a matrix that $H_N$
+    diagonalizes and a sparse matrix, which is applied directly. Two distinct imaginary
+    units anticommute, so each coordinate $k \ge 1$ has $(N - 2)/2$ corrections, and the
+    algorithm uses $N + 1 + (N - 1)(N - 2)/2 = N(N - 1)/2 + 2$ products.
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: '2^n*(2^n - 1)/2 + 2', latex: '2^{n-1}(2^n - 1) + 2'}
+    derivation: >-
+      Let $N \coloneqq 2^n$. The convolution $w$ takes the $N$ products of
+      $(H_Nx)_i$ and $(H_Ny)_i$. The correction of the real coordinate takes the
+      product $x_0y_0$, and the correction of each coordinate $k \ge 1$ takes one
+      product for each of the $(N - 2)/2$ unordered pairs of distinct imaginary
+      indices with $i \oplus j = k$, since exactly one order of such a pair has
+      $\sigma_{ij} = -1$. The total is $N + 1 + (N - 1)(N - 2)/2 = N(N - 1)/2 +
+      2$.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '4^n + 3*n*2^n + 4', latex: '4^n + 3n2^n + 4'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 2$. The three fast Walsh-Hadamard
+      transforms of $x$, of $y$, and of the coordinatewise products take $nN$
+      additions and subtractions each, the convolution takes $N$ products, and the
+      factor $N^{-1}$ takes $N$ multiplications by a constant. Each imaginary
+      coordinate takes $(N - 2)/2$ products, $(N - 2)/2 - 1$ additions to sum
+      them, one doubling of the sum, and one subtraction from $w_k$, and the real
+      coordinate $2x_0y_0 - w_0$ takes one product, one doubling, and one
+      subtraction, which gives $(N - 1)^2 + 3$ operations. The total is $3nN + 2N
+      + (N - 1)^2 + 3 = 4^n + 3n2^n + 4$.
+    citation:
+      reference: P000800
+      revision: 9f3f5b3043137ac0cf2415dd38a636de93f6640f
+      path: proofs/2609.11588/CariowBenchmark.lean
+      declaration: MachineProofs.CayleyDickson.Proofs.cariow_benchmark_counts
+      notes: >-
+        Counts the products, additions, and multiplications by constants of a
+        program of this schedule for every n at least 2, with the same totals.
+evidence:
+  - role: proof
+    derivation: >-
+      Every coordinate of $xy$ is $z_k = \sum_{i \oplus j = k}\sigma_{ij}x_iy_j$. The
+      convolution $w_k$ counts every term with sign $1$, so subtracting twice the terms
+      with $\sigma_{ij} = -1$ gives $z_k$ for $k \ge 1$. For $k = 0$, $\sigma_{00} = 1$
+      and $\sigma_{ii} = -1$ for $i \ge 1$, so $z_0 = x_0y_0 - \sum_{i \ge 1}x_iy_i =
+      2x_0y_0 - w_0$. The identities $H_N(a * b) = (H_Na) \odot (H_Nb)$ for the dyadic
+      convolution $*$ and $H_N^2 = NI_N$ give the formula for $w$, which divides by $N$.
+  - role: original-source
+    citation:
+      reference: P002001
+      locator: "Equations (5)-(8) and Figures 3 and 4"
+references: [P000001]
+notes: >-
+  The procedure is stated for the Cayley-Dickson algebras of dimensions 4 through 256,
+  and the identities behind it hold in every dimension. It also uses $3N\log_2 N + (N(N
+  - 3) + 4)/2$ additions and subtractions, apart from multiplications by powers of two.

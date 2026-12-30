@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012646
+name: >-
+  Finite chain ring multiplication with sixteen products for e = 1, f = x^4+2*x^2+3*x+1,
+  g = x+2, k = 2, p = 2, r = 4
+slug: >-
+  finite-chain-ring-multiplication-16-products-e1-fx-4-2-x-2-3-x-1-gx-2-k2-p2-r4
+summary: Sixteen products and nineteen gates.
+algorithm: A011700
+file: >-
+  finite-chain-ring-multiplication-16-products-e1-fx-4-2-x-2-3-x-1-gx-2-k2-p2-r4.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  e: 1
+  f:
+    literal: x^4+2*x^2+3*x+1
+  g:
+    literal: x+2
+  k: 2
+  p: 2
+  r: 4
+assumptions:
+  - {parameter: R, predicate: characteristic-equal, value: 4}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 16
+    derivation: >-
+      Sixteen lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Two lines combine two terms, one gate each, four lines combine three terms,
+      two gates each, and three lines combine four terms, three gates each. Every
+      weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 35
+    derivation: The sixteen products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 39
+    derivation: >-
+      The sixteen products and the nineteen additions and subtractions, together
+      with four multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Form the coefficients of the product by convolution. In the basis of increasing
+      powers of y, reduce each power of degree at least four using y^4 = -1 + y
+      + 2y^2 over the integers modulo four. Each product multiplies a coordinate
+      of each input, and the nineteen gates after the products combine them into
+      the output coordinates. Some partial sums of products enter more than one
+      coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012646.lean
+      declaration: Circuits.C012646.correct

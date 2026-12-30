@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012254
+name: Direct two-by-two matrix multiplication with truncation length one
+slug: matrix-multiplication-over-truncated-polynomials-8-products-d1-n2
+summary: >-
+  Take the dot product of each row of the first matrix with each column of the second.
+algorithm: A011375
+file: matrix-multiplication-over-truncated-polynomials-8-products-d1-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  d: 1
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 8
+    derivation: >-
+      Eight lines multiply a linear form in the first input by a linear form in
+      the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 4
+    derivation: Four lines combine two terms, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 12
+    derivation: The eight products and the four gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 12
+    derivation: >-
+      The eight products and the four additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      In $R[t]/(t)$ each entry has only its constant coefficient. The basis of matrix
+      units lists these four coefficients in row order. Each output entry is a sum
+      of two products, so eight products and four additions suffice. Each product
+      multiplies a coordinate of each input, and the four gates after the products
+      combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012254.lean
+      declaration: Circuits.C012254.correct

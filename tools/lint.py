@@ -18,15 +18,17 @@ from jsonschema import ValidationError
 from . import checks, circuits
 from .assessments import COLORS, accepted, assessments, associated, check_assessment, status_for
 from .catalogue import ROOT, SCHEMAS, _target_ids, validate
-from .checks import combine, pin, require
+from .checks import combine, of_kind, pin, require
 from .conditions import property_conflicts
-from .equivalences import check as check_equivalences
+from .equivalences import check as check_equivalences, declarations
 from .relationships import realization_links
 from .programs import OPERATION_CLASSES, check_program
 from .questions import check_question, check_theorem
 
 KINDS = sorted(SCHEMAS.keys() - {"common", "straight-line-program"})
 VERSIONED = {"model", "measure"}
+# The way check_batch works with a batch from incremental.validate, which checks it before relying on it.
+BATCH_PROTOCOL = 2
 
 
 class Loader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
@@ -169,6 +171,7 @@ def check_links(kind, record, records):
 
 def local_file(path, relative):
     file = (path.parent / relative).resolve()
+    checks.note(("file", str(file)))
     require(file.is_relative_to(path.parent.resolve()) and file.is_file(), f"Missing or unsafe file {relative}")
     return file
 
@@ -362,8 +365,8 @@ def check_realization(kind, record, algorithm, mapping, fixed, records, path, co
         (fact.get("domain") for fact in [*record.get("assumptions", []), *algorithm.get("assumptions", [])]
          if fact.get("parameter") == mapping["base_ring"] and fact.get("predicate") == "equals-domain"), None)
     if isinstance(scalars, str) and re.fullmatch(r"GF[0-9]+", scalars):
-        scalars = next((key for key, item in records.items()
-                        if isinstance(key, str) and key.startswith("D") and isinstance(item, dict)
+        scalars = next((key for key, item in of_kind(records, "D")
+                        if isinstance(item, dict)
                         and item.get("type") == "finite-field" and item.get("kind") == "individual"
                         and item.get("cardinality") == int(scalars[2:])), None)
     circuit_rule(record, circuits.check_field, code, records.get(scalars) if isinstance(scalars, str) else None)
@@ -438,31 +441,39 @@ def formalized(record):
 
 def circuit_agreement(found, peers=()):
     """Every two circuits for the same map and parameters compute the same rational functions over a common
-    characteristic, wherever the equations of both input domains hold."""
-    errors = {}
+    characteristic, wherever the equations of both input domains hold.
+
+    Each circuit in found is compared with every circuit of its group, and the peers, which already agree with one
+    another, only with circuits in found. As in one pass in identifier order, a disagreement is reported on the later
+    circuit of a pair, against the first earlier circuit of its group that it disagrees with."""
     groups = {}
     for b, y in peers:
-        groups.setdefault((y["map"], y["parameters"]), []).append((b, y))
-    for a in sorted(found):
-        x = found[a]
-        group = groups.setdefault((x["map"], x["parameters"]), [])
-        for b, y in group:
-            if x["map"] != y["map"] or x["parameters"] != y["parameters"] or len(x["outputs"]) != len(y["outputs"]):
-                continue
-            moduli = {x["modulus"], y["modulus"]} - {0}
-            if len(moduli) > 1:
-                continue
-            modulus = moduli.pop() if moduli else 0
-            try:
-                wrong = circuits.disagreements(x["outputs"], y["outputs"], modulus, [*x["domain"], *y["domain"]],
-                                               x["names"])
-            except ValueError:
-                # a coefficient of one circuit divides by the other's characteristic, or the comparison is too large
-                continue
-            if wrong and a not in errors:
-                errors[a] = f"The outputs {', '.join(wrong)} differ from those of {b}, which computes the same map"
-        group.append((a, x))
-    return errors
+        groups.setdefault((y["map"], y["parameters"]), {})[b] = y
+    for a, x in found.items():
+        groups.setdefault((x["map"], x["parameters"]), {})[a] = x
+    errors = {}
+    for group in groups.values():
+        order = sorted(group)
+        for i, a in enumerate(order):
+            x = group[a]
+            for b in order[:i]:
+                y = group[b]
+                if a not in found and b not in found or len(x["outputs"]) != len(y["outputs"]):
+                    continue
+                moduli = {x["modulus"], y["modulus"]} - {0}
+                if len(moduli) > 1:
+                    continue
+                modulus = moduli.pop() if moduli else 0
+                try:
+                    wrong = circuits.disagreements(x["outputs"], y["outputs"], modulus, [*x["domain"], *y["domain"]],
+                                                   x["names"])
+                except ValueError:
+                    # a coefficient of one circuit divides by the other's characteristic, or the comparison is too large
+                    continue
+                if wrong:
+                    errors[a] = f"The outputs {', '.join(wrong)} differ from those of {b}, which computes the same map"
+                    break
+    return {a: errors[a] for a in sorted(errors)}
 
 
 def check_census(census, records, path):
@@ -641,62 +652,164 @@ def lint(root=ROOT, *, cache=None, full=False):
     return batch.records, batch.errors, batch.warnings
 
 
+def scope_key(scope):
+    """The read that stands for the open problems with one scope, which the warnings about unlinked results use."""
+    return "scope", hashlib.sha256(scope.encode()).hexdigest()[:24]
+
+
+def offers(kind, key, record):
+    """What a record offers to the checks of other records: its identifier, its place in a pass over its kind or
+    over every record, and for an open problem, its scope."""
+    found = {key, ("scan", checks.prefix(key)), ("scan", "*")}
+    if kind == "problem" and record.get("lifecycle", {}).get("status", "active") == "active":
+        found.add(scope_key(problem_scope(record)))
+    return found
+
+
+def edges(kind, record):
+    """The edges that a record adds to each graph that must stay acyclic."""
+    found = {}
+    if kind in ("result", "verification"):
+        found["dependencies"] = record.get("dependencies", [])
+    if kind == "result":
+        found["supersedes"] = record.get("supersedes", [])
+    if kind == "family" and "parent" in record:
+        found["parents"] = [record["parent"]]
+    if kind == "measure":
+        found["components"] = [pin(v["measure"]) for v in record.get("components", {}).values()]
+    if "replaced_by" in record.get("lifecycle", {}):
+        found["replacements"] = [record["lifecycle"]["replaced_by"]]
+    return found
+
+
+def has_edges(kind, record):
+    """Whether a record adds an edge to a graph that must stay acyclic, or is too malformed to tell."""
+    try:
+        return any(edges(kind, record).values())
+    except ERRORS:
+        return True
+
+
+def path_order(path):
+    """A sort key that orders paths as pathlib does, part by part."""
+    return str(path).replace("/", "\x01")
+
+
 def check_batch(root, *, batch=None):
-    """Validate new rows in the combined index. Without a baseline every row is new."""
+    """Validate the records that a batch names against the combined index. Without a baseline every record is new.
+
+    A baseline from incremental.validate holds the records of the last validated catalogue. The batch first reloads
+    the files that changed since then, and then every unchanged record whose last check read something that changed:
+    the identifier of a record that was added, changed or deleted, a kind of record that the check passed over, the
+    open problems of one scope, or a file. Only the records loaded in this run are checked, and errors and warnings
+    come out in the order of a complete audit."""
     root = Path(root).resolve()
     from .incremental import Batch
     if batch is None:
         batch = Batch()
-    records, sources = batch.records, batch.sources
-    slugs = {(sources[k][0], row["slug"]): row["id"] for k, row in records.items() if "slug" in row}
-    errors, warnings = [], batch.warnings
-    auxiliary = set()
-    claimed = set()
-    inputs = data_files(root) if batch.paths is None else (
-        p for p in batch.paths if is_data_path(p.relative_to(root)))
-    for path in sorted(inputs):
-        relative = path.relative_to(root)
-        kind = record_type(relative) if path.suffix != ".txt" else None
-        if not kind:
-            auxiliary.add(path)
-            continue
-        try:
-            require(path.resolve().is_relative_to(root), "Record points outside the catalogue")
-            record = load(path)
-            validate(kind, record)
-            apply_defaults(kind, record)
-            key = record["id"]
-            if kind in VERSIONED:
-                require(type(record["version"]) is int, "Use an integer version")
-                key = pin(record)
-            require(key not in records, f"Duplicate record {key}")
-            if "slug" in record:
-                slug = (kind, record["slug"])
-                require(slugs.setdefault(slug, record["id"]) == record["id"], f"Duplicate slug {slug[1]}")
-            records[key], sources[key] = record, (kind, path)
-            batch.added.add(key)
-            check_path(kind, relative, record)
-            claimed.update(attachments(record, path))
-        except ERRORS as error:
-            errors.append(f"{relative} — {error_text(error)}")
-    for path in sorted(auxiliary):
-        if path.resolve() not in claimed:
-            errors.append(f"{path.relative_to(root)} — Unrecognized data file or unreferenced attachment")
+    elif batch.previous and not hasattr(batch, "readers"):
+        # A batch of an older incremental module cannot say which checks a change affects, so audit everything,
+        # which that module then stores as a new baseline.
+        batch.previous, batch.paths, batch.warnings = "", None, []
+        for table in (batch.records, batch.sources, batch.evaluations, batch.added):
+            table.clear()
+    for name, empty in (("notes", dict), ("reads", dict), ("evicted", set), ("changes", set)):
+        if not hasattr(batch, name):
+            setattr(batch, name, empty())
+    batch.escalate = False
+    records, sources, notes, reads = batch.records, batch.sources, batch.notes, batch.reads
+    errors, failures = [], []
+    auxiliary, claimed, loaded = set(), set(), set()
+    gone = batch.evict({root / p for p in batch.changes}) if batch.previous else {}
+    slugs = {}
+    for k, row in dict.items(records):
+        if "slug" in row:
+            slugs.setdefault((sources[k][0], row["slug"]), (row["id"], sources[k][1]))
+
+    def load_files(paths):
+        for path in sorted(paths):
+            relative = path.relative_to(root)
+            kind = record_type(relative) if path.suffix != ".txt" else None
+            if not kind:
+                auxiliary.add(path)
+                continue
+            loaded.add(path)
+            try:
+                require(path.resolve().is_relative_to(root), "Record points outside the catalogue")
+                record = load(path)
+                validate(kind, record)
+                apply_defaults(kind, record)
+                key = record["id"]
+                if kind in VERSIONED:
+                    require(type(record["version"]) is int, "Use an integer version")
+                    key = pin(record)
+                # A complete audit reports a duplicate on the later file, which may be an unchanged one.
+                if dict.__contains__(records, key) and sources[key][1] not in loaded and sources[key][1] > path:
+                    batch.escalate = True
+                require(not dict.__contains__(records, key), f"Duplicate record {key}")
+                if "slug" in record:
+                    owner, place = slugs.setdefault((kind, record["slug"]), (record["id"], path))
+                    if owner != record["id"] and place not in loaded and place > path:
+                        batch.escalate = True
+                    require(owner == record["id"], f"Duplicate slug {record['slug']}")
+                records[key], sources[key] = record, (kind, path)
+                batch.added.add(key)
+                seen = reads[key] = set()
+                check_path(kind, relative, record)
+                token = checks.READS.set(seen)
+                try:
+                    for file in attachments(record, path):
+                        claimed.add(file)
+                        seen.add(("claim", str(file)))
+                finally:
+                    checks.READS.reset(token)
+            except ERRORS as error:
+                failures.append((path, f"{relative} — {error_text(error)}"))
+
+    load_files(data_files(root) if batch.paths is None else
+               (p for p in batch.paths if is_data_path(p.relative_to(root))))
+    if batch.escalate:
+        return records, errors, []
+    if batch.previous:
+        after = {k: (sources[k][0], sources[k][1], records[k]) for k in batch.added}
+        touched = {("file", str(root / p)) for p in batch.changes}
+        for key in gone.keys() | after.keys():
+            old, new = gone.get(key), after.get(key)
+            if old and new and old[:2] == new[:2] and json.dumps(old[2]) == json.dumps(new[2]):
+                continue
+            for kind, _, record in filter(None, (old, new)):
+                touched |= offers(kind, key, record)
+        stale = {sources[k][1] for k in batch.readers(touched, root)
+                 if dict.__contains__(sources, k) and k not in batch.added}
+        gone.update(batch.evict(stale))
+        load_files(stale)
+        if batch.added:
+            order = sorted(dict.items(records), key=lambda item: path_order(sources[item[0]][1]))
+            dict.clear(records)
+            dict.update(records, order)
+        # an attachment loses its owner when the owner changes or goes
+        for path in batch.claims(gone, root) - auxiliary:
+            relative = path.relative_to(root)
+            if path.is_file() and is_data_path(relative) and (path.suffix == ".txt" or not record_type(relative)):
+                auxiliary.add(path)
+    errors.extend(message for _, message in sorted(failures, key=lambda item: item[0]))
+    unclaimed = [path for path in sorted(auxiliary) if path.resolve() not in claimed]
+    for path in batch.unclaimed(unclaimed, root) if batch.previous else unclaimed:
+        errors.append(f"{path.relative_to(root)} — Unrecognized data file or unreferenced attachment")
     if not records:
         errors.append("No catalogue records found")
-    graphs = {"dependencies": {}, "supersedes": {}, "replacements": {}, "components": {}, "parents": {}}
     questions = {}
-    for key, item in records.items():
+    for key, item in dict.items(records):
         if sources[key][0] == "problem" and item.get("lifecycle", {}).get("status", "active") == "active":
             questions.setdefault(problem_scope(item), set()).add(key)
     try:
         terms = load((root if (root / "vocabulary/terms.yml").is_file() else ROOT) / "vocabulary/terms.yml")
+        reviews = terms.get("disjoint_conditions", {})
+        require(isinstance(reviews, dict), "Expected disjoint conditions grouped by object slug")
+        if (root / "vocabulary/terms.yml").is_file():
+            for slug in reviews:
+                require(("object", slug) in slugs, f"Disjointness review for unknown object {slug}")
         if not batch.previous:
-            reviews = terms.get("disjoint_conditions", {})
-            require(isinstance(reviews, dict), "Expected disjoint conditions grouped by object slug")
-            if (root / "vocabulary/terms.yml").is_file():
-                for slug in reviews:
-                    require(("object", slug) in slugs, f"Disjointness review for unknown object {slug}")
             for name, definition in (("parameter_types", "parameterType"), ("scalar_types", "scalarType")):
                 require(terms[name] == SCHEMAS["common"]["$defs"][definition]["enum"], f"Outdated {name}")
             gates = SCHEMAS["straight-line-program"]["$defs"]["gate"]["properties"]["op"]["enum"]
@@ -707,80 +820,76 @@ def check_batch(root, *, batch=None):
     except ERRORS as error:
         errors.append(f"vocabulary/terms.yml — {error_text(error)}")
         terms = None
-    # Old records cannot have edges to an ID that did not exist. Only new
-    # vertices can form a cycle, except versioned replacements grouped by ID.
-    context = {"sources": sources, "circuits": batch.evaluations, "trusted": records.keys() - batch.added}
+    context = {"sources": sources, "circuits": batch.evaluations, "trusted": dict.keys(records) - batch.added}
     fresh = sorted(batch.added, key=lambda k: sources[k][1])
-    kinds = {sources[k][0] for k in fresh}
-    if batch.previous and kinds & VERSIONED:
-        for k, row in records.items():
-            if isinstance(k, tuple) and "replaced_by" in row.get("lifecycle", {}):
-                graphs["replacements"].setdefault(row["id"], set()).add(row["lifecycle"]["replaced_by"])
-    if batch.previous and "problem" in kinds:
-        for k, row in records.items():
-            if k not in batch.added and sources[k][0] == "result":
-                links = {link["problem"] for link in row.get("problems", [])}
-                for q in sorted((questions.get(problem_scope(row), set()) & batch.added) - links):
-                    warnings.append(f"{sources[k][1].relative_to(root)} — Review possible link to {q} with identical scope")
+    found = {}
     for key in fresh:
         record = records[key]
         kind, path = sources[key]
         relative = path.relative_to(root)
+        own = notes[key] = []
+        token = checks.READS.set(reads.setdefault(key, set()))
         try:
-            if kind in ("result", "verification"):
-                graphs["dependencies"][key] = record.get("dependencies", [])
+            if kind == "map":
+                try:
+                    found[key] = list(declarations(key, record, records))
+                except ERRORS as error:
+                    errors.append(f"{relative} — {error_text(error)}")
             if kind == "result":
-                graphs["supersedes"][key] = record.get("supersedes", [])
-                possible = questions.get(problem_scope(record), set())
+                scope = problem_scope(record)
+                checks.note(scope_key(scope))
                 linked = {link["problem"] for link in record.get("problems", [])}
-                for candidate in sorted(possible - linked):
-                    warnings.append(f"{relative} — Review possible link to {candidate} with identical scope")
-            if kind == "family" and "parent" in record:
-                graphs["parents"][key] = [record["parent"]]
-            if kind == "measure":
-                graphs["components"][key] = [pin(v["measure"]) for v in record.get("components", {}).values()]
-            if "replaced_by" in record.get("lifecycle", {}):
-                graphs["replacements"].setdefault(record["id"], set()).add(record["lifecycle"]["replaced_by"])
+                for candidate in sorted(questions.get(scope, set()) - linked):
+                    own.append(f"{relative} — Review possible link to {candidate} with identical scope")
             if terms:
-                warnings.extend(f"{relative} — {msg}" for msg in vocabulary(kind, record, terms))
+                own.extend(f"{relative} — {msg}" for msg in vocabulary(kind, record, terms))
             check_record(kind, record, records, path, context)
-            if batch.previous and kind == "verification":
-                # A new passed run cannot silently turn a previously external proof into an internal one.
-                for target in _target_ids(record):
-                    if target not in batch.added and checks.has_passed_run(record, target, "opentanuki"):
-                        for citation in checks.marked_external(records[target]):
-                            require(citation["reference"] != record["source"]["reference"],
-                                    f"{key} rebuilt an external proof for {target}")
             if kind == "circuit" and not formalized(record):
-                warnings.append(f"{relative} — No formalization in evidence; cite the generated Lean proof "
-                                "that the circuit computes its map")
+                own.append(f"{relative} — No formalization in evidence; cite the generated Lean proof "
+                           "that the circuit computes its map")
             if kind == "kernel" and "revision" not in record["source"]:
-                warnings.append(f"{relative} — No source revision; add the commit of opentanuki/kernels "
-                                "that contains the routine")
+                own.append(f"{relative} — No source revision; add the commit of opentanuki/kernels "
+                           "that contains the routine")
             if kind in ("map", "domain", "object"):
                 reviews = (terms or {}).get("disjoint_conditions", {}) if kind == "object" else {}
-                warnings.extend(f"{relative} — {msg}" for msg in
-                                property_conflicts(record, records, reviews.get(record["slug"], [])))
+                own.extend(f"{relative} — {msg}" for msg in
+                           property_conflicts(record, records, reviews.get(record["slug"], [])))
         except ERRORS as error:
             errors.append(f"{relative} — {error_text(error)}")
+        finally:
+            checks.READS.reset(token)
     for key, message in circuit_agreement(batch.evaluations, batch.peers(batch.evaluations)).items():
         errors.append(f"{sources[key][1].relative_to(root)} — {message}")
-    for key, message in (check_equivalences(records, batch.added) if "map" in kinds else []):
-        errors.append(f"{sources[key][1].relative_to(root)} — {message}")
-    for name, graph in graphs.items():
-        try:
-            TopologicalSorter(graph).prepare()
-        except CycleError as error:
-            errors.append(f"Cycle in {name} — {error.args[1]}")
-    if not errors and kinds & {"object", "map"}:
+    if found or any(checks.prefix(k) == "M" for k in batch.evicted):
+        for key, message in check_equivalences(records, found=found):
+            errors.append(f"{sources[key][1].relative_to(root)} — {message}")
+    # Removing or keeping edges cannot close a cycle, so only new edges call for a look at the whole graphs.
+    if not batch.previous or any(has_edges(sources[k][0], records[k]) for k in fresh):
+        graphs = {"dependencies": {}, "supersedes": {}, "replacements": {}, "components": {}, "parents": {}}
+        for key, record in dict.items(records):
+            try:
+                for name, targets in edges(sources[key][0], record).items():
+                    if name == "replacements":
+                        graphs[name].setdefault(record["id"], set()).update(targets)
+                    else:
+                        graphs[name][key] = targets
+            except ERRORS as error:
+                errors.append(f"{sources[key][1].relative_to(root)} — {error_text(error)}")
+        for name, graph in graphs.items():
+            try:
+                TopologicalSorter(graph).prepare()
+            except CycleError as error:
+                errors.append(f"Cycle in {name} — {error.args[1]}")
+    featured = [key for key, item in dict.items(records) if sources[key][0] in ("object", "map")
+                and (item.get("featured_software") or item.get("featured_kernels"))]
+    if not errors and featured and (batch.added or batch.evicted):
         links = realization_links(records)
-        for key in fresh:
-            kind, path = sources[key]
-            if kind in ("object", "map"):
-                for field in ("software", "kernels"):
-                    for target in records[key].get("featured_" + field, []):
-                        if target not in links.get(key, {}).get(field, []):
-                            errors.append(f"{path.relative_to(root)} — Unrelated featured {field} entry {target}")
+        for key in featured:
+            for field in ("software", "kernels"):
+                for target in records[key].get("featured_" + field, []):
+                    if target not in links.get(key, {}).get(field, []):
+                        errors.append(f"{sources[key][1].relative_to(root)} — Unrelated featured {field} entry {target}")
+    warnings = [message for key in dict.keys(records) for message in notes.get(key, ())]
     return records, errors, warnings
 
 
@@ -805,9 +914,10 @@ def main():
     records, errors, warnings = batch.records, batch.errors, batch.warnings
     if os.environ.get("GITHUB_OUTPUT"):
         data_only = batch.previous and all(
-            path.relative_to(batch.root).parts[0] in DIRECTORIES.values() for path in batch.paths)
+            path.split("/")[0] in DIRECTORIES.values() for path in getattr(batch, "changes", ()))
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             print(f"data_only={str(bool(data_only)).lower()}", file=output)
+            print(f"checkpoint={'saved' if getattr(batch, 'saved', False) else 'kept'}", file=output)
     print(f"Validated {len(batch.added)} records, reused {len(records) - len(batch.added)}", file=sys.stderr)
     for label, messages in [("error", errors), ("warning", warnings)]:
         for msg in messages:

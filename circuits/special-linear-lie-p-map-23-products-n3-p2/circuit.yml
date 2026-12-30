@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012257
+name: Direct restricted square of a trace-zero matrix of size three
+slug: special-linear-lie-p-map-23-products-n3-p2
+summary: >-
+  Compute the matrix square and retain its eight coordinates in characteristic 2.
+algorithm: A011378
+file: special-linear-lie-p-map-23-products-n3-p2.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+  p: 2
+assumptions:
+  - {parameter: F, predicate: characteristic-equal, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 23
+    derivation: >-
+      Each of the 23 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 19
+    derivation: >-
+      Two lines combine two terms, one gate each, eight lines combine three terms,
+      two gates each, and one sign change of a value read later costs one gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 42
+    derivation: The 23 products and the nineteen gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 41
+    derivation: >-
+      The 23 products and the eighteen additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The coordinates are the off-diagonal entries in lexicographic order, followed
+      by the first two partial sums of the diagonal. Reconstruct the diagonal of
+      the trace-zero input, then compute the square by ordinary matrix multiplication.
+      The result has trace zero in characteristic 2, so the off-diagonal entries
+      and two partial sums determine it.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012257.lean
+      declaration: Circuits.C012257.correct

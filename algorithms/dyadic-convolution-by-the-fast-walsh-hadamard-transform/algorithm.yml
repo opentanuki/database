@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011758
+name: Dyadic convolution by the fast Walsh-Hadamard transform
+slug: dyadic-convolution-by-the-fast-walsh-hadamard-transform
+summary: >-
+  Computes a dyadic convolution of length $2^n$ by transforming both factors,
+  multiplying coordinatewise, and transforming back.
+map: M000015
+tags: [group-algebra, transform, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    Let $H$ be the Walsh-Hadamard transform of length $2^n$, computed by the fast
+    algorithm. The algorithm returns $z \coloneqq 2^{-n}H\bigl((Hx) \odot (Hy)\bigr)$,
+    where $\odot$ is the coordinatewise product. It uses $2^n$ products of transformed
+    coordinates, $2^n$ multiplications by the constant $2^{-n}$, and $3n2^n$ additions
+    and subtractions.
+relationships:
+  - type: uses
+    algorithm: A011757
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The three transforms use the fast Walsh-Hadamard transform.
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: '2^n', latex: '2^n'}
+    derivation: >-
+      The only products are the $2^n$ coordinatewise products of $Hx$ and $Hy$,
+      each a linear form in $x$ times a linear form in $y$.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '(3*n + 2)*2^n', latex: '(3n + 2)2^n'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $n \ge 1$. Each of the three fast Walsh-Hadamard transforms takes $n2^n$
+      additions and subtractions, the coordinatewise product takes $2^n$ products,
+      and the factor $2^{-n}$ takes $2^n$ multiplications by a constant, which
+      total $(3n + 2)2^n$.
+evidence:
+  - role: proof
+    derivation: >-
+      The transform maps dyadic convolution to the coordinatewise product, $H(x * y) =
+      (Hx) \odot (Hy)$, and $H^2 = 2^nI$, so $2^{-n}H$ inverts $H$.
+  - role: original-source
+    citation:
+      reference: P000453
+      locator: "Theorem 1.27 (convolution theorem) and Exercise 1.12 (fast Walsh-Hadamard transform)"

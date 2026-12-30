@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011744
+name: Quasilinear Cayley-Dickson loop algebra multiplication
+slug: quasilinear-cayley-dickson-loop-algebra-multiplication
+summary: >-
+  Multiplies two elements of $R[Q_n]$ with $O(N \log N)$ operations, where $N \coloneqq
+  2^n$, by splitting the loop algebra into a group algebra and the Cayley-Dickson
+  algebra $A_n$.
+map: M000014
+tags: [cayley-dickson, loop-algebra, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    Let $N \coloneqq 2^n$, and let $H_N$ be the Walsh-Hadamard matrix with entries
+    $(-1)^{i \cdot j}$, where $i \cdot j$ is the parity of the binary digits that the
+    indices $i$ and $j$ share. Write $x = \sum_p (a_p[e_p] + b_p[-e_p])$ and $y = \sum_p
+    (a'_p[e_p] + b'_p[-e_p])$. When $2$ is invertible, the maps $\kappa(x) \coloneqq
+    \sum_p (a_p + b_p)[p]$ into the group algebra $R[C_2^n]$ and $\varepsilon(x)
+    \coloneqq \sum_p (a_p - b_p)e_p$ into $A_n$ form an isomorphism $R[Q_n] \cong
+    R[C_2^n] \times A_n$. The algorithm sets $c \coloneqq (a_p + b_p)_p$ and $d
+    \coloneqq (a_p - b_p)_p$, and likewise $c'$ and $d'$ for $y$. It computes the dyadic
+    convolution $f \coloneqq N^{-1}H_N\bigl((H_Nc) \odot (H_Nc')\bigr)$, with
+    coordinatewise products $\odot$, and the product $g \coloneqq dd'$ in $A_n$ with the
+    quasilinear multiplication. It returns the coefficient $(f_p + g_p)/2$ of $[e_p]$
+    and $(f_p - g_p)/2$ of $[-e_p]$.
+relationships:
+  - type: uses
+    algorithm: A011737
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Cayley-Dickson component uses the quasilinear multiplication.
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: '(9*n - 13)*2^(n-1) + 10', latex: '(9n - 13)2^{n-1} + 10'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 1$. The dyadic convolution $f$ takes $N$
+      products, and the quasilinear multiplication of $d$ and $d'$ takes $(9n -
+      15)2^{n-1} + 10$, which gives $(9n - 13)2^{n-1} + 10$. Every product
+      multiplies a linear form in $x$ by a linear form in $y$.
+    citation:
+      reference: P000311
+      locator: 'Theorem 3.2, Algorithm 3.3, and Proposition 3.5'
+evidence:
+  - role: proof
+    derivation: >-
+      The element $-e_0$ is central of order $2$ in $Q_n$, so $\kappa$ and $\varepsilon$
+      are homomorphisms, and the returned coefficients invert the pair $(\kappa,
+      \varepsilon)$. The Walsh-Hadamard matrix maps dyadic convolution to coordinatewise
+      products and satisfies $H_N^2 = NI_N$.
+  - role: original-source
+    citation:
+      reference: P000311
+      locator: "Lemma 2.3, Theorem 3.2, Algorithm 3.3, and Proposition 3.4"
+references: [P000001]
+notes: >-
+  With the level-two base case of the Cayley-Dickson recursion, the algorithm uses $N +
+  (9n - 15)2^{n-1} + 10$ products over the real numbers.

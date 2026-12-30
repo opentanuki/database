@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012420
+name: >-
+  Finite chain ring norm with 30 products for e = 1, f = x^4+2*x^2+3*x+1, g = x+2,
+  k = 2, p = 2, r = 4
+slug: finite-chain-ring-norm-30-products-e1-fx-4-2-x-2-3-x-1-gx-2-k2-p2-r4
+summary: In all 30 products and 26 gates.
+algorithm: A011523
+file: finite-chain-ring-norm-30-products-e1-fx-4-2-x-2-3-x-1-gx-2-k2-p2-r4.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  e: 1
+  f:
+    literal: x^4+2*x^2+3*x+1
+  g:
+    literal: x+2
+  k: 2
+  p: 2
+  r: 4
+assumptions:
+  - {parameter: R, predicate: characteristic-equal, value: 4}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 30
+    derivation: >-
+      Each of the 30 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 26
+    derivation: >-
+      Nineteen lines combine two terms, one gate each, one line combines six terms,
+      five gates, and two sign changes of a value read later cost one gate each.
+      Every weight is among $\pm 1$, $\pm 2$, and $\pm 1/2$.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 56
+    derivation: The 30 products and the 26 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 58
+    derivation: >-
+      The 30 products and the 24 additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The multiplication matrix has columns given by the input times the first four
+      powers of y starting at one. Reduce the columns modulo the defining quartic
+      over the integers modulo four, and expand the determinant along the first
+      two columns.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012420.lean
+      declaration: Circuits.C012420.correct

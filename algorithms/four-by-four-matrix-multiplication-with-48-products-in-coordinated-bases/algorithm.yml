@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011432
+name: Four-by-four matrix multiplication with 48 products in coordinated bases
+slug: four-by-four-matrix-multiplication-with-48-products-in-coordinated-bases
+summary: >-
+  When two is invertible, three simultaneous changes of basis expose shared sums
+  in a rational decomposition of the matrix product.
+map: M000100
+tags: [bilinear-complexity]
+parameters:
+  m: 4
+  n: 4
+  p: 4
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000015
+  description: >-
+    Start with the 48 terms of Dumas, Pernet, and Sedoglavic, and determine the
+    output weights from the two input factors. In each term let $F$ and $G$ denote
+    the matrices of the input forms, and let $H$ be the transpose of the output
+    matrix. Choose three invertible matrices $S$, $T$, and $U$ over the dyadic rationals.
+    Replace the factors by $SFT^{-1}$, $TGU^{-1}$, and $UHS^{-1}$, which preserves
+    the trace tensor. Extract common powers of two from each factor to leave 32
+    terms of weight one and 16 of weight one quarter. The chosen bases allow the
+    three lists of forms to share intermediate sums in networks of 60, 54, and 54
+    additions. Use networks of 54 and 60 additions on the inputs, and transpose
+    the remaining network to recover the output entries. Rescale the intermediate
+    forms by powers of two so every addition has weights of magnitude $1/2$, $1$,
+    or $2$.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq (x_{14} - x_6 - x_{10})(y_7 + y_{11} + y_{15}),\\
+    m_1 &\coloneqq (x_0 + x_3 + x_4 + x_7 - x_2 - x_6)(y_{11} - y_8 - y_9),\\
+    m_2 &\coloneqq x_3(y_{12} + y_{15} - y_{14}),\\
+    m_3 &\coloneqq (x_{15} - 2x_1 - x_{12} - 2x_{13})(\tfrac{1}{2}y_4 + \tfrac{1}{2}y_7 + \tfrac{1}{2}y_{14} - \tfrac{1}{2}y_2),\\
+    m_4 &\coloneqq (x_{11} - x_8 - x_9)(y_2 - y_0 - y_1),\\
+    m_5 &\coloneqq (x_6 + x_{10} - x_4 - x_5 - x_8 - x_9)(y_{11} - y_9 - y_{10}),\\
+    m_6 &\coloneqq (x_3 + x_{15} - x_1 - x_2 - x_{13} - x_{14})y_{14},\\
+    m_7 &\coloneqq x_{11}(y_2 + y_{10} + y_{14} - y_0 - y_1 - y_8 - y_9 - y_{12} - y_{13}),\\
+    m_8 &\coloneqq (x_6 + 2x_{10} + 2x_{12} + 2x_{15} - 2x_4 - x_5 - 2x_8 - 2x_{11} - 2x_{14})(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_{15}),\\
+    m_9 &\coloneqq (x_0 + x_4)(y_3 + y_4 + y_5 + y_{11} - y_0 - y_1 - y_7 - y_8 - y_9),\\
+    m_{10} &\coloneqq (x_{11} - x_9 - x_{10})(y_{10} - y_8 - y_9),\\
+    m_{11} &\coloneqq (x_{12} + x_{15} - 2x_4 - 2x_8)(\tfrac{1}{2}y_7 + \tfrac{1}{2}y_{11} + y_{15} - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_2 - \tfrac{1}{2}y_9 - \tfrac{1}{2}y_{10} - \tfrac{1}{2}y_{13} - \tfrac{1}{2}y_{14}),\\
+    m_{12} &\coloneqq x_0(y_0 + y_3 - y_2),\\
+    m_{13} &\coloneqq x_1(y_4 + y_7 - y_6),\\
+    m_{14} &\coloneqq (2x_3 + 2x_7 - x_5 - x_6)(\tfrac{1}{2}y_7 + \tfrac{1}{2}y_{11} + y_{15} - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_8 - \tfrac{1}{2}y_9 - \tfrac{1}{2}y_{13} - \tfrac{1}{2}y_{14}),\\
+    m_{15} &\coloneqq (x_4 + x_8)(y_3 + y_{11} + y_{15} - y_1 - y_2 - y_9 - y_{10} - y_{13} - y_{14}),\\
+    m_{16} &\coloneqq (2x_3 + 2x_7 + x_{15} - 2x_0 - 2x_1 - 2x_4 - 2x_5 - x_{12} - 2x_{13})(\tfrac{1}{2}y_4 + y_5 + \tfrac{1}{2}y_{13} - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_7),\\
+    m_{17} &\coloneqq (x_4 + x_5 + x_8 + x_9 + x_{14} - x_6 - x_{10} - x_{12} - x_{13})y_7,\\
+    m_{18} &\coloneqq (2x_6 + 2x_{10} + x_{12} + x_{15} - 2x_4 - 2x_5 - 2x_8 - 2x_9 - 2x_{14})(\tfrac{1}{2}y_{11} - \tfrac{1}{2}y_7 - \tfrac{1}{2}y_9 - \tfrac{1}{2}y_{10}),\\
+    m_{19} &\coloneqq (x_9 + x_{10} + x_{15} - x_{11} - x_{13} - x_{14})y_4,\\
+    m_{20} &\coloneqq x_2(y_8 + y_{11} - y_{10}),\\
+    m_{21} &\coloneqq (x_{12} + x_{15} - 2x_{11})(y_2 + y_4 + y_{10} + y_{14} - 2y_0 - y_1 - y_8 - y_9 - y_{13}),\\
+    m_{22} &\coloneqq (x_2 + x_{14} - x_0 - x_1 - x_{12} - x_{13})y_2,\\
+    m_{23} &\coloneqq (x_{10} + x_{12} + x_{15} - x_8 - x_{11} - x_{14})y_0,\\
+    m_{24} &\coloneqq (x_6 + 2x_{11} - 2x_4 - x_5 - 2x_8 - 2x_9)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_{15} - \tfrac{1}{2}y_0 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_{13} - \tfrac{1}{2}y_{14}),\\
+    m_{25} &\coloneqq (x_{14} - x_{10})(y_0 + y_8 - y_4),\\
+    m_{26} &\coloneqq (x_3 + x_7 + x_{15} - x_0 - x_1 - x_4 - x_5 - x_{12} - x_{13})(y_5 + y_{13} - y_1),\\
+    m_{27} &\coloneqq (x_5 + 2x_{14} - x_6 - 2x_{10})(\tfrac{1}{2}y_4 + \tfrac{1}{2}y_7 + \tfrac{1}{2}y_{11} + \tfrac{1}{2}y_{15} - \tfrac{1}{2}y_0 - \tfrac{1}{2}y_8),\\
+    m_{28} &\coloneqq (x_6 + x_{10} + x_{12} + x_{15} - x_4 - x_7 - x_8 - x_{11} - x_{14})y_{15},\\
+    m_{29} &\coloneqq (x_1 + x_{13})(y_6 + y_{14} - y_2),\\
+    m_{30} &\coloneqq (x_0 + x_3 + x_4 + x_7 + x_{12} + x_{15} - x_2 - x_6 - x_{14})(y_1 + y_9 + y_{13}),\\
+    m_{31} &\coloneqq (2x_9 + 2x_{10} + x_{12} + x_{15} - 2x_{11} - 2x_{14})(\tfrac{1}{2}y_{10} - \tfrac{1}{2}y_4 - \tfrac{1}{2}y_8 - \tfrac{1}{2}y_9),\\
+    m_{32} &\coloneqq (x_7 + x_{11} - x_4 - x_5 - x_8 - x_9)(y_{15} - y_{13} - y_{14}),\\
+    m_{33} &\coloneqq (x_{12} + x_{15} - 2x_2 - 2x_{14})(\tfrac{1}{2}y_2 + y_{10} + \tfrac{1}{2}y_{14} - \tfrac{1}{2}y_8 - \tfrac{1}{2}y_{11}),\\
+    m_{34} &\coloneqq (x_5 + 2x_9 - x_6)(\tfrac{1}{2}y_0 + \tfrac{1}{2}y_1 + \tfrac{1}{2}y_7 + \tfrac{1}{2}y_8 + \tfrac{1}{2}y_{11} + \tfrac{1}{2}y_{15} - \tfrac{1}{2}y_2 - \tfrac{1}{2}y_4 - y_5 - y_{10} - \tfrac{1}{2}y_{13} - \tfrac{1}{2}y_{14}),\\
+    m_{35} &\coloneqq (x_{15} - x_{11})(y_4 + y_{12} - y_0),\\
+    m_{36} &\coloneqq (x_2 + x_6 + x_{14} - x_0 - x_1 - x_4 - x_5 - x_{12} - x_{13})(y_1 + y_9 - y_5),\\
+    m_{37} &\coloneqq (2x_2 + x_6 + 2x_{14} - 2x_0 - 2x_1 - 2x_4 - x_5 - 2x_{12} - 2x_{13})(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_2 + \tfrac{1}{2}y_9 - \tfrac{1}{2}y_5),\\
+    m_{38} &\coloneqq (x_3 + x_7 + x_{15} - x_1 - x_2 - x_5 - x_6 - x_{13} - x_{14})(y_5 + y_9 + y_{13}),\\
+    m_{39} &\coloneqq (2x_0 + 2x_3 + 2x_4 + 2x_7 + x_{12} + x_{15} - 2x_2 - 2x_6 - 2x_{14})(\tfrac{1}{2}y_1 + \tfrac{1}{2}y_{11} + \tfrac{1}{2}y_{13} - \tfrac{1}{2}y_8),\\
+    m_{40} &\coloneqq (x_{12} - x_4 - x_8)(y_7 + y_{15} - y_3),\\
+    m_{41} &\coloneqq (x_2 + x_{14})(y_2 + y_{10} + y_{14}),\\
+    m_{42} &\coloneqq (x_3 + x_7)(y_7 + y_{11} + y_{15} - y_4 - y_5 - y_8 - y_9 - y_{12} - y_{13}),\\
+    m_{43} &\coloneqq (x_6 - 2x_0 - 2x_4 - x_5)(\tfrac{1}{2}y_2 + \tfrac{1}{2}y_4 + \tfrac{1}{2}y_5 + \tfrac{1}{2}y_{11} - y_0 - \tfrac{1}{2}y_1 - \tfrac{1}{2}y_7 - \tfrac{1}{2}y_8 - \tfrac{1}{2}y_9),\\
+    m_{44} &\coloneqq (x_5 + x_9)(y_7 + y_{11} + y_{15} - y_5 - y_6 - y_9 - y_{10} - y_{13} - y_{14}),\\
+    m_{45} &\coloneqq x_9(y_2 + y_4 + y_5 + y_{10} - y_0 - y_1 - y_6 - y_8 - y_9),\\
+    m_{46} &\coloneqq (x_3 + x_7 - x_0 - x_1 - x_4 - x_5)(y_7 - y_4 - y_5),\\
+    m_{47} &\coloneqq (2x_3 + 2x_7 + 2x_{15} - 2x_1 - 2x_2 - x_5 - x_6 - 2x_{13} - 2x_{14})(\tfrac{1}{2}y_{14} - \tfrac{1}{2}y_5 - \tfrac{1}{2}y_9 - \tfrac{1}{2}y_{13}),\\
+    z_0 &= m_1 + m_2 + m_6 + m_8 + m_{10} + m_{19} + m_{20} + m_{31} + \tfrac{1}{2}m_{43} - \tfrac{1}{2}m_3 - \tfrac{1}{2}m_{14} - \tfrac{1}{2}m_{16} - m_{23} - m_{28} - \tfrac{1}{2}m_{33} - \tfrac{1}{2}m_{37} - \tfrac{1}{2}m_{39} - \tfrac{1}{2}m_{47},\\
+    z_1 &= m_4 + m_5 + m_{16} + m_{17} + m_{23} + m_{28} + m_{32} + m_{37} + m_{39} + m_{46} + m_{47} - m_1 - m_6 - m_8 - m_{10} - m_{18} - m_{19} - m_{22} - m_{24} - m_{31},\\
+    z_2 &= m_5 + m_6 + m_{10} + m_{17} + m_{19} + m_{20} + m_{31} - m_3 - m_{13} - m_{18} - m_{22} - m_{33},\\
+    z_3 &= m_5 + m_{12} + \tfrac{1}{2}m_{14} + \tfrac{1}{2}m_{16} + m_{17} + m_{20} + m_{23} + m_{28} + \tfrac{1}{2}m_{37} + \tfrac{1}{2}m_{39} + \tfrac{1}{2}m_{47} - m_1 - \tfrac{1}{2}m_3 - m_8 - m_{18} - m_{22} - \tfrac{1}{2}m_{33} - \tfrac{1}{2}m_{43},\\
+    z_4 &= m_{14} + m_{23} + m_{25} + m_{27} + m_{28} + m_{38} + m_{47} - m_0 - m_2 - m_6 - m_8 - m_{42},\\
+    z_5 &= m_6 + m_8 + m_{22} + m_{24} + m_{36} - m_4 - m_{23} - m_{28} - m_{32} - m_{37} - m_{38} - m_{47},\\
+    z_6 &= m_{22} + m_{25} + m_{27} + m_{34} + m_{36} + m_{38} + m_{45} + m_{47} - m_0 - m_6 - m_{37} - m_{44},\\
+    z_7 &= m_8 + m_9 + m_{22} + m_{25} + m_{27} + m_{36} + m_{43} - m_0 - m_{12} - m_{23} - m_{28} - m_{37},\\
+    z_8 &= m_{33} + m_{39} + m_{41} - m_1 - m_7 - m_{10} - m_{20} - \tfrac{1}{2}m_{21} - m_{23} - m_{25} - m_{30} - m_{31},\\
+    z_9 &= m_1 + m_4 + m_{10} + \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{18} + \tfrac{1}{4}m_{21} + m_{23} + m_{30} + \tfrac{1}{2}m_{31} + m_{37} - m_5 - \tfrac{1}{2}m_8 - m_{22} - \tfrac{1}{2}m_{24} - \tfrac{1}{2}m_{27} - \tfrac{1}{2}m_{34} - m_{36} - m_{39},\\
+    z_{10} &= \tfrac{1}{2}m_{11} + \tfrac{1}{2}m_{18} + m_{33} + m_{37} + m_{41} - m_5 - \tfrac{1}{2}m_8 - m_{10} - m_{20} - \tfrac{1}{4}m_{21} - m_{22} - \tfrac{1}{2}m_{24} - m_{25} - \tfrac{1}{2}m_{27} - \tfrac{1}{2}m_{31} - \tfrac{1}{2}m_{34} - m_{36} - m_{45},\\
+    z_{11} &= m_1 + m_{11} + m_{12} + m_{15} + m_{18} + m_{23} + m_{30} + m_{33} + m_{37} + m_{41} - m_5 - m_8 - m_9 - m_{20} - m_{22} - m_{25} - m_{27} - m_{36} - m_{39} - m_{43},\\
+    z_{12} &= m_{33} + m_{35} + m_{39} + m_{41} - m_1 - m_7 - m_{10} - m_{19} - m_{20} - \tfrac{1}{2}m_{21} - m_{30} - m_{31},\\
+    z_{13} &= m_1 + m_{10} + m_{18} + m_{19} + m_{26} + m_{30} + m_{31} - m_5 - m_{16} - m_{17} - m_{39} - m_{46},\\
+    z_{14} &= m_3 + m_{13} + m_{18} + m_{29} + m_{33} + m_{41} - m_5 - m_{10} - m_{17} - m_{19} - m_{20} - m_{31},\\
+    z_{15} &= m_1 + m_{11} + m_{15} + m_{18} + m_{30} + m_{33} + m_{41} - m_5 - m_{17} - m_{20} - m_{39} - m_{40}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Each of the 48 products multiplies a linear form in the first input by a linear
+      form in the second, and each output coordinate is a linear combination of
+      them.
+evidence:
+  - role: construction
+    derivation: >-
+      Start with the 48 terms of Dumas, Pernet, and Sedoglavic, and determine the
+      output weights from the two input factors. In each term let $F$ and $G$ denote
+      the matrices of the input forms, and let $H$ be the transpose of the output
+      matrix. Choose three invertible matrices $S$, $T$, and $U$ over the dyadic
+      rationals. Replace the factors by $SFT^{-1}$, $TGU^{-1}$, and $UHS^{-1}$,
+      which preserves the trace tensor. Extract common powers of two from each factor
+      to leave 32 terms of weight one and 16 of weight one quarter. The chosen bases
+      allow the three lists of forms to share intermediate sums in networks of 60,
+      54, and 54 additions. Use networks of 54 and 60 additions on the inputs, and
+      transpose the remaining network to recover the output entries. Rescale the
+      intermediate forms by powers of two so every addition has weights of magnitude
+      $1/2$, $1$, or $2$.

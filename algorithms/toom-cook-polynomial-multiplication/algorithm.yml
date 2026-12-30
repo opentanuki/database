@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011752
+name: Toom-Cook polynomial multiplication
+slug: toom-cook-polynomial-multiplication
+summary: >-
+  Multiplies two polynomials by splitting each into $k$ blocks, evaluating at $2k - 1$
+  points, multiplying the values recursively, and interpolating.
+map: M000020
+tags: [polynomial, bilinear-complexity]
+options:
+  k:
+    type: positive-integer
+    description: >-
+      The number of blocks into which each factor is split.
+    constraints:
+      - >-
+        The number k is at least 2.
+assumptions:
+  - parameter: R
+    predicate: custom
+    condition: >-
+      The ring $R$ contains $2k - 2$ elements whose pairwise differences are units.
+definition:
+  type: recurrence
+  description: >-
+    Choose distinct points $\alpha_1, \ldots, \alpha_{2k-2} \in R$ whose pairwise
+    differences are units. Pad both factors to $L \coloneqq \max(m, n)$ coefficients,
+    let $h \coloneqq \lceil L/k \rceil$, and write $u = U(x^h)$ and $v = V(x^h)$ for
+    polynomials $U(t) \coloneqq \sum_{i<k} u_it^i$ and $V(t) \coloneqq \sum_{i<k}
+    v_it^i$ whose coefficients $u_i, v_i$ are blocks of at most $h$ coefficients. The
+    product $W \coloneqq UV$ has degree at most $2k - 2$ in $t$. The algorithm evaluates
+    $U$ and $V$ at the points $\alpha_j$ and at infinity, where the value is the leading
+    block, multiplies the $2k - 1$ pairs of values recursively, and recovers the blocks
+    of $W$ by interpolation. It returns $W(x^h)$, adding the overlapping blocks. With $k
+    = 2$ and the points $0$ and $1$ it is the Karatsuba recursion, and with $k = 3$ and
+    the points $0$, $1$, $-1$, and $2$ the interpolation divides by $2$ and $3$.
+evidence:
+  - role: proof
+    derivation: >-
+      Evaluation at the $2k - 2$ points and at infinity is a bijection from the
+      polynomials of degree at most $2k - 2$ onto $R^{2k-1}$, because its determinant
+      is, up to sign, the product of the pairwise differences of the points. Evaluation
+      is multiplicative, so interpolating the products of the values gives $W$.
+  - role: original-source
+    citation:
+      reference: P002005
+      locator: "pp. 496-498"
+references: [P002004, P000899, P001996]

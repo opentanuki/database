@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011754
+name: Hanrot-Zimmermann short squaring
+slug: hanrot-zimmermann-short-squaring
+summary: >-
+  Computes the first $n$ coefficients of a square by the even-odd short product
+  recursion with equal factors.
+map: M000661
+tags: [polynomial, squaring]
+definition:
+  type: recurrence
+  description: >-
+    For a polynomial $f$ and a length $\ell$, let $Q(f, \ell) \coloneqq f^2 \bmod
+    x^\ell$. If $n = 1$, the algorithm returns $u_0^2$. Otherwise let $n_0 \coloneqq
+    \lfloor n/2 \rfloor$ and $n_1 \coloneqq \lceil n/2 \rceil$, and write $u = u_e(x^2)
+    + xu_o(x^2)$ with even part $u_e$ and odd part $u_o$. The algorithm computes $l
+    \coloneqq Q(u_e, n_1)$, $h \coloneqq Q(u_o, n_0)$, and $c \coloneqq Q(u_e + u_o,
+    n_0) - l - h$ recursively, where only the first $n_0$ coefficients of $l$ enter $c$.
+    It returns the first $n$ coefficients of $l(x^2) + xc(x^2) + x^2h(x^2)$.
+relationships:
+  - type: specialization-of
+    algorithm: A011753
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the even-odd short product with equal factors.
+evidence:
+  - role: proof
+    derivation: >-
+      Squaring is the truncated product with equal factors, so the correctness argument
+      of the short product applies with $v = u$, and each recursive call becomes a
+      truncated square.
+  - role: original-source
+    citation:
+      reference: P001992
+      locator: "§3, Algorithm ShortProduct and Theorem 2, pp. 394-395"

@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011755
+name: Cyclic convolution by the Chinese remainder theorem
+slug: cyclic-convolution-by-the-chinese-remainder-theorem
+summary: >-
+  Computes a cyclic convolution by reducing modulo the cyclotomic factors of $t^n - 1$,
+  multiplying the residues, and recombining them with the Chinese remainder theorem.
+map: M001250
+tags: [group-algebra, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: {expression: n}}
+definition:
+  type: composition
+  description: >-
+    Identify the sequences with the polynomials $x(t) \coloneqq \sum_{i<n} x_it^i$ and
+    $y(t) \coloneqq \sum_{j<n} y_jt^j$, so that the cyclic convolution is the product in
+    $R[t]/(t^n - 1)$. Over the integers, $t^n - 1 = \prod_{d \mid n} \Phi_d(t)$ with the
+    cyclotomic polynomials $\Phi_d$. When $n$ is a unit in $R$, these factors are
+    pairwise coprime, so $R[t]/(t^n - 1) \cong \prod_{d \mid n} R[t]/(\Phi_d(t))$. The
+    algorithm reduces $x$ and $y$ modulo every $\Phi_d$, which takes only additions and
+    multiplications by integer constants. It multiplies the residues in each
+    $R[t]/(\Phi_d(t))$ by a polynomial multiplication followed by reduction and
+    recombines the products with the fixed idempotents of the Chinese remainder theorem.
+evidence:
+  - role: proof
+    derivation: >-
+      Two distinct cyclotomic polynomials $\Phi_d$ and $\Phi_e$ with $d, e \mid n$ have
+      a resultant that is $\pm 1$ or a power of a prime dividing $n$. They therefore
+      generate the unit ideal when $n$ is invertible, and the Chinese remainder theorem
+      gives the isomorphism.
+  - role: original-source
+    citation:
+      reference: P000904
+      locator: "pp. 169-180"
+references: [P000866, P000858]
+notes: >-
+  Over a field with enough elements, multiplying each residue with $2\deg\Phi_d - 1$
+  products gives $2n - \tau(n)$ products, where $\tau(n)$ is the number of divisors of
+  $n$, and Winograd proves that this count is optimal over the rational numbers.

@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011746
+name: Quasilinear Cayley-Dickson loop algebra squaring
+slug: quasilinear-cayley-dickson-loop-algebra-squaring
+summary: >-
+  Squares an element of $R[Q_n]$ by splitting the loop algebra into a group algebra and
+  $A_n$, with a linear number of operations in the $A_n$ component.
+map: M000612
+tags: [cayley-dickson, loop-algebra]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    Let $N \coloneqq 2^n$, and let $H_N$ be the Walsh-Hadamard matrix with entries
+    $(-1)^{i \cdot j}$, where $i \cdot j$ is the parity of the binary digits that the
+    indices $i$ and $j$ share. With the coefficients $a_p$ and $b_p$ of $x$ at $[e_p]$
+    and $[-e_p]$, the algorithm forms $c \coloneqq (a_p + b_p)_p$ and $d \coloneqq (a_p
+    - b_p)_p$. It computes $f \coloneqq N^{-1}H_N\bigl((H_Nc) \odot (H_Nc)\bigr)$ with
+    $N$ squarings, computes $g \coloneqq d^2$ in $A_n$ with the quasilinear squaring,
+    and returns the coefficient $(f_p + g_p)/2$ of $[e_p]$ and $(f_p - g_p)/2$ of
+    $[-e_p]$.
+relationships:
+  - type: specialization-of
+    algorithm: A011744
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It is the quasilinear loop algebra multiplication with equal factors.
+  - type: uses
+    algorithm: A011739
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      The Cayley-Dickson component uses the quasilinear squaring.
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: {expression: '3*2^n - 1', latex: '3 \cdot 2^n - 1'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 1$. The group algebra component takes $N$
+      squares, and the quasilinear squaring of $d$ takes $2N - 1$ products, which
+      gives $3N - 1$.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '(2*n + 10)*2^n - 1', latex: '(2n + 10)2^n - 1'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 1$. Forming $c$ and $d$ takes $2N$
+      additions and subtractions, the two transforms take $nN$ each, and $f$ takes
+      $N$ squares. The factor $1/2$ of the outputs is merged into the scaling of
+      $f$, which multiplies by $2^{-n-1}$ in $N$ multiplications by a constant,
+      while $g$ is halved by $N$ such multiplications, and the recombination $f/2
+      \pm g/2$ takes $2N$ additions and subtractions. The quasilinear squaring of
+      $d$ takes $3N - 1$ operations, so the total is $2N + 2nN + N + N + (3N - 1)
+      + N + 2N = (2n + 10)2^n - 1$.
+    citation:
+      reference: P000800
+      revision: 9f3f5b3043137ac0cf2415dd38a636de93f6640f
+      path: proofs/CayleyDicksonOperations/Loop.lean
+      declaration: MachineProofs.CayleyDicksonOperations.Proofs.loop_squaring_program_counts
+      notes: >-
+        Proves that a program of this schedule computes the square and takes at
+        most this many operations.
+evidence:
+  - role: proof
+    derivation: >-
+      The splitting $R[Q_n] \cong R[C_2^n] \times A_n$ is an algebra isomorphism, so it
+      maps the square of $x$ to the squares of its two components.
+  - role: original-source
+    citation:
+      reference: P000311
+      locator: "Theorem 3.2 and Algorithm 3.3"
+  - role: original-source
+    citation:
+      reference: P000001
+      locator: "Lemma 2.3 and Proposition 2.4"

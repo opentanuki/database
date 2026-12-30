@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012360
+name: Finite field multiplication with 36 products for g = x^6+x+1, n = 6
+slug: finite-field-multiplication-36-products-gx-6-x-1-n6
+summary: In all 36 products and 45 gates.
+algorithm: A011473
+file: finite-field-multiplication-36-products-gx-6-x-1-n6.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  g:
+    literal: x^6+x+1
+  n: 6
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 36
+    derivation: >-
+      Each of the 36 product lines multiplies a linear form in the first input by
+      a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 45
+    derivation: The six combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 81
+    derivation: The 36 products and the 45 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 81
+    derivation: >-
+      The 36 products and the 45 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Each product multiplies a coordinate of each input, and the 45 gates after
+      the products combine them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012360.lean
+      declaration: Circuits.C012360.correct

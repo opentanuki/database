@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R021926
+map: M001250
+assumptions:
+  - {parameter: R, predicate: field}
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: n, predicate: custom, condition: '$n$ is a power of $2$'}
+  - {parameter: R, predicate: custom, condition: 'R contains a primitive $n$-th root of unity'}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: upper-bound
+value: {expression: '9*n*log2(n)/2 - n + 3', latex: '\tfrac{9}{2}n\log_2 n - n + 3'}
+statement: >-
+  Over every field of characteristic other than $2$ that contains a primitive $n$-th root of unity, for
+  $n$ a power of $2$, a straight-line program computes the cyclic convolution of length $n$ with at most
+  $\tfrac{9}{2}n\log_2 n - n + 3$ operations, by two fast Fourier transforms, $n$ coordinate products, and
+  one inverse fast Fourier transform.
+status: established
+review: accepted
+problems:
+  - problem: Q002000
+    role: special-case
+    justification: The bound needs $n$ to be a power of $2$ and a field with a primitive $n$-th root of unity.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $\omega$ be a primitive $n$-th root of unity and $F_\omega(x)_k \coloneqq \sum_{j<n}
+      \omega^{jk}x_j$. Then $x \ast y = n^{-1}F_{\omega^{-1}}\bigl(F_\omega(x) \cdot F_\omega(y)\bigr)$, as
+      in result R021919. By result R021935, each of the three transforms $F_\omega(x)$, $F_\omega(y)$, and
+      $F_{\omega^{-1}}(\cdot)$ takes at most $\tfrac{3}{2}n\log_2 n - n + 1$ operations, since
+      $\omega^{-1}$ is also a primitive $n$-th root of unity. The coordinatewise product takes $n$
+      products, and the scaling by $n^{-1}$ takes at most $n$ multiplications by a constant, so the total
+      is at most $3\bigl(\tfrac{3}{2}n\log_2 n - n + 1\bigr) + 2n = \tfrac{9}{2}n\log_2 n - n + 3$.
+dependencies: [R021919, R021935]

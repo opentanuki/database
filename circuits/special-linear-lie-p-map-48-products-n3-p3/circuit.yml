@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012371
+name: Direct restricted cube of a trace-zero matrix of size three
+slug: special-linear-lie-p-map-48-products-n3-p3
+summary: >-
+  Compute the matrix cube and retain its eight coordinates in characteristic 3.
+algorithm: A011378
+file: special-linear-lie-p-map-48-products-n3-p3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+  p: 3
+assumptions:
+  - {parameter: F, predicate: characteristic-equal, value: 3}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 48
+    derivation: >-
+      Each of the 48 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 37
+    derivation: >-
+      Two lines combine two terms, one gate each, seventeen lines combine three
+      terms, two gates each, and one sign change of a value read later costs one
+      gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 85
+    derivation: The 48 products and the 37 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 84
+    derivation: >-
+      The 48 products and the 36 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      The coordinates are the off-diagonal entries in lexicographic order, followed
+      by the first two partial sums of the diagonal. Reconstruct the diagonal of
+      the trace-zero input, then compute the cube by ordinary matrix multiplication.
+      The result has trace zero in characteristic 3, so the off-diagonal entries
+      and two partial sums determine it.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012371.lean
+      declaration: Circuits.C012371.correct

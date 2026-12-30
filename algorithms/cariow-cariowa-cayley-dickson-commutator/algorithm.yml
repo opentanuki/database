@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011740
+name: Cariow-Cariowa Cayley-Dickson commutator
+slug: cariow-cariowa-cayley-dickson-commutator
+summary: >-
+  Computes $xy - yx$ in $A_n$ with two Cariow-Cariowa multiplications.
+map: M000607
+tags: [hypercomplex, cayley-dickson]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    The algorithm computes $xy$ and $yx$ with the Cariow-Cariowa multiplication, sharing
+    the Walsh-Hadamard transforms of $x$ and $y$ between the two products, and returns
+    $xy - yx$.
+relationships:
+  - type: uses
+    algorithm: A011736
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      Each of the two products uses the Cariow-Cariowa multiplication.
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: '4^n - 2^n + 4', latex: '4^n - 2^n + 4'}
+    derivation: >-
+      Let $N \coloneqq 2^n$. The two multiplications share only the transforms of
+      $x$ and $y$, so each takes the $N(N - 1)/2 + 2$ products of the
+      Cariow-Cariowa multiplication: $N$ products of transformed coordinates and
+      $N(N - 3)/2 + 2$ correction products. The total is $N(N - 1) + 4 = 4^n - 2^n
+      + 4$.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '2*4^n + 4*n*2^n + 2^n + 8', latex: '2 \cdot 4^n + 4n2^n + 2^n + 8'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 2$. One Cariow-Cariowa multiplication takes
+      $4^n + 3n2^n + 4$ operations, of which $2nN$ form the transforms of its two
+      factors. The second multiplication reuses these transforms, and the final
+      subtraction takes $N$ operations, so the total is $2(4^n + 3n2^n + 4) -
+      2n2^n + 2^n = 2 \cdot 4^n + 4n2^n + 2^n + 8$.
+evidence:
+  - role: proof
+    derivation: >-
+      The algorithm evaluates the definition of the commutator.
+  - role: original-source
+    citation:
+      reference: P002001
+      locator: "Equations (5)-(8) and Figures 3 and 4"

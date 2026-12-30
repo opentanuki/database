@@ -1,4 +1,4 @@
-"""An append may use old records as facts, never as fresh validation targets."""
+"""A checkpoint run reports exactly what a complete audit reports, and checks only the records a change can affect."""
 import json
 from pathlib import Path
 import tempfile
@@ -43,6 +43,24 @@ class Appending(unittest.TestCase):
     def validate(self, **kw):
         return incremental.validate(self.root, self.cache, **kw)
 
+    def matches_audit(self, batch=None, **kw):
+        """Run against the checkpoint and require the errors and warnings of a complete audit, in the same order."""
+        batch = batch or self.validate(**kw)
+        records, errors, warnings = lint.check_batch(self.root)
+        self.assertEqual(batch.errors, errors)
+        self.assertEqual(batch.warnings, warnings)
+        if not errors:
+            self.assertEqual(batch.records, records)
+        return batch
+
+    def checked(self, **kw):
+        """The identifiers that a checkpoint run checks, which must report what a complete audit reports."""
+        with patch.object(lint, "check_record", wraps=lint.check_record) as check:
+            batch = self.validate(**kw)
+        self.matches_audit(batch)
+        self.assertTrue(batch.previous)
+        return batch, {x.args[1]["id"] for x in check.call_args_list}
+
     def test_only_added_claim_and_noop(self):
         self.add(dependencies=["R000001"])
         with patch.object(lint, "validate", wraps=lint.validate) as schema, \
@@ -70,7 +88,7 @@ class Appending(unittest.TestCase):
 
     def test_duplicates_and_strict_warnings(self):
         dup = self.put("results/duplicate.yml", self.result)
-        self.assertIn("Duplicate record", str(self.validate().errors))
+        self.assertIn("Duplicate record", str(self.matches_audit().errors))
         dup.unlink()
         self.add(tags=["unknown-tag"])
         self.assertTrue(self.validate(strict=True).warnings)
@@ -80,11 +98,11 @@ class Appending(unittest.TestCase):
     def test_edit_delete_and_attachment_invalidate(self):
         f = self.root / "circuits/square/square.txt"
         f.write_text("invalid")
-        with self.assertRaises(ValueError):
-            self.validate(append_only=True)
-        self.assertTrue(self.validate().errors)
+        batch, checked = self.checked(append_only=True)
+        self.assertTrue(batch.errors)
+        self.assertEqual(checked, {"C000001"})
         f.unlink()
-        self.assertTrue(self.validate().errors)
+        self.assertIn("Missing or unsafe file", str(self.checked()[0].errors))
 
     def test_new_circuit_compared_with_old_without_rechecking_it(self):
         row = dict(self.data["circuits/square/circuit.yml"], id="C000002", slug="other",
@@ -116,8 +134,7 @@ class Appending(unittest.TestCase):
         self.assertIn("Unrecognized data file", str(self.validate(append_only=True).errors))
         ignored.unlink()
         added.write_text("broken")
-        with self.assertRaises(ValueError):
-            self.validate(append_only=True)
+        self.assertIn("results/R000002.yml", str(self.matches_audit(append_only=True).errors))
 
     def test_policy_change_requires_audit(self):
         with patch.object(incremental, "rules", return_value="changed"):
@@ -131,3 +148,97 @@ class Appending(unittest.TestCase):
         errors = str(self.validate(append_only=True).errors)
         self.assertIn("Duplicate slug", errors)
         self.assertIn("unreferenced attachment", errors)
+
+    def test_edit_add_and_delete_match_audit(self):
+        self.put("results/R000001.yml", dict(self.result, statement="Seven products are enough."))
+        self.add()
+        (self.root / "benchmarks/B000001.yml").unlink()
+        batch, checked = self.checked(append_only=True)
+        self.assertEqual(batch.errors, [])
+        # the verification of R000001 reads it; nothing reads the benchmark
+        self.assertEqual(checked, {"R000001", "R000002", "V000001"})
+        self.assertEqual(self.validate(append_only=True).added, set())
+
+    def test_cross_record_errors_match_audit(self):
+        def mutate(path, **fields):
+            original = (self.root / path).read_text(encoding="utf-8")
+            self.put(path, dict(json.loads(original), **fields))
+            return lambda: self.put(path, original)
+
+        def remove(path):
+            original = (self.root / path).read_text(encoding="utf-8")
+            (self.root / path).unlink()
+            return lambda: self.put(path, original)
+
+        model = "models/MOD000001/v1.yml"
+        cases = [
+            # an unchanged result cites a verification that is gone
+            lambda: remove("verifications/V000001.yml"),
+            # an unchanged circuit, implementation and result now belong to a different map
+            lambda: mutate("algorithms/A000001.yml", map="M000001"),
+            # an unchanged circuit uses an operation that its model no longer allows
+            lambda: mutate(model, operations=["add", "subtract"]),
+            # an unchanged map loses its program file
+            lambda: remove("maps/quaternion-squaring/square.yml"),
+        ]
+        for case in cases:
+            restore = case()
+            batch, checked = self.checked()
+            self.assertTrue(batch.errors)
+            self.assertEqual(batch.previous, self.token)
+            self.assertLess(len(checked), len(batch.records))
+            restore()
+            self.assertEqual(self.matches_audit().errors, [])
+
+    def test_unchanged_result_gains_warning(self):
+        problem = dict(self.data["problems/Q000001.yml"], id="Q000002", name="Another product count")
+        self.put("problems/Q000002.yml", problem)
+        batch, checked = self.checked()
+        self.assertIn("results/R000001.yml — Review possible link to Q000002", str(batch.warnings))
+        self.assertIn("R000001", checked)
+
+    def test_changed_record_taking_an_unchanged_slug_matches_audit(self):
+        # the new file sorts before the unchanged owner of the slug, so a complete audit blames the owner
+        row = dict(self.data["algorithms/A000001.yml"], id="A000000")
+        self.put("algorithms/A000000.yml", row)
+        self.assertIn("algorithms/A000001.yml — Duplicate slug", str(self.matches_audit().errors))
+        with self.assertRaises(ValueError):
+            self.validate(append_only=True)
+
+    def test_deleting_any_file_matches_audit(self):
+        for name in sorted(self.data):
+            original = (self.root / name).read_bytes()
+            (self.root / name).unlink()
+            with self.subTest(deleted=name):
+                self.matches_audit()
+            (self.root / name).write_bytes(original)
+        self.assertEqual(self.matches_audit().errors, [])
+
+    def test_global_inputs_require_audit(self):
+        domain = self.data["domains/integers/domain.yml"]
+        self.put("domains/integers/domain.yml", dict(domain, summary=domain["summary"] + " "))
+        with self.assertRaises(ValueError):
+            self.validate(append_only=True)
+        self.assertFalse(self.matches_audit().previous)
+
+    def test_file_changed_during_a_run_is_checked_again(self):
+        self.add()
+        original = lint.check_record
+
+        def edit(*args, **kw):
+            self.add(statement="Seven products are enough.")
+            return original(*args, **kw)
+
+        with patch.object(lint, "check_record", side_effect=edit):
+            batch = self.validate()
+        self.assertEqual(batch.errors, [])
+        self.assertTrue(batch.saved)
+        self.assertEqual(batch.files["results/R000002.yml"], incremental.UNSETTLED)
+        later, checked = self.checked()
+        self.assertEqual(checked, {"R000002"})
+        self.assertEqual(later.records["R000002"]["statement"], "Seven products are enough.")
+
+    def test_rules_follow_the_import_closure(self):
+        names = set(incremental.closure())
+        self.assertLessEqual({"lint", "incremental", "checks", "circuits", "catalogue", "equivalences"}, names)
+        self.assertFalse(names & {"verify_release", "kernels", "census", "release_audit_cache", "publication"})

@@ -106,18 +106,34 @@ def identification_errors(mapping, item, records):
     return errors
 
 
-def check(records, selected=None):
-    """Pairs of map identifiers and messages for every inconsistent isomorphic-to relationship."""
+def declarations(key, mapping, records):
+    """The maps that one map declares isomorphic to it, each with the errors in its identification."""
+    for item in mapping.get("relationships", []):
+        if item["type"] != "isomorphic-to" or item["map"] == key or item["map"] not in records:
+            continue
+        yield item["map"], identification_errors(mapping, item, records)
+
+
+def check(records, selected=None, found=None):
+    """Pairs of map identifiers and messages for every inconsistent isomorphic-to relationship.
+
+    The identifications of the selected maps are checked. When found is given, the identification errors come from
+    it instead, keyed by map, and every other map counts as already checked. The rule that only one of two maps
+    declares their relationship always looks at every map."""
     declared = {}
     problems = []
-    for key, mapping in sorted((k, v) for k, v in records.items()
-                               if isinstance(k, str) and k.startswith("M") and k[1:].isdigit()
-                               and (selected is None or k in selected)):
-        for item in mapping.get("relationships", []):
-            if item["type"] != "isomorphic-to" or item["map"] == key or item["map"] not in records:
-                continue
-            declared.setdefault(key, set()).add(item["map"])
-            problems.extend((key, message) for message in identification_errors(mapping, item, records))
+    for key, mapping in sorted((k, v) for k, v in dict.items(records)
+                               if isinstance(k, str) and k.startswith("M") and k[1:].isdigit()):
+        if found is not None and key in found:
+            pairs = found[key]
+        elif found is None and (selected is None or key in selected):
+            pairs = declarations(key, mapping, records)
+        else:
+            pairs = ((item["map"], []) for item in mapping.get("relationships", [])
+                     if item["type"] == "isomorphic-to" and item["map"] != key and item["map"] in records)
+        for target, messages in pairs:
+            declared.setdefault(key, set()).add(target)
+            problems.extend((key, message) for message in messages)
     for key, targets in sorted(declared.items()):
         for other in sorted(targets):
             if key < other and key in declared.get(other, set()):

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011759
+name: Winograd minimal filtering
+slug: winograd-minimal-filtering
+summary: >-
+  Computes $m$ outputs of an $r$-tap filter with $m + r - 1$ products by transposing a
+  Toom-Cook algorithm for linear convolution.
+map: M001276
+tags: [bilinear-complexity]
+assumptions:
+  - parameter: R
+    predicate: custom
+    condition: >-
+      The ring $R$ contains $m + r - 2$ elements whose pairwise differences are units.
+definition:
+  type: matrix-factorization
+  description: >-
+    Let $d = (d_0, \ldots, d_{m+r-2})$ be the samples and $g = (g_0, \ldots, g_{r-1})$
+    the taps. The outputs $y_i = \sum_k d_{i+k}g_k$ form the transpose, in the samples,
+    of the linear convolution of a sequence of length $m$ with the taps. The Toom-Cook
+    method computes that convolution with $m + r - 1$ products by evaluating at $m + r -
+    2$ points of $R$, whose pairwise differences are units, and at infinity, and then
+    interpolating. Transposing it gives the formula below, where $G$ evaluates the taps,
+    $B^{\mathsf T}$ is the transposed interpolation matrix, $A^{\mathsf T}$ is the
+    transposed evaluation matrix for sequences of length $m$, and $\odot$ is the
+    coordinatewise product.
+  expression: |-
+    y = A^{\mathsf T}\bigl((Gg) \odot (B^{\mathsf T}d)\bigr)\,.
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: 'm + r - 1', latex: 'm + r - 1'}
+    derivation: >-
+      The products are the $m + r - 1$ coordinatewise products of $Gg$ and
+      $B^{\mathsf T}d$, one for each of the $m + r - 2$ evaluation points and the
+      point at infinity, and each multiplies a linear form in the taps by a linear
+      form in the samples.
+evidence:
+  - role: proof
+    derivation: >-
+      If $T_g$ is the matrix of convolution with the taps and $T_g =
+      B\,\mathrm{diag}(Gg)\,A$ is the Toom-Cook factorization, then $y = T_g^{\mathsf
+      T}d = A^{\mathsf T}\,\mathrm{diag}(Gg)\,B^{\mathsf T}d$, which is the formula.
+  - role: original-source
+    citation:
+      reference: P000866
+      locator: "minimal algorithms for finite impulse response filters by transposed interpolation"
+references: [P002118]

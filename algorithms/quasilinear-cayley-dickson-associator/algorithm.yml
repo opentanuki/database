@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011743
+name: Quasilinear Cayley-Dickson associator
+slug: quasilinear-cayley-dickson-associator
+summary: >-
+  Computes $(xy)z - x(yz)$ in $A_n$ with four quasilinear multiplications, using $O(N
+  \log N)$ operations, where $N \coloneqq 2^n$.
+map: M000608
+tags: [hypercomplex, cayley-dickson]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: composition
+  description: >-
+    The algorithm computes $xy$, $(xy)z$, $yz$, and $x(yz)$ with the quasilinear
+    multiplication and returns $(xy)z - x(yz)$.
+relationships:
+  - type: uses
+    algorithm: A011737
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      Each of the four products uses the quasilinear multiplication.
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: {expression: '(9*n - 15)*2^(n+1) + 40', latex: '(9n - 15)2^{n+1} + 40'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $n \ge 1$. Each of the four quasilinear multiplications takes $(9n -
+      15)2^{n-1} + 10$ products, whether its factors are inputs or earlier
+      products, and the final subtraction takes none, so the total is $4((9n -
+      15)2^{n-1} + 10)$.
+evidence:
+  - role: proof
+    derivation: >-
+      The algorithm evaluates the definition of the associator.
+  - role: original-source
+    citation:
+      reference: P000001
+      locator: "Algorithm 3.5 and Proposition 3.6"

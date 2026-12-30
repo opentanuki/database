@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012407
+name: AES column ring multiplication with 1024 products
+slug: aes-column-ring-multiplication-1024-products
+summary: In all 1024 products and 2384 gates.
+algorithm: A011513
+file: aes-column-ring-multiplication-1024-products.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 1024
+    derivation: >-
+      Each of the 1024 product lines multiplies a linear form in the first input
+      by a linear form in the second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 2384
+    derivation: The 32 combinations of k terms cost k - 1 gates each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 3408
+    derivation: The 1024 products and the 2384 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 3408
+    derivation: >-
+      The 1024 products and the 2384 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Each pair of basis bits contributes to the byte at the sum of their byte positions
+      modulo four. Reduce the product of their byte monomials by the AES field polynomial,
+      and add the bit product at each position of the remainder. Each product multiplies
+      a coordinate of each input, and the 2384 gates after the products combine
+      them into the output coordinates.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012407.lean
+      declaration: Circuits.C012407.correct

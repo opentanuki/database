@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011751
+name: Recursive Karatsuba polynomial multiplication
+slug: recursive-karatsuba-polynomial-multiplication
+summary: >-
+  Multiplies two polynomials by splitting each into two halves and forming three
+  half-size products recursively.
+map: M000020
+tags: [polynomial, bilinear-complexity]
+definition:
+  type: recurrence
+  description: >-
+    Let $L \coloneqq \max(m, n)$, and pad the factors $u$ and $v$ with zero coefficients
+    to $L$ coefficients each. If $L = 1$, the algorithm returns $u_0v_0$. Otherwise let
+    $h \coloneqq \lceil L/2 \rceil$, and write $u = a + x^hb$ and $v = c + x^hd$, where
+    $a, b, c$, and $d$ have at most $h$ coefficients. The algorithm computes $P_0
+    \coloneqq ac$, $P_2 \coloneqq bd$, and $P_1 \coloneqq (a + b)(c + d)$ recursively,
+    as products of polynomials with $h$ coefficients, and returns the first $m + n - 1$
+    coefficients of the polynomial below. When $L$ is a power of $2$, it uses $L^{\log_2
+    3}$ multiplications in $R$.
+  expression: |-
+    uv = P_0 + x^h(P_1 - P_0 - P_2) + x^{2h}P_2\,.
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: '3^log2(max(m, n))', latex: '3^{\log_2 \max(m, n)}'}
+    assumptions:
+      - parameter: m
+        predicate: custom
+        condition: >-
+          The larger of $m$ and $n$ is a power of $2$.
+    derivation: >-
+      Let $L \coloneqq \max(m, n)$ be a power of $2$. Each level of the recursion
+      replaces a product of polynomials with $L$ coefficients by three products
+      with $L/2$ coefficients, so after $\log_2 L$ levels there are $3^{\log_2 L}$
+      products of single coefficients, including those that involve padded zero
+      coefficients. Every product multiplies a linear form in $u$ by a linear form
+      in $v$.
+evidence:
+  - role: proof
+    derivation: >-
+      Expanding gives $(a + b)(c + d) - ac - bd = ad + bc$, so the expression equals $ac
+      + x^h(ad + bc) + x^{2h}bd = uv$. The padding adds zero coefficients beyond degree
+      $m + n - 2$.
+  - role: original-source
+    citation:
+      reference: P002003
+      locator: "pp. 293-294"
+references: [P000899]

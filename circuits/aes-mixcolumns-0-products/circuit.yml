@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012481
+name: AES MixColumns with zero products
+slug: aes-mixcolumns-0-products
+summary: Zero products and 152 gates.
+algorithm: A011575
+file: aes-mixcolumns-0-products.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 0
+    derivation: No line multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 152
+    derivation: >-
+      Twenty lines combine five terms, four gates each, and twelve lines combine
+      seven terms, six gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 152
+    derivation: The 152 gates alone.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 152
+    derivation: >-
+      The 152 additions and subtractions, with no multiplication by a constant other
+      than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Multiply each input basis bit by the column with hexadecimal coefficients
+      02, 01, 01, and 03 in ascending order. Reduce the byte products in the AES
+      field, and collect the indicated input bits at each output position.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012481.lean
+      declaration: Circuits.C012481.correct

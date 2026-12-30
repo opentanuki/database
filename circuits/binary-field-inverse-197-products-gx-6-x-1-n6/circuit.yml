@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012486
+name: Binary field inverse with 197 products for g = x^6+x+1, n = 6
+slug: binary-field-inverse-197-products-gx-6-x-1-n6
+summary: The circuit uses 197 products and 365 operations in all.
+algorithm: A011546
+file: binary-field-inverse-197-products-gx-6-x-1-n6.txt
+fused_multiply_add: false
+model: {id: MOD000008, version: 1}
+parameters:
+  g:
+    literal: x^6+x+1
+  n: 6
+assumptions:
+  - {parameter: K, predicate: characteristic-equal, value: 2}
+nonvanishing:
+  polynomials:
+    - >-
+      (a*(b+d+e+f)+c*(c+d+e)+b^2+d^2+d*f+f^2)^2*((b*(b+c+d)+c*(c+e+f)+f*(a+d+e)+a^2+e^2)+(a*(b+c+f)+b*(c+e+f)+d*(d+e+f)+c^2+e^2)+(a*(b+d+e+f)+c*(c+d+e)+b^2+d^2+d*f+f^2))+(b*(b+c+d)+c*(c+e+f)+f*(a+d+e)+a^2+e^2)*((b*(b+c+d)+c*(c+e+f)+f*(a+d+e)+a^2+e^2)^2+(a*(b+c+f)+b*(c+e+f)+d*(d+e+f)+c^2+e^2)^2+(a*(b+c+f)+b*(c+e+f)+d*(d+e+f)+c^2+e^2)*(a*(b+d+e+f)+c*(c+d+e)+b^2+d^2+d*f+f^2))+(a*(b+c+f)+b*(c+e+f)+d*(d+e+f)+c^2+e^2)^3
+  description: The multiplication matrix of the input has nonzero determinant.
+costs:
+  - model: {id: MOD000008, version: 1}
+    measure: {id: MEAS000007, version: 1}
+    relation: exact
+    value: 365
+    derivation: The 197 products, the 162 gates, and the six divisions.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $y$ be the residue class of the indeterminate, and let $M$ be the multiplication
+      matrix in the ordered power basis. Compute the first column of the adjugate
+      of $M$ by expanding minors. To factor the determinant over the binary field,
+      multiply the input by its conjugate under the substitution $y \mapsto y^8$.
+      Express this relative norm in the basis $1$, $1+y+y^2+y^4$, and $1+y^3+y^4$
+      of the eight-element subfield. Its norm from that subfield is the determinant
+      of $M$, so divide the six signed minors by this common denominator.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012486.lean
+      declaration: Circuits.C012486.correct

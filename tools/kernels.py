@@ -6,7 +6,8 @@ kernels/<map>/<implementation>/implementation.yml must have an implementation
 record, and each of its variants a kernel record, with the same identifiers,
 links, paths, processor requirements, and coefficient types. Conversely, every
 kernel record and every implementation whose source is the kernels repository
-must belong to a manifest. With --stamp, each kernel record without a source
+must belong to a manifest, unless the record is deprecated or merged and so
+keeps its source at its pinned revision. With --stamp, each kernel record without a source
 revision receives the commit checked out in the kernels repository, provided
 that the commit holds the routine's source and manifest unchanged.
 """
@@ -111,6 +112,9 @@ def compare(records, kernels, *, entries=None, added=None):
                     errors.append(f"{kid}: {field} {actual[field]} differs from {value} in {where}")
     for key, item in sorted(records.items()):
         if added is not None and key not in added:
+            continue
+        # a withdrawn implementation or kernel keeps its record, whose source stays at its pinned revision
+        if item.get("lifecycle", {}).get("status") in ("deprecated", "merged"):
             continue
         if key.startswith("K") and key not in listed_kernels:
             errors.append(f"{key}: no manifest lists this kernel")

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011741
+name: Quasilinear Cayley-Dickson commutator
+slug: quasilinear-cayley-dickson-commutator
+summary: >-
+  Computes $xy - yx$ in $A_n$ as twice the alternating product of the imaginary parts,
+  which the quasilinear recursion evaluates with $O(N \log N)$ operations, where $N
+  \coloneqq 2^n$.
+map: M000607
+tags: [hypercomplex, cayley-dickson, bilinear-complexity]
+assumptions:
+  - {parameter: R, predicate: invertible, value: 2}
+definition:
+  type: recurrence
+  description: >-
+    Write $x = \alpha + X$ and $y = \beta + Y$ with scalars $\alpha, \beta \in R$ and
+    imaginary parts $X, Y$, and let $\langle X, Y\rangle \coloneqq \sum_j X_jY_j$ and $X
+    \times Y \coloneqq (XY - YX)/2$. Scalars are central and the pairing is symmetric,
+    so the formula $xy = \alpha\beta - \langle X, Y\rangle + \alpha Y + \beta X + X
+    \times Y$ gives $xy - yx = 2(X \times Y)$. The algorithm evaluates $X \times Y$ by
+    the recursion of the quasilinear multiplication, with one call over
+    $R[\iota]/(\iota^2 + 1)$ at the top level and two calls at every lower level, and
+    doubles the result.
+relationships:
+  - type: uses
+    algorithm: A011737
+    bindings: {n: {parameter: n}, R: {parameter: R}}
+    description: >-
+      It uses the recursive evaluation of the alternating product from the quasilinear
+      multiplication.
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: {expression: '(9*n - 21)*2^(n-1) + 12', latex: '(9n - 21)2^{n-1} + 12'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 1}
+    derivation: >-
+      Let $N \coloneqq 2^n$ and $n \ge 1$. Doubling $X \times Y$ takes no product.
+      For $n \ge 2$, the top step of $X \times Y$ takes $6(N/2 - 1) = 3N - 6$
+      products for $\langle s, v\rangle$, $\langle t, u\rangle$, $\delta s$,
+      $\gamma t$, $\delta u$, and $\gamma v$, and one alternating product of size
+      $n - 1$ over $S$. Let $a_m$ be the number of products in $S$ of an
+      alternating product of size $m$ over $S$. The two-call step gives $a_m =
+      2a_{m-1} + 3 \cdot 2^m - 6$ for $m \ge 2$, with $a_1 = 0$, so $a_m = (3m -
+      6)2^m + 6$. Each product in $S$ takes three products in $R$, since $(a +
+      b\iota)(c + d\iota) = (ac - bd) + ((a + b)(c + d) - ac - bd)\iota$. The
+      total is $3N - 6 + 3a_{n-1} = (9n - 21)2^{n-1} + 12$ for $n \ge 2$, and for
+      $n = 1$, where $X \times Y = 0$, both sides are $0$.
+evidence:
+  - role: proof
+    derivation: >-
+      Subtracting the formula for $yx$ from that for $xy$ cancels every term except $X
+      \times Y - Y \times X = 2(X \times Y)$, since $\times$ is alternating.
+  - role: original-source
+    citation:
+      reference: P000001
+      locator: "Definition 2.2, Lemma 2.3, Proposition 2.4, and Algorithm 3.5"

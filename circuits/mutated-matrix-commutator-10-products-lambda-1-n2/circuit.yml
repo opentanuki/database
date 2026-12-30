@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012565
+name: Direct commutator for the mutation of two-by-two matrices at minus one
+slug: mutated-matrix-commutator-10-products-lambda-1-n2
+summary: Scale the ordinary matrix commutator by minus three.
+algorithm: A011640
+file: mutated-matrix-commutator-10-products-lambda-1-n2.txt
+fused_multiply_add: false
+model: {id: MOD000003, version: 1}
+parameters:
+  lambda: -1
+  n: 2
+costs:
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 10
+    derivation: >-
+      Ten lines multiply a linear form in the first input by a linear form in the
+      second.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 11
+    derivation: >-
+      One line combines two terms, one gate, two lines combine four terms, three
+      gates each, and four lines scale a single term, one gate each.
+  - model: {id: MOD000003, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: The ten products and the eleven gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 21
+    derivation: >-
+      The ten products and the seven additions and subtractions, together with four
+      multiplications by constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Fix the mutation parameter $\lambda\coloneqq -1$ in a field, and order the
+      entries of each matrix by rows. For inputs $X$ and $Y$, write $[X,Y]\coloneqq
+      XY-YX$. Subtracting the two mutated products gives $-3[X,Y]$. The diagonal
+      entries of the commutator are negatives of each other. Each product multiplies
+      a coordinate of each input, and the eleven gates after the products combine
+      them into the output coordinates. Some partial sums of products enter more
+      than one coordinate.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012565.lean
+      declaration: Circuits.C012565.correct

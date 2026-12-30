@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011402
+name: >-
+  Coppersmith-Winograd tensor at parameter two from the unsimplified algebra degeneration
+slug: >-
+  coppersmith-winograd-tensor-at-parameter-two-from-the-unsimplified-algebra-degeneration
+summary: >-
+  Computes the Coppersmith-Winograd product for $q=2$ exactly with 18 products,
+  as the constant term of a four-product degeneration before its evaluation matrix
+  is simplified.
+map: M001469
+tags: [bilinear-complexity]
+parameters:
+  q: 2
+  N: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    After the first and last output coordinates are exchanged, the product is multiplication
+    in the algebra with basis $1,x_1,\dots,x_q,s$ and relations $x_ix_j=\delta_{ij}s$
+    and $sx_i=s^2=0$, which is a limit of coordinatewise multiplication on $R^{q+2}$
+    under evaluation at $q+2$ points depending on a parameter $t$. In this version
+    the evaluation rows on the middle coordinates form the matrix $t((1-qt)I+tJ_q)$,
+    where $J_q$ is the all-ones matrix, and it differs from the simplified matrix
+    by a factor equal to the identity at $t=0$, so the limit is the same. Expanding
+    the four pointwise products into Laurent coefficients and keeping the terms
+    of the constant coefficient gives an exact formula with 18 products.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_0(y_2 - y_1),\\
+    m_2 &\coloneqq x_0\,y_1,\\
+    m_3 &\coloneqq (x_2 - x_1)y_0,\\
+    m_4 &\coloneqq x_1\,y_0,\\
+    m_5 &\coloneqq x_1\,y_1,\\
+    m_6 &\coloneqq x_0\,y_0,\\
+    m_7 &\coloneqq x_0(y_1 - y_2),\\
+    m_8 &\coloneqq x_0\,y_2,\\
+    m_9 &\coloneqq (x_1 - x_2)y_0,\\
+    m_{10} &\coloneqq x_2\,y_0,\\
+    m_{11} &\coloneqq x_2\,y_2,\\
+    m_{12} &\coloneqq x_0\,y_0,\\
+    m_{13} &\coloneqq x_0(y_1 + y_2),\\
+    m_{14} &\coloneqq x_0\,-y_3,\\
+    m_{15} &\coloneqq (x_1 + x_2)y_0,\\
+    m_{16} &\coloneqq -x_3\,y_0,\\
+    m_{17} &\coloneqq x_0\,y_0,\\
+    z_0 &= 4m_0 + m_1 + 2m_2 + m_3 + 2m_4 + m_5 + 4m_6 + m_7 + 2m_8 + m_9 + 2m_{10} + m_{11} - 8m_{12} - 2m_{13} - m_{14} - 2m_{15} - m_{16},\\
+    z_1 &= 2m_0 + m_2 + m_4 - 2m_{12},\\
+    z_2 &= 2m_6 + m_8 + m_{10} - 2m_{12},\\
+    z_3 &= m_{17}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 18
+    derivation: >-
+      Each of the eighteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      After the first and last output coordinates are exchanged, the product is
+      multiplication in the algebra with basis $1,x_1,\dots,x_q,s$ and relations
+      $x_ix_j=\delta_{ij}s$ and $sx_i=s^2=0$, which is a limit of coordinatewise
+      multiplication on $R^{q+2}$ under evaluation at $q+2$ points depending on
+      a parameter $t$. In this version the evaluation rows on the middle coordinates
+      form the matrix $t((1-qt)I+tJ_q)$, where $J_q$ is the all-ones matrix, and
+      it differs from the simplified matrix by a factor equal to the identity at
+      $t=0$, so the limit is the same. Expanding the four pointwise products into
+      Laurent coefficients and keeping the terms of the constant coefficient gives
+      an exact formula with 18 products.
+  - role: original-source
+    citation:
+      reference: P002070
+      locator: "§3.4, Example 3.7 and equation (3), pp. 8-9"

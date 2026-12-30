@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/algorithm.schema.json
+
+id: A011400
+name: >-
+  Coppersmith-Winograd tensor at parameter two from a simplified algebra degeneration
+slug: >-
+  coppersmith-winograd-tensor-at-parameter-two-from-a-simplified-algebra-degeneration
+summary: >-
+  Computes the Coppersmith-Winograd product for $q=2$ exactly with 14 products,
+  as the constant term of a four-product degeneration in a parameter $t$.
+map: M001469
+tags: [bilinear-complexity]
+parameters:
+  q: 2
+  N: 1
+definition:
+  type: tensor-decomposition
+  coefficient_ring: D000002
+  description: >-
+    After the first and last output coordinates are exchanged, the product is multiplication
+    in the algebra with basis $1,x_1,\dots,x_q,s$, where $x_ix_j=\delta_{ij}s$ and
+    $s$ annihilates every $x_i$ and itself. This algebra is a limit of $R^{q+2}$
+    with coordinatewise multiplication: both inputs are evaluated at $q+2$ points
+    that depend on $t$, the $q+2$ pairs of values are multiplied, and interpolation
+    recovers the product up to terms that vanish at $t=0$, although the inverse
+    matrix has poles of order up to three. The circuit expands each of the four
+    products into products of Laurent coefficients and keeps exactly those that
+    contribute to the constant term, which gives an exact formula with 14 products
+    and integer coefficients.
+  expression: |-
+    \begin{aligned}
+    m_0 &\coloneqq x_0\,y_0,\\
+    m_1 &\coloneqq x_0\,y_1,\\
+    m_2 &\coloneqq x_1\,y_0,\\
+    m_3 &\coloneqq x_1\,y_1,\\
+    m_4 &\coloneqq x_0\,y_0,\\
+    m_5 &\coloneqq x_0\,y_2,\\
+    m_6 &\coloneqq x_2\,y_0,\\
+    m_7 &\coloneqq x_2\,y_2,\\
+    m_8 &\coloneqq x_0\,y_0,\\
+    m_9 &\coloneqq x_0(y_1 + y_2),\\
+    m_{10} &\coloneqq x_0\,-y_3,\\
+    m_{11} &\coloneqq (x_1 + x_2)y_0,\\
+    m_{12} &\coloneqq -x_3\,y_0,\\
+    m_{13} &\coloneqq x_0\,y_0,\\
+    z_0 &= 4m_0 + 2m_1 + 2m_2 + m_3 + 4m_4 + 2m_5 + 2m_6 + m_7 - 8m_8 - 2m_9 - m_{10} - 2m_{11} - m_{12},\\
+    z_1 &= m_0 + m_1 + m_2 + m_4 - 2m_8,\\
+    z_2 &= m_0 + m_4 + m_5 + m_6 - 2m_8,\\
+    z_3 &= m_{13}\,.
+    \end{aligned}
+costs:
+  - model: {id: MOD000001, version: 1}
+    measure: {id: MEAS000001, version: 1}
+    relation: exact
+    value: 14
+    derivation: >-
+      Each of the fourteen products multiplies a linear form in the first input
+      by a linear form in the second, and each output coordinate is a linear combination
+      of them.
+evidence:
+  - role: construction
+    derivation: >-
+      After the first and last output coordinates are exchanged, the product is
+      multiplication in the algebra with basis $1,x_1,\dots,x_q,s$, where $x_ix_j=\delta_{ij}s$
+      and $s$ annihilates every $x_i$ and itself. This algebra is a limit of $R^{q+2}$
+      with coordinatewise multiplication: both inputs are evaluated at $q+2$ points
+      that depend on $t$, the $q+2$ pairs of values are multiplied, and interpolation
+      recovers the product up to terms that vanish at $t=0$, although the inverse
+      matrix has poles of order up to three. The circuit expands each of the four
+      products into products of Laurent coefficients and keeps exactly those that
+      contribute to the constant term, which gives an exact formula with 14 products
+      and integer coefficients.
+  - role: original-source
+    citation:
+      reference: P002070
+      locator: "§3.4, Example 3.7 and equation (3), pp. 8-9"

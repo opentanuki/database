@@ -33,6 +33,23 @@ def associated(subject, mapping):
             or any(space.get("object") == key for space in occurrences(mapping)))
 
 
+def built_on(subject, mapping, records):
+    """True when the map acts on an object whose complexity questions are also the subject's: an algebra recorded
+    as the algebra of the subject, as a group algebra is of its group, or an object that the subject specializes or
+    is isomorphic to."""
+    covering = {edge.get("object") for edge in subject.get("relationships", [])
+                if edge.get("type") in ("specialization-of", "isomorphic-to")}
+    keys = [space.get("object") for space in occurrences(mapping)] + list(mapping.get("objects", []))
+    for key in keys:
+        if key in covering:
+            return True
+        source = records.get(key)
+        if source and any(edge.get("type") == "algebra-of" and edge.get("object") == subject["id"]
+                          for edge in source.get("relationships", [])):
+            return True
+    return False
+
+
 def _compatible(record, requested, mapping, subject, records):
     """Exclude concrete conflicts. No general inference from arbitrary conditions."""
     fixed = dict(record.get("parameters", {}))
@@ -100,7 +117,7 @@ def check_assessment(subject, assessment, records):
         if entry is None:
             raise ValueError(f"Missing assessment record {key}")
         mapping = records.get(entry["map"])
-        if not active(entry) or not associated(subject, mapping):
+        if not active(entry) or not (associated(subject, mapping) or built_on(subject, mapping, records)):
             raise ValueError(f"{key} is retired or belongs to a different map or object")
         if not _compatible(entry, assessment, mapping, subject, records):
             raise ValueError(f"{key} is outside the assessment scope")

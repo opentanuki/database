@@ -10,6 +10,52 @@ definition:
   description: >-
     The algorithm expands every output coordinate of the map in the basis of its
     objects and evaluates each term of the expansion as written.
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: {expression: 'floor((n + 1)^2/4)', latex: '\lfloor (n + 1)^2/4 \rfloor'}
+    derivation: >-
+      The coefficient $w_k = \sum_{i+j=k} u_iu_j$ contains each pair $i < j$ twice
+      and, for even $k$, the square $u_{k/2}^2$ once, so it equals $\sum 2u_iu_j +
+      u_{k/2}^2$ with $\lfloor k/2 \rfloor + 1$ terms. The algorithm forms one
+      product for each pair $i \le j$ with $i + j < n$, which gives
+      $\sum_{k<n}(\lfloor k/2 \rfloor + 1) = \lfloor (n + 1)^2/4 \rfloor$
+      products.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: {expression: 'floor((n + 1)^2/4) - n + 1', latex: '\lfloor (n + 1)^2/4 \rfloor - n + 1'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    derivation: >-
+      The coefficient $w_k = \sum_{i+j=k} u_iu_j$ contains each pair $i < j$ twice
+      and, for even $k$, the square $u_{k/2}^2$ once, so it equals $\sum 2u_iu_j +
+      u_{k/2}^2$ with $\lfloor k/2 \rfloor + 1$ terms. For $n \ge 2$, combining
+      the terms takes $\sum_{k<n}\lfloor k/2 \rfloor = \lfloor (n + 1)^2/4 \rfloor
+      - n$ gates, and the coefficient $w_1 = 2u_0u_1$, a single doubled term,
+      takes one more gate.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '2*floor((n + 1)^2/4) - n + 1', latex: '2\lfloor (n + 1)^2/4 \rfloor - n + 1'}
+    assumptions:
+      - {parameter: n, predicate: at-least, value: 2}
+    derivation: >-
+      For $n \ge 2$, the $\lfloor (n + 1)^2/4 \rfloor$ products and the $\lfloor
+      (n + 1)^2/4 \rfloor - n + 1$ gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: {expression: '3*floor((n + 1)^2/4) - n - ceil(n/2)', latex: '3\lfloor (n + 1)^2/4 \rfloor - n - \lceil n/2 \rceil'}
+    derivation: >-
+      The coefficient $w_k = \sum_{i+j=k} u_iu_j$ contains each pair $i < j$ twice
+      and, for even $k$, the square $u_{k/2}^2$ once, so it equals $\sum 2u_iu_j +
+      u_{k/2}^2$ with $\lfloor k/2 \rfloor + 1$ terms. The count is the sum of the
+      $\lfloor (n + 1)^2/4 \rfloor$ products, the $\lfloor (n + 1)^2/4 \rfloor -
+      n$ additions that combine the terms, and one multiplication by $2$ for each
+      term $2u_iu_j$, of which there are as many as products other than the
+      $\lceil n/2 \rceil$ squares.
 evidence:
   - role: proof
     derivation: >-

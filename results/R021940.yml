@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R021940
+map: M001262
+assumptions:
+  - {parameter: R, predicate: field}
+  - {parameter: R, predicate: invertible, value: 2}
+  - {parameter: sizes, predicate: custom, condition: 'every size $n_i$ is a power of $2$ with $n_i \ge 2$'}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: upper-bound
+value: {expression: '3*N*log2(N)/2 - d*N/2', latex: '\tfrac{3}{2}N\log_2 N - \tfrac{1}{2}dN'}
+statement: >-
+  Over every field of characteristic other than $2$, when every size $n_i$ is a power of $2$ with
+  $n_i \ge 2$, a straight-line program computes the $d$-dimensional discrete Fourier transform of an array
+  with $N = n_1 \cdots n_d$ entries with at most $\tfrac{3}{2}N\log_2 N - \tfrac{1}{2}dN$ operations, by
+  radix-2 fast Fourier transforms along each dimension in turn.
+status: established
+review: accepted
+problems:
+  - problem: Q003211
+    role: special-case
+    justification: The bound needs every size to be a power of $2$ and a field of characteristic other than $2$.
+evidence:
+  - role: construction
+    derivation: >-
+      The transform factors as the composition, over $i = 1, \ldots, d$, of the transforms of length $n_i$
+      for the root $\omega_i$ along dimension $i$, which act on $N/n_i$ lines each. Since $n_i$ is
+      invertible, $\omega_i$ is a primitive $n_i$-th root of unity, so result R021935 bounds each
+      one-dimensional transform by $\tfrac{3}{2}n_i\log_2 n_i - n_i + 1$ operations. The total is at most
+      $\sum_i \tfrac{N}{n_i}\bigl(\tfrac{3}{2}n_i\log_2 n_i - n_i + 1\bigr) = \tfrac{3}{2}N\log_2 N - dN +
+      \sum_i N/n_i$, and $N/n_i \le N/2$ gives the bound.
+dependencies: [R021935]

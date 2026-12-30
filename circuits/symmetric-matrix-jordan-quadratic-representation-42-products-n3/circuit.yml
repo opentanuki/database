@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012411
+name: Direct quadratic representation for symmetric matrices of order three
+slug: symmetric-matrix-jordan-quadratic-representation-42-products-n3
+summary: >-
+  Multiply the two matrices and then multiply on the right by the first matrix.
+algorithm: A011517
+file: symmetric-matrix-jordan-quadratic-representation-42-products-n3.txt
+fused_multiply_add: false
+model: {id: MOD000004, version: 1}
+parameters:
+  n: 3
+assumptions:
+  - {parameter: F, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000003, version: 1}
+    relation: exact
+    value: 42
+    derivation: >-
+      Each of the 42 product lines multiplies two values that depend on the inputs.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000004, version: 1}
+    relation: exact
+    value: 30
+    derivation: Fifteen lines combine three terms, two gates each.
+  - model: {id: MOD000004, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 72
+    derivation: The 42 products and the 30 gates.
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 72
+    derivation: >-
+      The 42 products and the 30 additions and subtractions, with no multiplication
+      by a constant other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Use the diagonal entries followed by the strictly upper triangular entries
+      in lexicographic order. Let the inputs be $X$ and $Y$. The quadratic representation
+      is $XYX$, which is symmetric. Evaluate all entries of $XY$, then take the
+      six dot products for the independent entries of the result.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012411.lean
+      declaration: Circuits.C012411.correct

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schemas/circuit.schema.json
+
+id: C012530
+name: JPEG inverse discrete cosine transform with zero products
+slug: jpeg-inverse-discrete-cosine-transform-0-products
+summary: Zero products and 4416 operations in all.
+algorithm: A011614
+file: jpeg-inverse-discrete-cosine-transform-0-products.txt
+fused_multiply_add: false
+model: {id: MOD000009, version: 1}
+assumptions:
+  - {parameter: K, predicate: invertible, value: 2}
+costs:
+  - model: {id: MOD000009, version: 1}
+    measure: {id: MEAS000006, version: 1}
+    relation: exact
+    value: 4416
+    derivation: >-
+      The 4032 additions and subtractions, together with 384 multiplications by
+      constants other than $\pm 1$.
+evidence:
+  - role: construction
+    derivation: >-
+      Let $C(0) \coloneqq 1/\sqrt{2}$ and $C(u) \coloneqq 1$ for positive indices.
+      Set $d(u,x) \coloneqq C(u)\cos((2x+1)u\pi/16)$. Each sample at $(x,y)$ is
+      the sum of the 64 coefficients at $(u,v)$ with weights $d(u,x)d(v,y)/4$. Samples
+      reuse a scaled coefficient when the weights agree up to sign.
+  - role: formalization
+    citation:
+      reference: P000500
+      path: circuits/Circuits/C012530.lean
+      declaration: Circuits.C012530.correct
