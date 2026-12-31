@@ -182,3 +182,37 @@ source: {path: kernels/example.c, revision: prior}
             declaration: {"statement": signature, "axioms": ["Classical.choice", "Quot.sound", "propext"]},
         })
         self.assertFalse(parse_audit(output.replace("Quot.sound.{u}", "sorryAx.{u}"), positions))
+
+
+class ImpliedAssumptions(unittest.TestCase):
+    """A circuit's assumption counts as stated when the result's own domain or assumptions imply it."""
+
+    def setUp(self):
+        from tools.verify_release import implied_assumption
+        self.implied = implied_assumption
+        self.by_id = {
+            "M1": {"id": "M1", "base_ring": "R"},
+            "D2": {"id": "D2", "type": "finite-field", "characteristic": 2},
+            "D0": {"id": "D0", "type": "field", "characteristic": 0},
+        }
+
+    def test_domain_fixes_domain_and_characteristic(self):
+        record = {"map": "M1", "domain": "D2"}
+        self.assertTrue(self.implied({"parameter": "R", "predicate": "equals-domain", "domain": "D2"}, record, self.by_id))
+        self.assertTrue(self.implied({"parameter": "R", "predicate": "characteristic-equal", "value": 2}, record, self.by_id))
+        self.assertFalse(self.implied({"parameter": "R", "predicate": "characteristic-equal", "value": 3}, record, self.by_id))
+        # the domain says nothing about a parameter other than the base ring
+        self.assertFalse(self.implied({"parameter": "S", "predicate": "equals-domain", "domain": "D2"}, record, self.by_id))
+
+    def test_invertible_integers(self):
+        self.assertTrue(self.implied({"parameter": "R", "predicate": "invertible", "value": 3},
+                                     {"map": "M1", "domain": "D2"}, self.by_id))
+        self.assertFalse(self.implied({"parameter": "R", "predicate": "invertible", "value": 2},
+                                      {"map": "M1", "domain": "D2"}, self.by_id))
+        self.assertTrue(self.implied({"parameter": "R", "predicate": "invertible", "value": 6},
+                                     {"map": "M1", "domain": "D0"}, self.by_id))
+        thirty = {"map": "M1", "assumptions": [{"parameter": "R", "predicate": "invertible", "value": 30}]}
+        self.assertTrue(self.implied({"parameter": "R", "predicate": "invertible", "value": 3}, thirty, self.by_id))
+        self.assertFalse(self.implied({"parameter": "R", "predicate": "invertible", "value": 7}, thirty, self.by_id))
+        self.assertFalse(self.implied({"parameter": "R", "predicate": "invertible", "value": 3}, {"map": "M1"}, self.by_id))
+

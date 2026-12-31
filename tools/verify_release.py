@@ -682,6 +682,30 @@ def canonical_scope(record, citation, by_id):
     return None
 
 
+def implied_assumption(assumption, record, by_id):
+    """Whether the record's own scope implies an assumption of the circuit that witnesses it, although the record
+    does not list it: the record's domain fixes the domain and its characteristic, a field of characteristic c has
+    every integer prime to c invertible (every nonzero integer when c = 0), and an invertible integer makes each of
+    its divisors invertible."""
+    predicate = assumption.get("predicate")
+    # the record's domain is the domain of the map's base ring, so it decides assumptions about that ring alone
+    base = by_id.get(record.get("map"), {}).get("base_ring")
+    domain = by_id.get(record.get("domain") or "", {}) if assumption.get("parameter") == base else {}
+    if predicate == "equals-domain":
+        return bool(domain) and assumption.get("domain") == record.get("domain")
+    if predicate == "characteristic-equal":
+        return domain.get("characteristic") is not None and domain.get("characteristic") == assumption.get("value")
+    if predicate == "invertible" and isinstance(assumption.get("value"), int) and assumption["value"] > 0:
+        n = assumption["value"]
+        c = domain.get("characteristic")
+        if domain.get("type") in ("field", "finite-field") and isinstance(c, int) and (c == 0 or n % c != 0):
+            return True
+        return any(a.get("predicate") == "invertible" and a.get("parameter") == assumption.get("parameter")
+                   and isinstance(a.get("value"), int) and a["value"] > 0 and a["value"] % n == 0
+                   for a in record.get("assumptions", []))
+    return False
+
+
 def scope(record, citation, statement, by_id, previous):
     key = record["id"]
     if key.startswith("R"):
@@ -707,10 +731,13 @@ def scope(record, citation, statement, by_id, previous):
         restrictions = {json.dumps(a, sort_keys=True) for entry in (algorithm, circuit)
                         for a in entry.get("assumptions", [])}
         stated = {json.dumps(a, sort_keys=True) for a in record.get("assumptions", [])}
-        full_domain = (not circuit.get("input_domain") and not algorithm.get("input_domain")
+        # a unit-sphere model asks for correctness on the inputs of squared norm 1 alone, and lint checks that a
+        # circuit's input domain under such a model is exactly that sphere
+        sphere = by_id.get(record["model"]["id"], {}).get("slug", "").startswith("unit-sphere-")
+        full_domain = ((sphere or not circuit.get("input_domain")) and (sphere or not algorithm.get("input_domain"))
                        and not circuit.get("nonvanishing") and not algorithm.get("nonvanishing")
                        and (circuit.get("domain") or algorithm.get("domain")) in (None, record.get("domain"))
-                       and restrictions <= stated)
+                       and all(a in stated or implied_assumption(json.loads(a), record, by_id) for a in restrictions))
         declaration = by_id.get(record["map"], {}).get("formalization", {}).get("declarations", [])
         matches_map = declaration and re.search(r"\b" + re.escape(declaration[0]["name"]) + r"\b", statement)
         if (record["relation"] in {"upper-bound", "attainable-point"} and cost and same_instance

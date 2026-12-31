@@ -31,7 +31,7 @@ CONCRETE = {"complex": ("ℂ", "field", "D000013"), "real": ("ℝ", "field", "D0
             "rational": ("ℚ", "field", "D000015"), "integers": ("ℤ", "commutative-ring", "D000002")}
 ALIASES = {"lambda": "lam"}
 FINITE_FIELDS = {2: "D000003", 3: "D000004", 4: "D000005", 5: "D000006", 7: "D000007", 8: "D000008", 9: "D000009"}
-CLAIM_KEYS = {"map", "instance", "model", "measure", "relation", "value", "latex", "fields", "conditions",
+CLAIM_KEYS = {"map", "instance", "literals", "booleans", "result", "model", "measure", "relation", "value", "latex", "fields", "conditions",
               "statement", "family", "object", "proof", "dependencies", "tags", "notes"}
 TYPE = re.compile(r"^(Type|Sort)(\*|\s+_|\s+u\w*|\s+\d+)?$")
 
@@ -64,6 +64,7 @@ class Expected:
     domain: str = None
     value: object = None
     description: str = ""
+    imports: list = field(default_factory=list)      # modules the substituted literal terms need
 
 
 def strip_comments(text):
@@ -156,9 +157,15 @@ def lean_value(value, free):
         return str(value)
     if isinstance(value, dict) and "expression" in value:
         value = value["expression"]
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9A-Za-z_+\-*^() ]+", value):
-        raise ClaimError("value must be an integer or an expression with integers, free parameters, + - * ^ and "
-                         "parentheses")
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9A-Za-z_+\-*^(), ]+", value):
+        raise ClaimError("value must be an integer or an expression with integers, free parameters, + - * ^, "
+                         "max, min, and parentheses")
+    # natural-number subtraction truncates, so a minus sign is allowed only between two terms; a negative term
+    # such as (-1)^a has no meaning in ℕ
+    if re.search(r"(^|[(,*^+\-])\s*-", value):
+        raise ClaimError("the value has a negative term, which a natural number cannot express")
+    if "max(" in value.replace(" ", "") or "min(" in value.replace(" ", ""):
+        return _functions(value, free)
     names = set(re.findall(r"[A-Za-z_]\w*", value))
     unknown = names - set(free)
     if unknown:
@@ -167,6 +174,114 @@ def lean_value(value, free):
     text = re.sub(r"\s+", "", value)
     text = re.sub(r"([+\-*^])", r" \1 ", text)
     return "(" + " ".join(text.split()) + ")"
+
+
+def _functions(value, free):
+    """A value with max and min, as a Lean ℕ expression: max(a, b) becomes (max a b), each argument in
+    parentheses, and the arithmetic between them is written as lean_value writes it."""
+    text = re.sub(r"\s+", "", value)
+
+    def expression(i):
+        out, start = [], i
+        while i < len(text) and text[i] not in ",)":
+            m = re.match(r"(max|min)\(", text[i:])
+            if m:
+                i += len(m.group(0))
+                first, i = expression(i)
+                if i >= len(text) or text[i] != ",":
+                    raise ClaimError(f"{m.group(1)} needs two arguments in {value!r}")
+                second, i = expression(i + 1)
+                if i >= len(text) or text[i] != ")":
+                    raise ClaimError(f"unbalanced parentheses in {value!r}")
+                out.append(f"(max {first} {second})" if m.group(1) == "max" else f"(min {first} {second})")
+                i += 1
+                continue
+            if text[i] == "(":
+                inner, i = expression(i + 1)
+                if i >= len(text) or text[i] != ")":
+                    raise ClaimError(f"unbalanced parentheses in {value!r}")
+                out.append(inner)
+                i += 1
+                continue
+            m = re.match(r"[A-Za-z_]\w*|\d+|[+\-*^]", text[i:])
+            if not m:
+                raise ClaimError(f"cannot read {value!r}")
+            token = m.group(0)
+            if re.fullmatch(r"[A-Za-z_]\w*", token) and token not in free:
+                raise ClaimError(f"the value names {token}, which is not a free ℕ argument of the map")
+            out.append(f" {token} " if token in "+-*^" else token)
+            i += len(token)
+        return "(" + " ".join("".join(out).split()) + ")", i
+
+    result, end = expression(0)
+    if end != len(text):
+        raise ClaimError(f"cannot read {value!r}")
+    return result
+
+
+def rational_value(value, free):
+    """A value that the ℕ form cannot write (exact division, floor, ceil, factorial, gcd, sums, products, negative
+    terms), as a Lean expression in ℚ that means what tools/expressions.py evaluates: exact rational arithmetic,
+    with natural-number arguments for powers, factorial, gcd, and the bounds of sums and products, where subtraction
+    truncates at 0 as in ℕ. Returns None for a value that
+    the ℕ form writes, and raises ClaimError for one that neither form can write."""
+    from .expressions import parse
+    if isinstance(value, dict) and "expression" in value:
+        value = value["expression"]
+    if not isinstance(value, str):
+        return None
+    try:
+        tree = parse(value)
+    except Exception as error:
+        raise ClaimError(f"cannot read the value {value!r}: {error}") from None
+
+    def nat(node, bound):
+        """An argument that must be a natural number: integers, ℕ variables, + - * and powers."""
+        kind = node[0]
+        if kind == "number":
+            if node[1].denominator != 1 or node[1] < 0:
+                raise ClaimError(f"{value!r} needs a natural number where it has {node[1]}")
+            return str(node[1].numerator)
+        if kind == "variable":
+            if node[1] not in free and node[1] not in bound:
+                raise ClaimError(f"the value names {node[1]}, which is not a free ℕ argument of the map")
+            return node[1]
+        if kind in ("+", "-", "*", "^"):
+            return f"({nat(node[1], bound)} {kind} {nat(node[2], bound)})"
+        raise ClaimError(f"{value!r} needs a natural number where it has {kind}")
+
+    def rat(node, bound):
+        kind = node[0]
+        if kind == "number":
+            q = node[1]
+            return f"({q.numerator} : ℚ)" if q.denominator == 1 else f"(({q.numerator} : ℚ) / {q.denominator})"
+        if kind == "variable":
+            nat(node, bound)
+            return f"({node[1]} : ℚ)"
+        if kind == "unary":
+            return f"(-{rat(node[2], bound)})" if node[1] == "-" else rat(node[2], bound)
+        if kind in ("+", "-", "*", "/"):
+            return f"({rat(node[1], bound)} {kind} {rat(node[2], bound)})"
+        if kind == "^":
+            return f"({rat(node[1], bound)} ^ {nat(node[2], bound)})"
+        if kind in ("floor", "ceil"):
+            return f"(({'⌊' if kind == 'floor' else '⌈'}{rat(node[1], bound)}{'⌋' if kind == 'floor' else '⌉'} : ℤ) : ℚ)"
+        if kind in ("min", "max"):
+            return f"({kind} {rat(node[1], bound)} {rat(node[2], bound)})"
+        if kind == "factorial":
+            return f"((Nat.factorial {nat(node[1], bound)} : ℕ) : ℚ)"
+        if kind == "gcd":
+            return f"((Nat.gcd {nat(node[1], bound)} {nat(node[2], bound)} : ℕ) : ℚ)"
+        if kind in ("sum", "prod"):
+            name = node[1][1]
+            if name in free:
+                raise ClaimError(f"the {kind} in {value!r} binds {name}, which is also an argument of the map")
+            inner = rat(node[4], bound | {name})
+            symbol = "∑" if kind == "sum" else "∏"
+            return f"({symbol} {name} ∈ Finset.Icc {nat(node[2], bound)} {nat(node[3], bound)}, {inner})"
+        raise ClaimError(f"{value!r} uses {kind}, which has no canonical Lean form yet")
+
+    return rat(tree, frozenset())
 
 
 def parse_fields(fields):
@@ -204,7 +319,59 @@ def parse_fields(fields):
     return out
 
 
+def literal_terms():
+    """The Lean terms of the named literals of map parameters (tools/literal_terms.py), indexed by map, parameter
+    and literal. An entry is used only when the statement with its term substituted was checked to elaborate."""
+    global _TERMS
+    if _TERMS is None:
+        try:
+            from .literal_terms import TERMS
+        except ImportError:
+            from literal_terms import TERMS
+        _TERMS = {}
+        for entry in TERMS:
+            _TERMS.setdefault((entry["map"], entry["parameter"], entry["literal"]), []).append(entry)
+    return _TERMS
+
+
+_TERMS = None
+
+
 def expected(claim, catalog):
+    """The canonical statement of a claim. A parameter fixed to a named literal, such as the group S_3 or an
+    ideal, is replaced by the Lean term of tools/literal_terms.py; instance binders on a substituted argument are
+    dropped and found by inference, except the classes that the entry keeps."""
+    subst, keep, ignore, imports = {}, [], [], []
+    for parameter, literal in sorted((claim.get("literals") or {}).items()):
+        entries = [e for e in literal_terms().get((claim["map"], parameter, literal), [])
+                   if not e.get("results") or claim.get("result") in e["results"]]
+        if not entries:
+            raise ClaimError(f"no Lean term for the literal {literal!r} of the parameter {parameter}")
+        entry = entries[0]
+        if entry.get("missing"):
+            raise ClaimError(f"the literal {literal!r} of {parameter} has no Lean object: {entry['missing']}")
+        if not entry.get("checked"):
+            raise ClaimError(f"the literal {literal!r} of {parameter} needs a fact the catalogue does not provide: "
+                             f"{entry.get('notes', 'the substituted statement does not elaborate')}")
+        subst[entry["binder"]] = entry["term"]
+        subst.update(entry.get("extra") or {})
+        keep += entry.get("keep") or []
+        ignore += entry.get("ignore") or []
+        imports += entry.get("imports") or []
+    for parameter, value in sorted((claim.get("booleans") or {}).items()):
+        subst[parameter] = "true" if value else "false"
+    exp = _expected(claim, catalog, subst, tuple(keep), tuple(ignore))
+    exp.imports = sorted(set(imports))
+    return exp
+
+
+def _expected(claim, catalog, subst=None, keep_inst=(), ignore=(), skip_kind=False):
+    """The expected statement with literal substitutions: subst maps binder names of the
+    declaration to Lean terms; a substituted explicit binder becomes the term among the arguments, a substituted
+    implicit binder is dropped, every later binder type mentions the term in its place, and an instance binder
+    that mentions a substituted name is dropped unless its class is in keep_inst (then it stays, rewritten)."""
+    subst = dict(subst or {})
+    dropped_instances, kept_instances = [], []
     unknown = set(claim) - CLAIM_KEYS
     if unknown:
         raise ClaimError(f"the claim has unknown keys {sorted(unknown)}; allowed: {sorted(CLAIM_KEYS)}")
@@ -229,14 +396,38 @@ def expected(claim, catalog):
     short = declaration.split(".")[-1]
     binders, result_type = parse_signature(formal["declarations"][0]["source"], short)
     kind = map_kind(result_type)
-    if (model, measure) == ("MOD000001", "MEAS000001") and kind != "bilinear":
+    if (model, measure) == ("MOD000001", "MEAS000001") and kind != "bilinear" and not skip_kind:
         raise ClaimError(f"tensor rank needs a bilinear map, and {declaration} has type {result_type}")
     if (model, measure) == ("MOD000002", "MEAS000002") and kind != "bilinear":
         raise ClaimError(f"border rank needs a bilinear map, and {declaration} has type {result_type}")
     # the products of a program or a quadratic algorithm for a bilinear map count those for its coordinate
     # polynomials, OpenTanuki.bilinearPolynomials, whose product counts do not depend on the bases
     bilinear_products = model in ("MOD000009", "MOD000012") and measure == "MEAS000003" and kind == "bilinear"
-    if model in ("MOD000009", "MOD000011", "MOD000012") and kind != "polynomial" and not bilinear_products:
+    # total operations depend on the coordinates: a map between coordinate spaces `Fin a → R` counts them for its
+    # coordinate polynomials in the standard bases, OpenTanuki.coordinatePolynomials (bilinear) or
+    # OpenTanuki.linearCoordinatePolynomials (linear)
+    coordinate_space = r"\(Fin [^→]+ → \w+\)"
+    flat_type = " ".join(result_type.split())
+    total_ops = model in ("MOD000009", "MOD000011") and measure == "MEAS000006"
+    bilinear_total = total_ops and kind == "bilinear" and re.fullmatch(
+        rf"{coordinate_space} →ₗ\[\w+\] {coordinate_space} →ₗ\[\w+\] ({coordinate_space}|Fin [^→]+ → \w+)",
+        flat_type) is not None
+    linear_total = total_ops and kind == "linear" and re.fullmatch(
+        rf"{coordinate_space} →ₗ\[\w+\] ({coordinate_space}|Fin [^→]+ → \w+)", flat_type) is not None
+    # a bilinear map `A →ₗ[R] A →ₗ[R] A` on a catalogue object `A := X args` counts operations in the
+    # object's basis `Catalogue.X.basis args`, which takes the arguments of the type
+    algebra_total = None
+    if total_ops and kind == "bilinear" and not bilinear_total:
+        parts = [" ".join(t.split()) for t in re.split(r"→ₗ\[\w+\]", flat_type)]
+        head = parts[0].split()
+        if len(parts) == 3 and parts[0] == parts[1] == parts[2] and head and \
+                re.fullmatch(r"[A-Z][\w']*", head[0]) and all(re.fullmatch(r"[\w']+", a) for a in head[1:]):
+            algebra_total = (head[0], head[1:])
+    if total_ops and kind in ("bilinear", "linear") and not (bilinear_total or linear_total or algebra_total):
+        raise ClaimError(f"{model} {measure} counts operations in coordinates, and {declaration} has type "
+                         f"{result_type}, which is not a map between coordinate spaces Fin n → R")
+    if model in ("MOD000009", "MOD000011", "MOD000012") and kind != "polynomial" and not (
+            bilinear_products or bilinear_total or linear_total or algebra_total):
         raise ClaimError(f"{model} {measure} needs a map given by polynomials, and {declaration} has type "
                          f"{result_type}")
     fields = parse_fields(claim["fields"])
@@ -246,7 +437,7 @@ def expected(claim, catalog):
     base_type = mapping["parameters"].get(base, {}).get("type")
     if base_type == "field" and fields["ring"] != "field":
         raise ClaimError(f"{mapping['id']} is defined over fields, so fields.ring must be field")
-    instance = dict(claim.get("instance") or {})
+    instance = {k: v for k, v in dict(claim.get("instance") or {}).items() if k not in ignore}
     # the scalar ring: the last Type binder followed by a CommRing or Field instance
     ring_index, ring_name, ring_class = None, None, None
     for k, b in enumerate(binders):
@@ -314,6 +505,24 @@ def expected(claim, catalog):
             conditions.append(f"(h_{name} : {name} % {modulus} = {residue})")
             assumptions.append({"parameter": name, "predicate": "congruent", "value": residue, "modulus": modulus})
             continue
+        prime = re.fullmatch(r"\s*([A-Za-z_][\w']*)\s+prime\s*", str(text))
+        if prime:
+            name = prime.group(1)
+            if name not in free:
+                raise ClaimError(f"condition {text!r} names no free ℕ argument of the map")
+            conditions.append(f"(h_{name} : Nat.Prime {name})")
+            assumptions.append({"parameter": name, "predicate": "prime"})
+            continue
+        injective = re.fullmatch(r"\s*([A-Za-z_][\w']*)\s+injective\s*", str(text))
+        if injective:
+            # a tuple of distinct entries, such as the positions of a sparse support: a function argument of
+            # the map that is one to one
+            name = injective.group(1)
+            if not any(name in b.names and b.bracket == "(" and "→" in b.type for b in binders):
+                raise ClaimError(f"condition {text!r} names no function argument of the map")
+            conditions.append(f"(h_{name} : Function.Injective {name})")
+            assumptions.append({"parameter": name, "predicate": "injective"})
+            continue
         m = re.fullmatch(r"\s*([A-Za-z_][\w']*)\s*(>=|>|!=|<=|=)\s*(-?\d+)\s*", str(text))
         if not m:
             raise ClaimError(f"condition {text!r}: write '<parameter> >= <n>', '<parameter> > <n>' or "
@@ -343,6 +552,11 @@ def expected(claim, catalog):
     elif fields["ring"] == "commutative-ring":
         variants = [[], [f"[Nontrivial {ring_name}]"]]
     names = {n: str(v) for n, v in instance.items()}
+    # a scalar fixed by the instance is a numeral of the ring wherever a later binder or a basis names it
+    for n, v in scalars.items():
+        names[n] = f"({v} : {concrete or ring_name})"
+    for n, t in subst.items():
+        names[n] = t if re.fullmatch(r"[\w'.]+", t) or re.fullmatch(r"\([^()]*\)", t) else f"({t})"
     if concrete:
         names[ring_name] = concrete
 
@@ -363,6 +577,22 @@ def expected(claim, catalog):
         if b.bracket == "[" and re.fullmatch(r"(CommRing|Field)\s+" + re.escape(ring_name), b.type):
             if not concrete:
                 out_binders.append("RING-CLASS")
+            continue
+        if b.names and any(n in subst for n in b.names):
+            kept = [n for n in b.names if n not in subst]
+            for n in b.names:
+                if b.bracket == "(":
+                    arguments.append(subst[n] if n in subst else n)
+            if kept:
+                out_binders.append(Binder(b.bracket, kept, substitute(b.type)))
+            continue
+        if b.bracket == "[" and subst and re.search(r"(?<![\w'.])(" + "|".join(map(re.escape, subst)) + r")(?![\w'])", b.type):
+            text = substitute(b.type)
+            if any(text.startswith(c) for c in keep_inst):
+                kept_instances.append(text)
+                out_binders.append(Binder("[", b.names, text))
+            else:
+                dropped_instances.append(text)
             continue
         if b.bracket == "(" and b.type == "ℕ":
             kept = [n for n in b.names if n not in instance]
@@ -389,6 +619,13 @@ def expected(claim, catalog):
     term = term.strip()
     if bilinear_products:
         term = f"OpenTanuki.bilinearPolynomials ({term})"
+    if bilinear_total:
+        term = f"OpenTanuki.coordinatePolynomials ({term})"
+    if linear_total:
+        term = f"OpenTanuki.linearCoordinatePolynomials ({term})"
+    if algebra_total:
+        basis = " ".join([f"Catalogue.{algebra_total[0]}.basis"] + [substitute(a) for a in algebra_total[1]])
+        term = f"OpenTanuki.coordinatePolynomialsIn ({basis}) ({basis}) ({basis}) ({term})"
     quantity = {("MOD000001", "MEAS000001"): "OpenTanuki.bilinearRank",
                 ("MOD000002", "MEAS000002"): "OpenTanuki.bilinearBorderRank",
                 ("MOD000009", "MEAS000006"): "OpenTanuki.StraightLine.totalComplexity",
@@ -398,12 +635,22 @@ def expected(claim, catalog):
         # a lower bound on the products of every straight-line program bounds quadratic algorithms too
         quantity = "OpenTanuki.StraightLine.multiplicativeComplexity" if relation == "lower-bound" else \
             "OpenTanuki.StraightLine.quadraticComplexity"
-    value = lean_value(claim["value"], free)
     lhs = f"{quantity} ({term})"
-    conclusion = {"lower-bound": f"{value} ≤ {lhs}", "upper-bound": f"{lhs} ≤ {value}",
-                  "exact": f"{lhs} = {value}"}[relation]
+    try:
+        value = lean_value(claim["value"], free)
+        conclusion = {"lower-bound": f"{value} ≤ {lhs}", "upper-bound": f"{lhs} ≤ {value}",
+                      "exact": f"{lhs} = {value}"}[relation]
+    except ClaimError:
+        # a value with exact division, rounding, or other functions is compared in ℚ, as the database evaluates it
+        value = rational_value(claim["value"], free)
+        if value is None:
+            raise
+        cast = f"(({lhs} : ℕ) : ℚ)"
+        conclusion = {"lower-bound": f"{value} ≤ {cast}", "upper-bound": f"{cast} ≤ {value}",
+                      "exact": f"{cast} = {value}"}[relation]
     statements = []
     headers = []
+    all_parts = []
     for variant in variants:
         parts = []
         # an instance that the map's declaration already binds is not repeated
@@ -415,6 +662,7 @@ def expected(claim, catalog):
             else:
                 parts.append(b.text())
         parts += explicit_hyps + conditions
+        all_parts.append(parts)
         statements.append(("∀ " + " ".join(parts) + ", " if parts else "") + conclusion)
         headers.append("theorem main " + " ".join(parts) + " :\n    " + conclusion + " := by")
     # database fields
@@ -437,16 +685,27 @@ def expected(claim, catalog):
     for p in fields["characteristic_not"]:
         db_assumptions.append({"parameter": base, "predicate": "characteristic-not-equal", "value": int(p)})
     for n in fields["invertible"]:
-        db_assumptions.append({"parameter": base, "predicate": "invertible", "value": int(n)})
+        # an integer, or an expression in the free parameters such as 2*N
+        db_assumptions.append({"parameter": base, "predicate": "invertible",
+                               "value": int(n) if not isinstance(n, str) else {"expression": n}})
     db_value = claim["value"]
     if isinstance(db_value, str):
         db_value = {"expression": db_value}
         if claim.get("latex"):
             db_value["latex"] = claim["latex"]
-    return Expected(statements=statements, header=headers[0], headers=headers, declaration=declaration,
+    exp = Expected(statements=statements, header=headers[0], headers=headers, declaration=declaration,
                     module=formal["module"],
                     parameters=instance, assumptions=db_assumptions + assumptions, domain=domain, value=db_value,
                     description=f"{relation} for {model} {measure} of {declaration}")
+    exp.dropped_instances = dropped_instances
+    exp.kept_instances = kept_instances
+    exp.term = term
+    exp.parts = all_parts[0]
+    exp.conclusion = conclusion
+    exp.ring = concrete or ring_name
+    first = [" ".join(t.split()) for t in re.split(r"→ₗ\[\w+\]", flat_type)][0]
+    exp.algebra_type = substitute(first)
+    return exp
 
 
 # the claim of a recorded result --------------------------------------------------------------------------
@@ -514,6 +773,10 @@ def claim(record, mapping):
             conditions.append(f"{name} {CONDITIONS[predicate]} {a['value']}")
         elif predicate == "nonzero":
             conditions.append(f"{name} != 0")
+        elif predicate == "injective":
+            conditions.append(f"{name} injective")
+        elif predicate == "prime" and name != base:
+            conditions.append(f"{name} prime")
         elif predicate == "equal" and isinstance(a.get("value"), int) and not isinstance(a["value"], bool):
             # a ℕ parameter fixed by an assumption is part of the instance; a scalar one is a hypothesis
             if (mapping.get("parameters") or {}).get(name, {}).get("type") in NATURAL_TYPES:
@@ -535,6 +798,16 @@ def claim(record, mapping):
     else:
         claim["value"] = value
     params = {**equal, **(record.get("parameters") or {})}
+    # a parameter fixed to a named object, such as a group or an ideal, is substituted by its Lean term from
+    # tools/literal_terms.py; a Boolean parameter becomes true or false
+    literals = {k: v["literal"] for k, v in params.items() if isinstance(v, dict) and isinstance(v.get("literal"), str)}
+    booleans = {k: v for k, v in params.items() if isinstance(v, bool)}
+    params = {k: v for k, v in params.items() if k not in literals and k not in booleans}
+    if literals:
+        claim["literals"] = literals
+        claim["result"] = rid
+    if booleans:
+        claim["booleans"] = booleans
     bad = {k: v for k, v in params.items() if not (isinstance(v, int) and not isinstance(v, bool))}
     if bad:
         raise ClaimError(f"{rid}: the instance fixes non-numeral parameters {bad}")

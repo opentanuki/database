@@ -238,9 +238,12 @@ stronger than excluding characteristic 2, since the integers have characteristic
 0 and 2 has no inverse there. The predicate `in-domain` states membership in a
 family or class of domains, and `congruent` fixes the remainder of an integer
 parameter, as in `{parameter: q, predicate: congruent, value: 1, modulus: 4}`
-for q = 1 (mod 4), so that the tools can decide it. The predicate `custom`
-covers any other condition, which is then stated in words in `condition` and
-must be checked by a reviewer before a claim is applied to another case.
+for q = 1 (mod 4), so that the tools can decide it. The predicate `injective`
+states that a tuple parameter has distinct entries, such as the positions of a
+sparse support, and the Lean statement assumes it as `Function.Injective`. The
+predicate `custom` covers any other condition, which is then stated in words in
+`condition` and must be checked by a reviewer before a claim is applied to
+another case.
 
 ## Numerical formulas
 
