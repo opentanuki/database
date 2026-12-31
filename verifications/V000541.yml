@@ -1,0 +1,779 @@
+id: V000541
+name: Lean verification of catalogue claims
+method: proof-assistant
+source:
+  reference: P000500
+  revision: bc98a6a5935e29f7278a119296fb8650826d74e3
+checker:
+  name: Lean
+  version: 4.35.0
+formalization:
+  axiom_audit:
+    allowed_axioms:
+    - Classical.choice
+    - Quot.sound
+    - propext
+replay:
+  commands:
+  - python3 -m tools.verify_release --lean-commit bc98a6a5935e29f7278a119296fb8650826d74e3
+    --check-only --recheck --target R021191 --target R021237 --target R021244 --target
+    R021245 --target R021246 --target R021247 --target R021259 --target R021284 --target
+    R021295 --target R021299 --target R021335 --target R021336 --target R021337 --target
+    R021338 --target R021339 --target R021340 --target R021381 --target R021393 --target
+    R021450 --target R021467 --target R021480 --target R021498 --target R021506 --target
+    R021513 --target R021542 --target R021553 --target R021560 --target R021564 --target
+    R021565 --target R021566 --target R021580 --target R021593
+  success: Every cited declaration builds and uses only the allowed axioms.
+targets:
+- result: R021191
+  path: circuits/Circuits/C012406.lean
+  declaration: Circuits.C012406.correct
+  formal_statement: "theorem Circuits.C012406.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  (x y : Fin 6 → R) (k : Fin\
+    \ 6),\n  Eq.{u_1 + 1} (Circuits.C012406.program.{u_1} R x y k)\n    (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.JordanAlgebrasSymmetricMatrices.basis.{u_1} 3 R))\n   \
+    \     (((Catalogue.symmetricMatrixJordanProduct.{u_1} 3 R)\n            (∑ i,\
+    \ HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.JordanAlgebrasSymmetricMatrices.basis.{u_1}\
+    \ 3 R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.JordanAlgebrasSymmetricMatrices.basis.{u_1}\
+    \ 3 R) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every field in which $2$ is invertible, the tensor rank of Jordan
+      product of symmetric matrices for $n = 3$ is at most $24$: a bilinear algorithm
+      with $24$ products computes it.'
+    correspondence: The theorem proves correctness of C012406, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021237
+  path: circuits/Circuits/C012423.lean
+  declaration: Circuits.C012423.correct
+  formal_statement: "theorem Circuits.C012423.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x y : Fin 4 → R) (k : Fin 4),\n  Eq.{u_1 + 1} (Circuits.C012423.program.{u_1}\
+    \ R x y k)\n    (((Catalogue.matrixWeightedOneLayerBoundary.{u_1} R 1 1 1\n  \
+    \        (Matrix.of.{u_1, 0, 0}\n            (Matrix.vecCons.{u_1} (Matrix.vecCons.{u_1}\
+    \ 1 Matrix.vecEmpty.{u_1}) Matrix.vecEmpty.{u_1}))\n          (Matrix.of.{u_1,\
+    \ 0, 0}\n            (Matrix.vecCons.{u_1} (Matrix.vecCons.{u_1} 1 Matrix.vecEmpty.{u_1})\
+    \ Matrix.vecEmpty.{u_1}))\n          (Matrix.of.{u_1, 0, 0}\n            (Matrix.vecCons.{u_1}\
+    \ (Matrix.vecCons.{u_1} 1 Matrix.vecEmpty.{u_1}) Matrix.vecEmpty.{u_1}))\n   \
+    \       1)\n        x)\n      y k)"
+  scope:
+    coverage: full
+    statement: 'Over every commutative ring, the tensor rank of matrix-weighted one-layer
+      boundary of matrix multiplication for $D_a$ encoded by $\mathtt{1}$, $D_b$ encoded
+      by $\mathtt{1}$, $D_c$ encoded by $\mathtt{1}$, $a = 1$, $b = 1$, $c = 1$, and
+      $lambda = 1$ is at most $7$: a bilinear algorithm with $7$ products computes
+      it.'
+    correspondence: The theorem proves correctness of C012423, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021244
+  path: circuits/Circuits/C012427.lean
+  declaration: Circuits.C012427.correct
+  formal_statement: "theorem Circuits.C012427.correct : ∀ (x : Fin 4 → ZMod 5) (k\
+    \ : Fin 4),\n  Eq.{1} (Circuits.C012427.program.{0} (ZMod 5) x k)\n    (((Module.Basis.repr.{0,\
+    \ 0, 0} (Catalogue.CyclicGroupAlgebras.basis.{0} 4 (ZMod 5)))\n        ((Catalogue.inverseDiscreteFourierTransform.{0}\
+    \ 4 (ZMod 5) 2 Circuits.C012427.principal) x))\n      k)"
+  scope:
+    coverage: full
+    statement: Over the field with 5 elements, a straight-line program computes the
+      inverse discrete Fourier transform for $n = 4$ and $omega = 2$ with $24$ operations
+      in all.
+    correspondence: The theorem proves correctness of C012427, and the circuit cost
+      under MOD000009 counts the total arithmetic operations stated in the claim.
+- result: R021245
+  path: circuits/Circuits/C012426.lean
+  declaration: Circuits.C012426.correct
+  formal_statement: "theorem Circuits.C012426.correct : ∀ (x : Fin 1600 → ZMod 2)\
+    \ (k : Fin 1600),\n  Eq.{1} (Circuits.C012426.program.{0} (ZMod 2) x k) (Catalogue.keccakTheta\
+    \ x k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a dyadic straight-line program computes
+      the Keccak theta with $0$ products.
+    correspondence: The theorem proves correctness of C012426, and the circuit cost
+      under MOD000004 counts the products stated in the claim.
+- result: R021246
+  path: circuits/Circuits/C012426.lean
+  declaration: Circuits.C012426.correct
+  formal_statement: "theorem Circuits.C012426.correct : ∀ (x : Fin 1600 → ZMod 2)\
+    \ (k : Fin 1600),\n  Eq.{1} (Circuits.C012426.program.{0} (ZMod 2) x k) (Catalogue.keccakTheta\
+    \ x k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a dyadic straight-line program computes
+      the Keccak theta with $16000$ operations in all.
+    correspondence: The theorem proves correctness of C012426, and the circuit cost
+      under MOD000004 counts the total arithmetic operations stated in the claim.
+- result: R021247
+  path: circuits/Circuits/C012426.lean
+  declaration: Circuits.C012426.correct
+  formal_statement: "theorem Circuits.C012426.correct : ∀ (x : Fin 1600 → ZMod 2)\
+    \ (k : Fin 1600),\n  Eq.{1} (Circuits.C012426.program.{0} (ZMod 2) x k) (Catalogue.keccakTheta\
+    \ x k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a straight-line program computes the
+      Keccak theta with $16000$ operations in all.
+    correspondence: The theorem proves correctness of C012426, and the circuit cost
+      under MOD000009 counts the total arithmetic operations stated in the claim.
+- result: R021259
+  path: circuits/Circuits/C012431.lean
+  declaration: Circuits.C012431.correct
+  formal_statement: "theorem Circuits.C012431.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] [inst_1 : Fintype.{u_1} R]\n  (u v : Fin 4 → R) (k : Fin 4),\n\
+    \  Eq.{u_1 + 1} (Circuits.C012431.program.{u_1} R u v k)\n    (((Module.Basis.repr.{0,\
+    \ u_1, u_1}\n          (Catalogue.TruncatedSkewPolynomialAlgebras.basis.{u_1}\
+    \ 1 4 R Polynomial.X.{u_1} ⋯ ⋯))\n        (((Catalogue.truncatedSkewPolynomialMultiplication.{u_1}\
+    \ 1 4 R Polynomial.X.{u_1} ⋯ ⋯)\n            (∑ i,\n              HSMul.hSMul.{u_1,\
+    \ u_1, u_1} (u i)\n                ((Catalogue.TruncatedSkewPolynomialAlgebras.basis.{u_1}\
+    \ 1 4 R Polynomial.X.{u_1} ⋯ ⋯) i)))\n          (∑ i,\n            HSMul.hSMul.{u_1,\
+    \ u_1, u_1} (v i)\n              ((Catalogue.TruncatedSkewPolynomialAlgebras.basis.{u_1}\
+    \ 1 4 R Polynomial.X.{u_1} ⋯ ⋯) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every finite field in which the given polynomial is irreducible,
+      the tensor rank of truncated skew polynomial multiplication for $g = x$, $m
+      = 1$, and $n = 4$ is at most $10$: a bilinear algorithm with $10$ products computes
+      it.'
+    correspondence: The theorem proves correctness of C012431, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021284
+  path: circuits/Circuits/C012441.lean
+  declaration: Circuits.C012441.correct
+  formal_statement: "theorem Circuits.C012441.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x y : Fin 32 → R) (k : Fin 32),\n  Eq.{u_1 + 1} (Circuits.C012441.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.Trigintaduonions.basis.{u_1}\
+    \ R))\n        (((Catalogue.trigintaduonionMultiplication.{u_1} R)\n         \
+    \   (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.Trigintaduonions.basis.{u_1}\
+    \ R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.Trigintaduonions.basis.{u_1}\
+    \ R) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every commutative ring, the tensor rank of trigintaduonion multiplication
+      is at most $1024$: a bilinear algorithm with $1024$ products computes it.'
+    correspondence: The theorem proves correctness of C012441, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021295
+  path: circuits/Circuits/C012434.lean
+  declaration: Circuits.C012434.correct
+  formal_statement: "theorem Circuits.C012434.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x y : Fin 240 → R) (k : Fin 240),\n  Eq.{u_1 + 1} (Circuits.C012434.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.OctavianUnitLoopAlgebra.basis.{u_1}\
+    \ R))\n        (((Catalogue.unitOctavianLoopAlgebraCommutator.{u_1} R)\n     \
+    \       (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.OctavianUnitLoopAlgebra.basis.{u_1}\
+    \ R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.OctavianUnitLoopAlgebra.basis.{u_1}\
+    \ R) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every commutative ring, the tensor rank of unit octavian loop
+      algebra commutator is at most $55944$: a bilinear algorithm with $55944$ products
+      computes it.'
+    correspondence: The theorem proves correctness of C012434, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021299
+  path: circuits/Circuits/C012445.lean
+  declaration: Circuits.C012445.correct
+  formal_statement: "theorem Circuits.C012445.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (x y : Fin 12 → R) (k : Fin 12),\n  Eq.{u_1 + 1} (Circuits.C012445.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.FominKirillovE3Deformations.basis.{u_1}\
+    \ R 1 3))\n        (((Catalogue.fominKirillovE3DeformationCommutator.{u_1} R 1\
+    \ 3)\n            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.FominKirillovE3Deformations.basis.{u_1}\
+    \ R 1 3) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.FominKirillovE3Deformations.basis.{u_1}\
+    \ R 1 3) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every field in which the characteristic differs from $2$, the
+      tensor rank of deformed Fomin-Kirillov algebra commutator for $alpha1 = 1$ and
+      $alpha2 = 3$ is at most $48$: a bilinear algorithm with $48$ products computes
+      it.'
+    correspondence: The theorem proves correctness of C012445, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021335
+  path: circuits/Circuits/C012460.lean
+  declaration: Circuits.C012460.correct
+  formal_statement: "theorem Circuits.C012460.correct : ∀ (r : Fin 7 → ZMod 2) (k\
+    \ : Fin 6),\n  Eq.{1} (Circuits.C012460.program.{0} (ZMod 2) r k)\n    ((Catalogue.bchSyndromes.{0}\
+    \ 7 3 (ZMod 2) Circuits.C012460.modulus✝ ⋯ ⋯\n        (AdjoinRoot.root.{0} Circuits.C012460.modulus✝)\
+    \ 1 3)\n      r k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a dyadic straight-line program computes
+      the BCH syndromes for $\alpha = x$, $b = 1$, $delta = 3$, $e = 3$, $h = x^3+x+1$,
+      $k = 4$, and $n = 7$ with $0$ products.
+    correspondence: The theorem proves correctness of C012460, and the circuit cost
+      under MOD000004 counts the products stated in the claim.
+- result: R021336
+  path: circuits/Circuits/C012460.lean
+  declaration: Circuits.C012460.correct
+  formal_statement: "theorem Circuits.C012460.correct : ∀ (r : Fin 7 → ZMod 2) (k\
+    \ : Fin 6),\n  Eq.{1} (Circuits.C012460.program.{0} (ZMod 2) r k)\n    ((Catalogue.bchSyndromes.{0}\
+    \ 7 3 (ZMod 2) Circuits.C012460.modulus✝ ⋯ ⋯\n        (AdjoinRoot.root.{0} Circuits.C012460.modulus✝)\
+    \ 1 3)\n      r k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a dyadic straight-line program computes
+      the BCH syndromes for $\alpha = x$, $b = 1$, $delta = 3$, $e = 3$, $h = x^3+x+1$,
+      $k = 4$, and $n = 7$ with $12$ operations in all.
+    correspondence: The theorem proves correctness of C012460, and the circuit cost
+      under MOD000004 counts the total arithmetic operations stated in the claim.
+- result: R021337
+  path: circuits/Circuits/C012460.lean
+  declaration: Circuits.C012460.correct
+  formal_statement: "theorem Circuits.C012460.correct : ∀ (r : Fin 7 → ZMod 2) (k\
+    \ : Fin 6),\n  Eq.{1} (Circuits.C012460.program.{0} (ZMod 2) r k)\n    ((Catalogue.bchSyndromes.{0}\
+    \ 7 3 (ZMod 2) Circuits.C012460.modulus✝ ⋯ ⋯\n        (AdjoinRoot.root.{0} Circuits.C012460.modulus✝)\
+    \ 1 3)\n      r k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a straight-line program computes the
+      BCH syndromes for $\alpha = x$, $b = 1$, $delta = 3$, $e = 3$, $h = x^3+x+1$,
+      $k = 4$, and $n = 7$ with $12$ operations in all.
+    correspondence: The theorem proves correctness of C012460, and the circuit cost
+      under MOD000009 counts the total arithmetic operations stated in the claim.
+- result: R021338
+  path: circuits/Circuits/C012461.lean
+  declaration: Circuits.C012461.correct
+  formal_statement: "theorem Circuits.C012461.correct : ∀ (u : Fin 4 → ZMod 2) (j\
+    \ : Fin 7),\n  Eq.{1} (Circuits.C012461.program.{0} (ZMod 2) u j)\n    ((Catalogue.bchEncoding.{0}\
+    \ 7 3 (ZMod 2) Circuits.C012461.modulus✝ ⋯ Circuits.C012461.root✝\n        Circuits.C012461.rootOrder✝\
+    \ 1 3 4 ⋯)\n      u j)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a dyadic straight-line program computes
+      the BCH encoding for $\alpha = x$, $b = 1$, $delta = 3$, $e = 3$, $h = x^3+x+1$,
+      $k = 4$, and $n = 7$ with $0$ products.
+    correspondence: The theorem proves correctness of C012461, and the circuit cost
+      under MOD000004 counts the products stated in the claim.
+- result: R021339
+  path: circuits/Circuits/C012461.lean
+  declaration: Circuits.C012461.correct
+  formal_statement: "theorem Circuits.C012461.correct : ∀ (u : Fin 4 → ZMod 2) (j\
+    \ : Fin 7),\n  Eq.{1} (Circuits.C012461.program.{0} (ZMod 2) u j)\n    ((Catalogue.bchEncoding.{0}\
+    \ 7 3 (ZMod 2) Circuits.C012461.modulus✝ ⋯ Circuits.C012461.root✝\n        Circuits.C012461.rootOrder✝\
+    \ 1 3 4 ⋯)\n      u j)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a dyadic straight-line program computes
+      the BCH encoding for $\alpha = x$, $b = 1$, $delta = 3$, $e = 3$, $h = x^3+x+1$,
+      $k = 4$, and $n = 7$ with $5$ operations in all.
+    correspondence: The theorem proves correctness of C012461, and the circuit cost
+      under MOD000004 counts the total arithmetic operations stated in the claim.
+- result: R021340
+  path: circuits/Circuits/C012461.lean
+  declaration: Circuits.C012461.correct
+  formal_statement: "theorem Circuits.C012461.correct : ∀ (u : Fin 4 → ZMod 2) (j\
+    \ : Fin 7),\n  Eq.{1} (Circuits.C012461.program.{0} (ZMod 2) u j)\n    ((Catalogue.bchEncoding.{0}\
+    \ 7 3 (ZMod 2) Circuits.C012461.modulus✝ ⋯ Circuits.C012461.root✝\n        Circuits.C012461.rootOrder✝\
+    \ 1 3 4 ⋯)\n      u j)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a straight-line program computes the
+      BCH encoding for $\alpha = x$, $b = 1$, $delta = 3$, $e = 3$, $h = x^3+x+1$,
+      $k = 4$, and $n = 7$ with $5$ operations in all.
+    correspondence: The theorem proves correctness of C012461, and the circuit cost
+      under MOD000009 counts the total arithmetic operations stated in the claim.
+- result: R021381
+  path: circuits/Circuits/C012480.lean
+  declaration: Circuits.C012480.correct
+  formal_statement: "theorem Circuits.C012480.correct : ∀ (x y : Fin 256 → ZMod 3329)\
+    \ (k : Fin 256),\n  Eq.{1} (Circuits.C012480.program.{0} (ZMod 3329) x y k) ((Catalogue.mlKemNttDomainMultiplication\
+    \ x) y k)"
+  scope:
+    coverage: full
+    statement: 'Over $\mathbb{Z}/3329\mathbb{Z}$, the tensor rank of ML-KEM NTT-domain
+      multiplication is at most $512$: a bilinear algorithm with $512$ products computes
+      it.'
+    correspondence: The theorem proves correctness of C012480, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021393
+  path: circuits/Circuits/C012485.lean
+  declaration: Circuits.C012485.correct
+  formal_statement: "theorem Circuits.C012485.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x y : Fin 13 → R) (k : Fin 13),\n  Eq.{u_1 + 1} (Circuits.C012485.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.HomogeneousTransformationMatrices.basis.{u_1}\
+    \ R))\n        (((Catalogue.homogeneousTransformationMultiplication.{u_1} R)\n\
+    \            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.HomogeneousTransformationMatrices.basis.{u_1}\
+    \ R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.HomogeneousTransformationMatrices.basis.{u_1}\
+    \ R) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every commutative ring, the tensor rank of homogeneous transformation
+      matrix multiplication is at most $40$: a bilinear algorithm with $40$ products
+      computes it.'
+    correspondence: The theorem proves correctness of C012485, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021450
+  path: circuits/Circuits/C012505.lean
+  declaration: Circuits.C012505.correct
+  formal_statement: "theorem Circuits.C012505.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (x y : Fin 3 → R) (k : Fin 3),\n  Eq.{u_1 + 1} (Circuits.C012505.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1}\n          (Catalogue.IncidenceAlgebrasPreorders.basis.{u_1}\
+    \ (HPow.hPow.{0, 0, 0} 2 1)\n            (Catalogue.IncidenceAlgebrasPreorders.subsetRel\
+    \ 1) ⋯ ⋯ R))\n        (((Catalogue.booleanLatticeIncidenceMultiplication.{u_1}\
+    \ 1 R)\n            (∑ i,\n              HSMul.hSMul.{u_1, u_1, u_1} (x i)\n \
+    \               ((Catalogue.IncidenceAlgebrasPreorders.basis.{u_1} (HPow.hPow.{0,\
+    \ 0, 0} 2 1)\n                    (Catalogue.IncidenceAlgebrasPreorders.subsetRel\
+    \ 1) ⋯ ⋯ R)\n                  i)))\n          (∑ i,\n            HSMul.hSMul.{u_1,\
+    \ u_1, u_1} (y i)\n              ((Catalogue.IncidenceAlgebrasPreorders.basis.{u_1}\
+    \ (HPow.hPow.{0, 0, 0} 2 1)\n                  (Catalogue.IncidenceAlgebrasPreorders.subsetRel\
+    \ 1) ⋯ ⋯ R)\n                i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every field, the tensor rank of multiplication of the incidence
+      algebras of Boolean lattices for $n = 1$ is at most $4$: a bilinear algorithm
+      with $4$ products computes it.'
+    correspondence: The theorem proves correctness of C012505, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021467
+  path: circuits/Circuits/C012515.lean
+  declaration: Circuits.C012515.correct
+  formal_statement: "theorem Circuits.C012515.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  (x y : Fin 4 → R) (k : Fin\
+    \ 4),\n  Eq.{u_1 + 1} (Circuits.C012515.program.{u_1} R x y k)\n    (((Module.Basis.repr.{0,\
+    \ u_1, u_1}\n          (Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate.basis.{u_1}\
+    \ 2 R\n            (Matrix.of.{u_1, 0, 0}\n              (Matrix.vecCons.{u_1}\
+    \ (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1}))\n  \
+    \              (Matrix.vecCons.{u_1} (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 1 Matrix.vecEmpty.{u_1}))\n                  Matrix.vecEmpty.{u_1})))))\n  \
+    \      (((Catalogue.bernsteinAlgebraMultiplication.{u_1} 2 R\n              (Matrix.of.{u_1,\
+    \ 0, 0}\n                (Matrix.vecCons.{u_1} (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 0 Matrix.vecEmpty.{u_1}))\n                  (Matrix.vecCons.{u_1} (Matrix.vecCons.{u_1}\
+    \ 0 (Matrix.vecCons.{u_1} 1 Matrix.vecEmpty.{u_1}))\n                    Matrix.vecEmpty.{u_1}))))\n\
+    \            (∑ i,\n              HSMul.hSMul.{u_1, u_1, u_1} (x i)\n        \
+    \        ((Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate.basis.{u_1} 2\
+    \ R\n                    (Matrix.of.{u_1, 0, 0}\n                      (Matrix.vecCons.{u_1}\
+    \ (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1}))\n  \
+    \                      (Matrix.vecCons.{u_1} (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 1 Matrix.vecEmpty.{u_1}))\n                          Matrix.vecEmpty.{u_1}))))\n\
+    \                  i)))\n          (∑ i,\n            HSMul.hSMul.{u_1, u_1, u_1}\
+    \ (y i)\n              ((Catalogue.BernsteinAlgebrasOneAnnihilatingCoordinate.basis.{u_1}\
+    \ 2 R\n                  (Matrix.of.{u_1, 0, 0}\n                    (Matrix.vecCons.{u_1}\
+    \ (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1}))\n  \
+    \                    (Matrix.vecCons.{u_1} (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 1 Matrix.vecEmpty.{u_1}))\n                        Matrix.vecEmpty.{u_1}))))\n\
+    \                i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every field in which $2$ is invertible, the tensor rank of multiplication
+      of the Bernstein algebras with one annihilating coordinate for $\beta$ encoded
+      by $\mathtt{00.01}$ and $m = 2$ is at most $6$: a bilinear algorithm with $6$
+      products computes it.'
+    correspondence: The theorem proves correctness of C012515, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021480
+  path: circuits/Circuits/C012522.lean
+  declaration: Circuits.C012522.correct
+  formal_statement: "theorem Circuits.C012522.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x : Fin 2 → R) (y : Fin 4 → R)\n  (k : Fin 1),\n  Eq.{u_1\
+    \ + 1} (Circuits.C012522.program.{u_1} R x y k)\n    (((Catalogue.matrixMultiplicationWithFixedSparsityPatterns.{u_1}\
+    \ R 1 4 1\n          (Insert.insert.{0, 0} (Prod.mk.{0, 0} 0 0) (Singleton.singleton.{0,\
+    \ 0} (Prod.mk.{0, 0} 0 1)))\n          (Insert.insert.{0, 0} (Prod.mk.{0, 0} 0\
+    \ 0)\n            (Insert.insert.{0, 0} (Prod.mk.{0, 0} 1 0)\n              (Insert.insert.{0,\
+    \ 0} (Prod.mk.{0, 0} 2 0) (Singleton.singleton.{0, 0} (Prod.mk.{0, 0} 3 0))))))\n\
+    \        x)\n      y k)"
+  scope:
+    coverage: full
+    statement: 'Over every commutative ring, the tensor rank of matrix multiplication
+      with fixed sparsity patterns for $P$ encoded by $\mathtt{11.12}$, $Q$ encoded
+      by $\mathtt{11.21.31.41}$, $a = 1$, $b = 4$, $c = 1$, $r = 1$, $s = 2$, and
+      $t = 4$ is at most $2$: a bilinear algorithm with $2$ products computes it.'
+    correspondence: The theorem proves correctness of C012522, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021498
+  path: circuits/Circuits/C012530.lean
+  declaration: Circuits.C012530.correct
+  formal_statement: "theorem Circuits.C012530.correct : ∀ (a : Fin 64 → ℝ) (k : Fin\
+    \ 64),\n  Eq.{1} (Circuits.C012530.program a k) (Catalogue.jpegInverseDiscreteCosineTransform\
+    \ a k)"
+  scope:
+    coverage: full
+    statement: Over the real numbers, a straight-line program computes the JPEG inverse
+      discrete cosine transform with $4416$ operations in all.
+    correspondence: The theorem proves correctness of C012530, and the circuit cost
+      under MOD000009 counts the total arithmetic operations stated in the claim.
+- result: R021506
+  path: circuits/Circuits/C012532.lean
+  declaration: Circuits.C012532.correct
+  formal_statement: "theorem Circuits.C012532.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (x y : Fin 72 → R) (k : Fin 72),\n  Eq.{u_1 + 1} (Circuits.C012532.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.TetrahedralNicholsAlgebra.basis.{u_1}\
+    \ R))\n        (((Catalogue.tetrahedralNicholsMultiplication.{u_1} R)\n      \
+    \      (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.TetrahedralNicholsAlgebra.basis.{u_1}\
+    \ R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.TetrahedralNicholsAlgebra.basis.{u_1}\
+    \ R) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every field in which the characteristic is neither $2$ nor $3$,
+      the tensor rank of multiplication of the tetrahedral Nichols algebra is at most
+      $1679$: a bilinear algorithm with $1679$ products computes it.'
+    correspondence: The theorem proves correctness of C012532, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021513
+  path: circuits/Circuits/C012537.lean
+  declaration: Circuits.C012537.correct
+  formal_statement: "theorem Circuits.C012537.correct : ∀ (x : Fin 4 → ZMod 2) (k\
+    \ : Fin 4),\n  Eq.{1} (Circuits.C012537.program.{0} (ZMod 2) x k) (Catalogue.presentSBox\
+    \ x k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a straight-line program computes the
+      PRESENT S-box with $32$ operations in all.
+    correspondence: The theorem proves correctness of C012537, and the circuit cost
+      under MOD000009 counts the total arithmetic operations stated in the claim.
+- result: R021542
+  path: circuits/Circuits/C012548.lean
+  declaration: Circuits.C012548.correct
+  formal_statement: "theorem Circuits.C012548.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (x y : Fin 4 → R) (k : Fin 4),\n  Eq.{u_1 + 1} (Circuits.C012548.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1}\n          (Catalogue.MatrixAlgebrasOverFieldExtensions.basis.{u_1}\
+    \ 2 1 R Polynomial.X.{u_1} ⋯ ⋯))\n        (((Catalogue.matrixCommutatorOverFieldExtensions.{u_1}\
+    \ 2 R Polynomial.X.{u_1})\n            (∑ i,\n              HSMul.hSMul.{u_1,\
+    \ u_1, u_1} (x i)\n                ((Catalogue.MatrixAlgebrasOverFieldExtensions.basis.{u_1}\
+    \ 2 1 R Polynomial.X.{u_1} ⋯ ⋯) i)))\n          (∑ i,\n            HSMul.hSMul.{u_1,\
+    \ u_1, u_1} (y i)\n              ((Catalogue.MatrixAlgebrasOverFieldExtensions.basis.{u_1}\
+    \ 2 1 R Polynomial.X.{u_1} ⋯ ⋯) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every field, the tensor rank of matrix commutator over field
+      extensions for $d = 1$, $g = x$, and $n = 2$ is at most $10$: a bilinear algorithm
+      with $10$ products computes it.'
+    correspondence: The theorem proves correctness of C012548, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021553
+  path: circuits/Circuits/C012552.lean
+  declaration: Circuits.C012552.correct
+  formal_statement: "theorem Circuits.C012552.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (c : Fin 4 → R) (v : Fin 2 → R)\n  (k : Fin 2),\n  Eq.{u_1\
+    \ + 1} (Circuits.C012552.program.{u_1} R c v k)\n    (((Catalogue.multilevelStructuredMatrixVectorProduct.{u_1}\
+    \ R 1 (fun x => 2) (fun x => 4) fun x t =>\n          Matrix.single.{0, 0, u_1}\
+    \ ((Equiv.symm.{1, 1} finProdFinEquiv) t).1 ((Equiv.symm.{1, 1} finProdFinEquiv)\
+    \ t).2\n            1)\n        c)\n      v k)"
+  scope:
+    coverage: full
+    statement: 'Over every commutative ring, the tensor rank of multilevel structured
+      matrix-vector product for $N = 2$, $P = 4$, levels encoded by $\mathtt{k2units}$,
+      and $s = 1$ is at most $4$: a bilinear algorithm with $4$ products computes
+      it.'
+    correspondence: The theorem proves correctness of C012552, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021560
+  path: circuits/Circuits/C012554.lean
+  declaration: Circuits.C012554.correct
+  formal_statement: "theorem Circuits.C012554.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (x y : Fin 4 → R) (k : Fin 4),\n  Eq.{u_1 + 1} (Circuits.C012554.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1}\n          (Catalogue.AlmostAbelianLieAlgebras.basis.{u_1}\
+    \ 4 R\n            (Matrix.of.{u_1, 0, 0}\n              (Matrix.vecCons.{u_1}\n\
+    \                (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 0 Matrix.vecEmpty.{u_1})))\n                (Matrix.vecCons.{u_1}\n        \
+    \          (Matrix.vecCons.{u_1} 1 (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 0 Matrix.vecEmpty.{u_1})))\n                  (Matrix.vecCons.{u_1}\n      \
+    \              (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 1 (Matrix.vecCons.{u_1}\
+    \ 0 Matrix.vecEmpty.{u_1})))\n                    Matrix.vecEmpty.{u_1}))))))\n\
+    \        (((Catalogue.almostAbelianLieBracket.{u_1} 4 R\n              (Matrix.of.{u_1,\
+    \ 0, 0}\n                (Matrix.vecCons.{u_1}\n                  (Matrix.vecCons.{u_1}\
+    \ 0 (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1})))\n\
+    \                  (Matrix.vecCons.{u_1}\n                    (Matrix.vecCons.{u_1}\
+    \ 1 (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1})))\n\
+    \                    (Matrix.vecCons.{u_1}\n                      (Matrix.vecCons.{u_1}\
+    \ 0 (Matrix.vecCons.{u_1} 1 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1})))\n\
+    \                      Matrix.vecEmpty.{u_1})))))\n            (∑ i,\n       \
+    \       HSMul.hSMul.{u_1, u_1, u_1} (x i)\n                ((Catalogue.AlmostAbelianLieAlgebras.basis.{u_1}\
+    \ 4 R\n                    (Matrix.of.{u_1, 0, 0}\n                      (Matrix.vecCons.{u_1}\n\
+    \                        (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 0 Matrix.vecEmpty.{u_1})))\n                        (Matrix.vecCons.{u_1}\n\
+    \                          (Matrix.vecCons.{u_1} 1\n                         \
+    \   (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1})))\n\
+    \                          (Matrix.vecCons.{u_1}\n                           \
+    \ (Matrix.vecCons.{u_1} 0\n                              (Matrix.vecCons.{u_1}\
+    \ 1 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1})))\n                       \
+    \     Matrix.vecEmpty.{u_1})))))\n                  i)))\n          (∑ i,\n  \
+    \          HSMul.hSMul.{u_1, u_1, u_1} (y i)\n              ((Catalogue.AlmostAbelianLieAlgebras.basis.{u_1}\
+    \ 4 R\n                  (Matrix.of.{u_1, 0, 0}\n                    (Matrix.vecCons.{u_1}\n\
+    \                      (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 0 Matrix.vecEmpty.{u_1})))\n                      (Matrix.vecCons.{u_1}\n  \
+    \                      (Matrix.vecCons.{u_1} 1 (Matrix.vecCons.{u_1} 0 (Matrix.vecCons.{u_1}\
+    \ 0 Matrix.vecEmpty.{u_1})))\n                        (Matrix.vecCons.{u_1}\n\
+    \                          (Matrix.vecCons.{u_1} 0\n                         \
+    \   (Matrix.vecCons.{u_1} 1 (Matrix.vecCons.{u_1} 0 Matrix.vecEmpty.{u_1})))\n\
+    \                          Matrix.vecEmpty.{u_1})))))\n                i))))\n\
+    \      k)"
+  scope:
+    coverage: full
+    statement: 'Over every field, the tensor rank of almost-abelian Lie bracket for
+      $D$ the nilpotent shift and $d = 4$ is at most $4$: a bilinear algorithm with
+      $4$ products computes it.'
+    correspondence: The theorem proves correctness of C012554, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021564
+  path: circuits/Circuits/C012557.lean
+  declaration: Circuits.C012557.correct
+  formal_statement: "theorem Circuits.C012557.correct : ∀ (a : Fin 5 → ZMod 2) (k\
+    \ : Fin 5),\n  Eq.{1} (Circuits.C012557.program.{0} (ZMod 2) a k) (Catalogue.keccakChi\
+    \ a k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a dyadic straight-line program computes
+      the Keccak chi with $5$ products.
+    correspondence: The theorem proves correctness of C012557, and the circuit cost
+      under MOD000004 counts the products stated in the claim.
+- result: R021565
+  path: circuits/Circuits/C012557.lean
+  declaration: Circuits.C012557.correct
+  formal_statement: "theorem Circuits.C012557.correct : ∀ (a : Fin 5 → ZMod 2) (k\
+    \ : Fin 5),\n  Eq.{1} (Circuits.C012557.program.{0} (ZMod 2) a k) (Catalogue.keccakChi\
+    \ a k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a dyadic straight-line program computes
+      the Keccak chi with $15$ operations in all.
+    correspondence: The theorem proves correctness of C012557, and the circuit cost
+      under MOD000004 counts the total arithmetic operations stated in the claim.
+- result: R021566
+  path: circuits/Circuits/C012557.lean
+  declaration: Circuits.C012557.correct
+  formal_statement: "theorem Circuits.C012557.correct : ∀ (a : Fin 5 → ZMod 2) (k\
+    \ : Fin 5),\n  Eq.{1} (Circuits.C012557.program.{0} (ZMod 2) a k) (Catalogue.keccakChi\
+    \ a k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a straight-line program computes the
+      Keccak chi with $15$ operations in all.
+    correspondence: The theorem proves correctness of C012557, and the circuit cost
+      under MOD000009 counts the total arithmetic operations stated in the claim.
+- result: R021580
+  path: circuits/Circuits/C012561.lean
+  declaration: Circuits.C012561.correct
+  formal_statement: "theorem Circuits.C012561.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x y : Fin 32 → R) (k : Fin 32),\n  Eq.{u_1 + 1} (Circuits.C012561.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.ConformalGeometricAlgebra.basis.{u_1}\
+    \ R))\n        (((Catalogue.conformalGeometricAlgebraLeftContraction.{u_1} R)\n\
+    \            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.ConformalGeometricAlgebra.basis.{u_1}\
+    \ R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.ConformalGeometricAlgebra.basis.{u_1}\
+    \ R) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: 'Over every commutative ring, the tensor rank of conformal geometric
+      algebra left contraction is at most $243$: a bilinear algorithm with $243$ products
+      computes it.'
+    correspondence: The theorem proves correctness of C012561, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021593
+  path: circuits/Circuits/C012565.lean
+  declaration: Circuits.C012565.correct
+  formal_statement: "theorem Circuits.C012565.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (x y : Fin 4 → R) (k : Fin 4),\n  Eq.{u_1 + 1} (Circuits.C012565.program.{u_1}\
+    \ R x y k)\n    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.QuasiassociativeMatrixMutations.basis.{u_1}\
+    \ 2 R (-1)))\n        (((Catalogue.mutatedMatrixCommutator.{u_1} 2 R (-1))\n \
+    \           (∑ i,\n              HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.QuasiassociativeMatrixMutations.basis.{u_1}\
+    \ 2 R (-1)) i)))\n          (∑ i,\n            HSMul.hSMul.{u_1, u_1, u_1} (y\
+    \ i) ((Catalogue.QuasiassociativeMatrixMutations.basis.{u_1} 2 R (-1)) i))))\n\
+    \      k)"
+  scope:
+    coverage: full
+    statement: 'Over every field, the tensor rank of mutated matrix algebra commutator
+      for $lambda = -1$ and $n = 2$ is at most $10$: a bilinear algorithm with $10$
+      products computes it.'
+    correspondence: The theorem proves correctness of C012565, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+runs:
+- date: '2026-12-31'
+  origin: opentanuki
+  outcomes:
+    R021191:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021237:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021244:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021245:
+      outcome: passed
+      observed_axioms: &id001
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021246:
+      outcome: passed
+      observed_axioms: *id001
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021247:
+      outcome: passed
+      observed_axioms: *id001
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021259:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021284:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021295:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021299:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021335:
+      outcome: passed
+      observed_axioms: &id002
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021336:
+      outcome: passed
+      observed_axioms: *id002
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021337:
+      outcome: passed
+      observed_axioms: *id002
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021338:
+      outcome: passed
+      observed_axioms: &id003
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021339:
+      outcome: passed
+      observed_axioms: *id003
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021340:
+      outcome: passed
+      observed_axioms: *id003
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021381:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021393:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021450:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021467:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021480:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021498:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021506:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021513:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021542:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021553:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021560:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021564:
+      outcome: passed
+      observed_axioms: &id004
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021565:
+      outcome: passed
+      observed_axioms: *id004
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021566:
+      outcome: passed
+      observed_axioms: *id004
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021580:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.
+    R021593:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision 4aee991005493bfd3957a27b275e913bf213f2f8.

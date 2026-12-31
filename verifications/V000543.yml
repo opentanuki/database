@@ -1,0 +1,814 @@
+id: V000543
+name: Lean verification of catalogue claims
+method: proof-assistant
+source:
+  reference: P000500
+  revision: bc98a6a5935e29f7278a119296fb8650826d74e3
+checker:
+  name: Lean
+  version: 4.35.0
+formalization:
+  axiom_audit:
+    allowed_axioms:
+    - Classical.choice
+    - Quot.sound
+    - propext
+replay:
+  commands:
+  - python3 -m tools.verify_release --lean-commit bc98a6a5935e29f7278a119296fb8650826d74e3
+    --check-only --recheck --target R021888 --target R021896 --target R021927 --target
+    R021930 --target R021931 --target R022097 --target R022099 --target R022101 --target
+    R022105 --target R022109 --target R022113 --target R022117 --target R022121 --target
+    R022125 --target R022129 --target R022133 --target R022137 --target R022141 --target
+    R022145 --target R022149 --target R022153 --target R022334 --target R022335 --target
+    R022337 --target R022338 --target R022341 --target R022343 --target R022344 --target
+    R022345 --target R022346 --target R022347 --target R022348
+  success: Every cited declaration builds and uses only the allowed axioms.
+targets:
+- result: R021888
+  path: circuits/Circuits/C012690.lean
+  declaration: Circuits.C012690.correct
+  formal_statement: "theorem Circuits.C012690.correct : ∀ (x : Fin 4 → ZMod 2) (k\
+    \ : Fin 1),\n  Eq.{1} (Circuits.C012690.program.{0} (ZMod 2) x k)\n    ((Catalogue.binaryLinearLayer\
+    \ 4 1\n        (Matrix.of.{0, 0, 0}\n          (Matrix.vecCons.{0}\n         \
+    \   (Matrix.vecCons.{0} 0\n              (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0}\
+    \ 0 (Matrix.vecCons.{0} 1 Matrix.vecEmpty.{0}))))\n            Matrix.vecEmpty.{0})))\n\
+    \      x k)"
+  scope:
+    coverage: full
+    statement: Over the field with 2 elements, a straight-line program computes the
+      binary linear layer for $A$ encoded by $\mathtt{0001}$, $m = 1$, and $n = 4$
+      with $0$ operations in all.
+    correspondence: The theorem proves correctness of C012690, and the circuit cost
+      under MOD000009 counts the total arithmetic operations stated in the claim.
+- result: R021896
+  path: circuits/Circuits/C012691.lean
+  declaration: Circuits.C012691.correct
+  formal_statement: "theorem Circuits.C012691.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (f : Fin 4 → R) (g : Fin 2 → R)\n  (k : Fin 8),\n  Eq.{u_1\
+    \ + 1} (Circuits.C012691.program.{u_1} R f g k)\n    ((fun v =>\n        Matrix.vecCons.{u_1}\n\
+    \          (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.Su2IrreducibleRepresentations.basis.{u_1}\
+    \ R 4)) (v ⟨0, ⋯⟩)) 0)\n          (Matrix.vecCons.{u_1}\n            (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.Su2IrreducibleRepresentations.basis.{u_1} R 4)) (v ⟨0,\
+    \ ⋯⟩)) 1)\n            (Matrix.vecCons.{u_1}\n              (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.Su2IrreducibleRepresentations.basis.{u_1} R 4)) (v ⟨0,\
+    \ ⋯⟩))\n                2)\n              (Matrix.vecCons.{u_1}\n            \
+    \    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.Su2IrreducibleRepresentations.basis.{u_1}\
+    \ R 4))\n                    (v ⟨0, ⋯⟩))\n                  3)\n             \
+    \   (Matrix.vecCons.{u_1}\n                  (((Module.Basis.repr.{0, u_1, u_1}\
+    \ (Catalogue.Su2IrreducibleRepresentations.basis.{u_1} R 4))\n               \
+    \       (v ⟨0, ⋯⟩))\n                    4)\n                  (Matrix.vecCons.{u_1}\n\
+    \                    (((Module.Basis.repr.{0, u_1, u_1} (Catalogue.Su2IrreducibleRepresentations.basis.{u_1}\
+    \ R 2))\n                        (v ⟨1, ⋯⟩))\n                      0)\n     \
+    \               (Matrix.vecCons.{u_1}\n                      (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.Su2IrreducibleRepresentations.basis.{u_1} R 2))\n     \
+    \                     (v ⟨1, ⋯⟩))\n                        1)\n              \
+    \        (Matrix.vecCons.{u_1}\n                        (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.Su2IrreducibleRepresentations.basis.{u_1} R 2))\n     \
+    \                       (v ⟨1, ⋯⟩))\n                          2)\n          \
+    \              Matrix.vecEmpty.{u_1})))))))\n          k)\n      (((Catalogue.su2TensorProductDecomposition.{u_1}\
+    \ R 3 1)\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (f i) ((Catalogue.Su2IrreducibleRepresentations.basis.{u_1}\
+    \ R 3) i)))\n        (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (g i) ((Catalogue.Su2IrreducibleRepresentations.basis.{u_1}\
+    \ R 1) i))))"
+  scope:
+    coverage: full
+    statement: 'Over every field of characteristic $0$, the tensor rank of Clebsch-Gordan
+      decomposition of binary forms for $a = 3$ and $b = 1$ is at most $8$: a bilinear
+      algorithm with $8$ products computes it.'
+    correspondence: The theorem proves correctness of C012691, and the circuit cost
+      under MOD000001 counts the bilinear products stated in the claim.
+- result: R021927
+  path: results/ElementaryAbelianTwoGroupAlgebras/R021927/Main.lean
+  declaration: ElementaryAbelianTwoGroupAlgebras.R021927.main
+  formal_statement: "theorem ElementaryAbelianTwoGroupAlgebras.R021927.main : ∀ (n\
+    \ : ℕ) (R : Type) [inst : CommRing.{0} R]\n  [inst_1 : StrongRankCondition.{0}\
+    \ R] [Invertible.{0} 2],\n  LE.le.{0} (OpenTanuki.bilinearRank.{0, 0, 0, 0} (Catalogue.dyadicConvolution.{0}\
+    \ n R)) (HPow.hPow.{0, 0, 0} 2 n)"
+  scope:
+    coverage: full
+    statement: Over every commutative ring in which $2$ is invertible, the tensor
+      rank of the dyadic convolution of length $2^n$, the multiplication of the group
+      algebra $R[C_2^n]$, is at most $2^n$, because the Walsh-Hadamard transform maps
+      $R[C_2^n]$ isomorphically onto $R^{2^n}$ with the coordinatewise product.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (n : ℕ) (R : Type) [CommRing R] [StrongRankCondition R] [Invertible (2 : R)]
+      : OpenTanuki.bilinearRank (Catalogue.dyadicConvolution n R) ≤ (2 ^ n)'
+- result: R021930
+  path: results/ElementaryAbelianTwoGroupAlgebras/R021930/Main.lean
+  declaration: ElementaryAbelianTwoGroupAlgebras.R021930.main
+  formal_statement: "theorem ElementaryAbelianTwoGroupAlgebras.R021930.main : ∀ (n\
+    \ : ℕ) (R : Type) [inst : Field.{0} R],\n  Ne.{1} 2 0 →\n    Eq.{1} (OpenTanuki.bilinearBorderRank.{0,\
+    \ 0, 0, 0} (Catalogue.dyadicConvolution.{0} n R)) (HPow.hPow.{0, 0, 0} 2 n)"
+  scope:
+    coverage: full
+    statement: Over every field of characteristic other than $2$, the border rank
+      of the dyadic convolution of length $2^n$, the multiplication of the group algebra
+      $R[C_2^n]$, is $2^n$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (n : ℕ) (R : Type) [Field R] (hchar2 : (2 : R) ≠ 0) : OpenTanuki.bilinearBorderRank
+      (Catalogue.dyadicConvolution n R) = (2 ^ n)'
+- result: R021931
+  path: results/ElementaryAbelianTwoGroupAlgebras/R021931/Main.lean
+  declaration: ElementaryAbelianTwoGroupAlgebras.R021931.main
+  formal_statement: "theorem ElementaryAbelianTwoGroupAlgebras.R021931.main : ∀ (n\
+    \ : ℕ) (R : Type) [inst : CommRing.{0} R]\n  [Invertible.{0} 2],\n  LE.le.{0}\n\
+    \    (OpenTanuki.StraightLine.totalComplexity.{0}\n      (OpenTanuki.coordinatePolynomialsIn.{0,\
+    \ 0, 0, 0} (Catalogue.ElementaryAbelian2GroupAlgebras.basis.{0} n R)\n       \
+    \ (Catalogue.ElementaryAbelian2GroupAlgebras.basis.{0} n R)\n        (Catalogue.ElementaryAbelian2GroupAlgebras.basis.{0}\
+    \ n R) (Catalogue.dyadicConvolution.{0} n R)))\n    (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0,\
+    \ 0, 0} (HMul.hMul.{0, 0, 0} 3 n) 2) (HPow.hPow.{0, 0, 0} 2 n))"
+  scope:
+    coverage: full
+    statement: Over every commutative ring in which $2$ is invertible, a straight-line
+      program computes the dyadic convolution of length $2^n$ with at most $(3n +
+      2)\,2^n$ operations, by three fast Walsh-Hadamard transforms, $2^n$ coordinate
+      products, and $2^n$ multiplications by $2^{-n}$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (n : ℕ) (R : Type) [CommRing R] [Invertible (2 : R)] : OpenTanuki.StraightLine.totalComplexity
+      (OpenTanuki.coordinatePolynomialsIn (Catalogue.ElementaryAbelian2GroupAlgebras.basis
+      n R) (Catalogue.ElementaryAbelian2GroupAlgebras.basis n R) (Catalogue.ElementaryAbelian2GroupAlgebras.basis
+      n R) (Catalogue.dyadicConvolution n R)) ≤ ((3 * n + 2) * 2 ^ n)'
+- result: R022097
+  path: results/SymmetricGroupAlgebras/R022097/Main.lean
+  declaration: SymmetricGroupAlgebras.R022097.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022097.main : Eq.{1}\n  (OpenTanuki.StraightLine.quadraticComplexity.{0}\n\
+    \    (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 3 ℂ)))\n  9"
+  scope:
+    coverage: full
+    statement: Over the complex numbers, the least number of nonscalar products in
+      a quadratic algorithm for multiplication in the group algebra $\mathbb{C}[S_{3}]$
+      of the symmetric group $S_{3}$ is $9$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      : OpenTanuki.StraightLine.quadraticComplexity (OpenTanuki.bilinearPolynomials
+      (Catalogue.symmetricGroupAlgebraMultiplication 3 ℂ)) = 9'
+- result: R022099
+  path: results/SymmetricGroupAlgebras/R022099/Main.lean
+  declaration: SymmetricGroupAlgebras.R022099.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022099.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 9\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 3 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[S_{3}]$ of the symmetric
+      group $S_{3}$ is at least $9$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 9 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.symmetricGroupAlgebraMultiplication
+      3 R))'
+- result: R022101
+  path: results/SymmetricGroupAlgebras/R022101/Main.lean
+  declaration: SymmetricGroupAlgebras.R022101.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022101.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 43\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 4 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[S_{4}]$ of the symmetric
+      group $S_{4}$ is at least $43$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 43 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.symmetricGroupAlgebraMultiplication
+      4 R))'
+- result: R022105
+  path: results/SymmetricGroupAlgebras/R022105/Main.lean
+  declaration: SymmetricGroupAlgebras.R022105.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022105.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 233\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 5 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[S_{5}]$ of the symmetric
+      group $S_{5}$ is at least $233$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 233 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.symmetricGroupAlgebraMultiplication
+      5 R))'
+- result: R022109
+  path: results/SymmetricGroupAlgebras/R022109/Main.lean
+  declaration: SymmetricGroupAlgebras.R022109.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022109.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 1429\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 6 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[S_{6}]$ of the symmetric
+      group $S_{6}$ is at least $1429$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 1429 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.symmetricGroupAlgebraMultiplication
+      6 R))'
+- result: R022113
+  path: results/SymmetricGroupAlgebras/R022113/Main.lean
+  declaration: SymmetricGroupAlgebras.R022113.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022113.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 10065\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 7 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[S_{7}]$ of the symmetric
+      group $S_{7}$ is at least $10065$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 10065 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.symmetricGroupAlgebraMultiplication
+      7 R))'
+- result: R022117
+  path: results/SymmetricGroupAlgebras/R022117/Main.lean
+  declaration: SymmetricGroupAlgebras.R022117.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022117.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 80618\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 8 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[S_{8}]$ of the symmetric
+      group $S_{8}$ is at least $80618$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 80618 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.symmetricGroupAlgebraMultiplication
+      8 R))'
+- result: R022121
+  path: results/SymmetricGroupAlgebras/R022121/Main.lean
+  declaration: SymmetricGroupAlgebras.R022121.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022121.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 725730\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 9 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[S_{9}]$ of the symmetric
+      group $S_{9}$ is at least $725730$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 725730 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.symmetricGroupAlgebraMultiplication
+      9 R))'
+- result: R022125
+  path: results/SymmetricGroupAlgebras/R022125/Main.lean
+  declaration: SymmetricGroupAlgebras.R022125.main
+  formal_statement: "theorem SymmetricGroupAlgebras.R022125.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 7257558\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.symmetricGroupAlgebraMultiplication.{0}\
+    \ 10 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[S_{10}]$ of the symmetric
+      group $S_{10}$ is at least $7257558$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 7257558 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.symmetricGroupAlgebraMultiplication
+      10 R))'
+- result: R022129
+  path: results/AlternatingGroupAlgebras/R022129/Main.lean
+  declaration: AlternatingGroupAlgebras.R022129.main
+  formal_statement: "theorem AlternatingGroupAlgebras.R022129.main : ∀ (R : Type)\
+    \ [inst : Field.{0} R],\n  LE.le.{0} 20\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.alternatingGroupAlgebraMultiplication.{0}\
+    \ 4 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[A_{4}]$ of the alternating
+      group $A_{4}$ is at least $20$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 20 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.alternatingGroupAlgebraMultiplication
+      4 R))'
+- result: R022133
+  path: results/AlternatingGroupAlgebras/R022133/Main.lean
+  declaration: AlternatingGroupAlgebras.R022133.main
+  formal_statement: "theorem AlternatingGroupAlgebras.R022133.main : ∀ (R : Type)\
+    \ [inst : Field.{0} R],\n  LE.le.{0} 115\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.alternatingGroupAlgebraMultiplication.{0}\
+    \ 5 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[A_{5}]$ of the alternating
+      group $A_{5}$ is at least $115$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 115 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.alternatingGroupAlgebraMultiplication
+      5 R))'
+- result: R022137
+  path: results/AlternatingGroupAlgebras/R022137/Main.lean
+  declaration: AlternatingGroupAlgebras.R022137.main
+  formal_statement: "theorem AlternatingGroupAlgebras.R022137.main : ∀ (R : Type)\
+    \ [inst : Field.{0} R],\n  LE.le.{0} 713\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.alternatingGroupAlgebraMultiplication.{0}\
+    \ 6 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[A_{6}]$ of the alternating
+      group $A_{6}$ is at least $713$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 713 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.alternatingGroupAlgebraMultiplication
+      6 R))'
+- result: R022141
+  path: results/AlternatingGroupAlgebras/R022141/Main.lean
+  declaration: AlternatingGroupAlgebras.R022141.main
+  formal_statement: "theorem AlternatingGroupAlgebras.R022141.main : ∀ (R : Type)\
+    \ [inst : Field.{0} R],\n  LE.le.{0} 5031\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.alternatingGroupAlgebraMultiplication.{0}\
+    \ 7 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[A_{7}]$ of the alternating
+      group $A_{7}$ is at least $5031$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 5031 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.alternatingGroupAlgebraMultiplication
+      7 R))'
+- result: R022145
+  path: results/AlternatingGroupAlgebras/R022145/Main.lean
+  declaration: AlternatingGroupAlgebras.R022145.main
+  formal_statement: "theorem AlternatingGroupAlgebras.R022145.main : ∀ (R : Type)\
+    \ [inst : Field.{0} R],\n  LE.le.{0} 40306\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.alternatingGroupAlgebraMultiplication.{0}\
+    \ 8 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[A_{8}]$ of the alternating
+      group $A_{8}$ is at least $40306$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 40306 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.alternatingGroupAlgebraMultiplication
+      8 R))'
+- result: R022149
+  path: results/AlternatingGroupAlgebras/R022149/Main.lean
+  declaration: AlternatingGroupAlgebras.R022149.main
+  formal_statement: "theorem AlternatingGroupAlgebras.R022149.main : ∀ (R : Type)\
+    \ [inst : Field.{0} R],\n  LE.le.{0} 362862\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.alternatingGroupAlgebraMultiplication.{0}\
+    \ 9 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[A_{9}]$ of the alternating
+      group $A_{9}$ is at least $362862$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 362862 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.alternatingGroupAlgebraMultiplication
+      9 R))'
+- result: R022153
+  path: results/AlternatingGroupAlgebras/R022153/Main.lean
+  declaration: AlternatingGroupAlgebras.R022153.main
+  formal_statement: "theorem AlternatingGroupAlgebras.R022153.main : ∀ (R : Type)\
+    \ [inst : Field.{0} R],\n  LE.le.{0} 3628776\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.alternatingGroupAlgebraMultiplication.{0}\
+    \ 10 R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[A_{10}]$ of the alternating
+      group $A_{10}$ is at least $3628776$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 3628776 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.alternatingGroupAlgebraMultiplication
+      10 R))'
+- result: R022334
+  path: results/GroupAlgebras/R022334/Main.lean
+  declaration: GroupAlgebras.R022334.main
+  formal_statement: "theorem GroupAlgebras.R022334.main : ∀ (N : ℕ) [inst : NeZero.{0}\
+    \ N] (R : Type) [inst_1 : Field.{0} R],\n  LE.le.{0} (HDiv.hDiv.{0, 0, 0} (HSub.hSub.{0,\
+    \ 0, 0} (HMul.hMul.{0, 0, 0} 7 ↑N) (HMul.hMul.{0, 0, 0} 3 ↑(N.gcd 2))) 2)\n  \
+    \  ↑(OpenTanuki.bilinearRank.{0, 0, 0, 0} (Catalogue.dihedralGroupAlgebraMultiplication.{0}\
+    \ N R))"
+  scope:
+    coverage: full
+    statement: Over every field, the tensor rank of multiplication in the group algebra
+      $R[D_N]$ of the dihedral group of order $2N$ is at least $\tfrac{1}{2}(7N -
+      3\gcd(N, 2))$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (N : ℕ) [NeZero N] (R : Type) [Field R] : ((((7 : ℚ) * (N : ℚ)) - ((3 : ℚ) *
+      ((Nat.gcd N 2 : ℕ) : ℚ))) / (2 : ℚ)) ≤ ((OpenTanuki.bilinearRank (Catalogue.dihedralGroupAlgebraMultiplication
+      N R) : ℕ) : ℚ)'
+- result: R022335
+  path: results/GroupAlgebras/R022335/Main.lean
+  declaration: GroupAlgebras.R022335.main
+  formal_statement: "theorem GroupAlgebras.R022335.main : ∀ (N : ℕ) [inst : NeZero.{0}\
+    \ N] (R : Type) [inst_1 : Field.{0} R]\n  [IsAlgClosed.{0} R] [Invertible.{0}\
+    \ ↑(HMul.hMul.{0, 0, 0} 2 N)],\n  Eq.{1} (↑(OpenTanuki.bilinearRank.{0, 0, 0,\
+    \ 0} (Catalogue.dihedralGroupAlgebraMultiplication.{0} N R)))\n    (HDiv.hDiv.{0,\
+    \ 0, 0} (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} 7 ↑N) (HMul.hMul.{0, 0, 0} 3\
+    \ ↑(N.gcd 2))) 2)"
+  scope:
+    coverage: full
+    statement: Over every algebraically closed field $R$ whose characteristic does
+      not divide $2N$, the tensor rank of multiplication in the group algebra $R[D_N]$
+      of the dihedral group of order $2N$ is $\tfrac{1}{2}(7N - 3\gcd(N, 2))$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (N : ℕ) [NeZero N] (R : Type) [Field R] [IsAlgClosed R] [Invertible (((2 * N)
+      : ℕ) : R)] : ((OpenTanuki.bilinearRank (Catalogue.dihedralGroupAlgebraMultiplication
+      N R) : ℕ) : ℚ) = ((((7 : ℚ) * (N : ℚ)) - ((3 : ℚ) * ((Nat.gcd N 2 : ℕ) : ℚ)))
+      / (2 : ℚ))'
+- result: R022337
+  path: results/GroupAlgebras/R022337/Main.lean
+  declaration: GroupAlgebras.R022337.main
+  formal_statement: "theorem GroupAlgebras.R022337.main : ∀ (N : ℕ) [inst : NeZero.{0}\
+    \ N] (R : Type) [inst_1 : Field.{0} R],\n  LE.le.{0} (HDiv.hDiv.{0, 0, 0} (HSub.hSub.{0,\
+    \ 0, 0} (HMul.hMul.{0, 0, 0} 7 ↑N) (HMul.hMul.{0, 0, 0} 3 ↑(N.gcd 2))) 2)\n  \
+    \  ↑(OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n        (OpenTanuki.bilinearPolynomials.{0,\
+    \ 0, 0, 0} (Catalogue.dihedralGroupAlgebraMultiplication.{0} N R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[D_N]$ of the dihedral group
+      of order $2N$ is at least $\tfrac{1}{2}(7N - 3\gcd(N, 2))$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (N : ℕ) [NeZero N] (R : Type) [Field R] : ((((7 : ℚ) * (N : ℚ)) - ((3 : ℚ) *
+      ((Nat.gcd N 2 : ℕ) : ℚ))) / (2 : ℚ)) ≤ ((OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.dihedralGroupAlgebraMultiplication
+      N R)) : ℕ) : ℚ)'
+- result: R022338
+  path: results/GroupAlgebras/R022338/Main.lean
+  declaration: GroupAlgebras.R022338.main
+  formal_statement: "theorem GroupAlgebras.R022338.main : ∀ (N : ℕ) [inst : NeZero.{0}\
+    \ N] (R : Type) [inst_1 : Field.{0} R]\n  [IsAlgClosed.{0} R] [Invertible.{0}\
+    \ ↑(HMul.hMul.{0, 0, 0} 2 N)],\n  Eq.{1}\n    (↑(OpenTanuki.StraightLine.quadraticComplexity.{0}\n\
+    \        (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.dihedralGroupAlgebraMultiplication.{0}\
+    \ N R))))\n    (HDiv.hDiv.{0, 0, 0} (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0}\
+    \ 7 ↑N) (HMul.hMul.{0, 0, 0} 3 ↑(N.gcd 2))) 2)"
+  scope:
+    coverage: full
+    statement: Over every algebraically closed field $R$ whose characteristic does
+      not divide $2N$, the least number of nonscalar products in a quadratic algorithm
+      for multiplication in the group algebra $R[D_N]$ of the dihedral group of order
+      $2N$ is $\tfrac{1}{2}(7N - 3\gcd(N, 2))$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (N : ℕ) [NeZero N] (R : Type) [Field R] [IsAlgClosed R] [Invertible (((2 * N)
+      : ℕ) : R)] : ((OpenTanuki.StraightLine.quadraticComplexity (OpenTanuki.bilinearPolynomials
+      (Catalogue.dihedralGroupAlgebraMultiplication N R)) : ℕ) : ℚ) = ((((7 : ℚ) *
+      (N : ℚ)) - ((3 : ℚ) * ((Nat.gcd N 2 : ℕ) : ℚ))) / (2 : ℚ))'
+- result: R022341
+  path: results/QuaternionGroupAlgebra/R022341/Main.lean
+  declaration: QuaternionGroupAlgebra.R022341.main
+  formal_statement: "theorem QuaternionGroupAlgebra.R022341.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R] [IsAlgClosed.{0} R] [Invertible.{0} 2],\n  Eq.{1} (OpenTanuki.bilinearRank.{0,\
+    \ 0, 0, 0} (Catalogue.quaternionGroupAlgebraMultiplication.{0} R)) 11"
+  scope:
+    coverage: full
+    statement: Over every algebraically closed field of characteristic other than
+      $2$, the tensor rank of multiplication in the group algebra $R[Q_8]$ of the
+      quaternion group is $11$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] [IsAlgClosed R] [Invertible (2 : R)] : OpenTanuki.bilinearRank
+      (Catalogue.quaternionGroupAlgebraMultiplication R) = 11'
+- result: R022343
+  path: results/QuaternionGroupAlgebra/R022343/Main.lean
+  declaration: QuaternionGroupAlgebra.R022343.main
+  formal_statement: "theorem QuaternionGroupAlgebra.R022343.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R],\n  LE.le.{0} 11\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.quaternionGroupAlgebraMultiplication.{0}\
+    \ R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[Q_8]$ of the quaternion
+      group is at least $11$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] : 11 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.quaternionGroupAlgebraMultiplication
+      R))'
+- result: R022344
+  path: results/QuaternionGroupAlgebra/R022344/Main.lean
+  declaration: QuaternionGroupAlgebra.R022344.main
+  formal_statement: "theorem QuaternionGroupAlgebra.R022344.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R] [IsAlgClosed.{0} R] [Invertible.{0} 2],\n  Eq.{1}\n    (OpenTanuki.StraightLine.quadraticComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.quaternionGroupAlgebraMultiplication.{0}\
+    \ R)))\n    11"
+  scope:
+    coverage: full
+    statement: Over every algebraically closed field of characteristic other than
+      $2$, the least number of nonscalar products in a quadratic algorithm for multiplication
+      in the group algebra $R[Q_8]$ of the quaternion group is $11$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] [IsAlgClosed R] [Invertible (2 : R)] : OpenTanuki.StraightLine.quadraticComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.quaternionGroupAlgebraMultiplication
+      R)) = 11'
+- result: R022345
+  path: results/QuaternionGroupAlgebra/R022345/Main.lean
+  declaration: QuaternionGroupAlgebra.R022345.main
+  formal_statement: "theorem QuaternionGroupAlgebra.R022345.main : ∀ (R : Type) [inst\
+    \ : Field.{0} R] [CharP.{0} R 2],\n  LE.le.{0} 15\n    (OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \      (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.quaternionGroupAlgebraMultiplication.{0}\
+    \ R)))"
+  scope:
+    coverage: full
+    statement: Over every field of characteristic $2$, the least number of nonscalar
+      products in a quadratic algorithm for multiplication in the group algebra $R[Q_8]$
+      of the quaternion group is at least $15$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (R : Type) [Field R] [CharP R 2] : 15 ≤ OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.quaternionGroupAlgebraMultiplication
+      R))'
+- result: R022346
+  path: results/MetacyclicGroupAlgebras/R022346/Main.lean
+  declaration: MetacyclicGroupAlgebras.R022346.main
+  formal_statement: "theorem MetacyclicGroupAlgebras.R022346.main : ∀ (m r t : ℕ)\
+    \ [inst : NeZero.{0} m] [inst_1 : NeZero.{0} 2]\n  [inst_2 : Fact (Eq.{1} (HPow.hPow.{0,\
+    \ 0, 0} (↑r) 2) 1)] [inst_3 : Fact (Eq.{1} (HMul.hMul.{0, 0, 0} ↑t ↑r) ↑t)]\n\
+    \  (R : Type) [inst_4 : Field.{0} R],\n  LE.le.{0}\n    (HDiv.hDiv.{0, 0, 0}\n\
+    \      (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} 7 ↑m) (HMul.hMul.{0, 0, 0} 3\
+    \ ↑(m.gcd (HSub.hSub.{0, 0, 0} r 1)))) 2)\n    ↑(OpenTanuki.bilinearRank.{0, 0,\
+    \ 0, 0} (Catalogue.metacyclicGroupAlgebraMultiplication.{0} m 2 r t R))"
+  scope:
+    coverage: full
+    statement: Over every field, the tensor rank of multiplication in the group algebra
+      $R[G]$ of the metacyclic group $G \coloneqq \langle a, b \mid a^m = 1, b^2 =
+      a^t, bab^{-1} = a^r \rangle$ of order $2m$ is at least $\tfrac{1}{2}(7m - 3\gcd(m,
+      r - 1))$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (m r t : ℕ) [NeZero m] [NeZero 2] [Fact ((r : ZMod m) ^ 2 = 1)] [Fact ((t :
+      ZMod m) * r = t)] (R : Type) [Field R] : ((((7 : ℚ) * (m : ℚ)) - ((3 : ℚ) *
+      ((Nat.gcd m (r - 1) : ℕ) : ℚ))) / (2 : ℚ)) ≤ ((OpenTanuki.bilinearRank (Catalogue.metacyclicGroupAlgebraMultiplication
+      m 2 r t R) : ℕ) : ℚ)'
+- result: R022347
+  path: results/MetacyclicGroupAlgebras/R022347/Main.lean
+  declaration: MetacyclicGroupAlgebras.R022347.main
+  formal_statement: "theorem MetacyclicGroupAlgebras.R022347.main : ∀ (m r t : ℕ)\
+    \ [inst : NeZero.{0} m] [inst_1 : NeZero.{0} 2]\n  [inst_2 : Fact (Eq.{1} (HPow.hPow.{0,\
+    \ 0, 0} (↑r) 2) 1)] [inst_3 : Fact (Eq.{1} (HMul.hMul.{0, 0, 0} ↑t ↑r) ↑t)]\n\
+    \  (R : Type) [inst_4 : Field.{0} R] [IsAlgClosed.{0} R] [Invertible.{0} ↑(HMul.hMul.{0,\
+    \ 0, 0} 2 m)],\n  Eq.{1} (↑(OpenTanuki.bilinearRank.{0, 0, 0, 0} (Catalogue.metacyclicGroupAlgebraMultiplication.{0}\
+    \ m 2 r t R)))\n    (HDiv.hDiv.{0, 0, 0}\n      (HSub.hSub.{0, 0, 0} (HMul.hMul.{0,\
+    \ 0, 0} 7 ↑m) (HMul.hMul.{0, 0, 0} 3 ↑(m.gcd (HSub.hSub.{0, 0, 0} r 1)))) 2)"
+  scope:
+    coverage: full
+    statement: Over every algebraically closed field $R$ whose characteristic does
+      not divide $2m$, the tensor rank of multiplication in the group algebra $R[G]$
+      of the metacyclic group $G \coloneqq \langle a, b \mid a^m = 1, b^2 = a^t, bab^{-1}
+      = a^r \rangle$ of order $2m$ is $\tfrac{1}{2}(7m - 3\gcd(m, r - 1))$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (m r t : ℕ) [NeZero m] [NeZero 2] [Fact ((r : ZMod m) ^ 2 = 1)] [Fact ((t :
+      ZMod m) * r = t)] (R : Type) [Field R] [IsAlgClosed R] [Invertible (((2 * m)
+      : ℕ) : R)] : ((OpenTanuki.bilinearRank (Catalogue.metacyclicGroupAlgebraMultiplication
+      m 2 r t R) : ℕ) : ℚ) = ((((7 : ℚ) * (m : ℚ)) - ((3 : ℚ) * ((Nat.gcd m (r - 1)
+      : ℕ) : ℚ))) / (2 : ℚ))'
+- result: R022348
+  path: results/MetacyclicGroupAlgebras/R022348/Main.lean
+  declaration: MetacyclicGroupAlgebras.R022348.main
+  formal_statement: "theorem MetacyclicGroupAlgebras.R022348.main : ∀ (m r t : ℕ)\
+    \ [inst : NeZero.{0} m] [inst_1 : NeZero.{0} 2]\n  [inst_2 : Fact (Eq.{1} (HPow.hPow.{0,\
+    \ 0, 0} (↑r) 2) 1)] [inst_3 : Fact (Eq.{1} (HMul.hMul.{0, 0, 0} ↑t ↑r) ↑t)]\n\
+    \  (R : Type) [inst_4 : Field.{0} R],\n  LE.le.{0}\n    (HDiv.hDiv.{0, 0, 0}\n\
+    \      (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} 7 ↑m) (HMul.hMul.{0, 0, 0} 3\
+    \ ↑(m.gcd (HSub.hSub.{0, 0, 0} r 1)))) 2)\n    ↑(OpenTanuki.StraightLine.multiplicativeComplexity.{0}\n\
+    \        (OpenTanuki.bilinearPolynomials.{0, 0, 0, 0} (Catalogue.metacyclicGroupAlgebraMultiplication.{0}\
+    \ m 2 r t R)))"
+  scope:
+    coverage: full
+    statement: Over every field, the least number of nonscalar products in a quadratic
+      algorithm for multiplication in the group algebra $R[G]$ of the metacyclic group
+      $G \coloneqq \langle a, b \mid a^m = 1, b^2 = a^t, bab^{-1} = a^r \rangle$ of
+      order $2m$ is at least $\tfrac{1}{2}(7m - 3\gcd(m, r - 1))$.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (m r t : ℕ) [NeZero m] [NeZero 2] [Fact ((r : ZMod m) ^ 2 = 1)] [Fact ((t :
+      ZMod m) * r = t)] (R : Type) [Field R] : ((((7 : ℚ) * (m : ℚ)) - ((3 : ℚ) *
+      ((Nat.gcd m (r - 1) : ℕ) : ℚ))) / (2 : ℚ)) ≤ ((OpenTanuki.StraightLine.multiplicativeComplexity
+      (OpenTanuki.bilinearPolynomials (Catalogue.metacyclicGroupAlgebraMultiplication
+      m 2 r t R)) : ℕ) : ℚ)'
+runs:
+- date: '2026-12-31'
+  origin: opentanuki
+  outcomes:
+    R021888:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021896:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision a79a0f22228e0bbbee252173253e0cefab3f9623.
+    R021927:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R021930:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R021931:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022097:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022099:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022101:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022105:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022109:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022113:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022117:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022121:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022125:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022129:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022133:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022137:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022141:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022145:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022149:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022153:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022334:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022335:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022337:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022338:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022341:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022343:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022344:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022345:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022346:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022347:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R022348:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
