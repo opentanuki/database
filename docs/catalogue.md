@@ -313,6 +313,19 @@ and `dimension` describe a free module of finite rank, and `order` gives the
 number of elements of a finite structure, each as a number or as a formula in
 the parameters.
 
+The page of an object presents its definition in a fixed order, and each text
+field owns one part of it, so that no fact trails the definition as an
+afterthought. The `definition` of the construction says what the object is and
+displays its defining formula. Its `elements` say how elements are written and
+computed with: the basis or generators, the general element, and the products
+or relations between them. The list `invariants` gives numerical and
+descriptive data, such as a discriminant or a class number, each with its value
+and a short reason. Properties, related structures, and history have their own
+fields, the property assertions below, `relationships`, and the introduction on
+the site. Every definition by a formula is displayed on its own line with
+`\coloneqq`, and so are the main formulas, such as the general element and the
+products of basis elements.
+
 A property assertion states that an object has or lacks a property under stated
 assumptions, and it carries the proof of that statement. Each entry of
 `properties` names a property from the vocabulary, such as `associative` or
@@ -906,7 +919,7 @@ is lean-proofs or another project with a reference record of its own. A
 formalization in progress is cited by its path alone, with notes saying what
 remains to be proved, and the linter rejects a declaration without a revision or
 a revision without a declaration. Remarks that other sources make about a
-theorem without changing its claim, such as a preprint that disputes a lemma
+theorem without changing its claim, such as a paper that disputes a lemma
 used in its proof, go in `annotations`, each a located citation with notes.
 
 A Lean proof from another project counts as fully as one in lean-proofs, but its

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R023100
+map: M001251
+assumptions:
+  - {parameter: R, predicate: field}
+  - {parameter: R, predicate: invertible, value: {expression: 'n'}}
+  - {parameter: n, predicate: at-least, value: 2}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: big-o
+value: {expression: 'n*(1+log2(n))^(1/2+epsilon)', latex: 'n (1 + \log n)^{1/2+\epsilon}'}
+asymptotic:
+  variables:
+    n: {tends_to: infinity}
+  quantifiers:
+    - {parameter: epsilon, quantifier: for-all, condition: epsilon > 0, fixed: true}
+  constants:
+    may_depend_on: [epsilon]
+    independent_of: [R, omega]
+statement: >-
+  For every $\epsilon > 0$ there is a constant $C_\epsilon$ such that, over every field in which $n$
+  is invertible, a straight-line program computes the discrete Fourier transform of length $n \ge 2$
+  with at most $C_\epsilon n (1 + \log n)^{1/2+\epsilon}$ operations.
+status: established
+review: accepted
+problems:
+  - problem: Q002001
+    role: special-case
+    justification: >-
+      The bound needs a field in which $n$ is invertible and $n \ge 2$.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002662
+      locator: Theorem 1.1
+  - role: formalization
+    citation:
+      reference: P001926
+      revision: 92b516ef8e2abf66c3db7aa31438d3010bc7956f
+      path: lean/OAI/LinearAlgebra/FiniteFourier/BatchedTheorem.lean
+      declaration: OAI.LinearAlgebra.FiniteFourier.batchedFourierComplexity
+      external: true
+      notes: >-
+        The Lean theorem gives absolute constants $c > 0$ and, for every $\epsilon > 0$,
+        $C_\epsilon$ with the following property for every field $K$, all $J \ge 1$ and $n \ge 2$,
+        and every batch of $J$ forward or normalized inverse Fourier transforms of finite abelian
+        groups of order $n$ that are admissible over $K$. The least number of binary linear gates
+        $au + bv$ with arbitrary $a, b \in K$ that compute the batch lies between $c J n \sqrt{\log
+        n}$ and $C_\epsilon J n (1 + \log n)^{1/2+\epsilon}$, where an output may scale a single
+        wire. A group is admissible over $K$ when its order is nonzero in $K$ and $K$ contains a
+        primitive root of unity whose order is the exponent of the group. The result takes $J = 1$.
+  - role: proof
+    derivation: >-
+      The discrete Fourier transform of length $n$ is the forward Fourier transform of the cyclic
+      group of order $n$, whose exponent is $n$. Over a field in which $n$ is invertible the
+      principal root $\omega$ is a primitive $n$-th root of unity, so the group is admissible. A
+      circuit with $s$ binary linear gates and $m$ outputs gives a straight-line program with at
+      most $3s + m$ operations, since each gate $au + bv$ takes at most two multiplications by
+      scalars and one addition and each output that scales a wire takes one more multiplication.
+      Here $m$ is at most the stated bound after enlarging the constant.
+tags: [lean]

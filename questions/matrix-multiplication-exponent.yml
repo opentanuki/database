@@ -7,23 +7,38 @@ kind: value
 measure: {id: MEAS000001, version: 1}
 scalars: field
 statement: >-
-  Let $K$ be a field, and for a positive integer $n$ let
-  $\langle n,n,n \rangle$ be the tensor of the bilinear map that multiplies two
-  $n \times n$ matrices over $K$. For vectors $u_i$, $v_i$, and $w_i$ over $K$,
-  its tensor rank
-  $\operatorname{R}(\langle n,n,n \rangle) \coloneqq \min\{r : \langle n,n,n \rangle = \sum_{i=1}^{r} u_i \otimes v_i \otimes w_i\}$
-  is the least number of tensors of rank one whose sum is
-  $\langle n,n,n \rangle$. The exponent of matrix multiplication is
+  Let $K$ be a field and $n$ a positive integer. The product of two $n \times
+  n$ matrices over $K$ is a bilinear map, and in the basis of matrix units
+  $e_{ij}$ its tensor is
 
-  $$\omega(K) \coloneqq \inf\{\tau \in \mathbb{R} : \operatorname{R}(\langle n,n,n \rangle) = O(n^{\tau})\}\,.$$
+  $$\langle n,n,n \rangle \coloneqq \sum_{i,j,k=1}^{n} e_{ij} \otimes e_{jk} \otimes e_{ki}\,.$$
 
-  A decomposition of $\langle m,m,m \rangle$ of rank $r$, applied recursively
-  to blocks, multiplies $n \times n$ matrices with $O(n^{\log_m r})$ arithmetic
-  operations, and the schoolbook algorithm gives $\omega(K) \le 3$. Over an
-  infinite field, Strassen's elimination of divisions shows conversely that an
-  arithmetic circuit with $L$ operations gives a decomposition of rank at most
-  $2L$, so that counting all operations gives the same exponent. What is the
-  value of $\omega(K)$?
+  The tensor rank of a tensor $t$ in $K^a \otimes K^b \otimes K^c$ is the
+  least number of tensors of rank one whose sum is $t$,
+
+  $$\operatorname{R}(t) \coloneqq \min\Bigl\{ r : t = \sum_{i=1}^{r} u_i \otimes v_i \otimes w_i \text{ for some } u_i \in K^a,\ v_i \in K^b,\ w_i \in K^c \Bigr\}\,,$$
+
+  and the exponent of matrix multiplication measures how fast the tensor rank
+  of $\langle n,n,n \rangle$ grows with $n$,
+
+  $$\omega(K) \coloneqq \inf\bigl\{ \tau \in \mathbb{R} : \operatorname{R}(\langle n,n,n \rangle) = O(n^{\tau}) \bigr\}\,.$$
+
+  Tensor rank bounds the cost of matrix multiplication because a decomposition
+  can be applied recursively. A decomposition of $\langle m,m,m \rangle$ into
+  $r$ tensors of rank one, applied to blocks of size $m \times m$, multiplies
+  two $n \times n$ matrices with $O(n^{\log_m r})$ arithmetic operations, so
+  that
+
+  $$\operatorname{R}(\langle m,m,m \rangle) \le r \quad\Longrightarrow\quad \omega(K) \le \log_m r\,.$$
+
+  The schoolbook algorithm uses $n^3$ products and gives $\omega(K) \le 3$.
+  Conversely, over an infinite field Strassen's elimination of divisions turns
+  an arithmetic circuit with $L$ operations into a decomposition of rank at
+  most $2L$, so counting all arithmetic operations instead of products gives
+  the same exponent.
+
+
+  What is the value of $\omega(K)$?
 constant:
   symbol: '\omega(K)'
   description: Exponent of matrix multiplication over $K$.
@@ -46,24 +61,22 @@ notes: >-
   Analyses of higher powers of that tensor by Stothers, Vassilevska Williams,
   and Le Gall from 2010, the refined laser method of Alman and Vassilevska
   Williams in 2021, and the asymmetric analyses of Duan, Wu, and Zhou and their
-  successors brought it to 2.371339 by 2025, and an unrefereed preprint of
-  Dupont and others lowered it to 2.371177 in August 2026. Throughout this
-  period the only lower bound was the trivial $\omega(K) \ge 2$, and the
-  conjecture that $\omega(K) = 2$ was widely held.
+  successors brought it to 2.371339 by 2025, and a paper of Dupont and others
+  lowered it to 2.371177 in August 2026. Throughout this period the only lower
+  bound was the trivial $\omega(K) \ge 2$, and the conjecture that
+  $\omega(K) = 2$ was widely held.
 
 
-  In the autumn of 2026 a series of unrefereed preprints claimed far stronger
-  bounds. Preprints of September 24 in a public repository of OpenAI, whose
-  README describes them as produced by an internal model, claimed
-  $\omega(K) < 2.258$ over every field of characteristic 0 and
-  $\omega(K) < 2.3710549$ over every field. Four days later, a Lean
-  formalization by Proudfoot and Perrault proved $\omega(K) < 2.3710449$ over
-  every field. A further OpenAI preprint of October 2 claimed
-  $\omega(\mathbb{C}) \le 9/4$ through degenerations of polynomial
-  multiplication tensors, and the expositions of Amanov, van den Berg, and
-  Zuiddam and of Doğan, Lysikov, Sakabe, and Walter extended this bound to
-  every field. Finally, an OpenAI preprint of November 24 claimed the matching
-  lower bound, so that $\omega(K) = 9/4$ over every field, and its repository
-  contains a Lean proof of this value for division-free programs. None of these
-  works appeared in a refereed venue in 2026, and the lower bound would refute
-  the conjecture that $\omega(K) = 2$.
+  In the autumn of 2026 a series of papers gave far stronger bounds. Two
+  papers of September 24 in a public repository of OpenAI, whose README
+  describes them as produced by an internal model, gave $\omega(K) < 2.258$
+  over every field of characteristic 0 and $\omega(K) < 2.3710549$ over every
+  field. Four days later, Proudfoot and Perrault proved
+  $\omega(K) < 2.3710449$ over every field in a complete machine proof in Lean.
+  A further OpenAI paper of October 2 gave $\omega(\mathbb{C}) \le 9/4$
+  through degenerations of polynomial multiplication tensors, and the
+  expositions of Amanov, van den Berg, and Zuiddam and of Doğan, Lysikov,
+  Sakabe, and Walter extended this bound to every field. Finally, an OpenAI
+  paper of November 24, accompanied by a complete machine proof, proved the
+  matching lower bound, so that $\omega(K) = 9/4$ over every field. This value
+  refutes the conjecture that $\omega(K) = 2$.

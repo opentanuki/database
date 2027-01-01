@@ -17,7 +17,7 @@ parameters:
   K:
     type: field
     domain: D000015
-    description: 'The field $\mathbb{Q}$ of rational numbers.'
+    description: 'The base field.'
 
 base_ring: K
 
@@ -25,22 +25,37 @@ construction:
   type: quotient
   coefficient_ring: D000002
   definition: |
-    Let $n$ be a positive integer and let
-    $\Phi_n(x) \coloneqq \prod_{1 \le a \le n,\ \gcd(a, n) = 1} (x - e^{2\pi i a/n})$ be the $n$-th
-    cyclotomic polynomial, which has integer coefficients and is monic and irreducible over
-    $K \coloneqq \mathbb{Q}$ of degree $\varphi(n)$, the number of integers $1 \le a \le n$ prime to
-    $n$. The cyclotomic field $\mathbb{Q}(\zeta_n)$ is the quotient $K[x]/(\Phi_n)$, with the power
-    basis $1, \zeta_n, \ldots, \zeta_n^{\varphi(n) - 1}$, where $\zeta_n$ is the class of $x$, a
-    primitive $n$-th root of unity; the product of two basis elements is the remainder of
-    $x^{i+j}$ on division by $\Phi_n$.
+    For a positive integer $n$, the $n$-th cyclotomic polynomial is the monic polynomial whose roots
+    are the primitive $n$-th roots of unity,
 
-    The field is Galois over $\mathbb{Q}$, and its Galois group is isomorphic to the group
-    $(\mathbb{Z}/n)^\times$ of units modulo $n$, the residue $a$ acting by
-    $\sigma_a(\zeta_n) \coloneqq \zeta_n^a$; complex conjugation is $\sigma_{-1}$. Since
+    $$\Phi_n(x) \coloneqq \prod_{\substack{1 \le a \le n\\ \gcd(a, n) = 1}} \bigl(x - e^{2\pi i a/n}\bigr)\,.$$
+
+    It has integer coefficients and is irreducible over $\mathbb{Q}$, and the cyclotomic field is the
+    quotient
+
+    $$\mathbb{Q}(\zeta_n) \coloneqq K[x]/(\Phi_n)\,,$$
+
+    in which the class $\zeta_n$ of $x$ is a primitive $n$-th root of unity. Since
     $\mathbb{Q}(\zeta_{2n}) = \mathbb{Q}(\zeta_n)$ for odd $n$, the indices $n \not\equiv 2 \pmod 4$
     give each cyclotomic field once.
+  elements: |
+    The degree of $\Phi_n$ is Euler's totient $\varphi(n)$, the number of integers $1 \le a \le n$
+    prime to $n$, so the powers $1, \zeta_n, \ldots, \zeta_n^{\varphi(n) - 1}$ form a basis over $K$
+    and every element has a unique expression
+
+    $$a_0 + a_1\zeta_n + \cdots + a_{\varphi(n)-1}\zeta_n^{\varphi(n)-1}\,,\qquad a_i \in \mathbb{Q}\,.$$
+
+    The product of $\zeta_n^i$ and $\zeta_n^j$ is the remainder of $x^{i+j}$ on division by $\Phi_n$,
+    so the structure constants lie in $\mathbb{Z}$.
 
 dimension: {expression: 'sum(i,1,n,floor(1/gcd(i,n)))', latex: '\varphi(n)'}
+
+invariants:
+  - name: Degree
+    value: '$\varphi(n)$ over $\mathbb{Q}$'
+  - name: Galois group
+    value: |
+      the group $(\mathbb{Z}/n)^\times$ of units modulo $n$, the residue $a$ acting by $\zeta_n \mapsto \zeta_n^a$, so that complex conjugation is the residue $-1$
 
 references: [P001504]
 

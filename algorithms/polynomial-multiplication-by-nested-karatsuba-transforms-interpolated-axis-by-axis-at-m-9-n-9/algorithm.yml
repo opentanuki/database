@@ -2,13 +2,14 @@
 
 id: A010053
 name: >-
-  Polynomial multiplication by nested Karatsuba transforms interpolated axis by
-  axis at m = 9, n = 9
+  Polynomial multiplication by nested Toom-Cook transforms interpolated axis by axis at
+  m = 9, n = 9
 slug: >-
   polynomial-multiplication-by-nested-karatsuba-transforms-interpolated-axis-by-axis-at-m-9-n-9
 summary: >-
-  Multiplies two polynomials with four coefficients with nine products by a two-dimensional
-  three-point transform, using 24 additions.
+  Multiplies two polynomials with nine coefficients with 25 products by a five-point
+  transform along one axis and the same transform along the other, interpolating one
+  axis at a time.
 map: M000020
 tags: [bilinear-complexity]
 parameters:
@@ -21,13 +22,13 @@ definition:
   type: tensor-decomposition
   coefficient_ring: D000015
   description: >-
-    Write each input with four coefficients as a 2 by 2 array, a polynomial of degree
-    at most one in each of $x$ and $y \coloneqq x^2$. The algorithm applies the
-    three-point transform at $0$, $1$, and infinity along each axis in turn and
-    multiplies the nine transformed entries. It interpolates one axis at a time
-    and collapses the last two axes, of lengths $a$ and $b$, by adding the entry
-    at $(i, j)$ into position $bi + j$, and for four coefficients this takes 24
-    additions.
+    Write each input with nine coefficients as a 3 by 3 array, a polynomial of degree at
+    most two in $t$ and at most two in $s \coloneqq t^3$. The algorithm evaluates along
+    the first axis at the five points $0$, $1$, $-1$, $2$, and infinity and along the
+    second at the same five points, and it multiplies the 25 transformed entries. It
+    interpolates one axis at a time and adds the entry at $(i, j)$ of the interpolated
+    array into coefficient $i + 3j$. Interpolating from the five points divides by $2$
+    and $3$.
   expression: |-
     \begin{aligned}
     m_0 &\coloneqq x_0\,y_0,\\
@@ -85,13 +86,13 @@ costs:
 evidence:
   - role: construction
     derivation: >-
-      Write each input with four coefficients as a 2 by 2 array, a polynomial of
-      degree at most one in each of $x$ and $y \coloneqq x^2$. The algorithm applies
-      the three-point transform at $0$, $1$, and infinity along each axis in turn
-      and multiplies the nine transformed entries. It interpolates one axis at a
-      time and collapses the last two axes, of lengths $a$ and $b$, by adding the
-      entry at $(i, j)$ into position $bi + j$, and for four coefficients this takes
-      24 additions.
+      Write each input with nine coefficients as a 3 by 3 array, a polynomial of degree
+      at most two in $t$ and at most two in $s \coloneqq t^3$. The algorithm evaluates
+      along the first axis at the five points $0$, $1$, $-1$, $2$, and infinity and
+      along the second at the same five points, and it multiplies the 25 transformed
+      entries. It interpolates one axis at a time and adds the entry at $(i, j)$ of the
+      interpolated array into coefficient $i + 3j$. Interpolating from the five points
+      divides by $2$ and $3$.
   - role: original-source
     citation:
       reference: P002014
