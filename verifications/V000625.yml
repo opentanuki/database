@@ -1,0 +1,691 @@
+id: V000625
+name: Lean verification of catalogue claims
+method: proof-assistant
+source:
+  reference: P000500
+  revision: b778f8a50f4ccfd1163d3fba77a3042e51748efe
+checker:
+  name: Lean
+  version: 4.35.0
+formalization:
+  axiom_audit:
+    allowed_axioms:
+    - Classical.choice
+    - Quot.sound
+    - propext
+replay:
+  commands:
+  - python3 -m tools.verify_release --lean-commit b778f8a50f4ccfd1163d3fba77a3042e51748efe
+    --check-only --recheck --target R020876 --target R020930 --target R020950 --target
+    R020951 --target R020952 --target R020957 --target R020958 --target R020959 --target
+    C011990 --target C012078 --target C011905 --target C012267 --target C012266 --target
+    C012014 --target C012311 --target C012015 --target C012039 --target C012065 --target
+    C011991 --target C011993 --target C011996 --target C012318 --target C012332 --target
+    C011994 --target C011992 --target C012703 --target C012019 --target C012006 --target
+    C011928 --target C012298 --target C012009 --target C012314
+  success: Every cited declaration builds and uses only the allowed axioms.
+targets:
+- result: R020876
+  path: circuits/Circuits/C012267.lean
+  declaration: Circuits.C012267.correct
+  formal_statement: "theorem Circuits.C012267.correct : ∀ (u v : Fin 5 → ZMod 2) (k\
+    \ : Fin 9),\n  Eq.{1} (Circuits.C012267.program.{0} (ZMod 2) u v k) (((Catalogue.carryLessMultiplication\
+    \ 5) u) v k)"
+  scope:
+    coverage: partial
+    statement: 'Over the field with 2 elements, the tensor rank of carry-less multiplication
+      for $w = 5$ is at most $13$: a bilinear algorithm with $13$ products computes
+      it.'
+    correspondence: The cited declaration was checked against the allowed axioms.
+    limitations: The correspondence between the declaration and the full catalogue
+      claim requires review.
+- result: R020930
+  path: results/SpecialLinearLieAlgebras/R020930/Main.lean
+  declaration: SpecialLinearLieAlgebras.R020930.main
+  formal_statement: "theorem SpecialLinearLieAlgebras.R020930.main : ∀ (F : Type)\
+    \ [inst : Field.{0} F] [Invertible.{0} 210],\n  LE.le.{0} (OpenTanuki.bilinearRank.{0,\
+    \ 0, 0, 0} (Catalogue.sl3LieBracket.{0} F)) 19"
+  scope:
+    coverage: full
+    statement: 'Over every field in which $210$ is invertible, the tensor rank of
+      Lie bracket of sl₃ is at most $19$: a bilinear algorithm with $19$ products
+      computes it.'
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (F : Type) [Field F] [Invertible (210 : F)] : OpenTanuki.bilinearRank (Catalogue.sl3LieBracket
+      F) ≤ 19'
+- result: R020950
+  path: circuits/Circuits/C012309.lean
+  declaration: Circuits.C012309.correct
+  formal_statement: "theorem Circuits.C012309.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x : Fin 4 → R),\n  Eq.{u_1 + 1}\n      (HAdd.hAdd.{u_1,\
+    \ u_1, u_1}\n        (HAdd.hAdd.{u_1, u_1, u_1}\n          (HAdd.hAdd.{u_1, u_1,\
+    \ u_1} (HPow.hPow.{u_1, 0, u_1} (x 0) 2) (HPow.hPow.{u_1, 0, u_1} (x 1) 2))\n\
+    \          (HPow.hPow.{u_1, 0, u_1} (x 2) 2))\n        (HPow.hPow.{u_1, 0, u_1}\
+    \ (x 3) 2))\n      1 →\n    ∀ (k : Fin 4),\n      Eq.{u_1 + 1} (Circuits.C012309.program.{u_1}\
+    \ R x k)\n        ((MvPolynomial.eval.{u_1, 0} x) (Catalogue.metacyclicGroupAlgebraSquaring.{u_1}\
+    \ 1 4 0 0 R k))"
+  scope:
+    coverage: full
+    statement: Over every commutative ring, a unit-sphere affine-factor dyadic program
+      computes group algebra squaring for the metacyclic groups for $m = 1$, $n =
+      4$, $r = 0$, and $t = 0$ with $5$ products.
+    correspondence: The theorem proves correctness of C012309, and the circuit cost
+      under MOD000006 counts the products stated in the claim.
+- result: R020951
+  path: circuits/Circuits/C012309.lean
+  declaration: Circuits.C012309.correct
+  formal_statement: "theorem Circuits.C012309.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x : Fin 4 → R),\n  Eq.{u_1 + 1}\n      (HAdd.hAdd.{u_1,\
+    \ u_1, u_1}\n        (HAdd.hAdd.{u_1, u_1, u_1}\n          (HAdd.hAdd.{u_1, u_1,\
+    \ u_1} (HPow.hPow.{u_1, 0, u_1} (x 0) 2) (HPow.hPow.{u_1, 0, u_1} (x 1) 2))\n\
+    \          (HPow.hPow.{u_1, 0, u_1} (x 2) 2))\n        (HPow.hPow.{u_1, 0, u_1}\
+    \ (x 3) 2))\n      1 →\n    ∀ (k : Fin 4),\n      Eq.{u_1 + 1} (Circuits.C012309.program.{u_1}\
+    \ R x k)\n        ((MvPolynomial.eval.{u_1, 0} x) (Catalogue.metacyclicGroupAlgebraSquaring.{u_1}\
+    \ 1 4 0 0 R k))"
+  scope:
+    coverage: full
+    statement: Over every commutative ring, a unit-sphere affine-factor dyadic program
+      computes group algebra squaring for the metacyclic groups for $m = 1$, $n =
+      4$, $r = 0$, and $t = 0$ with $11$ operations in all.
+    correspondence: The theorem proves correctness of C012309, and the circuit cost
+      under MOD000006 counts the total arithmetic operations stated in the claim.
+- result: R020952
+  path: circuits/Circuits/C012309.lean
+  declaration: Circuits.C012309.correct
+  formal_statement: "theorem Circuits.C012309.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] (x : Fin 4 → R),\n  Eq.{u_1 + 1}\n      (HAdd.hAdd.{u_1,\
+    \ u_1, u_1}\n        (HAdd.hAdd.{u_1, u_1, u_1}\n          (HAdd.hAdd.{u_1, u_1,\
+    \ u_1} (HPow.hPow.{u_1, 0, u_1} (x 0) 2) (HPow.hPow.{u_1, 0, u_1} (x 1) 2))\n\
+    \          (HPow.hPow.{u_1, 0, u_1} (x 2) 2))\n        (HPow.hPow.{u_1, 0, u_1}\
+    \ (x 3) 2))\n      1 →\n    ∀ (k : Fin 4),\n      Eq.{u_1 + 1} (Circuits.C012309.program.{u_1}\
+    \ R x k)\n        ((MvPolynomial.eval.{u_1, 0} x) (Catalogue.metacyclicGroupAlgebraSquaring.{u_1}\
+    \ 1 4 0 0 R k))"
+  scope:
+    coverage: full
+    statement: Over every commutative ring, a unit-sphere quadratic dyadic program
+      computes group algebra squaring for the metacyclic groups for $m = 1$, $n =
+      4$, $r = 0$, and $t = 0$ with $11$ operations in all.
+    correspondence: The theorem proves correctness of C012309, and the circuit cost
+      under MOD000007 counts the total arithmetic operations stated in the claim.
+- result: R020957
+  path: circuits/Circuits/C012313.lean
+  declaration: Circuits.C012313.correct
+  formal_statement: "theorem Circuits.C012313.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] [inst_1 : CharP.{u_1} R 2]\n  (x y : Fin 8 → R) (k : Fin 8),\n\
+    \  Eq.{u_1 + 1} (Circuits.C012313.program.{u_1} R x y k)\n    (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.OctonionsCharacteristic2.basis.{u_1} R))\n        (((Catalogue.octonionCommutatorCharacteristic2.{u_1}\
+    \ R)\n            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.OctonionsCharacteristic2.basis.{u_1}\
+    \ R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.OctonionsCharacteristic2.basis.{u_1}\
+    \ R) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: Over every field of characteristic $2$, a separated dyadic circuit
+      computes the octonion commutator in characteristic 2 with $18$ products.
+    correspondence: The theorem proves correctness of C012313, and the circuit cost
+      under MOD000003 counts the products stated in the claim.
+- result: R020958
+  path: circuits/Circuits/C012313.lean
+  declaration: Circuits.C012313.correct
+  formal_statement: "theorem Circuits.C012313.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] [inst_1 : CharP.{u_1} R 2]\n  (x y : Fin 8 → R) (k : Fin 8),\n\
+    \  Eq.{u_1 + 1} (Circuits.C012313.program.{u_1} R x y k)\n    (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.OctonionsCharacteristic2.basis.{u_1} R))\n        (((Catalogue.octonionCommutatorCharacteristic2.{u_1}\
+    \ R)\n            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.OctonionsCharacteristic2.basis.{u_1}\
+    \ R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.OctonionsCharacteristic2.basis.{u_1}\
+    \ R) i))))\n      k)"
+  scope:
+    coverage: full
+    statement: Over every field of characteristic $2$, a separated dyadic circuit
+      computes the octonion commutator in characteristic 2 with $31$ operations in
+      all.
+    correspondence: The theorem proves correctness of C012313, and the circuit cost
+      under MOD000003 counts the total arithmetic operations stated in the claim.
+- result: R020959
+  path: results/OctonionsCharacteristic2/R020959/Main.lean
+  declaration: OctonionsCharacteristic2.R020959.main
+  formal_statement: "theorem OctonionsCharacteristic2.R020959.main : ∀ (F : Type)\
+    \ [inst : Field.{0} F] [inst_1 : CharP.{0} F 2],\n  LE.le.{0}\n    (OpenTanuki.StraightLine.totalComplexity.{0}\n\
+    \      (OpenTanuki.coordinatePolynomialsIn.{0, 0, 0, 0} (Catalogue.OctonionsCharacteristic2.basis.{0}\
+    \ F)\n        (Catalogue.OctonionsCharacteristic2.basis.{0} F) (Catalogue.OctonionsCharacteristic2.basis.{0}\
+    \ F)\n        (Catalogue.octonionCommutatorCharacteristic2.{0} F)))\n    31"
+  scope:
+    coverage: full
+    statement: Over every field of characteristic $2$, a straight-line program computes
+      the octonion commutator in characteristic 2 with $31$ operations in all.
+    correspondence: 'The theorem''s statement is the canonical statement that the
+      record''s map, instance, model, measure, relation, value, and scope determine:
+      (F : Type) [Field F] [CharP F 2] : OpenTanuki.StraightLine.totalComplexity (OpenTanuki.coordinatePolynomialsIn
+      (Catalogue.OctonionsCharacteristic2.basis F) (Catalogue.OctonionsCharacteristic2.basis
+      F) (Catalogue.OctonionsCharacteristic2.basis F) (Catalogue.octonionCommutatorCharacteristic2
+      F)) ≤ 31'
+- circuit: C011990
+  path: circuits/Circuits/C011990.lean
+  declaration: Circuits.C011990.correct
+  formal_statement: "theorem Circuits.C011990.correct : ∀ (a : Fin 8 → ZMod 2) (k\
+    \ : Fin 8),\n  Eq.{1} (Circuits.C011990.program.{0} (ZMod 2) a k) ((MvPolynomial.eval.{0,\
+    \ 0} a) (Catalogue.aesFieldSquaring k))"
+  scope:
+    coverage: partial
+    statement: Circuit C011990 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012078
+  path: circuits/Circuits/C012078.lean
+  declaration: Circuits.C012078.correct
+  formal_statement: "theorem Circuits.C012078.correct : ∀ (a b : Fin 8 → ZMod 2) (k\
+    \ : Fin 8),\n  Eq.{1} (Circuits.C012078.program.{0} (ZMod 2) a b k)\n    (((Module.Basis.repr.{0,\
+    \ 0, 0} Catalogue.AesField.basis)\n        ((Catalogue.aesFieldMultiplication\
+    \ (∑ i, HSMul.hSMul.{0, 0, 0} (a i) (Catalogue.AesField.basis i)))\n         \
+    \ (∑ i, HSMul.hSMul.{0, 0, 0} (b i) (Catalogue.AesField.basis i))))\n      k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012078 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C011905
+  path: circuits/Circuits/C011905.lean
+  declaration: Circuits.C011905.correct
+  formal_statement: "theorem Circuits.C011905.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  [inst_2 : Invertible.{u_1}\
+    \ 3] [inst_3 : Invertible.{u_1} 5] (p q : Fin 8 → R) (k : Fin 8),\n  Eq.{u_1 +\
+    \ 1} (Circuits.C011905.program.{u_1} R p q k)\n    (((Module.Basis.repr.{0, u_1,\
+    \ u_1} (Catalogue.Biquaternions.basis.{u_1} R))\n        (((Catalogue.biquaternionMultiplication.{u_1}\
+    \ R)\n            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (p i) ((Catalogue.Biquaternions.basis.{u_1}\
+    \ R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (q i) ((Catalogue.Biquaternions.basis.{u_1}\
+    \ R) i))))\n      k)"
+  scope:
+    coverage: partial
+    statement: Circuit C011905 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012267
+  path: circuits/Circuits/C012267.lean
+  declaration: Circuits.C012267.correct
+  formal_statement: "theorem Circuits.C012267.correct : ∀ (u v : Fin 5 → ZMod 2) (k\
+    \ : Fin 9),\n  Eq.{1} (Circuits.C012267.program.{0} (ZMod 2) u v k) (((Catalogue.carryLessMultiplication\
+    \ 5) u) v k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012267 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012266
+  path: circuits/Circuits/C012266.lean
+  declaration: Circuits.C012266.correct
+  formal_statement: "theorem Circuits.C012266.correct : ∀ (u v : Fin 4 → ZMod 2) (k\
+    \ : Fin 7),\n  Eq.{1} (Circuits.C012266.program.{0} (ZMod 2) u v k) (((Catalogue.carryLessMultiplication\
+    \ 4) u) v k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012266 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012014
+  path: circuits/Circuits/C012014.lean
+  declaration: Circuits.C012014.correct
+  formal_statement: "theorem Circuits.C012014.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (k : Fin 16),\n  Eq.{u_1 + 1}\n    (Circuits.C012014.program.{u_1}\
+    \ (OpenTanuki.StraightLine.Division.RatFun.{u_1} 16 R)\n      (OpenTanuki.StraightLine.Division.vars.{u_1}\
+    \ 16 R) k)\n    (Catalogue.cayleyDicksonInverse.{u_1} 4 R k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012014 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012311
+  path: circuits/Circuits/C012311.lean
+  declaration: Circuits.C012311.correct
+  formal_statement: "theorem Circuits.C012311.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  (x y : Fin 16 → R) (k :\
+    \ Fin 16),\n  Eq.{u_1 + 1} (Circuits.C012311.program.{u_1} R x y k)\n    (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.CayleyDicksonAlgebras.basis.{u_1} 4 R))\n        (((Catalogue.cayleyDicksonMultiplication.{u_1}\
+    \ 4 R)\n            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.CayleyDicksonAlgebras.basis.{u_1}\
+    \ 4 R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.CayleyDicksonAlgebras.basis.{u_1}\
+    \ 4 R) i))))\n      k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012311 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012015
+  path: circuits/Circuits/C012015.lean
+  declaration: Circuits.C012015.correct
+  formal_statement: "theorem Circuits.C012015.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  (x y : Fin 16 → R) (k :\
+    \ Fin 16),\n  Eq.{u_1 + 1} (Circuits.C012015.program.{u_1} R x y k)\n    (((Module.Basis.repr.{0,\
+    \ u_1, u_1} (Catalogue.CayleyDicksonAlgebras.basis.{u_1} 4 R))\n        (((Catalogue.cayleyDicksonMultiplication.{u_1}\
+    \ 4 R)\n            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.CayleyDicksonAlgebras.basis.{u_1}\
+    \ 4 R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.CayleyDicksonAlgebras.basis.{u_1}\
+    \ 4 R) i))))\n      k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012015 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012039
+  path: circuits/Circuits/C012039.lean
+  declaration: Circuits.C012039.correct
+  formal_statement: "theorem Circuits.C012039.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (k : Fin 6),\n  Eq.{u_1 + 1}\n    (Circuits.C012039.program.{u_1}\
+    \ (OpenTanuki.StraightLine.Division.RatFun.{u_1} 6 R)\n      (OpenTanuki.StraightLine.Division.vars.{u_1}\
+    \ 6 R) k)\n    (Catalogue.cyclicConvolutionInverse.{u_1} 6 R k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012039 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012065
+  path: circuits/Circuits/C012065.lean
+  declaration: Circuits.C012065.correct
+  formal_statement: "theorem Circuits.C012065.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (k : Fin 5),\n  Eq.{u_1 + 1}\n    (Circuits.C012065.program.{u_1}\
+    \ (OpenTanuki.StraightLine.Division.RatFun.{u_1} 5 R)\n      (OpenTanuki.StraightLine.Division.vars.{u_1}\
+    \ 5 R) k)\n    (Catalogue.cyclicConvolutionInverse.{u_1} 5 R k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012065 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C011991
+  path: circuits/Circuits/C011991.lean
+  declaration: Circuits.C011991.correct
+  formal_statement: "theorem Circuits.C011991.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  [inst_2 : Invertible.{u_1}\
+    \ 3] [inst_3 : Invertible.{u_1} 5] (x y : Fin 5 → R) (k : Fin 5),\n  Eq.{u_1 +\
+    \ 1} (Circuits.C011991.program.{u_1} R x y k)\n    (((Module.Basis.repr.{0, u_1,\
+    \ u_1} (Catalogue.CyclicGroupAlgebras.basis.{u_1} 5 R))\n        (((Catalogue.cyclicConvolution.{u_1}\
+    \ 5 R)\n            (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (x i) ((Catalogue.CyclicGroupAlgebras.basis.{u_1}\
+    \ 5 R) i)))\n          (∑ i, HSMul.hSMul.{u_1, u_1, u_1} (y i) ((Catalogue.CyclicGroupAlgebras.basis.{u_1}\
+    \ 5 R) i))))\n      k)"
+  scope:
+    coverage: partial
+    statement: Circuit C011991 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C011993
+  path: circuits/Circuits/C011993.lean
+  declaration: Circuits.C011993.correct
+  formal_statement: "theorem Circuits.C011993.correct : ∀ (x : Fin 8 → ℝ) (k : Fin\
+    \ 8),\n  Eq.{1} (Circuits.C011993.program x k) ((Catalogue.discreteCosineTransformIV\
+    \ 8) x k)"
+  scope:
+    coverage: partial
+    statement: Circuit C011993 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C011996
+  path: circuits/Circuits/C011996.lean
+  declaration: Circuits.C011996.correct
+  formal_statement: "theorem Circuits.C011996.correct : ∀ (x : Fin 8 → ℝ) (k : Fin\
+    \ 8),\n  Eq.{1} (Circuits.C011996.program x k) ((Catalogue.discreteCosineTransformIV\
+    \ 8) x k)"
+  scope:
+    coverage: partial
+    statement: Circuit C011996 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012318
+  path: circuits/Circuits/C012318.lean
+  declaration: Circuits.C012318.correct
+  formal_statement: "theorem Circuits.C012318.correct : ∀ (x : Fin 8 → ℝ) (k : Fin\
+    \ 8),\n  Eq.{1} (Circuits.C012318.program x k) ((Catalogue.discreteCosineTransformIV\
+    \ 8) x k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012318 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012332
+  path: circuits/Circuits/C012332.lean
+  declaration: Circuits.C012332.correct
+  formal_statement: "theorem Circuits.C012332.correct : ∀ (x : Fin 8 → ℝ) (k : Fin\
+    \ 8),\n  Eq.{1} (Circuits.C012332.program x k) ((Catalogue.discreteCosineTransformIV\
+    \ 8) x k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012332 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C011994
+  path: circuits/Circuits/C011994.lean
+  declaration: Circuits.C011994.correct
+  formal_statement: "theorem Circuits.C011994.correct : ∀ (x : Fin 8 → ℝ) (k : Fin\
+    \ 8),\n  Eq.{1} (Circuits.C011994.program x k) ((Catalogue.discreteSineTransformIV\
+    \ 8) x k)"
+  scope:
+    coverage: partial
+    statement: Circuit C011994 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C011992
+  path: circuits/Circuits/C011992.lean
+  declaration: Circuits.C011992.correct
+  formal_statement: "theorem Circuits.C011992.correct : ∀ (x : Fin 8 → ℝ) (k : Fin\
+    \ 8),\n  Eq.{1} (Circuits.C011992.program x k) ((Catalogue.discreteSineTransformIV\
+    \ 8) x k)"
+  scope:
+    coverage: partial
+    statement: Circuit C011992 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012703
+  path: circuits/Circuits/C012703.lean
+  declaration: Circuits.C012703.correct
+  formal_statement: "theorem Circuits.C012703.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : Field.{u_1} R] (k : Fin 8),\n  Eq.{u_1 + 1}\n    (Circuits.C012703.program.{u_1}\
+    \ (OpenTanuki.StraightLine.Division.RatFun.{u_1} 8 R)\n      (OpenTanuki.StraightLine.Division.vars.{u_1}\
+    \ 8 R) k)\n    (Catalogue.groupAlgebraInverseForTheQuaternionGroup.{u_1} R k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012703 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012019
+  path: circuits/Circuits/C012019.lean
+  declaration: Circuits.C012019.correct
+  formal_statement: "theorem Circuits.C012019.correct : ∀ (x : Fin 4 → ℝ) (k : Fin\
+    \ 4),\n  Eq.{1} (Circuits.C012019.program x k) ((Catalogue.haarWaveletTransform\
+    \ 2) x k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012019 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012006
+  path: circuits/Circuits/C012006.lean
+  declaration: Circuits.C012006.correct
+  formal_statement: "theorem Circuits.C012006.correct : ∀ (x : Fin 8 → ℝ) (k : Fin\
+    \ 8),\n  Eq.{1} (Circuits.C012006.program x k) ((Catalogue.haarWaveletTransform\
+    \ 3) x k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012006 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C011928
+  path: circuits/Circuits/C011928.lean
+  declaration: Circuits.C011928.correct
+  formal_statement: "theorem Circuits.C011928.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  [inst_2 : Invertible.{u_1}\
+    \ 3] [inst_3 : Invertible.{u_1} 5] [inst_4 : Invertible.{u_1} 7]\n  [inst_5 :\
+    \ Invertible.{u_1} 13] [inst_6 : Invertible.{u_1} 17] [inst_7 : Invertible.{u_1}\
+    \ 19]\n  [inst_8 : Invertible.{u_1} 23] [inst_9 : Invertible.{u_1} 31] [inst_10\
+    \ : Invertible.{u_1} 1063] (x : Fin 6 → R)\n  (y : Fin 10 → R) (k : Fin 15),\n\
+    \  Eq.{u_1 + 1} (Circuits.C011928.program.{u_1} R x y k) (((Catalogue.matrixMultiplication.{u_1}\
+    \ R 3 2 5) x) y k)"
+  scope:
+    coverage: partial
+    statement: Circuit C011928 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012298
+  path: circuits/Circuits/C012298.lean
+  declaration: Circuits.C012298.correct
+  formal_statement: "theorem Circuits.C012298.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  (x y : Fin 16 → R) (k :\
+    \ Fin 16),\n  Eq.{u_1 + 1} (Circuits.C012298.program.{u_1} R x y k) (((Catalogue.matrixMultiplication.{u_1}\
+    \ R 4 4 4) x) y k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012298 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012009
+  path: circuits/Circuits/C012009.lean
+  declaration: Circuits.C012009.correct
+  formal_statement: "theorem Circuits.C012009.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] [inst_1 : CharP.{u_1} R 2]\n  (x y : Fin 16 → R) (k : Fin\
+    \ 16),\n  Eq.{u_1 + 1} (Circuits.C012009.program.{u_1} R x y k) (((Catalogue.matrixMultiplication.{u_1}\
+    \ R 4 4 4) x) y k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012009 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+- circuit: C012314
+  path: circuits/Circuits/C012314.lean
+  declaration: Circuits.C012314.correct
+  formal_statement: "theorem Circuits.C012314.correct.{u_1} : ∀ (R : Type u_1) [inst\
+    \ : CommRing.{u_1} R] [inst_1 : Invertible.{u_1} 2]\n  (x y : Fin 16 → R) (k :\
+    \ Fin 16),\n  Eq.{u_1 + 1} (Circuits.C012314.program.{u_1} R x y k) (((Catalogue.matrixMultiplication.{u_1}\
+    \ R 4 4 4) x) y k)"
+  scope:
+    coverage: partial
+    statement: Circuit C012314 computes its map under the hypotheses of the declaration.
+    correspondence: The correctness theorem identifies the outputs of the circuit
+      with the map.
+    limitations: The theorem establishes correctness. It leaves arithmetic costs to
+      the circuit file.
+runs:
+- date: '2026-12-31'
+  origin: opentanuki
+  outcomes:
+    R020876:
+      outcome: passed
+      observed_axioms: &id003
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R020930:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision bc98a6a5935e29f7278a119296fb8650826d74e3.
+    R020950:
+      outcome: passed
+      observed_axioms: &id001
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R020951:
+      outcome: passed
+      observed_axioms: *id001
+    R020952:
+      outcome: passed
+      observed_axioms: *id001
+    R020957:
+      outcome: passed
+      observed_axioms: &id002
+      - Classical.choice
+      - Quot.sound
+      - propext
+    R020958:
+      outcome: passed
+      observed_axioms: *id002
+    R020959:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+      notes: The declaration and its build inputs match the checked revision bc98a6a5935e29f7278a119296fb8650826d74e3.
+    C011990:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012078:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C011905:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012267:
+      outcome: passed
+      observed_axioms: *id003
+    C012266:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012014:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012311:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012015:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012039:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012065:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C011991:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C011993:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C011996:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012318:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012332:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C011994:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C011992:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012703:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012019:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012006:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C011928:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012298:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012009:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
+    C012314:
+      outcome: passed
+      observed_axioms:
+      - Classical.choice
+      - Quot.sound
+      - propext
