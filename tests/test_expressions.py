@@ -21,6 +21,10 @@ class Expressions(unittest.TestCase):
             "min(floor(-1/2),max(n,3))": -1,
             "ceil(7/2)": 4,
             "n + alpha": Fraction(16, 3),
+            "logstar(1)": 0,
+            "logstar(N)": 4,
+            "N*(1+logstar(n))": 4096,
+            "logstar(2^8000)": 5,
         }
         for source, expected in cases.items():
             with self.subTest(source=source):

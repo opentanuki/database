@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R023112
+map: M001262
+domain: D000013
+assumptions:
+  - {parameter: N, predicate: at-least, value: 2}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: big-theta
+value: {expression: 'N*sqrt(log2(N))', latex: 'N \sqrt{\log N}'}
+asymptotic:
+  variables:
+    N: {tends_to: infinity}
+  constants:
+    independent_of: [d, sizes, roots]
+statement: >-
+  Over the complex numbers, the least number of operations of a straight-line program for the
+  multidimensional discrete Fourier transform of an array with $N \ge 2$ entries is $\Theta(N
+  \sqrt{\log N})$, with implied constants that do not depend on the sizes of the array or the roots
+  of unity.
+status: established
+review: accepted
+problems:
+  - problem: Q003211
+    role: special-case
+    justification: >-
+      The bound holds over the complex numbers.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002663
+      locator: Theorem 1.1
+  - role: original-source
+    citation:
+      reference: P002662
+      locator: Theorem 1.1
+  - role: formalization
+    citation:
+      reference: P001926
+      revision: 92b516ef8e2abf66c3db7aa31438d3010bc7956f
+      path: lean/OAI/LinearAlgebra/FiniteFourier/BatchedTheorem.lean
+      declaration: OAI.LinearAlgebra.FiniteFourier.batchedFourierComplexity
+      external: true
+      notes: >-
+        The Lean theorem gives absolute constants $c > 0$ and, for every $\epsilon > 0$,
+        $C_\epsilon$ with the following property for every field $K$, all $J \ge 1$ and $n \ge 2$,
+        and every batch of $J$ forward or normalized inverse Fourier transforms of finite abelian
+        groups of order $n$ that are admissible over $K$. The least number of binary linear gates
+        $au + bv$ with arbitrary $a, b \in K$ that compute the batch lies between $c J n \sqrt{\log
+        n}$ and $C_\epsilon J n (1 + \log n)^{1/2+\epsilon}$, where an output may scale a single
+        wire. A group is admissible over $K$ when its order is nonzero in $K$ and $K$ contains a
+        primitive root of unity whose order is the exponent of the group. The result takes $J = 1$.
+  - role: proof
+    derivation: >-
+      The transform is the Fourier transform of the group $\mathbb{Z}/n_1 \times \cdots \times
+      \mathbb{Z}/n_d$ of order $N$. Theorem 1.1 of Alman gives a circuit over $\mathbb{C}$ with $O(N
+      \sqrt{\log N})$ binary linear gates for the Fourier transform of every finite abelian group of
+      order $N$, with a constant that does not depend on the group. Each gate $au + bv$ takes at
+      most two multiplications by scalars and one addition, and each of the $N$ outputs at most one
+      more multiplication, so a straight-line program needs $O(N \sqrt{\log N})$ operations. Over
+      $\mathbb{C}$ the order $N$ is invertible and every root of unity exists, so the group is
+      admissible and the lower bound of the Lean theorem applies. A straight-line program with $s$
+      operations for a linear map over a field gives a circuit of binary linear gates with at most
+      $s$ gates. Replace each wire by its part of degree one in the inputs. A sum or a difference
+      becomes one gate, and the product of wires $u$ and $v$ with constant terms $u_0$ and $v_0$
+      becomes the gate $u_0 v' + v_0 u'$ on their parts $u'$ and $v'$ of degree one. Constants and
+      multiplications by scalars cost nothing, since every gate and every output may scale its
+      wires. The outputs of the program are linear forms, so they equal their parts of degree one,
+      and the lower bound on gates bounds the program.
+tags: [lean]

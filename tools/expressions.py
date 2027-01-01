@@ -10,8 +10,8 @@ import re
 from fractions import Fraction
 
 _TOKEN = re.compile(r"[0-9]+(?:\.[0-9]+)?|[A-Za-z][A-Za-z0-9_]*|[-+*/^(),]")
-_ARITY = {"floor": 1, "ceil": 1, "sqrt": 1, "log2": 1, "log": 2, "min": 2, "max": 2, "factorial": 1, "gcd": 2,
-          "prod": 4, "sum": 4}
+_ARITY = {"floor": 1, "ceil": 1, "sqrt": 1, "log2": 1, "log": 2, "logstar": 1, "min": 2, "max": 2, "factorial": 1,
+          "gcd": 2, "prod": 4, "sum": 4}
 # prod(i, a, b, f) and sum(i, a, b, f) bind the variable i to the integers from a to b
 _BINDERS = ("prod", "sum")
 _MAX_TERMS = 10000
@@ -135,6 +135,31 @@ def _log(x, base):
     raise UnsupportedValue("Only integral logarithm results are supported")
 
 
+def _logstar(x):
+    """The iterated logarithm: the least j >= 0 with x at most the tower of j twos, where the tower of no twos is 1,
+    so that logstar(2) = 1, logstar(16) = 3, and logstar(17) = 4."""
+    if x <= 0:
+        raise ValueError("Expected a positive argument")
+    j, tower = 0, 1
+    while x > tower:
+        j += 1
+        if tower > _MAX_BITS:
+            # the next tower exceeds every value the evaluator can hold
+            return Fraction(j)
+        tower = 2 ** tower
+    return Fraction(j)
+
+
+def _approximate_logstar(x):
+    j, tower = 0, 1.0
+    while x > tower:
+        j += 1
+        if tower > 1023:
+            return j
+        tower = 2.0 ** tower
+    return j
+
+
 def _power(x, exponent):
     if not x and exponent <= 0:
         raise ValueError("Zero requires a positive exponent")
@@ -219,6 +244,7 @@ _OPERATIONS = {
     "sqrt": _sqrt,
     "log": _log,
     "log2": lambda x: _log(x, Fraction(2)),
+    "logstar": _logstar,
     "min": min,
     "max": max,
     "factorial": _factorial,
@@ -229,7 +255,7 @@ _OPERATIONS = {
 _APPROXIMATE = {
     "+": lambda x, y: x + y, "-": lambda x, y: x - y, "*": lambda x, y: x * y, "/": lambda x, y: x / y,
     "^": lambda x, y: x ** y, "sqrt": math.sqrt, "log2": math.log2, "log": math.log, "min": min, "max": max,
-    "floor": math.floor, "ceil": math.ceil,
+    "floor": math.floor, "ceil": math.ceil, "logstar": _approximate_logstar,
 }
 
 

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R023110
+map: M000014
+assumptions:
+  - {parameter: R, predicate: nonzero-ring}
+  - {parameter: R, predicate: custom, condition: every positive integer is invertible}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: big-theta
+value: {expression: 'N*sqrt(log2(N))', latex: 'N \sqrt{\log N}'}
+asymptotic:
+  variables:
+    n: {tends_to: infinity}
+  definitions:
+    N: {expression: '2^n'}
+  constants:
+    independent_of: [R]
+statement: >-
+  Over every nonzero commutative ring $R$ that contains the rational numbers, multiplication in the
+  loop algebra $R[Q_n]$ of the Cayley-Dickson loop of order $2N$, where $N \coloneqq 2^n$, takes
+  $\Theta(N \sqrt{\log N})$ operations, with implied constants that do not depend on $R$.
+status: established
+review: accepted
+problems:
+  - problem: Q000068
+    role: special-case
+    justification: >-
+      The bound needs a nonzero commutative ring that contains the rational numbers.
+evidence:
+  - role: formalization
+    citation:
+      reference: P000800
+      revision: 0711e3997d5c5e55e4e2e809c19af03168b76ae3
+      path: CDComplexity/Endpoint/Theta.lean
+      declaration: CDComplexity.arithmetic_theta_rational
+      lines: [13, 18]
+      external: true
+      notes: >-
+        The Lean theorem gives absolute constants $a, b > 0$ such that, for every nontrivial
+        commutative $\mathbb{Q}$-algebra $R$ and every $n \ge 3$, the least cost of a straight-line
+        program for multiplication in $A_n(R)$, and in the loop algebra $R[Q_n]$, lies between
+        $a\,2^n \sqrt{n}$ and $b\,2^n \sqrt{n}$. Its programs count each addition, subtraction,
+        product, and multiplication by a scalar once, and constants are free.
+  - role: formalization
+    citation:
+      reference: P000800
+      revision: 0711e3997d5c5e55e4e2e809c19af03168b76ae3
+      path: CDComplexity/Endpoint/Asymptotics.lean
+      declaration: CDComplexity.loop_isTheta
+      lines: [48, 50]
+      external: true
+      notes: >-
+        The same estimate for a fixed ring, stated with the asymptotic notation of Mathlib and the
+        natural logarithm.
+  - role: proof
+    derivation: >-
+      The Lean programs count a change of sign as an operation, which the model makes free, so the
+      upper bound holds in the model. For the lower bound, a program with free changes of sign
+      becomes one without them once the sign of each wire is recorded and absorbed into the later
+      additions, subtractions, products, and scalar multiplications, at the cost of at most one
+      negation for each of the $2N$ output coordinates. The cost in the model is therefore at least
+      $a N \sqrt{\log N} - 2N$, which is at least $(a/2) N \sqrt{\log N}$ once $N$ is large enough.
+tags: [lean]

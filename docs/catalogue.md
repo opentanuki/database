@@ -265,8 +265,10 @@ different kind: they are written in LaTeX for display and never evaluated.
 **Syntax.** A formula consists of integers, decimals such as `0.25`, variable
 names, parentheses, the unary signs `+` and `-`, the binary operators `+`, `-`,
 `*`, `/`, and `^`, and the functions `min(x,y)`, `max(x,y)`, `floor(x)`,
-`ceil(x)`, `sqrt(x)`, `log2(x)`, `log(x,base)`, `factorial(n)`, and `gcd(a,b)`,
-with spaces allowed anywhere between them. The forms `prod(i,a,b,f)` and
+`ceil(x)`, `sqrt(x)`, `log2(x)`, `log(x,base)`, `logstar(x)`, `factorial(n)`,
+and `gcd(a,b)`, with spaces allowed anywhere between them. The iterated
+logarithm `logstar(x)` is the least j with x at most a tower of j twos, so
+that `logstar(16)` is 3 and `logstar(17)` is 4. The forms `prod(i,a,b,f)` and
 `sum(i,a,b,f)` are the product and the sum of `f` over the integers `i` from `a`
 to `b`, so that the order of PSL(n+1, q) is
 `q^(n*(n+1)/2)*prod(i,1,n,q^(i+1)-1)/gcd(n+1,q-1)`, where the index `i` is bound

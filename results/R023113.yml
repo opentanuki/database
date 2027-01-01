@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R023113
+map: M000013
+assumptions:
+  - {parameter: R, predicate: nonzero-ring}
+  - {parameter: R, predicate: invertible, value: 2}
+model: {id: MOD000001, version: 1}
+measure: {id: MEAS000001, version: 1}
+relation: big-o
+value: {expression: 'N*(1+logstar(n))', latex: 'N (1 + \log^* n)'}
+asymptotic:
+  variables:
+    n: {tends_to: infinity}
+  definitions:
+    N: {expression: '2^n'}
+  constants:
+    independent_of: [R]
+statement: >-
+  Let $\log^* n$ be the number of times the base-$2$ logarithm must be applied to $n$ to reach at
+  most $1$. Over every nonzero commutative ring $R$ in which $2$ is invertible, the tensor rank of
+  multiplication in the Cayley-Dickson algebra $A_n$ of dimension $N \coloneqq 2^n$ is $O(N (1 +
+  \log^* n))$, with an implied constant that does not depend on $R$.
+status: established
+review: accepted
+problems:
+  - problem: Q000058
+    role: special-case
+    justification: >-
+      The bound needs a nonzero commutative ring in which $2$ is invertible.
+evidence:
+  - role: formalization
+    citation:
+      reference: P000800
+      revision: 0711e3997d5c5e55e4e2e809c19af03168b76ae3
+      path: CDComplexity/TheoremC.lean
+      declaration: CDComplexity.theoremC
+      lines: [82, 84]
+      external: true
+      notes: >-
+        The Lean theorem gives a constant $B$ such that, for every nontrivial commutative ring $R$
+        in which $2$ is a unit and every $n$, the tensor rank of multiplication in $A_n(R)$ is at
+        most $B (1 + \log^* n)\,2^n$, where $\log^* n$ is the least $j$ such that $n$ is at most a
+        tower of $j$ twos.
+tags: [lean]

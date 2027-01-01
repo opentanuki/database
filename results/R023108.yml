@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../schemas/result.schema.json
+
+id: R023108
+map: M001251
+domain: D000013
+assumptions:
+  - {parameter: n, predicate: at-least, value: 2}
+model: {id: MOD000009, version: 1}
+measure: {id: MEAS000006, version: 1}
+relation: big-theta
+value: {expression: 'n*sqrt(log2(n))', latex: 'n \sqrt{\log n}'}
+asymptotic:
+  variables:
+    n: {tends_to: infinity}
+  constants:
+    independent_of: [omega]
+statement: >-
+  Over the complex numbers, the least number of operations of a straight-line program for the
+  discrete Fourier transform of length $n \ge 2$ is $\Theta(n \sqrt{\log n})$, with implied
+  constants that do not depend on the root of unity.
+status: established
+review: accepted
+problems:
+  - problem: Q002001
+    role: special-case
+    justification: >-
+      The bound holds over the complex numbers.
+evidence:
+  - role: original-source
+    citation:
+      reference: P002663
+      locator: Theorem 1.1
+  - role: original-source
+    citation:
+      reference: P002662
+      locator: Theorem 1.1
+  - role: formalization
+    citation:
+      reference: P001926
+      revision: 92b516ef8e2abf66c3db7aa31438d3010bc7956f
+      path: lean/OAI/LinearAlgebra/FiniteFourier/BatchedTheorem.lean
+      declaration: OAI.LinearAlgebra.FiniteFourier.batchedFourierComplexity
+      external: true
+      notes: >-
+        The Lean theorem gives absolute constants $c > 0$ and, for every $\epsilon > 0$,
+        $C_\epsilon$ with the following property for every field $K$, all $J \ge 1$ and $n \ge 2$,
+        and every batch of $J$ forward or normalized inverse Fourier transforms of finite abelian
+        groups of order $n$ that are admissible over $K$. The least number of binary linear gates
+        $au + bv$ with arbitrary $a, b \in K$ that compute the batch lies between $c J n \sqrt{\log
+        n}$ and $C_\epsilon J n (1 + \log n)^{1/2+\epsilon}$, where an output may scale a single
+        wire. A group is admissible over $K$ when its order is nonzero in $K$ and $K$ contains a
+        primitive root of unity whose order is the exponent of the group. The result takes $J = 1$.
+  - role: proof
+    citation:
+      reference: P002664
+      revision: b0a16d49fa427cfc7384c96453fbe21d672ad418
+      path: submissions/dft/jalman-sharp/Submission.lean
+      declaration: Race.bound
+      notes: >-
+        The Lean theorem proves that one exact program computes the discrete Fourier transform of
+        every length $n$ with $O(n \sqrt{\log n})$ work in the exact RAM model of Big O Speedrun,
+        which also charges for preparing scalars from one supplied root of unity, indexing, and
+        moving data. It is not a statement about binary linear circuits, whose sharp upper bound
+        rests on the written proof of Theorem 1.1.
+  - role: proof
+    derivation: >-
+      Every primitive $n$-th root of unity gives the Fourier transform of the cyclic group of order
+      $n$ with its characters in some order, so the bounds hold for each choice of $\omega$. Theorem
+      1.1 of Alman gives a circuit over $\mathbb{C}$ with $O(n \sqrt{\log n})$ binary linear gates
+      for the Fourier transform of every finite abelian group of order $n$, with a constant that
+      does not depend on the group. Each gate $au + bv$ takes at most two multiplications by scalars
+      and one addition, and each of the $n$ outputs at most one more multiplication, so a
+      straight-line program needs $O(n \sqrt{\log n})$ operations. Over $\mathbb{C}$ the order $n$
+      is invertible and every root of unity exists, so the group is admissible and the lower bound
+      of the Lean theorem applies. A straight-line program with $s$ operations for a linear map over
+      a field gives a circuit of binary linear gates with at most $s$ gates. Replace each wire by
+      its part of degree one in the inputs. A sum or a difference becomes one gate, and the product
+      of wires $u$ and $v$ with constant terms $u_0$ and $v_0$ becomes the gate $u_0 v' + v_0 u'$ on
+      their parts $u'$ and $v'$ of degree one. Constants and multiplications by scalars cost
+      nothing, since every gate and every output may scale its wires. The outputs of the program are
+      linear forms, so they equal their parts of degree one, and the lower bound on gates bounds the
+      program.
+tags: [lean]
